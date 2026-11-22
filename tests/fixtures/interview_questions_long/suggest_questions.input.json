@@ -1,0 +1,40 @@
+{
+  "cases": [
+    {
+      "name": "two_terms_fixed_per_term",
+      "model": "claude-opus-5-5",
+      "terms": ["Travel", "Cooking"],
+      "per_term": 2,
+      "llm_replies": [
+        {"text": "{\"questions\": [{\"term\": \"Travel\", \"question\": \"What is the farthest you have ever traveled?\"}, {\"term\": \"Travel\", \"question\": \"What trip changed how you see the world?\"}, {\"term\": \"Cooking\", \"question\": \"What is a dish you learned from someone close to you?\"}, {\"term\": \"Cooking\", \"question\": \"What meal do you cook when you want to feel at home?\"}]}"}
+      ]
+    },
+    {
+      "name": "per_term_from_term_count",
+      "model": "claude-opus-5-5",
+      "terms": ["Music"],
+      "per_term": null,
+      "llm_replies": [
+        {"text": "{\"questions\": [{\"term\": \"Music\", \"question\": \"What song takes you back to a specific moment?\"}]}"}
+      ]
+    },
+    {
+      "name": "transport_error_yields_no_suggestions",
+      "model": "claude-opus-5-5",
+      "terms": ["Music"],
+      "per_term": 2,
+      "llm_replies": [
+        {"error": true, "message": "boom"}
+      ]
+    },
+    {
+      "name": "format_error_yields_no_suggestions",
+      "model": "claude-opus-5-5",
+      "terms": ["Music"],
+      "per_term": 2,
+      "llm_replies": [
+        {"text": "not json"}
+      ]
+    }
+  ]
+}

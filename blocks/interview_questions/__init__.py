@@ -36,11 +36,16 @@ opening/closing text and the interview guide artefact. Tools
 closing?)` and `suggest_questions(per_term?)`. Terms come from `topics`
 block output (`block_output {"topic": {"title", ...}}`, a non-return
 topic); the final set must carry at least `own_minimum` `"own"`-origin
-questions -- `set_questions` rejects a call that does not. `choices_done`
-for `list_id == "questions"` (from `choice_list`) merges the accepted
-items (plus any `own` items already set) into the final set the same way,
-but has no caller to report a rejection to, so it always commits -- it
-only gates a direct `set_questions` call, not a completed room choice.
+questions -- `set_questions` rejects a call that does not.
+`suggest_questions` offers the already-set own questions TOGETHER with
+the new AI ones in one choice list, so the room's minimum of own
+questions is a property of what it actually keeps there, not of what was
+merely drafted before -- an own item not re-accepted in that review drops
+out just like an AI one would. `choices_done` for `list_id == "questions"`
+(from `choice_list`) sets the final list from exactly the accepted items
+the same way `set_questions` does, but has no caller to report a
+rejection to, so it always commits -- it only gates a direct
+`set_questions` call, not a completed room choice.
 A successful `set_questions`, direct or via `choices_done`, writes the
 interview guide artefact (`guide.<lang>.md`) and emits `block_output
 {"questions": {"count", "opening", "closing"}}`. `suggest_questions`

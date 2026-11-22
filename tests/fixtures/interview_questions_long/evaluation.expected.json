@@ -1,0 +1,15 @@
+{
+  "cases": [
+    {
+      "name": "mixed_origin_with_terms",
+      "result": {
+        "total": {"own": 3, "ai": 1},
+        "by_term": {"Travel": {"own": 1, "ai": 1}, "Cooking": {"own": 1, "ai": 0}}
+      }
+    },
+    {
+      "name": "empty",
+      "result": {"total": {"own": 0, "ai": 0}, "by_term": {}}
+    }
+  ]
+}
