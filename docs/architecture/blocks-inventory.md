@@ -168,7 +168,7 @@ block:translation            block — scene translation and the operator-view t
 block:merge-terms            block — merge terms
 block:contrast-pairs         block — contrast pairs (sort step pairs, wall themes, dossier)
 block:characters             block — character sheets, speaking style, source, speaker detection
-block:interview-questions    block — interview questions (own-question card)
+block:interview-questions    block — interview questions (own-question card + long format)
 retire                       dropped by the target (decision 25 engines)
 ```
 
@@ -441,6 +441,8 @@ blocks/interview_questions/own_question.py                                      
 blocks/interview_questions/own_question_match.py                                 block:interview-questions
 blocks/interview_questions/own_question_sweep.py                                 block:interview-questions
 blocks/interview_questions/own_question_sweep2.py                                block:interview-questions
+blocks/interview_questions/long.py                                                block:interview-questions
+blocks/interview_questions/selection.py                                           block:interview-questions
 surfaces/inscribe_production/__init__.py                                          surface:inscribe-production
 surfaces/inscribe_production/app.py                                               surface:inscribe-production
 surfaces/inscribe_production/extensions.py                                        surface:inscribe-production
