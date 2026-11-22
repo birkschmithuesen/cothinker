@@ -1,6 +1,18 @@
 {
   "matches": {
     "completely unrelated concept": [],
+    "compost bin vs no composting": [
+      {
+        "accessed": "2026-01-01",
+        "text": "Example fact about compost bins.",
+        "url": "https://example.invalid/composting-1"
+      },
+      {
+        "accessed": "2026-01-01",
+        "text": "A second example fact about worm composting.",
+        "url": "https://example.invalid/composting-2"
+      }
+    ],
     "shared calendar vs no calendar": [
       {
         "accessed": "2026-01-01",

@@ -261,6 +261,23 @@ def test_queue_maps_to_speak_queue_matches_golden(tmp_path):
     assert table.on_intent(queue) == []
 
 
+def test_sort_intent_reaches_phone_during_sort_step():
+    phases = _phase_ids()
+    table = TableWire("01", phases, start_from_desk=True)
+    table.on_intent(_bar("0", phases))
+    sort_intent = ViewIntent(id="sort:pairs", block="contrast-pairs", kind="status",
+                             audience="room", payload={"pairs": [{"id": "t1"}]})
+    # outside the sort step, the intent maps to nothing
+    assert table.on_intent(sort_intent) == []
+    table.on_intent(_bar("5", phases))
+    assert table.step == "sort"
+    assert table.on_intent(sort_intent) == [("sort", {"pairs": [{"id": "t1"}]})]
+    # an id the TableWire does not know falls through to the default empty list
+    unknown = ViewIntent(id="unknown:thing", block="x", kind="status", audience="room",
+                         payload={})
+    assert table.on_intent(unknown) == []
+
+
 # --- static phone page ---------------------------------------------------------
 
 STATIC = REPO / "surfaces" / "inscribe_workshop" / "static"
