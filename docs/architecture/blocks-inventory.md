@@ -63,6 +63,7 @@ tables below are built from.
 | call window (listen:room open/close by voice, tap, or timeout) | Capture | `blocks/call_window/__init__.py` 108 | Reflect | 1× |
 | live transcript (side panel: last 10 finished lines + the in-progress partial) | Show + share | `blocks/live_transcript/__init__.py` 114, `transcript.py` 86 — 200 | Reflect | 1× |
 | status line | Show + share | `blocks/status_line/__init__.py` 86, `line.py` 24 — 110 | Reflect | 1× |
+| merge terms | Capture | `blocks/merge_terms/__init__.py` 120, `term_merge.py` 271 — 391 | core | 1× |
 | graph (session / results / terms) | Show + share | `stage/session_graph.py` 389 | Reflect | 1× |
 | image generation | Agent behaviour | `blocks/image_generation/__init__.py` 97 | core | 1× |
 
@@ -149,6 +150,7 @@ block:call-window            block — call window (listen:room open/close by vo
 block:live-transcript        block — live transcript (side panel: last 10 finished lines + the in-progress partial)
 block:meeting-chat           block — meeting chat (typed tasks for the agent, the agent's answers, chat:room)
 block:piece-model            block — piece model (one JSON piece per group, history, undo, read tools)
+block:merge-terms            block — merge terms
 retire                       dropped by the target (decision 25 engines)
 ```
 
@@ -203,6 +205,8 @@ blocks/mirroring_coach/__init__.py                                              
 blocks/mirroring_coach/coach.py                                                   block:mirroring-coach
 blocks/mirroring_coach/context.py                                                 block:mirroring-coach
 blocks/image_generation/__init__.py                                              block:image-generation
+blocks/merge_terms/__init__.py                                                    block:merge-terms
+blocks/merge_terms/term_merge.py                                                  block:merge-terms
 gateway/agent_lane.py                                                             core:agent
 gateway/block_host_wiring.py                                                      core:session
 gateway/conflict_triage.py                                                        core:session
