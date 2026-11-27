@@ -69,6 +69,7 @@ tables below are built from.
 | image generation | Agent behaviour | `blocks/image_generation/__init__.py` 97 | core | 1× |
 | scene / operator-view translation | Localization | `blocks/translation/__init__.py` 106, `scene.py` 98, `ui.py` 36 — 240 | — | 1× |
 | forms & styles (theatre/music form catalogue, scene forms, writing styles) | Agent behaviour | `blocks/forms_styles/__init__.py` 169, `catalogue.py` 175 — 344 | core | 1× |
+| choice list (generic tap list) | Show + share | `blocks/choice_list/__init__.py`, `views.py` | core | 1× |
 
 **Reflect check:** all 12 of the blocks Birk confirmed for Reflect now have
 code in this repository — topic change, capture bullets, condense,
@@ -147,6 +148,7 @@ block:status-line            block — status line
 block:release                block — release (publish a session's results to guests)
 block:graph                  block — graph (session / results / term graph)
 block:image-generation       block — image generation (image request -> artefact, through a configured provider)
+block:choice-list            block — choice list (generic tap list: accept/reject/edit)
 block:write-text             block — write text (prologue, scene, script)
 block:speaking-share         block — speaking share (talk share + room talk time)
 block:timer                  block — timer (planned items, drift, projected end)
@@ -208,18 +210,20 @@ blocks/piece_model/__init__.py                                                  
 blocks/piece_model/gaps.py                                                       block:piece-model
 blocks/piece_model/store.py                                                      block:piece-model
 blocks/piece_model/tools_read.py                                                 block:piece-model
-blocks/piece_model/tools_structure.py                                             block:piece-model
+blocks/piece_model/tools_structure.py                                            block:piece-model
 blocks/piece_model/structure.py                                                   block:piece-model
-blocks/piece_model/views.py                                                      block:piece-model
+blocks/piece_model/views.py                                                       block:piece-model
 blocks/mirroring_coach/__init__.py                                                block:mirroring-coach
 blocks/mirroring_coach/coach.py                                                   block:mirroring-coach
 blocks/mirroring_coach/context.py                                                 block:mirroring-coach
 blocks/image_generation/__init__.py                                              block:image-generation
-blocks/translation/__init__.py                                                   block:translation
+blocks/translation/__init__.py                                                    block:translation
 blocks/translation/scene.py                                                      block:translation
 blocks/translation/ui.py                                                         block:translation
 blocks/merge_terms/__init__.py                                                    block:merge-terms
 blocks/merge_terms/term_merge.py                                                  block:merge-terms
+blocks/choice_list/__init__.py                                                    block:choice-list
+blocks/choice_list/views.py                                                       block:choice-list
 gateway/agent_lane.py                                                             core:agent
 gateway/block_host_wiring.py                                                      core:session
 gateway/conflict_triage.py                                                        core:session
