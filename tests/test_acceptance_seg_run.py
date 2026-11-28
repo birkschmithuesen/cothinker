@@ -63,10 +63,14 @@ def test_stt_command_uses_second_instance_flags():
 def test_stt_command_parses_with_the_real_stt_parser(monkeypatch):
     import importlib
     import sys
+    import tempfile
     from pathlib import Path
     pytest.importorskip("dotenv")
     stt_dir = str(seg_run.STT_DIR)
-    cmd = seg_run.stt_command("py", port=6151, eou=1.5, max_delay=2.5, pcm_port=6153)
+    logdir = str(Path(tempfile.gettempdir()) / "seg-x" / "log")
+    cmd = seg_run.stt_command("py", port=6151, eou=1.5, max_delay=2.5, pcm_port=6153,
+                              log_folder=logdir)
+    assert cmd.index(f"--log_folder={logdir}") < cmd.index("speechmatics-rt")
     argv = cmd[cmd.index("fundusapps.stt_server") + 1:]
     monkeypatch.syspath_prepend(stt_dir)
     monkeypatch.chdir(seg_run.STT_DIR / "fundusapps")  # no .env to override the env below
@@ -88,6 +92,8 @@ def test_stt_command_parses_with_the_real_stt_parser(monkeypatch):
     assert a.backend == "speechmatics-rt"
     assert a.audio_devices == ["tcp:127.0.0.1:6153"]
     assert a.eou_silence == 1.5 and a.max_delay == 2.5 and a.port == 6151
+    assert a.log_folder == logdir and a.log_folder != "logs/sst_server"
+    assert not Path(a.log_folder).resolve().is_relative_to(seg_run.STT_DIR.resolve())
 
 
 class _Stream:
@@ -159,3 +165,96 @@ def test_refuses_port_in_use():
         s.listen(1)
         assert seg_run.main(_with(port=str(s.getsockname()[1]))) == 2
         assert seg_run.main(_with(**{"pcm-port": str(s.getsockname()[1])})) == 2
+
+
+def test_result_line_carries_repeat():
+    kw = dict(label="c", eou=1.0, max_delay=2.0, gaps=None, seed=None, minutes=1.0,
+              finals=["Wir starten."], ref_text="Wir starten.")
+    assert seg_run.result_line(**kw, repeat=2)["repeat"] == 2
+    assert seg_run.result_line(**kw)["repeat"] is None
+
+
+def test_repeat_below_one_refused(tmp_path):
+    assert seg_run.main(["--stt-python", "py", "--port", "6151", "--pcm-port", "6153",
+                         "--eou", "1", "--max-delay", "2", "--clip", "c", "--ref", "r",
+                         "--out", str(tmp_path / "o"), "--repeat", "0"]) == 2
+
+
+def _run_args(tmp_path, **kw):
+    import types
+    ref = tmp_path / "r.txt"
+    ref.write_text("Wir starten.", encoding="utf-8")
+    d = dict(ref=str(ref), clip="c.wav", gaps=None, seed=None, ffmpeg="ffmpeg",
+             stt_python="py", port=6151, pcm_port=6153, eou=1.0, max_delay=2.0,
+             label="x", private=False, repeat=1)
+    d.update(kw)
+    return types.SimpleNamespace(**d)
+
+
+class _Child:
+    def __init__(self, events):
+        self.events, self.stopped = events, False
+
+    def poll(self):
+        return 0 if self.stopped else None
+
+    def terminate(self):
+        self.stopped = True
+        self.events.append("stop")
+
+    def wait(self, timeout=None):
+        return 0
+
+
+class _Open(_Stream):
+    """Open stream: one final, then silence until the harness gives up and the read times out."""
+
+    def __init__(self):
+        super().__init__([FINAL])
+
+    def __iter__(self):
+        yield from self.lines
+        import time
+        time.sleep(1.5)
+        raise TimeoutError("read timed out")
+
+
+def _patch_run(monkeypatch, events, child, feed_rc=0):
+    monkeypatch.setattr(seg_run, "_prepare_wav",
+                        lambda *a, **k: events.append("decode") or 1.0)
+
+    def popen(cmd, **kw):
+        events.append("spawn")
+        assert f"--log_folder=" in " ".join(cmd)
+        return child
+    monkeypatch.setattr(seg_run.subprocess, "Popen", popen)
+    monkeypatch.setattr(seg_run, "_wait_port", lambda *a, **k: True)
+    monkeypatch.setattr(seg_run.urllib.request, "urlopen", lambda *a, **k: _Open())
+
+    class R:
+        returncode = feed_rc
+
+    def run(cmd, **kw):
+        events.append("feed")
+        return R()
+    monkeypatch.setattr(seg_run.subprocess, "run", run)
+
+
+def test_run_decodes_before_spawn_and_stops_child(tmp_path, monkeypatch):
+    events = []
+    child = _Child(events)
+    _patch_run(monkeypatch, events, child)
+    monkeypatch.setattr(seg_run, "POST_FEED_COLLECT_S", 0.5)
+    line = seg_run._run(_run_args(tmp_path))
+    assert events.index("decode") < events.index("spawn") < events.index("feed")
+    assert events[-1] == "stop" and child.stopped
+    assert line["repeat"] == 1
+
+
+def test_run_stops_child_when_feed_fails(tmp_path, monkeypatch):
+    events = []
+    child = _Child(events)
+    _patch_run(monkeypatch, events, child, feed_rc=1)
+    with pytest.raises(RuntimeError, match="feed_wav failed"):
+        seg_run._run(_run_args(tmp_path))
+    assert child.stopped and events.index("decode") < events.index("spawn")

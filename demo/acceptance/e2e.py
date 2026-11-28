@@ -136,10 +136,12 @@ def build_timeline(per_speaker: int = 12, lead_in: float = 15.0) -> dict:
     return {"slot_s": make_tts.SLOT_S, "total_s": total_s, "events": events}
 
 
-def _normalize_wav(raw: Path, ffmpeg: str, norm: Path) -> bytes:
+def _normalize_wav(raw: Path, ffmpeg: str, norm: Path, *, quiet: bool = False) -> bytes:
+    """`quiet` discards ffmpeg's stderr (it can print the input path)."""
     subprocess.run([ffmpeg, "-y", "-loglevel", "error", "-i", str(raw),
                     "-ar", str(make_tts.RATE), "-ac", "1", "-sample_fmt", "s16",
-                    str(norm)], check=True)
+                    str(norm)], check=True,
+                   **({"stderr": subprocess.DEVNULL} if quiet else {}))
     with wave.open(str(norm), "rb") as w:
         assert w.getframerate() == make_tts.RATE and w.getnchannels() == 1
         return w.readframes(w.getnframes())

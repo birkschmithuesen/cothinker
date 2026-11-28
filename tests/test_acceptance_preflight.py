@@ -403,9 +403,11 @@ def test_requires_pid_or_unit(pf):
     assert e.value.code == 2
 
 
-def test_thresholds_are_required_args(pf):
+def test_thresholds_are_required_args(pf, tmp_path):
+    base = tmp_path / "baseline.yaml"
+    base.write_text("stt: {}\n", encoding="utf-8")
     with pytest.raises(SystemExit) as e:
-        pf.main(["--consumer-pid", "1"])
+        pf.main(["--consumer-pid", "1", "--stt-log", str(tmp_path / "l"), "--baseline", str(base)])
     assert e.value.code == 2
 
 
@@ -763,7 +765,7 @@ def test_baseline_stt_shows_measurement_id_from_plan_layout(pf, tmp_path):
                  f"  max_delay: {{value: 2.0, measured_by: {_PLAN_MD}}}\n"
                  "measurements:\n  - id: seg-baseline-2000-01-01\n", encoding="utf-8")
     assert pf.baseline_stt(p, "eou_silence") == (1.0, "seg-baseline-2000-01-01")
-    assert pf.baseline_stt(p, "max_delay") == (2.0, "docs/stt.md Speechmatics defaults (WER vs batch 0.098 -> 0.076)".split(":")[0])
+    assert pf.baseline_stt(p, "max_delay") == (2.0, "docs/stt.md Speechmatics defaults (WER vs batch 0.098 -> 0.076)")
 
 
 def test_baseline_stt_without_matching_measurement_keeps_pre_colon_text(pf, tmp_path):
@@ -804,3 +806,28 @@ def test_unreadable_baseline_is_named_distinct_from_missing_stt(pf, tmp_path, ca
     with pytest.raises(SystemExit):
         pf.main([*_stt_args(tmp_path), "--baseline", str(tmp_path / "absent.yaml")])
     assert "unreadable or invalid (FileNotFoundError)" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("text", ["- a\n- b\n", "stt: [1, 2]\n", "just text\n"])
+def test_non_mapping_baseline_is_unreadable_exit_2(pf, tmp_path, capsys, text):
+    bad = tmp_path / "baseline.yaml"
+    bad.write_text(text, encoding="utf-8")
+    with pytest.raises(SystemExit) as e:
+        pf.main([*_stt_args(tmp_path), "--baseline", str(bad)])
+    assert e.value.code == 2
+    assert "unreadable or invalid (YAMLError)" in capsys.readouterr().err
+
+
+def test_non_mapping_stt_entry_is_not_an_attribute_error(pf, tmp_path):
+    p = tmp_path / "baseline.yaml"
+    p.write_text("stt:\n  eou_silence: 3\n", encoding="utf-8")
+    assert pf.baseline_stt(p, "eou_silence") is None
+
+
+def test_baseline_not_consulted_without_stt_log(pf, tmp_path, capsys):
+    bad = tmp_path / "baseline.yaml"
+    bad.write_text("stt: [unclosed\n", encoding="utf-8")
+    proc = tmp_path / "proc"
+    _write_environ(proc, 7, {"HERMES_PROFILE_DIR_CALL": str(_write_profile(tmp_path, "p", []))})
+    pf.main(["--proc-root", str(proc), "--consumer-pid", "7", "--baseline", str(bad)])
+    assert "preflight.stt" not in capsys.readouterr().out
