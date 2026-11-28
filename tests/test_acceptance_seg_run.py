@@ -289,3 +289,22 @@ def test_run_stops_child_when_feed_fails(tmp_path, monkeypatch):
     with pytest.raises(RuntimeError, match="feed_wav failed"):
         seg_run._run(_run_args(tmp_path))
     assert child.stopped and events.index("decode") < events.index("spawn")
+
+
+def test_prepare_wav_decodes_at_the_fed_rate(tmp_path):
+    import shutil
+    import subprocess
+    import wave
+    ffmpeg = shutil.which("ffmpeg")
+    if ffmpeg is None:
+        pytest.skip("ffmpeg not available")
+    src = tmp_path / "x.wav"
+    subprocess.run([ffmpeg, "-y", "-loglevel", "error", "-f", "lavfi",
+                    "-i", "sine=frequency=440:duration=3", "-ar", "48000",
+                    str(src)], check=True)
+    out = tmp_path / "out.wav"
+    minutes = seg_run._prepare_wav(src, None, 0, ffmpeg, out)
+    assert minutes == pytest.approx(3 / 60, abs=0.01)
+    with wave.open(str(out), "rb") as w:
+        assert w.getframerate() == 16000 and w.getnchannels() == 1
+        assert w.getnframes() == pytest.approx(3 * 16000, abs=800)

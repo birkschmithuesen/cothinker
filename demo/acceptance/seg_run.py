@@ -131,7 +131,8 @@ def _prepare_wav(clip: Path, gaps, seed, ffmpeg: str, out: Path) -> float:
     """Decode to 16 kHz mono s16, inject gaps, write `out`; -> minutes."""
     from demo.acceptance import e2e
     with tempfile.TemporaryDirectory() as td:
-        pcm = e2e._normalize_wav(clip, ffmpeg, Path(td) / "norm.wav", quiet=True)
+        pcm = e2e._normalize_wav(clip, ffmpeg, Path(td) / "norm.wav", quiet=True,
+                                  rate=RATE)
     if gaps:
         import yaml
         entry = yaml.safe_load(BASELINE.read_text(encoding="utf-8"))["gap_profiles"][gaps]
