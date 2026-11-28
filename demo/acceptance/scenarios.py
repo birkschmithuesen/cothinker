@@ -600,6 +600,50 @@ def run_call(s, args, workdir: Path, baseline: Optional[dict] = None):
                        audio_evidence=audio_evidence)
 
 
+SEGMENTATION_METRICS = ("wer", "boundary_error", "share_short")
+
+
+def clip_reference(s) -> Optional[str]:
+    """Reference text (`clips/<id>.ref.txt`, one sentence per line) of the
+    scenario's first `clip:` step, or None when it has none."""
+    for st in s.timeline:
+        if "clip" in st:
+            ref = CLIPS_DIR / f"{st['clip']}.ref.txt"
+            return ref.read_text(encoding="utf-8") if ref.is_file() else None
+    return None
+
+
+def segmentation_keys(scenarios) -> set:
+    """`baseline:segmentation.<m>` keys the scenarios' segmentation rows need."""
+    if not any(clip_reference(s) is not None and "transcript" in s.expect
+               for s in scenarios):
+        return set()
+    return {f"segmentation.{m}" for m in SEGMENTATION_METRICS}
+
+
+def segmentation_rows(s, obs, baseline: dict, overrides: dict) -> list:
+    """`segmentation.<id>.<metric>` rows: the stage's Rohtranskript lines, one
+    STT final per line, scored against the clip's reference text. Each bound
+    comes from `catalogue.resolve` (baseline or `--threshold`), never a default."""
+    from demo.acceptance import catalogue, segmentation
+    ref = clip_reference(s)
+    if ref is None or "transcript" not in s.expect:
+        return []
+    lines = [t for _, t in obs.transcript_lines]
+    rows = []
+    scores = segmentation.score_clip(ref, lines) if lines else None
+    for m in SEGMENTATION_METRICS:
+        cid = f"segmentation.{s.id}.{m}"
+        if scores is None:
+            rows.append(Check(cid, "FAIL", "no transcript lines"))
+            continue
+        bound = catalogue.resolve(f"baseline:segmentation.{m}", baseline, overrides)
+        value = scores[m]
+        rows.append(Check(cid, "PASS" if value <= bound else "FAIL",
+                          f"{value:.3f} {'<=' if value <= bound else '>'} bound {bound}"))
+    return rows
+
+
 def _row_id(s) -> str:
     """Id of a scenario's own row; regression-only scenarios end in `.regression`."""
     return f"scenario.{s.id}.regression" if s.regression_only else f"scenario.{s.id}"
@@ -634,6 +678,8 @@ def grade_scenario(s, args, baseline, overrides, judge, workdir: Path) -> list:
             return [obs]
     if obs is not None:
         mech = oracle.grade(s, obs, baseline, overrides)
+        if args.via == "call":
+            mech += segmentation_rows(s, obs, baseline, overrides)
     jrow = None
     ran = any(c.status == "PASS" for c in mech) and not any(
         c.status == "FAIL" for c in mech)
@@ -673,7 +719,10 @@ def main_catalogue(args) -> int:
     baseline = catalogue.load_baseline(Path(args.baseline))
     overrides = dict(args.threshold or [])
     missing = []
-    for key in sorted(catalogue.required_thresholds(scenarios.values())):
+    needed = catalogue.required_thresholds(scenarios.values())
+    if args.via == "call":  # transcript replay never renders a clip, so no seg rows
+        needed |= {f"baseline:{k}" for k in segmentation_keys(scenarios.values())}
+    for key in sorted(needed):
         try:
             catalogue.resolve(key, baseline, overrides)
         except catalogue.MissingThreshold as exc:
