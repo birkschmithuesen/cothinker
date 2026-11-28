@@ -74,9 +74,12 @@ def test_stt_command_parses_with_the_real_stt_parser(monkeypatch):
     argv = cmd[cmd.index("fundusapps.stt_server") + 1:]
     monkeypatch.syspath_prepend(stt_dir)
     monkeypatch.chdir(seg_run.STT_DIR / "fundusapps")  # no .env to override the env below
-    for k, v in {"STT_HOST": "h", "STT_PORT": "1", "SST_AUDIO_DEVICES": "x",
-                 "STT_AUDIO_DEVICES_SR": "16000"}.items():
-        monkeypatch.setenv(k, v)
+    keys = ("STT_HOST", "STT_PORT", "SST_AUDIO_DEVICES", "STT_AUDIO_DEVICES_SR")
+    for k in keys:
+        monkeypatch.delenv(k, raising=False)
+    child = seg_run.stt_env({}, 6151, 6153)
+    for k in keys:
+        monkeypatch.setenv(k, child[k])
     monkeypatch.setattr(sys, "argv", ["stt_server"] + argv)
     saved = {k: sys.modules.pop(k) for k in list(sys.modules) if k.startswith("fundusapps.stt_server")}
     try:
