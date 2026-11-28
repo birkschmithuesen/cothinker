@@ -306,8 +306,12 @@ if any check FAILs. Checks:
   counts as having nothing disabled.
 - `preflight.stt.eou` and `preflight.stt.max_delay`: the values in the last
   start line of the STT log must equal `--expect-eou` and
-  `--expect-max-delay`. Both flags are required and have no default; the
-  expected values come from a measurement, not from this tool.
+  `--expect-max-delay`. Neither flag has a default in code; when `--stt-log`
+  is given and a flag is omitted, its value falls back to `stt.eou_silence` /
+  `stt.max_delay` of `--baseline` (see "Segmentation" below) and the evidence
+  says so (`expected <v> (baseline <id>)`). With `--stt-log` given, a flag
+  omitted, and no usable baseline entry, the tool exits 2 instead of guessing
+  the expected value.
 - `preflight.blocks.registry`: every block of the template loads, and the
   consumer log since its last start has no "no block registered" line.
 - `preflight.unit.pending`: FAIL when systemd reports a pending daemon reload
