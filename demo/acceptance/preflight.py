@@ -246,20 +246,29 @@ def stt_values(log_text: str) -> dict:
 DEFAULT_BASELINE = Path(__file__).resolve().parent / "baseline.yaml"
 
 
-def baseline_stt(path: Path, key: str):
-    """-> (value, measurement id) of `stt.<key>` in baseline.yaml, or None.
+def _measurement_id(measured_by: str, data: dict) -> str:
+    """Id shown for a `measured_by` string: its text before the first ':'.
+    Whitespace runs become '-' when that names a listed `measurements[].id`."""
+    head = measured_by.split(":", 1)[0].strip()
+    dashed = re.sub(r"\s+", "-", head)
+    listed = {m.get("id") for m in (data.get("measurements") or [])
+              if isinstance(m, dict)}
+    return dashed if dashed in listed else head
 
-    An entry is `{value: <number>, measured_by: <measurement id>}`; the id
-    (for example `seg-baseline-<date>`) is the `measured_by` string, which
-    names the `seg_run` measurement the value came from."""
-    try:
-        data = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
-    except (OSError, yaml.YAMLError):
-        return None
+
+def baseline_stt(path: Path, key: str):
+    """-> (value, measurement id) of `stt.<key>` in baseline.yaml.
+
+    An entry is `{value: <number>, measured_by: <text>}`; the id shown is the
+    `measured_by` text before the first ':' (see `_measurement_id`), for
+    example `seg-baseline-<date>`. Returns None when the entry is absent, and
+    raises OSError / yaml.YAMLError when the file cannot be read."""
+    data = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
     entry = (data.get("stt") or {}).get(key)
     if not isinstance(entry, dict) or not isinstance(entry.get("value"), (int, float)):
         return None
-    return float(entry["value"]), str(entry.get("measured_by", "unnamed measurement"))
+    return float(entry["value"]), _measurement_id(
+        str(entry.get("measured_by", "unnamed measurement")), data)
 
 
 def check_stt(values: dict, expect_eou: float, expect_max_delay: float,
@@ -586,11 +595,15 @@ def main(argv=None) -> int:
     for key, flag, attr in (("eou", "--expect-eou", "expect_eou"),
                             ("max_delay", "--expect-max-delay", "expect_max_delay")):
         if getattr(a, attr) is None:
-            found = baseline_stt(Path(a.baseline),
-                                 "eou_silence" if key == "eou" else "max_delay")
+            name = "eou_silence" if key == "eou" else "max_delay"
+            try:
+                found = baseline_stt(Path(a.baseline), name)
+            except (OSError, yaml.YAMLError) as e:
+                ap.error(f"{flag} is required: baseline file {a.baseline} is "
+                         f"unreadable or invalid ({type(e).__name__})")
             if found is None:
                 ap.error(f"{flag} is required: {a.baseline} has no stt "
-                         f"{'eou_silence' if key == 'eou' else 'max_delay'} measurement")
+                         f"{name} measurement")
             setattr(a, attr, found[0])
             sources[key] = found[1]
 

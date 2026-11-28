@@ -481,8 +481,12 @@ configuration and repeat, then derive the bounds. Private excerpts are
 passed only by path with `--private`; only numbers are written. The chosen
 `eou_silence` and `max_delay` go to `baseline.yaml` as
 `stt.eou_silence` / `stt.max_delay` entries
-(`{value: <number>, measured_by: <measurement id>}`); preflight then uses
-them as the expected values and prints `expected <v> (baseline <id>)`.
+(`{value: <number>, measured_by: "<measurement id>: <how it was chosen>"}`);
+preflight then uses them as the expected values and prints
+`expected <v> (baseline <id>)`, where `<id>` is the `measured_by` text before
+the first `:` (spaces become `-` when that matches a `measurements[].id`).
+A baseline file that cannot be read is reported as such, not as a missing
+measurement.
 
 **Until the measurement is committed**, `baseline.yaml` has no segmentation
 thresholds and no `stt` entry: pass the three bounds with

@@ -668,10 +668,31 @@ def test_segmentation_row_fails_above_bound(sc, tmp_path, monkeypatch):
     assert by["segmentation.c.share_short"].status == "FAIL"
 
 
-def test_segmentation_rows_use_override_and_ignore_scenarios_without_ref(sc, tmp_path, monkeypatch):
+def test_segmentation_rows_ignore_scenarios_without_clip(sc):
     from demo.acceptance import catalogue, oracle
     s = catalogue.load_all(CATALOGUE)["h"]
     assert sc.segmentation_rows(s, oracle.Observation(), {}, {}) == []
+
+
+def test_segmentation_rows_use_threshold_override_as_bound(sc, tmp_path, monkeypatch):
+    from demo.acceptance import oracle
+    s = _seg_scenario(tmp_path, monkeypatch, sc)
+    obs = oracle.Observation(transcript_lines=[("Alex", "Wir starten im Januar."),
+                                               ("Alex", "Das Lager zieht im März um.")])
+    rows = sc.segmentation_rows(s, obs, {}, {k: 0.77 for k in _FAKE_SEG})
+    assert all("bound 0.77" in r.evidence for r in rows)
+
+
+def test_missing_reference_gives_skipped_rows_never_pass(sc, tmp_path, monkeypatch):
+    from demo.acceptance import catalogue, oracle
+    empty = tmp_path / "clips"
+    empty.mkdir()
+    monkeypatch.setattr(sc, "CLIPS_DIR", empty)
+    s = catalogue.load_all(CATALOGUE)["c"]
+    rows = sc.segmentation_rows(s, oracle.Observation(transcript_lines=[("Alex", "x")]), {}, {})
+    assert [r.id for r in rows] == ["segmentation.c.wer", "segmentation.c.boundary_error",
+                                    "segmentation.c.share_short"]
+    assert all(r.status == "SKIPPED" and "de-parl-01.ref.txt" in r.evidence for r in rows)
 
 
 def test_missing_segmentation_threshold_exits_2_in_call_mode(sc, tmp_path, capsys, monkeypatch):

@@ -751,7 +751,56 @@ def test_no_expect_and_no_baseline_stt_exits_2(pf, tmp_path, capsys):
     assert "--expect-eou" in capsys.readouterr().err
 
 
-def test_committed_baseline_has_no_stt_yet_so_expect_is_required(pf, tmp_path, capsys):
+_PLAN_EOU = ('"seg-baseline 2000-01-01: lowest boundary_error of eou {0.5,1.0,2.0}, '
+             'max_delay 2.0, 2 repeats, gap profile track-a"')
+_PLAN_MD = '"docs/stt.md Speechmatics defaults (WER vs batch 0.098 -> 0.076)"'
+
+
+def test_baseline_stt_shows_measurement_id_from_plan_layout(pf, tmp_path):
+    p = tmp_path / "baseline.yaml"
+    p.write_text("stt:\n"
+                 f"  eou_silence: {{value: 1.0, measured_by: {_PLAN_EOU}}}\n"
+                 f"  max_delay: {{value: 2.0, measured_by: {_PLAN_MD}}}\n"
+                 "measurements:\n  - id: seg-baseline-2000-01-01\n", encoding="utf-8")
+    assert pf.baseline_stt(p, "eou_silence") == (1.0, "seg-baseline-2000-01-01")
+    assert pf.baseline_stt(p, "max_delay") == (2.0, "docs/stt.md Speechmatics defaults (WER vs batch 0.098 -> 0.076)".split(":")[0])
+
+
+def test_baseline_stt_without_matching_measurement_keeps_pre_colon_text(pf, tmp_path):
+    p = tmp_path / "baseline.yaml"
+    p.write_text("stt:\n"
+                 f"  eou_silence: {{value: 1.0, measured_by: {_PLAN_EOU}}}\n"
+                 "measurements:\n  - id: other\n", encoding="utf-8")
+    assert pf.baseline_stt(p, "eou_silence") == (1.0, "seg-baseline 2000-01-01")
+
+
+def test_baseline_stt_without_colon_uses_whole_string(pf, tmp_path):
+    p = tmp_path / "baseline.yaml"
+    p.write_text("stt:\n  eou_silence: {value: 1.0, measured_by: seg-baseline-x}\n",
+                 encoding="utf-8")
+    assert pf.baseline_stt(p, "eou_silence") == (1.0, "seg-baseline-x")
+
+
+def test_expected_evidence_names_measurement_id_only(pf, tmp_path, capsys):
+    p = tmp_path / "baseline.yaml"
+    p.write_text("stt:\n"
+                 f"  eou_silence: {{value: 1.0, measured_by: {_PLAN_EOU}}}\n"
+                 f"  max_delay: {{value: 2.0, measured_by: {_PLAN_MD}}}\n"
+                 "measurements:\n  - id: seg-baseline-2000-01-01\n", encoding="utf-8")
+    pf.main([*_stt_args(tmp_path), "--baseline", str(p)])
+    out = capsys.readouterr().out
+    assert "expected 1.0 (baseline seg-baseline-2000-01-01)" in out
+    assert "lowest boundary_error" not in out
+
+
+def test_unreadable_baseline_is_named_distinct_from_missing_stt(pf, tmp_path, capsys):
+    bad = tmp_path / "baseline.yaml"
+    bad.write_text("stt: [unclosed\n", encoding="utf-8")
     with pytest.raises(SystemExit) as e:
-        pf.main(_stt_args(tmp_path))
+        pf.main([*_stt_args(tmp_path), "--baseline", str(bad)])
     assert e.value.code == 2
+    err = capsys.readouterr().err
+    assert "unreadable or invalid (" in err and "no stt" not in err
+    with pytest.raises(SystemExit):
+        pf.main([*_stt_args(tmp_path), "--baseline", str(tmp_path / "absent.yaml")])
+    assert "unreadable or invalid (FileNotFoundError)" in capsys.readouterr().err
