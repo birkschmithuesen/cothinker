@@ -1,0 +1,2 @@
+{"v": 1, "person": "mara", "intent_id": "queue:room", "kind": "tap", "payload": {"op": "next_person"}, "at": "2026-01-10T10:00:05+00:00"}
+{"v": 1, "person": "mara", "intent_id": "queue:room", "kind": "tap", "payload": {"op": "next_person"}, "at": "2026-01-10T10:00:06+00:00"}
