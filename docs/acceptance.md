@@ -289,7 +289,7 @@ gate on the host decides go or no-go from them.
 ```
 python demo/acceptance/preflight.py \
     --consumer-unit <consumer-unit> \
-    --expect-eou <seconds> --expect-max-delay <seconds> \
+    [--expect-eou <seconds>] [--expect-max-delay <seconds>] \
     --unit <unit> [--unit <unit> ...] \
     --stt-log <stt log> --consumer-log <consumer log> --template <template> \
     --out <reports-dir>
@@ -440,6 +440,57 @@ or hardware key that the human unlocks. The gate therefore reports which check
 it did and never calls the result "secure". The rule is that an agent never
 writes the acceptance file, and a review that finds an agent-authored entry
 treats the run as NO-GO.
+
+## Segmentation
+
+Natural speech must reach the stage as sentence-sized transcript lines.
+Scenario c (a committed clip with a reference text,
+`clips/<id>.ref.txt`, one sentence per line) therefore also emits
+`segmentation.<scenario>.wer`, `.boundary_error` and `.share_short` rows in
+`--via call` mode.
+
+**Unit scored.** One speech-to-text final is one `## Rohtranskript` line of
+the session protocol. The consumer neither merges nor splits finals (unless
+the opt-in `--speaker-split` is used), so the lines scored are the finals as
+the speech-to-text service cut them.
+
+**Metrics** (`demo/acceptance/segmentation.py`, lower is better for all
+bounded ones):
+
+- WER of all lines joined against the reference text, via `jiwer`.
+- Sentence-boundary precision, recall and F1: the end of each hypothesis line
+  is projected onto the reference words through the `jiwer` alignment and
+  matched against the reference sentence ends with a tolerance of one word.
+  `boundary_error` is 1 - F1.
+- Fragmentation: median line length in characters, the share of lines
+  without a sentence end, and the share of short lines (under 15
+  characters, `share_short`).
+
+**Threshold rule.** A bound is the maximum over the repeats of the chosen
+configuration plus the larger of the observed spread and 0.02. Thresholds
+are committed only if the pre-fix setting (end-of-utterance silence 0.5 s)
+exceeds at least one bound; otherwise `derive_bounds` raises `NotSeparated`
+and nothing is committed. Bounds are read as `baseline:segmentation.<metric>`
+(`wer`, `boundary_error`, `share_short`) from `baseline.yaml` `thresholds`.
+
+**Re-measuring.** `python -m demo.acceptance.seg_run` starts its own, second
+speech-to-text instance on a private port pair (it refuses the live ports
+5051 and 5053 and never restarts or reconfigures the live service), feeds
+one clip in real time and appends one numeric JSON line per run. Run it per
+configuration and repeat, then derive the bounds. Private excerpts are
+passed only by path with `--private`; only numbers are written. The chosen
+`eou_silence` and `max_delay` go to `baseline.yaml` as
+`stt.eou_silence` / `stt.max_delay` entries
+(`{value: <number>, measured_by: <measurement id>}`); preflight then uses
+them as the expected values and prints `expected <v> (baseline <id>)`.
+
+**Until the measurement is committed**, `baseline.yaml` has no segmentation
+thresholds and no `stt` entry: pass the three bounds with
+`--threshold segmentation.wer=<v>` (and `.boundary_error`, `.share_short`)
+to a `--via call` run, and `--expect-eou` / `--expect-max-delay` to
+preflight. Without them the run exits 2 before anything starts. A
+`--via transcript` run cannot render the clip and needs no segmentation
+bounds.
 
 ## Audio
 
