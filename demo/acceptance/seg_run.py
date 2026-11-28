@@ -49,7 +49,9 @@ POST_FEED_COLLECT_S = 10.0
 STARTUP_WAIT_S = 120.0
 STOP_GRACE_S = 10.0
 COLLECTOR_JOIN_S = 5.0
-CONNECT_WAIT_S = 10.0
+# Must exceed the 15 s SSE keep-alive in stt/fundusapps/stt_server/app.py: /events sends
+# its first bytes only with the first event or that keep-alive.
+CONNECT_WAIT_S = 20.0
 # Silent-stream bound of the SSE read; a timeout fails the run (never a partial score).
 SSE_READ_TIMEOUT_S = 60.0
 RATE = 16000
@@ -284,8 +286,13 @@ def main(argv=None) -> int:
     try:
         line = _run(a)
     except (RuntimeError, OSError, subprocess.CalledProcessError, KeyError) as e:
-        # Type only: a message could carry a private path.
-        print(f"run failed: {type(e).__name__}", file=sys.stderr)
+        # The harness's own RuntimeErrors carry no path or text, so their message is
+        # shown (not in --private mode). Anything else: type only, a message could
+        # carry a private path.
+        if type(e) is RuntimeError and not a.private:
+            print(f"run failed: RuntimeError: {e}", file=sys.stderr)
+        else:
+            print(f"run failed: {type(e).__name__}", file=sys.stderr)
         return 1
     with open(a.out, "a", encoding="utf-8") as f:
         f.write(json.dumps(line, sort_keys=True) + "\n")
