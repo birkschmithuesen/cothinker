@@ -1,0 +1,22 @@
+# CoThinker — surfaces/guest_view design-gate state list (issue #111)
+#
+# `tools/design_gate/reference_diff.load_states` reads the `states` array
+# below; a later Design-Signoff task (not this one) binds reference PNGs
+# to these names in reference/manifest.toml. Each `[[state]]` row names a
+# static fixture a reviewer can point `tools/design_gate/render.py` at
+# directly as a `file://` URL from the repository root, e.g.:
+#
+#   python3 -m tools.design_gate.render \
+#       "file://$(pwd)/surfaces/guest_view/static/states/empty.html" out.png
+
+states = ["empty", "released"]
+
+[[state]]
+id = "empty"
+url = "surfaces/guest_view/static/states/empty.html"
+note = "nothing released yet, or the release has been withdrawn"
+
+[[state]]
+id = "released"
+url = "surfaces/guest_view/static/states/released.html"
+note = "an operator-released artefact: version, quote, prologue"
