@@ -183,6 +183,34 @@ def test_repeat_below_one_refused(tmp_path):
                          "--out", str(tmp_path / "o"), "--repeat", "0"]) == 2
 
 
+def _fail_with(monkeypatch, exc, argv):
+    def boom(a):
+        raise exc
+    monkeypatch.setattr(seg_run, "_run", boom)
+    monkeypatch.setattr(seg_run, "_port_in_use", lambda p: False)
+    return seg_run.main(argv)
+
+
+def test_runtime_error_message_printed(monkeypatch, capsys):
+    argv = _with(clip="demo/acceptance/seg_run.py", ref="demo/acceptance/seg_run.py")
+    assert _fail_with(monkeypatch, RuntimeError("no final events collected"), argv) == 1
+    assert "RuntimeError: no final events collected" in capsys.readouterr().err
+
+
+def test_runtime_error_message_hidden_in_private(monkeypatch, capsys):
+    argv = _with() + ["--private"]
+    assert _fail_with(monkeypatch, RuntimeError("secret"), argv) == 1
+    err = capsys.readouterr().err
+    assert "RuntimeError" in err and "secret" not in err
+
+
+def test_other_errors_type_only(monkeypatch, capsys):
+    argv = _with(clip="demo/acceptance/seg_run.py", ref="demo/acceptance/seg_run.py")
+    assert _fail_with(monkeypatch, OSError("/private/path"), argv) == 1
+    err = capsys.readouterr().err
+    assert "OSError" in err and "/private" not in err
+
+
 def _run_args(tmp_path, **kw):
     import types
     ref = tmp_path / "r.txt"
