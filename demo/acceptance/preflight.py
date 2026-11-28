@@ -262,9 +262,13 @@ def baseline_stt(path: Path, key: str):
     An entry is `{value: <number>, measured_by: <text>}`; the id shown is the
     `measured_by` text before the first ':' (see `_measurement_id`), for
     example `seg-baseline-<date>`. Returns None when the entry is absent, and
-    raises OSError / yaml.YAMLError when the file cannot be read."""
+    raises OSError / yaml.YAMLError when the file cannot be read or is not
+    a mapping (or its `stt` is not)."""
     data = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
-    entry = (data.get("stt") or {}).get(key)
+    stt = data.get("stt") if isinstance(data, dict) else None
+    if not isinstance(data, dict) or not (stt is None or isinstance(stt, dict)):
+        raise yaml.YAMLError("baseline root and `stt` must be mappings")
+    entry = (stt or {}).get(key)
     if not isinstance(entry, dict) or not isinstance(entry.get("value"), (int, float)):
         return None
     return float(entry["value"]), _measurement_id(
@@ -594,7 +598,7 @@ def main(argv=None) -> int:
     sources = {}
     for key, flag, attr in (("eou", "--expect-eou", "expect_eou"),
                             ("max_delay", "--expect-max-delay", "expect_max_delay")):
-        if getattr(a, attr) is None:
+        if a.stt_log and getattr(a, attr) is None:
             name = "eou_silence" if key == "eou" else "max_delay"
             try:
                 found = baseline_stt(Path(a.baseline), name)

@@ -476,8 +476,12 @@ and nothing is committed. Bounds are read as `baseline:segmentation.<metric>`
 **Re-measuring.** `python -m demo.acceptance.seg_run` starts its own, second
 speech-to-text instance on a private port pair (it refuses the live ports
 5051 and 5053 and never restarts or reconfigures the live service), feeds
-one clip in real time and appends one numeric JSON line per run. Run it per
-configuration and repeat, then derive the bounds. Private excerpts are
+one clip in real time and appends one numeric JSON line per run. The
+instance writes its own log into a temporary folder, never into the live
+service's log. Run it per configuration and repeat, passing `--repeat 1|2`
+for baseline runs (the line carries `"repeat": N`, or `null` without the
+flag), then derive the bounds; the derive step groups the lines by
+(`eou`, `repeat`). Private excerpts are
 passed only by path with `--private`; only numbers are written. The chosen
 `eou_silence` and `max_delay` go to `baseline.yaml` as
 `stt.eou_silence` / `stt.max_delay` entries
@@ -485,8 +489,10 @@ passed only by path with `--private`; only numbers are written. The chosen
 preflight then uses them as the expected values and prints
 `expected <v> (baseline <id>)`, where `<id>` is the `measured_by` text before
 the first `:` (spaces become `-` when that matches a `measurements[].id`).
-A baseline file that cannot be read is reported as such, not as a missing
-measurement.
+A baseline file that cannot be read (or whose root or `stt` is not a
+mapping) is reported as such, not as a missing measurement. The baseline
+fallback applies only when `--stt-log` is given; without an STT check neither
+expected value is needed.
 
 **Until the measurement is committed**, `baseline.yaml` has no segmentation
 thresholds and no `stt` entry: pass the three bounds with
