@@ -196,10 +196,20 @@ def _port_in_use(port: int) -> bool:
         return False
 
 
+def stt_env(base: dict, port: int, pcm_port: int) -> dict:
+    """Environment of the second STT instance: the host, port, PCM source and sample
+    rate its config requires (a scratch checkout has no stt/.env to supply them)."""
+    env = dict(base)
+    env["STT_HOST"] = "127.0.0.1"
+    env["STT_PORT"] = str(port)
+    env["SST_AUDIO_DEVICES"] = f"tcp:127.0.0.1:{pcm_port}"
+    env["STT_AUDIO_DEVICES_SR"] = str(RATE)
+    return env
+
+
 def _run(a) -> dict:
     ref_text = Path(a.ref).read_text(encoding="utf-8")
-    env = dict(os.environ)
-    env["SST_AUDIO_DEVICES"] = f"tcp:127.0.0.1:{a.pcm_port}"
+    env = stt_env(dict(os.environ), a.port, a.pcm_port)
     with tempfile.TemporaryDirectory() as td:
         # Decode and validate the clip before the (paid) child is started.
         wav = Path(td) / "feed.wav"
