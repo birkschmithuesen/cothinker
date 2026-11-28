@@ -603,14 +603,20 @@ def run_call(s, args, workdir: Path, baseline: Optional[dict] = None):
 SEGMENTATION_METRICS = ("wer", "boundary_error", "share_short")
 
 
+def _clip_id(s) -> Optional[str]:
+    """Id of the scenario's first `clip:` step, or None when it has none."""
+    return next((st["clip"] for st in s.timeline if "clip" in st), None)
+
+
 def clip_reference(s) -> Optional[str]:
     """Reference text (`clips/<id>.ref.txt`, one sentence per line) of the
-    scenario's first `clip:` step, or None when it has none."""
-    for st in s.timeline:
-        if "clip" in st:
-            ref = CLIPS_DIR / f"{st['clip']}.ref.txt"
-            return ref.read_text(encoding="utf-8") if ref.is_file() else None
-    return None
+    scenario's first `clip:` step, or None when it has none or the file is
+    missing."""
+    cid = _clip_id(s)
+    if cid is None:
+        return None
+    ref = CLIPS_DIR / f"{cid}.ref.txt"
+    return ref.read_text(encoding="utf-8") if ref.is_file() else None
 
 
 def segmentation_keys(scenarios) -> set:
@@ -627,8 +633,12 @@ def segmentation_rows(s, obs, baseline: dict, overrides: dict) -> list:
     comes from `catalogue.resolve` (baseline or `--threshold`), never a default."""
     from demo.acceptance import catalogue, segmentation
     ref = clip_reference(s)
-    if ref is None or "transcript" not in s.expect:
+    if "transcript" not in s.expect or _clip_id(s) is None:
         return []
+    if ref is None:
+        return [Check(f"segmentation.{s.id}.{m}", "SKIPPED",
+                      f"no reference text clips/{_clip_id(s)}.ref.txt")
+                for m in SEGMENTATION_METRICS]
     lines = [t for _, t in obs.transcript_lines]
     rows = []
     scores = segmentation.score_clip(ref, lines) if lines else None
