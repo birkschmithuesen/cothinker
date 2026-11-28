@@ -48,6 +48,9 @@ POST_FEED_COLLECT_S = 10.0
 # Bounded wait for the second instance to answer on its port.
 STARTUP_WAIT_S = 120.0
 STOP_GRACE_S = 10.0
+CONNECT_WAIT_S = 10.0
+# Silent-stream bound of the SSE read; a timeout fails the run (never a partial score).
+SSE_READ_TIMEOUT_S = 60.0
 RATE = 16000
 GENERIC_LABEL = "clip"
 
@@ -81,7 +84,8 @@ def stt_command(stt_python: str, *, port: int, eou: float, max_delay: float,
                 pcm_port: int | None = None) -> list[str]:
     cmd = [stt_python, "-m", "fundusapps.stt_server", "--host", "127.0.0.1", "--port", str(port)]
     if pcm_port is not None:  # the .env of stt/ wins over the environment
-        cmd += ["--audio_devices", f"tcp:127.0.0.1:{pcm_port}"]
+        # One token: `--audio_devices` is nargs='+' and would swallow the backend name.
+        cmd.append(f"--audio_devices=tcp:127.0.0.1:{pcm_port}")
     return cmd + ["speechmatics-rt", "--language", "de", "--max-delay", str(max_delay),
                   "--eou-silence", str(eou), "--max-speakers", "10"]
 
@@ -135,54 +139,96 @@ def _prepare_wav(clip: Path, gaps, seed, ffmpeg: str, out: Path) -> float:
     return len(pcm) / 2 / RATE / 60.0
 
 
-def _collect(port: int, finals: list[str], stop: threading.Event, ready: threading.Event) -> None:
+class Collector:
+    """Collects `final` texts from an SSE stream; never hides a truncation.
+
+    `settled` is set once the connection is up or has failed; `connected`
+    tells which. `done` is set when the collector ends. `errors` holds the
+    exception type name if the stream broke or ended before `stop` was set.
+    """
+
+    def __init__(self, open_stream):
+        self.open_stream = open_stream
+        self.finals: list[str] = []
+        self.stop = threading.Event()
+        self.connected = threading.Event()
+        self.settled = threading.Event()
+        self.done = threading.Event()
+        self.errors: list[str] = []
+
+    def run(self) -> None:
+        try:
+            with self.open_stream() as resp:
+                self.connected.set()
+                self.settled.set()
+                for text in sse_final_texts(resp):
+                    self.finals.append(text)
+                    if self.stop.is_set():
+                        break
+                else:
+                    if not self.stop.is_set():
+                        self.errors.append("StreamEnded")
+        except OSError as e:  # includes the read timeout
+            if not self.stop.is_set():
+                self.errors.append(type(e).__name__)
+        finally:
+            self.settled.set()
+            self.done.set()
+
+    def check(self) -> None:
+        """Raise unless the collection is complete enough to score."""
+        if not self.connected.is_set():
+            raise RuntimeError("SSE connection was not established")
+        if self.errors:
+            raise RuntimeError(f"collection truncated ({self.errors[0]})")
+        if not self.finals:
+            raise RuntimeError("no final events collected")
+
+
+def _port_in_use(port: int) -> bool:
     try:
-        with urllib.request.urlopen(f"http://127.0.0.1:{port}/events", timeout=30) as resp:
-            ready.set()
-            # Read line by line; the socket timeout bounds a silent stream.
-            for text in sse_final_texts(resp):
-                finals.append(text)
-                if stop.is_set():
-                    break
+        with socket.create_connection(("127.0.0.1", port), timeout=1.0):
+            return True
     except OSError:
-        pass
-    finally:
-        ready.set()
+        return False
 
 
 def _run(a) -> dict:
     ref_text = Path(a.ref).read_text(encoding="utf-8")
     env = dict(os.environ)
     env["SST_AUDIO_DEVICES"] = f"tcp:127.0.0.1:{a.pcm_port}"
-    child = subprocess.Popen(
-        stt_command(a.stt_python, port=a.port, eou=a.eou, max_delay=a.max_delay,
-                    pcm_port=a.pcm_port),
-        cwd=str(STT_DIR), env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    finals: list[str] = []
-    stop = threading.Event()
-    try:
-        if not _wait_port(a.port, child, STARTUP_WAIT_S):
-            raise RuntimeError("second STT instance did not answer on its port in time")
-        ready = threading.Event()
-        t = threading.Thread(target=_collect, args=(a.port, finals, stop, ready), daemon=True)
-        t.start()
-        ready.wait(10.0)
-        with tempfile.TemporaryDirectory() as td:
-            wav = Path(td) / "feed.wav"
-            minutes = _prepare_wav(Path(a.clip), a.gaps, a.seed, a.ffmpeg, wav)
+    with tempfile.TemporaryDirectory() as td:
+        # Decode and validate the clip before the (paid) child is started.
+        wav = Path(td) / "feed.wav"
+        minutes = _prepare_wav(Path(a.clip), a.gaps, a.seed, a.ffmpeg, wav)
+        child = subprocess.Popen(
+            stt_command(a.stt_python, port=a.port, eou=a.eou, max_delay=a.max_delay,
+                        pcm_port=a.pcm_port),
+            cwd=str(STT_DIR), env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        col = Collector(lambda: urllib.request.urlopen(
+            f"http://127.0.0.1:{a.port}/events", timeout=SSE_READ_TIMEOUT_S))
+        try:
+            if not _wait_port(a.port, child, STARTUP_WAIT_S):
+                raise RuntimeError("second STT instance did not answer on its port in time")
+            threading.Thread(target=col.run, daemon=True).start()
+            col.settled.wait(CONNECT_WAIT_S)
+            if not col.connected.is_set():
+                raise RuntimeError("SSE connection was not established")
             feed = [a.stt_python, "-m", "fundusapps.bbb_tap.feed_wav", str(wav),
                     "--pcm", f"tcp:127.0.0.1:{a.pcm_port}"]
             rc = subprocess.run(feed, cwd=str(STT_DIR), stdout=subprocess.DEVNULL,
                                 stderr=subprocess.DEVNULL).returncode
             if rc != 0:
                 raise RuntimeError(f"feed_wav failed (exit {rc})")
-        time.sleep(POST_FEED_COLLECT_S)
-        stop.set()
-    finally:
-        _stop(child)
+            col.done.wait(POST_FEED_COLLECT_S)  # returns early if the collector died
+            col.stop.set()
+        finally:
+            col.stop.set()
+            _stop(child)
+    col.check()
     label = a.label or (GENERIC_LABEL if a.private else Path(a.clip).stem)
     return result_line(label=label, eou=a.eou, max_delay=a.max_delay, gaps=a.gaps,
-                       seed=a.seed, minutes=minutes, finals=list(finals), ref_text=ref_text)
+                       seed=a.seed, minutes=minutes, finals=list(col.finals), ref_text=ref_text)
 
 
 def main(argv=None) -> int:
@@ -211,6 +257,11 @@ def main(argv=None) -> int:
     if not a.private and not (_inside_repo(Path(a.clip)) and _inside_repo(Path(a.ref))):
         print("--clip/--ref must be inside the repo unless --private", file=sys.stderr)
         return 2
+    for port in (a.port, a.pcm_port):
+        if _port_in_use(port):
+            print("refused: a port is already in use (never talk to a foreign instance)",
+                  file=sys.stderr)
+            return 2
     try:
         line = _run(a)
     except (RuntimeError, OSError, subprocess.CalledProcessError, KeyError) as e:
