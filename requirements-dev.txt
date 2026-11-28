@@ -1,2 +1,5 @@
 numpy
 Pillow
+
+# demo/acceptance/segmentation.py: word-error-rate and alignment.
+jiwer==4.0.0

@@ -10,8 +10,7 @@ from dataclasses import dataclass, field
 
 from .catalogue import Scenario, resolve
 from .report import Check
-
-_END_PUNCT = (".", "!", "?", "…")
+from .segmentation import share_no_sentence_end
 
 
 @dataclass
@@ -23,20 +22,6 @@ class Observation:
     agenda_lines: list[str] = field(default_factory=list)
     mode: str = "call"
     audio_evidence: str = ""
-
-
-def _ends_sentence(text: str) -> bool:
-    # Strip trailing closing quotes/brackets, then look for sentence punctuation.
-    t = text.rstrip().rstrip("\"'“”‘’»«)]")
-    return t.endswith(_END_PUNCT)
-
-
-def share_no_sentence_end(lines: list[str]) -> float:
-    """Share of non-empty lines that do not end with sentence-ending punctuation."""
-    texts = [ln.strip() for ln in lines if ln and ln.strip()]
-    if not texts:
-        return 1.0
-    return sum(1 for t in texts if not _ends_sentence(t)) / len(texts)
 
 
 _FOLD = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss"})
