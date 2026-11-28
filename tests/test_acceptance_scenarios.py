@@ -97,7 +97,7 @@ def test_evaluate_scenario_a_fails_on_wrong_call_count(sc):
         keywords=["Infrastruktur", "Server", "Oberflaechen"],
         snapshot_during=None, snapshot_after=None)
     assert check.status == "FAIL"
-    assert "calls=2" in check.text
+    assert "calls=2" in check.evidence
 
 
 def test_evaluate_scenario_a_fails_on_missing_keyword(sc):
@@ -108,7 +108,7 @@ def test_evaluate_scenario_a_fails_on_missing_keyword(sc):
         keywords=["Infrastruktur", "Server", "Oberflaechen"],
         snapshot_during=None, snapshot_after=None)
     assert check.status == "FAIL"
-    assert "Server" in check.text
+    assert "Server" in check.evidence
 
 
 def test_evaluate_scenario_a_listen_skipped_when_absent(sc):
@@ -119,7 +119,7 @@ def test_evaluate_scenario_a_listen_skipped_when_absent(sc):
         keywords=["Infrastruktur", "Server", "Oberflaechen"],
         snapshot_during={}, snapshot_after={})
     assert check.status == "PASS"
-    assert "feature not merged yet" in check.text
+    assert "feature not merged yet" in check.evidence
 
 
 def test_evaluate_scenario_a_listen_checked_when_present_ok(sc):
@@ -131,7 +131,7 @@ def test_evaluate_scenario_a_listen_checked_when_present_ok(sc):
         snapshot_during={"listen": {"state": "listening"}},
         snapshot_after={"listen": {"state": "idle"}})
     assert check.status == "PASS"
-    assert "listen" in check.text
+    assert "listen" in check.evidence
 
 
 def test_evaluate_scenario_a_listen_checked_when_present_bad(sc):
@@ -143,7 +143,7 @@ def test_evaluate_scenario_a_listen_checked_when_present_bad(sc):
         snapshot_during={"listen": {"state": "idle"}},
         snapshot_after={"listen": {"state": "idle"}})
     assert check.status == "FAIL"
-    assert "listen" in check.text
+    assert "listen" in check.evidence
 
 
 # ------------------------------------------------------------------- agenda matching
@@ -187,7 +187,7 @@ def test_evaluate_scenario_b_fails_without_agenda_line_in_answer(sc):
         call_answer="Robo sagt dazu leider gar nichts Passendes.",
         agenda_text="Budget und Zeitplan besprechen\n")
     assert check.status == "FAIL"
-    assert "Robo sagt" in check.text
+    assert "Robo sagt" in check.evidence
 
 
 # ------------------------------------------------------------- mid-sentence share
@@ -227,7 +227,7 @@ def test_evaluate_scenario_c_pass_under_threshold(sc):
     )
     check = sc.evaluate_scenario_c(protocol_text=protocol, mid_sentence_max=0.5)
     assert check.status == "PASS"
-    assert "count=4" in check.text
+    assert "count=4" in check.evidence
 
 
 def test_evaluate_scenario_c_fails_over_threshold(sc):
@@ -239,14 +239,14 @@ def test_evaluate_scenario_c_fails_over_threshold(sc):
     )
     check = sc.evaluate_scenario_c(protocol_text=protocol, mid_sentence_max=0.2)
     assert check.status == "FAIL"
-    assert "count=3" in check.text
+    assert "count=3" in check.evidence
 
 
 def test_evaluate_scenario_c_fails_without_finals(sc):
     check = sc.evaluate_scenario_c(protocol_text="## Rohtranskript\n",
                                    mid_sentence_max=0.2)
     assert check.status == "FAIL"
-    assert "no finals" in check.text
+    assert "no finals" in check.evidence
 
 
 def test_evaluate_scenario_c_reports_segments_delta_as_info_only(sc):
@@ -258,7 +258,7 @@ def test_evaluate_scenario_c_reports_segments_delta_as_info_only(sc):
     check = sc.evaluate_scenario_c(protocol_text=protocol, mid_sentence_max=0.5,
                                    segments=5)
     assert check.status == "PASS"
-    assert "|count-segments|=3" in check.text
+    assert "|count-segments|=3" in check.evidence
 
 
 # --------------------------------------------------------------- headline check
@@ -332,7 +332,7 @@ def test_run_scenario_a_skipped_without_wav(sc, tmp_path):
                        "--session-dir", "d", "--scenarios", "a"])
     check = sc.run_scenario("a", a)
     assert check.status == "SKIPPED"
-    assert "a.wav" in check.text
+    assert "a.wav" in check.evidence
 
 
 def test_run_scenario_b_skipped_without_agenda_file(sc, tmp_path):
@@ -343,4 +343,286 @@ def test_run_scenario_b_skipped_without_agenda_file(sc, tmp_path):
                        "--session-dir", "d", "--scenarios", "b"])
     check = sc.run_scenario("b", a)
     assert check.status == "SKIPPED"
-    assert "agenda-file" in check.text
+    assert "agenda-file" in check.evidence
+
+
+def test_main_binds_to_preflight_report(sc, tmp_path, monkeypatch, capsys):
+    from demo.acceptance import report
+    pre = report.Report("pre9", fingerprint={"digest": "abcdef0123456789", "parts": {}})
+    pre.write(tmp_path / "pre")
+    monkeypatch.setattr(sc, "run_scenario",
+                        lambda name, args: report.Check(name, "PASS", "ok"))
+    rc = sc.main(["--audio-dir", "x", "--url-file", "u", "--cdp-port", "1",
+                  "--snapshot-url", "s", "--token-file", "t", "--consumer-log", "l",
+                  "--session-dir", "d", "--scenarios", "a",
+                  "--preflight-report", str(tmp_path / "pre" / "report.json"),
+                  "--out", str(tmp_path / "run")])
+    assert rc == 0
+    assert "PASS fingerprint.bound:" in capsys.readouterr().out
+    data = json.loads((tmp_path / "run" / "report.json").read_text())
+    assert data["preflight_run_id"] == "pre9"
+    assert data["tool"] == "scenarios"
+
+
+# ------------------------------------------------------- catalogue runner (2.6)
+
+CATALOGUE = ACC / "scenarios"
+
+
+def test_catalogue_missing_threshold_exits_2_before_any_run(sc, tmp_path, capsys, monkeypatch):
+    from demo.acceptance import replay
+    monkeypatch.setattr(replay, "run", lambda *a, **k: pytest.fail("must not run"))
+    rc = sc.main(["--catalogue", str(CATALOGUE), "--via", "transcript",
+                  "--only", "c", "--out", str(tmp_path / "run")])
+    assert rc == 2
+    err = capsys.readouterr().err
+    assert "missing threshold(s)" in err
+    assert "scenario.share_no_sentence_end" in err
+
+
+def test_catalogue_transcript_threshold_override_skips_clip_scenario(sc, tmp_path, capsys):
+    rc = sc.main(["--catalogue", str(CATALOGUE), "--via", "transcript", "--only", "c",
+                  "--threshold", "scenario.share_no_sentence_end=0.5",
+                  "--out", str(tmp_path / "run")])
+    assert rc == 0
+    out = capsys.readouterr().out
+    assert "SKIPPED scenario.c.transcript: scenario uses an audio clip" in out
+
+
+def test_catalogue_transcript_run_of_h_without_judge(sc, tmp_path, capsys):
+    rc = sc.main(["--catalogue", str(CATALOGUE), "--via", "transcript", "--only", "h",
+                  "--speed", "4.0", "--out", str(tmp_path / "run")])
+    assert rc == 0
+    data = json.loads((tmp_path / "run" / "report.json").read_text())
+    by_id = {c["id"]: c for c in data["checks"]}
+    assert by_id["scenario.h.lane_calls"]["status"] == "PASS"
+    assert "scenario.h.regression" in by_id
+    assert data["judge"] is None
+    assert data["tool"] == "scenarios"
+    assert "PASS scenario.h.lane_calls:" in capsys.readouterr().out
+
+
+def test_catalogue_replay_exception_becomes_fail_row(sc, tmp_path, capsys, monkeypatch):
+    from demo.acceptance import replay
+
+    def boom(s, **kw):
+        raise TimeoutError("too slow")
+    monkeypatch.setattr(replay, "run", boom)
+    rc = sc.main(["--catalogue", str(CATALOGUE), "--via", "transcript", "--only", "h",
+                  "--out", str(tmp_path / "run")])
+    assert rc == 1
+    assert "FAIL scenario.h.regression: replay failed: TimeoutError" in capsys.readouterr().out
+
+
+_CALL_BASE = ["--catalogue", str(CATALOGUE), "--via", "call", "--base-url", "http://x",
+              "--token-file", "t", "--piper-voice-alex", "a", "--piper-voice-sam", "s"]
+
+
+def test_call_mode_requires_consumer_log_for_lane_calls(sc, tmp_path, capsys):
+    with pytest.raises(SystemExit) as e:
+        sc.parse_args([*_CALL_BASE, "--only", "h", "--out", str(tmp_path)])
+    assert e.value.code == 2
+    assert "--consumer-log" in capsys.readouterr().err
+
+
+def test_call_mode_requires_session_dir_for_transcript(sc, tmp_path, capsys):
+    with pytest.raises(SystemExit) as e:
+        sc.parse_args([*_CALL_BASE, "--only", "c", "--consumer-log", "l",
+                       "--out", str(tmp_path)])
+    assert e.value.code == 2
+    assert "--session-dir" in capsys.readouterr().err
+
+
+def test_call_mode_accepts_sources_when_given(sc, tmp_path):
+    args = sc.parse_args([*_CALL_BASE, "--only", "c", "--consumer-log", "l",
+                          "--session-dir", "d", "--audio-dir", "a", "--out", str(tmp_path)])
+    assert args.via == "call"
+
+
+def test_catalogue_judge_flags_are_all_or_none(sc, tmp_path, capsys):
+    with pytest.raises(SystemExit) as e:
+        sc.parse_args(["--catalogue", str(CATALOGUE), "--via", "transcript",
+                       "--out", str(tmp_path), "--judge-model", "m"])
+    assert e.value.code == 2
+    err = capsys.readouterr().err
+    assert "--judge-endpoint" in err and "--judge-max-tokens" in err
+
+
+def test_catalogue_unknown_only_id_exits_2(sc, tmp_path, capsys):
+    rc = sc.main(["--catalogue", str(CATALOGUE), "--via", "transcript",
+                  "--only", "zz", "--out", str(tmp_path / "run")])
+    assert rc == 2
+    assert "zz" in capsys.readouterr().err
+
+
+def test_legacy_flags_still_required_without_catalogue(sc):
+    with pytest.raises(SystemExit) as e:
+        sc.parse_args(["--scenarios", "a"])
+    assert e.value.code == 2
+
+
+def test_step_starts_places_steps_by_duration_and_overlap(sc):
+    timeline = (
+        {"speaker": "Alex", "say": "x"},
+        {"pause": 2.0},
+        {"speaker": "Sam", "say": "y", "overlap_prev_s": 0.5},
+    )
+    # durations are keyed by timeline index of each spoken step
+    starts, total = sc.step_starts(timeline, {0: 3.0, 2: 1.0})
+    assert starts == {0: 0.0, 2: 4.5}
+    assert total == pytest.approx(5.5)
+
+
+# ------------------------------------------------- call mode: scenario window
+
+def test_fresh_answers_ignores_the_previous_scenarios_answer(sc):
+    samples = ["old", "old", None, "new", "new", "newer"]
+    assert sc.fresh_answers(samples, "old") == ["new", "newer"]
+
+
+def test_fresh_answers_empty_when_nothing_new(sc):
+    assert sc.fresh_answers(["old", ""], " old ") == []
+
+
+def test_after_mark_keeps_only_new_entries(sc):
+    assert sc.after_mark(["a", "b", "c"], 2) == ["c"]
+    assert sc.after_mark(["a"], 5) == []
+
+
+def _fake_run_env(sc, monkeypatch, tmp_path, snaps, protocols, order_logs):
+    """Drive run_call with a fake e2e: no deployment, no audio, no clock."""
+    from demo.acceptance import e2e
+    state = {"snap": iter(snaps), "last": snaps[-1], "t": 0.0}
+
+    def fetch(base, token):
+        try:
+            state["last"] = next(state["snap"])
+        except StopIteration:
+            pass
+        return state["last"]
+    monkeypatch.setattr(e2e, "fetch_snapshot", fetch)
+    monkeypatch.setattr(e2e, "start_participants", lambda *a, **k: "procs")
+    monkeypatch.setattr(e2e, "collect_participants", lambda *a, **k: None)
+    monkeypatch.setattr(sc, "_scenario_wavs", lambda s, a, w: ({"Alex": 1, "Sam": 2}, 4.0))
+    monkeypatch.setattr(sc, "apply_gaps", lambda s, p, b: "gaps: profile=x seed=1 injected=2")
+
+    class Clock:
+        def sleep(self, n):
+            state["t"] += n
+
+        def time(self):
+            return state["t"]
+    monkeypatch.setattr(sc, "time", Clock())
+    sess = tmp_path / "sess"
+    sess.mkdir()
+    proto = iter(protocols)
+    cur = {"p": protocols[0]}
+    real_read = sc._read_protocol
+
+    def read_protocol(args):
+        try:
+            cur["p"] = next(proto)
+        except StopIteration:
+            pass
+        (sess / "protokoll.md").write_text(cur["p"], encoding="utf-8")
+        return real_read(args)
+    monkeypatch.setattr(sc, "_read_protocol", read_protocol)
+    log = tmp_path / "consumer.log"
+    log.write_text(order_logs, encoding="utf-8")
+    tok = tmp_path / "tok"
+    tok.write_text("secret\n")
+    import argparse
+    return argparse.Namespace(
+        token_file=str(tok), base_url="http://x", consumer_log=str(log),
+        session_dir=str(sess), agenda_file=None, chrome="c")
+
+
+def test_run_call_only_observes_the_scenarios_own_window(sc, tmp_path, monkeypatch):
+    from demo.acceptance import catalogue
+    s = catalogue.load_all(CATALOGUE)["g"]
+    old_proto = ("### 10:00 Old topic\n\n**Rohtranskript**\n"
+                 "- **10:00** *Alex:* Alte Zeile.\n")
+    new_proto = old_proto + ("### 10:05 New topic\n\n"
+                             "- **10:05** *Sam:* Neue Zeile.\n")
+    snap_old = {"call_answer": "stale answer", "history": [{"title": "Old topic"}]}
+    snap_new = {"call_answer": "fresh answer",
+                "history": [{"title": "Old topic"}, {"title": "New topic"}]}
+    args = _fake_run_env(sc, monkeypatch, tmp_path, [snap_old, snap_old, snap_new],
+                         [old_proto, new_proto, new_proto],
+                         "x — ORDER\n")
+    obs = sc.run_call(s, args, tmp_path / "w")
+    assert obs.answers == ["fresh answer"]
+    assert obs.topics == ["New topic"]
+    assert all("Alte" not in t for _, t in obs.transcript_lines)
+    assert obs.lane_calls == []
+    assert obs.mode == "call"
+    assert obs.audio_evidence == "gaps: profile=x seed=1 injected=2"
+
+
+def test_run_call_no_new_answer_when_the_old_one_stays(sc, tmp_path, monkeypatch):
+    from demo.acceptance import catalogue
+    s = catalogue.load_all(CATALOGUE)["g"]
+    snap = {"call_answer": "stale answer", "history": []}
+    args = _fake_run_env(sc, monkeypatch, tmp_path, [snap], [""], "")
+    obs = sc.run_call(s, args, tmp_path / "w")
+    assert obs.answers == []
+
+
+def test_call_exception_becomes_fail_row_and_report_is_written(sc, tmp_path, capsys, monkeypatch):
+    def boom(s, args, workdir, baseline=None):
+        raise TypeError("expected str, not NoneType")
+    monkeypatch.setattr(sc, "run_call", boom)
+    args = sc.parse_args([*_CALL_BASE, "--only", "h", "--consumer-log", "l",
+                          "--out", str(tmp_path / "run")])
+    rc = sc.main_catalogue(args)
+    assert rc == 1
+    assert "FAIL scenario.h.regression: call run failed: TypeError" in capsys.readouterr().out
+    assert (tmp_path / "run" / "report.json").is_file()
+
+
+def test_call_mode_committed_clip_needs_no_audio_dir(sc, tmp_path):
+    args = sc.parse_args([*_CALL_BASE, "--only", "c", "--consumer-log", "l",
+                          "--session-dir", "d", "--out", str(tmp_path)])
+    assert args.audio_dir is None
+
+
+def test_call_mode_requires_audio_dir_for_private_clip_scenarios(sc, tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(sc, "committed_clip", lambda clip_id: None)
+    with pytest.raises(SystemExit) as e:
+        sc.parse_args([*_CALL_BASE, "--only", "c", "--consumer-log", "l",
+                       "--session-dir", "d", "--out", str(tmp_path)])
+    assert e.value.code == 2
+    assert "--audio-dir" in capsys.readouterr().err
+
+
+def test_call_mode_accepts_audio_dir_for_clip_scenarios(sc, tmp_path):
+    args = sc.parse_args([*_CALL_BASE, "--only", "c", "--consumer-log", "l",
+                          "--session-dir", "d", "--audio-dir", "a", "--out", str(tmp_path)])
+    assert args.audio_dir == "a"
+
+
+def test_broken_catalogue_exits_2_with_message(sc, tmp_path, capsys):
+    cat = tmp_path / "cat"
+    cat.mkdir()
+    (cat / "x.yaml").write_text("id: x\n", encoding="utf-8")
+    rc = sc.main(["--catalogue", str(cat), "--via", "transcript",
+                  "--out", str(tmp_path / "run")])
+    assert rc == 2
+    assert "catalogue error" in capsys.readouterr().err
+
+
+def test_judge_is_not_called_after_a_mechanical_fail(sc, tmp_path, monkeypatch):
+    from demo.acceptance import catalogue, oracle, replay
+    from demo.acceptance.report import Check
+    s = catalogue.load_all(CATALOGUE)["a"]
+    monkeypatch.setattr(replay, "run", lambda *a, **k: oracle.Observation(mode="transcript"))
+
+    class J:
+        cfg = object()
+
+        def grade(self, *a):
+            pytest.fail("judge must not run")
+    args = sc.parse_args(["--catalogue", str(CATALOGUE), "--via", "transcript",
+                          "--out", str(tmp_path)])
+    rows = sc.grade_scenario(s, args, {}, {}, J(), tmp_path)
+    assert any(r.status == "FAIL" for r in rows)

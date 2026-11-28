@@ -71,8 +71,8 @@ code in this repository — topic change, capture bullets, condense,
 decisions / tasks / open questions, minutes document, mirroring / coach
 question, knowledge link, status line, session graph, speaking share, timer,
 speaker queue. Voice attribution (issue #164) is a 13th block and live
-transcript (issue #181) a 14th, both registered in
-`gateway/block_host_wiring.py`'s `REGISTRY`; voice attribution was
+transcript (issue #181) a 14th, both built by their package's `make_block()` (`shared/block_registry.py`);
+voice attribution was
 deliberately left out of `templates/reflect/template.toml` at first, since
 ADR 0010 fixes Reflect at exactly 12 blocks and wiring a 13th into the live
 template was a template/ADR decision for the maintainer, not one this
@@ -84,7 +84,8 @@ side panel) widens the same, already-named conflict to 14 by adding
 `live-transcript` the same way -- not silently papered over either time;
 the ADR's own text is unchanged (it is only ever superseded or amended,
 never rewritten), and a status-line amendment is the maintainer's call, not
-this pull request's.
+this pull request's. Issue #208 (the meeting chat) adds `meeting-chat` as
+the 16th, decided in its own ADR 0027.
 
 ## STT module, surfaces, core (not blocks)
 
@@ -136,6 +137,7 @@ block:minutes-document       block — minutes document
 block:mirroring-coach        block — mirroring / coach question
 block:knowledge-link         block — knowledge link (vault notes)
 block:status-line            block — status line
+block:release                block — release (publish a session's results to guests)
 block:graph                  block — graph (session / results / term graph)
 block:image-generation       block — image generation (image request -> artefact, through a configured provider)
 block:write-text             block — write text (prologue, scene, script)
@@ -145,6 +147,8 @@ block:speaker-queue          block — speaker queue (tap to request/leave the f
 block:voice-attribution      block — voice attribution (who is talking right now, by track/STT speaker label)
 block:call-window            block — call window (listen:room open/close by voice, tap, or timeout)
 block:live-transcript        block — live transcript (side panel: last 10 finished lines + the in-progress partial)
+block:meeting-chat           block — meeting chat (typed tasks for the agent, the agent's answers, chat:room)
+block:piece-model            block — piece model (one JSON piece per group, history, undo, read tools)
 retire                       dropped by the target (decision 25 engines)
 ```
 
@@ -179,6 +183,7 @@ blocks/voice_attribution/voice.py                                               
 blocks/call_window/__init__.py                                                    block:call-window
 blocks/live_transcript/__init__.py                                                block:live-transcript
 blocks/live_transcript/transcript.py                                              block:live-transcript
+blocks/meeting_chat/__init__.py                                                   block:meeting-chat
 blocks/topics/__init__.py                                                         block:topics
 blocks/topics/detect.py                                                           block:topics
 blocks/topics/hysteresis.py                                                       block:topics
@@ -187,6 +192,16 @@ blocks/topics/title.py                                                          
 gateway/actions_reader.py                                                         core:session
 blocks/graph/__init__.py                                                          block:graph
 blocks/graph/session_graph.py                                                     block:graph
+blocks/release/__init__.py                                                       block:release
+blocks/release/logic.py                                                          block:release
+blocks/piece_model/__init__.py                                                   block:piece-model
+blocks/piece_model/gaps.py                                                       block:piece-model
+blocks/piece_model/store.py                                                      block:piece-model
+blocks/piece_model/tools_read.py                                                 block:piece-model
+blocks/piece_model/views.py                                                      block:piece-model
+blocks/mirroring_coach/__init__.py                                                block:mirroring-coach
+blocks/mirroring_coach/coach.py                                                   block:mirroring-coach
+blocks/mirroring_coach/context.py                                                 block:mirroring-coach
 blocks/image_generation/__init__.py                                              block:image-generation
 gateway/agent_lane.py                                                             core:agent
 gateway/block_host_wiring.py                                                      core:session
@@ -220,9 +235,6 @@ gateway/thought_end.py                                                          
 gateway/thought_end_laya_worker.py                                                stt:thought-end
 gateway/thought_end_live.py                                                       stt:thought-end
 gateway/timing.py                                                                 core:session
-blocks/mirroring_coach/__init__.py                                                block:mirroring-coach
-blocks/mirroring_coach/coach.py                                                   block:mirroring-coach
-blocks/mirroring_coach/context.py                                                 block:mirroring-coach
 blocks/knowledge_link/__init__.py                                                 block:knowledge-link
 blocks/knowledge_link/wiki.py                                                     block:knowledge-link
 gateway/worker.py                                                                 core:agent
@@ -236,13 +248,16 @@ modules/example_echo/module.py                                                  
 shared/__init__.py                                                               core:session
 shared/actions_spool.py                                                           core:surface-api
 shared/agent.py                                                                   core:agent
+shared/block_registry.py                                                          core:session
 shared/blocks.py                                                                  core:session
 shared/instance.py                                                                core:instance
 shared/lane_port.py                                                               core:agent
 shared/language_guard.py                                                          core:llm   
 shared/llm.py                                                                     core:llm   
+shared/mcp_stdio.py                                                               core:session
 shared/modules.py                                                                 core:module
 shared/phases.py                                                                  core:session
+shared/session_runtime.py                                                         core:session
 shared/profiles.py                                                                core:instance
 shared/templates.py                                                               core:instance
 shared/profiles/skel/main/skills/prolog/scripts/collect_answers.py               block:write-text
@@ -252,6 +267,7 @@ shared/surface.py                                                               
 shared/text.py                                                                    surface:stage
 shared/stt.py                                                                     stt:api-client
 shared/stt_inprocess.py                                                           stt:engine-speechmatics
+shared/tool_api.py                                                                core:session
 shared/utterance.py                                                              stt:engine-speechmatics
 shared/wake_word.py                                                               block:segment
 shared/wiki_names.py                                                              block:knowledge-link
@@ -320,5 +336,6 @@ stt/pipeline/speaker_labels/__init__.py                                         
 stt/pipeline/speaker_labels/enroll.py                                             stt:speaker-labels
 stt/pipeline/speaker_labels/label.py                                              stt:speaker-labels
 stt/pipeline/speaker_labels/label_llm.py                                          stt:speaker-labels
+stt/pipeline/speaker_labels/mic_holder.py                                         stt:speaker-labels
 stt/pipeline/speaker_labels/split.py                                              stt:speaker-labels
 ```

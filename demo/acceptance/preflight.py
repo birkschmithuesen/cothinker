@@ -8,14 +8,21 @@ Checks:
 - `lane_profile`: the consumer's `--profile-env` environment variable
   (`<proc-root>/<consumer-pid>/environ`, NUL-separated; the PID is either
   given directly or looked up from a systemd user unit) names a profile
-  directory whose `config.yaml` lists `--call-toolset` under
-  `agent.enabled_toolsets` (`gateway/worker.py`'s own reading of a
-  profile's `config.yaml`, `shared/profiles/skel/main/config.yaml`'s
-  schema -- there is no literal top-level `toolsets:` key in this repo)
-  and whose basename does not match `--forbidden-profile-glob`.
-- `eou_silence`: the last `[sm-rt]` line of `--stt-log` carries
-  `eou_silence=<float>` equal to `--expect-eou`; `max_delay=` is printed
-  for information only.
+  directory whose `config.yaml` does not list `--call-toolset` under
+  `agent.disabled_toolsets` (the key `gateway/worker.py` applies) and
+  whose path does not match `--forbidden-profile-glob`.
+- `preflight.lane-profile.<main|coach|call>`: every lane's profile (the
+  `--hermes-home` of the consumer's command line, see `lane_profiles`) is
+  checked against the rules in `--invariants` (`invariants.yaml`).
+- `preflight.stt.eou` / `preflight.stt.max_delay`: the last `[sm-rt]` start
+  line of `--stt-log` carries values equal to `--expect-eou` /
+  `--expect-max-delay` (both required, no default).
+- `preflight.blocks.registry`: with `--consumer-log`, every template block
+  loads via `shared.block_registry` and the log since its last start has no
+  "no block registered" line.
+- `preflight.unit.pending.<unit>` (per `--unit`): FAIL when systemd reports
+  NeedDaemonReload or the unit file or a drop-in is newer than the process
+  start. Read-only; never reloads or restarts.
 - `blocks_registered`: `gateway/block_host_wiring.py` logs
   "block host: no block registered for '<id>'" once per template block id
   nobody has wired up yet; this FAILs if that text occurs anywhere after
@@ -41,7 +48,9 @@ Checks:
 usage: preflight.py --consumer-pid N [--proc-root /proc]
          [--profile-env HERMES_PROFILE_DIR_CALL] [--call-toolset file]
          [--forbidden-profile-glob '*coach*']
-         [--stt-log PATH] [--expect-eou 1.8]
+         [--invariants PATH] [--home DIR]
+         [--stt-log PATH] --expect-eou S --expect-max-delay S
+         [--unit NAME ...]
          [--consumer-log PATH] [--template PATH] [--start-marker REGEX]
          [--snapshot-url URL --token-file PATH | --snapshot-file PATH]
          [--expect-fields voice,share,queue]
@@ -52,36 +61,37 @@ from __future__ import annotations
 import argparse
 import fnmatch
 import json
+import os
 import re
+import shlex
 import subprocess
 import sys
 import urllib.request
-from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Optional
 
 import yaml
 
+# Run as a plain script, only this directory is on sys.path; the shared
+# report module lives under the repo root's `demo` namespace package.
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+from demo.acceptance.report import Check  # noqa: E402
+from demo.acceptance import fingerprint  # noqa: E402
+from demo.acceptance.fingerprint import run_sh  # noqa: E402
+from demo.acceptance.report import Report  # noqa: E402
+
+DEFAULT_INVARIANTS = Path(__file__).resolve().parent / "invariants.yaml"
 DEFAULT_PROFILE_ENV = "HERMES_PROFILE_DIR_CALL"
 DEFAULT_CALL_TOOLSET = "file"
 DEFAULT_FORBIDDEN_PROFILE_GLOB = "*coach*"
-DEFAULT_EXPECT_EOU = 1.8
 DEFAULT_START_MARKER = "agent session:"
 DEFAULT_EXPECT_FIELDS = "voice,share,queue"
 DEFAULT_OPTIONAL_FIELDS = "listen,transcript_recent"
 
-_EOU_RE = re.compile(r"eou_silence=([0-9.]+)")
-_MAX_DELAY_RE = re.compile(r"max_delay=([0-9.]+)")
-
-
-@dataclass
-class Check:
-    status: str  # PASS | FAIL | SKIPPED
-    name: str
-    text: str
-
-    def line(self) -> str:
-        return f"{self.status} {self.name}: {self.text}"
+_SMRT = re.compile(r"\[sm-rt\].*?max_delay=([\d.]+)\s+eou_silence=([\d.]+)")
+_NOREG = re.compile(r"block host: no block registered for '([^']+)'")
 
 
 # --------------------------------------------------------------- lane_profile
@@ -123,67 +133,124 @@ def resolve_consumer_pid(*, consumer_pid: Optional[int],
     return pid, None
 
 
+def _hermes_home(command: str) -> Optional[Path]:
+    parts = shlex.split(command or "")
+    if "--hermes-home" in parts:
+        i = parts.index("--hermes-home")
+        if i + 1 < len(parts):
+            return Path(parts[i + 1])
+    return None
+
+
+def _flag(argv, name: str) -> str:
+    return argv[argv.index(name) + 1] if name in argv[:-1] else ""
+
+
+def lane_profiles(consumer_argv, coach_command: str, *,
+                  home: Path = Path.home()) -> dict:
+    """Profile directory of each lane worker, as `gateway/consumer.py` picks
+    it: main is the `--hermes-home` of `--worker-command`; call is that of
+    `--lane-call-worker-command`, else the dedicated call profile under
+    `home`; coach is that of the template's `lane_coach_worker_command`,
+    else the dedicated coach profile under `home`."""
+    home = Path(home)
+    call_home = _hermes_home(_flag(consumer_argv, "--lane-call-worker-command"))
+    coach_home = _hermes_home(coach_command)
+    return {
+        "main": _hermes_home(_flag(consumer_argv, "--worker-command")),
+        "call": call_home or home / ".hermes" / "profiles" / "cothinker",
+        "coach": coach_home or home / ".hermes" / "profiles" / "cothinker-coach",
+    }
+
+
+def load_invariants(path: Path) -> dict:
+    return yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+
+
+def _disabled(profile: Path) -> list:
+    # The key the runtime applies (gateway/worker.py): agent.disabled_toolsets.
+    cfg = yaml.safe_load((profile / "config.yaml").read_text(encoding="utf-8")) or {}
+    return list((cfg.get("agent") or {}).get("disabled_toolsets") or [])
+
+
+def check_lane(lane: str, profile, rules: dict, all_profiles: dict) -> Check:
+    cid = f"preflight.lane-profile.{lane}"
+    if profile is None or not (Path(profile) / "config.yaml").exists():
+        return Check(cid, "FAIL", f"no profile config found (profile={profile})")
+    profile = Path(profile)
+    try:
+        disabled = _disabled(profile)
+    except (OSError, yaml.YAMLError) as e:
+        return Check(cid, "FAIL", f"profile={profile} config.yaml unreadable: {e}")
+    problems = []
+    for t in rules.get("toolsets_enabled", []):
+        if t in disabled:
+            problems.append(f"toolset {t} disabled")
+    for t in rules.get("toolsets_disabled", []):
+        if t not in disabled:
+            problems.append(f"toolset {t} enabled")
+    soul_path = profile / "SOUL.md"
+    soul = soul_path.read_text(encoding="utf-8") if soul_path.exists() else ""
+    for pat in rules.get("soul_must_not_match", []):
+        if re.search(pat, soul):
+            problems.append(f"SOUL matches {pat}")
+    for glob in rules.get("path_must_not_match", []):
+        if fnmatch.fnmatch(str(profile), glob):
+            problems.append(f"path matches {glob}")
+    for other in rules.get("distinct_from", []):
+        if all_profiles.get(other) == profile:
+            problems.append(f"same profile as {other}")
+    return Check(cid, "FAIL" if problems else "PASS",
+                 f"profile={profile} disabled_toolsets={disabled}" +
+                 (": " + "; ".join(problems) if problems else ""))
+
+
+def read_cmdline(path: Path) -> list:
+    """`<proc-root>/<pid>/cmdline`: NUL-separated argv."""
+    return [p.decode("utf-8", errors="replace")
+            for p in Path(path).read_bytes().split(b"\0") if p]
+
+
 def check_lane_profile(*, proc_root: Path, pid: int, profile_env: str,
                        call_toolset: str, forbidden_profile_glob: str) -> Check:
     name = "lane_profile"
     environ_path = Path(proc_root) / str(pid) / "environ"
     if not environ_path.is_file():
-        return Check("FAIL", name, f"environ not found at {environ_path}")
+        return Check(name, "FAIL", f"environ not found at {environ_path}")
     env = read_environ(environ_path)
     profile_dir_raw = env.get(profile_env, "").strip()
     if not profile_dir_raw:
-        return Check("FAIL", name,
+        return Check(name, "FAIL",
                       f"{profile_env} not set (environ={environ_path})")
     profile_dir = Path(profile_dir_raw)
-    config_path = profile_dir / "config.yaml"
-    if not config_path.is_file():
-        return Check("FAIL", name,
-                      f"dir={profile_dir} toolsets=[] (no config.yaml)")
-    try:
-        cfg = yaml.safe_load(config_path.read_text(encoding="utf-8")) or {}
-    except yaml.YAMLError as e:
-        return Check("FAIL", name, f"{config_path} is not valid YAML: {e}")
-    toolsets = list((cfg.get("agent") or {}).get("enabled_toolsets") or [])
-    problems = []
-    if call_toolset not in toolsets:
-        problems.append(f"toolset {call_toolset!r} not in {toolsets}")
-    if fnmatch.fnmatch(profile_dir.name, forbidden_profile_glob):
-        problems.append(
-            f"basename matches forbidden glob {forbidden_profile_glob!r}")
-    if problems:
-        return Check("FAIL", name,
-                      f"dir={profile_dir} toolsets={toolsets} "
-                      f"({'; '.join(problems)})")
-    return Check("PASS", name, f"dir={profile_dir} toolsets={toolsets}")
+    lane = check_lane(
+        "call", profile_dir,
+        {"toolsets_enabled": [call_toolset],
+         "path_must_not_match": [forbidden_profile_glob]}, {})
+    return Check(name, lane.status, lane.evidence)
 
 
-# ----------------------------------------------------------------- eou_silence
+# --------------------------------------------------------------------- stt
 
-def check_eou_silence(*, stt_log: Path, expect_eou: float) -> Check:
-    name = "eou_silence"
-    stt_log = Path(stt_log)
-    if not stt_log.is_file():
-        return Check("FAIL", name, f"log not found at {stt_log}")
-    last = None
-    for line in stt_log.read_text(encoding="utf-8", errors="replace").splitlines():
-        if "[sm-rt]" in line and "eou_silence=" in line:
-            last = line
-    if last is None:
-        return Check("FAIL", name,
-                      f"no '[sm-rt]' line with eou_silence= in {stt_log}")
-    m = _EOU_RE.search(last)
-    if not m:
-        return Check("FAIL", name,
-                      f"eou_silence= not parseable in line: {last.strip()}")
-    found = float(m.group(1))
-    extra = ""
-    md = _MAX_DELAY_RE.search(last)
-    if md:
-        extra = f" max_delay={md.group(1)}"
-    if found != expect_eou:
-        return Check("FAIL", name,
-                      f"eou_silence={found} (expected {expect_eou}){extra}")
-    return Check("PASS", name, f"eou_silence={found}{extra}")
+def stt_values(log_text: str) -> dict:
+    """eou_silence and max_delay of the LAST `[sm-rt]` start line."""
+    found = _SMRT.findall(log_text)
+    if not found:
+        return {}
+    md, eou = found[-1]
+    return {"eou": float(eou), "max_delay": float(md)}
+
+
+def check_stt(values: dict, expect_eou: float, expect_max_delay: float) -> list:
+    out = []
+    for key, flag, expected in (("eou", "eou_silence", expect_eou),
+                                ("max_delay", "max_delay", expect_max_delay)):
+        got = values.get(key)
+        ok = got is not None and abs(got - expected) < 1e-9
+        out.append(Check(f"preflight.stt.{key}", "PASS" if ok else "FAIL",
+                         f"found {flag}={got} expected {expected} "
+                         f"(source: last [sm-rt] start line)"))
+    return out
 
 
 # ------------------------------------------------------------ blocks_registered
@@ -192,20 +259,20 @@ def check_blocks_registered(*, consumer_log: Path, start_marker: str) -> Check:
     name = "blocks_registered"
     consumer_log = Path(consumer_log)
     if not consumer_log.is_file():
-        return Check("FAIL", name, f"log not found at {consumer_log}")
+        return Check(name, "FAIL", f"log not found at {consumer_log}")
     lines = consumer_log.read_text(encoding="utf-8", errors="replace").splitlines()
     marker_re = re.compile(start_marker)
     starts = [i for i, l in enumerate(lines) if marker_re.search(l)]
     if not starts:
-        return Check("FAIL", name,
+        return Check(name, "FAIL",
                       f"no start marker ({start_marker!r}) in {consumer_log}")
     last_start = starts[-1]
     missing = [l for l in lines[last_start + 1:] if "no block registered" in l]
     if missing:
-        return Check("FAIL", name,
+        return Check(name, "FAIL",
                       f"{len(missing)} missing-block line(s) after the last "
                       f"start (line {last_start + 1}): {missing[-1].strip()}")
-    return Check("PASS", name,
+    return Check(name, "PASS",
                   f"no missing-block line after the last start "
                   f"(line {last_start + 1})")
 
@@ -214,20 +281,97 @@ def check_template_blocks(template_path) -> Optional[Check]:
     name = "template_blocks"
     if template_path is None:
         return None
-    repo_root = Path(__file__).resolve().parents[2]
-    if str(repo_root) not in sys.path:
-        sys.path.insert(0, str(repo_root))
     try:
         from shared.templates import load_template, TemplateError
     except ImportError as e:
-        return Check("SKIPPED", name, f"shared.templates not importable: {e}")
+        return Check(name, "SKIPPED", f"shared.templates not importable: {e}")
     try:
         template = load_template(Path(template_path))
     except TemplateError as e:
-        return Check("SKIPPED", name,
+        return Check(name, "SKIPPED",
                       f"block ids not readable deterministically: {e}")
     ids = [b.id for b in template.blocks]
-    return Check("PASS", name, f"{len(ids)} block ids: {', '.join(ids)}")
+    return Check(name, "PASS", f"{len(ids)} block ids: {', '.join(ids)}")
+
+
+def check_registry(template_path, registry: dict, log_tail: str) -> Check:
+    """Every block of the template is in `registry`, and the consumer log
+    since its last start holds no 'no block registered' line."""
+    missing = sorted(set(_NOREG.findall(log_tail)))
+    if template_path is not None:
+        from shared.templates import load_template
+        missing += sorted(b.id for b in load_template(Path(template_path)).blocks
+                          if b.id not in registry and b.id not in missing)
+    return Check("preflight.blocks.registry", "FAIL" if missing else "PASS",
+                 f"unregistered: {missing}" if missing
+                 else "every template block registered")
+
+
+def check_unit_pending(unit: str, need_reload: bool, changed_after_start) -> Check:
+    """`changed_after_start` is a count, or a str naming why it could not be
+    determined (which fails the check: unknown is not "nothing pending")."""
+    if isinstance(changed_after_start, str):
+        return Check(f"preflight.unit.pending.{unit}", "FAIL",
+                     f"NeedDaemonReload={'yes' if need_reload else 'no'} "
+                     f"{changed_after_start}")
+    bad = need_reload or changed_after_start > 0
+    return Check(f"preflight.unit.pending.{unit}", "FAIL" if bad else "PASS",
+                 f"NeedDaemonReload={'yes' if need_reload else 'no'} "
+                 f"unit/drop-in files changed after start: {changed_after_start}")
+
+
+def _unit_pending_inputs(unit: str, sh: Callable) -> tuple:
+    """-> (need_reload, files changed after the unit's start, or a str saying
+    why that cannot be determined). Reads only `systemctl --user show` and
+    file mtimes."""
+    props = {}
+    for line in sh(["systemctl", "--user", "show", "-p",
+                    "NeedDaemonReload,ActiveEnterTimestamp,FragmentPath,DropInPaths",
+                    unit]).splitlines():
+        k, _, v = line.partition("=")
+        props[k] = v.strip()
+    need_reload = props.get("NeedDaemonReload") == "yes"
+    started = props.get("ActiveEnterTimestamp", "")
+    start_ts = None
+    if started:
+        out = sh(["date", "-d", started, "+%s"]).strip()
+        start_ts = int(out) if out.isdigit() else None
+    if start_ts is None:
+        return need_reload, "start time not determinable"
+    paths = [p for p in [props.get("FragmentPath", "")] +
+             props.get("DropInPaths", "").split() if p]
+    changed = 0
+    unreadable = 0
+    for p in paths:
+        try:
+            if Path(p).stat().st_mtime > start_ts:
+                changed += 1
+        except OSError:
+            unreadable += 1
+    if unreadable:
+        return need_reload, f"cannot stat {unreadable} unit file(s)"
+    return need_reload, changed
+
+
+def _registry_for(template_path) -> dict:
+    """Blocks of the template that `shared.block_registry` can load."""
+    from shared.blocks import BlockError
+    from shared.block_registry import load_block
+    from shared.templates import load_template
+    registry = {}
+    for b in load_template(Path(template_path)).blocks:
+        try:
+            registry[b.id] = load_block(b.id)
+        except BlockError:
+            pass
+    return registry
+
+
+def _log_tail(path: Path, start_marker: str) -> str:
+    lines = Path(path).read_text(encoding="utf-8", errors="replace").splitlines()
+    marker = re.compile(start_marker)
+    starts = [i for i, l in enumerate(lines) if marker.search(l)]
+    return "\n".join(lines[(starts[-1] + 1) if starts else 0:])
 
 
 # -------------------------------------------------------------- contract_fields
@@ -273,28 +417,106 @@ def check_contract_fields(*, snapshot: dict, expect_fields: list,
     checks = []
     missing = [f for f in expect_fields if f not in snapshot]
     if missing:
-        checks.append(Check("FAIL", name,
+        checks.append(Check(name, "FAIL",
                              f"missing required field(s): {', '.join(missing)}"))
     else:
-        checks.append(Check("PASS", name,
+        checks.append(Check(name, "PASS",
                              f"required fields present: {', '.join(expect_fields)}"))
     for field in optional_fields:
         oname = f"{name}:{field}"
         value = snapshot.get(field)
         if field not in snapshot or value is None:
-            checks.append(Check("SKIPPED", oname,
+            checks.append(Check(oname, "SKIPPED",
                                  "field not in snapshot (feature not merged yet)"))
             continue
         if field == "listen":
             problem = _check_listen_shape(value)
             if problem:
-                checks.append(Check("FAIL", oname, problem))
+                checks.append(Check(oname, "FAIL", problem))
                 continue
-        checks.append(Check("PASS", oname, f"present: {json.dumps(value)[:200]}"))
+        checks.append(Check(oname, "PASS", f"present: {json.dumps(value)[:200]}"))
     return checks
 
 
 # ------------------------------------------------------------------------ main
+
+def _coach_command(template) -> str:
+    """The coach block's `lane_coach_worker_command` ('' = not configured)."""
+    from gateway.block_host_wiring import coach_block_config
+    cfg = (coach_block_config(Path(template)) if template
+           else coach_block_config())
+    return cfg.get("lane_coach_worker_command") or ""
+
+
+def _lane_checks(*, cmdline: Path, invariants: Path, template, home: Path) -> tuple:
+    """-> (checks, lane -> profile dir; empty when the command line is unreadable)."""
+    rules = load_invariants(invariants)["lanes"]
+    try:
+        argv = read_cmdline(cmdline)
+    except OSError as e:
+        return [Check(f"preflight.lane-profile.{lane}", "FAIL",
+                      f"consumer command line not readable at {cmdline}: "
+                      f"{type(e).__name__}") for lane in rules], {}
+    profiles = lane_profiles(argv, _coach_command(template), home=home)
+    return [check_lane(lane, profiles.get(lane), lane_rules, profiles)
+            for lane, lane_rules in rules.items()], profiles
+
+
+def _repo_of_unit(unit: Optional[str]) -> Optional[Path]:
+    """WorkingDirectory of a systemd user unit, or None."""
+    if not unit:
+        return None
+    out = run_sh(["systemctl", "--user", "show", "-p", "WorkingDirectory",
+                  "--value", unit]).strip()
+    return Path(out) if out else None
+
+
+def _demo_env_path(home: Path) -> Path:
+    """Same rule as demo.sh: $DEMO_ENV, else the demo.env in the config dir."""
+    return Path(os.environ.get("DEMO_ENV")
+                or home / ".config" / "cothinker-demo" / "demo.env")
+
+
+def fingerprint_check(*, unit: Optional[str], profiles: dict, home: Path):
+    """-> (Check, fingerprint dict or None). Only digests are recorded."""
+    repo = _repo_of_unit(unit)
+    if repo is None:
+        return (Check("preflight.fingerprint", "FAIL",
+                      "repo (consumer unit WorkingDirectory) not determinable; "
+                      "give --consumer-unit"), None)
+    if not profiles:
+        return (Check("preflight.fingerprint", "FAIL",
+                      "no lane profiles found (consumer command line unresolved or "
+                      "unreadable); a digest without them can never match the gate's"), None)
+    fp = fingerprint.from_inputs(fingerprint.collect(
+        fingerprint.DEFAULT_UNITS, repo=repo, demo_env=_demo_env_path(home),
+        profiles=profiles))
+    return Check("preflight.fingerprint", "PASS", fp.digest), fp.to_dict()
+
+
+def current_fingerprint(*, consumer_unit: Optional[str] = None,
+                        consumer_pid: Optional[int] = None,
+                        proc_root: Path = Path("/proc"), template=None,
+                        home: Path = Path.home()) -> "fingerprint.Fingerprint":
+    """Fingerprint of the running deployment, computed as `--out` does.
+    Raises RuntimeError when it cannot be determined."""
+    pid, pid_err = resolve_consumer_pid(consumer_pid=consumer_pid,
+                                        consumer_unit=consumer_unit)
+    if pid_err:
+        raise RuntimeError(pid_err)
+    try:
+        argv = read_cmdline(Path(proc_root) / str(pid) / "cmdline")
+    except OSError as e:
+        raise RuntimeError(f"consumer command line not readable: {type(e).__name__}")
+    profiles = lane_profiles(argv, _coach_command(template), home=Path(home))
+    repo = _repo_of_unit(consumer_unit)
+    if repo is None:
+        raise RuntimeError("repo (consumer unit WorkingDirectory) not determinable; "
+                           "give --consumer-unit")
+    return fingerprint.from_inputs(fingerprint.collect(
+        fingerprint.DEFAULT_UNITS, repo=repo, demo_env=_demo_env_path(Path(home)),
+        profiles=profiles))
+
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
@@ -305,8 +527,18 @@ def main(argv=None) -> int:
     ap.add_argument("--call-toolset", default=DEFAULT_CALL_TOOLSET)
     ap.add_argument("--forbidden-profile-glob",
                     default=DEFAULT_FORBIDDEN_PROFILE_GLOB)
+    ap.add_argument("--invariants", default=str(DEFAULT_INVARIANTS))
+    ap.add_argument("--home", default=str(Path.home()),
+                    help="home directory the consumer resolves its default "
+                         "lane profiles under")
+    ap.add_argument("--out", help="write preflight-<run_id>/report.json (with "
+                                  "the deployment fingerprint) under this directory")
     ap.add_argument("--stt-log")
-    ap.add_argument("--expect-eou", type=float, default=DEFAULT_EXPECT_EOU)
+    ap.add_argument("--expect-eou", type=float, required=True)
+    ap.add_argument("--expect-max-delay", type=float, required=True)
+    ap.add_argument("--unit", action="append", default=[],
+                    help="systemd user unit to check for pending changes "
+                         "(repeatable)")
     ap.add_argument("--consumer-log")
     ap.add_argument("--template")
     ap.add_argument("--start-marker", default=DEFAULT_START_MARKER)
@@ -321,35 +553,58 @@ def main(argv=None) -> int:
         ap.error("one of --consumer-pid or --consumer-unit is required")
 
     checks = []
+    profiles = {}
 
     pid, pid_err = resolve_consumer_pid(consumer_pid=a.consumer_pid,
                                         consumer_unit=a.consumer_unit)
     if pid_err:
-        checks.append(Check("FAIL", "lane_profile", pid_err))
+        checks.append(Check("lane_profile", "FAIL", pid_err))
     else:
         checks.append(check_lane_profile(
             proc_root=Path(a.proc_root), pid=pid, profile_env=a.profile_env,
             call_toolset=a.call_toolset,
             forbidden_profile_glob=a.forbidden_profile_glob))
+        lane_results, profiles = _lane_checks(
+            cmdline=Path(a.proc_root) / str(pid) / "cmdline",
+            invariants=Path(a.invariants), template=a.template,
+            home=Path(a.home))
+        checks.extend(lane_results)
 
     if a.stt_log:
-        checks.append(check_eou_silence(stt_log=Path(a.stt_log),
-                                        expect_eou=a.expect_eou))
+        try:
+            text = Path(a.stt_log).read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            text = ""
+        checks.extend(check_stt(stt_values(text), a.expect_eou,
+                                a.expect_max_delay))
 
     if a.consumer_log:
         checks.append(check_blocks_registered(
             consumer_log=Path(a.consumer_log), start_marker=a.start_marker))
+        try:
+            registry = _registry_for(a.template) if a.template else {}
+            tail = _log_tail(Path(a.consumer_log), a.start_marker)
+            checks.append(check_registry(a.template, registry, tail))
+        except Exception as e:  # noqa: BLE001 -- reported as a FAIL
+            checks.append(Check("preflight.blocks.registry", "FAIL",
+                                f"not checkable: {type(e).__name__}: {e}"))
         template_check = check_template_blocks(
             Path(a.template) if a.template else None)
         if template_check is not None:
             checks.append(template_check)
+
+    if not a.unit:
+        checks.append(Check("preflight.unit.pending", "SKIPPED", "no --unit given"))
+    for unit in a.unit:
+        need_reload, changed = _unit_pending_inputs(unit, run_sh)
+        checks.append(check_unit_pending(unit, need_reload, changed))
 
     if a.snapshot_url or a.snapshot_file:
         snapshot, err = load_snapshot(snapshot_url=a.snapshot_url,
                                       token_file=a.token_file,
                                       snapshot_file=a.snapshot_file)
         if err:
-            checks.append(Check("FAIL", "contract_fields", err))
+            checks.append(Check("contract_fields", "FAIL", err))
         else:
             expect_fields = [f.strip() for f in a.expect_fields.split(",") if f.strip()]
             optional_fields = [f.strip() for f in a.optional_fields.split(",") if f.strip()]
@@ -357,8 +612,16 @@ def main(argv=None) -> int:
                 snapshot=snapshot, expect_fields=expect_fields,
                 optional_fields=optional_fields))
 
+    if a.out:
+        fp_check, fp = fingerprint_check(unit=a.consumer_unit, profiles=profiles,
+                                         home=Path(a.home))
+        checks.append(fp_check)
+        rep = Report(fingerprint=fp)
+        rep.extend(checks)
+        rep.write(Path(a.out) / f"preflight-{rep.run_id}")
+
     for c in checks:
-        print(c.line())
+        print(f"{c.status} {c.id}: {c.evidence}")
     return 1 if any(c.status == "FAIL" for c in checks) else 0
 
 

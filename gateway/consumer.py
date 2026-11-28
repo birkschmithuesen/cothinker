@@ -72,7 +72,7 @@ from shared.minutes_format import is_v2 as is_v2_text  # noqa: E402
 from shared.minutes_format import _ROH_LINE_RE  # noqa: E402
 from stage_state import PARKED, StageState, scrub  # noqa: E402
 from stage_state import (detect_agenda_command,  # noqa: E402
-                         meeting_deadline, parse_agenda)
+                         meeting_deadline, parse_agenda, planned_start)
 from stage_texts import status as render_status  # noqa: E402
 from stage_texts import trouble as trouble_text  # noqa: E402
 from stage_texts import warning as warning_text  # noqa: E402
@@ -102,10 +102,12 @@ from graph.seed_note import find_or_create_seed      # noqa: E402
 from graph.vault_notes import DEFAULT_EXCLUDE        # noqa: E402
 from gateway.actions_reader import ActionsReader, dispatcher_for  # noqa: E402
 from blocks.knowledge_link import KnowledgeLinkBlock  # noqa: E402
-from gateway.block_host_wiring import (SessionBlocks, build_session_blocks,  # noqa: E402
+from gateway.block_host_wiring import (build_session_blocks,  # noqa: E402
                                        coach_block_config, dispatch_call_window_state,
                                        feed_utterance, make_agent_for,
-                                       wire_call_window)
+                                       wire_call_window, wire_meeting_chat)
+from shared.block_registry import load_from  # noqa: E402
+from shared.session_runtime import SessionRuntime  # noqa: E402
 from gateway.raw_transcript import MinutesFile  # noqa: E402
 from blocks.minutes_document import MinutesDocumentBlock  # noqa: E402
 from blocks.minutes_document import minutes as minutes_block  # noqa: E402
@@ -970,20 +972,28 @@ class AgendaController:
         except (OSError, ValueError, AttributeError) as e:
             self.log("timer state unreadable, starting a fresh anchor:", repr(e))
             anchor = None
+        # On a FRESH meeting (no restored anchor) the start is the PLANNED
+        # one from agenda.md's `Start:` header (issue #203), not the moment
+        # this process happens to come up -- an operator who opens the
+        # stack minutes after the planned start must not have the timer
+        # anchor on that delay. Absent `Start:`, this is `now()`, exactly
+        # today's behaviour.
         self.meeting_started_at = (anchor if isinstance(anchor, (int, float))
-                                   else now())
+                                   else planned_start(self.doc, now()))
         self.deadline = meeting_deadline(self.doc, self.meeting_started_at)
         self._timer: dict | None = None
         self._queue: dict | None = None
 
     def block_configs(self) -> dict:
-        """The timer block's items (label + minutes) and deadline."""
+        """The timer block's items (label + minutes), deadline and the
+        meeting's (planned or restored) start."""
         return {"timer": {
             "items": [{"label": i.text,
                        "minutes": (i.budget_s / 60 if i.budget_s is not None
                                    else None)}
                       for i in self.doc.items],
             "deadline": self.deadline,
+            "start_at": self.meeting_started_at,
         }}
 
     def observe(self, intent) -> bool:
@@ -1120,7 +1130,7 @@ def _flock(f) -> bool:
 class SessionGit:
     """Commits (and syncs) the session's files with git.
 
-    A session-host concern, nothing to do with rendering the minutes: it
+    A concern of the session host, nothing to do with rendering the minutes: it
     commits the protocol file and whatever else the session wrote.
     """
 
@@ -1228,7 +1238,7 @@ class MinutesPort:
     stays file.lock -> StageWriter._lock (via report).
     """
 
-    def __init__(self, file: MinutesFile, blocks: SessionBlocks, *,
+    def __init__(self, file: MinutesFile, blocks: SessionRuntime, *,
                  session_dir: Path, mode: str = DEFAULT_MODE,
                  block_id: str = "minutes-document", log=log):
         self.file = file
@@ -1362,7 +1372,7 @@ def open_minutes(path: Path, *, mode: str = DEFAULT_MODE,
     sdir = Path(session_dir) if session_dir is not None else path.parent
     blocks = build_session_blocks(
         session_dir=sdir, sink=lambda i: None, log=log,
-        registry={"minutes-document": MinutesDocumentBlock})
+        load=load_from({"minutes-document": MinutesDocumentBlock}))
     return MinutesPort(file, blocks, session_dir=sdir, mode=mode)
 
 
@@ -1645,7 +1655,7 @@ class TurnReply:
 DECISIONS_BLOCK_ID = "decisions-tasks-questions"
 
 
-def turn_opened(blocks: SessionBlocks, b, turn: int) -> dict:
+def turn_opened(blocks: SessionRuntime, b, turn: int) -> dict:
     """Tells the blocks a turn opens (`turn_open`) and returns what the
     decisions block answered (`turn_orders`): the order note, the spoken
     text and the id of level 2's open question. Without the block: the
@@ -1661,7 +1671,7 @@ def turn_opened(blocks: SessionBlocks, b, turn: int) -> dict:
     return {"note": "", "spoken": b.text, "open_ask_id": ""}
 
 
-def turn_closed(blocks: SessionBlocks, turn: int, *, ok: bool,
+def turn_closed(blocks: SessionRuntime, turn: int, *, ok: bool,
                 answered: bool) -> None:
     """Tells the blocks the turn is over (`turn_closed`)."""
     blocks.dispatch("block_output", {"turn_closed": {
@@ -1717,10 +1727,10 @@ def orders_turn_hook(orders_waiting: Callable[[], bool],
 class ReplyIntake:
     """Dispatches a reply and collects the capture block's outputs.
 
-    The answers come back through `SessionBlocks.collect`.
+    The answers come back through `SessionRuntime.collect`.
     """
 
-    def __init__(self, blocks: SessionBlocks) -> None:
+    def __init__(self, blocks: SessionRuntime) -> None:
         self.blocks = blocks
 
     def read(self, text: str, turn: int) -> TurnReply:
@@ -3661,11 +3671,8 @@ def main() -> int:
         # the block's `topic` output reaches the call lane through the host
         # listener; the decisions-tasks-questions block's hook below is
         # what feeds the block. The call lane's own re-announcement
-        # (`from` = session-host) is not a new topic.
-        session_blocks.on_output(
-            lambda payload: lanes.on_topic(payload["topic"])
-            if "topic" in payload and payload.get("from") != "session-host"
-            else None)
+        # (`from` = host) is not a new topic.
+        session_blocks.on_output(call_lane_mod.topic_listener(lanes.on_topic))
         if decisions.decider_on:
             # Confirmed topic changes come from the `topics` block
             # (issue #39): the block's `topic` output reaches the call
@@ -3983,6 +3990,16 @@ def main() -> int:
                          changed=veraendert,
                          latency_s=round(time.monotonic() - b.end, 1))
         return bool(result["ok"])
+
+    # Meeting chat (issue #208, ADR 0027): a typed message is recorded in
+    # the raw transcript by its one writer and goes to the call lane, the
+    # lane a spoken wake order goes to. Without --lanes (or with
+    # --no-agent) the chat says "unavailable" instead of waiting. Wired
+    # before the ticker starts polling the action spool.
+    wire_meeting_chat(
+        session_blocks, record=minutes_doc.append_raw,
+        ask=(lanes.handle_chat if lanes is not None and not a.no_agent else None),
+        log=log)
 
     queue = RunQueue(run=run_turn, max_chars=a.max_batch)
     if lanes is not None and decisions.policy_on:

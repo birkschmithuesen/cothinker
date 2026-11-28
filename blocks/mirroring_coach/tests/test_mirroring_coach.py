@@ -44,6 +44,7 @@ from gateway import block_host_wiring as bhw  # noqa: E402
 from gateway.block_host_wiring import (  # noqa: E402
     LaneQueuePort, build_session_blocks, coach_block_config, make_agent_for)
 from gateway.stage_surface import StageSurface  # noqa: E402
+from shared.block_registry import load_block  # noqa: E402
 from shared.blocks import BLOCK_API_VERSION, BlockContext  # noqa: E402
 from shared.lane_port import LanePort  # noqa: E402
 from shared.modules import CoreEvent, StateStore  # noqa: E402
@@ -211,7 +212,7 @@ class Rig:
         # call lane, which pushes the history entry and re-announces it.
         self.blocks.on_output(
             lambda payload: self.call.on_topic(payload["topic"])
-            if "topic" in payload and payload.get("from") != "session-host"
+            if "topic" in payload and payload.get("from") != "host"
             else None)
         self.call.start()
 
@@ -790,7 +791,7 @@ def test_make_agent_for_builds_a_port_only_for_the_coach():
 
 
 def test_the_block_is_registered_for_the_reflect_template():
-    assert bhw.REGISTRY["mirroring-coach"] is MirroringCoach
+    assert type(load_block("mirroring-coach")) is MirroringCoach
     block = MirroringCoach()
     assert block.id == "mirroring-coach" and block.api_version == BLOCK_API_VERSION
 
@@ -894,7 +895,7 @@ def test_speaker_split_lines_become_one_utterance_each(h):
 
 
 def test_the_assistants_own_line_joins_the_window_as_an_ordinary_line(h):
-    h.send("block_output", {"from": "session-host",
+    h.send("block_output", {"from": "host",
                             "robo_line": {"speaker": "Robo (Zuruf)", "text": "Ack"}})
     assert [(u.speaker, u.text) for u in h.block.context.window()] == [
         ("Robo (Zuruf)", "Ack")]
@@ -941,7 +942,7 @@ def test_the_prompt_carries_the_topic_header_and_the_request(h):
 
 def test_a_retitle_updates_the_header_of_the_running_topic(h):
     h.topic("t1", "Budget")
-    h.send("block_output", {"from": "session-host", "topic": {
+    h.send("block_output", {"from": "host", "topic": {
         "id": "t1", "title": "Haushalt", "retitled": True}})
     h.clock.advance(46)
     h.segment("los")
@@ -949,7 +950,7 @@ def test_a_retitle_updates_the_header_of_the_running_topic(h):
 
 
 def test_the_stable_prefix_event_replaces_the_agenda_and_keeps_the_grounding(h):
-    h.send("block_output", {"from": "session-host",
+    h.send("block_output", {"from": "host",
                             "stable_prefix": "Projekt: X\nTeilnehmende: A, B"})
     prefix = h.block.context.project_agenda
     assert prefix.startswith("Projekt: X\nTeilnehmende: A, B")

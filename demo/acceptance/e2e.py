@@ -29,6 +29,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import ssl
 import subprocess
@@ -38,68 +39,12 @@ import time
 import urllib.error
 import urllib.request
 import wave
-from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 from urllib.parse import urlsplit
 
 from demo.acceptance import make_tts, score
-
-# --------------------------------------------------------------------------
-# Report / Check / redaction (point 9: PASS/FAIL/SKIPPED with evidence; the
-# token never appears in a report or on stdout).
-# --------------------------------------------------------------------------
-
-STATUSES = ("PASS", "FAIL", "SKIPPED")
-
-
-def redact(text: str, token: str) -> str:
-    if not token:
-        return text
-    return text.replace(token, "<redacted>")
-
-
-@dataclass
-class Check:
-    name: str
-    status: str
-    detail: str = ""
-
-    def to_dict(self) -> dict:
-        return {"name": self.name, "status": self.status, "detail": self.detail}
-
-
-@dataclass
-class Report:
-    base_url: str
-    token: str
-    checks: list[Check] = field(default_factory=list)
-
-    def add(self, name: str, status: str, detail: str = "") -> Check:
-        assert status in STATUSES, status
-        check = Check(name, status, redact(detail, self.token))
-        self.checks.append(check)
-        return check
-
-    @property
-    def passed(self) -> bool:
-        return not any(c.status == "FAIL" for c in self.checks)
-
-    def to_dict(self) -> dict:
-        return {
-            "base_url": self.base_url,
-            "pass": self.passed,
-            "checks": [c.to_dict() for c in self.checks],
-        }
-
-    def to_markdown(self) -> str:
-        lines = ["# Acceptance report", "", "Base URL: %s" % self.base_url, "",
-                 "| Status | Check | Detail |", "|---|---|---|"]
-        for c in self.checks:
-            lines.append("| %s | %s | %s |" % (c.status, c.name, c.detail))
-        lines.append("")
-        lines.append("Overall: %s" % ("PASS" if self.passed else "FAIL"))
-        return "\n".join(lines)
+from demo.acceptance.report import Check, Report, bind_preflight, new_run_id, redact
 
 
 # --------------------------------------------------------------------------
@@ -533,16 +478,28 @@ _JOINED_RE = re.compile(r"^joined name=(\S+) after ([\d.]+)s", re.MULTILINE)
 
 def start_participant(name: str, wav: Path, url_file: Path, stats_out: Path,
                        screenshot: Path, cdp_port: int, chrome: str,
-                       seconds: float) -> subprocess.Popen:
+                       seconds: float, wrapper=None) -> subprocess.Popen:
+    """`wrapper`, when given, maps the command list to a wrapped one (e.g.
+    the rootless netem wrapper)."""
     cmd = [sys.executable, str(PARTICIPANT_PY), "--url-file", str(url_file),
            "--name", name, "--wav", str(wav), "--seconds", str(seconds),
            "--cdp-port", str(cdp_port), "--chrome", chrome,
            "--stats-out", str(stats_out), "--screenshot", str(screenshot)]
-    return subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    env = None
+    if wrapper is not None:
+        cmd = wrapper(cmd)
+        # the wrapped child runs `python -m demo.acceptance.netem`; make that
+        # importable whatever the caller's working directory is
+        env = dict(os.environ)
+        repo_root = str(Path(__file__).resolve().parents[2])
+        env["PYTHONPATH"] = os.pathsep.join(
+            [repo_root] + ([env["PYTHONPATH"]] if env.get("PYTHONPATH") else []))
+    return subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                            env=env)
 
 
 def start_participants(base_url: str, token: str, out_dir: Path, chrome: str,
-                        seconds: float) -> dict[str, dict]:
+                        seconds: float, wrapper=None) -> dict[str, dict]:
     """Writes each participant's per-user URL to a token-mode (0600) temp
     file (never printed) and joins Alex and Sam at the same moment via
     the public call-only page, WITHOUT waiting for them to finish --
@@ -559,7 +516,7 @@ def start_participants(base_url: str, token: str, out_dir: Path, chrome: str,
         screenshot = out_dir / ("%s-join.png" % name.lower())
         procs[name] = {
             "proc": start_participant(name, wav, url_file, stats_out, screenshot,
-                                       port, chrome, seconds),
+                                       port, chrome, seconds, wrapper),
             "stats_out": stats_out, "url_file": url_file,
         }
     return procs
@@ -619,6 +576,8 @@ def build_arg_parser() -> argparse.ArgumentParser:
     ap.add_argument("--chrome", default="google-chrome")
     ap.add_argument("--min-score-ratio", type=float, default=0.9)
     ap.add_argument("--wiki-dir")
+    ap.add_argument("--preflight-report",
+                    help="report.json of the preflight run to bind this run to")
     return ap
 
 
@@ -643,8 +602,10 @@ def main(argv: list[str]) -> int:
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    report = Report(base_url=args.base_url, token=token)
+    report = Report(new_run_id(), base_url=args.base_url, token=token, tool="e2e")
     session_title = "e2e-" + time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
+
+    bind_preflight(report, args.preflight_report)
 
     # 1. Preflight.
     report.checks.extend(preflight(args.base_url, token))
@@ -735,9 +696,7 @@ def main(argv: list[str]) -> int:
     print(cleanup_command(session_title))
 
     # 9. Output.
-    (out_dir / "report.json").write_text(
-        json.dumps(report.to_dict(), indent=2) + "\n", encoding="utf-8")
-    (out_dir / "report.md").write_text(report.to_markdown() + "\n", encoding="utf-8")
+    report.write(out_dir)
     print(report.to_markdown())
     if not args.keep_artifacts:
         for name in ("alex.wav", "sam.wav"):

@@ -2,8 +2,8 @@
 
 ADR 0022 names four test levels; this is level 4, "Deployment" — the only one that
 touches the network, and the only one that may spend money. **A deployment is
-"ready" when this command's report has no FAIL for the exact commit that is
-deployed** (ADR 0022 rule 5). Levels 1 to 3 (unit, contract, template) run in CI on
+"ready" when this command's report has no FAIL and carries the same
+fingerprint as the running deployment** (ADR 0025; ADR 0022 rule 5). Levels 1 to 3 (unit, contract, template) run in CI on
 every commit and never touch the network; this one is run by hand before every
 live use, from a machine that is not the server.
 
@@ -26,8 +26,13 @@ playwright install chromium        # once
 python -m demo.acceptance.e2e \
     --base-url https://<host> \
     --token-file <file holding the access token, one line> \
+    --preflight-report <report.json written by preflight.py --out> \
     --out <dir for report.json, report.md, screenshots, audio>
 ```
+
+`--preflight-report` binds this run to the host-side preflight (see "Before and
+after a run" below). Without it the run records the SKIPPED check
+`fingerprint.bound`, and the go/no-go gate will not accept it.
 
 Useful flags:
 
@@ -151,11 +156,354 @@ rendered or printed.
    status (`PASS`/`FAIL`/`SKIPPED`) and evidence; exit code 0 only if no
    check is `FAIL`.
 
+## Scenarios
+
+`demo/acceptance/scenarios.py --catalogue <dir>` runs the scenario catalogue
+in `demo/acceptance/scenarios/` (one YAML file per scenario). Each scenario is
+a short scripted meeting: speakers with placeholder names, a timeline of
+spoken lines, pauses and overlaps, and an `expect` block. Invented speakers
+and invented sentences only.
+
+| id | request class | regression only | check groups |
+|----|---------------|-----------------|--------------|
+| a | order-with-pause | no | lane_calls, judge |
+| b | answer-from-files | no | answer, judge |
+| c | natural-segmentation | no | transcript (uses the committed clip `de-parl-01`; graded with `--via call`, SKIPPED with `--via transcript`) |
+| d | wake-never-topic | no | topic |
+| e | structure-a-list | no | lane_calls, answer, judge |
+| f | interruption | no | lane_calls, transcript, judge |
+| g | overlap | no | lane_calls, transcript, judge |
+| h | order-one-breath | yes | lane_calls |
+
+Check ids are `scenario.<id>.<group>`. Scenario h is a regression guard for a
+bug that was fixed; it has no judge question, and its check is the count of
+lane calls only (the order has no content noun to look for). Every ordering
+utterance opens with the default wake phrase "Hey Robo" (a bare "Robo" is not
+an order). The `voice` field of a speaker is a label only: call mode picks the
+Piper voice from the speaker's name (`--piper-voice-alex` / `-sam`).
+
+### The oracle: mechanical first, the judge can only fail
+
+The oracle (`oracle.py`) decides every check mechanically from one
+observation record: the number and text of lane calls, the answer, the
+transcript, the topic titles. A group that cannot be observed is `SKIPPED`
+with a reason, never `PASS`. Notably:
+
+- keyword and substring matches (lane call keywords, answer keywords and
+  forbidden text, transcript keywords, forbidden topic text) ignore case and
+  fold German transliterations on both sides (ae/ä, oe/ö, ue/ü, ss/ß), so the
+  YAML keyword "Oberflaechen" matches an answer's "Oberflächen". Keywords are
+  content nouns that the order or a correct answer repeats;
+- in transcript mode a lane call is the order text only (the final request of
+  the lane prompt), not the whole prompt, so keywords in the conversation
+  history or in an acknowledgement line cannot satisfy a check;
+- `answer` is `SKIPPED` in transcript mode (no answer exists offline);
+- `topic` is `SKIPPED` ("no topic observed") when no topic was seen. Topic
+  detection needs a decider model, so an offline replay normally yields no
+  topics; an empty list never passes silently.
+
+The judge (`judge.py`) runs only on a scenario whose mechanical checks
+passed and which carries a `judge.question`. It can turn that PASS into a
+FAIL; it never produces a PASS on its own and never rescues a mechanical
+FAIL. A scenario with a mechanical FAIL (or with nothing that passed) does not
+spend a judge call. Its flags are all-or-none (giving some but not all is an argument
+error):
+
+- `--judge-model`, `--judge-endpoint`, `--judge-key-env` (the name of the
+  environment variable holding the key; the value is never printed),
+  `--judge-api` (`anthropic-messages` or `openai-chat`),
+  `--judge-max-calls`, `--judge-max-tokens`.
+
+The judge is pinned to the configured model. It refuses to run when that
+model equals the lane model (`--lane-model`; pass it whenever the judge is
+on, because the preflight report does not carry it today), so the system
+does not grade itself, and it stops at
+`--judge-max-calls`. It only sees the invented spoken text of a catalogue
+scenario and the answer to it: the judge never sees a real meeting.
+
+### Thresholds
+
+In catalogue mode a numeric threshold (for example the share of segments
+allowed to end mid-sentence in scenario c,
+`baseline:scenario.share_no_sentence_end`) is never a default in code. (The
+older a-d runner without `--catalogue` still has its own `--mid-sentence-max`
+default; that predates the catalogue and is left as it is.) It comes from `demo/acceptance/baseline.yaml`, where
+every entry carries a `measured_by` string, or from `--threshold KEY=VALUE`.
+If a selected scenario needs a threshold that neither provides, the run
+prints `missing threshold(s): <keys> -- pass --threshold or run the part-4
+baseline` to stderr and exits 2 before anything runs.
+
+### Two drivers
+
+`--via transcript` replays the scenario text offline through the real
+consumer, with a recording worker standing in for the lane agents. It costs
+nothing, needs no network, and proves the consumer logic: segmentation,
+wake-phrase handling, how many lane calls an order produces. It cannot prove
+the speech path or an answer's content. Clip scenarios such as c cannot be
+replayed offline and are `SKIPPED` in this mode. `--speed` scales the replay
+clock.
+
+`--via call` runs the whole path: Piper renders each speaker, headless
+Chrome joins the real call (`--base-url`, `--token-file`, `--chrome`,
+`--piper-voice-alex`, `--piper-voice-sam`), and the run observes the
+deployment. It costs real lane calls, so point it at a test or demo project:
+the answer comes from that project's files and is sent to the judge endpoint
+when the judge is on, which a live meeting's project must never be.
+Observation sources: lane calls are counted from the `ORDER` lines of the
+consumer log (`--consumer-log`); the transcript comes from the session's
+`protokoll.md` (`--session-dir`); topics come from the snapshot `history` and
+the `###` headings of `protokoll.md`; agenda lines come from the snapshot's
+`agenda.items` titles, with `--agenda-file` as a fallback. Live order text is
+not visible, so keyword checks on a lane call are made on the answer in this
+mode.
+
+Each scenario is observed in its own window. Before it starts, the driver
+records the current `call_answer`, the number of history titles, topic
+headings and transcript lines, and the number of `ORDER` lines. Afterwards only
+what is new is graded: an answer equal to the pre-scenario one is not counted,
+and older topics and transcript lines are dropped. A scenario that raises
+(missing Piper, unreadable file, wrong WAV rate) becomes a FAIL row and the
+run continues, so the report is always written. `--audio-dir` is required when
+a selected scenario has a clip step with no committed
+`demo/acceptance/clips/<id>.opus`, or an `audio-dir:` voice; a private
+`<audio-dir>/<id>.wav` takes precedence over a committed clip of the same id.
+Without it the run exits 2 naming the flag.
+
+Other flags: `--only a,b` selects scenarios, `--baseline` points at another
+baseline file, `--preflight-report` binds the run to a preflight, and
+`--out` is required and receives `report.json` and `report.md` (tool
+`scenarios`). Exit code 0 without FAIL, 1 with a FAIL, 2 for a missing
+threshold, unknown scenario id or broken catalogue; `SKIPPED` does not change the exit code.
+
+## Before and after a run: preflight, fingerprint, go/no-go, acceptances
+
+The run above has two halves. The outside half (`e2e.py`, the scenario
+runner) behaves like a participant and cannot see the server. The host half
+runs on the deployment's own machine, only reads (`/proc`, `systemctl --user
+show`/`cat`, files), and never restarts, reloads or reconfigures a unit. Both
+halves carry the same fingerprint of the running deployment, and a separate
+gate on the host decides go or no-go from them.
+
+### Preflight (host)
+
+```
+python demo/acceptance/preflight.py \
+    --consumer-unit <consumer-unit> \
+    --expect-eou <seconds> --expect-max-delay <seconds> \
+    --unit <unit> [--unit <unit> ...] \
+    --stt-log <stt log> --consumer-log <consumer log> --template <template> \
+    --out <reports-dir>
+```
+
+Each line is `PASS|FAIL|SKIPPED <check id>: <evidence>`; the exit code is 1
+if any check FAILs. Checks:
+
+- `preflight.lane-profile.<main|coach|call>`: each lane's profile is checked
+  against `demo/acceptance/invariants.yaml` (which toolsets the profile
+  disables or enables, what its `SOUL.md` must not say, which path patterns it
+  must not match, which other lane it must differ from). Toolsets are read from
+  `agent.disabled_toolsets`, the key the runtime applies; a profile without it
+  counts as having nothing disabled.
+- `preflight.stt.eou` and `preflight.stt.max_delay`: the values in the last
+  start line of the STT log must equal `--expect-eou` and
+  `--expect-max-delay`. Both flags are required and have no default; the
+  expected values come from a measurement, not from this tool.
+- `preflight.blocks.registry`: every block of the template loads, and the
+  consumer log since its last start has no "no block registered" line.
+- `preflight.unit.pending`: FAIL when systemd reports a pending daemon reload
+  or a unit file or drop-in is newer than the running process, meaning the
+  files on disk are not what is running. It needs `--unit`; without one it is
+  SKIPPED.
+- `preflight.fingerprint`: records the digest and its parts. It FAILs when the
+  repository cannot be determined or no lane profile was found, because such a
+  digest could never match the gate's.
+
+`--out` writes `preflight-<run id>/report.json` under `<reports-dir>`,
+including the fingerprint. The outside machine has no access to the host's
+files, so copy that one file to the outside machine by any means you trust
+and pass its path to the outside run as `--preflight-report`. A preflight
+report without a fingerprint makes the run record a FAIL `fingerprint.bound`.
+Every FAIL in the preflight report also counts at the gate (see below).
+
+### Getting the outside report to the gate
+
+The gate reads `<reports-dir>/<name>/report.json`, exactly one directory level
+below `--reports`, and the preflight report must sit in the same `<reports-dir>`
+so the gate can resolve the run's `preflight_run_id`. After an outside run,
+copy its whole `--out` directory to the host as
+`<reports-dir>/<some name>/` (a name unique per run). Each report records the
+`tool` that wrote it (`e2e` or `scenarios`).
+
+### The fingerprint
+
+The digest is a SHA-256 over a canonical JSON map of input name to the
+SHA-256 of that input's bytes. The report keeps the per-input hashes, so a
+mismatch names the input that changed. Only hashes are ever printed;
+environment values are hashed, never shown.
+
+Inputs:
+
+- per demo unit: the running process's command line (this captures hand-written
+  drop-in overrides), an allow-listed slice of its environment (the
+  `HERMES_PROFILE_DIR*`, `LANE_*` and `COTHINKER_*` keys, except the session
+  pointer), and `systemctl --user cat` (unit file plus drop-ins);
+- per lane profile: `config.yaml`, `SOUL.md`, and every file under its
+  `skills/` tree;
+- the deployed repository: `HEAD`, the diff of tracked files against `HEAD`,
+  and the untracked files that are not ignored (compiled `.pyc` files and
+  `__pycache__` directories are left out, the runtime rewrites them);
+- the deployment's `demo.env`.
+
+Excluded, with the reason: `secrets.env` (rotating a key is not a behaviour
+change, and a test tool must not read a secret); `run.env` and the session
+pointer (they change on every start without changing behaviour); logs and
+project content.
+
+### Go/no-go gate (host)
+
+```
+python -m demo.acceptance.gate \
+    --reports <reports-dir> --acceptances <acceptances-file> \
+    --consumer-unit <consumer-unit> --marker <start marker> \
+    [--agent-identity "<name> <<email>>" ...] [--allowed-signers <file>]
+```
+
+`--marker` is required. `demo.sh start` writes the start marker, a JSON file
+`{"at": <epoch seconds>}`, to `$DEMO_HOME/acceptance/last-start.json` after the
+demo is up. The gate
+recomputes the fingerprint of the running deployment and prints `GO`
+(exit 0) or `NO-GO: <reason>` (exit 1). It says GO only when all of these hold:
+
+1. for each tool that has an outside report with the current fingerprint, the
+   newest such report names a preflight report with the same digest, and that
+   preflight has a passing `preflight.fingerprint` check. A rerun of a tool
+   can therefore clear that tool's own earlier FAIL, but a passing run of one
+   tool cannot hide a failing run of another. A report without a `tool` is
+   NO-GO;
+2. each of those reports is well formed: no duplicate run ids, no unreadable or
+   malformed report, at least one PASS other than `fingerprint.bound`, and its
+   `fingerprint.bound` check is PASS (a report that is empty, only SKIPPED,
+   or not bound to a preflight is NO-GO);
+3. each started after the start marker, and the marker file is readable (a
+   missing marker is NO-GO);
+4. neither those reports nor their preflight reports have a FAIL, except a
+   FAIL covered by an acceptance for its check id and the current
+   fingerprint.
+
+When the fingerprint does not match, the NO-GO names the changed inputs. An
+acceptance for a different fingerprint does not count, so every change to the
+deployment expires all acceptances. `--consumer-unit` is required; it also
+locates the deployed repository.
+
+### Human acceptances
+
+An acceptance lets a person knowingly accept a specific FAIL for the current
+fingerprint. The file is TOML, kept in a git repository the operator owns,
+outside every run-output directory:
+
+```toml
+[[accept]]
+check_id = "<check id>"
+fingerprint = "<digest>"
+accepted_by = "<human name>"
+reason = "<why this FAIL is acceptable>"
+```
+
+No tool in `demo/acceptance/` writes this file or an `accepted_by` field.
+The gate reads the file from `HEAD` and counts an entry only if all of these
+hold:
+
+- the entry is committed; uncommitted changes are ignored and reported;
+- every line of the entry comes contiguously from one commit, so an entry
+  edited across several commits is rejected and has to be re-committed whole;
+- that commit's author and committer are both not an agent identity. Agent
+  identities are matched case-insensitively by name or by email, ignoring
+  `.mailmap`; they are the `commit_identity` of `FACTORY.yaml` plus every
+  `--agent-identity`. If no agent identity is known (for instance
+  `FACTORY.yaml` is unreadable), no acceptance counts;
+- when `--allowed-signers` is given, the commit also carries a valid SSH
+  signature from a listed key;
+- `fingerprint` equals the current digest.
+
+Each accepted FAIL is printed with its `verification`, which is
+`author-checked` or `signature-checked`, and never anything stronger.
+Rejected entries are printed with the reason.
+
+### What this does not prevent
+
+On a single-user host, where an agent runs as the same Unix user as the
+operator, an agent can forge any author string, so the author check only
+catches an agent following its normal workflow. If a signing key is unlocked
+on that host the agent can sign too; the signature is a real barrier only if
+the key is not usable by the agent's user, for example a passphrase-protected
+or hardware key that the human unlocks. The gate therefore reports which check
+it did and never calls the result "secure". The rule is that an agent never
+writes the acceptance file, and a review that finds an agent-authored entry
+treats the run as NO-GO.
+
+## Audio
+
+The synthetic participant can speak with two classes of audio, so a run
+covers both the best case and a realistic one.
+
+- **Synthetic voices with injected gaps.** A text-to-speech voice, then a
+  seeded packet-gap injection that mimics what per-track call audio does in
+  practice: runs of zero samples inside speech.
+- **Licence-clean recorded speech.** Short German clips with natural pauses
+  and a punctuated reference text, selected by a timeline step
+  `clip: <id>` (the speaker's `voice: "clip:<id>"` is a label). The clip is decoded with `ffmpeg` to 16 kHz WAV
+  before gap injection.
+
+### Gap profiles
+
+`python -m demo.acceptance.gap_probe <wav>...` measures zero-sample runs
+inside speech on per-track call audio and prints numbers only: run count,
+voiced minutes, runs per voiced minute, and the p50 and p90 run length. The
+profiles in `demo/acceptance/baseline.yaml` (`gap_profiles`, each with
+`measured_by`) come from such measurements on private meeting audio. A fresh
+probe run on private per-track call audio reproduced the first profile (about
+360 runs over about 30 voiced minutes, p50 0.58 s, p90 1.90 s, about 12 runs
+per voiced minute); the second track was within 3 %.
+
+`demo/acceptance/audio.py` fits a log-normal distribution to a profile's p50
+and p90, clipped to 0.2 to 3.0 s. The fitted p75 lies within 0.07 s of the
+measured p75, so no piecewise draw is needed. `inject_gaps` is seeded: the
+same input, profile and seed give byte-identical output, and gaps are placed
+only between voiced frames. With `--via call` a scenario with a `gaps:` block gets
+the row `scenario.<id>.audio` (only for such scenarios) with the evidence
+`gaps: profile=<p> seed=<s> injected=<n>`; speaker k (in sorted name order)
+uses seed+k. The row is SKIPPED when `injected=0` (no room for gaps).
+
+### Clips and licences
+
+`demo/acceptance/clips/` holds three German clips from VoxPopuli, licensed
+CC0 1.0. Source, licence and attribution are in `clips/SOURCES.md` and the
+repository's `THIRD_PARTY.md`; the total stays under 3 MB. The reference
+texts keep the source punctuation and were not corrected by listening, which
+is a known limitation: a word error rate against them includes any
+transcription slips in the source.
+
+No real participant's recording is committed; private clips use
+`--audio-dir` only: they are clip steps whose id has no committed opus,
+supplied as `<audio-dir>/<id>.wav` (or `audio-dir:` in a scenario).
+
+### Network impairment (netem)
+
+`--netem loss=2%,delay=80ms` (only with `--catalogue --via call`) impairs the
+synthetic participant's network. It runs rootless, in a user and network
+namespace (`unshare`, `slirp4netns`, `tc netem`), and never uses `sudo`. The
+`audio.netem` row is PASS with the spec when the impairment was applied. It
+is reported SKIPPED, with the reason, when the tools or user namespaces are
+not available, or when the wrapper fails with one of its reserved exit codes
+95 to 98 (slirp4netns died, namespace handoff timed out, the `tap0` device
+timed out, or `tc` failed). A SKIPPED row is not a pass: the run did not
+exercise the impaired network.
+
 ## What a green report does not prove
 
 - Human perception: a recogniser-friendly synthetic voice is not a human
   voice, headless Chrome with fake audio capture is not a real microphone in
   a real room.
 - Load: this is a two-participant smoke run, not a capacity test.
-- Anything outside the exact commit deployed at run time — a report is only
-  evidence for the commit it was taken against (ADR 0022 rule 5).
+- Anything outside the deployment fingerprint at run time — a report is only
+  evidence for the deployment whose fingerprint it carries (ADR 0025).
