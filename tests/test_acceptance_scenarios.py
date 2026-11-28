@@ -369,10 +369,18 @@ def test_main_binds_to_preflight_report(sc, tmp_path, monkeypatch, capsys):
 CATALOGUE = ACC / "scenarios"
 
 
+def _empty_baseline(tmp_path):
+    path = tmp_path / "empty_baseline.yaml"
+    path.write_text("thresholds: {}\nstt: {}\nmeasurements: []\ngap_profiles: {}\n",
+                    encoding="utf-8")
+    return str(path)
+
+
 def test_catalogue_missing_threshold_exits_2_before_any_run(sc, tmp_path, capsys, monkeypatch):
     from demo.acceptance import replay
     monkeypatch.setattr(replay, "run", lambda *a, **k: pytest.fail("must not run"))
     rc = sc.main(["--catalogue", str(CATALOGUE), "--via", "transcript",
+                  "--baseline", _empty_baseline(tmp_path),
                   "--only", "c", "--out", str(tmp_path / "run")])
     assert rc == 2
     err = capsys.readouterr().err
@@ -698,6 +706,7 @@ def test_missing_reference_gives_skipped_rows_never_pass(sc, tmp_path, monkeypat
 def test_missing_segmentation_threshold_exits_2_in_call_mode(sc, tmp_path, capsys, monkeypatch):
     s_args = sc.parse_args([*_CALL_BASE, "--only", "c", "--consumer-log", "l",
                             "--session-dir", "d", "--threshold", "scenario.share_no_sentence_end=0.5",
+                            "--baseline", _empty_baseline(tmp_path),
                             "--out", str(tmp_path / "run")])
     monkeypatch.setattr(sc, "run_call", lambda *a, **k: pytest.fail("must not run"))
     assert sc.main_catalogue(s_args) == 2

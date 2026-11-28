@@ -15,6 +15,35 @@ gap_profiles:
     runs_per_voiced_min: 11.0
     measured_by: "M4: 2026-11-24 trial, one affected track, 11 zero runs over 1.0 voiced min"
 
-thresholds: {}
-stt: {}
-measurements: []
+thresholds:
+  scenario.share_no_sentence_end: {value: 0.2537, measured_by: "seg-baseline-2026-11-28: rule max+max(spread,0.02) over 2 repeats of eou=1.0, gap-injected licensed clips"}
+  segmentation.wer: {value: 0.2378, measured_by: "seg-baseline-2026-11-28: rule max+max(spread,0.02) over 2 repeats of eou=1.0, gap-injected licensed clips"}
+  segmentation.boundary_error: {value: 0.5924, measured_by: "seg-baseline-2026-11-28: rule max+max(spread,0.02) over 2 repeats of eou=1.0, gap-injected licensed clips"}
+  segmentation.share_short: {value: 0.1091, measured_by: "seg-baseline-2026-11-28: rule max+max(spread,0.02) over 2 repeats of eou=1.0, gap-injected licensed clips"}
+stt:
+  eou_silence: {value: 1.0, measured_by: "seg-baseline-2026-11-28: lowest boundary_error of eou {0.5,1.0,2.0}, max_delay 2.0, 2 repeats, gap profile track-a"}
+  max_delay: {value: 2.0, measured_by: "docs/stt.md Speechmatics defaults (WER vs batch 0.098 -> 0.076)"}
+measurements:
+  - id: seg-baseline-2026-11-28
+    corpus: "committed licence-clean clips (demo/acceptance/clips), gap-injected (track-a, seed 1) and clean; excerpts of a private 135-minute, 8-speaker meeting corpus (numbers only; private excerpts: share_no_sentence_end only, empty placeholder reference)"
+    configs: ["eou=0.5", "eou=1.0", "eou=2.0"]
+    max_delay: 2.0
+    repeats: 2
+    audio_minutes: 121.94
+    cost_eur: 0.77
+    chosen: "eou=1.0"
+    separated_by: "boundary_error: eou=0.5 max 0.6125 > bound 0.5924"
+    results:  # means over the gap-injected licensed clips, 2 repeats
+      "eou=0.5": {wer: 0.1989, boundary_error: 0.6111, share_no_sentence_end: 0.15, share_short: 0.064, median_chars: 79.5}
+      "eou=1.0": {wer: 0.217, boundary_error: 0.5695, share_no_sentence_end: 0.2325, share_short: 0.0879, median_chars: 126.8}
+      "eou=2.0": {wer: 0.209, boundary_error: 0.572, share_no_sentence_end: 0.3451, share_short: 0.1414, median_chars: 151.3}
+    results_clean:  # means over the same clips without gaps, 2 repeats
+      "eou=0.5": {wer: 0.1251, boundary_error: 0.4859, share_no_sentence_end: 0.1933, share_short: 0.0511, median_chars: 146.0}
+      "eou=1.0": {wer: 0.1527, boundary_error: 0.5169, share_no_sentence_end: 0.3056, share_short: 0.0648, median_chars: 225.2}
+      "eou=2.0": {wer: 0.1528, boundary_error: 0.502, share_no_sentence_end: 0.3226, share_short: 0.0648, median_chars: 230.2}
+    calibration:  # spec section 6: share_no_sentence_end at eou=0.5, tolerance 0.15
+      licensed_gap_injected: 0.15
+      private_affected_tracks: 0.0
+      private_clean_track: 0.0
+      private_affected_median_chars: 19.25
+      passed: true

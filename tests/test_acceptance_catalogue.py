@@ -193,15 +193,25 @@ def test_required_thresholds_collects_nested(tmp_path):
 
 def test_baseline_file_shape_and_measured_by():
     base = load_baseline(BASELINE)
-    assert base["thresholds"] == {} and base["stt"] == {} and base["measurements"] == []
+    ids = {m["id"] for m in base["measurements"]}
+    assert ids
+    for m in base["measurements"]:
+        for key in ("id", "configs", "repeats", "audio_minutes", "results"):
+            assert key in m
+    for group in ("thresholds", "stt"):
+        for name, entry in base[group].items():
+            assert isinstance(entry["value"], (int, float)) and not isinstance(entry["value"], bool)
+            assert isinstance(entry["measured_by"], str) and entry["measured_by"].strip()
+            if name in ("stt.max_delay", "max_delay"):
+                assert "docs/stt.md" in entry["measured_by"]
+            else:
+                assert entry["measured_by"].split(":", 1)[0].strip() in ids, name
     a = base["gap_profiles"]["track-a"]
     b = base["gap_profiles"]["track-b"]
     assert (a["p50_s"], a["p90_s"], a["runs_per_voiced_min"]) == (0.58, 1.90, 12.1)
     assert (b["p50_s"], b["p90_s"], b["runs_per_voiced_min"]) == (0.43, 1.34, 11.0)
     for prof in base["gap_profiles"].values():
         assert "M4" in prof["measured_by"]
-    for t in base["thresholds"].values():
-        assert t["measured_by"]
 
 
 def test_every_scenario_gap_profile_exists_in_baseline():
