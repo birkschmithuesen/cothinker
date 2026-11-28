@@ -494,13 +494,23 @@ mapping) is reported as such, not as a missing measurement. The baseline
 fallback applies only when `--stt-log` is given; without an STT check neither
 expected value is needed.
 
-**Until the measurement is committed**, `baseline.yaml` has no segmentation
-thresholds and no `stt` entry: pass the three bounds with
-`--threshold segmentation.wer=<v>` (and `.boundary_error`, `.share_short`)
-to a `--via call` run, and `--expect-eou` / `--expect-max-delay` to
-preflight. Without them the run exits 2 before anything starts. A
-`--via transcript` run cannot render the clip and needs no segmentation
-bounds.
+**Measured baseline (`seg-baseline-2026-11-28`).** End-of-utterance silence
+0.5, 1.0 and 2.0 s (max delay 2.0 s), 2 repeats each, over the committed clips
+with gap profile `track-a` (seed 1) and without gaps; 121.9 audio minutes in
+total. eou 1.0 had the lowest mean `boundary_error` on the gap-injected clips
+(0.570; 0.572 at 2.0, 0.611 at 0.5) and is the expected preflight value. The
+bounds of eou 1.0 are separated from eou 0.5 by `boundary_error` only (0.6125
+against 0.5924). Calibration (share without sentence end at eou 0.5): 0.150 on
+the gap-injected clips against 0.0 on excerpts of affected private tracks,
+inside the 0.15 tolerance with almost no margin. The private excerpts are
+fragmented (median 19 characters per line, against 80 on the gap-injected
+clips) but every line ends in punctuation, so this share does not capture their
+fragmentation. All means are in `baseline.yaml` `measurements`.
+
+`--threshold <key>=<v>` and `--expect-eou` / `--expect-max-delay` still override
+the baseline for a single run. A missing bound (for example with another
+`--baseline` file) exits 2 before anything starts. A `--via transcript` run
+cannot render the clip and needs no segmentation bounds.
 
 ## Audio
 
