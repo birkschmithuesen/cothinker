@@ -16,7 +16,9 @@ Checks:
   checked against the rules in `--invariants` (`invariants.yaml`).
 - `preflight.stt.eou` / `preflight.stt.max_delay`: the last `[sm-rt]` start
   line of `--stt-log` carries values equal to `--expect-eou` /
-  `--expect-max-delay` (both required, no default).
+  `--expect-max-delay`. Without a flag the value is `stt.eou_silence` /
+  `stt.max_delay` of `--baseline` (evidence: `expected <v> (baseline <id>)`);
+  with neither, exit 2. No default in code.
 - `preflight.blocks.registry`: with `--consumer-log`, every template block
   loads via `shared.block_registry` and the log since its last start has no
   "no block registered" line.
@@ -49,7 +51,7 @@ usage: preflight.py --consumer-pid N [--proc-root /proc]
          [--profile-env HERMES_PROFILE_DIR_CALL] [--call-toolset file]
          [--forbidden-profile-glob '*coach*']
          [--invariants PATH] [--home DIR]
-         [--stt-log PATH] --expect-eou S --expect-max-delay S
+         [--stt-log PATH] [--expect-eou S] [--expect-max-delay S] [--baseline PATH]
          [--unit NAME ...]
          [--consumer-log PATH] [--template PATH] [--start-marker REGEX]
          [--snapshot-url URL --token-file PATH | --snapshot-file PATH]
@@ -241,14 +243,39 @@ def stt_values(log_text: str) -> dict:
     return {"eou": float(eou), "max_delay": float(md)}
 
 
-def check_stt(values: dict, expect_eou: float, expect_max_delay: float) -> list:
+DEFAULT_BASELINE = Path(__file__).resolve().parent / "baseline.yaml"
+
+
+def baseline_stt(path: Path, key: str):
+    """-> (value, measurement id) of `stt.<key>` in baseline.yaml, or None.
+
+    An entry is `{value: <number>, measured_by: <measurement id>}`; the id
+    (for example `seg-baseline-<date>`) is the `measured_by` string, which
+    names the `seg_run` measurement the value came from."""
+    try:
+        data = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
+    except (OSError, yaml.YAMLError):
+        return None
+    entry = (data.get("stt") or {}).get(key)
+    if not isinstance(entry, dict) or not isinstance(entry.get("value"), (int, float)):
+        return None
+    return float(entry["value"]), str(entry.get("measured_by", "unnamed measurement"))
+
+
+def check_stt(values: dict, expect_eou: float, expect_max_delay: float,
+              sources: Optional[dict] = None) -> list:
+    """`sources` maps `eou` / `max_delay` to the baseline measurement id an
+    expected value was taken from; the evidence then says so."""
+    sources = sources or {}
     out = []
     for key, flag, expected in (("eou", "eou_silence", expect_eou),
                                 ("max_delay", "max_delay", expect_max_delay)):
         got = values.get(key)
         ok = got is not None and abs(got - expected) < 1e-9
         out.append(Check(f"preflight.stt.{key}", "PASS" if ok else "FAIL",
-                         f"found {flag}={got} expected {expected} "
+                         f"found {flag}={got} expected {expected}"
+                         + (f" (baseline {sources[key]})" if key in sources else "")
+                         + " "
                          f"(source: last [sm-rt] start line)"))
     return out
 
@@ -534,8 +561,11 @@ def main(argv=None) -> int:
     ap.add_argument("--out", help="write preflight-<run_id>/report.json (with "
                                   "the deployment fingerprint) under this directory")
     ap.add_argument("--stt-log")
-    ap.add_argument("--expect-eou", type=float, required=True)
-    ap.add_argument("--expect-max-delay", type=float, required=True)
+    ap.add_argument("--expect-eou", type=float,
+                    help="default: stt.eou_silence of --baseline")
+    ap.add_argument("--expect-max-delay", type=float,
+                    help="default: stt.max_delay of --baseline")
+    ap.add_argument("--baseline", default=str(DEFAULT_BASELINE))
     ap.add_argument("--unit", action="append", default=[],
                     help="systemd user unit to check for pending changes "
                          "(repeatable)")
@@ -551,6 +581,18 @@ def main(argv=None) -> int:
 
     if a.consumer_pid is None and not a.consumer_unit:
         ap.error("one of --consumer-pid or --consumer-unit is required")
+
+    sources = {}
+    for key, flag, attr in (("eou", "--expect-eou", "expect_eou"),
+                            ("max_delay", "--expect-max-delay", "expect_max_delay")):
+        if getattr(a, attr) is None:
+            found = baseline_stt(Path(a.baseline),
+                                 "eou_silence" if key == "eou" else "max_delay")
+            if found is None:
+                ap.error(f"{flag} is required: {a.baseline} has no stt "
+                         f"{'eou_silence' if key == 'eou' else 'max_delay'} measurement")
+            setattr(a, attr, found[0])
+            sources[key] = found[1]
 
     checks = []
     profiles = {}
@@ -576,7 +618,7 @@ def main(argv=None) -> int:
         except OSError:
             text = ""
         checks.extend(check_stt(stt_values(text), a.expect_eou,
-                                a.expect_max_delay))
+                                a.expect_max_delay, sources))
 
     if a.consumer_log:
         checks.append(check_blocks_registered(

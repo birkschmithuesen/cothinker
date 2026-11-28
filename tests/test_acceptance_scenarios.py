@@ -626,3 +626,85 @@ def test_judge_is_not_called_after_a_mechanical_fail(sc, tmp_path, monkeypatch):
                           "--out", str(tmp_path)])
     rows = sc.grade_scenario(s, args, {}, {}, J(), tmp_path)
     assert any(r.status == "FAIL" for r in rows)
+
+
+# ------------------------------------------- segmentation rows (issue #190)
+
+_SEG_REF = "Wir starten im Januar.\nDas Lager zieht im März um."
+_FAKE_SEG = {"segmentation.wer": 0.2, "segmentation.boundary_error": 0.3,
+             "segmentation.share_short": 0.1}
+
+
+def _seg_scenario(tmp_path, monkeypatch, sc):
+    """Scenario c with a fake clip dir holding an invented reference text."""
+    from demo.acceptance import catalogue
+    clips = tmp_path / "clips"
+    clips.mkdir()
+    (clips / "de-parl-01.ref.txt").write_text(_SEG_REF, encoding="utf-8")
+    monkeypatch.setattr(sc, "CLIPS_DIR", clips)
+    return catalogue.load_all(CATALOGUE)["c"]
+
+
+def test_segmentation_rows_for_scenario_c_against_baseline(sc, tmp_path, monkeypatch):
+    from demo.acceptance import oracle
+    s = _seg_scenario(tmp_path, monkeypatch, sc)
+    obs = oracle.Observation(transcript_lines=[("Alex", "Wir starten im Januar."),
+                                               ("Alex", "Das Lager zieht im März um.")])
+    baseline = {"thresholds": {k: {"value": v, "measured_by": "fake"} for k, v in _FAKE_SEG.items()}}
+    rows = sc.segmentation_rows(s, obs, baseline, {})
+    assert [r.id for r in rows] == ["segmentation.c.wer", "segmentation.c.boundary_error",
+                                    "segmentation.c.share_short"]
+    assert all(r.status == "PASS" for r in rows)
+    assert "bound 0.2" in rows[0].evidence
+
+
+def test_segmentation_row_fails_above_bound(sc, tmp_path, monkeypatch):
+    from demo.acceptance import oracle
+    s = _seg_scenario(tmp_path, monkeypatch, sc)
+    obs = oracle.Observation(transcript_lines=[("Alex", "Wir starten"), ("Alex", "im Januar"),
+                                               ("Alex", "Das Lager"), ("Alex", "zieht im März um")])
+    rows = sc.segmentation_rows(s, obs, {}, {k: 0.01 for k in _FAKE_SEG})
+    by = {r.id: r for r in rows}
+    assert by["segmentation.c.share_short"].status == "FAIL"
+
+
+def test_segmentation_rows_use_override_and_ignore_scenarios_without_ref(sc, tmp_path, monkeypatch):
+    from demo.acceptance import catalogue, oracle
+    s = catalogue.load_all(CATALOGUE)["h"]
+    assert sc.segmentation_rows(s, oracle.Observation(), {}, {}) == []
+
+
+def test_missing_segmentation_threshold_exits_2_in_call_mode(sc, tmp_path, capsys, monkeypatch):
+    s_args = sc.parse_args([*_CALL_BASE, "--only", "c", "--consumer-log", "l",
+                            "--session-dir", "d", "--threshold", "scenario.share_no_sentence_end=0.5",
+                            "--out", str(tmp_path / "run")])
+    monkeypatch.setattr(sc, "run_call", lambda *a, **k: pytest.fail("must not run"))
+    assert sc.main_catalogue(s_args) == 2
+    err = capsys.readouterr().err
+    assert "segmentation.wer" in err and "segmentation.boundary_error" in err
+    assert "segmentation.share_short" in err
+
+
+def test_segmentation_thresholds_not_required_in_transcript_mode(sc, tmp_path, capsys):
+    rc = sc.main(["--catalogue", str(CATALOGUE), "--via", "transcript", "--only", "c",
+                  "--threshold", "scenario.share_no_sentence_end=0.5",
+                  "--out", str(tmp_path / "run")])
+    assert rc == 0
+
+
+def test_grade_scenario_adds_segmentation_rows_in_call_mode(sc, tmp_path, monkeypatch):
+    from demo.acceptance import oracle
+    s = _seg_scenario(tmp_path, monkeypatch, sc)
+    obs = oracle.Observation(transcript_lines=[("Alex", "Wir starten im Januar."),
+                                               ("Alex", "Das Lager zieht im März um.")])
+    monkeypatch.setattr(sc, "run_call", lambda *a, **k: obs)
+
+    class J:
+        cfg = None
+    args = sc.parse_args([*_CALL_BASE, "--only", "c", "--consumer-log", "l",
+                          "--session-dir", "d", "--audio-dir", "a", "--out", str(tmp_path)])
+    baseline = {"thresholds": {"scenario.share_no_sentence_end": 0.5,
+                               **{k: 0.5 for k in _FAKE_SEG}}}
+    rows = sc.grade_scenario(s, args, baseline, {}, J(), tmp_path)
+    ids = [r.id for r in rows]
+    assert "segmentation.c.wer" in ids and "scenario.c" in ids

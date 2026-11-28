@@ -702,3 +702,56 @@ def test_fingerprint_check_fails_without_lane_profiles(pf, tmp_path, monkeypatch
     chk, fp = pf.fingerprint_check(unit="u.service", profiles={}, home=tmp_path)
     assert chk.id == "preflight.fingerprint" and chk.status == "FAIL"
     assert "no lane profiles" in chk.evidence and fp is None
+
+
+# ---------------------------------------- expected STT values from the baseline
+
+def _stt_baseline(tmp_path, eou=1.0, max_delay=2.0):
+    p = tmp_path / "baseline.yaml"
+    p.write_text(
+        "stt:\n"
+        f"  eou_silence: {{value: {eou}, measured_by: seg-baseline-2000-01-01}}\n"
+        f"  max_delay: {{value: {max_delay}, measured_by: seg-baseline-2000-01-01}}\n",
+        encoding="utf-8")
+    return p
+
+
+def _stt_args(tmp_path, *extra):
+    stt_log = tmp_path / "stt.log"
+    stt_log.write_text("[sm-rt] language=de max_delay=2.0 eou_silence=1.0 max_speakers=10\n",
+                       encoding="utf-8")
+    proc = tmp_path / "proc"
+    _write_environ(proc, 7, {"HERMES_PROFILE_DIR_CALL": str(_write_profile(tmp_path, "p", []))})
+    return ["--proc-root", str(proc), "--consumer-pid", "7", "--stt-log", str(stt_log), *extra]
+
+
+def test_expect_values_fall_back_to_baseline_and_say_so(pf, tmp_path, capsys):
+    base = _stt_baseline(tmp_path)
+    pf.main([*_stt_args(tmp_path), "--baseline", str(base)])
+    out = capsys.readouterr().out
+    assert "PASS preflight.stt.eou:" in out
+    assert "expected 1.0 (baseline seg-baseline-2000-01-01)" in out
+    assert "PASS preflight.stt.max_delay:" in out
+
+
+def test_explicit_expect_wins_over_baseline(pf, tmp_path, capsys):
+    base = _stt_baseline(tmp_path, eou=0.5)
+    pf.main([*_stt_args(tmp_path), "--baseline", str(base), "--expect-eou", "1.0"])
+    out = capsys.readouterr().out
+    assert "PASS preflight.stt.eou:" in out
+    assert "(baseline" not in out.split("preflight.stt.eou:")[1].splitlines()[0]
+
+
+def test_no_expect_and_no_baseline_stt_exits_2(pf, tmp_path, capsys):
+    base = tmp_path / "baseline.yaml"
+    base.write_text("stt: {}\nthresholds: {}\n", encoding="utf-8")
+    with pytest.raises(SystemExit) as e:
+        pf.main([*_stt_args(tmp_path), "--baseline", str(base)])
+    assert e.value.code == 2
+    assert "--expect-eou" in capsys.readouterr().err
+
+
+def test_committed_baseline_has_no_stt_yet_so_expect_is_required(pf, tmp_path, capsys):
+    with pytest.raises(SystemExit) as e:
+        pf.main(_stt_args(tmp_path))
+    assert e.value.code == 2
