@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shlex
 import signal
 import subprocess
@@ -136,9 +137,45 @@ def _calls(path: Path) -> list[str]:
     return out
 
 
+def all_words_spoken(text: str, last_words: list) -> bool:
+    """Did every one of `last_words` arrive, as a WHOLE word, in `text`?
+
+    A plain substring check false-positives on a short, common last word
+    (e.g. German "um") that already occurs inside the protocol's own
+    boilerplate before the utterance that ends in it was ever spoken --
+    which let `run()` declare the scenario done, and the consumer get
+    SIGTERM'd, before its last line had arrived."""
+    return all(re.search(rf"\b{re.escape(w)}\b", text) for w in last_words)
+
+
 def _session_dir(project: Path) -> Path | None:
     dirs = sorted(p for p in (project / "sessions").glob("*") if p.is_dir())
     return dirs[-1] if dirs else None
+
+
+# COTHINKER_* vars a scenario may deliberately opt into: both name a
+# no-network decider backend (decide.py's "fake"/"script"), never one that
+# calls out ("jev"/"laya") -- a replay must never make a surprise network
+# call just because the parent shell happened to export one of those.
+DECIDER_ENV_ALLOWED = ("COTHINKER_DECIDER", "COTHINKER_DECIDER_SCRIPT")
+
+
+def consumer_env(base_env: dict, *, instance: Path, entities: Path,
+                 project: Path, worker_log: Path) -> dict:
+    """The subprocess env for the real consumer: `base_env` (normally
+    `os.environ`) with every `COTHINKER_*` var dropped -- except
+    `DECIDER_ENV_ALLOWED`, which a caller may set to turn on offline topic
+    detection (`COTHINKER_DECIDER=fake`) -- then the replay's own paths."""
+    env = {k: v for k, v in base_env.items()
+          if not k.startswith("COTHINKER_") or k in DECIDER_ENV_ALLOWED}
+    env.update(COTHINKER_INSTANCE_DIR=str(instance),
+               COTHINKER_ENTITIES=str(entities),
+               COTHINKER_PROJECT_DIR=str(project),
+               RECORDING_WORKER_LOG=str(worker_log),
+               GIT_AUTHOR_NAME="Test", GIT_AUTHOR_EMAIL="test@example.invalid",
+               GIT_COMMITTER_NAME="Test",
+               GIT_COMMITTER_EMAIL="test@example.invalid")
+    return env
 
 
 def run(s, *, repo: Path, workdir: Path, speed: float = 1.0,
@@ -160,14 +197,9 @@ def run(s, *, repo: Path, workdir: Path, speed: float = 1.0,
     subprocess.run(["git", "init", "-q"], cwd=project, check=False,
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     worker_log = root / "worker-turns.jsonl"
-    env = {k: v for k, v in os.environ.items() if not k.startswith("COTHINKER_")}
-    env.update(COTHINKER_INSTANCE_DIR=str(instance),
-               COTHINKER_ENTITIES=str(root / "vault" / "entities"),
-               COTHINKER_PROJECT_DIR=str(project),
-               RECORDING_WORKER_LOG=str(worker_log),
-               GIT_AUTHOR_NAME="Test", GIT_AUTHOR_EMAIL="test@example.invalid",
-               GIT_COMMITTER_NAME="Test",
-               GIT_COMMITTER_EMAIL="test@example.invalid")
+    env = consumer_env(os.environ, instance=instance,
+                      entities=root / "vault" / "entities",
+                      project=project, worker_log=worker_log)
     worker = f"{shlex.quote(sys.executable)} {shlex.quote(str(_WORKER))}"
     expected = s.expect.get("lane_calls", {}).get("count")
     last_words = [f["text"].split()[-1].strip(".,!?") for f in finals if f["text"].split()]
@@ -189,7 +221,7 @@ def run(s, *, repo: Path, workdir: Path, speed: float = 1.0,
             while time.monotonic() < deadline and proc.poll() is None:
                 sd = _session_dir(project)
                 text = _read(sd / "protokoll.md") if sd else ""
-                if sd and all(w in text for w in last_words) and (
+                if sd and all_words_spoken(text, last_words) and (
                         expected is None or len(_calls(worker_log)) >= expected):
                     done_at = done_at or time.monotonic()
                     if time.monotonic() - done_at >= _GRACE_S:

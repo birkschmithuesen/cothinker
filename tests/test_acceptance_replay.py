@@ -11,7 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from demo.acceptance.catalogue import load_all  # noqa: E402
-from demo.acceptance.replay import render_finals, run  # noqa: E402
+from demo.acceptance.replay import (  # noqa: E402
+    all_words_spoken, consumer_env, render_finals, run)
 
 SCEN = load_all(ROOT / "demo" / "acceptance" / "scenarios")
 
@@ -37,6 +38,32 @@ def test_render_finals_scenario_g_overlap_starts_early():
 def test_render_finals_rejects_clip_steps():
     with pytest.raises(ValueError, match="clip"):
         render_finals(SCEN["c"])
+
+
+def test_all_words_spoken_is_not_fooled_by_a_short_word_already_in_the_boilerplate():
+    boilerplate = "Warum auch immer."
+    assert "um" in boilerplate                 # substring false positive ("Warum")
+    assert not all_words_spoken(boilerplate, ["um"])
+    assert all_words_spoken(boilerplate + " ... diese Woche um.", ["um"])
+
+
+def _env(tmp_path, **extra):
+    base = {"COTHINKER_SESSIONS_DIR": "flat-mode-secret",
+           "COTHINKER_DECIDER": "fake", "PATH": "/usr/bin", **extra}
+    return consumer_env(base, instance=tmp_path / "i", entities=tmp_path / "e",
+                       project=tmp_path / "p", worker_log=tmp_path / "w.jsonl")
+
+
+def test_consumer_env_passes_through_the_decider_opt_in(tmp_path):
+    env = _env(tmp_path)
+    assert env["COTHINKER_DECIDER"] == "fake"
+
+
+def test_consumer_env_still_drops_other_cothinker_vars(tmp_path):
+    env = _env(tmp_path)
+    assert "COTHINKER_SESSIONS_DIR" not in env
+    assert env["COTHINKER_PROJECT_DIR"] == str(tmp_path / "p")
+    assert env["PATH"] == "/usr/bin"
 
 
 def test_replay_scenario_h_makes_exactly_one_lane_call(tmp_path):
