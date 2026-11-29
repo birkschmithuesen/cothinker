@@ -105,6 +105,7 @@ the 16th, decided in its own ADR 0027.
 | core — Instance API | 211 | `shared/instance.py` 128, `shared/profiles.py` 83 | core |
 | core — Module API | 213 | `shared/modules.py` 169, `modules/example_echo/module.py` 44 | core |
 | surface — stage | 5197 | `stage/stage.py` 2953, `gateway/stage_state.py` 1618, `gateway/stage_surface.py` 311, `shared/text.py` 54, `stage_image.py` 107, `gateway/stage_texts.py` 154 | core |
+| surface — guest view | 85 | `surfaces/guest_view/__init__.py` 13, `app.py` 72 | core |
 | retire | 1924 | STT engines dropped by decision 25: `stt_server/backends/infomaniak_whisper_backend.py` 475, `vosk_backend.py` 78, `whisper_streaming_backend.py` 303, `_vendored_whisper_streaming/` 980, `test_vosk.py` 88 | — |
 
 ## Targets
@@ -129,6 +130,7 @@ core:instance                core Instance API (instance.toml, content, profiles
 core:module                  core Module API (module/block loader, example module)
 core:surface-api              core Surface API (view intents out, user actions in; in-memory intent board)
 surface:stage                surface — meeting web view (stage)
+surface:guest-view           surface — guest view (read-only released results)
 block:segment                block — utterance batching / turn boundaries
 block:topics                 block — topic change
 block:decisions-tasks-questions  block — decisions / tasks / open questions
@@ -300,6 +302,8 @@ surfaces/operator/demo_backend.py                                               
 surfaces/operator/fixtures.py                                                    core:surface-api
 surfaces/operator/generate_spec.py                                               core:surface-api
 surfaces/operator/models.py                                                      core:surface-api
+surfaces/guest_view/__init__.py                                                  surface:guest-view
+surfaces/guest_view/app.py                                                       surface:guest-view
 stt/fundusapps/__init__.py                                                       stt:server
 stt/fundusapps/bbb_tap/__init__.py                                               stt:audio
 stt/fundusapps/bbb_tap/__main__.py                                               stt:audio
