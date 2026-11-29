@@ -2,16 +2,34 @@
 """Segmentation metric (ADR 0025 rule 4, spec E6/E7). WER and alignment come
 from jiwer; sentence-boundary P/R/F1 is counted here because no maintained
 package scores boundaries between two differently-worded texts (NLTK's
-pk/windowdiff need identical token sequences)."""
+pk/windowdiff need identical token sequences).
+
+`python -m demo.acceptance.segmentation --check RUNS.jsonl --config eou=0.5
+[--baseline demo/acceptance/baseline.yaml]`: reads the rows of `RUNS.jsonl`
+(one JSON object per line, written by `demo.acceptance.seg_run`, each with a
+`config` field) whose `config` matches `--config`, and reports one
+`segmentation.<config>.<metric>` row per metric in `CHECK_METRICS` --
+`FAIL` if the worst of the matching rows exceeds the `baseline:
+segmentation.<metric>` bound, else `PASS`. Exits 1 on any FAIL, 2 (with no
+rows printed) when `--check` names no row for `--config`."""
 from __future__ import annotations
 
+import argparse
+import json
 import re
 import statistics
+import sys
+from pathlib import Path
 
 import jiwer
+import yaml
+
+from .report import Check
 
 SENT_END = (".", "!", "?", "…")
 LOWER_IS_BETTER = ("wer", "boundary_error", "share_no_sentence_end", "share_short")
+CHECK_METRICS = ("wer", "boundary_error", "share_short")
+DEFAULT_BASELINE = Path(__file__).resolve().parent / "baseline.yaml"
 
 
 class NotSeparated(ValueError):
@@ -100,3 +118,74 @@ def derive_bounds(runs, chosen, pre_fix, metrics=LOWER_IS_BETTER) -> dict:
     if not any(max(r[m] for r in runs[pre_fix]) > bounds[m] for m in metrics):
         raise NotSeparated(f"{pre_fix} stays within every bound of {chosen}")
     return bounds
+
+
+# --------------------------------------------------------------- --check CLI
+
+def load_rows(path, config: str) -> list:
+    """JSONL rows (one `demo.acceptance.seg_run` run each) whose `config`
+    field equals `config`."""
+    rows = []
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        row = json.loads(line)
+        if row.get("config") == config:
+            rows.append(row)
+    return rows
+
+
+def baseline_bound(data: dict, metric: str):
+    """-> float value of `thresholds: segmentation.<metric>` in a loaded
+    baseline.yaml, or None when absent or malformed."""
+    entry = (data.get("thresholds") or {}).get(f"segmentation.{metric}")
+    if not isinstance(entry, dict) or not isinstance(entry.get("value"), (int, float)):
+        return None
+    return float(entry["value"])
+
+
+def check_rows(rows: list, config: str, bounds: dict) -> list:
+    """One `segmentation.<config>.<metric>` Check per `CHECK_METRICS`: FAIL
+    if the worst (highest) of `rows`' values for that metric exceeds
+    `bounds[metric]`, else PASS. FAIL (not SKIPPED) when a bound or a row's
+    value is missing -- an un-checkable metric must not read as a pass."""
+    out = []
+    for metric in CHECK_METRICS:
+        cid = f"segmentation.{config}.{metric}"
+        bound = bounds.get(metric)
+        if bound is None:
+            out.append(Check(cid, "FAIL", f"no baseline:segmentation.{metric} bound"))
+            continue
+        values = [r[metric] for r in rows if metric in r]
+        if not values:
+            out.append(Check(cid, "FAIL", f"no {metric!r} value for config={config!r}"))
+            continue
+        worst = max(values)
+        out.append(Check(cid, "PASS" if worst <= bound else "FAIL",
+                         f"{worst:.4f} {'<=' if worst <= bound else '>'} bound {bound}"))
+    return out
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--check", required=True, help="JSONL of seg_run.py rows")
+    ap.add_argument("--config", required=True, help='e.g. "eou=0.5"')
+    ap.add_argument("--baseline", default=str(DEFAULT_BASELINE))
+    a = ap.parse_args(argv)
+
+    data = yaml.safe_load(Path(a.baseline).read_text(encoding="utf-8")) or {}
+    bounds = {m: baseline_bound(data, m) for m in CHECK_METRICS}
+    rows = load_rows(a.check, a.config)
+    if not rows:
+        print(f"FAIL segmentation.{a.config}: no rows for config={a.config!r} "
+              f"in {a.check}")
+        return 1
+    checks = check_rows(rows, a.config, bounds)
+    for c in checks:
+        print(f"{c.status} {c.id}: {c.evidence}")
+    return 1 if any(c.status == "FAIL" for c in checks) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
