@@ -1,0 +1,190 @@
+# Provenance of the phone page assets under surfaces/inscribe_workshop/static/.
+# Each entry: path (repo-relative), sha256 (hex), reviewed (bool), note (generic description of
+# anything removed into instance content or scrubbed).
+# surfaces/inscribe_workshop/tests/test_inscribe_workshop_surface.py enforces this file.
+
+[[file]]
+path = "surfaces/inscribe_workshop/static/audio-worklet.js"
+sha256 = "c5644388930884895dc678cd35060e54b3c5472dad4dde1eece14c07195e2979"
+reviewed = true
+note = "comments scrubbed of internal references"
+
+[[file]]
+path = "surfaces/inscribe_workshop/static/floor-config.js"
+sha256 = "c47884c5976ca84919a11901839a37896c4715384bc9990720ae67c64401cef3"
+reviewed = true
+note = "comments scrubbed of internal references"
+
+[[file]]
+path = "surfaces/inscribe_workshop/static/floor-layout.js"
+sha256 = "39cb25b292fd465492cf10c147f1c99999edad4d3472d048813732ce9049449a"
+reviewed = true
+note = "comments scrubbed of internal references"
+
+[[file]]
+path = "surfaces/inscribe_workshop/static/gain-calibration.js"
+sha256 = "874a7d31fcf9928b3cf02c9f791c18f4da7da486010dfe935360fbc9a829231f"
+reviewed = true
+note = "comments scrubbed of internal references"
+
+[[file]]
+path = "surfaces/inscribe_workshop/static/item-diff.js"
+sha256 = "f54463f2674d752115380fb0eafdfe4bd2c65bd80d8b51fc7e1f0889d762472c"
+reviewed = true
+note = "comments scrubbed of internal references"
+
+[[file]]
+path = "surfaces/inscribe_workshop/static/login-line.js"
+sha256 = "8c7ddd10fdc095c7099125a3ec62c36a3f59f6e5af8aa470ffebf62c1c6af671"
+reviewed = true
+note = "comments scrubbed of internal references"
+
+[[file]]
+path = "surfaces/inscribe_workshop/static/mic-level.js"
+sha256 = "5492ea9f684a2b038fc007d5d1375520ddfeb7103d7418dc9d1de5c40aa0698d"
+reviewed = true
+note = "comments scrubbed of internal references"
+
+[[file]]
+path = "surfaces/inscribe_workshop/static/motion-patterns.js"
+sha256 = "6d8babc478924ea93c1b007d3d3d82030372b228cce73a2b25d3733cc427c82f"
+reviewed = true
+note = "comments scrubbed of internal references"
+
+[[file]]
+path = "surfaces/inscribe_workshop/static/motion-values.js"
+sha256 = "9532ad0518e575297c1f3718228e787f6f4579c141cb2131e2d019cd8fe14bf8"
+reviewed = true
+note = "comments scrubbed of internal references"
+
+[[file]]
+path = "surfaces/inscribe_workshop/static/pcm.js"
+sha256 = "5cd2ddfae4fc8a5efd83637f40d73057dcc0a2c261886da6d3dd8dc5df3533ad"
+reviewed = true
+note = "comments scrubbed of internal references"
+
+[[file]]
+path = "surfaces/inscribe_workshop/static/phone-fit.js"
+sha256 = "7a2d0260252c92b7ff1f0be3b640bd6433719b32d8efc38b89f846496f16999b"
+reviewed = true
+note = "comments scrubbed of internal references"
+
+[[file]]
+path = "surfaces/inscribe_workshop/static/prologue-make.js"
+sha256 = "9268589e4333fe25ddf52eafc4e15f22dc13f8eb4c5a0d2b9b3cb7fe28e30520"
+reviewed = true
+note = "comments scrubbed of internal references"
+
+[[file]]
+path = "surfaces/inscribe_workshop/static/prologue-words.js"
+sha256 = "9910ee2d2411b65f9719480496e5e6f674f5e1be2ed14f373b05df8ad1418b6e"
+reviewed = true
+note = "comments scrubbed of internal references"
+
+[[file]]
+path = "surfaces/inscribe_workshop/static/ring.js"
+sha256 = "3a5ff42bf587c074ddc325094d10b03958523b156cc6819b8135b8d2a338a874"
+reviewed = true
+note = "comments scrubbed of internal references"
+
+[[file]]
+path = "surfaces/inscribe_workshop/static/room-grid.js"
+sha256 = "00121399c4b609a8d5dd5ea8fe1119990dd76dcded4dbd28fe38be890f771918"
+reviewed = true
+note = "comments scrubbed of internal references"
+
+[[file]]
+path = "surfaces/inscribe_workshop/static/room-look-apply.js"
+sha256 = "31fe6e51ea8762dd818aff1e958ef20770103b1f83939d791e98c52ecdd6e661"
+reviewed = true
+note = "comments scrubbed of internal references"
+
+[[file]]
+path = "surfaces/inscribe_workshop/static/setting.js"
+sha256 = "000ed13f8f12f06d5a06462b50a4b6182ac829da65c65b0bea578349ff85e4a2"
+reviewed = true
+note = "comments scrubbed of internal references"
+
+[[file]]
+path = "surfaces/inscribe_workshop/static/speak-queue.js"
+sha256 = "6a7f90ca3f073c27ab193d7a6549fb046d8a479c3d0554f670e9b3d40ad3d315"
+reviewed = true
+note = "comments scrubbed of internal references"
+
+[[file]]
+path = "surfaces/inscribe_workshop/static/status-row.js"
+sha256 = "4e7c87a78e2abb6fd544a67b6962c12a8a00bc9350ee719ca1c1d4fce4c7aef6"
+reviewed = true
+note = "comments scrubbed of internal references"
+
+[[file]]
+path = "surfaces/inscribe_workshop/static/strings.en.js"
+sha256 = "a2468039835eb59ae637cc4611bb69bdb3fcb67fd67bb3fb3ec2a3e8812d2858"
+reviewed = true
+note = "comments scrubbed of internal references; event-specific wording (organiser name, domain, person names) replaced by generic defaults; every key kept"
+
+[[file]]
+path = "surfaces/inscribe_workshop/static/strings.js"
+sha256 = "c9e56b4cbe652e042378dda4c36fda8c97fe0c0edd985923f355f72452bf84ab"
+reviewed = true
+note = "comments scrubbed and German comments translated; event-specific wording (organiser name, domain, person names) replaced by generic defaults; every key kept"
+
+[[file]]
+path = "surfaces/inscribe_workshop/static/table-state.js"
+sha256 = "516bc6bcb7a2c4eebf86442f596bb13166d6fe88abadd35edb02dc015bb79041"
+reviewed = true
+note = "comments scrubbed of internal references"
+
+[[file]]
+path = "surfaces/inscribe_workshop/static/table.html"
+sha256 = "b225185e8d0c2710dcca74d6c129028a856ef00ac6dc491dbcd6cfe1117cfaf2"
+reviewed = true
+note = "page structure unchanged; comments scrubbed of internal references; the logo text is a generic default"
+
+[[file]]
+path = "surfaces/inscribe_workshop/static/table.js"
+sha256 = "7a606f12f2cb1d5eabbb8ea2e2b30fa9b06f8977adc66ecf9f2e151f244450e0"
+reviewed = true
+note = "comments scrubbed of internal references; browser storage keys use the generic cothinker-workshop prefix"
+
+[[file]]
+path = "surfaces/inscribe_workshop/static/timer.js"
+sha256 = "c5fe941f9fc221911f334cc31b71a597426449c5e95379fd1c78709f452f6af8"
+reviewed = true
+note = "comments scrubbed of internal references"
+
+[[file]]
+path = "surfaces/inscribe_workshop/static/vad.js"
+sha256 = "dd02f50d4dc80d1947c0cdfc753959ca27ae5a892f27f84065506930392c9ef6"
+reviewed = true
+note = "comments scrubbed of internal references"
+
+[[file]]
+path = "surfaces/inscribe_workshop/static/views.js"
+sha256 = "83dc44be1d5333726116be1eb64c860685a66feb73c9644a0cac5034ad55740f"
+reviewed = true
+note = "comments scrubbed of internal references"
+
+[[file]]
+path = "surfaces/inscribe_workshop/static/wall-config.js"
+sha256 = "709c8c04c653c5782a46937f9f3f0f8d8fa8329c6a4345d3615681b9d30c1909"
+reviewed = true
+note = "comments scrubbed of internal references; the event-specific goodbye link addresses replaced by placeholder example addresses"
+
+[[file]]
+path = "surfaces/inscribe_workshop/static/wall-hint-fit.js"
+sha256 = "eb80d4ea64b3756a51b4bb6ed22f096414a337bead9aca8f98df3a6988e929e5"
+reviewed = true
+note = "comments scrubbed of internal references"
+
+[[file]]
+path = "surfaces/inscribe_workshop/static/wall-separators.js"
+sha256 = "0f7c1c13f7d4d8dbfba7ca34e6f72513443677f77f8b66ad11e7e0e080836171"
+reviewed = true
+note = "comments scrubbed of internal references"
+
+[[file]]
+path = "surfaces/inscribe_workshop/static/your-turn.js"
+sha256 = "b24b97121324d3b6f95f812807efaab4911b325ff78afc096648e11de08f09dd"
+reviewed = true
+note = "comments scrubbed of internal references"

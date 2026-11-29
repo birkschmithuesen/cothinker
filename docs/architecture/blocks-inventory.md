@@ -133,6 +133,7 @@ core:module                  core Module API (module/block loader, example modul
 core:surface-api              core Surface API (view intents out, user actions in; in-memory intent board)
 surface:stage                surface — meeting web view (stage)
 surface:guest-view           surface — guest view (read-only released results)
+surface:inscribe-workshop    surface — InScribe Workshop (phones, per-seat links, room and tables)
 block:segment                block — utterance batching / turn boundaries
 block:topics                 block — topic change
 block:decisions-tasks-questions  block — decisions / tasks / open questions
@@ -352,4 +353,12 @@ stt/pipeline/speaker_labels/label.py                                            
 stt/pipeline/speaker_labels/label_llm.py                                          stt:speaker-labels
 stt/pipeline/speaker_labels/mic_holder.py                                         stt:speaker-labels
 stt/pipeline/speaker_labels/split.py                                              stt:speaker-labels
+surfaces/inscribe_workshop/__init__.py                                           surface:inscribe-workshop
+surfaces/inscribe_workshop/wire.py                                               surface:inscribe-workshop
+surfaces/inscribe_workshop/room.py                                               surface:inscribe-workshop
+surfaces/inscribe_workshop/links.py                                              surface:inscribe-workshop
+surfaces/inscribe_workshop/strings.py                                            surface:inscribe-workshop
+surfaces/inscribe_workshop/app.py                                                surface:inscribe-workshop
+surfaces/inscribe_workshop/seats.py                                              surface:inscribe-workshop
+surfaces/inscribe_workshop/__main__.py                                           surface:inscribe-workshop
 ```
