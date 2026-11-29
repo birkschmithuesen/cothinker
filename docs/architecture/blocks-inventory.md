@@ -205,6 +205,8 @@ blocks/piece_model/__init__.py                                                  
 blocks/piece_model/gaps.py                                                       block:piece-model
 blocks/piece_model/store.py                                                      block:piece-model
 blocks/piece_model/tools_read.py                                                 block:piece-model
+blocks/piece_model/tools_structure.py                                             block:piece-model
+blocks/piece_model/structure.py                                                   block:piece-model
 blocks/piece_model/views.py                                                      block:piece-model
 blocks/mirroring_coach/__init__.py                                                block:mirroring-coach
 blocks/mirroring_coach/coach.py                                                   block:mirroring-coach

@@ -45,8 +45,8 @@ def next_id(piece: dict) -> int:
 
 
 def live(piece: dict) -> list[dict]:
-    """The piece's scenes. Every scene today; no soft-delete yet."""
-    return list(piece.get("scenes", []))
+    """The piece's scenes, excluding those soft-removed by `remove_item`."""
+    return [s for s in piece.get("scenes", []) if not s.get("removed", False)]
 
 
 def scene_by_order(piece: dict, order: int) -> dict | None:
