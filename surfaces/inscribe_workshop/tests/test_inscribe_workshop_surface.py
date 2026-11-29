@@ -4,7 +4,7 @@
 # This program is free software: you can redistribute it and/or modify it
 # under the terms of the GNU Affero General Public License, version 3.
 # It is provided WITHOUT ANY WARRANTY. See LICENSE.
-"""python3 -m pytest -q tests/test_inscribe_workshop_surface.py"""
+"""python3 -m pytest -q surfaces/inscribe_workshop/tests/test_inscribe_workshop_surface.py"""
 from __future__ import annotations
 
 import dataclasses
@@ -25,7 +25,7 @@ from surfaces.inscribe_workshop import wire
 from surfaces.inscribe_workshop.room import Connection, Room
 from surfaces.inscribe_workshop.wire import TableWire, WireRule, envelope
 
-REPO = Path(__file__).resolve().parents[1]
+REPO = Path(__file__).resolve().parents[3]
 if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 

@@ -1,7 +1,7 @@
 # Provenance of the phone page assets under surfaces/inscribe_workshop/static/.
 # Each entry: path (repo-relative), sha256 (hex), reviewed (bool), note (generic description of
-# anything removed into instance content or scrubbed). tests/test_inscribe_workshop_surface.py
-# enforces this file.
+# anything removed into instance content or scrubbed).
+# surfaces/inscribe_workshop/tests/test_inscribe_workshop_surface.py enforces this file.
 
 [[file]]
 path = "surfaces/inscribe_workshop/static/audio-worklet.js"
