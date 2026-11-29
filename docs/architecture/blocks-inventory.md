@@ -27,6 +27,7 @@ Expected output (exactly these two lines, exit code 0):
 
 ```
 cothinker@HEAD: <N> source files, <N> mapped, 0 unmapped, 0 stale, 0 unknown targets
+cothinker@HEAD: 89 source files, 89 mapped, 0 unmapped, 0 stale, 0 unknown targets
 OK
 ```
 
@@ -66,6 +67,7 @@ tables below are built from.
 | graph (session / results / terms) | Show + share | `stage/session_graph.py` 389 | Reflect | 1× |
 | image generation | Agent behaviour | `blocks/image_generation/__init__.py` 97 | core | 1× |
 | scene / operator-view translation | Localization | `blocks/translation/__init__.py` 106, `scene.py` 98, `ui.py` 36 — 240 | — | 1× |
+| forms & styles (theatre/music form catalogue, scene forms, writing styles) | Agent behaviour | `blocks/forms_styles/__init__.py` 169, `catalogue.py` 175 — 344 | core | 1× |
 
 **Reflect check:** all 12 of the blocks Birk confirmed for Reflect now have
 code in this repository — topic change, capture bullets, condense,
@@ -150,6 +152,7 @@ block:speaker-queue          block — speaker queue (tap to request/leave the f
 block:voice-attribution      block — voice attribution (who is talking right now, by track/STT speaker label)
 block:call-window            block — call window (listen:room open/close by voice, tap, or timeout)
 block:live-transcript        block — live transcript (side panel: last 10 finished lines + the in-progress partial)
+block:forms-styles           block — forms & styles catalogue (theatre/music forms, scene forms, writing styles)
 block:meeting-chat           block — meeting chat (typed tasks for the agent, the agent's answers, chat:room)
 block:piece-model            block — piece model (one JSON piece per group, history, undo, read tools)
 block:translation            block — scene translation and the operator-view translation cache
@@ -244,6 +247,8 @@ gateway/thought_end_live.py                                                     
 gateway/timing.py                                                                 core:session
 blocks/knowledge_link/__init__.py                                                 block:knowledge-link
 blocks/knowledge_link/wiki.py                                                     block:knowledge-link
+blocks/forms_styles/__init__.py                                                   block:forms-styles
+blocks/forms_styles/catalogue.py                                                  block:forms-styles
 gateway/worker.py                                                                 core:agent
 graph/__init__.py                                                                 core:session
 graph/graph_build.py                                                              core:session
