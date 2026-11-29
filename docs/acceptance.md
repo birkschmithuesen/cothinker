@@ -516,6 +516,12 @@ the baseline for a single run. A missing bound (for example with another
 `--baseline` file) exits 2 before anything starts. A `--via transcript` run
 cannot render the clip and needs no segmentation bounds.
 
+`python -m demo.acceptance.segmentation --check RUNS.jsonl --config eou=0.5
+[--baseline baseline.yaml]` checks one `seg_run.py`-shaped JSONL of rows
+against the baseline's own bounds, offline: one `segmentation.<config>.<metric>`
+row per metric, `FAIL` if the worst matching row exceeds its bound.
+`docs/acceptance-evidence.md` records a red/green pair from it.
+
 ## Audio
 
 The synthetic participant can speak with two classes of audio, so a run
@@ -582,3 +588,9 @@ exercise the impaired network.
 - Load: this is a two-participant smoke run, not a capacity test.
 - Anything outside the deployment fingerprint at run time — a report is only
   evidence for the deployment whose fingerprint it carries (ADR 0025).
+
+## Red/green evidence for the live-trial failures
+
+`docs/acceptance-evidence.md` records, for each of four failures seen in a
+live trial, a red run against the pre-fix state and a green run after the
+fix (or an explicit "pending `#issue`" when the fix has not landed).
