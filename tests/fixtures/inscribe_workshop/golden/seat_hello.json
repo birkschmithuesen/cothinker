@@ -1,0 +1,110 @@
+{
+  "description": "One table at its first phase. Four phone sockets connect and say hello: a seat taken by another device, the same device reclaiming its seat, the mic permission report, and a second seat joining.",
+  "config": {
+    "secret": "example-workshop-secret",
+    "token": null,
+    "base_url": "https://phone.example.org",
+    "passive_view": "combined",
+    "small_tables": true,
+    "start_from_desk": true,
+    "feedback_mode": "live",
+    "clock_s": 1700000000.0,
+    "template": "templates/inscribe/template.toml",
+    "format": "workshop",
+    "instance": null,
+    "tables": [
+      "01"
+    ]
+  },
+  "steps": [
+    {
+      "op": "connect",
+      "table": "01",
+      "socket": "S1"
+    },
+    {
+      "op": "hello",
+      "socket": "S1",
+      "seat": 2,
+      "device": "dev-a"
+    },
+    {
+      "op": "connect",
+      "table": "01",
+      "socket": "S2"
+    },
+    {
+      "op": "hello",
+      "socket": "S2",
+      "seat": 2,
+      "device": "dev-b"
+    },
+    {
+      "op": "connect",
+      "table": "01",
+      "socket": "S3"
+    },
+    {
+      "op": "hello",
+      "socket": "S3",
+      "seat": 2,
+      "device": "dev-a"
+    },
+    {
+      "op": "mic_permission",
+      "socket": "S3",
+      "allowed": true,
+      "id": "m1"
+    },
+    {
+      "op": "connect",
+      "table": "01",
+      "socket": "S4"
+    },
+    {
+      "op": "hello",
+      "socket": "S4",
+      "seat": 1,
+      "device": "dev-c"
+    }
+  ],
+  "expected": {
+    "S1": [
+      "{\"type\": \"start_lock\", \"locked\": true, \"seq\": 1, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
+      "{\"type\": \"view_state\", \"view\": \"mic\", \"mic\": \"granted\", \"person\": null, \"seq\": 2, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
+      "{\"type\": \"seats\", \"connected\": [2], \"ring_size\": 5, \"objects\": [\"\", \"\", \"\", \"\", \"\"], \"icons\": [\"\", \"\", \"\", \"\", \"\"], \"token\": \"5a7059f32f2af986\", \"base_url\": \"https://phone.example.org\", \"short_token\": \"74CAD4A2\", \"start_seat\": 2, \"small_tables\": true, \"names\": [\"\", \"\", \"\", \"\", \"\"], \"mic\": [null, null, null, null, null], \"login_at\": [null, 1700000000000.0, null, null, null], \"ever_logged_in\": [false, true, false, false, false], \"seq\": 3, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
+      "{\"type\": \"room_mode\", \"mode\": \"work\", \"label_key\": null, \"colour\": null, \"seq\": 4, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
+      "{\"type\": \"goodbye\", \"active\": false, \"seq\": 5, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
+      "{\"type\": \"speak_queue\", \"speaking\": null, \"queue\": [], \"seq\": 6, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
+      "{\"type\": \"view_state\", \"view\": \"seat_taken\", \"mic\": null, \"reason\": \"reclaimed\", \"seq\": 8, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
+      "{\"type\": \"seats\", \"connected\": [2], \"ring_size\": 5, \"objects\": [\"\", \"\", \"\", \"\", \"\"], \"icons\": [\"\", \"\", \"\", \"\", \"\"], \"token\": \"5a7059f32f2af986\", \"base_url\": \"https://phone.example.org\", \"short_token\": \"74CAD4A2\", \"start_seat\": 2, \"small_tables\": true, \"names\": [\"\", \"\", \"\", \"\", \"\"], \"mic\": [null, null, null, null, null], \"login_at\": [null, 1700000000000.0, null, null, null], \"ever_logged_in\": [false, true, false, false, false], \"seq\": 11, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
+      "{\"type\": \"seats\", \"connected\": [2], \"ring_size\": 5, \"objects\": [\"\", \"\", \"\", \"\", \"\"], \"icons\": [\"\", \"\", \"\", \"\", \"\"], \"token\": \"5a7059f32f2af986\", \"base_url\": \"https://phone.example.org\", \"short_token\": \"74CAD4A2\", \"start_seat\": 2, \"small_tables\": true, \"names\": [\"\", \"\", \"\", \"\", \"\"], \"mic\": [null, \"allowed\", null, null, null], \"login_at\": [null, 1700000000000.0, null, null, null], \"ever_logged_in\": [false, true, false, false, false], \"seq\": 15, \"t_emit\": 1700000000000.0, \"cause\": \"m1\", \"t_audio_end\": null}",
+      "{\"type\": \"seats\", \"connected\": [1, 2], \"ring_size\": 5, \"objects\": [\"\", \"\", \"\", \"\", \"\"], \"icons\": [\"\", \"\", \"\", \"\", \"\"], \"token\": \"5a7059f32f2af986\", \"base_url\": \"https://phone.example.org\", \"short_token\": \"74CAD4A2\", \"start_seat\": 1, \"small_tables\": true, \"names\": [\"\", \"\", \"\", \"\", \"\"], \"mic\": [null, \"allowed\", null, null, null], \"login_at\": [1700000000000.0, 1700000000000.0, null, null, null], \"ever_logged_in\": [true, true, false, false, false], \"seq\": 19, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}"
+    ],
+    "S2": [
+      "{\"type\": \"view_state\", \"view\": \"seat_taken\", \"mic\": null, \"reason\": \"busy\", \"seq\": 7, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
+      "{\"type\": \"seats\", \"connected\": [2], \"ring_size\": 5, \"objects\": [\"\", \"\", \"\", \"\", \"\"], \"icons\": [\"\", \"\", \"\", \"\", \"\"], \"token\": \"5a7059f32f2af986\", \"base_url\": \"https://phone.example.org\", \"short_token\": \"74CAD4A2\", \"start_seat\": 2, \"small_tables\": true, \"names\": [\"\", \"\", \"\", \"\", \"\"], \"mic\": [null, null, null, null, null], \"login_at\": [null, 1700000000000.0, null, null, null], \"ever_logged_in\": [false, true, false, false, false], \"seq\": 11, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
+      "{\"type\": \"seats\", \"connected\": [2], \"ring_size\": 5, \"objects\": [\"\", \"\", \"\", \"\", \"\"], \"icons\": [\"\", \"\", \"\", \"\", \"\"], \"token\": \"5a7059f32f2af986\", \"base_url\": \"https://phone.example.org\", \"short_token\": \"74CAD4A2\", \"start_seat\": 2, \"small_tables\": true, \"names\": [\"\", \"\", \"\", \"\", \"\"], \"mic\": [null, \"allowed\", null, null, null], \"login_at\": [null, 1700000000000.0, null, null, null], \"ever_logged_in\": [false, true, false, false, false], \"seq\": 15, \"t_emit\": 1700000000000.0, \"cause\": \"m1\", \"t_audio_end\": null}",
+      "{\"type\": \"seats\", \"connected\": [1, 2], \"ring_size\": 5, \"objects\": [\"\", \"\", \"\", \"\", \"\"], \"icons\": [\"\", \"\", \"\", \"\", \"\"], \"token\": \"5a7059f32f2af986\", \"base_url\": \"https://phone.example.org\", \"short_token\": \"74CAD4A2\", \"start_seat\": 1, \"small_tables\": true, \"names\": [\"\", \"\", \"\", \"\", \"\"], \"mic\": [null, \"allowed\", null, null, null], \"login_at\": [1700000000000.0, 1700000000000.0, null, null, null], \"ever_logged_in\": [true, true, false, false, false], \"seq\": 19, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}"
+    ],
+    "S3": [
+      "{\"type\": \"start_lock\", \"locked\": true, \"seq\": 9, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
+      "{\"type\": \"view_state\", \"view\": \"mic\", \"mic\": \"granted\", \"person\": null, \"seq\": 10, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
+      "{\"type\": \"seats\", \"connected\": [2], \"ring_size\": 5, \"objects\": [\"\", \"\", \"\", \"\", \"\"], \"icons\": [\"\", \"\", \"\", \"\", \"\"], \"token\": \"5a7059f32f2af986\", \"base_url\": \"https://phone.example.org\", \"short_token\": \"74CAD4A2\", \"start_seat\": 2, \"small_tables\": true, \"names\": [\"\", \"\", \"\", \"\", \"\"], \"mic\": [null, null, null, null, null], \"login_at\": [null, 1700000000000.0, null, null, null], \"ever_logged_in\": [false, true, false, false, false], \"seq\": 11, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
+      "{\"type\": \"room_mode\", \"mode\": \"work\", \"label_key\": null, \"colour\": null, \"seq\": 12, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
+      "{\"type\": \"goodbye\", \"active\": false, \"seq\": 13, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
+      "{\"type\": \"speak_queue\", \"speaking\": null, \"queue\": [], \"seq\": 14, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
+      "{\"type\": \"seats\", \"connected\": [2], \"ring_size\": 5, \"objects\": [\"\", \"\", \"\", \"\", \"\"], \"icons\": [\"\", \"\", \"\", \"\", \"\"], \"token\": \"5a7059f32f2af986\", \"base_url\": \"https://phone.example.org\", \"short_token\": \"74CAD4A2\", \"start_seat\": 2, \"small_tables\": true, \"names\": [\"\", \"\", \"\", \"\", \"\"], \"mic\": [null, \"allowed\", null, null, null], \"login_at\": [null, 1700000000000.0, null, null, null], \"ever_logged_in\": [false, true, false, false, false], \"seq\": 15, \"t_emit\": 1700000000000.0, \"cause\": \"m1\", \"t_audio_end\": null}",
+      "{\"type\": \"view_state\", \"view\": \"combined\", \"mic\": null, \"person\": null, \"seq\": 17, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
+      "{\"type\": \"seats\", \"connected\": [1, 2], \"ring_size\": 5, \"objects\": [\"\", \"\", \"\", \"\", \"\"], \"icons\": [\"\", \"\", \"\", \"\", \"\"], \"token\": \"5a7059f32f2af986\", \"base_url\": \"https://phone.example.org\", \"short_token\": \"74CAD4A2\", \"start_seat\": 1, \"small_tables\": true, \"names\": [\"\", \"\", \"\", \"\", \"\"], \"mic\": [null, \"allowed\", null, null, null], \"login_at\": [1700000000000.0, 1700000000000.0, null, null, null], \"ever_logged_in\": [true, true, false, false, false], \"seq\": 19, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}"
+    ],
+    "S4": [
+      "{\"type\": \"start_lock\", \"locked\": true, \"seq\": 16, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
+      "{\"type\": \"view_state\", \"view\": \"mic\", \"mic\": \"granted\", \"person\": null, \"seq\": 18, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
+      "{\"type\": \"seats\", \"connected\": [1, 2], \"ring_size\": 5, \"objects\": [\"\", \"\", \"\", \"\", \"\"], \"icons\": [\"\", \"\", \"\", \"\", \"\"], \"token\": \"5a7059f32f2af986\", \"base_url\": \"https://phone.example.org\", \"short_token\": \"74CAD4A2\", \"start_seat\": 1, \"small_tables\": true, \"names\": [\"\", \"\", \"\", \"\", \"\"], \"mic\": [null, \"allowed\", null, null, null], \"login_at\": [1700000000000.0, 1700000000000.0, null, null, null], \"ever_logged_in\": [true, true, false, false, false], \"seq\": 19, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
+      "{\"type\": \"room_mode\", \"mode\": \"work\", \"label_key\": null, \"colour\": null, \"seq\": 20, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
+      "{\"type\": \"goodbye\", \"active\": false, \"seq\": 21, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
+      "{\"type\": \"speak_queue\", \"speaking\": null, \"queue\": [], \"seq\": 22, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}"
+    ]
+  }
+}

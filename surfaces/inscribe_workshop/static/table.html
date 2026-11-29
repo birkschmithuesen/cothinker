@@ -1,0 +1,781 @@
+<!doctype html>
+<!-- CoThinker — table phone page: five phones per table, one view each (functional
+     layout, views; the skin brings the look). AGPL-3.0-only. No UI text in this file:
+     every string comes from strings.js.
+     Skin seam -- style these, never the logic in table.js:
+       body[data-view]  mic|questions|timer|now|all body[data-panel] pick|mic|questions|timer|now|all
+       body[data-step]  intro|interview body[data-round] q-N
+       body[data-mic]   granted|refused|none body[data-wake]  lock|video|none
+       body[data-audio] on|off body[data-picked] <card id>
+       .panel #panel-<name>  #timer[data-overrun]  #next[data-locked]  #now-name #now-bullets
+       #panel-all [data-person][data-current] .picked  #listening.pulse  #role-prompt
+       Status line: a words+icon status line at the top of every screen, from table-state.js
+       statusLine() -- reuses status-row.js's renderStatus() like #mic-status-row below, no
+       closer-hint child needed here: #status-line[data-mode] [data-status-icon] [data-status-label]
+       Turn timer: the turn timer, outside every .panel like #status-line above, shown on every
+       phone of the table during the interview's own "answering" turn state:
+       #turn-timer-bar.drain-bar[hidden][data-overtime] (ring.js renderRing() unchanged, same
+       contract as the own #vorstellen-ring.drain-bar further down).
+       body[data-scene-state]  #prologue-setting  #prologue-narration.prologue-line[data-role]  #prologue-ending  [data-prologue-retry]  #prologue-timer-hint
+       Frame header, every step: #frame-header, outside every .panel, set once in table.js
+       (document.title's own pattern). #frame-row wraps it with #status in one flex row,
+       frame-header on the right.
+       #frame-header sits in #frame-header-group next to #frame-header-icon[data-icon], the
+       ONE exception to "set once" -- table.js turns that icon on/off per panel switch (the
+       role-finding panel only), see the panel-role-finding comment below for the full rationale.
+       Prologue new-version offer, built by table.js like #prologue-retry above, never present
+       in this markup: #prologue-new-version[hidden] #prologue-what-changed[hidden]
+       #prologue-show-previous[hidden], and the phone-3 siblings #prologue-timer-new-version
+       #prologue-timer-what-changed #prologue-timer-show-previous.
+       Writing scene + word reveal (the writing scene is ported 1:1, an exception to the usual
+       skin rules; the original static list is retired): #prologue-steps[hidden]  #ds-make.leave
+       #ds-make-heading  #ds-make-sub  .m-steps li.run|.done  .m-chip.in|.out  .m-lines i.grow
+       .prologue-word[data-in]  .prologue-word[data-verbatim]
+       #prologue-lines (scrollable box, skin only)
+       body[data-release]  none|available|released|withdrawn body[data-release-mode]  tap|auto
+       .release-quote  [data-release-control]
+       #mic-level-ring[style] (a pure level display, no hint -- the last "move closer" hint,
+       closer-warning.js included, was removed)
+       body[data-mic-off="1"]  #mic-off-card
+       Room modes: body[data-room-mode="transition"]  #room-mode-overlay
+       #room-mode-word (background set in table.js from the hub's colour, not CSS)
+       Intro+interview's own travelling phone 1/2, built against fake `turn`/`answerer_speaking`
+       events ahead of the backend:
+       #panel-interview-mic #mic-task[data-tone] #enroll-line[data-state] #role-card #answer-ring.ring
+       #enroll-done:disabled #mic-status-row [data-status-icon|label] (no live transcript on
+       this seat either: #transcript-strip/#transcript-label were removed from here, and so were
+       #mic-block-transcript-label/-strip from panel-mic, same rationale)
+       #panel-interview-questions #questions-announce #questions-announce-hint (no button on a
+       card any more, no swipe hint)
+       #questions-asking ("You are asking {name}")
+       #questions-one-per-round (built by table.js inside #questions
+       once the asker has picked, replacing the card list -- never a static element here)
+       #mic-grant (the mic-permission #start/#mic-refused, now outside any one panel so a
+       reload into interview-mic still shows them)
+       Every phone's task heading, bold: #mic-task
+       #questions-announce #timer-task #now-task
+       Phone 3 Timer / Phone 5 / Sort + Setting / Prologue / Release / Feedback (views.js is the
+       one phone-to-panel mapping):
+       #panel-timer #timer-ring.ring #talk-share-list li[data-detected]
+       No live transcript ticker anywhere on a phone any more (it shows only in God Mode, the
+       desk page's own "Live" line per table card) --
+       #timer-ticker-frame/#combined-ticker-frame/#pairs-ticker-frame/#check-ticker-frame
+       were removed from this file.
+       #panel-now #now-others [data-person]  #panel-mic #mic-block-ring.ring (sort/setting only)
+       Contrast pairs are removed outright, no flag -- every view in
+       sort/setting shares #panel-setting-check (staged hint + talk share; the W-questions
+       live in #discussion-catalogue below; the speak queue is
+       the step-independent #speak-queue below), phone 1 (mic) keeps #panel-mic's own ring
+       alongside it (table.js showPanel()):
+       #panel-setting-check #setting-check-ring.ring  #setting-check-hint[data-level]
+       The own two-bar talk share, no live-transcript ticker any more --
+       #setting-check-talk-share-average-bar #setting-check-talk-share-you-bar[style]
+       #feedback-card #feedback-logo #feedback-poster-thumb[hidden] #feedback-link #feedback-domain
+       #feedback-record-link (a second link into the separate feedback_rec.py page)
+       body[data-feedback-mode] audio|off|live: the
+       three feedback-step screens, exactly one shown at a time -- #feedback-off[hidden]
+       #feedback-off-title #feedback-off-body ("off": closing card, no link at all);
+       #feedback-live[hidden] #feedback-live-band[hidden] #feedback-live-who[hidden]
+       #feedback-live-who-name (the reference design's
+       own head/name row for the feedback cue, "FEEDBACK" on every non-speaking seat, the tool's own
+       "you speak" wording on whichever seat holds the room-wide mic, own name underneath --
+       replaces the removed #feedback-live-notice/#feedback-live-speaking-from below, which
+       the tool's phone column never showed) #feedback-live-prologue-label
+       #feedback-live-prologue-text[hidden] #feedback-live-narration #feedback-live-lines
+       #feedback-live-ending (no live transcript/ticker
+       on the phone -- that lives only on the God Mode desk screen, so no ticker id lives
+       here any more)
+       #feedback-live-talk-share-title[hidden] ("Your speaking time" heading)
+       #feedback-live-talk-share[hidden] #feedback-live-talk-share-average-label
+       #feedback-live-talk-share-average-bar #feedback-live-talk-share-own-label
+       #feedback-live-talk-share-own-bar (own-vs-average two-bar self-check,
+       no digits/minutes/ranking/colour)
+       Role finding + self-introduction ("Rolle finden" + "Vorstellen"):
+       both sub-phases of the one `role_finding` step, every view (views.js
+       ROLE_FINDING/VORSTELLEN) -- #panel-role-finding #role-finding-greeting
+       #role-finding-bio[hidden] #role-finding-story[hidden]
+       #role-finding-progress.drain-bar[hidden] (a draining bar, no
+       digits, same look as #vorstellen-ring below); state.vorstellen (truthy) switches to
+       #panel-vorstellen #vorstellen-icon[data-icon] #vorstellen-name
+       #vorstellen-points li (the profile, a plain bullet list, no
+       field headings) #vorstellen-ring.drain-bar[hidden][data-overtime]
+       (a draining bar, no digits) #vorstellen-speak[disabled] (no
+       "Who are you? Tell the others." heading above this -- not in the reference design's own
+       scene, #vorstellen-prompt is gone)
+       The object's own symbol moved out of #panel-role-finding (the old #role-finding-object
+       text line is gone) and into the step-independent header -- #frame-header-icon[data-icon],
+       a sibling of #frame-header inside a new #frame-header-group wrapper in #frame-row.
+       table.js sets its data-icon only while the panel showing is "role-finding" (itself, never
+       "Vorstellen" or any other step) and clears it the moment the panel switches away, same
+       lifecycle the reference design's own iconHTML+ROLES[p][0] "who" row shows
+       (icon directly beside the header text).
+       Passive-view combined mode (behind a flag, off by default): the
+       three passive seats merged into one view instead of rotating timer/now/all --
+       #panel-combined #combined-now-others li[data-detected] #combined-now-bullets
+       The merged panel is restructured: #combined-head holds
+       #combined-who (#combined-now-name #combined-now-job #combined-now-doing) beside the
+       small #combined-ring.ring; #combined-now-others is now a <ul> of one-line
+       li[data-person] rows ("name: first note"), not the #now-others card grid; the
+       talk-share block moved to the bottom; the live transcript strip was removed entirely.
+       No live transcript on ANY seat
+       phone any more, not even the recording one (#panel-interview-mic's own strip above
+       was removed too); #now-bullets/#combined-now-bullets now grow live from bullet_interim
+       events, not only once bullets_final lands at answer end (table-state.js/table.js)
+       Skin: the stylesheet, served as ./skin/<stylesheet> (rules: its README.md) -->
+
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  /* Override: the Speak/Done
+     button's own your-turn pulse (table.js setYourTurnButtonPulse(), scale(1) -> scale(1.04))
+     grows from its own centre by 2% to each side -- on a full-width button sitting in only
+     8px of body padding, that is right at the edge of fitting; overflow-x: hidden is the
+     belt here, never letting a transform-only grow turn into an actual horizontal scrollbar
+     or edge clip, same posture as never needing a horizontal scroll area anywhere on this
+     page (every other scroll on it is overflow-y). */
+  body { margin: 0; padding: 8px; font: 16px/1.4 system-ui, sans-serif; overflow-wrap: anywhere;
+    overflow-x: hidden; }
+  button, input { font: inherit; font-size: 16px; min-height: 44px; min-width: 44px; }
+  .panel[hidden] { display: none; }
+  .row { display: flex; gap: 8px; margin: 4px 0; }
+  .row input { flex: 1 1 auto; min-width: 44px; width: 0; }
+  .card { border: 1px solid #888; padding: 8px; margin: 6px 0; touch-action: pan-y; user-select: none; }
+  .card[data-chosen] { opacity: .5; }
+  .person { border-top: 1px solid #ccc; padding: 6px 0; }
+  .name { display: block; width: 100%; text-align: left; font-weight: bold; }
+  .pulse { outline: 3px solid currentColor; animation: pulse .8s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .45; } }
+  .words { color: #555; min-height: 1.4em; margin: 4px 0; }
+  .picked { font-style: italic; min-height: 1.4em; }
+  /* every phone names its task as a bold heading on top. */
+  .task-heading { font-weight: bold; font-size: 20px; margin: 0 0 8px; }
+  /* Status line: words + icon, every panel; empty (nothing to say right now)
+     collapses to nothing rather than an empty bar. Look belongs to the skin; this is
+     only the functional layout. */
+  #status-line { display: flex; align-items: center; gap: 8px; margin: 4px 0 8px; }
+  #status-line[data-mode=""] { display: none; }
+  #mic-status-row[data-mode=""] { display: none; }
+  #panel-pick button, #next { display: block; width: 100%; min-height: 88px; margin: 8px 0; font-size: 24px; }
+  #timer { font-size: 48px; text-align: center; margin: 8px 0; }
+  #timer[data-overrun] { font-weight: bold; }
+  #next[data-locked] { opacity: .6; }
+  #now-name, #combined-now-name { font-size: 32px; margin: 8px 0; }
+  #mic-speaker { font-size: 32px; min-height: 1.2em; margin: 8px 0; }
+  #actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  #wake-video { position: fixed; bottom: 0; right: 0; width: 1px; height: 1px; opacity: .01; pointer-events: none; }
+  /* full-width, impossible to miss -- a reload losing the mic mid-turn is
+     the disruption, not this banner. */
+  #mic-resume { display: block; width: 100%; min-height: 72px; margin: 8px 0; font-size: 18px;
+    font-weight: bold; }
+  /* a resume_fail hint was there but not visible (scrolled away) --
+     pinned on top of everything now, same full width. */
+  #mic-resume:not([hidden]) { position: fixed; top: 0; left: 0; right: 0; margin: 0;
+    z-index: 10000; min-height: 88px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5); }
+  #mic-resume[hidden] { display: none; }
+  #feedback-card, #feedback-off, #mic-off-card { display: none; }
+  #feedback-title { font-size: 40px; line-height: 1.2; margin: 24px 0 16px; }
+  #feedback-body { font-size: 24px; line-height: 1.4; margin: 0; }
+  #feedback-off-title { font-size: 32px; line-height: 1.2; margin: 24px 0 16px; }
+  #feedback-off-body { font-size: 20px; line-height: 1.4; margin: 0; }
+  /* Three feedback modes, exactly one shown for the step --
+     data-feedback-mode is set by table.js's feedbackMode() ("audio" default/unchanged,
+     "off" a closing card with no link, "live" the room screen, un-hiding #speak-queue too). */
+  body[data-step="feedback"][data-feedback-mode="audio"] #feedback-card { display: block; }
+  body[data-step="feedback"][data-feedback-mode="off"] #feedback-off { display: block; }
+  /* Matching the reference design: #frame-header and
+     #own-role-line sit OUTSIDE every .panel so
+     the blanket .panel rule below never reaches them. A static brand header and the
+     "You are <role> ..." line above the closing/room content would not be shown by the
+     reference design's column, so they are hidden here. #wake-state itself is gone outright,
+     so there is no "Screen stays on ..." banner left to hide here. */
+  body[data-step="feedback"] #status,
+  body[data-step="feedback"] #own-role-line,
+  body[data-step="feedback"] .panel:not([hidden]) { display: none; }
+  /* #status/#frame-header
+     above are hidden, but #frame-row itself -- the generic per-view colour band wrapping
+     them -- would otherwise show an empty coloured stripe (its own text gone) stacked
+     above #feedback-live-band's small pill.
+     Phone frame standard: #frame-row is the ONE fixed head on every step,
+     feedback included -- #feedback-live-band is retired, the phase word lives here only. */
+  body[data-step="feedback"]:not([data-feedback-mode="live"]) #speak-queue { display: none; }
+  /* The prologue
+     text travels into the feedback screen instead of disappearing with every other panel --
+     #panel-prologue stays visible (views.js now routes "feedback" onto it), its other children
+     (status line, hint, setting recap, release status/quote) stay hidden, only #prologue-text
+     shows next to the closing card. ID specificity wins over the blanket rule above regardless
+     of source order. Live mode is the one exception -- #feedback-live already
+     shows the same prologue itself (own narration/lines/ending), so this must not also un-hide
+     #panel-prologue, or the room would read the prologue twice with two different endings. */
+  body[data-step="feedback"]:not([data-feedback-mode="live"]) #panel-prologue:not([hidden]) { display: block; }
+  body[data-step="feedback"] #panel-prologue > *:not(#prologue-text):not(#prologue-poster-slot) { display: none; }
+  /* Poster on top; the dialogue reads as part of the page, no inner scroll box.
+     The slot's own aspect-ratio (800:1440, the poster's own format)
+     reserves the poster's height whether the placeholder or the real image is showing, so
+     nothing below it ever jumps once the real poster lands -- the look (shimmer/cross-fade
+     colours and motion tokens) is the stylesheet's job, same split as every other element here. */
+  #prologue-poster-slot { display: block; position: relative; width: 100%; aspect-ratio: 800 / 1440;
+    border-radius: 12px; margin: 0 0 12px; overflow: hidden; }
+  #prologue-poster-slot[hidden] { display: none; }
+  #prologue-poster-placeholder, #prologue-poster-slot #prologue-poster { position: absolute; inset: 0;
+    width: 100%; height: 100%; object-fit: cover; }
+  #panel-prologue #prologue-lines { max-height: none; overflow: visible; }
+  /* A small banner above the panel, never a full-screen replacement -- the
+     prologue stays readable on the phone while poster generation (~35-40s) runs behind it. */
+  #mic-off-card { border: 2px solid currentColor; padding: 6px 10px; margin: 0 0 8px; }
+  #mic-off-title { font-size: 16px; font-weight: bold; margin: 0 0 2px; line-height: 1.3; }
+  #mic-off-body { font-size: 14px; line-height: 1.3; margin: 0; }
+  body[data-mic-off="1"] #mic-off-card { display: block; }
+  /* #mic-off-card is stale chrome on the feedback screen too (no
+     "Microphone off ..." card -- the closing/live screen's own text already covers it). Same
+     specificity as the rule above (one id + one attribute selector each); placed AFTER it so
+     source order decides and this one wins whenever both apply. */
+  body[data-step="feedback"] #mic-off-card { display: none; }
+  /* Once the text has arrived, the reference
+     design's prologue cue is band -> poster -> title -> text, nothing else -- no mic-off banner,
+     no "screen stays on" banner, no wall-quote/release status, no "ends here" caption.
+     Two attribute selectors beat every rule above regardless of source order. */
+  body[data-step="prologue"][data-scene-state="ready"] #mic-off-card,
+  body[data-step="prologue"][data-scene-state="ready"] #wake-state,
+  body[data-step="prologue"][data-scene-state="ready"] #release-status,
+  body[data-step="prologue"][data-scene-state="ready"] #release-quote,
+  body[data-step="prologue"][data-scene-state="ready"] #prologue-ending { display: none; }
+  /* A calm ring that grows with the voice level, mic view only. */
+  #mic-level-ring { width: 24px; height: 24px; border-radius: 50%; border: 3px solid currentColor;
+    margin: 12px auto; transition: transform .15s ease-out; transform: scale(1); }
+  /* The frame on every step, outside any
+     .panel so it never disappears on a step/panel switch (set once in table.js, same pattern
+     as document.title). The frame header is always visible, on the right of the band, on every
+     screen: it sits inline to the right of
+     #status, in the same flex row, not on its own line above it. #frame-row itself carries the
+     band colour (set in
+     the stylesheet); #frame-header's text takes that colour at full strength -- no more
+     opacity:.75, which would dim it back toward the band instead of the old page ground. */
+  #frame-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  #frame-header { font-weight: bold; font-size: 14px; margin: 0; white-space: nowrap; }
+  /* #frame-header-group is the ONLY thing that changes
+     #frame-row's own child count -- #status and this group are still the two items
+     "justify-content: space-between" spaces apart, exactly as when #frame-header stood here
+     alone. #frame-header-icon's own size/mask lives in the stylesheet (skin), next to
+     #vorstellen-icon's identical recipe; this is only the flex layout that holds it next to
+     the text, icon first (same order as the reference design's own iconHTML+ROLES[p][0]). */
+  #frame-header-group { display: flex; align-items: center; gap: 6px; }
+  /* Room modes: full-screen colour + one phase word, nothing else, no
+     buttons, no time limit -- background is set in table.js from the hub's own colour
+     (ROOM_MODE_PHASES, the hub), chosen dark enough for this fixed white text either way
+     (white-on-dark is this page's only mode). */
+  #room-mode-overlay { display: none; position: fixed; inset: 0; z-index: 999999;
+    flex-direction: column; align-items: center; justify-content: center; padding: 24px;
+    text-align: center; }
+  /* The phase icon
+     (icons.js, motion/all/reset) sits ABOVE the word -- table.js fills this with
+     the SAME inline SVG markup wall.js's buildRoomModeIconEl()/ROOM_MODE_ICON_PATHS use,
+     duplicated rather than shared (floor.js's own hexToRgba() posture: independent page
+     scripts, no shared module today). Empty/hidden when the phase has no "<key>Icon". */
+  #room-mode-icon { width: 56px; height: 56px; margin-bottom: 8px; }
+  #room-mode-icon svg { width: 100%; height: 100%; }
+  /* The moving-grid room-transition ride --
+     its own WebGL canvas, positioned absolute behind the icon/word/sentence (the
+     overlay itself is `position: fixed`, the containing block this resolves against),
+     `display: none` the rest of the time (including the entire "toggle off" case) --
+     table.js's own startRoomModeGridRide() turns it on only for room.timeTravel, with
+     the toggle on and reduced motion not requested. */
+  #room-mode-grid-transition { position: absolute; inset: 0; width: 100%; height: 100%;
+    display: none; pointer-events: none; }
+  /* Heavy caps (var(--head) comes from the stylesheet, the only
+     design entry point for this font swap, same posture as wall-theme.css for the wall --
+     this inline block keeps layout/sizing, the stylesheet owns the typeface). A long phrase
+     may still wrap between words (max-width keeps that possible, the long four-word
+     "feedback" room-mode phrase stays two lines) -- table.js's fitRoomModeWordFont() shrinks the font from this clamp's
+     own value so a short phrase/word fits one line instead. Never break INSIDE a word -- overflow-wrap normal,
+     word-break keep-all, hyphens none, the opposite of the old overflow-wrap: break-word. */
+  #room-mode-word { color: #fff; font-size: clamp(32px, 14vw, 72px); font-weight: bold;
+    line-height: 1.15; margin: 0 auto; max-width: 90%; overflow-wrap: normal;
+    word-break: keep-all; hyphens: none; }
+  /* The short sentence below the word -- same look as the wall's
+     own #room-mode-overlay sentence (wall.js), additive: empty text is the old look.
+     Supersedes the earlier #room-mode-text. */
+  #room-mode-sentence { color: #fff; font-size: clamp(16px, 4.5vw, 24px); font-weight: normal;
+    line-height: 1.3; margin: 16px 0 0 0; max-width: 85vw; }
+  body[data-room-mode="transition"] #room-mode-overlay { display: flex; }
+  /* "Goodbye" -- full screen below the room-mode overlay, header
+     word + two link buttons (Newsletter, Results; new tab), nothing else (no Speak). table.js onGoodbye(). */
+  #goodbye-overlay { display: none; position: fixed; inset: 0; z-index: 999998;
+    flex-direction: column; align-items: center; justify-content: center; padding: 24px;
+    text-align: center; background: var(--bg, #000); }
+  body[data-goodbye="1"] #goodbye-overlay { display: flex; }
+  #goodbye-word { color: #fff; font-family: var(--head, inherit); font-size: clamp(24px, 10vw, 64px); white-space: nowrap;
+    font-weight: bold; text-transform: uppercase; margin: 0 0 32px 0; }
+  .goodbye-link { display: block; box-sizing: border-box; width: 100%; max-width: 480px; margin: 0 0 12px 0;
+    padding: 16px; border-radius: 6px; border: 2px solid #fff; color: #fff; font-size: 18px;
+    font-weight: bold; text-decoration: none; }
+</style>
+<link rel="stylesheet" href="./skin/workshop.css">
+</head>
+<body data-wake="none" data-mic="none">
+<!-- the action area at the bottom (Speak, Done, Connect microphone ...) is pinned to the viewport
+     bottom in every phase -- the bottom offset of body's old scroll, which left it reachable only
+     by scrolling all the way down (it used to sit under the floating Safari address bar).
+     #page-scroll wraps EVERYTHING except that pinned control itself; html/body no longer scroll
+     at all (the stylesheet), so #page-scroll is the one "content container". The pinned buttons
+     themselves (#enroll-done, #next, #login-mic-allow, .speak-queue-action, #seat-taken-retry)
+     stay exactly where they already were in the DOM, deep inside their own panels -- position:
+     fixed takes them out of flow regardless of nesting depth, so no panel needed restructuring.
+     (#board-start/#board-wait are gone.) -->
+<div id="page-scroll">
+  <!-- Room modes -- shown instead of everything below while body[data-room-mode="transition"],
+       one phase word, no buttons, mic off. Plus a small sentence below the word (supersedes
+       #room-mode-text) and the phase icon above the word. -->
+  <section id="room-mode-overlay" aria-live="polite">
+    <canvas id="room-mode-grid-transition"></canvas>
+    <div id="room-mode-icon" aria-hidden="true"></div>
+    <p id="room-mode-word"></p>
+    <p id="room-mode-sentence"></p>
+  </section>
+  <section id="goodbye-overlay" aria-live="polite">
+    <p id="goodbye-word"></p>
+    <a id="goodbye-newsletter" class="goodbye-link" target="_blank" rel="noopener"></a>
+    <a id="goodbye-results" class="goodbye-link" target="_blank" rel="noopener"></a>
+  </section>
+  <!-- A step-independent band -- same login-band/login-who classes #login-band/#login-who and
+       #feedback-live-band/-who already use -- extended to the phases that had no
+       phase-word+symbol+name band before (table.js renderFrameBand). Lives outside every .panel,
+       same posture as #frame-row below it, so it survives every panel switch. Additive: the other
+       bands keep their own existing bands inside their own panels, untouched. #frame-who-mic is
+       the discussion's own override (no object/name there) -- a pulsing mic icon instead, reusing
+       setYourTurnButtonPulse()'s own WAAPI animation, never a second animation primitive. -->
+  <!-- Phone frame standard: the fixed bottom action zone's own surface (line on top, 16 px
+       padding + safe area); every action button is pinned on top of it. Drawn only while a button
+       is on screen (table.js renderActionZone()). -->
+  <div id="action-zone" aria-hidden="true"></div>
+  <div id="frame-band" class="login-band" hidden></div>
+  <div id="frame-who" class="login-who" hidden>
+    <span id="frame-who-icon" class="login-who-icon" aria-hidden="true" hidden></span>
+    <span id="frame-who-name" class="login-who-name"></span>
+    <span id="frame-who-mic" class="frame-who-mic" aria-hidden="true" hidden></span>
+  </div>
+  <div id="frame-row">
+    <p id="status" role="status"></p>
+    <div id="frame-header-group">
+      <span id="frame-header-icon"></span>
+      <p id="frame-header"></p>
+      <span id="frame-header-mic" aria-hidden="true"></span>
+    </div>
+  </div>
+  <!-- the status line, words + icon, same wording on every panel
+       (table-state.js statusLine(), rendered through status-row.js renderStatus()). -->
+  <div id="status-line" role="status"><span data-status-icon aria-hidden="true"></span><span data-status-label></span></div>
+  <!-- The turn timer, a draining bar with no digits -- same .drain-bar/--ring-frac contract the
+       own #vorstellen-ring already uses (ring.js renderRing unchanged). Outside every .panel,
+       like #status-line above, so it shows on every phone of the table (mic, asker, listeners
+       alike), never only the one currently answering. Hidden outside the interview's own
+       "answering" turn state (table.js renderTurnTimerBar()). -->
+  <div id="turn-timer-bar" class="drain-bar" hidden></div>
+  <!-- A seat's own character, outside every .panel so it survives lap 1 -> lap 2 -> discussion ->
+       prologue unchanged -- table.js renderOwnRoleLine() keeps this in sync with ownPerson(),
+       separate from whichever headline below names the CURRENTLY interviewed person. This IS the
+       universal "who" row below the #frame-header band -- object SYMBOL + person NAME (reuses
+       .login-who/.login-who-icon, same markup as #login-who/#feedback-live-who), never "You are
+       {name} · {object}" text any more. The mic-level icon has one fixed place, in every speaking
+       phase -- right-aligned in this row, next to the role name (LUCIDE.mic path). Hidden
+       whenever this phone's own mic is off (renderMicLevelIcon(), gated by canRecord()). -->
+  <div id="own-role-line" class="login-who" hidden>
+    <span id="own-role-icon" class="login-who-icon" aria-hidden="true" hidden></span>
+    <span id="own-role-name"></span>
+    <svg data-mic="level" hidden viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/>
+    </svg>
+  </div>
+  <p id="role-prompt" role="status"></p>
+  <div id="mic-grant"></div>
+  <!-- a seat/travelling phone that reconnects while the hub still has it
+       recording (listening/detected/not_recognised/answering) finds its own mic off --
+       getUserMedia needs a fresh user gesture, so this is a full-width tap target, never a
+       quiet message nobody notices. Outside any one panel, like #mic-grant above, so a
+       reload into any step/panel still shows it. -->
+  <button id="mic-resume" type="button" hidden></button>
+  <section id="mic-off-card"><h1 id="mic-off-title"></h1><p id="mic-off-body"></p></section>
+  <section id="panel-pick" class="panel" hidden></section>
+  <!-- A seat QR card scanned while the seat is already held (the hub _on_seat_hello pushes
+       view_state view="seat_taken") -- its own panel (views.js panelFor), never the picker above.
+       #seat-taken-title/#seat-taken-body/#seat-taken-retry; body text differs by
+       view_state.reason ("busy" a different device holds it, "reclaimed" this tab was just
+       demoted by its own other tab). -->
+  <section id="panel-seat-taken" class="panel" hidden>
+    <h1 id="seat-taken-title"></h1>
+    <p id="seat-taken-body"></p>
+    <button id="seat-taken-retry" type="button"></button>
+  </section>
+  <!-- Waiting board: every seat phone shows this instead of its assigned panel until the first
+       turn starts (table.js waitingBoard()/showPanel()). The old 5-seats-with-checkmarks board,
+       "Everyone is here, you can start" and its Start/Wait/other-seat-starts buttons are gone
+       from this panel entirely -- start-from-desk is the hub's default now, the desk's cue-list
+       Go already auto-starts the first interview turn on its own (_leave_role_finding ->
+       _maybe_auto_start_next_turn), no phone action needed. Only #board-head ("n of 5 connected")
+       is left of that board. -->
+  <section id="panel-board" class="panel" hidden>
+    <!-- The greeting + mic-permission flow, right after the QR scan -- own seat only, rendered by
+         renderBoard() alongside #board-head below. #login-mic-allow is the one button; its
+         label/text content switch between "Allow microphone" (pending), the checkmark text
+         (allowed) and back on a retry after a blocked attempt -- #login-mic-blocked is the hint
+         shown alongside it. -->
+    <!-- Header band + symbol/role-name row, both governed by the reference design's element order
+         -- right above the greeting, same visibility gate. -->
+    <div id="login-band" class="login-band" hidden></div>
+    <div id="login-who" class="login-who" hidden>
+      <span id="login-who-icon" class="login-who-icon" aria-hidden="true" hidden></span>
+      <span id="login-who-name"></span>
+    </div>
+    <p id="login-greeting" hidden></p>
+    <p id="login-mic-intro" hidden></p>
+    <button id="login-mic-allow" type="button" hidden></button>
+    <p id="login-mic-allowed" hidden></p>
+    <!-- a hint line right under the
+         confirmation -- keep the page open, Allow again if the browser asks a second time. -->
+    <p id="login-mic-allowed-hint" hidden></p>
+    <p id="login-mic-blocked" hidden></p>
+    <p id="board-head"></p>
+    <p id="board-mic-hint"></p>
+  </section>
+  <!-- Self-introduction round ("Vorstellen"): the role's key points + Speak/Done -- fixed seat
+       order (never the tap queue speak-queue.js drives for the discussion/feedback below), one
+       mic at a time, same shared gate. The Speak button carries its own queue position when it is
+       not yet this phone's turn (never a separate speaker-list block); the bar drains the own
+       per-person time, no digits, empty and --overtime red, gently blinking (closer-blink) once
+       spent. -->
+  <section id="panel-vorstellen" class="panel" hidden>
+    <!-- no "Who are you? Tell the others." heading here -- the
+         reference design's own scene has none, #frame-band/-who already carry the "who". -->
+    <!-- A plain bullet list, no field headings -- own object icon (o0-o4, the person's symbol,
+         never a text field, "icon") above the name, then the role's points, verbatim, in the
+         reference's own order. -->
+    <div id="vorstellen-icon"></div>
+    <p id="vorstellen-name"></p>
+    <ul id="vorstellen-points"></ul>
+    <div id="vorstellen-ring" class="drain-bar" hidden></div>
+    <button id="vorstellen-speak" type="button"></button>
+  </section>
+  <section id="panel-mic" class="panel" hidden>
+    <p id="listening"></p>
+    <div id="mic-level-ring"></div>
+    <p id="mic-speaker"></p>
+    <!-- Phones 1 and 3 show the ring instead of any 'Block ends in'/mm:ss: no digits, draining
+         with the staged setting_hint level -- this panel is only ever reached during sort/setting
+         (views.js SORT_SETTING), so always-on here is correct. -->
+    <div id="mic-block-ring" class="ring"></div>
+    <!-- No live transcript ticker on any phone any more, phone 3/5's own (panel-timer) included
+         -- it shows only in God Mode (the desk page "Live" line). -->
+  </section>
+  <!-- intro+interview's own travelling mic panel, distinct
+       from panel-mic above, which prologue/setting/sort still use for plain recording. -->
+  <section id="panel-interview-mic" class="panel" hidden>
+    <!-- The reference design's "turn" mockup (band:"● Microphone", bc:"mic", who:true, mic:true):
+         a red band naming the mic state, + an icon-and-first-name row (never the role title) --
+         same ph-band/ph-who pattern #login-band/#login-who already use, hidden outside this
+         phone's own actual recording turn (renderInterviewMic()). -->
+    <div id="mic-band" class="mic-band" hidden></div>
+    <div id="mic-who" class="mic-who" hidden>
+      <span id="mic-who-icon" class="mic-who-icon" aria-hidden="true" hidden></span>
+      <span id="mic-who-name" class="mic-who-name"></span>
+    </div>
+    <div id="mic-status-row">
+      <span class="mic-icon" data-status-icon aria-hidden="true"></span>
+      <span data-status-label></span>
+    </div>
+    <p id="mic-task"></p>
+    <p id="enroll-line" hidden></p>
+    <!-- The interviewee is this screen's own person -- the picked question's text belongs here
+         too, not only on the questions/timer/now/all phones' own .picked lines, so a question
+         that was hard to hear can still be read. Unlike every other `.picked` line, THIS one (the
+         answerer's own) shows nothing for an own-question pick instead of the generic "Own
+         question" label -- renderPicked() needs an id to single it out, so it carries one now;
+         the class stays for styling and for the generic loop's "every other .picked" selector. -->
+    <p id="mic-picked" class="picked"></p>
+    <div id="role-card" hidden>
+      <p id="role-object"></p>
+      <p id="role-name"></p>
+      <p id="role-bio" hidden></p>
+      <p id="role-read-aloud" hidden></p>
+      <div id="role-story" hidden></div>
+      <p id="role-story-end" hidden></p>
+    </div>
+    <div id="answer-ring" class="ring" hidden></div>
+    <!-- No live transcript ticker on any phone any more, phone 3/5's own (panel-timer) included
+         -- it shows only in God Mode (the desk page "Live" line). -->
+    <button id="enroll-done" type="button"></button>
+  </section>
+  <!-- Phone 2's own Questions panel for intro+interview; #questions/.picked are the pre-existing
+       tap-to-pick cards, now shown only once phone 1 reaches `answering` -- never before (no
+       question text). #questions-announce's own "ask" text (questionsLines' chooseHeading) is the
+       tap instruction again, next to the 2 proposed cards + the own-question control -- no
+       separate hint element needed. -->
+  <section id="panel-interview-questions" class="panel" hidden>
+    <p id="questions-announce"></p>
+    <p id="questions-announce-hint" hidden></p>
+    <!-- Neither "You are interviewing the person on your left" nor "You are asking {name}" is
+         shown any more -- #questions-announce's own chooseHeading ("Choose a question for
+         {name}.") already names her once. -->
+    <!-- #questions holds either the tap cards (askerCards()) or, once picked,
+         a single "only one question per round" line -- table.js renderQuestions() decides
+         which, never both at once. -->
+    <section id="questions" hidden></section>
+    <p class="picked"></p>
+  </section>
+  <!-- Phone 3/5: ring (no digits) + talk-share list, same content/sync as phone 1's. Phone 5
+       (view "all") reaches this exact panel too (views.js: all -> "timer" for intro/interview).
+       The pre-existing #timer/#next/.picked block stays underneath -- the operator's own
+       round-advance control ("the operator can advance from outside"), not a participant-facing
+       element the new design replaces. -->
+  <section id="panel-timer" class="panel" hidden>
+    <p id="timer-task" class="task-heading"></p>
+    <div id="timer-ring" class="ring" hidden></div>
+    <h3 id="talk-share-title"></h3>
+    <p id="talk-share-label" class="words"></p>
+    <ol id="talk-share-list"></ol>
+    <p id="talk-share-unassigned" class="words" hidden></p>
+    <p id="interview-last-turn" hidden></p>
+    <!-- the "Weiter" control's own controlReason hint (renderNext(), same
+         pattern as #enroll-line for the mic button) -- shown only while controlState("next",
+         ...) reports locked. -->
+    <p id="next-reason" hidden></p>
+    <p id="timer"></p><p class="picked"></p>
+  </section>
+  <section id="panel-now" class="panel" hidden>
+    <p id="now-task" class="task-heading"></p>
+    <h2 id="now-name"></h2><ul id="now-bullets"></ul>
+    <section id="now-others"></section>
+    <p class="picked"></p>
+  </section>
+  <section id="panel-all" class="panel" hidden>
+    <section id="terms"><ul></ul></section>
+    <p class="picked"></p>
+    <section id="people"></section>
+    <section id="scene"><p id="scene-state"></p></section>
+  </section>
+  <!-- Passive-view combined mode: the data every row below shows already exists on
+       #panel-timer/#panel-now above -- this just merges it into one screen, in the reference
+       order (ring+talk-share top, who's-up-now large, transcript, cards of earlier persons at the
+       bottom). table.js reuses renderTimerRing/renderTalkShare/renderNow/renderNowOthers verbatim
+       (guarded by BUILT.has("combined")), not a second implementation of the same data. -->
+  <section id="panel-combined" class="panel" hidden>
+    <!-- Every phone reaching this panel is, by construction, one of the passive seats (views.js
+         panelFor() routes view "combined" here unconditionally, never the asker/answerer) -- so
+         this band reads "Listening" unconditionally too, no asking/answering branch needed. The
+         picked question now shows here too (#combined-picked below). -->
+    <p id="combined-task" class="task-heading"></p>
+    <!-- The picked question, smaller, under "Listening" -- renderPicked() fills it. -->
+    <p id="combined-picked" class="picked"></p>
+    <div id="combined-head">
+      <div id="combined-who">
+        <!-- Labels the headline below as the person CURRENTLY being interviewed, distinct from
+             #own-role-line above -- never a bare name alone. A role icon sits beside her name,
+             same icon-object-N.svg marks already used by the board/speak-queue
+             (table-state.js/speak-queue.js). -->
+        <p id="combined-now-label"></p>
+        <div class="combined-row">
+          <i id="combined-now-icon" class="combined-role-icon"></i>
+          <h2 id="combined-now-name"></h2>
+        </div>
+        <p id="combined-now-job"></p>
+        <p id="combined-now-doing"></p>
+      </div>
+      <div id="combined-ring" class="ring" hidden></div>
+    </div>
+    <ul id="combined-now-bullets"></ul>
+    <!-- "Already spoke" -- hidden (empty) until the first person has, same rule the
+         board/talk-share lists already follow for an empty state. -->
+    <p id="combined-others-label"></p>
+    <ul id="combined-now-others"></ul>
+  </section>
+  <!-- Role finding: one flat screen for every view (views.js ROLE_FINDING) -- the own role card,
+       the hub "role_finding_card" event, mic off (table.js onStepChange()).
+       #role-finding-greeting is "You are {name}. Take your time to read your role description."
+       (strings.*.js rolle.greeting), {name} the person's own given name, ahead of the role card
+       below it. The object's own symbol moved out of here (the old #role-finding-object text
+       line) into the step-independent #frame-header-icon above (table.js
+       renderFrameHeaderIcon()), shown only while this panel is the one on screen. One heading
+       level only (#role-finding-greeting, the reference's own "You are {name} ..." `.h` line) --
+       the role-label line the reference's own "who" row (#frame-band/#frame-who,
+       renderFrameBand()) already carries is not repeated here a second time. The role text
+       (#role-finding-bio/#role-finding-story) reads directly on background, no card/no rule (the
+       stylesheet), and #role-finding-progress is the reference's own bottom "act" progress bar
+       (ring.js renderRing(), the same .drain-bar contract #vorstellen-ring/#turn-timer-bar use). -->
+  <section id="panel-role-finding" class="panel" hidden>
+    <p id="role-finding-greeting"></p>
+    <p id="role-finding-bio" hidden></p>
+    <div id="role-finding-story" hidden></div>
+    <div id="role-finding-progress" class="drain-bar" hidden></div>
+  </section>
+  <section id="panel-prologue" class="panel" hidden>
+    <!-- This table's poster on top, once the hub serves it. The slot shows as soon as the
+         prologue text itself is ready and a poster is actually expected (a release happened) --
+         #prologue-poster-placeholder (the 5:9 shimmer) while the image has not loaded yet,
+         cross-fading to #prologue-poster once it has (table.js renderPosterSlot(), data-poster on
+         the slot itself: "loading"|"ready"|"failed"). The slot's own aspect-ratio reserves the
+         poster's height either way, so nothing below it ever jumps. -->
+    <div id="prologue-poster-slot" hidden>
+      <div id="prologue-poster-placeholder"></div>
+      <img id="prologue-poster" alt="">
+    </div>
+    <p id="prologue-state"></p>
+    <!-- Writing scene (exempt from the usual skin rules). Shown while table.js's advanceMakeScene
+         reports "writing"/"leave" (scene_state waiting/late, held for at least 9.5s and faded out
+         before the prologue appears, never replayed on a reconnect/reload). #ds-make-body is
+         rebuilt by prologue-make.js's buildWritingBody(); #ds-make-heading/-sub are plain text,
+         no per-step progress exists on the wire. -->
+    <section id="prologue-steps" hidden>
+      <div id="ds-make">
+        <h3 id="ds-make-heading"></h3>
+        <p id="ds-make-sub"></p>
+        <div id="ds-make-body"></div>
+      </div>
+    </section>
+    <section id="prologue-text" hidden><p id="prologue-narration"></p><div id="prologue-lines"></div><p id="prologue-ending"></p></section>
+    <p id="prologue-hint"></p>
+    <section id="prologue-setting" hidden><h3 id="prologue-setting-title"></h3><ol id="prologue-setting-list"></ol></section>
+    <p id="release-status" hidden></p>
+    <p id="release-quote" class="release-quote" hidden></p>
+  </section>
+  <section id="panel-prologue-timer" class="panel" hidden>
+    <p id="prologue-timer-state"></p>
+    <p id="prologue-timer-hint"></p>
+    <p id="release-timer-status" hidden></p>
+    <p id="release-timer-quote" class="release-quote" hidden></p>
+  </section>
+  <!-- Seven-question catalogue -- the lead sentence ("Do these questions still matter in the
+       future? ...") is the heading at the very top of the screen, the seven questions right below
+       it, same as the reference design. Visible for the whole "sort" step --
+       renderDiscussionCatalogue() (table.js), built once, never ticked/reordered, same "lives
+       outside the per-role panels" posture as #discussion-eval below (all 5 phones show the
+       identical catalogue). The speak/done button (#speak-queue, built elsewhere, fixed at the
+       bottom of the screen) stays visible; only this list scrolls on a small phone (the
+       stylesheet). -->
+  <section id="discussion-catalogue" hidden>
+    <p id="discussion-catalogue-intro"></p>
+    <ol id="discussion-catalogue-list"></ol>
+  </section>
+  <!-- Every phone shares this one discussion screen for both the sort and setting steps
+       (superseding the old per-view contrast-pairs/setting-check split) -- the staged hint banner
+       and the same talk-share list phone 3/5 already had (the speak queue itself lives outside
+       any one panel, table.js's own #speak-queue, already shown on every phone). Phone 1 (mic)
+       keeps its own recording ring, built and shown alongside this panel, not instead of it. The
+       W-questions themselves live in #discussion-catalogue above (the seven-W catalogue; the
+       six-question list that used to be here was leftover and is gone), moved above this panel so
+       the lead+questions sit at the top of the screen, not after the talk-share block. -->
+  <section id="panel-setting-check" class="panel" hidden>
+    <div id="setting-check-ring" class="ring"></div>
+    <p id="setting-check-hint" hidden></p>
+    <!-- The six-question #setting-check-list that used to sit here is gone -- leftover above the
+         seven-W catalogue (#discussion-catalogue above), which already shows the real question
+         list for the whole sort step. -->
+    <!-- Own talk share (supersedes the list-of-five above, with the dropped
+         #check-ticker-frame/-label/-strip live transcript): two bars on one scale, no minutes, no
+         percent, no list of the other four -- "Average" (dashed grey) over "You" (solid violet). -->
+    <h3 id="setting-check-talk-share-title"></h3>
+    <div class="talk-share-own">
+      <div class="talk-share-own-row">
+        <span id="setting-check-talk-share-average-label" class="talk-share-own-label"></span>
+        <span id="setting-check-talk-share-average-bar" class="talk-share-own-bar talk-share-own-bar--average"></span>
+      </div>
+      <div class="talk-share-own-row">
+        <span id="setting-check-talk-share-you-label" class="talk-share-own-label"></span>
+        <span id="setting-check-talk-share-you-bar" class="talk-share-own-bar talk-share-own-bar--you"></span>
+      </div>
+    </div>
+  </section>
+  <!-- ONE screen now: the seven-question catalogue (lead sentence + seven questions) with each
+       row's own answers nested right under it (answers render directly under their own
+       W-question, no separate summary block anywhere on the screen) --
+       renderDiscussionCatalogue() builds the static skeleton once (never ticked/reordered),
+       renderDiscussionEval() (table.js) keeps every row's nested .w-catalogue-answers list
+       current via item-diff.js's renderItemDiff(), diffed by key, never a rebuild. The old
+       #discussion-eval section (a second, separate "From what I heard ..." block) and its own
+       minute-12 gate are both gone: #discussion-catalogue-intro itself switches text
+       (dissolve/appear text-swap pattern) as soon as the first answer lands, and a row with
+       nothing confirmed yet just pulses (.needs-answer, the stylesheet) -- never a "still
+       open"/"noch offen" marker of its own. All 5 phones show the identical catalogue+answers;
+       the speak/done button (#speak-queue, built elsewhere, fixed at the bottom) stays visible,
+       only this list scrolls. -->
+  <section id="discussion-catalogue" hidden>
+    <p id="discussion-catalogue-intro"></p>
+    <ol id="discussion-catalogue-list"></ol>
+  </section>
+  <!-- Prologue / Release / Feedback: all five identical, no heading: logo on top, poster
+       thumbnail, modest violet text link, small domain text. #feedback-poster-thumb has no src
+       wired yet -- no poster-URL event exists; stays calmly hidden until one does (never a broken
+       image). -->
+  <section id="feedback-card">
+    <p id="feedback-logo">Workshop</p>
+    <img id="feedback-poster-thumb" alt="" hidden>
+    <a id="feedback-link" href="#"></a>
+    <p id="feedback-domain"></p>
+    <!-- a second, independent link
+         to the SEPARATE feedback_rec.py service/page -- the server stays untouched. -->
+    <a id="feedback-record-link" href="#"></a>
+  </section>
+  <!-- step.feedback_mode === "off" -- a closing card only, with NO link at all (not
+       #feedback-link, not #feedback-record-link). -->
+  <section id="feedback-off">
+    <h1 id="feedback-off-title"></h1>
+    <p id="feedback-off-body"></p>
+  </section>
+  <!-- Room-wide feedback screen: shown instead of #feedback-card above, only once a
+       speak_queue event with scope "room" has been seen for this step (table.js
+       feedbackMode). No live transcript/ticker here -- that lives only on the God Mode
+       desk screen. The reused Speak/Done control lives in #speak-queue (speak-queue.js),
+       unhidden by CSS below, not duplicated here. -->
+  <section id="feedback-live" hidden>
+    <!-- The reference design's own head/name row for the feedback cue -- "FEEDBACK" on
+         every non-speaking seat, the tool's own "you speak" wording on whichever seat holds the
+         room-wide mic, own name underneath. The who-row still reuses .login-who/-icon
+         (layout+icon unaffected); the band no longer reuses .login-band --
+         its own #feedback-live-band rule (the stylesheet) is a full head band, not a pill, so
+         the #login-* ids stay untouched either way. Replaces the removed
+         #feedback-live-notice/#feedback-live-speaking-from below: the tool's phone column
+         shows neither the "microphones are on" placeholder nor a "<name> is speaking" line,
+         so the live screen must not either. -->
+    <div id="feedback-live-band" hidden></div>
+    <!-- The who-row is object SYMBOL +
+         person name everywhere, including here -- this row had the name but no icon. -->
+    <div id="feedback-live-who" class="login-who" hidden>
+      <span id="feedback-live-who-icon" class="login-who-icon" aria-hidden="true" hidden></span>
+      <span id="feedback-live-who-name" class="login-who-name"></span>
+    </div>
+    <p id="feedback-live-prologue-label"></p>
+    <section id="feedback-live-prologue-text" hidden>
+      <p id="feedback-live-narration"></p>
+      <div id="feedback-live-lines"></div>
+      <p id="feedback-live-ending"></p>
+    </section>
+    <!-- Own-vs-average talk share as a
+         neutral self-check, two bars on one scale -- NO digits/minutes/ranking/colour.
+         Reuses .talk-share-row/.talk-share-bar/--share as-is (see
+         the stylesheet); .talk-share-bar-dashed is the one additive modifier for "Average"'s
+         dashed fill. Hidden whenever no real speaking-time data exists yet (hub-side wiring
+         for the feedback round is separate work) -- never a fake 0/0 bar.
+         These bars get the discussion's heading (STRINGS.talkShare.own.title),
+         shown/hidden together with the bars. -->
+    <h3 id="feedback-live-talk-share-title" hidden></h3>
+    <ul id="feedback-live-talk-share" hidden>
+      <li class="talk-share-row" data-detected="1">
+        <span class="talk-share-name" id="feedback-live-talk-share-average-label"></span>
+        <span class="talk-share-bar talk-share-bar-dashed" id="feedback-live-talk-share-average-bar"></span>
+      </li>
+      <li class="talk-share-row" data-detected="1">
+        <span class="talk-share-name" id="feedback-live-talk-share-own-label"></span>
+        <span class="talk-share-bar" id="feedback-live-talk-share-own-bar"></span>
+      </li>
+    </ul>
+    <!-- one room-wide list of the feedback keywords (the same terms as
+         the wall's feedback graph), newest on top, the whole history scrollable. Feedback only. -->
+    <ul id="feedback-keywords" hidden
+        style="list-style:none;margin:12px 0 0;padding:0;max-height:40vh;overflow-y:auto;-webkit-overflow-scrolling:touch"></ul>
+  </section>
+  <video id="wake-video" muted loop playsinline></video>
+</div>
+  <script type="module" src="./table.js"></script>
+</body>
+</html>

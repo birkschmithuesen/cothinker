@@ -1,0 +1,54 @@
+# InScribe Workshop: phone states for the design gate, one per cue of the workshop format.
+# Reference images are added only by a Design-Signoff change (not here).
+# [setup.<state>]: `phase` is the cue the room is advanced to, `seat` the seat the
+# phone logs in as (launcher: `--state <state>`).
+states = ["phone-0", "phone-0b", "phone-1", "phone-1b", "phone-2", "phone-3",
+          "phone-4", "phone-5", "phone-6", "phone-7", "phone-8", "phone-9"]
+
+[setup."phone-0"]
+phase = "0"
+seat = 1
+
+[setup."phone-0b"]
+phase = "0b"
+seat = 1
+
+[setup."phone-1"]
+phase = "1"
+seat = 1
+
+[setup."phone-1b"]
+phase = "1b"
+seat = 1
+
+[setup."phone-2"]
+phase = "2"
+seat = 1
+
+[setup."phone-3"]
+phase = "3"
+seat = 1
+
+[setup."phone-4"]
+phase = "4"
+seat = 1
+
+[setup."phone-5"]
+phase = "5"
+seat = 1
+
+[setup."phone-6"]
+phase = "6"
+seat = 1
+
+[setup."phone-7"]
+phase = "7"
+seat = 1
+
+[setup."phone-8"]
+phase = "8"
+seat = 1
+
+[setup."phone-9"]
+phase = "9"
+seat = 1

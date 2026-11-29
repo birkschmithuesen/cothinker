@@ -1,0 +1,347 @@
+# CoThinker — surfaces/inscribe_workshop: the room and its tables
+# Copyright (C) 2026 Birk Schmithuesen
+#
+# This program is free software: you can redistribute it and/or modify it
+# under the terms of the GNU Affero General Public License, version 3.
+# It is provided WITHOUT ANY WARRANTY. See LICENSE.
+"""One session runtime per table plus one for the room.
+
+The room runtime hosts the blocks with `runs_in = "room"`, every table runtime
+those with `runs_in = "table"`. A phase change is room-wide: the room runtime
+moves first, then every table runtime in table order. Each runtime's sink only
+builds messages and enqueues them (`Table.emit`, thread-safe); it never calls
+back into a runtime. `Room.feed_final` is the single entry point for recognised
+speech: the final is stored in the table's raw transcript before any block
+sees it.
+
+Transport-agnostic: a phone socket is a `Connection` with a non-blocking
+`send`. The FastAPI app (a later task) bridges real sockets to it."""
+from __future__ import annotations
+
+import json
+import secrets
+import threading
+import time
+from pathlib import Path
+from typing import Callable, Mapping, Sequence
+
+from shared.block_registry import load_block
+from shared.blocks import Block
+from shared.session_runtime import RuntimeConfig, SessionRuntime
+from shared.surface import UserAction, ViewIntent
+from shared.templates import Template
+from surfaces.inscribe_workshop.links import short_link_token, table_token
+from surfaces.inscribe_workshop.seats import (SEAT, SeatState, load_object_icons,
+                                              load_seat_roles, parse_hello)
+from surfaces.inscribe_workshop.wire import TableWire, envelope, step_payload
+
+TABLE_SIZE = 5                 # seats per table
+CLOSE_BACKED_UP = 1013         # socket close code: the phone cannot keep up
+CONNECT_STEPS = ("feedback", "role_finding", "sort")
+SPEAK_KINDS = ("speak_request", "speak_done", "speak_takeover")
+SPEAK_OPS = {"speak_request": "request", "speak_done": "done"}
+UTTERANCE_KEYS = ("text", "speaker", "turn_id", "t_start", "t_end", "at")
+
+
+class Connection:
+    """One phone socket. `send` returns False when the socket is backed up."""
+
+    def __init__(self, send: Callable[[str], bool],
+                 close: Callable[[int], None] = lambda code: None) -> None:
+        self.send = send
+        self.close = close
+        self.seat: int | None = None
+
+
+class Table:
+    def __init__(self, room: "Room", nn: str, language: str) -> None:
+        self.room = room
+        self.nn = nn
+        self.language = language
+        self.dir = Path(room.run_dir) / "tables" / nn
+        self.dir.mkdir(parents=True, exist_ok=True)
+        self.wire = TableWire(nn, [p.id for p in room.template.phases],
+                              start_from_desk=room.start_from_desk)
+        self._lock = threading.RLock()
+        self._conns: list[Connection] = []
+        self._seq = 0
+        self.seats = SeatState(roles=load_seat_roles(room.instance, language),
+                               icons=room.object_icons, passive_view=room.passive_view)
+        self.runtime = SessionRuntime(
+            RuntimeConfig(template=room.template, session_dir=self.dir, instance=room.instance,
+                          language=language, sink=self.handle_intent, clock=room.clock,
+                          log=room.log),
+            load=room.load, select=lambda r: r.config.get("runs_in") == "table")
+
+    # --- sockets -------------------------------------------------------------
+    def connect(self, conn: Connection) -> None:
+        with self._lock:
+            self._conns.append(conn)
+            if self.wire.step in CONNECT_STEPS:
+                self.emit("step", step_payload(self.wire.step))
+
+    def disconnect(self, conn: Connection) -> None:
+        """Idempotent. A socket that held a seat frees it and the table hears of it."""
+        with self._lock:
+            if conn in self._conns:
+                self._conns.remove(conn)
+            if self.seats.drop(conn):
+                conn.seat = None
+                self._send_panels(None)
+                self._emit_seats(None)
+
+    # --- sending -------------------------------------------------------------
+    def emit(self, typ: str, payload: dict, *, cause: str | None = None) -> None:
+        """Broadcast to every socket; one `seq` per table, taken under the lock."""
+        dead: list[Connection] = []
+        with self._lock:
+            self._seq += 1
+            line = envelope(typ, payload, self._seq, self.room.wall_ms(), cause)
+            for conn in list(self._conns):
+                if not self._deliver(conn, line):
+                    dead.append(conn)
+        self._close_all(dead)
+
+    def emit_to(self, conn: Connection, typ: str, payload: dict, *,
+                cause: str | None = None) -> None:
+        """Send to one socket; shares the table's `seq` counter."""
+        with self._lock:
+            self._seq += 1
+            line = envelope(typ, payload, self._seq, self.room.wall_ms(), cause)
+            ok = self._deliver(conn, line)
+        if not ok:
+            self._close_all([conn])
+
+    def _deliver(self, conn: Connection, line: str) -> bool:
+        try:
+            return bool(conn.send(line))
+        except Exception as e:  # noqa: BLE001 -- a broken socket never stops the table
+            self.room.log(f"table {self.nn}: send failed: {type(e).__name__}")
+            return False
+
+    def _close_all(self, dead: Sequence[Connection]) -> None:
+        for conn in dead:
+            self.disconnect(conn)
+            self.room.log(f"table {self.nn}: socket backed up, closing")
+            try:
+                conn.close(CLOSE_BACKED_UP)
+            except Exception as e:  # noqa: BLE001
+                self.room.log(f"table {self.nn}: close failed: {type(e).__name__}")
+
+    # --- intents and input ---------------------------------------------------
+    def handle_intent(self, intent: ViewIntent) -> None:
+        cause = self.room.current_cause()
+        with self._lock:      # two runtime sinks reach one wire; emit re-enters
+            for typ, payload in self.wire.on_intent(intent):
+                self.emit(typ, payload, cause=cause)
+                if typ == "speak_queue":      # after any speak_queue: send the changed seat panels
+                    self._send_panels(cause)
+
+    def step(self) -> str:
+        with self._lock:
+            return self.wire.step
+
+    def on_text(self, conn: Connection, raw: str) -> None:
+        try:
+            msg = json.loads(raw)
+            if not isinstance(msg, dict):
+                return
+            kind = msg.get("type")
+            if kind == "hello":
+                self._on_hello(conn, msg)
+            elif kind == "mic_permission":
+                self._on_mic_permission(conn, msg)
+            elif kind in SPEAK_KINDS and conn.seat is not None:
+                cid = msg.get("id")
+                self.room.speak_tap(self.nn, conn.seat, kind,
+                                    cause=cid if isinstance(cid, str) else None)
+        except Exception as e:  # noqa: BLE001 -- the socket stays open
+            self.room.log(f"table {self.nn}: message failed: {type(e).__name__}")
+
+    # --- seats ---------------------------------------------------------------
+    def _send_panels(self, cause: str | None) -> None:
+        """Each seat's view_state, only where it changed (login order)."""
+        with self._lock:
+            for conn, (view, mic, person) in self.seats.changed_panels(self.wire.step).items():
+                self.emit_to(conn, "view_state", {"view": view, "mic": mic, "person": person},
+                             cause=cause)
+
+    def _emit_seats(self, cause: str | None) -> None:
+        room = self.room
+        with self._lock:
+            payload = self.seats.seats_payload(
+                token=room.token_for(self.nn), base_url=room.base_url,
+                short_token=room.short_token(self.nn), step=self.wire.step,
+                small_tables=room.small_tables)
+            self.emit("seats", payload, cause=cause)
+
+    def _on_hello(self, conn: Connection, msg: dict) -> None:
+        """A phone's hello naming a seat. Other hellos (views, desk) are not served here."""
+        hello = parse_hello(msg)
+        if hello.view != SEAT:
+            return
+        cid = msg.get("id")
+        cause = cid if isinstance(cid, str) else None
+        with self._lock:                  # one hello is one uninterrupted run of seq numbers
+            if conn not in self._conns:
+                return
+            outcome, demoted = self.seats.hello(conn, hello.seat, hello.device,
+                                                self.room.wall_ms())
+            if outcome == "busy":
+                self.emit_to(conn, "view_state",
+                             {"view": "seat_taken", "mic": None, "reason": "busy"}, cause=cause)
+                return
+            if demoted is not None:       # the same device, another socket: that one stays open
+                demoted.seat = None
+                self.emit_to(demoted, "view_state",
+                             {"view": "seat_taken", "mic": None, "reason": "reclaimed"},
+                             cause=cause)
+            conn.seat = hello.seat
+            self.emit_to(conn, "start_lock", self.wire.start_lock_payload(), cause=cause)
+            self._send_panels(cause)
+            self._emit_seats(cause)
+            self.emit_to(conn, "room_mode", self.wire.room_mode_payload(), cause=cause)
+            self.emit_to(conn, "goodbye", self.wire.goodbye_payload(), cause=cause)
+            snapshot = self.wire.speak_queue_snapshot()
+            self.emit_to(conn, "speak_queue", snapshot, cause=cause)
+            self.wire.note_speak_queue_sent(snapshot)
+
+    def _on_mic_permission(self, conn: Connection, msg: dict) -> None:
+        cid = msg.get("id")
+        with self._lock:
+            if self.seats.set_mic(conn, msg.get("allowed") is True, msg.get("busy") is True):
+                self._emit_seats(cid if isinstance(cid, str) else None)
+
+
+class Room:
+    def __init__(self, *, template: Template, run_dir: Path, tables: Sequence[str],
+                 instance=None, language: str = "en",
+                 table_languages: Mapping[str, str] = {},
+                 secret: str | None = None, token: str | None = None,
+                 base_url: str | None = None, passive_view: str = "combined",
+                 small_tables: bool = True, start_from_desk: bool = True,
+                 clock: Callable[[], float] = time.time,
+                 log: Callable[[str], None] = print,
+                 load: Callable[[str], Block] = load_block) -> None:
+        self.template = template
+        self.run_dir = Path(run_dir)
+        self.instance = instance
+        self.language = language
+        self.secret = secret
+        self.token = token
+        self.base_url = base_url
+        self.passive_view = passive_view
+        self.small_tables = small_tables
+        self.start_from_desk = start_from_desk
+        self.clock = clock
+        self.log = log
+        self.load = load
+        self.object_icons = load_object_icons(instance)
+        self._local = threading.local()
+        self._op_lock = threading.RLock()   # operator calls; taken outside the runtime locks
+        self.tables: dict[str, Table] = {}
+        self.room_runtime = SessionRuntime(
+            RuntimeConfig(template=template, session_dir=self.run_dir / "room",
+                          instance=instance, language=language, sink=self._room_sink,
+                          clock=clock, log=log),
+            load=load, select=lambda r: r.config.get("runs_in") == "room")
+        for nn in tables:
+            self.tables[nn] = Table(self, nn, table_languages.get(nn, language))
+
+    # --- access --------------------------------------------------------------
+    def table(self, nn: str) -> Table:
+        return self.tables[nn]
+
+    # --- tokens --------------------------------------------------------------
+    def token_for(self, nn: str) -> str | None:
+        """The table's token: the literal one for every table, else derived
+        from the secret; None for an unknown table or when neither is set."""
+        if nn not in self.tables:
+            return None
+        if self.token:
+            return self.token
+        return table_token(self.secret, nn) if self.secret else None
+
+    def token_ok(self, nn: str, given: str) -> bool:
+        want = self.token_for(nn)
+        if want is None or not given:
+            return False
+        return secrets.compare_digest(given.encode("utf-8"), want.encode("utf-8"))
+
+    def short_token(self, nn: str) -> str | None:
+        tok = self.token_for(nn)
+        return None if tok is None else short_link_token(tok, nn)
+
+    def wall_ms(self) -> float:
+        return self.clock() * 1000.0
+
+    def current_cause(self) -> str | None:
+        return getattr(self._local, "cause", None)
+
+    def current_phase(self) -> str:
+        return self.room_runtime.phases.current().id
+
+    # --- lifecycle and phases ------------------------------------------------
+    def start(self) -> None:
+        self.room_runtime.start()
+        for table in self.tables.values():
+            table.runtime.start()
+
+    def stop(self) -> None:
+        for table in self.tables.values():
+            table.runtime.stop()
+        self.room_runtime.stop()
+
+    def advance(self, to: str, cause: str) -> bool:
+        """Room-wide: the room runtime moves first, then every table runtime."""
+        with self._op_lock:
+            moved = self.room_runtime.advance(to, cause)
+            for table in self.tables.values():
+                table.runtime.advance(to, cause)
+            return moved
+
+    def back(self, cause: str = "back") -> bool:
+        """One phase earlier in template order per call; False at the first phase."""
+        with self._op_lock:
+            ids = [p.id for p in self.template.phases]
+            index = ids.index(self.current_phase())
+            if index == 0:
+                return False
+            return self.advance(ids[index - 1], cause)
+
+    def _room_sink(self, intent: ViewIntent) -> None:
+        if intent.id == "phase:bar":      # wall and desk consume it later
+            return
+        for table in self.tables.values():
+            table.handle_intent(intent)
+
+    # --- speech --------------------------------------------------------------
+    def feed_final(self, nn: str, final: Mapping) -> None:
+        """The one entry point for recognised speech: raw transcript first, then blocks."""
+        table = self.table(nn)
+        line = (json.dumps(dict(final), ensure_ascii=False) + "\n").encode("utf-8")
+        with open(table.dir / "raw.jsonl", "ab") as f:
+            f.write(line)
+            f.flush()
+        table.runtime.dispatch("utterance", {k: final.get(k) for k in UTTERANCE_KEYS})
+
+    def speak_tap(self, nn: str, seat: int, kind: str, cause: str | None = None) -> None:
+        table = self.table(nn)
+        with self._op_lock:
+            if table.step() != "feedback" or not 1 <= seat <= TABLE_SIZE:
+                self.log(f"table {nn}: speak tap ignored")
+                return
+            op = SPEAK_OPS.get(kind)
+            if op is None:
+                self.log(f"table {nn}: speak tap dropped ({kind})")
+                return
+            person = f"{nn}:P{seat}"
+            previous = self.current_cause()
+            self._local.cause = cause
+            try:
+                self.room_runtime.act(UserAction("participant:name", "edit", person,
+                                                 {"name": f"P{seat}"}, self.clock()))
+                self.room_runtime.act(UserAction("queue:room", "tap", person,
+                                                 {"op": op}, self.clock()))
+            finally:
+                self._local.cause = previous
