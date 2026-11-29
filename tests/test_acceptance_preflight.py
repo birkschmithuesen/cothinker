@@ -831,3 +831,60 @@ def test_baseline_not_consulted_without_stt_log(pf, tmp_path, capsys):
     _write_environ(proc, 7, {"HERMES_PROFILE_DIR_CALL": str(_write_profile(tmp_path, "p", []))})
     pf.main(["--proc-root", str(proc), "--consumer-pid", "7", "--baseline", str(bad)])
     assert "preflight.stt" not in capsys.readouterr().out
+
+
+# ------------------------------------- offline fixture lane profiles (--profile-root)
+
+FIXTURE_PROFILES = (Path(__file__).resolve().parent / "fixtures" / "acceptance"
+                    / "profiles")
+
+
+def _profile_root_args(call_profile: str) -> list:
+    return ["--profile-root", str(FIXTURE_PROFILES),
+            "--lane", f"call={call_profile}",
+            "--lane", "coach=coach", "--lane", "main=main",
+            "--only", "lane-profile"]
+
+
+def test_profile_root_needs_no_consumer_pid_or_unit(pf, capsys):
+    rc = pf.main(_profile_root_args("call-ok"))
+    assert rc == 0
+    assert "PASS preflight.lane-profile.call:" in capsys.readouterr().out
+
+
+def test_profile_root_fails_on_a_tool_free_call_profile(pf, capsys):
+    rc = pf.main(_profile_root_args("call-coach"))
+    out = capsys.readouterr().out
+    assert rc == 1
+    assert "FAIL preflight.lane-profile.call:" in out
+
+
+def test_profile_root_only_lane_profile_skips_other_groups(pf, capsys, tmp_path):
+    out_dir = tmp_path / "out"
+    rc = pf.main(_profile_root_args("call-ok") + ["--out", str(out_dir)])
+    out = capsys.readouterr().out
+    assert rc == 0
+    assert "lane_profile:" not in out  # the environ-based single check, not run offline
+    assert "preflight.fingerprint" not in out  # no live deployment to fingerprint
+    (d,) = list(out_dir.glob("preflight-*"))
+    assert json.loads((d / "report.json").read_text(encoding="utf-8"))["checks"]
+
+
+def test_lane_without_equals_is_a_usage_error(pf, capsys):
+    with pytest.raises(SystemExit) as e:
+        pf.main(["--profile-root", str(FIXTURE_PROFILES), "--lane", "call-ok",
+                 "--only", "lane-profile"])
+    assert e.value.code == 2
+    assert "--lane wants name=profile" in capsys.readouterr().err
+
+
+def test_only_rejects_an_unknown_group(pf, capsys):
+    with pytest.raises(SystemExit) as e:
+        pf.main(["--profile-root", str(FIXTURE_PROFILES), "--only", "bogus"])
+    assert e.value.code == 2
+
+
+def test_profile_root_without_pid_or_unit_does_not_error(pf, capsys):
+    """Unlike the live-mode requirement, --profile-root alone is enough."""
+    rc = pf.main(_profile_root_args("call-ok"))
+    assert rc in (0, 1)  # reaches the checks, never argparse.error's out

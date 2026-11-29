@@ -57,6 +57,14 @@ usage: preflight.py --consumer-pid N [--proc-root /proc]
          [--snapshot-url URL --token-file PATH | --snapshot-file PATH]
          [--expect-fields voice,share,queue]
          [--optional-fields listen,transcript_recent]
+         [--profile-root DIR --lane NAME=PROFILE ...] [--only GROUP ...]
+
+Offline fixture mode (`--profile-root DIR`, repeatable `--lane NAME=PROFILE`):
+checks each named lane's `invariants.yaml` rules against
+`<profile-root>/<PROFILE>/config.yaml`, without contacting any running
+consumer or server -- `--consumer-pid`/`--consumer-unit` are then not
+required. `--only GROUP` (repeatable; currently only `lane-profile`) restricts
+the run to that check group, whatever other flags are also given.
 """
 from __future__ import annotations
 
@@ -91,6 +99,7 @@ DEFAULT_FORBIDDEN_PROFILE_GLOB = "*coach*"
 DEFAULT_START_MARKER = "agent session:"
 DEFAULT_EXPECT_FIELDS = "voice,share,queue"
 DEFAULT_OPTIONAL_FIELDS = "listen,transcript_recent"
+ONLY_GROUPS = ("lane-profile", "stt", "blocks", "unit", "contract-fields")
 
 _SMRT = re.compile(r"\[sm-rt\].*?max_delay=([\d.]+)\s+eou_silence=([\d.]+)")
 _NOREG = re.compile(r"block host: no block registered for '([^']+)'")
@@ -167,6 +176,25 @@ def lane_profiles(consumer_argv, coach_command: str, *,
 
 def load_invariants(path: Path) -> dict:
     return yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+
+
+def _lane_pair(raw: str) -> tuple:
+    """`--lane NAME=PROFILE` -> `(name, profile)`; a usage error without '='."""
+    name, sep, profile = raw.partition("=")
+    if not sep or not name:
+        raise argparse.ArgumentTypeError(f"--lane wants name=profile, got {raw!r}")
+    return name, profile
+
+
+def fixture_lane_checks(*, profile_root: Path, lanes: dict, invariants: Path) -> list:
+    """Offline `preflight.lane-profile.<lane>` checks: each named lane's profile
+    (`<profile-root>/<lanes[lane]>`) against `invariants.yaml`, no live process
+    involved. Only the lanes present in `lanes` are checked."""
+    rules = load_invariants(invariants)["lanes"]
+    profile_root = Path(profile_root)
+    all_profiles = {lane: profile_root / name for lane, name in lanes.items()}
+    return [check_lane(lane, all_profiles.get(lane), lane_rules, all_profiles)
+            for lane, lane_rules in rules.items() if lane in lanes]
 
 
 def _disabled(profile: Path) -> list:
@@ -590,10 +618,26 @@ def main(argv=None) -> int:
     ap.add_argument("--snapshot-file")
     ap.add_argument("--expect-fields", default=DEFAULT_EXPECT_FIELDS)
     ap.add_argument("--optional-fields", default=DEFAULT_OPTIONAL_FIELDS)
+    ap.add_argument("--profile-root",
+                    help="offline fixture mode: resolve each --lane profile "
+                         "under this directory instead of a running "
+                         "consumer's command line")
+    ap.add_argument("--lane", action="append", default=[], type=_lane_pair,
+                    metavar="NAME=PROFILE",
+                    help="offline fixture mode: lane name -> profile dir name "
+                         "under --profile-root (repeatable)")
+    ap.add_argument("--only", action="append", choices=ONLY_GROUPS, default=None,
+                    help="restrict the run to this check group (repeatable); "
+                         "default: every group implied by the given flags")
     a = ap.parse_args(argv)
 
-    if a.consumer_pid is None and not a.consumer_unit:
-        ap.error("one of --consumer-pid or --consumer-unit is required")
+    if a.consumer_pid is None and not a.consumer_unit and not a.profile_root:
+        ap.error("one of --consumer-pid, --consumer-unit or --profile-root is required")
+
+    only = set(a.only) if a.only else None
+
+    def enabled(group: str) -> bool:
+        return only is None or group in only
 
     sources = {}
     for key, flag, attr in (("eou", "--expect-eou", "expect_eou"),
@@ -614,22 +658,28 @@ def main(argv=None) -> int:
     checks = []
     profiles = {}
 
-    pid, pid_err = resolve_consumer_pid(consumer_pid=a.consumer_pid,
-                                        consumer_unit=a.consumer_unit)
-    if pid_err:
-        checks.append(Check("lane_profile", "FAIL", pid_err))
-    else:
-        checks.append(check_lane_profile(
-            proc_root=Path(a.proc_root), pid=pid, profile_env=a.profile_env,
-            call_toolset=a.call_toolset,
-            forbidden_profile_glob=a.forbidden_profile_glob))
-        lane_results, profiles = _lane_checks(
-            cmdline=Path(a.proc_root) / str(pid) / "cmdline",
-            invariants=Path(a.invariants), template=a.template,
-            home=Path(a.home))
-        checks.extend(lane_results)
+    if a.profile_root:
+        if enabled("lane-profile"):
+            checks.extend(fixture_lane_checks(
+                profile_root=Path(a.profile_root), lanes=dict(a.lane),
+                invariants=Path(a.invariants)))
+    elif enabled("lane-profile"):
+        pid, pid_err = resolve_consumer_pid(consumer_pid=a.consumer_pid,
+                                            consumer_unit=a.consumer_unit)
+        if pid_err:
+            checks.append(Check("lane_profile", "FAIL", pid_err))
+        else:
+            checks.append(check_lane_profile(
+                proc_root=Path(a.proc_root), pid=pid, profile_env=a.profile_env,
+                call_toolset=a.call_toolset,
+                forbidden_profile_glob=a.forbidden_profile_glob))
+            lane_results, profiles = _lane_checks(
+                cmdline=Path(a.proc_root) / str(pid) / "cmdline",
+                invariants=Path(a.invariants), template=a.template,
+                home=Path(a.home))
+            checks.extend(lane_results)
 
-    if a.stt_log:
+    if a.stt_log and enabled("stt"):
         try:
             text = Path(a.stt_log).read_text(encoding="utf-8", errors="replace")
         except OSError:
@@ -637,7 +687,7 @@ def main(argv=None) -> int:
         checks.extend(check_stt(stt_values(text), a.expect_eou,
                                 a.expect_max_delay, sources))
 
-    if a.consumer_log:
+    if a.consumer_log and enabled("blocks"):
         checks.append(check_blocks_registered(
             consumer_log=Path(a.consumer_log), start_marker=a.start_marker))
         try:
@@ -652,13 +702,14 @@ def main(argv=None) -> int:
         if template_check is not None:
             checks.append(template_check)
 
-    if not a.unit:
-        checks.append(Check("preflight.unit.pending", "SKIPPED", "no --unit given"))
-    for unit in a.unit:
-        need_reload, changed = _unit_pending_inputs(unit, run_sh)
-        checks.append(check_unit_pending(unit, need_reload, changed))
+    if enabled("unit"):
+        if not a.unit:
+            checks.append(Check("preflight.unit.pending", "SKIPPED", "no --unit given"))
+        for unit in a.unit:
+            need_reload, changed = _unit_pending_inputs(unit, run_sh)
+            checks.append(check_unit_pending(unit, need_reload, changed))
 
-    if a.snapshot_url or a.snapshot_file:
+    if (a.snapshot_url or a.snapshot_file) and enabled("contract-fields"):
         snapshot, err = load_snapshot(snapshot_url=a.snapshot_url,
                                       token_file=a.token_file,
                                       snapshot_file=a.snapshot_file)
@@ -671,7 +722,11 @@ def main(argv=None) -> int:
                 snapshot=snapshot, expect_fields=expect_fields,
                 optional_fields=optional_fields))
 
-    if a.out:
+    if a.out and a.profile_root:
+        rep = Report()
+        rep.extend(checks)
+        rep.write(Path(a.out) / f"preflight-{rep.run_id}")
+    elif a.out:
         fp_check, fp = fingerprint_check(unit=a.consumer_unit, profiles=profiles,
                                          home=Path(a.home))
         checks.append(fp_check)
