@@ -1,0 +1,18 @@
+id: j
+title: A wake order's own sentence must not become the session topic (regression #195)
+request_class: wake-never-topic
+regression_only: true
+speakers:
+  - {name: Alex, voice: voice-1}
+  - {name: Sam, voice: voice-2}
+timeline:
+  - {speaker: Alex, say: "Hey Robo, fass bitte kurz zusammen. Robo, Ende."}
+  - {speaker: Sam, say: "Der naechste Punkt auf der Agenda ist das Budget fuer das dritte Quartal."}
+  - {speaker: Alex, say: "Wir entscheiden uns fuer die Variante B und setzen sie diese Woche um."}
+gaps: null
+expect:
+  topic:
+    must_not_contain: ["Hey Robo", "fass bitte"]
+timeouts:
+  answer_s: 90
+  scenario_s: 300

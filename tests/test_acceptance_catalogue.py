@@ -53,9 +53,9 @@ def _mut(**changes):
 _DROP = object()
 
 
-def test_load_all_finds_eight_scenarios():
+def test_load_all_finds_every_scenario():
     scen = load_all(SCEN_DIR)
-    assert sorted(scen) == list("abcdefgh")
+    assert sorted(scen) == list("abcdefghij")
     assert scen["h"].regression_only is True
     assert scen["a"].regression_only is False
 

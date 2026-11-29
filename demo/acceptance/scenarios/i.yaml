@@ -1,0 +1,18 @@
+id: i
+title: A wake order welded to its first clause keeps the sentences that follow (regression #180)
+request_class: order-with-pause
+regression_only: true
+speakers:
+  - {name: Alex, voice: voice-1}
+timeline:
+  - {speaker: Alex, say: "Hey Robo. Ich geb dir mal einen Auftrag."}
+  - {speaker: Alex, say: "Fass bitte zusammen, was wir zu Infrastruktur, Server und Oberflaechen besprochen haben."}
+  - {speaker: Alex, say: "Robo, Ende."}
+gaps: null
+expect:
+  lane_calls:
+    count: 1
+    keywords_all: [Infrastruktur, Server, Oberflaechen]
+timeouts:
+  answer_s: 90
+  scenario_s: 300
