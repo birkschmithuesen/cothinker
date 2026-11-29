@@ -1,8 +1,7 @@
-/* CoThinker — surfaces/guest_view/static/guest_view.css: minimal styling
-   for the read-only guest results view (issue #111). */
+/* CoThinker — surfaces/guest_view/static/guest_view.css: minimal styling for the read-only guest results view (issue #111). */
 body {
-  background: #111111;
-  color: #eeeeee;
+  background: var(--ct-surface);
+  color: var(--ct-ink);
   font-family: sans-serif;
   margin: 0;
   padding: 2rem;
