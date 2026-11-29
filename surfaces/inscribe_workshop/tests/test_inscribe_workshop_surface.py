@@ -310,7 +310,7 @@ from surfaces.inscribe_workshop import links  # noqa: E402
 from surfaces.inscribe_workshop.app import create_app  # noqa: E402
 
 SURFACE = REPO / "surfaces" / "inscribe_workshop"
-SECRET = "example-workshop-secret"
+SECRET = "example-workshop-secret"  # pragma: allowlist secret
 BASE_URL = "https://phone.example.org"
 
 

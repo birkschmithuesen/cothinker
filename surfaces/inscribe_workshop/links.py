@@ -17,7 +17,7 @@ import hmac
 
 from surfaces.inscribe_workshop.strings import SUPPORTED
 
-SECRET_ENV = "COTHINKER_WORKSHOP_SECRET"
+SECRET_ENV = "COTHINKER_WORKSHOP_SECRET"  # pragma: allowlist secret
 
 
 def table_token(secret: str, nn: str) -> str:
