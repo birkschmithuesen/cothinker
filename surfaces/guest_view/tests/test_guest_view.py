@@ -7,11 +7,11 @@
 # It is provided WITHOUT ANY WARRANTY. See LICENSE.
 """python3 -m pytest -q tests/test_guest_view.py
 
-Characterizes the guest view surface (issue #111): it renders only what
-the `release` block (issue #102) has actually released -- never a
-withdrawn or not-yet-released artefact -- and it exposes no way for a
-guest to act on anything, ported from the previous standalone results
-page, read-only by design.
+Characterizes the guest view surface (issue #111, issue #111 follow-up):
+it renders a poster grid across every table the `release` block (issue
+#102) has actually published -- never a withdrawn or not-yet-released
+table -- and it exposes no way for a guest to act on anything, ported
+from the previous standalone results page, read-only by design.
 """
 from __future__ import annotations
 
@@ -29,15 +29,20 @@ GOLDEN = Path(__file__).parent / "golden"
 
 def _artefact_intent(released):
     return ViewIntent(
-        id="release:results", block="release", kind="artefact", audience="room",
+        id=f"release:{released['table']}", block="release", kind="artefact", audience="room",
         payload={"target": "lobby-screen", "released": released})
 
 
-def test_only_released_artefacts_are_shown():
+def _load_tables():
+    return json.loads((GOLDEN / "tables.input.json").read_text(encoding="utf-8"))
+
+
+def test_only_published_tables_are_shown():
     assert app.render_page([]) == app.EMPTY_HTML
 
     released = build_release(
         version="v1", quote="Ada's line holds.", prologue="Ben's opening line.",
+        table="01", poster={"artefact": "poster-01.png", "title": "Ada's Line"},
         at_ms=1700000000000)
     live_html = app.render_page([_artefact_intent(released)])
     assert "Ada's line holds." in live_html
@@ -49,10 +54,34 @@ def test_only_released_artefacts_are_shown():
     assert "Ada's line holds." not in withdrawn_html
 
 
-def test_results_page_matches_golden():
-    released = json.loads((GOLDEN / "results.input.json").read_text(encoding="utf-8"))
-    expected = (GOLDEN / "results.expected.html").read_text(encoding="utf-8")
-    assert app.render_released(released) == expected
+def test_withdrawing_one_table_leaves_other_tables_on_the_index():
+    first = build_release(
+        version="v1", quote="Ada's line holds.", prologue="Ben's opening line.",
+        table="01", poster={"artefact": "poster-01.png", "title": "Ada's Line"},
+        at_ms=1700000000000)
+    second = build_release(
+        version="v1", quote="Cora's bridge still stands.", prologue="Don's closing line.",
+        table="02", poster={"artefact": "poster-02.png", "title": "Cora's Bridge"},
+        at_ms=1700000010000)
+    withdrawn_first = build_withdrawal(first, at_ms=1700000020000)
+
+    html = app.render_page([_artefact_intent(first), _artefact_intent(second),
+                             _artefact_intent(withdrawn_first)])
+    assert "Ada's line holds." not in html
+    assert "Cora's bridge still stands." in html
+
+
+def test_index_page_matches_golden():
+    tables = _load_tables()
+    expected = (GOLDEN / "index.expected.html").read_text(encoding="utf-8")
+    assert app.render_index(tables) == expected
+
+
+def test_story_pages_match_golden():
+    tables = _load_tables()
+    for table in tables:
+        expected = (GOLDEN / f"story-{table['table']}.expected.html").read_text(encoding="utf-8")
+        assert app.render_story(table) == expected
 
 
 def test_no_action_endpoint_exists():
@@ -67,10 +96,14 @@ def test_static_files_listed_and_clean():
     static_dir = SURFACE_DIR / "static"
     files = sorted(
         p.relative_to(static_dir).as_posix() for p in static_dir.rglob("*") if p.is_file())
-    assert files == ["guest_view.css", "states/empty.html", "states/released.html"]
+    assert files == [
+        "guest_view.css", "guest_view.js",
+        "states/empty.html", "states/index.html",
+        "states/story-01.html", "states/story-02.html", "states/story-03.html",
+    ]
     for rel in files:
-        assert Path(rel).suffix in {".css", ".html"}, rel
+        assert Path(rel).suffix in {".css", ".js", ".html"}, rel
         assert not Path(rel).name.startswith("."), rel
 
     states_doc = tomllib.loads((SURFACE_DIR / "states.toml").read_text(encoding="utf-8"))
-    assert set(states_doc["states"]) == {"empty", "released"}
+    assert set(states_doc["states"]) == {"empty", "index", "story-01", "story-02", "story-03"}

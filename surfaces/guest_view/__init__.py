@@ -8,6 +8,6 @@
 logic (issue #111)."""
 from __future__ import annotations
 
-from .app import GuestViewSurface, make_surface, render_page, render_released
+from .app import GuestViewSurface, make_surface, render_index, render_page, render_story
 
-__all__ = ["GuestViewSurface", "make_surface", "render_page", "render_released"]
+__all__ = ["GuestViewSurface", "make_surface", "render_index", "render_page", "render_story"]
