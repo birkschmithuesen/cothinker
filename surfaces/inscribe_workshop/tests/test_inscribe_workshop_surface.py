@@ -17,6 +17,7 @@ from pathlib import Path
 
 import pytest
 
+from blocks.contrast_pairs import SORT_PHASE
 from shared.block_registry import load_block
 from shared.modules import CoreEvent
 from shared.surface import ViewIntent
@@ -49,6 +50,15 @@ def _bar(current: str, phases: list[str]) -> ViewIntent:
                       payload={"current": current, "phases": phases})
 
 
+# The contrast-pairs block's one-time sort intent on entering the sort phase
+# (issue #96), with no pairs_call/themes_call injected: `_enter_sort` always
+# settles on this payload, which `_replay` otherwise never sees since it only
+# feeds phase:bar intents, never a Room running the block.
+_INERT_SORT_INTENT = ViewIntent(id="sort:pairs", block="contrast-pairs", kind="status",
+                                audience="room", payload={"pairs": [], "state": "none",
+                                                          "reason": "format"})
+
+
 def _replay(golden: dict, phases: list[str]) -> dict[str, list[str]]:
     """Feed the golden's advance/back steps to one TableWire per table as
     phase:bar intents; envelope every message with a local counter."""
@@ -58,6 +68,7 @@ def _replay(golden: dict, phases: list[str]) -> dict[str, list[str]]:
              for nn in cfg["tables"]}
     seqs = {nn: 0 for nn in wires}
     out: dict[str, list[str]] = {nn: [] for nn in wires}
+    entered_sort = {nn: False for nn in wires}
     current = phases[0]
     for w in wires.values():              # the start intent: silent restore
         assert w.on_intent(_bar(current, phases)) == []
@@ -68,8 +79,13 @@ def _replay(golden: dict, phases: list[str]) -> dict[str, list[str]]:
             current = phases[phases.index(current) - 1]
         else:
             continue
+        entering_sort = step["op"] == "advance" and current == SORT_PHASE
         for nn, w in wires.items():
-            for typ, payload in w.on_intent(_bar(current, phases)):
+            intents = list(w.on_intent(_bar(current, phases)))
+            if entering_sort and not entered_sort[nn]:
+                entered_sort[nn] = True
+                intents += w.on_intent(_INERT_SORT_INTENT)
+            for typ, payload in intents:
                 seqs[nn] += 1
                 out[nn].append(envelope(typ, payload, seqs[nn], t_emit_ms))
     return out
