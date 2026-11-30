@@ -1,0 +1,1195 @@
+{
+ "ask_question": {
+  "calls": [
+   {
+    "label": "yes",
+    "result": {
+     "__type__": "EditorAnswer",
+     "count": null,
+     "latency_s": "<t>",
+     "question_id": "u1",
+     "quote": "The harbour clock runs ten minutes slow",
+     "recommendation": "",
+     "status": "yes",
+     "token": ""
+    }
+   },
+   {
+    "label": "no",
+    "result": {
+     "__type__": "EditorAnswer",
+     "count": null,
+     "latency_s": "<t>",
+     "question_id": "u1",
+     "quote": "The harbour clock runs ten minutes slow",
+     "recommendation": "Name the place early.",
+     "status": "no",
+     "token": ""
+    }
+   },
+   {
+    "label": "invalid quote",
+    "result": {
+     "__type__": "EditorAnswer",
+     "count": null,
+     "latency_s": "<t>",
+     "question_id": "u1",
+     "quote": "an invented line",
+     "recommendation": "",
+     "status": "invalid",
+     "token": "quote_not_verbatim"
+    }
+   },
+   {
+    "label": "not json",
+    "result": {
+     "__type__": "EditorAnswer",
+     "count": null,
+     "latency_s": "<t>",
+     "question_id": "u1",
+     "quote": "",
+     "recommendation": "",
+     "status": "error",
+     "token": "not_json"
+    }
+   },
+   {
+    "label": "bad shape",
+    "result": {
+     "__type__": "EditorAnswer",
+     "count": null,
+     "latency_s": "<t>",
+     "question_id": "u1",
+     "quote": "",
+     "recommendation": "",
+     "status": "error",
+     "token": "bad_shape"
+    }
+   },
+   {
+    "label": "unreachable",
+    "result": {
+     "__type__": "EditorAnswer",
+     "count": null,
+     "latency_s": "<t>",
+     "question_id": "u1",
+     "quote": "",
+     "recommendation": "",
+     "status": "error",
+     "token": "ConnectionError"
+    }
+   },
+   {
+    "label": "count 2",
+    "result": {
+     "__type__": "EditorAnswer",
+     "count": 2,
+     "latency_s": "<t>",
+     "question_id": "c1",
+     "quote": "The harbour clock runs ten minutes slow | Rain begins",
+     "recommendation": "",
+     "status": "yes",
+     "token": ""
+    }
+   },
+   {
+    "label": "count 4",
+    "result": {
+     "__type__": "EditorAnswer",
+     "count": 4,
+     "latency_s": "<t>",
+     "question_id": "c1",
+     "quote": "The harbour clock runs ten minutes slow | Rain begins | The map shows | A bell rings once",
+     "recommendation": "Kürze auf höchstens zwei zusammenhängende Themen/Stränge; die weiteren Nebenstränge entfallen.",
+     "status": "no",
+     "token": ""
+    }
+   },
+   {
+    "label": "count bad quote",
+    "result": {
+     "__type__": "EditorAnswer",
+     "count": 1,
+     "latency_s": "<t>",
+     "question_id": "c1",
+     "quote": "an invented line",
+     "recommendation": "",
+     "status": "invalid",
+     "token": "quote_not_verbatim"
+    }
+   },
+   {
+    "label": "count bad shape",
+    "result": {
+     "__type__": "EditorAnswer",
+     "count": null,
+     "latency_s": "<t>",
+     "question_id": "c1",
+     "quote": "",
+     "recommendation": "",
+     "status": "error",
+     "token": "bad_shape"
+    }
+   }
+  ],
+  "client_calls": [
+   {
+    "max_tokens": 300,
+    "model": "m1",
+    "schema_name": "prolog_lektorat",
+    "system": "de",
+    "timeout": 12.0,
+    "user": "{\"prolog\": \"---\\ngenre: Satire\\nquote: The harbour clock runs ten minutes slow\\nlink: Keeper | The harbour clock runs ten minutes slow\\nlink: Ferryman | Nobody counts the lanterns anymore\\n---\\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\\n\\nKeeper: You are late, and the last boat is already tied.\\nFerryman: The tide was late first, so I only followed it.\\nCartographer: Does either of you know where this channel leads?\\nKeeper: It leads to the lantern that nobody counts anymore.\\nFerryman: Then count it again, and we will see whose number is right.\\nCartographer: I will draw it as it is, not as the office wants it.\\nKeeper: Then draw it quickly, the bell will ring again soon.\\nFerryman: And this time we will not pretend to hear nothing.\\n…\\n\", \"genre\": \"Satire\", \"frage\": \"Where and when?\"}"
+   },
+   {
+    "max_tokens": 300,
+    "model": "m1",
+    "schema_name": "prolog_lektorat",
+    "system": "de",
+    "timeout": 12.0,
+    "user": "{\"prolog\": \"---\\ngenre: Satire\\nquote: The harbour clock runs ten minutes slow\\nlink: Keeper | The harbour clock runs ten minutes slow\\nlink: Ferryman | Nobody counts the lanterns anymore\\n---\\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\\n\\nKeeper: You are late, and the last boat is already tied.\\nFerryman: The tide was late first, so I only followed it.\\nCartographer: Does either of you know where this channel leads?\\nKeeper: It leads to the lantern that nobody counts anymore.\\nFerryman: Then count it again, and we will see whose number is right.\\nCartographer: I will draw it as it is, not as the office wants it.\\nKeeper: Then draw it quickly, the bell will ring again soon.\\nFerryman: And this time we will not pretend to hear nothing.\\n…\\n\", \"genre\": \"Satire\", \"frage\": \"Where and when?\"}"
+   },
+   {
+    "max_tokens": 300,
+    "model": "m1",
+    "schema_name": "prolog_lektorat",
+    "system": "de",
+    "timeout": 12.0,
+    "user": "{\"prolog\": \"---\\ngenre: Satire\\nquote: The harbour clock runs ten minutes slow\\nlink: Keeper | The harbour clock runs ten minutes slow\\nlink: Ferryman | Nobody counts the lanterns anymore\\n---\\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\\n\\nKeeper: You are late, and the last boat is already tied.\\nFerryman: The tide was late first, so I only followed it.\\nCartographer: Does either of you know where this channel leads?\\nKeeper: It leads to the lantern that nobody counts anymore.\\nFerryman: Then count it again, and we will see whose number is right.\\nCartographer: I will draw it as it is, not as the office wants it.\\nKeeper: Then draw it quickly, the bell will ring again soon.\\nFerryman: And this time we will not pretend to hear nothing.\\n…\\n\", \"genre\": \"Satire\", \"frage\": \"Where and when?\"}"
+   },
+   {
+    "max_tokens": 300,
+    "model": "m1",
+    "schema_name": "prolog_lektorat",
+    "system": "de",
+    "timeout": 12.0,
+    "user": "{\"prolog\": \"---\\ngenre: Satire\\nquote: The harbour clock runs ten minutes slow\\nlink: Keeper | The harbour clock runs ten minutes slow\\nlink: Ferryman | Nobody counts the lanterns anymore\\n---\\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\\n\\nKeeper: You are late, and the last boat is already tied.\\nFerryman: The tide was late first, so I only followed it.\\nCartographer: Does either of you know where this channel leads?\\nKeeper: It leads to the lantern that nobody counts anymore.\\nFerryman: Then count it again, and we will see whose number is right.\\nCartographer: I will draw it as it is, not as the office wants it.\\nKeeper: Then draw it quickly, the bell will ring again soon.\\nFerryman: And this time we will not pretend to hear nothing.\\n…\\n\", \"genre\": \"Satire\", \"frage\": \"Where and when?\"}"
+   },
+   {
+    "max_tokens": 300,
+    "model": "m1",
+    "schema_name": "prolog_lektorat",
+    "system": "de",
+    "timeout": 12.0,
+    "user": "{\"prolog\": \"---\\ngenre: Satire\\nquote: The harbour clock runs ten minutes slow\\nlink: Keeper | The harbour clock runs ten minutes slow\\nlink: Ferryman | Nobody counts the lanterns anymore\\n---\\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\\n\\nKeeper: You are late, and the last boat is already tied.\\nFerryman: The tide was late first, so I only followed it.\\nCartographer: Does either of you know where this channel leads?\\nKeeper: It leads to the lantern that nobody counts anymore.\\nFerryman: Then count it again, and we will see whose number is right.\\nCartographer: I will draw it as it is, not as the office wants it.\\nKeeper: Then draw it quickly, the bell will ring again soon.\\nFerryman: And this time we will not pretend to hear nothing.\\n…\\n\", \"genre\": \"Satire\", \"frage\": \"Where and when?\"}"
+   },
+   {
+    "max_tokens": 300,
+    "model": "m1",
+    "schema_name": "prolog_lektorat",
+    "system": "de",
+    "timeout": 12.0,
+    "user": "{\"prolog\": \"---\\ngenre: Satire\\nquote: The harbour clock runs ten minutes slow\\nlink: Keeper | The harbour clock runs ten minutes slow\\nlink: Ferryman | Nobody counts the lanterns anymore\\n---\\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\\n\\nKeeper: You are late, and the last boat is already tied.\\nFerryman: The tide was late first, so I only followed it.\\nCartographer: Does either of you know where this channel leads?\\nKeeper: It leads to the lantern that nobody counts anymore.\\nFerryman: Then count it again, and we will see whose number is right.\\nCartographer: I will draw it as it is, not as the office wants it.\\nKeeper: Then draw it quickly, the bell will ring again soon.\\nFerryman: And this time we will not pretend to hear nothing.\\n…\\n\", \"genre\": \"Satire\", \"frage\": \"Where and when?\"}"
+   },
+   {
+    "max_tokens": 300,
+    "model": "m1",
+    "schema_name": "prolog_lektorat_zaehler",
+    "system": "de",
+    "timeout": 12.0,
+    "user": "{\"prolog\": \"---\\ngenre: Satire\\nquote: The harbour clock runs ten minutes slow\\nlink: Keeper | The harbour clock runs ten minutes slow\\nlink: Ferryman | Nobody counts the lanterns anymore\\n---\\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\\n\\nKeeper: You are late, and the last boat is already tied.\\nFerryman: The tide was late first, so I only followed it.\\nCartographer: Does either of you know where this channel leads?\\nKeeper: It leads to the lantern that nobody counts anymore.\\nFerryman: Then count it again, and we will see whose number is right.\\nCartographer: I will draw it as it is, not as the office wants it.\\nKeeper: Then draw it quickly, the bell will ring again soon.\\nFerryman: And this time we will not pretend to hear nothing.\\n…\\n\", \"genre\": \"Satire\", \"frage\": \"Count.\"}"
+   },
+   {
+    "max_tokens": 300,
+    "model": "m1",
+    "schema_name": "prolog_lektorat_zaehler",
+    "system": "en",
+    "timeout": 12.0,
+    "user": "{\"prolog\": \"---\\ngenre: Satire\\nquote: The harbour clock runs ten minutes slow\\nlink: Keeper | The harbour clock runs ten minutes slow\\nlink: Ferryman | Nobody counts the lanterns anymore\\n---\\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\\n\\nKeeper: You are late, and the last boat is already tied.\\nFerryman: The tide was late first, so I only followed it.\\nCartographer: Does either of you know where this channel leads?\\nKeeper: It leads to the lantern that nobody counts anymore.\\nFerryman: Then count it again, and we will see whose number is right.\\nCartographer: I will draw it as it is, not as the office wants it.\\nKeeper: Then draw it quickly, the bell will ring again soon.\\nFerryman: And this time we will not pretend to hear nothing.\\n…\\n\", \"genre\": \"Satire\", \"frage\": \"Count.\"}"
+   },
+   {
+    "max_tokens": 300,
+    "model": "m1",
+    "schema_name": "prolog_lektorat_zaehler",
+    "system": "en",
+    "timeout": 12.0,
+    "user": "{\"prolog\": \"---\\ngenre: Satire\\nquote: The harbour clock runs ten minutes slow\\nlink: Keeper | The harbour clock runs ten minutes slow\\nlink: Ferryman | Nobody counts the lanterns anymore\\n---\\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\\n\\nKeeper: You are late, and the last boat is already tied.\\nFerryman: The tide was late first, so I only followed it.\\nCartographer: Does either of you know where this channel leads?\\nKeeper: It leads to the lantern that nobody counts anymore.\\nFerryman: Then count it again, and we will see whose number is right.\\nCartographer: I will draw it as it is, not as the office wants it.\\nKeeper: Then draw it quickly, the bell will ring again soon.\\nFerryman: And this time we will not pretend to hear nothing.\\n…\\n\", \"genre\": \"Satire\", \"frage\": \"Count.\"}"
+   },
+   {
+    "max_tokens": 300,
+    "model": "m1",
+    "schema_name": "prolog_lektorat_zaehler",
+    "system": "en",
+    "timeout": 12.0,
+    "user": "{\"prolog\": \"---\\ngenre: Satire\\nquote: The harbour clock runs ten minutes slow\\nlink: Keeper | The harbour clock runs ten minutes slow\\nlink: Ferryman | Nobody counts the lanterns anymore\\n---\\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\\n\\nKeeper: You are late, and the last boat is already tied.\\nFerryman: The tide was late first, so I only followed it.\\nCartographer: Does either of you know where this channel leads?\\nKeeper: It leads to the lantern that nobody counts anymore.\\nFerryman: Then count it again, and we will see whose number is right.\\nCartographer: I will draw it as it is, not as the office wants it.\\nKeeper: Then draw it quickly, the bell will ring again soon.\\nFerryman: And this time we will not pretend to hear nothing.\\n…\\n\", \"genre\": \"Satire\", \"frage\": \"Count.\"}"
+   }
+  ],
+  "trace": [
+   {
+    "duration_s": "<t>",
+    "input_text": "sha256:0bc05d1eb908 (1668 bytes)",
+    "model": "m1",
+    "module": "prologue",
+    "outcome": "ok",
+    "output_parsed": {
+     "count": 2,
+     "quotes": [
+      "The harbour clock runs ten minutes slow",
+      "Rain begins"
+     ]
+    },
+    "output_raw": "{\"count\": 2, \"quotes\": [\"The harbour clock runs ten minutes slow\", \"Rain begins\"]}",
+    "round": "count",
+    "system": "en"
+   }
+  ]
+ },
+ "questions": {
+  "calls": [
+   {
+    "label": "no genre",
+    "result": [
+     [
+      "u1",
+      "After hearing it once, do you know where and when the scene is set?"
+     ],
+     [
+      "u2",
+      "Does at least one figure want something, and can you feel what stands in the way?"
+     ],
+     [
+      "u3",
+      "Is something at stake for a concrete figure?"
+     ],
+     [
+      "c1",
+      "Count the themes or strands the text raises, with one verbatim quote each."
+     ]
+    ]
+   },
+   {
+    "label": "satire en",
+    "result": [
+     [
+      "u1",
+      "After hearing it once, do you know where and when the scene is set?"
+     ],
+     [
+      "u2",
+      "Does at least one figure want something, and can you feel what stands in the way?"
+     ],
+     [
+      "u3",
+      "Is something at stake for a concrete figure?"
+     ],
+     [
+      "c1",
+      "Count the themes or strands the text raises, with one verbatim quote each."
+     ],
+     [
+      "s1",
+      "Does the text exaggerate an everyday habit until it becomes funny?"
+     ],
+     [
+      "fit",
+      "Does the text fulfil the announced genre?"
+     ]
+    ]
+   },
+   {
+    "label": "premiere en",
+    "result": [
+     [
+      "u1",
+      "After hearing it once, do you know where and when the scene is set?"
+     ],
+     [
+      "u2",
+      "Does at least one figure want something, and can you feel what stands in the way?"
+     ],
+     [
+      "u3",
+      "Is something at stake for a concrete figure?"
+     ],
+     [
+      "c1",
+      "Count the themes or strands the text raises, with one verbatim quote each."
+     ],
+     [
+      "p1",
+      "Does the text show something happening for the first time?"
+     ],
+     [
+      "fit",
+      "Does the text fulfil the announced genre?"
+     ]
+    ]
+   },
+   {
+    "label": "premiere de",
+    "result": [
+     [
+      "u1",
+      "Weiss man nach einmal Hoeren, wo und wann die Szene spielt?"
+     ],
+     [
+      "u2",
+      "Does at least one figure want something, and can you feel what stands in the way?"
+     ],
+     [
+      "u3",
+      "Is something at stake for a concrete figure?"
+     ],
+     [
+      "c1",
+      "Count the themes or strands the text raises, with one verbatim quote each."
+     ],
+     [
+      "p1",
+      "Does the text show something happening for the first time?"
+     ],
+     [
+      "fit",
+      "Does the text fulfil the announced genre?"
+     ]
+    ]
+   },
+   {
+    "label": "unknown genre",
+    "result": [
+     [
+      "u1",
+      "After hearing it once, do you know where and when the scene is set?"
+     ],
+     [
+      "u2",
+      "Does at least one figure want something, and can you feel what stands in the way?"
+     ],
+     [
+      "u3",
+      "Is something at stake for a concrete figure?"
+     ],
+     [
+      "c1",
+      "Count the themes or strands the text raises, with one verbatim quote each."
+     ]
+    ]
+   },
+   {
+    "label": "ped.genre_slug",
+    "result": "neue-erfindung"
+   },
+   {
+    "label": "ped.genre_slug",
+    "result": "utopie-mit-preis"
+   },
+   {
+    "label": "ped.genre_slug",
+    "result": ""
+   },
+   {
+    "label": "ped.count_ids",
+    "result": [
+     "c1"
+    ]
+   },
+   {
+    "label": "ped.universal_questions",
+    "result": [
+     [
+      "u1",
+      "Weiss man nach einmal Hoeren, wo und wann die Szene spielt?"
+     ],
+     [
+      "u2",
+      "Does at least one figure want something, and can you feel what stands in the way?"
+     ],
+     [
+      "u3",
+      "Is something at stake for a concrete figure?"
+     ]
+    ]
+   },
+   {
+    "label": "ped.summarize",
+    "result": {
+     "asked": 3,
+     "invalid": 1,
+     "no": 1
+    }
+   },
+   {
+    "label": "ped.recommendations_text",
+    "result": "- Name the place early."
+   }
+  ]
+ },
+ "quotes_and_render": {
+  "calls": [
+   {
+    "label": "ped.quote_verbatim",
+    "result": false
+   },
+   {
+    "label": "ped.quote_verbatim",
+    "result": true
+   },
+   {
+    "label": "ped.quote_verbatim",
+    "result": false
+   },
+   {
+    "label": "ped.quote_verbatim",
+    "result": false
+   },
+   {
+    "label": "ped.render_prologue_text",
+    "result": "At dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\n\nKeeper: You are late, and the last boat is already tied.\n\nFerryman: The tide was late first, so I only followed it.\n\nCartographer: Does either of you know where this channel leads?\n\nKeeper: It leads to the lantern that nobody counts anymore.\n\nFerryman: Then count it again, and we will see whose number is right.\n\nCartographer: I will draw it as it is, not as the office wants it.\n\nKeeper: Then draw it quickly, the bell will ring again soon.\n\nFerryman: And this time we will not pretend to hear nothing.\n\n…"
+   },
+   {
+    "label": "ped.render_prologue_text",
+    "result": "At dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\n\nKeeper: You are late, and the last boat is already tied.\n\nFerryman: The tide was late first, so I only followed it.\n\nCartographer: Does either of you know where this channel leads?\n\nKeeper: It leads to the lantern that nobody counts anymore.\n\nFerryman: Then count it again, and we will see whose number is right.\n\nCartographer: I will draw it as it is, not as the office wants it.\n\nKeeper: Then draw it quickly, the bell will ring again soon.\n\nFerryman: And this time we will not pretend to hear nothing."
+   }
+  ]
+ },
+ "resolve_pairwise": {
+  "calls": [
+   {
+    "label": "ped.resolve_pairwise",
+    "result": [
+     2,
+     true
+    ]
+   },
+   {
+    "label": "ped.resolve_pairwise",
+    "result": [
+     1,
+     false
+    ]
+   },
+   {
+    "label": "ped.resolve_pairwise",
+    "result": [
+     1,
+     false
+    ]
+   },
+   {
+    "label": "ped.resolve_pairwise",
+    "result": [
+     null,
+     false
+    ]
+   }
+  ]
+ },
+ "run_round": {
+  "calls": [
+   {
+    "label": "all questions",
+    "result": {
+     "__type__": "EditorOutcome",
+     "answers": [
+      {
+       "__type__": "EditorAnswer",
+       "count": null,
+       "latency_s": "<t>",
+       "question_id": "u1",
+       "quote": "The harbour clock runs ten minutes slow",
+       "recommendation": "Cut a strand.",
+       "status": "no",
+       "token": ""
+      },
+      {
+       "__type__": "EditorAnswer",
+       "count": null,
+       "latency_s": "<t>",
+       "question_id": "u2",
+       "quote": "The harbour clock runs ten minutes slow",
+       "recommendation": "Cut a strand.",
+       "status": "no",
+       "token": ""
+      },
+      {
+       "__type__": "EditorAnswer",
+       "count": null,
+       "latency_s": "<t>",
+       "question_id": "u3",
+       "quote": "The harbour clock runs ten minutes slow",
+       "recommendation": "Cut a strand.",
+       "status": "no",
+       "token": ""
+      },
+      {
+       "__type__": "EditorAnswer",
+       "count": null,
+       "latency_s": "<t>",
+       "question_id": "c1",
+       "quote": "",
+       "recommendation": "",
+       "status": "error",
+       "token": "bad_shape"
+      },
+      {
+       "__type__": "EditorAnswer",
+       "count": null,
+       "latency_s": "<t>",
+       "question_id": "s1",
+       "quote": "The harbour clock runs ten minutes slow",
+       "recommendation": "Cut a strand.",
+       "status": "no",
+       "token": ""
+      },
+      {
+       "__type__": "EditorAnswer",
+       "count": null,
+       "latency_s": "<t>",
+       "question_id": "fit",
+       "quote": "The harbour clock runs ten minutes slow",
+       "recommendation": "Cut a strand.",
+       "status": "no",
+       "token": ""
+      }
+     ],
+     "ms": "<t>",
+     "skipped": null
+    }
+   },
+   {
+    "label": "only some ids",
+    "result": {
+     "__type__": "EditorOutcome",
+     "answers": [
+      {
+       "__type__": "EditorAnswer",
+       "count": null,
+       "latency_s": "<t>",
+       "question_id": "u1",
+       "quote": "The harbour clock runs ten minutes slow",
+       "recommendation": "",
+       "status": "yes",
+       "token": ""
+      },
+      {
+       "__type__": "EditorAnswer",
+       "count": null,
+       "latency_s": "<t>",
+       "question_id": "fit",
+       "quote": "The harbour clock runs ten minutes slow",
+       "recommendation": "",
+       "status": "yes",
+       "token": ""
+      }
+     ],
+     "ms": "<t>",
+     "skipped": null
+    }
+   },
+   {
+    "label": "no client",
+    "result": {
+     "__type__": "EditorOutcome",
+     "answers": [],
+     "ms": "<t>",
+     "skipped": "no_client"
+    }
+   },
+   {
+    "label": "no questions",
+    "result": {
+     "__type__": "EditorOutcome",
+     "answers": [],
+     "ms": "<t>",
+     "skipped": "no_questions"
+    }
+   },
+   {
+    "label": "unreachable",
+    "result": {
+     "__type__": "EditorOutcome",
+     "answers": [
+      {
+       "__type__": "EditorAnswer",
+       "count": null,
+       "latency_s": "<t>",
+       "question_id": "u1",
+       "quote": "",
+       "recommendation": "",
+       "status": "error",
+       "token": "TimeoutError"
+      },
+      {
+       "__type__": "EditorAnswer",
+       "count": null,
+       "latency_s": "<t>",
+       "question_id": "u2",
+       "quote": "",
+       "recommendation": "",
+       "status": "error",
+       "token": "TimeoutError"
+      },
+      {
+       "__type__": "EditorAnswer",
+       "count": null,
+       "latency_s": "<t>",
+       "question_id": "u3",
+       "quote": "",
+       "recommendation": "",
+       "status": "error",
+       "token": "TimeoutError"
+      },
+      {
+       "__type__": "EditorAnswer",
+       "count": null,
+       "latency_s": "<t>",
+       "question_id": "c1",
+       "quote": "",
+       "recommendation": "",
+       "status": "error",
+       "token": "TimeoutError"
+      }
+     ],
+     "ms": "<t>",
+     "skipped": "unreachable"
+    }
+   }
+  ],
+  "client_calls": [
+   {
+    "max_tokens": 300,
+    "model": "claude-opus-5-5",
+    "schema_name": "prolog_lektorat",
+    "system": "en",
+    "timeout": 12.0,
+    "user": "{\"prolog\": \"---\\ngenre: Satire\\nquote: The harbour clock runs ten minutes slow\\nlink: Keeper | The harbour clock runs ten minutes slow\\nlink: Ferryman | Nobody counts the lanterns anymore\\n---\\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\\n\\nKeeper: You are late, and the last boat is already tied.\\nFerryman: The tide was late first, so I only followed it.\\nCartographer: Does either of you know where this channel leads?\\nKeeper: It leads to the lantern that nobody counts anymore.\\nFerryman: Then count it again, and we will see whose number is right.\\nCartographer: I will draw it as it is, not as the office wants it.\\nKeeper: Then draw it quickly, the bell will ring again soon.\\nFerryman: And this time we will not pretend to hear nothing.\\n…\\n\", \"genre\": \"Satire\", \"frage\": \"After hearing it once, do you know where and when the scene is set?\"}"
+   },
+   {
+    "max_tokens": 300,
+    "model": "claude-opus-5-5",
+    "schema_name": "prolog_lektorat",
+    "system": "en",
+    "timeout": 12.0,
+    "user": "{\"prolog\": \"---\\ngenre: Satire\\nquote: The harbour clock runs ten minutes slow\\nlink: Keeper | The harbour clock runs ten minutes slow\\nlink: Ferryman | Nobody counts the lanterns anymore\\n---\\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\\n\\nKeeper: You are late, and the last boat is already tied.\\nFerryman: The tide was late first, so I only followed it.\\nCartographer: Does either of you know where this channel leads?\\nKeeper: It leads to the lantern that nobody counts anymore.\\nFerryman: Then count it again, and we will see whose number is right.\\nCartographer: I will draw it as it is, not as the office wants it.\\nKeeper: Then draw it quickly, the bell will ring again soon.\\nFerryman: And this time we will not pretend to hear nothing.\\n…\\n\", \"genre\": \"Satire\", \"frage\": \"After hearing it once, do you know where and when the scene is set?\"}"
+   },
+   {
+    "max_tokens": 300,
+    "model": "claude-opus-5-5",
+    "schema_name": "prolog_lektorat",
+    "system": "en",
+    "timeout": 12.0,
+    "user": "{\"prolog\": \"---\\ngenre: Satire\\nquote: The harbour clock runs ten minutes slow\\nlink: Keeper | The harbour clock runs ten minutes slow\\nlink: Ferryman | Nobody counts the lanterns anymore\\n---\\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\\n\\nKeeper: You are late, and the last boat is already tied.\\nFerryman: The tide was late first, so I only followed it.\\nCartographer: Does either of you know where this channel leads?\\nKeeper: It leads to the lantern that nobody counts anymore.\\nFerryman: Then count it again, and we will see whose number is right.\\nCartographer: I will draw it as it is, not as the office wants it.\\nKeeper: Then draw it quickly, the bell will ring again soon.\\nFerryman: And this time we will not pretend to hear nothing.\\n…\\n\", \"genre\": \"Satire\", \"frage\": \"Does at least one figure want something, and can you feel what stands in the way?\"}"
+   },
+   {
+    "max_tokens": 300,
+    "model": "claude-opus-5-5",
+    "schema_name": "prolog_lektorat",
+    "system": "en",
+    "timeout": 12.0,
+    "user": "{\"prolog\": \"---\\ngenre: Satire\\nquote: The harbour clock runs ten minutes slow\\nlink: Keeper | The harbour clock runs ten minutes slow\\nlink: Ferryman | Nobody counts the lanterns anymore\\n---\\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\\n\\nKeeper: You are late, and the last boat is already tied.\\nFerryman: The tide was late first, so I only followed it.\\nCartographer: Does either of you know where this channel leads?\\nKeeper: It leads to the lantern that nobody counts anymore.\\nFerryman: Then count it again, and we will see whose number is right.\\nCartographer: I will draw it as it is, not as the office wants it.\\nKeeper: Then draw it quickly, the bell will ring again soon.\\nFerryman: And this time we will not pretend to hear nothing.\\n…\\n\", \"genre\": \"Satire\", \"frage\": \"Does the text exaggerate an everyday habit until it becomes funny?\"}"
+   },
+   {
+    "max_tokens": 300,
+    "model": "claude-opus-5-5",
+    "schema_name": "prolog_lektorat",
+    "system": "en",
+    "timeout": 12.0,
+    "user": "{\"prolog\": \"---\\ngenre: Satire\\nquote: The harbour clock runs ten minutes slow\\nlink: Keeper | The harbour clock runs ten minutes slow\\nlink: Ferryman | Nobody counts the lanterns anymore\\n---\\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\\n\\nKeeper: You are late, and the last boat is already tied.\\nFerryman: The tide was late first, so I only followed it.\\nCartographer: Does either of you know where this channel leads?\\nKeeper: It leads to the lantern that nobody counts anymore.\\nFerryman: Then count it again, and we will see whose number is right.\\nCartographer: I will draw it as it is, not as the office wants it.\\nKeeper: Then draw it quickly, the bell will ring again soon.\\nFerryman: And this time we will not pretend to hear nothing.\\n…\\n\", \"genre\": \"Satire\", \"frage\": \"Does the text fulfil the announced genre?\"}"
+   },
+   {
+    "max_tokens": 300,
+    "model": "claude-opus-5-5",
+    "schema_name": "prolog_lektorat",
+    "system": "en",
+    "timeout": 12.0,
+    "user": "{\"prolog\": \"---\\ngenre: Satire\\nquote: The harbour clock runs ten minutes slow\\nlink: Keeper | The harbour clock runs ten minutes slow\\nlink: Ferryman | Nobody counts the lanterns anymore\\n---\\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\\n\\nKeeper: You are late, and the last boat is already tied.\\nFerryman: The tide was late first, so I only followed it.\\nCartographer: Does either of you know where this channel leads?\\nKeeper: It leads to the lantern that nobody counts anymore.\\nFerryman: Then count it again, and we will see whose number is right.\\nCartographer: I will draw it as it is, not as the office wants it.\\nKeeper: Then draw it quickly, the bell will ring again soon.\\nFerryman: And this time we will not pretend to hear nothing.\\n…\\n\", \"genre\": \"Satire\", \"frage\": \"Does the text fulfil the announced genre?\"}"
+   },
+   {
+    "max_tokens": 300,
+    "model": "claude-opus-5-5",
+    "schema_name": "prolog_lektorat",
+    "system": "en",
+    "timeout": 12.0,
+    "user": "{\"prolog\": \"---\\ngenre: Satire\\nquote: The harbour clock runs ten minutes slow\\nlink: Keeper | The harbour clock runs ten minutes slow\\nlink: Ferryman | Nobody counts the lanterns anymore\\n---\\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\\n\\nKeeper: You are late, and the last boat is already tied.\\nFerryman: The tide was late first, so I only followed it.\\nCartographer: Does either of you know where this channel leads?\\nKeeper: It leads to the lantern that nobody counts anymore.\\nFerryman: Then count it again, and we will see whose number is right.\\nCartographer: I will draw it as it is, not as the office wants it.\\nKeeper: Then draw it quickly, the bell will ring again soon.\\nFerryman: And this time we will not pretend to hear nothing.\\n…\\n\", \"genre\": \"Satire\", \"frage\": \"Is something at stake for a concrete figure?\"}"
+   },
+   {
+    "max_tokens": 300,
+    "model": "claude-opus-5-5",
+    "schema_name": "prolog_lektorat",
+    "system": "en",
+    "timeout": 12.0,
+    "user": "{\"prolog\": \"---\\ngenre: Satire\\nquote: The harbour clock runs ten minutes slow\\nlink: Keeper | The harbour clock runs ten minutes slow\\nlink: Ferryman | Nobody counts the lanterns anymore\\n---\\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\\n\\nKeeper: You are late, and the last boat is already tied.\\nFerryman: The tide was late first, so I only followed it.\\nCartographer: Does either of you know where this channel leads?\\nKeeper: It leads to the lantern that nobody counts anymore.\\nFerryman: Then count it again, and we will see whose number is right.\\nCartographer: I will draw it as it is, not as the office wants it.\\nKeeper: Then draw it quickly, the bell will ring again soon.\\nFerryman: And this time we will not pretend to hear nothing.\\n…\\n\", \"genre\": \"\", \"frage\": \"After hearing it once, do you know where and when the scene is set?\"}"
+   },
+   {
+    "max_tokens": 300,
+    "model": "claude-opus-5-5",
+    "schema_name": "prolog_lektorat",
+    "system": "en",
+    "timeout": 12.0,
+    "user": "{\"prolog\": \"---\\ngenre: Satire\\nquote: The harbour clock runs ten minutes slow\\nlink: Keeper | The harbour clock runs ten minutes slow\\nlink: Ferryman | Nobody counts the lanterns anymore\\n---\\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\\n\\nKeeper: You are late, and the last boat is already tied.\\nFerryman: The tide was late first, so I only followed it.\\nCartographer: Does either of you know where this channel leads?\\nKeeper: It leads to the lantern that nobody counts anymore.\\nFerryman: Then count it again, and we will see whose number is right.\\nCartographer: I will draw it as it is, not as the office wants it.\\nKeeper: Then draw it quickly, the bell will ring again soon.\\nFerryman: And this time we will not pretend to hear nothing.\\n…\\n\", \"genre\": \"\", \"frage\": \"Does at least one figure want something, and can you feel what stands in the way?\"}"
+   },
+   {
+    "max_tokens": 300,
+    "model": "claude-opus-5-5",
+    "schema_name": "prolog_lektorat",
+    "system": "en",
+    "timeout": 12.0,
+    "user": "{\"prolog\": \"---\\ngenre: Satire\\nquote: The harbour clock runs ten minutes slow\\nlink: Keeper | The harbour clock runs ten minutes slow\\nlink: Ferryman | Nobody counts the lanterns anymore\\n---\\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\\n\\nKeeper: You are late, and the last boat is already tied.\\nFerryman: The tide was late first, so I only followed it.\\nCartographer: Does either of you know where this channel leads?\\nKeeper: It leads to the lantern that nobody counts anymore.\\nFerryman: Then count it again, and we will see whose number is right.\\nCartographer: I will draw it as it is, not as the office wants it.\\nKeeper: Then draw it quickly, the bell will ring again soon.\\nFerryman: And this time we will not pretend to hear nothing.\\n…\\n\", \"genre\": \"\", \"frage\": \"Is something at stake for a concrete figure?\"}"
+   },
+   {
+    "max_tokens": 300,
+    "model": "claude-opus-5-5",
+    "schema_name": "prolog_lektorat_zaehler",
+    "system": "en",
+    "timeout": 12.0,
+    "user": "{\"prolog\": \"---\\ngenre: Satire\\nquote: The harbour clock runs ten minutes slow\\nlink: Keeper | The harbour clock runs ten minutes slow\\nlink: Ferryman | Nobody counts the lanterns anymore\\n---\\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\\n\\nKeeper: You are late, and the last boat is already tied.\\nFerryman: The tide was late first, so I only followed it.\\nCartographer: Does either of you know where this channel leads?\\nKeeper: It leads to the lantern that nobody counts anymore.\\nFerryman: Then count it again, and we will see whose number is right.\\nCartographer: I will draw it as it is, not as the office wants it.\\nKeeper: Then draw it quickly, the bell will ring again soon.\\nFerryman: And this time we will not pretend to hear nothing.\\n…\\n\", \"genre\": \"Satire\", \"frage\": \"Count the themes or strands the text raises, with one verbatim quote each.\"}"
+   },
+   {
+    "max_tokens": 300,
+    "model": "claude-opus-5-5",
+    "schema_name": "prolog_lektorat_zaehler",
+    "system": "en",
+    "timeout": 12.0,
+    "user": "{\"prolog\": \"---\\ngenre: Satire\\nquote: The harbour clock runs ten minutes slow\\nlink: Keeper | The harbour clock runs ten minutes slow\\nlink: Ferryman | Nobody counts the lanterns anymore\\n---\\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\\n\\nKeeper: You are late, and the last boat is already tied.\\nFerryman: The tide was late first, so I only followed it.\\nCartographer: Does either of you know where this channel leads?\\nKeeper: It leads to the lantern that nobody counts anymore.\\nFerryman: Then count it again, and we will see whose number is right.\\nCartographer: I will draw it as it is, not as the office wants it.\\nKeeper: Then draw it quickly, the bell will ring again soon.\\nFerryman: And this time we will not pretend to hear nothing.\\n…\\n\", \"genre\": \"\", \"frage\": \"Count the themes or strands the text raises, with one verbatim quote each.\"}"
+   }
+  ],
+  "trace": [
+   {
+    "duration_s": "<t>",
+    "input_text": "sha256:0b1e3a1ca39c (1743 bytes)",
+    "model": "claude-opus-5-5",
+    "module": "demo",
+    "outcome": "ok",
+    "output_parsed": {
+     "answer": "no",
+     "quote": "The harbour clock runs ten minutes slow",
+     "recommendation": "Cut a strand."
+    },
+    "output_raw": "{\"answer\": \"no\", \"quote\": \"The harbour clock runs ten minutes slow\", \"recommendation\": \"Cut a strand.\"}",
+    "round": "selection",
+    "system": "en"
+   },
+   {
+    "duration_s": "<t>",
+    "input_text": "sha256:0e58c2c76a9f (1728 bytes)",
+    "model": "claude-opus-5-5",
+    "module": "demo",
+    "outcome": "ok",
+    "output_parsed": {
+     "answer": "no",
+     "quote": "The harbour clock runs ten minutes slow",
+     "recommendation": "Cut a strand."
+    },
+    "output_raw": "{\"answer\": \"no\", \"quote\": \"The harbour clock runs ten minutes slow\", \"recommendation\": \"Cut a strand.\"}",
+    "round": "selection",
+    "system": "en"
+   },
+   {
+    "duration_s": "<t>",
+    "input_text": "sha256:48b2125df506 (1706 bytes)",
+    "model": "claude-opus-5-5",
+    "module": "demo",
+    "outcome": "ok",
+    "output_parsed": {
+     "answer": "no",
+     "quote": "The harbour clock runs ten minutes slow",
+     "recommendation": "Cut a strand."
+    },
+    "output_raw": "{\"answer\": \"no\", \"quote\": \"The harbour clock runs ten minutes slow\", \"recommendation\": \"Cut a strand.\"}",
+    "round": "selection",
+    "system": "en"
+   },
+   {
+    "duration_s": "<t>",
+    "input_text": "sha256:ba6417769958 (1736 bytes)",
+    "model": "claude-opus-5-5",
+    "module": "demo",
+    "outcome": "format",
+    "output_parsed": {
+     "answer": "no",
+     "quote": "The harbour clock runs ten minutes slow",
+     "recommendation": "Cut a strand."
+    },
+    "output_raw": "{\"answer\": \"no\", \"quote\": \"The harbour clock runs ten minutes slow\", \"recommendation\": \"Cut a strand.\"}",
+    "round": "count",
+    "system": "en"
+   },
+   {
+    "duration_s": "<t>",
+    "input_text": "sha256:cccb4a2f7d7a (1729 bytes)",
+    "model": "claude-opus-5-5",
+    "module": "demo",
+    "outcome": "ok",
+    "output_parsed": {
+     "answer": "no",
+     "quote": "The harbour clock runs ten minutes slow",
+     "recommendation": "Cut a strand."
+    },
+    "output_raw": "{\"answer\": \"no\", \"quote\": \"The harbour clock runs ten minutes slow\", \"recommendation\": \"Cut a strand.\"}",
+    "round": "selection",
+    "system": "en"
+   },
+   {
+    "duration_s": "<t>",
+    "input_text": "sha256:dfa8c5d48a4e (1703 bytes)",
+    "model": "claude-opus-5-5",
+    "module": "demo",
+    "outcome": "ok",
+    "output_parsed": {
+     "answer": "no",
+     "quote": "The harbour clock runs ten minutes slow",
+     "recommendation": "Cut a strand."
+    },
+    "output_raw": "{\"answer\": \"no\", \"quote\": \"The harbour clock runs ten minutes slow\", \"recommendation\": \"Cut a strand.\"}",
+    "round": "selection",
+    "system": "en"
+   }
+  ]
+ },
+ "selection_and_pairwise": {
+  "calls": [
+   {
+    "label": "two drafts",
+    "result": {
+     "__type__": "SelectionOutcome",
+     "by_draft": {
+      "1": {
+       "__type__": "EditorOutcome",
+       "answers": [
+        {
+         "__type__": "EditorAnswer",
+         "count": null,
+         "latency_s": "<t>",
+         "question_id": "u1",
+         "quote": "The harbour clock runs ten minutes slow",
+         "recommendation": "",
+         "status": "yes",
+         "token": ""
+        },
+        {
+         "__type__": "EditorAnswer",
+         "count": null,
+         "latency_s": "<t>",
+         "question_id": "u2",
+         "quote": "The harbour clock runs ten minutes slow",
+         "recommendation": "",
+         "status": "yes",
+         "token": ""
+        },
+        {
+         "__type__": "EditorAnswer",
+         "count": null,
+         "latency_s": "<t>",
+         "question_id": "u3",
+         "quote": "The harbour clock runs ten minutes slow",
+         "recommendation": "",
+         "status": "yes",
+         "token": ""
+        },
+        {
+         "__type__": "EditorAnswer",
+         "count": null,
+         "latency_s": "<t>",
+         "question_id": "c1",
+         "quote": "",
+         "recommendation": "",
+         "status": "error",
+         "token": "bad_shape"
+        },
+        {
+         "__type__": "EditorAnswer",
+         "count": null,
+         "latency_s": "<t>",
+         "question_id": "s1",
+         "quote": "The harbour clock runs ten minutes slow",
+         "recommendation": "",
+         "status": "yes",
+         "token": ""
+        },
+        {
+         "__type__": "EditorAnswer",
+         "count": null,
+         "latency_s": "<t>",
+         "question_id": "fit",
+         "quote": "The harbour clock runs ten minutes slow",
+         "recommendation": "",
+         "status": "yes",
+         "token": ""
+        }
+       ],
+       "ms": "<t>",
+       "skipped": null
+      },
+      "2": {
+       "__type__": "EditorOutcome",
+       "answers": [
+        {
+         "__type__": "EditorAnswer",
+         "count": null,
+         "latency_s": "<t>",
+         "question_id": "u1",
+         "quote": "The harbour clock runs ten minutes slow",
+         "recommendation": "",
+         "status": "yes",
+         "token": ""
+        },
+        {
+         "__type__": "EditorAnswer",
+         "count": null,
+         "latency_s": "<t>",
+         "question_id": "u2",
+         "quote": "The harbour clock runs ten minutes slow",
+         "recommendation": "",
+         "status": "yes",
+         "token": ""
+        },
+        {
+         "__type__": "EditorAnswer",
+         "count": null,
+         "latency_s": "<t>",
+         "question_id": "u3",
+         "quote": "The harbour clock runs ten minutes slow",
+         "recommendation": "",
+         "status": "yes",
+         "token": ""
+        },
+        {
+         "__type__": "EditorAnswer",
+         "count": null,
+         "latency_s": "<t>",
+         "question_id": "c1",
+         "quote": "",
+         "recommendation": "",
+         "status": "error",
+         "token": "bad_shape"
+        },
+        {
+         "__type__": "EditorAnswer",
+         "count": null,
+         "latency_s": "<t>",
+         "question_id": "p1",
+         "quote": "The harbour clock runs ten minutes slow",
+         "recommendation": "",
+         "status": "yes",
+         "token": ""
+        },
+        {
+         "__type__": "EditorAnswer",
+         "count": null,
+         "latency_s": "<t>",
+         "question_id": "fit",
+         "quote": "The harbour clock runs ten minutes slow",
+         "recommendation": "",
+         "status": "yes",
+         "token": ""
+        }
+       ],
+       "ms": "<t>",
+       "skipped": null
+      }
+     },
+     "ms": "<t>"
+    }
+   },
+   {
+    "label": "no client",
+    "result": {
+     "__type__": "SelectionOutcome",
+     "by_draft": {
+      "1": {
+       "__type__": "EditorOutcome",
+       "answers": [],
+       "ms": "<t>",
+       "skipped": "no_client"
+      }
+     },
+     "ms": "<t>"
+    }
+   },
+   {
+    "label": "pair agree",
+    "result": {
+     "__type__": "PairwiseOutcome",
+     "ab_status": "ok",
+     "ab_winner": 1,
+     "ba_status": "ok",
+     "ba_winner": 2,
+     "draft_a": 1,
+     "draft_b": 2,
+     "ms": "<t>",
+     "skipped": null
+    }
+   },
+   {
+    "label": "pair unreachable",
+    "result": {
+     "__type__": "PairwiseOutcome",
+     "ab_status": "error",
+     "ab_winner": null,
+     "ba_status": "error",
+     "ba_winner": null,
+     "draft_a": 1,
+     "draft_b": 2,
+     "ms": "<t>",
+     "skipped": "unreachable"
+    }
+   },
+   {
+    "label": "pair no client",
+    "result": {
+     "__type__": "PairwiseOutcome",
+     "ab_status": "error",
+     "ab_winner": null,
+     "ba_status": "error",
+     "ba_winner": null,
+     "draft_a": 1,
+     "draft_b": 2,
+     "ms": "<t>",
+     "skipped": "no_client"
+    }
+   },
+   {
+    "label": "plan_reply tool",
+    "result": {
+     "__type__": "ChatReply",
+     "latency_s": "<t>",
+     "model": "m",
+     "text": "{\"answer\": \"yes\"}",
+     "usage": {
+      "input_tokens": 3
+     }
+    }
+   },
+   {
+    "label": "plan_reply text",
+    "result": {
+     "__type__": "ChatReply",
+     "latency_s": "<t>",
+     "model": "fallback-model",
+     "text": "hello",
+     "usage": {}
+    }
+   }
+  ],
+  "client_calls": [
+   {
+    "max_tokens": 200,
+    "model": "claude-opus-5-5",
+    "schema_name": "prolog_lektorat_vergleich",
+    "system": "de",
+    "timeout": 12.0,
+    "user": "{\"prolog_a\": \"---\\ngenre: Satire\\nquote: The harbour clock runs ten minutes slow\\nlink: Keeper | The harbour clock runs ten minutes slow\\nlink: Ferryman | Nobody counts the lanterns anymore\\n---\\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\\n\\nKeeper: You are late, and the last boat is already tied.\\nFerryman: The tide was late first, so I only followed it.\\nCartographer: Does either of you know where this channel leads?\\nKeeper: It leads to the lantern that nobody counts anymore.\\nFerryman: Then count it again, and we will see whose number is right.\\nCartographer: I will draw it as it is, not as the office wants it.\\nKeeper: Then draw it quickly, the bell will ring again soon.\\nFerryman: And this time nobody pretends to hear nothing.\\n…\\n\", \"prolog_b\": \"---\\ngenre: Satire\\nquote: The harbour clock runs ten minutes slow\\nlink: Keeper | The harbour clock runs ten minutes slow\\nlink: Ferryman | Nobody counts the lanterns anymore\\n---\\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\\n\\nKeeper: You are late, and the last boat is already tied.\\nFerryman: The tide was late first, so I only followed it.\\nCartographer: Does either of you know where this channel leads?\\nKeeper: It leads to the lantern that nobody counts anymore.\\nFerryman: Then count it again, and we will see whose number is right.\\nCartographer: I will draw it as it is, not as the office wants it.\\nKeeper: Then draw it quickly, the bell will ring again soon.\\nFerryman: And this time we will not pretend to hear nothing.\\n…\\n\", \"frage\": \"Welcher Prolog macht Lust darauf, zu hören, wie es weitergeht?\"}"
+   },
+   {
+    "max_tokens": 200,
+    "model": "claude-opus-5-5",
+    "schema_name": "prolog_lektorat_vergleich",
+    "system": "de",
+    "timeout": 12.0,
+    "user": "{\"prolog_a\": \"---\\ngenre: Satire\\nquote: The harbour clock runs ten minutes slow\\nlink: Keeper | The harbour clock runs ten minutes slow\\nlink: Ferryman | Nobody counts the lanterns anymore\\n---\\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\\n\\nKeeper: You are late, and the last boat is already tied.\\nFerryman: The tide was late first, so I only followed it.\\nCartographer: Does either of you know where this channel leads?\\nKeeper: It leads to the lantern that nobody counts anymore.\\nFerryman: Then count it again, and we will see whose number is right.\\nCartographer: I will draw it as it is, not as the office wants it.\\nKeeper: Then draw it quickly, the bell will ring again soon.\\nFerryman: And this time we will not pretend to hear nothing.\\n…\\n\", \"prolog_b\": \"---\\ngenre: Satire\\nquote: The harbour clock runs ten minutes slow\\nlink: Keeper | The harbour clock runs ten minutes slow\\nlink: Ferryman | Nobody counts the lanterns anymore\\n---\\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\\n\\nKeeper: You are late, and the last boat is already tied.\\nFerryman: The tide was late first, so I only followed it.\\nCartographer: Does either of you know where this channel leads?\\nKeeper: It leads to the lantern that nobody counts anymore.\\nFerryman: Then count it again, and we will see whose number is right.\\nCartographer: I will draw it as it is, not as the office wants it.\\nKeeper: Then draw it quickly, the bell will ring again soon.\\nFerryman: And this time nobody pretends to hear nothing.\\n…\\n\", \"frage\": \"Welcher Prolog macht Lust darauf, zu hören, wie es weitergeht?\"}"
+   },
+   {
+    "max_tokens": 200,
+    "model": "claude-opus-5-5",
+    "schema_name": "prolog_lektorat_vergleich",
+    "system": "en",
+    "timeout": 12.0,
+    "user": "{\"prolog_a\": \"---\\ngenre: Satire\\nquote: The harbour clock runs ten minutes slow\\nlink: Keeper | The harbour clock runs ten minutes slow\\nlink: Ferryman | Nobody counts the lanterns anymore\\n---\\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\\n\\nKeeper: You are late, and the last boat is already tied.\\nFerryman: The tide was late first, so I only followed it.\\nCartographer: Does either of you know where this channel leads?\\nKeeper: It leads to the lantern that nobody counts anymore.\\nFerryman: Then count it again, and we will see whose number is right.\\nCartographer: I will draw it as it is, not as the office wants it.\\nKeeper: Then draw it quickly, the bell will ring again soon.\\nFerryman: And this time nobody pretends to hear nothing.\\n…\\n\", \"prolog_b\": \"---\\ngenre: Satire\\nquote: The harbour clock runs ten minutes slow\\nlink: Keeper | The harbour clock runs ten minutes slow\\nlink: Ferryman | Nobody counts the lanterns anymore\\n---\\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\\n\\nKeeper: You are late, and the last boat is already tied.\\nFerryman: The tide was late first, so I only followed it.\\nCartographer: Does either of you know where this channel leads?\\nKeeper: It leads to the lantern that nobody counts anymore.\\nFerryman: Then count it again, and we will see whose number is right.\\nCartographer: I will draw it as it is, not as the office wants it.\\nKeeper: Then draw it quickly, the bell will ring again soon.\\nFerryman: And this time we will not pretend to hear nothing.\\n…\\n\", \"frage\": \"Which prologue makes you want to hear how it continues?\"}"
+   },
+   {
+    "max_tokens": 200,
+    "model": "claude-opus-5-5",
+    "schema_name": "prolog_lektorat_vergleich",
+    "system": "en",
+    "timeout": 12.0,
+    "user": "{\"prolog_a\": \"---\\ngenre: Satire\\nquote: The harbour clock runs ten minutes slow\\nlink: Keeper | The harbour clock runs ten minutes slow\\nlink: Ferryman | Nobody counts the lanterns anymore\\n---\\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\\n\\nKeeper: You are late, and the last boat is already tied.\\nFerryman: The tide was late first, so I only followed it.\\nCartographer: Does either of you know where this channel leads?\\nKeeper: It leads to the lantern that nobody counts anymore.\\nFerryman: Then count it again, and we will see whose number is right.\\nCartographer: I will draw it as it is, not as the office wants it.\\nKeeper: Then draw it quickly, the bell will ring again soon.\\nFerryman: And this time we will not pretend to hear nothing.\\n…\\n\", \"prolog_b\": \"---\\ngenre: Satire\\nquote: The harbour clock runs ten minutes slow\\nlink: Keeper | The harbour clock runs ten minutes slow\\nlink: Ferryman | Nobody counts the lanterns anymore\\n---\\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\\n\\nKeeper: You are late, and the last boat is already tied.\\nFerryman: The tide was late first, so I only followed it.\\nCartographer: Does either of you know where this channel leads?\\nKeeper: It leads to the lantern that nobody counts anymore.\\nFerryman: Then count it again, and we will see whose number is right.\\nCartographer: I will draw it as it is, not as the office wants it.\\nKeeper: Then draw it quickly, the bell will ring again soon.\\nFerryman: And this time nobody pretends to hear nothing.\\n…\\n\", \"frage\": \"Which prologue makes you want to hear how it continues?\"}"
+   },
+   {
+    "max_tokens": 300,
+    "model": "claude-opus-5-5",
+    "schema_name": "prolog_lektorat",
+    "system": "en",
+    "timeout": 12.0,
+    "user": "{\"prolog\": \"---\\ngenre: Satire\\nquote: The harbour clock runs ten minutes slow\\nlink: Keeper | The harbour clock runs ten minutes slow\\nlink: Ferryman | Nobody counts the lanterns anymore\\n---\\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\\n\\nKeeper: You are late, and the last boat is already tied.\\nFerryman: The tide was late first, so I only followed it.\\nCartographer: Does either of you know where this channel leads?\\nKeeper: It leads to the lantern that nobody counts anymore.\\nFerryman: Then count it again, and we will see whose number is right.\\nCartographer: I will draw it as it is, not as the office wants it.\\nKeeper: Then draw it quickly, the bell will ring again soon.\\nFerryman: And this time nobody pretends to hear nothing.\\n…\\n\", \"genre\": \"Premiere\", \"frage\": \"After hearing it once, do you know where and when the scene is set?\"}"
+   },
+   {
+    "max_tokens": 300,
+    "model": "claude-opus-5-5",
+    "schema_name": "prolog_lektorat",
+    "system": "en",
+    "timeout": 12.0,
+    "user": "{\"prolog\": \"---\\ngenre: Satire\\nquote: The harbour clock runs ten minutes slow\\nlink: Keeper | The harbour clock runs ten minutes slow\\nlink: Ferryman | Nobody counts the lanterns anymore\\n---\\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\\n\\nKeeper: You are late, and the last boat is already tied.\\nFerryman: The tide was late first, so I only followed it.\\nCartographer: Does either of you know where this channel leads?\\nKeeper: It leads to the lantern that nobody counts anymore.\\nFerryman: Then count it again, and we will see whose number is right.\\nCartographer: I will draw it as it is, not as the office wants it.\\nKeeper: Then draw it quickly, the bell will ring again soon.\\nFerryman: And this time nobody pretends to hear nothing.\\n…\\n\", \"genre\": \"Premiere\", \"frage\": \"Does at least one figure want something, and can you feel what stands in the way?\"}"
+   },
+   {
+    "max_tokens": 300,
+    "model": "claude-opus-5-5",
+    "schema_name": "prolog_lektorat",
+    "system": "en",
+    "timeout": 12.0,
+    "user": "{\"prolog\": \"---\\ngenre: Satire\\nquote: The harbour clock runs ten minutes slow\\nlink: Keeper | The harbour clock runs ten minutes slow\\nlink: Ferryman | Nobody counts the lanterns anymore\\n---\\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\\n\\nKeeper: You are late, and the last boat is already tied.\\nFerryman: The tide was late first, so I only followed it.\\nCartographer: Does either of you know where this channel leads?\\nKeeper: It leads to the lantern that nobody counts anymore.\\nFerryman: Then count it again, and we will see whose number is right.\\nCartographer: I will draw it as it is, not as the office wants it.\\nKeeper: Then draw it quickly, the bell will ring again soon.\\nFerryman: And this time nobody pretends to hear nothing.\\n…\\n\", \"genre\": \"Premiere\", \"frage\": \"Does the text fulfil the announced genre?\"}"
+   },
+   {
+    "max_tokens": 300,
+    "model": "claude-opus-5-5",
+    "schema_name": "prolog_lektorat",
+    "system": "en",
+    "timeout": 12.0,
+    "user": "{\"prolog\": \"---\\ngenre: Satire\\nquote: The harbour clock runs ten minutes slow\\nlink: Keeper | The harbour clock runs ten minutes slow\\nlink: Ferryman | Nobody counts the lanterns anymore\\n---\\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\\n\\nKeeper: You are late, and the last boat is already tied.\\nFerryman: The tide was late first, so I only followed it.\\nCartographer: Does either of you know where this channel leads?\\nKeeper: It leads to the lantern that nobody counts anymore.\\nFerryman: Then count it again, and we will see whose number is right.\\nCartographer: I will draw it as it is, not as the office wants it.\\nKeeper: Then draw it quickly, the bell will ring again soon.\\nFerryman: And this time nobody pretends to hear nothing.\\n…\\n\", \"genre\": \"Premiere\", \"frage\": \"Does the text show something happening for the first time?\"}"
+   },
+   {
+    "max_tokens": 300,
+    "model": "claude-opus-5-5",
+    "schema_name": "prolog_lektorat",
+    "system": "en",
+    "timeout": 12.0,
+    "user": "{\"prolog\": \"---\\ngenre: Satire\\nquote: The harbour clock runs ten minutes slow\\nlink: Keeper | The harbour clock runs ten minutes slow\\nlink: Ferryman | Nobody counts the lanterns anymore\\n---\\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\\n\\nKeeper: You are late, and the last boat is already tied.\\nFerryman: The tide was late first, so I only followed it.\\nCartographer: Does either of you know where this channel leads?\\nKeeper: It leads to the lantern that nobody counts anymore.\\nFerryman: Then count it again, and we will see whose number is right.\\nCartographer: I will draw it as it is, not as the office wants it.\\nKeeper: Then draw it quickly, the bell will ring again soon.\\nFerryman: And this time nobody pretends to hear nothing.\\n…\\n\", \"genre\": \"Premiere\", \"frage\": \"Is something at stake for a concrete figure?\"}"
+   },
+   {
+    "max_tokens": 300,
+    "model": "claude-opus-5-5",
+    "schema_name": "prolog_lektorat",
+    "system": "en",
+    "timeout": 12.0,
+    "user": "{\"prolog\": \"---\\ngenre: Satire\\nquote: The harbour clock runs ten minutes slow\\nlink: Keeper | The harbour clock runs ten minutes slow\\nlink: Ferryman | Nobody counts the lanterns anymore\\n---\\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\\n\\nKeeper: You are late, and the last boat is already tied.\\nFerryman: The tide was late first, so I only followed it.\\nCartographer: Does either of you know where this channel leads?\\nKeeper: It leads to the lantern that nobody counts anymore.\\nFerryman: Then count it again, and we will see whose number is right.\\nCartographer: I will draw it as it is, not as the office wants it.\\nKeeper: Then draw it quickly, the bell will ring again soon.\\nFerryman: And this time we will not pretend to hear nothing.\\n…\\n\", \"genre\": \"Satire\", \"frage\": \"After hearing it once, do you know where and when the scene is set?\"}"
+   },
+   {
+    "max_tokens": 300,
+    "model": "claude-opus-5-5",
+    "schema_name": "prolog_lektorat",
+    "system": "en",
+    "timeout": 12.0,
+    "user": "{\"prolog\": \"---\\ngenre: Satire\\nquote: The harbour clock runs ten minutes slow\\nlink: Keeper | The harbour clock runs ten minutes slow\\nlink: Ferryman | Nobody counts the lanterns anymore\\n---\\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\\n\\nKeeper: You are late, and the last boat is already tied.\\nFerryman: The tide was late first, so I only followed it.\\nCartographer: Does either of you know where this channel leads?\\nKeeper: It leads to the lantern that nobody counts anymore.\\nFerryman: Then count it again, and we will see whose number is right.\\nCartographer: I will draw it as it is, not as the office wants it.\\nKeeper: Then draw it quickly, the bell will ring again soon.\\nFerryman: And this time we will not pretend to hear nothing.\\n…\\n\", \"genre\": \"Satire\", \"frage\": \"Does at least one figure want something, and can you feel what stands in the way?\"}"
+   },
+   {
+    "max_tokens": 300,
+    "model": "claude-opus-5-5",
+    "schema_name": "prolog_lektorat",
+    "system": "en",
+    "timeout": 12.0,
+    "user": "{\"prolog\": \"---\\ngenre: Satire\\nquote: The harbour clock runs ten minutes slow\\nlink: Keeper | The harbour clock runs ten minutes slow\\nlink: Ferryman | Nobody counts the lanterns anymore\\n---\\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\\n\\nKeeper: You are late, and the last boat is already tied.\\nFerryman: The tide was late first, so I only followed it.\\nCartographer: Does either of you know where this channel leads?\\nKeeper: It leads to the lantern that nobody counts anymore.\\nFerryman: Then count it again, and we will see whose number is right.\\nCartographer: I will draw it as it is, not as the office wants it.\\nKeeper: Then draw it quickly, the bell will ring again soon.\\nFerryman: And this time we will not pretend to hear nothing.\\n…\\n\", \"genre\": \"Satire\", \"frage\": \"Does the text exaggerate an everyday habit until it becomes funny?\"}"
+   },
+   {
+    "max_tokens": 300,
+    "model": "claude-opus-5-5",
+    "schema_name": "prolog_lektorat",
+    "system": "en",
+    "timeout": 12.0,
+    "user": "{\"prolog\": \"---\\ngenre: Satire\\nquote: The harbour clock runs ten minutes slow\\nlink: Keeper | The harbour clock runs ten minutes slow\\nlink: Ferryman | Nobody counts the lanterns anymore\\n---\\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\\n\\nKeeper: You are late, and the last boat is already tied.\\nFerryman: The tide was late first, so I only followed it.\\nCartographer: Does either of you know where this channel leads?\\nKeeper: It leads to the lantern that nobody counts anymore.\\nFerryman: Then count it again, and we will see whose number is right.\\nCartographer: I will draw it as it is, not as the office wants it.\\nKeeper: Then draw it quickly, the bell will ring again soon.\\nFerryman: And this time we will not pretend to hear nothing.\\n…\\n\", \"genre\": \"Satire\", \"frage\": \"Does the text fulfil the announced genre?\"}"
+   },
+   {
+    "max_tokens": 300,
+    "model": "claude-opus-5-5",
+    "schema_name": "prolog_lektorat",
+    "system": "en",
+    "timeout": 12.0,
+    "user": "{\"prolog\": \"---\\ngenre: Satire\\nquote: The harbour clock runs ten minutes slow\\nlink: Keeper | The harbour clock runs ten minutes slow\\nlink: Ferryman | Nobody counts the lanterns anymore\\n---\\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\\n\\nKeeper: You are late, and the last boat is already tied.\\nFerryman: The tide was late first, so I only followed it.\\nCartographer: Does either of you know where this channel leads?\\nKeeper: It leads to the lantern that nobody counts anymore.\\nFerryman: Then count it again, and we will see whose number is right.\\nCartographer: I will draw it as it is, not as the office wants it.\\nKeeper: Then draw it quickly, the bell will ring again soon.\\nFerryman: And this time we will not pretend to hear nothing.\\n…\\n\", \"genre\": \"Satire\", \"frage\": \"Is something at stake for a concrete figure?\"}"
+   },
+   {
+    "max_tokens": 300,
+    "model": "claude-opus-5-5",
+    "schema_name": "prolog_lektorat_zaehler",
+    "system": "en",
+    "timeout": 12.0,
+    "user": "{\"prolog\": \"---\\ngenre: Satire\\nquote: The harbour clock runs ten minutes slow\\nlink: Keeper | The harbour clock runs ten minutes slow\\nlink: Ferryman | Nobody counts the lanterns anymore\\n---\\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\\n\\nKeeper: You are late, and the last boat is already tied.\\nFerryman: The tide was late first, so I only followed it.\\nCartographer: Does either of you know where this channel leads?\\nKeeper: It leads to the lantern that nobody counts anymore.\\nFerryman: Then count it again, and we will see whose number is right.\\nCartographer: I will draw it as it is, not as the office wants it.\\nKeeper: Then draw it quickly, the bell will ring again soon.\\nFerryman: And this time nobody pretends to hear nothing.\\n…\\n\", \"genre\": \"Premiere\", \"frage\": \"Count the themes or strands the text raises, with one verbatim quote each.\"}"
+   },
+   {
+    "max_tokens": 300,
+    "model": "claude-opus-5-5",
+    "schema_name": "prolog_lektorat_zaehler",
+    "system": "en",
+    "timeout": 12.0,
+    "user": "{\"prolog\": \"---\\ngenre: Satire\\nquote: The harbour clock runs ten minutes slow\\nlink: Keeper | The harbour clock runs ten minutes slow\\nlink: Ferryman | Nobody counts the lanterns anymore\\n---\\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\\n\\nKeeper: You are late, and the last boat is already tied.\\nFerryman: The tide was late first, so I only followed it.\\nCartographer: Does either of you know where this channel leads?\\nKeeper: It leads to the lantern that nobody counts anymore.\\nFerryman: Then count it again, and we will see whose number is right.\\nCartographer: I will draw it as it is, not as the office wants it.\\nKeeper: Then draw it quickly, the bell will ring again soon.\\nFerryman: And this time we will not pretend to hear nothing.\\n…\\n\", \"genre\": \"Satire\", \"frage\": \"Count the themes or strands the text raises, with one verbatim quote each.\"}"
+   }
+  ]
+ }
+}

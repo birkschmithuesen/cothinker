@@ -1,0 +1,313 @@
+{
+ "scenarios": [
+  {
+   "name": "full",
+   "setup": {
+    "files": {
+     "tisch-01/rohtranskript.jsonl": "{\"person\": \"P1\", \"stt_label\": \"S1\", \"stream\": \"a\", \"text\": \"The harbour clock runs ten minutes slow and nobody minds.\"}\n{\"person\": \"P2\", \"stt_label\": \"S2x\", \"stream\": \"a\", \"text\": \"Nobody counts the lanterns anymore, not even on feast days.\"}\n{\"person\": null, \"stt_label\": \"S2\", \"stream\": \"a\", \"filtered\": \"label\", \"text\": \"I take the ferry twice every morning.\"}\n{\"person\": null, \"stt_label\": \"S9\", \"stream\": \"a\", \"filtered\": \"volume\", \"text\": \"a cough from the next table\"}\n{\"person\": \"P3\", \"stt_label\": \"S3\", \"stream\": \"a\", \"text\": \"The official map leaves out a whole channel, and I draw it anyway.\", \"words\": [{\"w\": \"The\", \"label\": \"S3\"}, {\"w\": \"official\", \"label\": \"S3\"}, {\"w\": \"noise\", \"label\": \"S9\", \"filtered\": \"volume\"}]}\n{\"person\": \"P1\", \"stt_label\": \"S1\", \"stream\": \"a\", \"text\": \"Short.\"}\n{\"person\": \"P2\", \"stt_label\": \"S2x\", \"stream\": \"a\", \"text\": \"We ask the same question every single evening at the pier.\"}\n{\"person\": \"P3\", \"stt_label\": \"S3\", \"stream\": \"a\", \"text\": \"Tonight somebody will finally answer it, or the bell will.\"}\n",
+     "tisch-01/rahmen.json": "{\"language\": \"en\", \"entry_offset\": 476, \"questions\": [{\"id\": \"wo\", \"text\": \"Where does it take place?\", \"answer\": \"On the old ferry pier\"}, {\"id\": \"beginn\", \"text\": \"How does it begin?\", \"answer\": null, \"open_reason\": \"model_failed\", \"slot\": {\"raw_from\": 0, \"raw_to\": 243}}, {\"id\": \"zeit\", \"text\": \"What time of day?\", \"answer\": null}, {\"id\": \"wer\", \"text\": \"Who is there?\", \"answer\": null, \"open_reason\": \"stt_down\", \"slot\": {\"raw_from\": \"x\"}}]}",
+     "tisch-01/sprache.json": "{\"language\": \"en\"}",
+     "tisch-01/stichpunkte.json": "{\"final\": {\"a1\": {\"person\": \"P1\", \"bullets\": [\"The harbour clock runs ten minutes slow\", 7]}, \"a2\": {\"person\": \"P2\", \"bullets\": [\"Nobody counts the lanterns anymore\"]}, \"a3\": {\"person\": \"P3\", \"bullets\": [\"The official map leaves out a whole channel\"]}, \"a4\": \"junk\"}, \"discussion_w_final\": {\"where\": [\"the pier\"], \"how\": [\"a bell rings\"], \"when\": [\" \"], \"who\": [\"three people\"], \"why\": [\"to ask a question\"]}}",
+     "tisch-01/begriffe.json": "{\"terms\": [{\"id\": \"t1\", \"term\": \"lantern\"}, {\"id\": \"t2\", \"term\": \"tide\"}, {\"id\": \"t3\"}, \"junk\"]}",
+     "tisch-01/seats.json": "{\"connected\": [1, 3, \"x\"]}",
+     "tisch-01/rollen.json": "{\"P1\": \"Keeper\", \"P2\": \"Ferryman\", \"P3\": \"Cartographer\", \"by_label\": {\"S2\": \"P2\"}, \"by_label_stream\": {\"S2\": \"a\"}, \"manual\": {}}",
+     "tisch-01/sortieren.json": "{\"entry_offset\": 243, \"pairs\": [{\"a\": \"light\", \"b\": \"dark\", \"persons_a\": [\"P1\", 3], \"persons_b\": [\"P2\"], \"question\": \"Which?\"}, \"junk\"], \"echo\": [{\"text\": \"They keep coming back to the bell.\", \"persons\": [\"P1\"], \"pair\": 0}, {\"text\": \"A second echo.\", \"persons\": [], \"pair\": true}, {\"nope\": 1}]}",
+     "wand-themen.json": "{\"schema\": 1, \"scopes\": {\"01\": {\"state\": \"applied\", \"version\": 1, \"requested_ids\": [\"t1\"], \"applied\": {\"input_ids\": [\"t1\", \"t2\"], \"themes\": [{\"id\": \"th1\", \"name\": \"Light\", \"term_ids\": [\"t1\"]}], \"contrasts\": [{\"a\": \"t1\", \"b\": \"t2\", \"evidence_a\": \"lanterns\", \"evidence_b\": \"tide\"}, {\"a\": \"t1\", \"b\": \"tX\", \"evidence_a\": \"e1\", \"evidence_b\": \"e2\"}], \"at_ms\": 5}}, \"02\": {\"state\": \"ready\", \"snapshot\": null}}}"
+    }
+   },
+   "calls": [
+    {
+     "fn": "pinput.build",
+     "args": [
+      {
+       "$work": true
+      },
+      "01",
+      "marked"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "build_files_not_leaked",
+   "setup": {
+    "files": {
+     "tisch-01/rohtranskript.jsonl": "{\"person\": \"P1\", \"stt_label\": \"S1\", \"stream\": \"a\", \"text\": \"The harbour clock runs ten minutes slow and nobody minds.\"}\n{\"person\": \"P2\", \"stt_label\": \"S2x\", \"stream\": \"a\", \"text\": \"Nobody counts the lanterns anymore, not even on feast days.\"}\n{\"person\": null, \"stt_label\": \"S2\", \"stream\": \"a\", \"filtered\": \"label\", \"text\": \"I take the ferry twice every morning.\"}\n{\"person\": null, \"stt_label\": \"S9\", \"stream\": \"a\", \"filtered\": \"volume\", \"text\": \"a cough from the next table\"}\n{\"person\": \"P3\", \"stt_label\": \"S3\", \"stream\": \"a\", \"text\": \"The official map leaves out a whole channel, and I draw it anyway.\", \"words\": [{\"w\": \"The\", \"label\": \"S3\"}, {\"w\": \"official\", \"label\": \"S3\"}, {\"w\": \"noise\", \"label\": \"S9\", \"filtered\": \"volume\"}]}\n{\"person\": \"P1\", \"stt_label\": \"S1\", \"stream\": \"a\", \"text\": \"Short.\"}\n{\"person\": \"P2\", \"stt_label\": \"S2x\", \"stream\": \"a\", \"text\": \"We ask the same question every single evening at the pier.\"}\n{\"person\": \"P3\", \"stt_label\": \"S3\", \"stream\": \"a\", \"text\": \"Tonight somebody will finally answer it, or the bell will.\"}\n",
+     "tisch-01/rahmen.json": "{\"language\": \"en\", \"entry_offset\": 476, \"questions\": [{\"id\": \"wo\", \"text\": \"Where does it take place?\", \"answer\": \"On the old ferry pier\"}, {\"id\": \"beginn\", \"text\": \"How does it begin?\", \"answer\": null, \"open_reason\": \"model_failed\", \"slot\": {\"raw_from\": 0, \"raw_to\": 243}}, {\"id\": \"zeit\", \"text\": \"What time of day?\", \"answer\": null}, {\"id\": \"wer\", \"text\": \"Who is there?\", \"answer\": null, \"open_reason\": \"stt_down\", \"slot\": {\"raw_from\": \"x\"}}]}",
+     "tisch-01/sprache.json": "{\"language\": \"en\"}",
+     "tisch-01/stichpunkte.json": "{\"final\": {\"a1\": {\"person\": \"P1\", \"bullets\": [\"The harbour clock runs ten minutes slow\", 7]}, \"a2\": {\"person\": \"P2\", \"bullets\": [\"Nobody counts the lanterns anymore\"]}, \"a3\": {\"person\": \"P3\", \"bullets\": [\"The official map leaves out a whole channel\"]}, \"a4\": \"junk\"}, \"discussion_w_final\": {\"where\": [\"the pier\"], \"how\": [\"a bell rings\"], \"when\": [\" \"], \"who\": [\"three people\"], \"why\": [\"to ask a question\"]}}",
+     "tisch-01/begriffe.json": "{\"terms\": [{\"id\": \"t1\", \"term\": \"lantern\"}, {\"id\": \"t2\", \"term\": \"tide\"}, {\"id\": \"t3\"}, \"junk\"]}",
+     "tisch-01/seats.json": "{\"connected\": [1, 3, \"x\"]}",
+     "tisch-01/rollen.json": "{\"P1\": \"Keeper\", \"P2\": \"Ferryman\", \"P3\": \"Cartographer\", \"by_label\": {\"S2\": \"P2\"}, \"by_label_stream\": {\"S2\": \"a\"}, \"manual\": {}}",
+     "tisch-01/sortieren.json": "{\"entry_offset\": 243, \"pairs\": [{\"a\": \"light\", \"b\": \"dark\", \"persons_a\": [\"P1\", 3], \"persons_b\": [\"P2\"], \"question\": \"Which?\"}, \"junk\"], \"echo\": [{\"text\": \"They keep coming back to the bell.\", \"persons\": [\"P1\"], \"pair\": 0}, {\"text\": \"A second echo.\", \"persons\": [], \"pair\": true}, {\"nope\": 1}]}",
+     "wand-themen.json": "{\"schema\": 1, \"scopes\": {\"01\": {\"state\": \"applied\", \"version\": 1, \"requested_ids\": [\"t1\"], \"applied\": {\"input_ids\": [\"t1\", \"t2\"], \"themes\": [{\"id\": \"th1\", \"name\": \"Light\", \"term_ids\": [\"t1\"]}], \"contrasts\": [{\"a\": \"t1\", \"b\": \"t2\", \"evidence_a\": \"lanterns\", \"evidence_b\": \"tide\"}, {\"a\": \"t1\", \"b\": \"tX\", \"evidence_a\": \"e1\", \"evidence_b\": \"e2\"}], \"at_ms\": 5}}, \"02\": {\"state\": \"ready\", \"snapshot\": null}}}"
+    }
+   },
+   "calls": [
+    {
+     "fn": "pinput.build",
+     "args": [
+      {
+       "$work": true
+      },
+      "01",
+      "paraphrase"
+     ],
+     "kwargs": {
+      "interview_raw": true
+     },
+     "label": "raw interview"
+    },
+    {
+     "fn": "pinput.build",
+     "args": [
+      {
+       "$work": true
+      },
+      "01",
+      "paraphrase"
+     ],
+     "kwargs": {
+      "block_talk_max_chars": 150
+     },
+     "label": "tiny block cap"
+    }
+   ]
+  },
+  {
+   "name": "no_setting_round",
+   "setup": {
+    "files": {
+     "tisch-01/rohtranskript.jsonl": "{\"person\": \"P1\", \"stt_label\": \"S1\", \"stream\": \"a\", \"text\": \"The harbour clock runs ten minutes slow and nobody minds.\"}\n{\"person\": \"P2\", \"stt_label\": \"S2x\", \"stream\": \"a\", \"text\": \"Nobody counts the lanterns anymore, not even on feast days.\"}\n{\"person\": null, \"stt_label\": \"S2\", \"stream\": \"a\", \"filtered\": \"label\", \"text\": \"I take the ferry twice every morning.\"}\n{\"person\": null, \"stt_label\": \"S9\", \"stream\": \"a\", \"filtered\": \"volume\", \"text\": \"a cough from the next table\"}\n{\"person\": \"P3\", \"stt_label\": \"S3\", \"stream\": \"a\", \"text\": \"The official map leaves out a whole channel, and I draw it anyway.\", \"words\": [{\"w\": \"The\", \"label\": \"S3\"}, {\"w\": \"official\", \"label\": \"S3\"}, {\"w\": \"noise\", \"label\": \"S9\", \"filtered\": \"volume\"}]}\n{\"person\": \"P1\", \"stt_label\": \"S1\", \"stream\": \"a\", \"text\": \"Short.\"}\n{\"person\": \"P2\", \"stt_label\": \"S2x\", \"stream\": \"a\", \"text\": \"We ask the same question every single evening at the pier.\"}\n{\"person\": \"P3\", \"stt_label\": \"S3\", \"stream\": \"a\", \"text\": \"Tonight somebody will finally answer it, or the bell will.\"}\n",
+     "tisch-01/sprache.json": "{\"language\": \"en\"}"
+    }
+   },
+   "calls": [
+    {
+     "fn": "pinput.build",
+     "args": [
+      {
+       "$work": true
+      },
+      "01"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "empty_table_german",
+   "calls": [
+    {
+     "fn": "pinput.build",
+     "args": [
+      {
+       "$work": true
+      },
+      "01"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "unknown_language",
+   "setup": {
+    "files": {
+     "tisch-01/sprache.json": "{\"language\": \"bg\"}"
+    }
+   },
+   "calls": [
+    {
+     "fn": "pinput.build",
+     "args": [
+      {
+       "$work": true
+      },
+      "01"
+     ]
+    },
+    {
+     "fn": "pinput.build",
+     "args": [
+      {
+       "$work": true
+      },
+      "7"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "helpers",
+   "calls": [
+    {
+     "fn": "pinput.final_bullets",
+     "args": [
+      {
+       "final": {
+        "a1": {
+         "person": "P1",
+         "bullets": [
+          "The harbour clock runs ten minutes slow",
+          7
+         ]
+        },
+        "a2": {
+         "person": "P2",
+         "bullets": [
+          "Nobody counts the lanterns anymore"
+         ]
+        },
+        "a3": {
+         "person": "P3",
+         "bullets": [
+          "The official map leaves out a whole channel"
+         ]
+        },
+        "a4": "junk"
+       },
+       "discussion_w_final": {
+        "where": [
+         "the pier"
+        ],
+        "how": [
+         "a bell rings"
+        ],
+        "when": [
+         " "
+        ],
+        "who": [
+         "three people"
+        ],
+        "why": [
+         "to ask a question"
+        ]
+       }
+      }
+     ],
+     "label": "final_bullets"
+    },
+    {
+     "fn": "pinput.final_bullets",
+     "args": [
+      [
+       "x"
+      ]
+     ],
+     "label": "final_bullets list"
+    },
+    {
+     "fn": "pinput.final_bullets",
+     "args": [
+      {
+       "final": null
+      }
+     ],
+     "label": "final_bullets none"
+    },
+    {
+     "fn": "pinput.load_roles",
+     "args": [
+      "en"
+     ],
+     "label": "roles"
+    },
+    {
+     "fn": "pinput.load_roles",
+     "args": [
+      "en"
+     ],
+     "kwargs": {
+      "present_seats": {
+       "$set": [
+        2
+       ]
+      }
+     },
+     "label": "roles filtered"
+    },
+    {
+     "fn": "pinput.load_roles",
+     "args": [
+      "bg"
+     ],
+     "label": "roles missing language"
+    },
+    {
+     "fn": "pinput.load_setting_questions",
+     "args": [
+      "en"
+     ],
+     "label": "setting questions en"
+    },
+    {
+     "fn": "pinput.load_setting_questions",
+     "args": [
+      "bg"
+     ],
+     "label": "setting questions fallback"
+    },
+    {
+     "fn": "pinput._parse_roles",
+     "args": [
+      "{\"roles\": [{\"short\": \"A:B\"}]}",
+      "en"
+     ],
+     "label": "bad short"
+    },
+    {
+     "fn": "pinput._parse_roles",
+     "args": [
+      "{\"roles\": [{\"short\": \"A\"}, {\"short\": \"A\"}]}",
+      "en"
+     ],
+     "label": "dup short"
+    },
+    {
+     "fn": "pinput._format_line",
+     "args": [
+      null,
+      "hello"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "write_input",
+   "setup": {
+    "files": {
+     "tisch-01/rohtranskript.jsonl": "{\"person\": \"P1\", \"stt_label\": \"S1\", \"stream\": \"a\", \"text\": \"The harbour clock runs ten minutes slow and nobody minds.\"}\n{\"person\": \"P2\", \"stt_label\": \"S2x\", \"stream\": \"a\", \"text\": \"Nobody counts the lanterns anymore, not even on feast days.\"}\n{\"person\": null, \"stt_label\": \"S2\", \"stream\": \"a\", \"filtered\": \"label\", \"text\": \"I take the ferry twice every morning.\"}\n{\"person\": null, \"stt_label\": \"S9\", \"stream\": \"a\", \"filtered\": \"volume\", \"text\": \"a cough from the next table\"}\n{\"person\": \"P3\", \"stt_label\": \"S3\", \"stream\": \"a\", \"text\": \"The official map leaves out a whole channel, and I draw it anyway.\", \"words\": [{\"w\": \"The\", \"label\": \"S3\"}, {\"w\": \"official\", \"label\": \"S3\"}, {\"w\": \"noise\", \"label\": \"S9\", \"filtered\": \"volume\"}]}\n{\"person\": \"P1\", \"stt_label\": \"S1\", \"stream\": \"a\", \"text\": \"Short.\"}\n{\"person\": \"P2\", \"stt_label\": \"S2x\", \"stream\": \"a\", \"text\": \"We ask the same question every single evening at the pier.\"}\n{\"person\": \"P3\", \"stt_label\": \"S3\", \"stream\": \"a\", \"text\": \"Tonight somebody will finally answer it, or the bell will.\"}\n",
+     "tisch-01/rahmen.json": "{\"language\": \"en\", \"entry_offset\": 476, \"questions\": [{\"id\": \"wo\", \"text\": \"Where does it take place?\", \"answer\": \"On the old ferry pier\"}, {\"id\": \"beginn\", \"text\": \"How does it begin?\", \"answer\": null, \"open_reason\": \"model_failed\", \"slot\": {\"raw_from\": 0, \"raw_to\": 243}}, {\"id\": \"zeit\", \"text\": \"What time of day?\", \"answer\": null}, {\"id\": \"wer\", \"text\": \"Who is there?\", \"answer\": null, \"open_reason\": \"stt_down\", \"slot\": {\"raw_from\": \"x\"}}]}",
+     "tisch-01/sprache.json": "{\"language\": \"en\"}",
+     "tisch-01/stichpunkte.json": "{\"final\": {\"a1\": {\"person\": \"P1\", \"bullets\": [\"The harbour clock runs ten minutes slow\", 7]}, \"a2\": {\"person\": \"P2\", \"bullets\": [\"Nobody counts the lanterns anymore\"]}, \"a3\": {\"person\": \"P3\", \"bullets\": [\"The official map leaves out a whole channel\"]}, \"a4\": \"junk\"}, \"discussion_w_final\": {\"where\": [\"the pier\"], \"how\": [\"a bell rings\"], \"when\": [\" \"], \"who\": [\"three people\"], \"why\": [\"to ask a question\"]}}",
+     "tisch-01/begriffe.json": "{\"terms\": [{\"id\": \"t1\", \"term\": \"lantern\"}, {\"id\": \"t2\", \"term\": \"tide\"}, {\"id\": \"t3\"}, \"junk\"]}",
+     "tisch-01/seats.json": "{\"connected\": [1, 3, \"x\"]}",
+     "tisch-01/rollen.json": "{\"P1\": \"Keeper\", \"P2\": \"Ferryman\", \"P3\": \"Cartographer\", \"by_label\": {\"S2\": \"P2\"}, \"by_label_stream\": {\"S2\": \"a\"}, \"manual\": {}}",
+     "tisch-01/sortieren.json": "{\"entry_offset\": 243, \"pairs\": [{\"a\": \"light\", \"b\": \"dark\", \"persons_a\": [\"P1\", 3], \"persons_b\": [\"P2\"], \"question\": \"Which?\"}, \"junk\"], \"echo\": [{\"text\": \"They keep coming back to the bell.\", \"persons\": [\"P1\"], \"pair\": 0}, {\"text\": \"A second echo.\", \"persons\": [], \"pair\": true}, {\"nope\": 1}]}",
+     "wand-themen.json": "{\"schema\": 1, \"scopes\": {\"01\": {\"state\": \"applied\", \"version\": 1, \"requested_ids\": [\"t1\"], \"applied\": {\"input_ids\": [\"t1\", \"t2\"], \"themes\": [{\"id\": \"th1\", \"name\": \"Light\", \"term_ids\": [\"t1\"]}], \"contrasts\": [{\"a\": \"t1\", \"b\": \"t2\", \"evidence_a\": \"lanterns\", \"evidence_b\": \"tide\"}, {\"a\": \"t1\", \"b\": \"tX\", \"evidence_a\": \"e1\", \"evidence_b\": \"e2\"}], \"at_ms\": 5}}, \"02\": {\"state\": \"ready\", \"snapshot\": null}}}"
+    }
+   },
+   "calls": [
+    {
+     "fn": "pinput.write_input",
+     "args": [
+      {
+       "$ctx": {
+        "language": "en"
+       }
+      },
+      {
+       "$params": {
+        "quote_mode": "paraphrase"
+       }
+      }
+     ]
+    }
+   ],
+   "collect": {
+    "files": [
+     "tisch-01/prolog-eingabe.json"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,755 @@
+{
+ "build_files_not_leaked": {
+  "calls": [
+   {
+    "label": "raw interview",
+    "result": {
+     "additions": [
+      {
+       "pair": 0,
+       "persons": [
+        "P1"
+       ],
+       "text": "They keep coming back to the bell."
+      },
+      {
+       "pair": null,
+       "persons": [],
+       "text": "A second echo."
+      }
+     ],
+     "block_talk": "P2: I take the ferry twice every morning.\nP3: The official\nP1: Short.\nP2: We ask the same question every single evening at the pier.\nP3: Tonight somebody will finally answer it, or the bell will.",
+     "bullets": {
+      "P1": [
+       "The harbour clock runs ten minutes slow"
+      ],
+      "P2": [
+       "Nobody counts the lanterns anymore"
+      ],
+      "P3": [
+       "The official map leaves out a whole channel"
+      ]
+     },
+     "discussion": {
+      "how": [
+       "a bell rings"
+      ],
+      "when": [
+       " "
+      ],
+      "where": [
+       "the pier"
+      ],
+      "who": [
+       "three people"
+      ],
+      "why": [
+       "to ask a question"
+      ]
+     },
+     "interview": "P1: The harbour clock runs ten minutes slow and nobody minds.\nP2: Nobody counts the lanterns anymore, not even on feast days.",
+     "language": "en",
+     "pairs": [
+      {
+       "a": "lantern",
+       "b": "tide",
+       "evidence_a": "lanterns",
+       "evidence_b": "tide"
+      },
+      {
+       "a": "lantern",
+       "b": "tX",
+       "evidence_a": "e1",
+       "evidence_b": "e2"
+      }
+     ],
+     "quote_mode": "paraphrase",
+     "role_of": {
+      "P1": "Keeper",
+      "P3": "Cartographer"
+     },
+     "roles": [
+      {
+       "given": "",
+       "id": "R1",
+       "seat_order": 1,
+       "short": "Keeper",
+       "story": "I keep the light at the end of the pier and I have never once seen it go out by itself."
+      },
+      {
+       "given": "",
+       "id": "R3",
+       "seat_order": 3,
+       "short": "Cartographer",
+       "story": "I draw the places that are not on any official map, and nobody pays me for it."
+      }
+     ],
+     "schema": 1,
+     "setting": [
+      {
+       "answer": "On the old ferry pier",
+       "id": "wo",
+       "question": "Where does it take place?"
+      },
+      {
+       "answer": "a bell rings",
+       "id": "beginn",
+       "question": "How does it begin?",
+       "said": "P1: The harbour clock runs ten minutes slow and nobody minds.\nP2: Nobody counts the lanterns anymore, not even on feast days."
+      },
+      {
+       "answer": null,
+       "id": "zeit",
+       "question": "What time of day?"
+      },
+      {
+       "answer": "three people",
+       "id": "wer",
+       "question": "Who is there?"
+      }
+     ],
+     "setting_talk": "P3: The official\nP1: Short.\nP2: We ask the same question every single evening at the pier.\nP3: Tonight somebody will finally answer it, or the bell will.",
+     "sort": {
+      "echo": [
+       {
+        "pair": 0,
+        "persons": [
+         "P1"
+        ],
+        "text": "They keep coming back to the bell."
+       },
+       {
+        "pair": null,
+        "persons": [],
+        "text": "A second echo."
+       }
+      ],
+      "pairs": [
+       {
+        "a": "light",
+        "b": "dark",
+        "persons_a": [
+         "P1"
+        ],
+        "persons_b": [
+         "P2"
+        ],
+        "question": "Which?"
+       }
+      ],
+      "talk": "P2: I take the ferry twice every morning."
+     },
+     "table": "01",
+     "terms": [
+      "lantern",
+      "tide"
+     ]
+    }
+   },
+   {
+    "label": "tiny block cap",
+    "result": {
+     "additions": [
+      {
+       "pair": 0,
+       "persons": [
+        "P1"
+       ],
+       "text": "They keep coming back to the bell."
+      },
+      {
+       "pair": null,
+       "persons": [],
+       "text": "A second echo."
+      }
+     ],
+     "block_talk": "P1: Short.\nP2: We ask the same question every single evening at the pier.\nP3: Tonight somebody will finally answer it, or the bell will.",
+     "bullets": {
+      "P1": [
+       "The harbour clock runs ten minutes slow"
+      ],
+      "P2": [
+       "Nobody counts the lanterns anymore"
+      ],
+      "P3": [
+       "The official map leaves out a whole channel"
+      ]
+     },
+     "discussion": {
+      "how": [
+       "a bell rings"
+      ],
+      "when": [
+       " "
+      ],
+      "where": [
+       "the pier"
+      ],
+      "who": [
+       "three people"
+      ],
+      "why": [
+       "to ask a question"
+      ]
+     },
+     "language": "en",
+     "pairs": [
+      {
+       "a": "lantern",
+       "b": "tide",
+       "evidence_a": "lanterns",
+       "evidence_b": "tide"
+      },
+      {
+       "a": "lantern",
+       "b": "tX",
+       "evidence_a": "e1",
+       "evidence_b": "e2"
+      }
+     ],
+     "quote_mode": "paraphrase",
+     "role_of": {
+      "P1": "Keeper",
+      "P3": "Cartographer"
+     },
+     "roles": [
+      {
+       "given": "",
+       "id": "R1",
+       "seat_order": 1,
+       "short": "Keeper",
+       "story": "I keep the light at the end of the pier and I have never once seen it go out by itself."
+      },
+      {
+       "given": "",
+       "id": "R3",
+       "seat_order": 3,
+       "short": "Cartographer",
+       "story": "I draw the places that are not on any official map, and nobody pays me for it."
+      }
+     ],
+     "schema": 1,
+     "setting": [
+      {
+       "answer": "On the old ferry pier",
+       "id": "wo",
+       "question": "Where does it take place?"
+      },
+      {
+       "answer": "a bell rings",
+       "id": "beginn",
+       "question": "How does it begin?",
+       "said": "P1: The harbour clock runs ten minutes slow and nobody minds.\nP2: Nobody counts the lanterns anymore, not even on feast days."
+      },
+      {
+       "answer": null,
+       "id": "zeit",
+       "question": "What time of day?"
+      },
+      {
+       "answer": "three people",
+       "id": "wer",
+       "question": "Who is there?"
+      }
+     ],
+     "setting_talk": "P3: The official\nP1: Short.\nP2: We ask the same question every single evening at the pier.\nP3: Tonight somebody will finally answer it, or the bell will.",
+     "sort": {
+      "echo": [
+       {
+        "pair": 0,
+        "persons": [
+         "P1"
+        ],
+        "text": "They keep coming back to the bell."
+       },
+       {
+        "pair": null,
+        "persons": [],
+        "text": "A second echo."
+       }
+      ],
+      "pairs": [
+       {
+        "a": "light",
+        "b": "dark",
+        "persons_a": [
+         "P1"
+        ],
+        "persons_b": [
+         "P2"
+        ],
+        "question": "Which?"
+       }
+      ],
+      "talk": "P2: I take the ferry twice every morning."
+     },
+     "table": "01",
+     "terms": [
+      "lantern",
+      "tide"
+     ]
+    }
+   }
+  ]
+ },
+ "empty_table_german": {
+  "calls": [
+   {
+    "label": "pinput.build",
+    "result": {
+     "additions": [],
+     "block_talk": "",
+     "bullets": {},
+     "discussion": {},
+     "language": "de",
+     "pairs": [],
+     "quote_mode": "paraphrase",
+     "role_of": null,
+     "roles": [
+      {
+       "given": "",
+       "id": "R1",
+       "seat_order": 1,
+       "short": "Keeper",
+       "story": "I keep the light at the end of the pier and I have never once seen it go out by itself."
+      },
+      {
+       "given": "",
+       "id": "R2",
+       "seat_order": 2,
+       "short": "Ferryman",
+       "story": "I carry people across a river that changes its mind about where the other side is."
+      },
+      {
+       "given": "",
+       "id": "R3",
+       "seat_order": 3,
+       "short": "Cartographer",
+       "story": "I draw the places that are not on any official map, and nobody pays me for it."
+      }
+     ],
+     "schema": 1,
+     "setting": [
+      {
+       "answer": null,
+       "id": "wo",
+       "question": "Wo spielt es?"
+      },
+      {
+       "answer": null,
+       "id": "wer",
+       "question": "Wer ist dabei?"
+      },
+      {
+       "answer": null,
+       "id": "zeit",
+       "question": "Welche Tageszeit?"
+      },
+      {
+       "answer": null,
+       "id": "beginn",
+       "question": "Wie beginnt es?"
+      },
+      {
+       "answer": null,
+       "id": "ton",
+       "question": "Welcher Ton?"
+      }
+     ],
+     "setting_talk": "",
+     "sort": null,
+     "table": "01",
+     "terms": []
+    }
+   }
+  ]
+ },
+ "full": {
+  "calls": [
+   {
+    "label": "pinput.build",
+    "result": {
+     "additions": [
+      {
+       "pair": 0,
+       "persons": [
+        "P1"
+       ],
+       "text": "They keep coming back to the bell."
+      },
+      {
+       "pair": null,
+       "persons": [],
+       "text": "A second echo."
+      }
+     ],
+     "block_talk": "P2: I take the ferry twice every morning.\nP3: The official\nP1: Short.\nP2: We ask the same question every single evening at the pier.\nP3: Tonight somebody will finally answer it, or the bell will.",
+     "bullets": {
+      "P1": [
+       "The harbour clock runs ten minutes slow"
+      ],
+      "P2": [
+       "Nobody counts the lanterns anymore"
+      ],
+      "P3": [
+       "The official map leaves out a whole channel"
+      ]
+     },
+     "discussion": {
+      "how": [
+       "a bell rings"
+      ],
+      "when": [
+       " "
+      ],
+      "where": [
+       "the pier"
+      ],
+      "who": [
+       "three people"
+      ],
+      "why": [
+       "to ask a question"
+      ]
+     },
+     "language": "en",
+     "pairs": [
+      {
+       "a": "lantern",
+       "b": "tide",
+       "evidence_a": "lanterns",
+       "evidence_b": "tide"
+      },
+      {
+       "a": "lantern",
+       "b": "tX",
+       "evidence_a": "e1",
+       "evidence_b": "e2"
+      }
+     ],
+     "quote_mode": "marked",
+     "role_of": {
+      "P1": "Keeper",
+      "P3": "Cartographer"
+     },
+     "roles": [
+      {
+       "given": "",
+       "id": "R1",
+       "seat_order": 1,
+       "short": "Keeper",
+       "story": "I keep the light at the end of the pier and I have never once seen it go out by itself."
+      },
+      {
+       "given": "",
+       "id": "R3",
+       "seat_order": 3,
+       "short": "Cartographer",
+       "story": "I draw the places that are not on any official map, and nobody pays me for it."
+      }
+     ],
+     "schema": 1,
+     "setting": [
+      {
+       "answer": "On the old ferry pier",
+       "id": "wo",
+       "question": "Where does it take place?"
+      },
+      {
+       "answer": "a bell rings",
+       "id": "beginn",
+       "question": "How does it begin?",
+       "said": "P1: The harbour clock runs ten minutes slow and nobody minds.\nP2: Nobody counts the lanterns anymore, not even on feast days."
+      },
+      {
+       "answer": null,
+       "id": "zeit",
+       "question": "What time of day?"
+      },
+      {
+       "answer": "three people",
+       "id": "wer",
+       "question": "Who is there?"
+      }
+     ],
+     "setting_talk": "P3: The official\nP1: Short.\nP2: We ask the same question every single evening at the pier.\nP3: Tonight somebody will finally answer it, or the bell will.",
+     "sort": {
+      "echo": [
+       {
+        "pair": 0,
+        "persons": [
+         "P1"
+        ],
+        "text": "They keep coming back to the bell."
+       },
+       {
+        "pair": null,
+        "persons": [],
+        "text": "A second echo."
+       }
+      ],
+      "pairs": [
+       {
+        "a": "light",
+        "b": "dark",
+        "persons_a": [
+         "P1"
+        ],
+        "persons_b": [
+         "P2"
+        ],
+        "question": "Which?"
+       }
+      ],
+      "talk": "P2: I take the ferry twice every morning."
+     },
+     "table": "01",
+     "terms": [
+      "lantern",
+      "tide"
+     ]
+    }
+   }
+  ]
+ },
+ "helpers": {
+  "calls": [
+   {
+    "label": "final_bullets",
+    "result": {
+     "P1": [
+      "The harbour clock runs ten minutes slow"
+     ],
+     "P2": [
+      "Nobody counts the lanterns anymore"
+     ],
+     "P3": [
+      "The official map leaves out a whole channel"
+     ]
+    }
+   },
+   {
+    "label": "final_bullets list",
+    "result": {}
+   },
+   {
+    "label": "final_bullets none",
+    "result": {}
+   },
+   {
+    "label": "roles",
+    "result": [
+     {
+      "given": "",
+      "id": "R1",
+      "seat_order": 1,
+      "short": "Keeper",
+      "story": "I keep the light at the end of the pier and I have never once seen it go out by itself."
+     },
+     {
+      "given": "",
+      "id": "R2",
+      "seat_order": 2,
+      "short": "Ferryman",
+      "story": "I carry people across a river that changes its mind about where the other side is."
+     },
+     {
+      "given": "",
+      "id": "R3",
+      "seat_order": 3,
+      "short": "Cartographer",
+      "story": "I draw the places that are not on any official map, and nobody pays me for it."
+     }
+    ]
+   },
+   {
+    "label": "roles filtered",
+    "result": [
+     {
+      "given": "",
+      "id": "R2",
+      "seat_order": 2,
+      "short": "Ferryman",
+      "story": "I carry people across a river that changes its mind about where the other side is."
+     }
+    ]
+   },
+   {
+    "label": "roles missing language",
+    "raised": {
+     "__exc__": "InstanceError",
+     "msg": "instance example: content roles.bg.json missing"
+    }
+   },
+   {
+    "label": "setting questions en",
+    "result": [
+     [
+      "wo",
+      "Where does it take place?"
+     ],
+     [
+      "wer",
+      "Who is there?"
+     ],
+     [
+      "zeit",
+      "What time of day?"
+     ],
+     [
+      "beginn",
+      "How does it begin?"
+     ],
+     [
+      "ton",
+      "What tone?"
+     ]
+    ]
+   },
+   {
+    "label": "setting questions fallback",
+    "result": [
+     [
+      "wo",
+      "Wo spielt es?"
+     ],
+     [
+      "wer",
+      "Wer ist dabei?"
+     ],
+     [
+      "zeit",
+      "Welche Tageszeit?"
+     ],
+     [
+      "beginn",
+      "Wie beginnt es?"
+     ],
+     [
+      "ton",
+      "Welcher Ton?"
+     ]
+    ]
+   },
+   {
+    "label": "bad short",
+    "raised": {
+     "__exc__": "ValueError",
+     "msg": "roles.en.json: bad or duplicate short 'A:B'"
+    }
+   },
+   {
+    "label": "dup short",
+    "raised": {
+     "__exc__": "ValueError",
+     "msg": "roles.en.json: bad or duplicate short 'A'"
+    }
+   },
+   {
+    "label": "pinput._format_line",
+    "result": "?: hello"
+   }
+  ]
+ },
+ "no_setting_round": {
+  "calls": [
+   {
+    "label": "pinput.build",
+    "result": {
+     "additions": [],
+     "block_talk": "",
+     "bullets": {},
+     "discussion": {},
+     "language": "en",
+     "pairs": [],
+     "quote_mode": "paraphrase",
+     "role_of": null,
+     "roles": [
+      {
+       "given": "",
+       "id": "R1",
+       "seat_order": 1,
+       "short": "Keeper",
+       "story": "I keep the light at the end of the pier and I have never once seen it go out by itself."
+      },
+      {
+       "given": "",
+       "id": "R2",
+       "seat_order": 2,
+       "short": "Ferryman",
+       "story": "I carry people across a river that changes its mind about where the other side is."
+      },
+      {
+       "given": "",
+       "id": "R3",
+       "seat_order": 3,
+       "short": "Cartographer",
+       "story": "I draw the places that are not on any official map, and nobody pays me for it."
+      }
+     ],
+     "schema": 1,
+     "setting": [
+      {
+       "answer": null,
+       "id": "wo",
+       "question": "Where does it take place?"
+      },
+      {
+       "answer": null,
+       "id": "wer",
+       "question": "Who is there?"
+      },
+      {
+       "answer": null,
+       "id": "zeit",
+       "question": "What time of day?"
+      },
+      {
+       "answer": null,
+       "id": "beginn",
+       "question": "How does it begin?"
+      },
+      {
+       "answer": null,
+       "id": "ton",
+       "question": "What tone?"
+      }
+     ],
+     "setting_talk": "",
+     "sort": null,
+     "table": "01",
+     "terms": []
+    }
+   }
+  ]
+ },
+ "unknown_language": {
+  "calls": [
+   {
+    "label": "pinput.build",
+    "raised": {
+     "__exc__": "InstanceError",
+     "msg": "instance example: content roles.bg.json missing"
+    }
+   },
+   {
+    "label": "pinput.build",
+    "raised": {
+     "__exc__": "ValueError",
+     "msg": "table id must be two digits, got '7'"
+    }
+   }
+  ]
+ },
+ "write_input": {
+  "calls": [
+   {
+    "label": "pinput.write_input",
+    "result": null
+   }
+  ],
+  "files": {
+   "tisch-01/prolog-eingabe.json": "{\n \"schema\": 1,\n \"table\": \"01\",\n \"language\": \"en\",\n \"quote_mode\": \"paraphrase\",\n \"roles\": [\n  {\n   \"id\": \"R1\",\n   \"short\": \"Keeper\",\n   \"given\": \"\",\n   \"seat_order\": 1,\n   \"story\": \"I keep the light at the end of the pier and I have never once seen it go out by itself.\"\n  },\n  {\n   \"id\": \"R3\",\n   \"short\": \"Cartographer\",\n   \"given\": \"\",\n   \"seat_order\": 3,\n   \"story\": \"I draw the places that are not on any official map, and nobody pays me for it.\"\n  }\n ],\n \"role_of\": {\n  \"P1\": \"Keeper\",\n  \"P3\": \"Cartographer\"\n },\n \"setting\": [\n  {\n   \"id\": \"wo\",\n   \"question\": \"Where does it take place?\",\n   \"answer\": \"On the old ferry pier\"\n  },\n  {\n   \"id\": \"beginn\",\n   \"question\": \"How does it begin?\",\n   \"answer\": \"a bell rings\",\n   \"said\": \"P1: The harbour clock runs ten minutes slow and nobody minds.\\nP2: Nobody counts the lanterns anymore, not even on feast days.\"\n  },\n  {\n   \"id\": \"zeit\",\n   \"question\": \"What time of day?\",\n   \"answer\": null\n  },\n  {\n   \"id\": \"wer\",\n   \"question\": \"Who is there?\",\n   \"answer\": \"three people\"\n  }\n ],\n \"setting_talk\": \"P3: The official\\nP1: Short.\\nP2: We ask the same question every single evening at the pier.\\nP3: Tonight somebody will finally answer it, or the bell will.\",\n \"bullets\": {\n  \"P1\": [\n   \"The harbour clock runs ten minutes slow\"\n  ],\n  \"P2\": [\n   \"Nobody counts the lanterns anymore\"\n  ],\n  \"P3\": [\n   \"The official map leaves out a whole channel\"\n  ]\n },\n \"block_talk\": \"P2: I take the ferry twice every morning.\\nP3: The official\\nP1: Short.\\nP2: We ask the same question every single evening at the pier.\\nP3: Tonight somebody will finally answer it, or the bell will.\",\n \"pairs\": [\n  {\n   \"a\": \"lantern\",\n   \"b\": \"tide\",\n   \"evidence_a\": \"lanterns\",\n   \"evidence_b\": \"tide\"\n  },\n  {\n   \"a\": \"lantern\",\n   \"b\": \"tX\",\n   \"evidence_a\": \"e1\",\n   \"evidence_b\": \"e2\"\n  }\n ],\n \"additions\": [\n  {\n   \"text\": \"They keep coming back to the bell.\",\n   \"persons\": [\n    \"P1\"\n   ],\n   \"pair\": 0\n  },\n  {\n   \"text\": \"A second echo.\",\n   \"persons\": [],\n   \"pair\": null\n  }\n ],\n \"sort\": {\n  \"pairs\": [\n   {\n    \"a\": \"light\",\n    \"b\": \"dark\",\n    \"persons_a\": [\n     \"P1\"\n    ],\n    \"persons_b\": [\n     \"P2\"\n    ],\n    \"question\": \"Which?\"\n   }\n  ],\n  \"talk\": \"P2: I take the ferry twice every morning.\",\n  \"echo\": [\n   {\n    \"text\": \"They keep coming back to the bell.\",\n    \"persons\": [\n     \"P1\"\n    ],\n    \"pair\": 0\n   },\n   {\n    \"text\": \"A second echo.\",\n    \"persons\": [],\n    \"pair\": null\n   }\n  ]\n },\n \"terms\": [\n  \"lantern\",\n  \"tide\"\n ],\n \"discussion\": {\n  \"where\": [\n   \"the pier\"\n  ],\n  \"how\": [\n   \"a bell rings\"\n  ],\n  \"when\": [\n   \" \"\n  ],\n  \"who\": [\n   \"three people\"\n  ],\n  \"why\": [\n   \"to ask a question\"\n  ]\n }\n}\n"
+  }
+ }
+}

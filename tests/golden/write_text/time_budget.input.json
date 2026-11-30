@@ -1,0 +1,159 @@
+{
+ "scenarios": [
+  {
+   "name": "marker",
+   "calls": [
+    {
+     "fn": "ptime.remaining_s",
+     "args": [
+      {
+       "$path": "tisch-01"
+      },
+      600.0,
+      50.0
+     ],
+     "label": "no marker"
+    },
+    {
+     "fn": "ptime.mark_start",
+     "args": [
+      {
+       "$path": "tisch-01"
+      },
+      100.0
+     ]
+    },
+    {
+     "fn": "ptime.remaining_s",
+     "args": [
+      {
+       "$path": "tisch-01"
+      },
+      600.0,
+      100.0
+     ],
+     "label": "at start"
+    },
+    {
+     "fn": "ptime.remaining_s",
+     "args": [
+      {
+       "$path": "tisch-01"
+      },
+      600.0,
+      340.5
+     ],
+     "label": "later"
+    },
+    {
+     "fn": "ptime.should_skip_revision",
+     "args": [
+      {
+       "$path": "tisch-01"
+      },
+      600.0,
+      400.0
+     ],
+     "label": "plenty left"
+    },
+    {
+     "fn": "ptime.should_skip_revision",
+     "args": [
+      {
+       "$path": "tisch-01"
+      },
+      600.0,
+      610.0
+     ],
+     "label": "exactly the floor"
+    },
+    {
+     "fn": "ptime.should_skip_revision",
+     "args": [
+      {
+       "$path": "tisch-01"
+      },
+      600.0,
+      611.0
+     ],
+     "label": "below the floor"
+    },
+    {
+     "fn": "ptime.should_skip_revision",
+     "args": [
+      {
+       "$path": "tisch-01"
+      },
+      600.0,
+      400.0,
+      250.0
+     ],
+     "label": "custom floor"
+    },
+    {
+     "fn": "ptime.mark_start",
+     "args": [
+      {
+       "$path": "tisch-01"
+      },
+      250.0
+     ],
+     "label": "restart"
+    },
+    {
+     "fn": "ptime.remaining_s",
+     "args": [
+      {
+       "$path": "tisch-01"
+      },
+      100.0,
+      300.0
+     ],
+     "label": "negative"
+    }
+   ],
+   "setup": {
+    "files": {
+     "tisch-01/.keep": ""
+    }
+   },
+   "collect": {
+    "files": [
+     "tisch-01/.prolog-start"
+    ]
+   }
+  },
+  {
+   "name": "bad_marker",
+   "calls": [
+    {
+     "fn": "ptime.remaining_s",
+     "args": [
+      {
+       "$path": "tisch-01"
+      },
+      600.0,
+      50.0
+     ],
+     "label": "garbage marker"
+    },
+    {
+     "fn": "ptime.should_skip_revision",
+     "args": [
+      {
+       "$path": "tisch-01"
+      },
+      80.0,
+      0.0
+     ],
+     "label": "small budget no clock"
+    }
+   ],
+   "setup": {
+    "files": {
+     "tisch-01/.prolog-start": "not a number"
+    }
+   }
+  }
+ ]
+}
