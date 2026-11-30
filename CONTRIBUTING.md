@@ -98,6 +98,17 @@ Designers who build a surface (a screen, a room display, a phone view) follow
 of work lives, how it reaches `main`, and how to build against the surface
 contract.
 
+## 6. "No access to the frozen private source" is a claim, not a fact — check first
+
+Porting a block from a frozen private predecessor tag in a sibling private
+project sometimes finds that the
+expected clone of that project IS present on the machine the agent runs on,
+just not inside this public repository's worktree. Before writing "no clone
+of the frozen tag's private source is available here" into a commit body,
+actually search the machine (sibling project directories, other mounted
+volumes) for the tag — a false claim of unavailability survived one review
+cycle in this repository before being caught.
+
 ## Questions
 
 Open an issue in this repository on GitHub.

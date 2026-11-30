@@ -17,6 +17,28 @@ block's `StateStore` (one JSON file per scene, `record_version`/
 `source = "translation"`; nothing already stored is ever overwritten, so a
 version the group wrote by hand (`source = "group"`) stays exactly as the
 group left it.
+
+Scope note: this is a single model call per translation, with no retry
+and no plausibility check on the result. A frozen private predecessor
+script (`skript_uebersetzung.py`, in a sibling private project) has
+three mechanics this block intentionally does NOT reproduce:
+
+- a length-ratio plausibility gate that rejects an implausible model
+  output (too short/too long relative to the source);
+- an unconditional second attempt via a fallback model path when the
+  first attempt fails or is implausible;
+- an inline italicized addendum under a quote line when a scene is
+  almost entirely foreign-language quotes, so the translated view
+  doesn't render as near-all-foreign text.
+
+Decided 2026-11-22 (factory-lead recommendation, 6h veto window,
+no veto): the simpler single-call version is the
+intended public-core behaviour for now; this is reversible — if real
+translations misbehave, the port becomes its own follow-up task with
+a golden recording from the frozen source (see
+docs/superpowers/plans/2026-11-21-inscribe-template.md's "Golden
+recording" procedure). The frozen source IS reachable locally when
+this decision was made; do not assume "no access" without checking.
 """
 from __future__ import annotations
 
