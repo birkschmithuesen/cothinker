@@ -100,14 +100,15 @@
       "{\"type\": \"step\", \"step\": \"sort\", \"seq\": 12, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
       "{\"type\": \"speak_queue\", \"speaking\": null, \"queue\": [], \"seq\": 13, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
       "{\"type\": \"goodbye\", \"active\": false, \"seq\": 14, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
-      "{\"type\": \"step\", \"step\": \"prologue\", \"seq\": 15, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
-      "{\"type\": \"speak_queue\", \"speaking\": null, \"queue\": [], \"seq\": 16, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
-      "{\"type\": \"goodbye\", \"active\": false, \"seq\": 17, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
+      "{\"type\": \"sort\", \"pairs\": [], \"state\": \"none\", \"reason\": \"format\", \"seq\": 15, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
+      "{\"type\": \"step\", \"step\": \"prologue\", \"seq\": 16, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
+      "{\"type\": \"speak_queue\", \"speaking\": null, \"queue\": [], \"seq\": 17, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
       "{\"type\": \"goodbye\", \"active\": false, \"seq\": 18, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
-      "{\"type\": \"step\", \"step\": \"feedback\", \"feedback_mode\": \"live\", \"seq\": 19, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
-      "{\"type\": \"speak_queue\", \"speaking\": null, \"queue\": [], \"scope\": \"room\", \"speaking_from\": null, \"seq\": 20, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
-      "{\"type\": \"goodbye\", \"active\": false, \"seq\": 21, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
-      "{\"type\": \"goodbye\", \"active\": true, \"seq\": 22, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}"
+      "{\"type\": \"goodbye\", \"active\": false, \"seq\": 19, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
+      "{\"type\": \"step\", \"step\": \"feedback\", \"feedback_mode\": \"live\", \"seq\": 20, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
+      "{\"type\": \"speak_queue\", \"speaking\": null, \"queue\": [], \"scope\": \"room\", \"speaking_from\": null, \"seq\": 21, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
+      "{\"type\": \"goodbye\", \"active\": false, \"seq\": 22, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
+      "{\"type\": \"goodbye\", \"active\": true, \"seq\": 23, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}"
     ],
     "02": [
       "{\"type\": \"goodbye\", \"active\": false, \"seq\": 1, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
@@ -124,14 +125,15 @@
       "{\"type\": \"step\", \"step\": \"sort\", \"seq\": 12, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
       "{\"type\": \"speak_queue\", \"speaking\": null, \"queue\": [], \"seq\": 13, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
       "{\"type\": \"goodbye\", \"active\": false, \"seq\": 14, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
-      "{\"type\": \"step\", \"step\": \"prologue\", \"seq\": 15, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
-      "{\"type\": \"speak_queue\", \"speaking\": null, \"queue\": [], \"seq\": 16, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
-      "{\"type\": \"goodbye\", \"active\": false, \"seq\": 17, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
+      "{\"type\": \"sort\", \"pairs\": [], \"state\": \"none\", \"reason\": \"format\", \"seq\": 15, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
+      "{\"type\": \"step\", \"step\": \"prologue\", \"seq\": 16, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
+      "{\"type\": \"speak_queue\", \"speaking\": null, \"queue\": [], \"seq\": 17, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
       "{\"type\": \"goodbye\", \"active\": false, \"seq\": 18, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
-      "{\"type\": \"step\", \"step\": \"feedback\", \"feedback_mode\": \"live\", \"seq\": 19, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
-      "{\"type\": \"speak_queue\", \"speaking\": null, \"queue\": [], \"scope\": \"room\", \"speaking_from\": null, \"seq\": 20, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
-      "{\"type\": \"goodbye\", \"active\": false, \"seq\": 21, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
-      "{\"type\": \"goodbye\", \"active\": true, \"seq\": 22, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}"
+      "{\"type\": \"goodbye\", \"active\": false, \"seq\": 19, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
+      "{\"type\": \"step\", \"step\": \"feedback\", \"feedback_mode\": \"live\", \"seq\": 20, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
+      "{\"type\": \"speak_queue\", \"speaking\": null, \"queue\": [], \"scope\": \"room\", \"speaking_from\": null, \"seq\": 21, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
+      "{\"type\": \"goodbye\", \"active\": false, \"seq\": 22, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
+      "{\"type\": \"goodbye\", \"active\": true, \"seq\": 23, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}"
     ]
   }
 }

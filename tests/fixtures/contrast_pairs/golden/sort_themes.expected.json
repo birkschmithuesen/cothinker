@@ -1,0 +1,10 @@
+{
+  "index": {
+    "1": "P1",
+    "2": "P2",
+    "3": "P1",
+    "4": "P1"
+  },
+  "text": "[1] P1: bullet A1\n[2] P2: bullet B1\n[3] P1: bullet A2\n[4] P1: bullet A3\nMentioned more than once: term one, term two",
+  "trimmed": "This is a deliberately long open question that keeps going and going well past the usual limit so that the trimming?"
+}

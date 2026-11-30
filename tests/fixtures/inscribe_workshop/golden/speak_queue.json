@@ -112,14 +112,14 @@
   ],
   "expected": {
     "01": [
-      "{\"type\": \"speak_queue\", \"speaking\": \"P2\", \"queue\": [], \"scope\": \"room\", \"speaking_from\": {\"name\": \"P2\", \"role\": null, \"table\": \"01\"}, \"seq\": 22, \"t_emit\": 1700000000000.0, \"cause\": \"q1\", \"t_audio_end\": null}",
-      "{\"type\": \"speak_queue\", \"speaking\": \"P2\", \"queue\": [\"02:P1\"], \"scope\": \"room\", \"speaking_from\": {\"name\": \"P2\", \"role\": null, \"table\": \"01\"}, \"seq\": 23, \"t_emit\": 1700000000000.0, \"cause\": \"q2\", \"t_audio_end\": null}",
-      "{\"type\": \"speak_queue\", \"speaking\": \"02:P1\", \"queue\": [], \"scope\": \"room\", \"speaking_from\": {\"name\": \"P1\", \"role\": null, \"table\": \"02\"}, \"seq\": 24, \"t_emit\": 1700000000000.0, \"cause\": \"q3\", \"t_audio_end\": null}"
+      "{\"type\": \"speak_queue\", \"speaking\": \"P2\", \"queue\": [], \"scope\": \"room\", \"speaking_from\": {\"name\": \"P2\", \"role\": null, \"table\": \"01\"}, \"seq\": 23, \"t_emit\": 1700000000000.0, \"cause\": \"q1\", \"t_audio_end\": null}",
+      "{\"type\": \"speak_queue\", \"speaking\": \"P2\", \"queue\": [\"02:P1\"], \"scope\": \"room\", \"speaking_from\": {\"name\": \"P2\", \"role\": null, \"table\": \"01\"}, \"seq\": 24, \"t_emit\": 1700000000000.0, \"cause\": \"q2\", \"t_audio_end\": null}",
+      "{\"type\": \"speak_queue\", \"speaking\": \"02:P1\", \"queue\": [], \"scope\": \"room\", \"speaking_from\": {\"name\": \"P1\", \"role\": null, \"table\": \"02\"}, \"seq\": 25, \"t_emit\": 1700000000000.0, \"cause\": \"q3\", \"t_audio_end\": null}"
     ],
     "02": [
-      "{\"type\": \"speak_queue\", \"speaking\": \"01:P2\", \"queue\": [], \"scope\": \"room\", \"speaking_from\": {\"name\": \"P2\", \"role\": null, \"table\": \"01\"}, \"seq\": 22, \"t_emit\": 1700000000000.0, \"cause\": \"q1\", \"t_audio_end\": null}",
-      "{\"type\": \"speak_queue\", \"speaking\": \"01:P2\", \"queue\": [\"P1\"], \"scope\": \"room\", \"speaking_from\": {\"name\": \"P2\", \"role\": null, \"table\": \"01\"}, \"seq\": 23, \"t_emit\": 1700000000000.0, \"cause\": \"q2\", \"t_audio_end\": null}",
-      "{\"type\": \"speak_queue\", \"speaking\": \"P1\", \"queue\": [], \"scope\": \"room\", \"speaking_from\": {\"name\": \"P1\", \"role\": null, \"table\": \"02\"}, \"seq\": 24, \"t_emit\": 1700000000000.0, \"cause\": \"q3\", \"t_audio_end\": null}"
+      "{\"type\": \"speak_queue\", \"speaking\": \"01:P2\", \"queue\": [], \"scope\": \"room\", \"speaking_from\": {\"name\": \"P2\", \"role\": null, \"table\": \"01\"}, \"seq\": 23, \"t_emit\": 1700000000000.0, \"cause\": \"q1\", \"t_audio_end\": null}",
+      "{\"type\": \"speak_queue\", \"speaking\": \"01:P2\", \"queue\": [\"P1\"], \"scope\": \"room\", \"speaking_from\": {\"name\": \"P2\", \"role\": null, \"table\": \"01\"}, \"seq\": 24, \"t_emit\": 1700000000000.0, \"cause\": \"q2\", \"t_audio_end\": null}",
+      "{\"type\": \"speak_queue\", \"speaking\": \"P1\", \"queue\": [], \"scope\": \"room\", \"speaking_from\": {\"name\": \"P1\", \"role\": null, \"table\": \"02\"}, \"seq\": 25, \"t_emit\": 1700000000000.0, \"cause\": \"q3\", \"t_audio_end\": null}"
     ]
   }
 }

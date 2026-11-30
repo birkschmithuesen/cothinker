@@ -1,0 +1,22 @@
+{
+  "language": "en",
+  "context": "",
+  "scope": "table-01",
+  "now_ms": 1000,
+  "terms": [
+    {"wid": "w1", "label": "volunteer rota", "quotes": ["Volunteers run the watering rota."]},
+    {"wid": "w2", "label": "sensor irrigation", "quotes": ["A sensor could water the beds without anyone there."]},
+    {"wid": "w3", "label": "shared calendar", "quotes": ["A shared calendar stops double-booking the shed."]}
+  ],
+  "llm_reply": {
+    "themes": [
+      {"name": "Who runs the watering", "terms": ["k1", "k2"]},
+      {"name": "Coordination tools", "terms": ["k3"]}
+    ],
+    "contrasts": [
+      {"a": "k1", "b": "k2",
+       "evidence_a": "Volunteers run the watering rota.",
+       "evidence_b": "A sensor could water the beds without anyone there."}
+    ]
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "done_at": null,
+  "done_by": null,
+  "echo": [],
+  "entered_at": 1000.0,
+  "entered_by": "operator",
+  "entry_offset": 12,
+  "exit_offset": null,
+  "language": "en",
+  "last_answer_id": "a-07",
+  "material": {
+    "persons": {
+      "P1": [
+        "We should let every volunteer vote on each decision."
+      ],
+      "P2": [
+        "An automated watering schedule run by sensors beats a volunteer rota."
+      ]
+    },
+    "shared": [
+      "watering schedule"
+    ]
+  },
+  "model_called_at": 1000.0,
+  "pairs": [
+    {
+      "a": "Volunteer-run watering rota",
+      "b": "Sensor-automated watering",
+      "breadth": 2,
+      "evidence_a": [
+        1
+      ],
+      "evidence_b": [
+        2
+      ],
+      "facts": [],
+      "kind": "contrast",
+      "persons_a": [
+        "P1"
+      ],
+      "persons_b": [
+        "P2"
+      ],
+      "question": "Should the garden trust a rota or a sensor with the water bill?",
+      "question_fix": null,
+      "search_key": "volunteer rota vs automated irrigation",
+      "stakes": 2,
+      "stakes_why": "Decides who the garden answers to."
+    }
+  ],
+  "params": {
+    "settle_s": 4.0,
+    "sort_s": 600.0,
+    "themes_max": 5,
+    "timeout_s": 10.0
+  },
+  "schema": 1,
+  "status": "showing",
+  "step": "sort",
+  "themes_at": 1000.0,
+  "themes_reason": null,
+  "themes_state": "shown"
+}
