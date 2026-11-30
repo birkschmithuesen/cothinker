@@ -28,11 +28,13 @@ from typing import Callable, Mapping, Sequence
 from shared.block_registry import load_block
 from shared.blocks import Block
 from shared.session_runtime import PHASE_BAR, RuntimeConfig, SessionRuntime
-from shared.stt import SttAudioSession
+from shared.stt import SttAudioSession, SttConfig
+from shared.stt import open_stt as _open_stt
 from shared.surface import UserAction, ViewIntent
 from shared.templates import Template
 from stt.pipeline.speaker_labels.mic_holder import MicHolderStage
-from surfaces.inscribe_workshop.audio import flush_table, seat_status_intent, wire_mic_holder
+from surfaces.inscribe_workshop.audio import (flush_table, open_table_session, seat_status_intent,
+                                              start_reader, wire_mic_holder)
 from surfaces.inscribe_workshop.links import short_link_token, table_token
 from surfaces.inscribe_workshop.seats import (SEAT, SeatState, load_object_icons,
                                               load_seat_roles, parse_hello)
@@ -83,10 +85,15 @@ class Table:
             load=room.load, select=lambda r: r.config.get("runs_in") == "table")
         self.runtime.on_output(self.handle_block_output)
         # the one in-process STT session for this table (`surfaces.inscribe_workshop.audio`,
-        # ADR 0003/0004); None until an instance configures an engine to open it with.
+        # ADR 0003/0004); None unless `room.stt_config` configures an engine to open it with
+        # (engine/api_key choice is instance configuration, made by whoever builds the `Room`).
         self.audio_session: SttAudioSession | None = None
         self.audio_stage = MicHolderStage()
         wire_mic_holder(nn, self.audio_stage, room_runtime=room.room_runtime, table_runtime=self.runtime)
+        if room.stt_config is not None:
+            self.audio_session = open_table_session(nn, room.stt_config, self.audio_stage,
+                                                     open_stt=room.open_stt)
+            start_reader(self.audio_session, nn, room.feed_final)
 
     # --- sockets -------------------------------------------------------------
     def connect(self, conn: Connection) -> None:
@@ -281,7 +288,9 @@ class Room:
                  small_tables: bool = True, start_from_desk: bool = True,
                  clock: Callable[[], float] = time.time,
                  log: Callable[[str], None] = print,
-                 load: Callable[[str], Block] = load_block) -> None:
+                 load: Callable[[str], Block] = load_block,
+                 stt_config: SttConfig | None = None,
+                 open_stt: Callable[[SttConfig], SttAudioSession] = _open_stt) -> None:
         self.template = template
         self.run_dir = Path(run_dir)
         self.instance = instance
@@ -295,6 +304,10 @@ class Room:
         self.clock = clock
         self.log = log
         self.load = load
+        # audio (`surfaces.inscribe_workshop.audio`): None means no table opens a session,
+        # today's behaviour; `open_stt` is a test seam (`shared.stt.open_stt`'s own signature).
+        self.stt_config = stt_config
+        self.open_stt = open_stt
         self.object_icons = load_object_icons(instance)
         self._local = threading.local()
         self._op_lock = threading.RLock()   # operator calls; taken outside the runtime locks
@@ -395,6 +408,8 @@ class Room:
     def stop(self) -> None:
         for table in self.tables.values():
             table.runtime.stop()
+            if table.audio_session is not None:
+                table.audio_session.close()
         self.room_runtime.stop()
 
     def advance(self, to: str, cause: str) -> bool:

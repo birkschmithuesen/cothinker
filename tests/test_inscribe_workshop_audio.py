@@ -7,14 +7,61 @@
 """python3 -m pytest -q tests/test_inscribe_workshop_audio.py"""
 from __future__ import annotations
 
+import asyncio
+import time
+
 import pytest
 
+from shared.speechmatics import SttEvent
 from shared.stt import SttConfig, TranscriptEvent
+from shared.stt import open_stt as real_open_stt
 from shared.surface import ViewIntent
 from stt.pipeline.speaker_labels.mic_holder import MicHolderStage
 from surfaces.inscribe_workshop.audio import (feed_finals, final_from_event, flush_table,
                                               open_table_session, seat_status_intent,
                                               wire_mic_holder)
+
+CHUNK = bytes(1280)  # 40 ms of s16le mono 16 kHz
+
+
+def _until(pred, timeout=3.0):
+    end = time.monotonic() + timeout
+    while time.monotonic() < end:
+        if pred():
+            return True
+        time.sleep(0.005)
+    return False
+
+
+class _FakeEngine:
+    """In-memory stand-in for a Speechmatics stream (the surface
+    `shared.stt_inprocess.InprocessSession` expects): no network."""
+
+    def __init__(self) -> None:
+        self.sent: list = []
+        self.closed = 0
+        self._q: asyncio.Queue = asyncio.Queue()
+        self._loop = None
+
+    async def start(self) -> None:
+        self._loop = asyncio.get_running_loop()
+
+    async def send_pcm(self, chunk: bytes) -> None:
+        self.sent.append(chunk)
+
+    async def events(self):
+        while True:
+            ev = await self._q.get()
+            if ev is None:
+                return
+            yield ev
+
+    async def close(self) -> None:
+        self.closed += 1
+        await self._q.put(None)
+
+    def push(self, ev) -> None:
+        self._loop.call_soon_threadsafe(self._q.put_nowait, ev)
 
 
 def test_open_table_session_rejects_any_engine_but_speechmatics_eu():
@@ -23,19 +70,33 @@ def test_open_table_session_rejects_any_engine_but_speechmatics_eu():
         open_table_session("01", cfg, MicHolderStage())
 
 
-def test_open_table_session_wires_the_mic_holder_stage_first():
-    captured = []
-
-    def stub_open_stt(cfg):
-        captured.append(cfg)
-        return object()
-
+def test_open_table_session_opens_a_real_session_pcm_reaches_it_labelled_by_the_stage():
+    engine = _FakeEngine()
     stage = MicHolderStage()
-    cfg = SttConfig(transport="inprocess", url="", engine="speechmatics-eu", api_key="k")
-    open_table_session("01", cfg, stage, open_stt=stub_open_stt)
-    seen = captured[0]
-    assert seen.stages[0] is stage
-    assert seen.engine == "speechmatics-eu"
+    cfg = SttConfig(transport="inprocess", url="", engine="speechmatics-eu")
+    session = open_table_session(
+        "01", cfg, stage,
+        open_stt=lambda c: real_open_stt(c, engine_factory=lambda speakers: engine))
+    try:
+        assert _until(lambda: session.state == "ok")
+        session.send_pcm(CHUNK)
+        assert _until(lambda: engine.sent == [CHUNK])
+
+        stage.set_holder("P2", at=0.0)         # the pipeline's own mic-holder labelling
+        engine.push(SttEvent(kind="final", text="hi", speaker_label="SPK1",
+                             start_s=0.0, end_s=0.03, msg_id="m"))
+        flushed: list = []
+
+        def try_flush() -> bool:
+            flushed.extend(session.flush())
+            return bool(flushed)
+
+        assert _until(try_flush)
+        assert flushed[0].speaker == "P2"
+        assert flushed[0].extra["diarization_label"] == "SPK1"
+    finally:
+        session.close()
+    assert engine.closed >= 1
 
 
 def test_wire_mic_holder_labels_from_room_and_table_holder_outputs():
