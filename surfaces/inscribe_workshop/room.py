@@ -28,8 +28,11 @@ from typing import Callable, Mapping, Sequence
 from shared.block_registry import load_block
 from shared.blocks import Block
 from shared.session_runtime import PHASE_BAR, RuntimeConfig, SessionRuntime
+from shared.stt import SttAudioSession
 from shared.surface import UserAction, ViewIntent
 from shared.templates import Template
+from stt.pipeline.speaker_labels.mic_holder import MicHolderStage
+from surfaces.inscribe_workshop.audio import flush_table, seat_status_intent, wire_mic_holder
 from surfaces.inscribe_workshop.links import short_link_token, table_token
 from surfaces.inscribe_workshop.seats import (SEAT, SeatState, load_object_icons,
                                               load_seat_roles, parse_hello)
@@ -79,6 +82,11 @@ class Table:
                           log=room.log),
             load=room.load, select=lambda r: r.config.get("runs_in") == "table")
         self.runtime.on_output(self.handle_block_output)
+        # the one in-process STT session for this table (`surfaces.inscribe_workshop.audio`,
+        # ADR 0003/0004); None until an instance configures an engine to open it with.
+        self.audio_session: SttAudioSession | None = None
+        self.audio_stage = MicHolderStage()
+        wire_mic_holder(nn, self.audio_stage, room_runtime=room.room_runtime, table_runtime=self.runtime)
 
     # --- sockets -------------------------------------------------------------
     def connect(self, conn: Connection) -> None:
@@ -186,12 +194,25 @@ class Table:
                     self.emit_to(conn, "desk_control_result", {"ok": False, "error": "not_desk"})
             elif kind == "mic_permission":
                 self._on_mic_permission(conn, msg)
+            elif kind == "vad":
+                self._on_vad(conn, msg)
             elif kind in SPEAK_KINDS and conn.seat is not None:
                 cid = msg.get("id")
                 self.room.speak_tap(self.nn, conn.seat, kind,
                                     cause=cid if isinstance(cid, str) else None)
         except Exception as e:  # noqa: BLE001 -- the socket stays open
             self.room.log(f"table {self.nn}: message failed: {type(e).__name__}")
+
+    # --- audio -----------------------------------------------------------------
+    def on_pcm(self, data: bytes) -> None:
+        """One binary frame from any phone: forwarded to this table's single
+        STT session (`self.audio_session`), a no-op while none is open."""
+        if self.audio_session is not None:
+            self.audio_session.send_pcm(data)
+
+    def _on_vad(self, conn: Connection, msg: dict) -> None:
+        if conn.seat is not None:
+            self.handle_intent(seat_status_intent(conn.seat, msg))
 
     # --- seats ---------------------------------------------------------------
     def _send_panels(self, cause: str | None) -> None:
@@ -457,6 +478,9 @@ class Room:
             if op is None:
                 self.log(f"table {nn}: speak tap dropped ({kind})")
                 return
+            if op == "done" and table.audio_session is not None:
+                # the turn's own open utterance is final now, before the holder changes
+                flush_table(table.audio_session, nn, self.feed_final)
             person = f"{nn}:P{seat}"
             previous = self.current_cause()
             self._local.cause = cause
