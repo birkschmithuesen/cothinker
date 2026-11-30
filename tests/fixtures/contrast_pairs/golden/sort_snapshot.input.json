@@ -1,0 +1,24 @@
+{
+  "persons": {
+    "P1": ["We should let every volunteer vote on each decision."],
+    "P2": ["An automated watering schedule run by sensors beats a volunteer rota."]
+  },
+  "shared": ["watering schedule"],
+  "language": "en",
+  "entry_offset": 12,
+  "last_answer_id": "a-07",
+  "entered_by": "operator",
+  "now_ms": 1000.0,
+  "params": {"sort_s": 600.0, "soon_s": 30.0, "settle_s": 4.0, "timeout_s": 10.0,
+             "themes_max": 5, "title_max_chars": 40, "line_max_chars": 120, "input_max_chars": 6000},
+  "llm_reply": {
+    "pairs": [
+      {"a": "Volunteer-run watering rota", "b": "Sensor-automated watering",
+       "persons_a": ["P1"], "persons_b": ["P2"],
+       "evidence_a": [1], "evidence_b": [2],
+       "stakes": 2, "stakes_why": "Decides who the garden answers to.",
+       "kind": "contrast", "question": "Should the garden trust a rota or a sensor with the water bill?",
+       "search_key": "volunteer rota vs automated irrigation"}
+    ]
+  }
+}

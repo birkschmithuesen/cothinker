@@ -1,0 +1,29 @@
+{
+  "entries": [
+    {
+      "stem": "coordination-tools",
+      "field": "coordination-tools",
+      "key_terms": ["calendar", "scheduling app", "rota"],
+      "facts": [
+        {"text": "Example fact about shared scheduling tools.",
+         "url": "https://example.invalid/coordination", "accessed": "2026-01-01"}
+      ]
+    },
+    {
+      "stem": "automation",
+      "field": "automation",
+      "key_terms": ["sensor", "automation", "irrigation"],
+      "facts": [
+        {"text": "Example fact about automated irrigation.",
+         "url": "https://example.invalid/automation", "accessed": "2026-01-01"},
+        {"text": "A second example fact about sensors.",
+         "url": "https://example.invalid/automation-2", "accessed": "2026-01-01"}
+      ]
+    }
+  ],
+  "queries": [
+    "volunteer rota vs automated irrigation",
+    "shared calendar vs no calendar",
+    "completely unrelated concept"
+  ]
+}

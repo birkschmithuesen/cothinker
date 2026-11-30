@@ -109,11 +109,21 @@ def _speak_queue_rule(intent: ViewIntent, wire: "TableWire") -> dict | None:
     return None if payload == wire._last_speak_queue else payload
 
 
+def _sort_rule(intent: ViewIntent, wire: "TableWire") -> dict | None:
+    """The contrast-pairs block's `sort:*` intent (issue #96), straight
+    through to the phone while the table is in the sort step. Rendering
+    the wall's own `graph:*` intent is a different surface, not wired here."""
+    if wire.step != "sort":
+        return None
+    return dict(intent.payload)
+
+
 # Append-only: later issues add their rules here. One rule per message type.
 WIRE: list[WireRule] = [
     WireRule("phase:bar", "step", _step_rule),
     WireRule("phase:bar", "goodbye", _goodbye_rule),
     WireRule("queue:room", "speak_queue", _speak_queue_rule),
+    WireRule("sort:", "sort", _sort_rule),
 ]
 
 
@@ -202,7 +212,7 @@ class TableWire:
             return self._on_phase_bar(intent)
         if intent.id == "queue:room":
             self._block_payload = intent.payload
-        else:
+        elif not intent.id.startswith("sort:"):
             return []
         return self._run_rules(intent, [])
 

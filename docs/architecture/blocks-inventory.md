@@ -161,6 +161,7 @@ block:meeting-chat           block — meeting chat (typed tasks for the agent, 
 block:piece-model            block — piece model (one JSON piece per group, history, undo, read tools)
 block:translation            block — scene translation and the operator-view translation cache
 block:merge-terms            block — merge terms
+block:contrast-pairs         block — contrast pairs (sort step pairs, wall themes, dossier)
 retire                       dropped by the target (decision 25 engines)
 ```
 
@@ -371,4 +372,9 @@ surfaces/inscribe_workshop/strings.py                                           
 surfaces/inscribe_workshop/app.py                                                surface:inscribe-workshop
 surfaces/inscribe_workshop/seats.py                                              surface:inscribe-workshop
 surfaces/inscribe_workshop/__main__.py                                           surface:inscribe-workshop
+blocks/contrast_pairs/__init__.py                                                block:contrast-pairs
+blocks/contrast_pairs/sort.py                                                    block:contrast-pairs
+blocks/contrast_pairs/sort_themes.py                                             block:contrast-pairs
+blocks/contrast_pairs/dossier.py                                                 block:contrast-pairs
+blocks/contrast_pairs/wall_themes.py                                             block:contrast-pairs
 ```
