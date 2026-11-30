@@ -1,0 +1,17 @@
+
+@keyframes ux-blinken { 50% { opacity: 0; } }
+@keyframes ux-puls { 50% { opacity: .35; } }
+@keyframes ux-auftritt { from { opacity: 0; transform: translateY(.6rem); } }
+@keyframes ux-glitch {
+  0% { opacity: 0; transform: translateY(0); }
+  20% { opacity: 1; transform: translateY(-.4rem); }
+  45% { opacity: .85; transform: translateY(.3rem); }
+  70% { opacity: 1; transform: translateY(-.15rem); }
+  100% { opacity: 0; transform: translateY(0); }
+}
+@keyframes ux-vorhang {
+  0% { transform: translateY(-101%); }
+  45% { transform: translateY(0); }
+  55% { transform: translateY(0); }
+  100% { transform: translateY(-101%); }
+}

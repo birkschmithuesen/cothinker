@@ -1,0 +1,87 @@
+
+#buehne-panel { display: flex; flex-direction: column; gap: .9rem;
+                padding: .4rem 0 1.2rem; }
+#buehne-status { margin: 0; font-size: .95rem; color: var(--text-leise); }
+/* Typografie laut Karte: >= 1.15rem auf Telefonbreite, eine Zeilenlaenge,
+   die nicht Kante an Kante laeuft, viel Weissraum, Kontrast aus dem
+   Token-Paar (text, grund-2) -- bereits in web_gestalt.KONTRAST gefuehrt. */
+#buehne-tafel { font-size: 1.15rem; line-height: 1.55;
+                max-width: 34rem; margin: 0 auto; width: 100%;
+                box-sizing: border-box; padding: 1.1rem 1.2rem;
+                background: var(--grund-2); border: 1px solid var(--rand);
+                border-radius: var(--radius-gross); color: var(--text); }
+#buehne-tafel .buehne-alter { display: block; margin-top: .7rem;
+                               font-size: .8rem; color: var(--text-leise); }
+#buehne-tafel p { margin: 0 0 .7rem; }
+#buehne-tafel p:last-of-type { margin-bottom: 0; }
+#buehne-tafel ul { margin: 0 0 .7rem 1.1rem; padding: 0; }
+#buehne-tafel li { margin: 0 0 .3rem; }
+#buehne-tafel li:last-child { margin-bottom: 0; }
+#buehne-tafel .buehne-ueberschrift { margin-top: .9rem; }
+#buehne-tafel .buehne-ueberschrift:first-child { margin-top: 0; }
+/* Die Navigation: Inhalt kommt IMMER aus JS (male()-Aequivalent), das
+   leere Element ist hier nur der Platzhalter. Tippflaechen >= 44px. */
+#buehne-nav { display: flex; align-items: center; justify-content: center;
+              gap: .6rem; flex-wrap: wrap; font-size: .9rem;
+              color: var(--text-leise); }
+#buehne-nav button { min-width: 44px; min-height: 44px; font-size: 1.2rem;
+                      line-height: 1; border: 1px solid var(--rand);
+                      border-radius: var(--radius); background: var(--grund-2);
+                      color: var(--signal); }
+#buehne-nav button:disabled { opacity: .35; }
+#buehne-nav a[data-v="live"] { color: var(--signal); }
+#buehne-nav .neu { color: var(--warn); }
+.buehne-leer { color: var(--text-leise); margin: 1rem 0; }
+/* Die Stueckkarte: ein fester Streifen ueber den Karten -- Setting, Figuren,
+   Geschichte mit Haken/offen, dazu die freien Festlegungen aus demselben
+   Datentopf wie der Abschnitt "Festlegungen" weiter unten (kein zweiter
+   Lesevorgang, siehe web_daten.stueckkarte_felder). */
+.stueckkarte { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 1rem;
+               padding: .5rem .6rem; background: #f2ede1; border-radius: .5rem; }
+.sk-feld { font-size: .85rem; white-space: nowrap; }
+.sk-haken { opacity: .6; margin-right: .15rem; }
+.sk-frei { font-size: .85rem; opacity: .75; }
+/* Die Karten: neueste oben und gross, aeltere kleiner und ausgegraut
+   darunter (Brief: "large type, the newest card on top"). */
+#buehne-panel .karte { background: #fff; border: 1px solid #e6e1d6;
+                       border-radius: .5rem; padding: .8rem .9rem;
+                       margin: 0 0 .7rem; font-size: 1.08rem;
+                       white-space: pre-wrap; }
+#buehne-panel .karte.alt { font-size: .85rem; opacity: .6; padding: .5rem .7rem; }
+#buehne-panel .karte .zeit { display: block; margin-top: .3rem; }
+/* Der ruhige Hinweis, wenn der juengste Versuch ein Schweigen war (Karte
+   (scrubbed-name) Brainstorm, (scrubbed-date)) -- gedaempft wie ".leer", aber ohne ihren
+   Platz zu beanspruchen: er steht VOR einer noch stehenden letzten Karte. */
+#buehne-panel .hoert-zu { opacity: .55; font-style: italic; font-size: .95rem;
+                          margin: 0 0 .7rem; }
+/* Die CoThinker-Statuszeile UEBER dem Panel (Karte CoThinker-Statuszeile,
+   (scrubbed-date); Theme-Token-Nachbesserung fuer (scrubbed-card), (scrubbed-date)) -- nur
+   Farb-Tokens aus ``web_gestalt.FARBTOKENS`` (``:root``, immer ueber
+   ``web_gestalt.css_rahmen()`` auf derselben Seite vorhanden, siehe
+   ``web_vereint.seite()``), KEIN rohes Hex hier. ``--warn`` traegt im
+   bestehenden ``KONTRAST``-Vertrag schon die Bedeutung "laufender Zustand
+   in der Karte" (siehe web_gestalt.KONTRAST) -- das ist wortgleich der
+   "denkt"-Zustand hier, deshalb kein neuer Ton. Die eigentliche Animation
+   (``@keyframes``) steht ungescopt in ``CSS_COTHINKER_KEYFRAMES``, siehe
+   dort. Genau eine Zeile, nie zwei: ``flex-wrap: nowrap`` am Rahmen,
+   ``text-overflow: ellipsis`` am Text -- ``min-width: 0`` ist der
+   Flexbox-Kniff, ohne den ein Flex-Kind nicht unter seine Inhaltsbreite
+   schrumpft und das Abschneiden nie greift. */
+#cothinker-status { display: flex; align-items: center; gap: .5rem;
+                     flex-wrap: nowrap; margin: 0 0 .6rem;
+                     padding: .4rem .6rem; border-radius: .5rem;
+                     background: var(--grund-2); color: var(--text);
+                     font-size: .9rem; min-width: 0; }
+#cothinker-status .co-icon { width: .6rem; height: .6rem;
+                              border-radius: 50%; background: currentColor;
+                              flex: 0 0 auto; }
+#cothinker-status.co-hoert, #cothinker-status.co-transkribiert { color: var(--signal); }
+#cothinker-status.co-denkt { color: var(--warn); }
+#cothinker-status.co-schweigt { color: var(--text-leise); opacity: .75; }
+#cothinker-status .co-text { overflow: hidden; text-overflow: ellipsis;
+                              white-space: nowrap; min-width: 0; }
+#cothinker-status .co-dauer { font-variant-numeric: tabular-nums; opacity: .75;
+                               white-space: nowrap; flex: 0 0 auto; }
+#cothinker-status.co-hoert .co-icon,
+#cothinker-status.co-transkribiert .co-icon { animation: co-atmen 1.8s ease-in-out infinite; }
+#cothinker-status.co-denkt .co-icon { animation: co-punkte 1.2s steps(3, end) infinite; }

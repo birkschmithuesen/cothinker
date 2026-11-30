@@ -1,0 +1,309 @@
+# CoThinker -- InScribe production surface: provenance of the static files
+# Copyright (C) 2026 the CoThinker contributors
+#
+# This program is free software: you can redistribute it and/or modify it
+# under the terms of the GNU Affero General Public License, version 3.
+# It is provided WITHOUT ANY WARRANTY. See LICENSE.
+#
+# Every file in this directory is an extraction of one inline string of the
+# previous long-format application (its page, chat, look and phase-bar
+# modules). `source` names the module and symbol; `source_sha256` is the
+# sha256 of that inline string (its evaluated text, UTF-8) as recorded from
+# the frozen source when the extraction was made; `sha256` is the sha256 of
+# the committed file. tests/test_inscribe_production_surface.py recomputes
+# `sha256` for every file here, so this manifest needs no access to the
+# source to be checked.
+#
+# Where the two hashes are equal the file is byte-identical to the source
+# string. Where they differ there is a `deviation` table: the public text
+# hygiene rules (no real person, place or date, no internal card id, no
+# developer-box path) forced a change to comment text inside the string.
+# That deviation is named and counted, never silent:
+#
+#   deviation = "comment-scrub"
+#   scrubbed_name / scrubbed_date / scrubbed_card / scrubbed_path = N
+#
+# means exactly N occurrences of the markers `(scrubbed-name)`,
+# `(scrubbed-date)`, `(scrubbed-card)` and `(scrubbed-path)` replace the
+# original text (dates in any form, agent names, task-tracker and
+# process-document references). Only comments are affected; no rule, selector, identifier
+# or statement was changed. The German UI wording is kept as in the source.
+#
+# Placeholder conventions of the templates (filled by the app, not here):
+#   convention = "replace": the text carries `__NAME__` tokens that the
+#     app substitutes with str.replace (numbers as plain text, user-facing
+#     strings as JSON values, see placeholders).
+#   convention = "format": a str.format template; literal braces are
+#     doubled and the listed `format_fields` are the only fields.
+#   convention = "none": served as is.
+
+[[file]]
+path = "page-common.css"
+source = "previous-implementation:web._CSS_GEMEINSAM"
+source_sha256 = "ffd407a30ddc9f0a4ae6f364a3780c98999b43a81234ae0972dcdb18c18b43f9"
+sha256 = "ffd407a30ddc9f0a4ae6f364a3780c98999b43a81234ae0972dcdb18c18b43f9"
+convention = "none"
+
+[[file]]
+path = "viewport-meta.html"
+source = "previous-implementation:web._VIEWPORT_META"
+source_sha256 = "d62b242ae51db24aec281b6862d2f60160926f22067ff52c6a23d236f819a9dc"
+sha256 = "d62b242ae51db24aec281b6862d2f60160926f22067ff52c6a23d236f819a9dc"
+convention = "none"
+
+[[file]]
+path = "combined-page.css"
+source = "previous-implementation:web_vereint._CSS_VEREINT"
+source_sha256 = "8e8b080af10377e561d4881127e7d972ab2e4c34da4f7dc289b5bc37db32e45b"
+sha256 = "7950fb9819066c153dffa35ba2a0fbb32f75bb545c65c0b9bbdfae5640ff524b"
+convention = "none"
+deviation = "comment-scrub"
+scrubbed_name = 1
+scrubbed_date = 1
+scrubbed_card = 1
+
+[[file]]
+path = "mobile-shell.css.fmt"
+source = "previous-implementation:web_vereint._css_schale"
+source_sha256 = "0a6b9f5a1b705238e34bf3ef3e5cae17b17e3ff074846d703b7480f14d592276"
+sha256 = "0a6b9f5a1b705238e34bf3ef3e5cae17b17e3ff074846d703b7480f14d592276"
+convention = "format"
+format_fields = ["tabs_reihenfolge"]
+
+[[file]]
+path = "viewport-height.js"
+source = "previous-implementation:web_vereint._VH_JS"
+source_sha256 = "da9334f82d462e45597c5881932eb699ec116b7c8f75eeea07bfb8b66bd6f47f"
+sha256 = "da9334f82d462e45597c5881932eb699ec116b7c8f75eeea07bfb8b66bd6f47f"
+convention = "none"
+
+[[file]]
+path = "combined-page.js"
+source = "previous-implementation:web_vereint._VEREINT_JS"
+source_sha256 = "e475ef562cc067f0ffc46ce705436108334e04d494afb8f9cec25cca617aa096"
+sha256 = "56beca1933f0acb0b66d6e8a0f4b655527ee0cb30fba7fbc9fe3fbdee2ae42c1"
+convention = "replace"
+placeholders = ["__BASIS_TEIL__", "__BASIS__", "__FEHLER_NETZ__", "__FEHLT__", "__KARTEN_PHASE__", "__NACHLADEN_MS__", "__TABS__", "__VORGABE__"]
+deviation = "comment-scrub"
+scrubbed_name = 18
+scrubbed_date = 18
+scrubbed_card = 3
+
+[[file]]
+path = "intent-stream.js"
+source = "previous-implementation:web_vereint._STROM_JS"
+source_sha256 = "2503e4823cf3fef40e089fe3dd0e055c1975b5e89a4917ac0f6da9fd518773f4"
+sha256 = "ef5a37dbcb9515919fb98e3cabba4ae7068034192070dee01988e1d5daccb37c"
+convention = "replace"
+placeholders = ["__BASIS__", "__NACHSEHEN_MS__", "__OEFFNEN_MIN_MS__", "__STROM__", "__WARTEN_MAX_MS__"]
+deviation = "comment-scrub"
+scrubbed_date = 1
+
+[[file]]
+path = "phase-stepper.js"
+source = "previous-implementation:web_vereint._STEPPER_JS"
+source_sha256 = "aa73a9f29e59b5951a409e42426d12dfbf35bb43a952dc5360aa41dc0bc5db43"
+sha256 = "0d72760b76163c56f96003ce72a29d49b0d274e55573328183af0719b175aa63"
+convention = "replace"
+placeholders = ["__BASIS_TEIL__", "__BASIS__", "__SHEET_FEHLER_NETZ__", "__SHEET_GEHE_ZU__", "__SHEET_STATUS_BEREIT__", "__SHEET_STATUS_OFFEN__"]
+deviation = "comment-scrub"
+scrubbed_name = 2
+scrubbed_date = 1
+
+[[file]]
+path = "selection-list.js"
+source = "previous-implementation:web_vereint._AUSWAHL_JS"
+source_sha256 = "39981f86397d439c97175dc88fd4a192eac3e80836b4be0fa49d953f2b7f57e9"
+sha256 = "39981f86397d439c97175dc88fd4a192eac3e80836b4be0fa49d953f2b7f57e9"
+convention = "replace"
+placeholders = ["__AUSWAHL_FEHLER_NETZ__", "__AUSWAHL_FEHLER_UNGUELTIG__", "__AUSWAHL_ZAEHLER_FRAGEN__", "__AUSWAHL_ZAEHLER_SCHAERFUNG__", "__BASIS_TEIL__", "__BASIS__", "__KARTE_JA__"]
+
+[[file]]
+path = "chat.css"
+source = "previous-implementation:web_chat._CSS_CHAT"
+source_sha256 = "210da37d4a5bb8e110e13b8529c476f890e09bf316b261b01b70dfb4e8bac7f5"
+sha256 = "d3952cc655a6f31ced2d15c36667f177795a984a8cae2db33f27d9cbe1efa4a8"
+convention = "none"
+deviation = "comment-scrub"
+scrubbed_name = 1
+scrubbed_date = 4
+scrubbed_card = 4
+
+[[file]]
+path = "chat.js"
+source = "previous-implementation:web_chat._CHAT_JS"
+source_sha256 = "7ffb126dcd6dd1849cc1719338bf5800badcc717b8bfe8bce97eeece68cb7ee5"
+sha256 = "24aa24a784b4ee4ce0649e7c6c3d4aab4181ac4b02d5718b956275d2360d6910"
+convention = "replace"
+placeholders = ["__POLL_MS_HINTERGRUND__", "__POLL_MS__", "__PTT_CANCEL_PX__", "__PTT_LOCK_PX__", "__PTT_MAX_MS__", "__PTT_MIN_MS__", "__TEXTE__", "__UPLOAD_TIMEOUT_MS__", "__UPLOAD_WARTEN_MS__", "__WATCHDOG_MS__"]
+deviation = "comment-scrub"
+scrubbed_path = 2
+scrubbed_name = 54
+scrubbed_date = 85
+scrubbed_card = 29
+
+[[file]]
+path = "cothinker.css"
+source = "previous-implementation:web._CSS_BUEHNE"
+source_sha256 = "5ef3902c44664c481e32884042823571124587d550e19cb364164eaf592ce40e"
+sha256 = "ffb75c1f2c2517c13d192403d54ddbb426ed3d394bfe7ed68cd22cffaf60d525"
+convention = "none"
+deviation = "comment-scrub"
+scrubbed_name = 1
+scrubbed_date = 3
+scrubbed_card = 1
+
+[[file]]
+path = "cothinker-keyframes.css"
+source = "previous-implementation:web.CSS_COTHINKER_KEYFRAMES"
+source_sha256 = "cb7861edb3bdcfafc53ae8dc18ef6877511e841d9b0aa2e80c3abe4a0afa7b8a"
+sha256 = "cb7861edb3bdcfafc53ae8dc18ef6877511e841d9b0aa2e80c3abe4a0afa7b8a"
+convention = "none"
+
+[[file]]
+path = "cothinker-cards.css"
+source = "previous-implementation:web._CSS_KARTEN_BUEHNE"
+source_sha256 = "d33d6523c86d08a62be70d3657a7822f16d232cdc220f284f35fccaf0996102a"
+sha256 = "d33d6523c86d08a62be70d3657a7822f16d232cdc220f284f35fccaf0996102a"
+convention = "none"
+
+[[file]]
+path = "cothinker-card-fields.css"
+source = "previous-implementation:web._CSS_TEXTBUCH_LESBAR_KARTE"
+source_sha256 = "88d3bca45cb0debd18be0510cb4257151c7696e8f8f34160f5b160931d749789"
+sha256 = "88d3bca45cb0debd18be0510cb4257151c7696e8f8f34160f5b160931d749789"
+convention = "none"
+
+[[file]]
+path = "look-b-base.css"
+source = "previous-implementation:web_gestalt._BASIS"
+source_sha256 = "e3447ff001079e04ae96e9d84e4b858debab5b8273e00b90cbcd17851d822234"
+sha256 = "e3447ff001079e04ae96e9d84e4b858debab5b8273e00b90cbcd17851d822234"
+convention = "none"
+
+[[file]]
+path = "look-b-tabs.css"
+source = "previous-implementation:web_gestalt._TABS_B"
+source_sha256 = "715937d44028dc3d6d58d713e1312e3349f58c7139ea2e7f92cc3cecac07f9a6"
+sha256 = "715937d44028dc3d6d58d713e1312e3349f58c7139ea2e7f92cc3cecac07f9a6"
+convention = "none"
+
+[[file]]
+path = "look-b-roadmap.css"
+source = "previous-implementation:web_gestalt._ROADMAP"
+source_sha256 = "24cd766cb7a40773db6ab667ad5335b6e2dbb6c3c1d53476a770680d97580b2d"
+sha256 = "4afd412e3bc5fb4a455e60bbd4669fb54cc5ac9f9e54e9297dabc54d4004a3dc"
+convention = "none"
+deviation = "comment-scrub"
+scrubbed_name = 2
+scrubbed_date = 2
+
+[[file]]
+path = "look-b-moments.css"
+source = "previous-implementation:web_gestalt._MOMENTE_B"
+source_sha256 = "d8ba4af57c8b6ad200aaf221d17f6f757fc0b4ef673377f9be00214ce3cb5f46"
+sha256 = "4439f603b5b2c6bb4767d01182ec0e71a54db32a80f04f45b737022e51c7950d"
+convention = "none"
+deviation = "comment-scrub"
+scrubbed_name = 1
+scrubbed_date = 1
+
+[[file]]
+path = "look-b-reward.css"
+source = "previous-implementation:web_gestalt._BELOHNUNG"
+source_sha256 = "a6d8de95ac53466d90a7fd296fbad7d072f9a7bca42a9a71f95d1488104fd02d"
+sha256 = "a6d8de95ac53466d90a7fd296fbad7d072f9a7bca42a9a71f95d1488104fd02d"
+convention = "none"
+
+[[file]]
+path = "look-b-keyframes.css"
+source = "previous-implementation:web_gestalt._KEYFRAMES_CSS"
+source_sha256 = "5323f0332c98c74d26b0501a104e1daddd9fcce8d48fe179f9ae2fa73793328b"
+sha256 = "5323f0332c98c74d26b0501a104e1daddd9fcce8d48fe179f9ae2fa73793328b"
+convention = "none"
+
+[[file]]
+path = "look-b-print.css"
+source = "previous-implementation:web_gestalt._druck_block"
+source_sha256 = "9901356faa688a65494c827d7afd88a7f65f329ecbdc35c8368238a977cbcc44"
+sha256 = "9901356faa688a65494c827d7afd88a7f65f329ecbdc35c8368238a977cbcc44"
+convention = "none"
+
+[[file]]
+path = "look-b-interview.css"
+source = "previous-implementation:web_gestalt._INTERVIEW"
+source_sha256 = "98c5374cd285c5a9c6d767a757e92f08acdbfd93eef32c2adf3568647972fba7"
+sha256 = "98c5374cd285c5a9c6d767a757e92f08acdbfd93eef32c2adf3568647972fba7"
+convention = "none"
+
+[[file]]
+path = "look-b-chat.css"
+source = "previous-implementation:web_gestalt._CHAT_B"
+source_sha256 = "3b976f2c04f64d6518ea04b0919b396fc00e41dde35df660b57ee49a230ccc17"
+sha256 = "d959c033089b20a0f0bc3e27a0157c7d2bf47aa7e220eff4c140029e0d950510"
+convention = "none"
+deviation = "comment-scrub"
+scrubbed_date = 3
+scrubbed_card = 2
+
+[[file]]
+path = "look-b-cothinker.css"
+source = "previous-implementation:web_gestalt._BUEHNE"
+source_sha256 = "e6dc3d5d9ed8d56ac4bdc6fbe47229ccbf2da13c41c9b91ad1fbaabe21c805d6"
+sha256 = "e6dc3d5d9ed8d56ac4bdc6fbe47229ccbf2da13c41c9b91ad1fbaabe21c805d6"
+convention = "none"
+
+[[file]]
+path = "look-b-stepper.css"
+source = "previous-implementation:web_gestalt._STEPPER"
+source_sha256 = "63306eaca71b8ff313933df165a3ff88f23d6e6da3bafd07bb016bc5b1acebb4"
+sha256 = "cb1f16ea992bf2838a41fae9533364a74fa0465e56edf324ffab096b2eeb3914"
+convention = "none"
+deviation = "comment-scrub"
+scrubbed_name = 3
+
+[[file]]
+path = "look-b-effects.js.tmpl"
+source = "previous-implementation:web_gestalt._GESTALT_JS"
+source_sha256 = "ff8aa013a51ae5c39ce207e0837704da3d94a927484bd5d0dc9ab28468f59670"
+sha256 = "ff8aa013a51ae5c39ce207e0837704da3d94a927484bd5d0dc9ab28468f59670"
+convention = "replace"
+placeholders = ["__BAUSTEINE__", "__MOMENT__", "__TAKT_MOMENT__", "__TEXTE__"]
+
+[[file]]
+path = "look-b-effects-thinking.js"
+source = "previous-implementation:web_gestalt._JS_DENKT"
+source_sha256 = "f18f512c7ecbd8d250220c786eb8f8ce2de4fd919645f9b4afe4805abfd97fd5"
+sha256 = "f18f512c7ecbd8d250220c786eb8f8ce2de4fd919645f9b4afe4805abfd97fd5"
+convention = "none"
+
+[[file]]
+path = "look-b-effects-progress.js"
+source = "previous-implementation:web_gestalt._JS_FORTSCHRITT"
+source_sha256 = "fd60f0ee74db896a40748f50279b06261aebd093cb3ee318100daa91748be961"
+sha256 = "fd60f0ee74db896a40748f50279b06261aebd093cb3ee318100daa91748be961"
+convention = "none"
+
+[[file]]
+path = "look-b-effects-recording.js"
+source = "previous-implementation:web_gestalt._JS_AUFNAHME"
+source_sha256 = "450f5554eeb94525a18a3ab422bf2061ecdfcdc8b400af4f509c177fe993b9b5"
+sha256 = "553a4bbce46d6cca701a14794af3e6f819bafa205ff37ffe87b42f9cc4c19c62"
+convention = "none"
+deviation = "comment-scrub"
+scrubbed_name = 1
+scrubbed_date = 3
+
+[[file]]
+path = "look-b-effects-moments.js"
+source = "previous-implementation:web_gestalt._JS_MOMENT"
+source_sha256 = "544a0079fb02a3450be1be05ac0a77e0faebcaf8df681eac59e1d93a5fad3be1"
+sha256 = "544a0079fb02a3450be1be05ac0a77e0faebcaf8df681eac59e1d93a5fad3be1"
+convention = "none"
+
+[[file]]
+path = "look-b-effects-interview.js"
+source = "previous-implementation:web_gestalt._JS_INTERVIEW"
+source_sha256 = "fce59522b4b93c9cd327742f5ae430967d505e8faba92062681f9d9a4a564f88"
+sha256 = "fce59522b4b93c9cd327742f5ae430967d505e8faba92062681f9d9a4a564f88"
+convention = "none"

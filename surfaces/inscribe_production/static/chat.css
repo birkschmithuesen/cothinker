@@ -1,0 +1,205 @@
+
+/* Bild-Overlay-Karte ((scrubbed-date)): seitenweites Pinch-/Doppeltipp-Zoom im
+   Chat ist aus -- es liess vorher den fixen Fuss (Record-/PTT-/Senden-
+   Knopf) beim Zoomen ueberproportional mitwachsen. ``pan-x pan-y`` statt
+   ``none``: Scrollen/Wischen bleibt erlaubt, nur Zoomen per Geste nicht --
+   und statt ``manipulation`` (das Doppeltipp-Zoom zwar auch abschaltet,
+   aber nichts ueber Pinch sagt und je Browser unterschiedlich ausgelegt
+   wird). ``body`` wird auf der vereinten Seite beim Scopen zur Scope-
+   Klasse selbst (``web_vereint.scope_css``), die Sperre bleibt also auf
+   den Chat beschraenkt. */
+/* Karte (scrubbed-card): ``--fuss-hoehe`` haelt das Bodenpolster synchron mit der
+   GEMESSENEN Hoehe von ``.fuss`` (``_js()``, ``passeFussAn``) -- seit das
+   Eingabefeld mehrzeilig nach oben waechst, waere ein fester Wert entweder
+   zu knapp (eine gewachsene Zeile deckt die juengste Nachricht ab) oder zu
+   grosszuegig geraten. Der Fallback ``9rem`` bleibt fuer den Moment vor dem
+   ersten Skriptlauf und fuer die vereinte Seite stehen, wo ``.fuss`` ueber
+   ``web_vereint._css_schale`` ohnehin ein gewoehnliches Flex-Kind wird und
+   die Variable nie liest. */
+body { background: #fbfaf8; color: #17181b;
+       padding: .6rem .7rem var(--fuss-hoehe, 9rem);
+       max-width: 44rem; margin: 0 auto; touch-action: pan-x pan-y; }
+.verlauf { display: flex; flex-direction: column; gap: .55rem; }
+.blase { padding: .55rem .7rem; border-radius: .8rem; max-width: 88%;
+         font-size: 1.02rem; overflow-wrap: anywhere; }
+.blase.bot { background: #fff; border: 1px solid #e0ddd6; align-self: flex-start;
+             border-bottom-left-radius: .2rem; }
+.blase.gruppe { background: #1f6f5c; color: #fff; align-self: flex-end;
+                border-bottom-right-radius: .2rem; }
+.blase.sprache { font-style: italic; opacity: .85; }
+/* Karte (scrubbed-card): die EINE Transkriptblase eines Interviews -- kursiv
+   wie eine Sprachnachricht, aber eine Bot-Blase (Rahmen, Seite). */
+.blase.transkript { font-style: italic; }
+.blase.system { background: transparent; border: none; color: #6b6f76;
+                font-size: .88rem; padding: .25rem .2rem; max-width: 100%; }
+/* UX-Knoepfe-Karte, Abschnitt 5: die Telefon-Organisationskarte je Phase. */
+.karte { max-width: 100%; display: block; border-radius: .5rem; margin-bottom: .35rem; }
+/* UX-Knoepfe-Karte, Abschnitt 1: Knoepfe sind kleine Abkuerzungs-Chips, keine
+   vollbreiten Pflichtknoepfe -- die Hauptlast bleibt beim Eingabefeld. */
+.leiste-label { font-size: .74rem; color: #9a9ea5; margin: .1rem 0 0;
+                align-self: flex-start; }
+.leiste { display: flex; flex-direction: row; flex-wrap: wrap; gap: .4rem;
+          margin: 0 0 .3rem; align-self: flex-start; max-width: 94%; width: auto; }
+.leiste button { font: inherit; font-size: .92rem; text-align: left;
+                 padding: .45rem .85rem; border-radius: 999px;
+                 border: 1px solid #1f6f5c; background: #fff; color: #1f6f5c;
+                 min-height: 2.3rem; }
+.leiste button:disabled { opacity: .45; }
+/* Die Gruppe hat frei geschrieben oder gesprochen, statt einen Chip zu
+   druecken: die Leiste bleibt sichtbar (eine Abkuerzung ist nicht falsch
+   geworden), wird aber gedaempft -- rein optisch, der Server entscheidet
+   weiterhin allein, wann ein Knopf wirklich verfaellt. */
+.leiste.ueberholt button { opacity: .4; border-color: #c9c4b8; color: #8b8f97; }
+/* (scrubbed-name) live (scrubbed-date): Undo sitzt dezent IN der Blase, deren Speichern es
+   zuruecknimmt -- nicht als gleichwertiger Chip in der Leiste darunter. */
+.undo-mini { display: block; margin: .35rem 0 0 auto; padding: 0; border: 0;
+             background: none; font: inherit; font-size: .78rem;
+             color: #8b8f97; text-decoration: underline; cursor: pointer; }
+.undo-mini:disabled { opacity: .45; }
+.quittung { font-size: .82rem; opacity: .7; align-self: flex-start; }
+.tippt { font-size: .85rem; opacity: .75; min-height: 1.2em; }
+.tippt:not(:empty)::before { content: ""; display: inline-block; width: .7em; height: .7em; margin-right: .45em; border-radius: 50%;
+  border: 2px solid currentColor; border-right-color: transparent; vertical-align: -.1em; animation: tippt-dreh .8s linear infinite; }
+@keyframes tippt-dreh { to { transform: rotate(360deg); } }
+.fuss { position: fixed; left: 0; right: 0; bottom: 0; background: #fbfaf8;
+        border-top: 1px solid #e0ddd6; padding: .5rem .7rem .8rem;
+        display: flex; flex-direction: column; gap: .5rem; }
+.zeile { display: flex; gap: .4rem; align-items: stretch; }
+/* Karte (scrubbed-card): ``max-height``/``overflow-y`` sind die Obergrenze --
+   ``_js()`` (``passeFussAn``) setzt nur die tatsaechliche Inhaltshoehe
+   (``scrollHeight``) als Inline-Hoehe, der Browser deckelt sie hier UND
+   blendet ab dann selbst einen internen Scrollbalken ein, ganz ohne eigene
+   JS-Rechnung dafuer. ``resize: none``, weil ein von Hand gezogener Griff
+   mit dem Autogrow-Takt bei jedem Tastendruck kollidieren wuerde. */
+.zeile textarea { flex: 1; font: inherit; padding: .6rem .7rem; min-height: 2.9rem;
+                  max-height: 9rem; line-height: 1.35rem; overflow-y: auto;
+                  resize: none; border-radius: .7rem; border: 1px solid #c9c4b8; }
+.zeile button { font: inherit; min-width: 3.4rem; min-height: 2.9rem;
+                border-radius: .7rem; border: 0; background: #1f6f5c; color: #fff; }
+#interview { font: inherit; font-weight: 600; min-height: 3.2rem; width: 100%;
+             border-radius: .8rem; border: 1px solid #1f6f5c; background: #fff; }
+#interview[data-laeuft="1"] { background: #a8201a; border-color: #a8201a;
+                              color: #fff; min-height: 4rem; font-size: 1.15rem; }
+#interview[data-laeuft="1"][data-pausiert="1"] { background: #8a8a8a;
+                                                 border-color: #8a8a8a; }
+#interview.nebenknopf { font-weight: 400; min-height: 2.4rem; font-size: .9rem;
+                        opacity: .8; }
+.interview-aktionen { display: flex; gap: .5rem; margin-top: .4rem; }
+.interview-aktionen[hidden] { display: none; }
+.interview-aktionen button { flex: 1; min-height: 2.6rem; border-radius: .6rem;
+                             font: inherit; border: 1px solid #1f6f5c;
+                             background: #fff; color: #17181b; }
+#ptt[hidden], #interview[hidden] { display: none; }
+#interview:disabled { opacity: .55; }
+#diskussion[aria-disabled="true"] { opacity: .55; }
+/* PTT wird gehalten: kein Scrollen, kein Markieren, kein Kontextmenue unter
+   dem Finger -- sonst bricht das Telefon den Druck ab oder blendet eine Lupe
+   ein. */
+#ptt { touch-action: none; user-select: none; -webkit-user-select: none;
+       -webkit-touch-callout: none; }
+#ptt[data-haelt="1"] { background: #a8201a; transform: scale(1.08); }
+/* Die Anzeige-Box ueber dem Mikrofon-Knopf ((scrubbed-card) Buehne/PTT,
+   (scrubbed-date)): Schloss-/Wegwisch-Hinweis, Timer, Pegel, Senden/Verwerfen im
+   gesperrten Zustand. ANNAHME: Farben/Abstaende sind freie Gestaltung,
+   konsistent mit dem Rest dieser Seite -- nur IDs/Zustaende sind Vorgabe. */
+#ptt-anzeige { display: flex; align-items: center; gap: .5rem;
+               font-size: .88rem; padding: .35rem .6rem; border-radius: .6rem;
+               background: #eee9df; margin-bottom: -.1rem; }
+#ptt-anzeige[hidden] { display: none; }
+#ptt-anzeige[data-gesperrt="1"] { background: #fde8c8; }
+/* "wird gleich abgebrochen", ab der Haelfte der Wegwischstrecke. */
+#ptt-anzeige[data-wird-verworfen="1"] { opacity: .45; }
+#ptt-schloss { opacity: .85; }
+#ptt-wisch-hinweis { opacity: .6; flex: 1; white-space: nowrap; }
+#ptt-zeit { font-variant-numeric: tabular-nums; min-width: 2.6rem; text-align: center; }
+#ptt-anzeige .pegel { flex: 1; min-width: 3rem; margin: 0; }
+#ptt-hinweistext { flex: 1; opacity: .9; }
+#ptt-senden, #ptt-verwerfen { font: inherit; border-radius: .6rem; border: 0;
+                              min-height: 2.2rem; }
+#ptt-senden { background: #1f6f5c; color: #fff; padding: 0 .8rem; white-space: nowrap; }
+#ptt-verwerfen { background: transparent; color: #a8201a;
+                 border: 1px solid #a8201a; min-width: 2.2rem; }
+.fehler { font-size: .9rem; color: #a8201a; text-align: center; }
+.fehler[hidden] { display: none; }
+/* Karte InScribe (Diskussionsaufnahme laedt still nicht mehr hoch,
+   (scrubbed-date)): der Upload-Watchdog -- deutlich, aber kein Modal, die
+   naechste erfolgreiche Antwort blendet sie wieder aus (pruefeWatchdog). */
+.upload-warnung { font-size: .92rem; font-weight: 600; color: #a8201a;
+                  text-align: center; border: 1px solid #a8201a;
+                  border-radius: .6rem; padding: .5rem .6rem; }
+.upload-warnung[hidden] { display: none; }
+.angehalten { display: flex; flex-direction: column; gap: .35rem; font-size: .92rem;
+              border: 1px solid #a8201a; border-radius: .7rem; padding: .5rem .6rem; }
+.angehalten[hidden], .angehalten button[hidden] { display: none; }
+.angehalten button { font: inherit; min-height: 2.9rem; border-radius: .7rem;
+                     border: 1px solid #1f6f5c; background: #fff; color: #17181b; }
+.pegel { position: relative; height: .45rem; border-radius: .3rem;
+         background: #e0ddd6; overflow: visible; }
+/* Grau unterhalb, Gruen sobald der aktuelle Pegel die VAD-Schwelle
+   uebersteigt (.ueber-schwelle, von pegelAn gesetzt) -- derselbe Rahmen wie
+   .kalibrierung-balken/.kalibrierung-marke. */
+.pegel span { display: block; height: 100%; width: 0; border-radius: .3rem;
+              background: #6b6f76; }
+.pegel.ueber-schwelle span { background: #1f6f5c; }
+.pegel-schwelle { position: absolute; top: -.2rem; bottom: -.2rem; width: 2px;
+                  background: #17181b; left: 0; }
+.uhr { font-variant-numeric: tabular-nums; font-size: 1.3rem; text-align: center; }
+.warteschlange { font-size: .82rem; opacity: .7; text-align: center; }
+.kalibrierung { display: flex; flex-direction: column; gap: .5rem; font-size: .92rem;
+                border: 1px solid #1f6f5c; border-radius: .7rem; padding: .6rem .7rem; }
+.kalibrierung[hidden] { display: none; }
+.kalibrierung-knoepfe { display: flex; flex-direction: column; gap: .4rem; }
+.kalibrierung button { font: inherit; min-height: 2.9rem; border-radius: .7rem;
+                       border: 1px solid #1f6f5c; background: #fff; color: #17181b; }
+#kalibrierung-skip { border-color: #e0ddd6; color: #6b6f76; min-height: 2.3rem; }
+#kalibrierung-neu { font: inherit; min-height: 2.1rem; border-radius: .7rem;
+                    border: 1px solid #e0ddd6; background: #fff; color: #6b6f76; }
+#kalibrierung-neu[hidden] { display: none; }
+.kalibrierung-balken { position: relative; height: .6rem; border-radius: .35rem;
+                       background: #e0ddd6; overflow: visible; }
+.kalibrierung-balken[hidden] { display: none; }
+.kalibrierung-balken span { display: block; height: 100%; width: 0; border-radius: .35rem;
+                            background: #a8201a; }
+/* P1-M4: derselbe Zwei-Farben-Vertrag wie ``.pegel``/``.ueber-schwelle``
+   (``kalZeigeBalken`` setzt die Klasse) -- vorher blieb der Balken immer
+   rot, auch sobald die Stimme die Zielmarke (rechts daneben) erreicht
+   hatte, und niemand sah, was "laut genug" ueberhaupt bedeutet. */
+.kalibrierung-balken.ueber-schwelle span { background: #1f6f5c; }
+.kalibrierung-marke { position: absolute; top: -.2rem; bottom: -.2rem; width: 2px;
+                      background: #17181b; left: 0; }
+.kalibrierung-erinnerung { font-size: .85rem; text-align: center; color: #1f6f5c; }
+.kalibrierung-erinnerung[hidden] { display: none; }
+.mitlauf-hinweis { font-size: .85rem; text-align: center; color: #1f6f5c; }
+.mitlauf-hinweis[hidden] { display: none; }
+.interview-fremd-hinweis { font-size: .92rem; font-weight: 600; text-align: center;
+                           color: #17181b; border: 1px solid #1f6f5c;
+                           border-radius: .7rem; padding: .5rem .6rem; }
+.interview-fremd-hinweis[hidden] { display: none; }
+/* Bild-Overlay-Karte: die Telefon-Organisationskarte (``.karte``) gross und
+   zoombar. ``inset: 0`` statt ``100vw``/``100vh`` -- ein fixes Element
+   braucht dafuer keine viewport-relative Einheit. ``touch-action:
+   pinch-zoom`` auf Huelle UND Bild hebt die Sperre am ``body`` fuer dieses
+   Element gezielt wieder auf. */
+.bild-overlay { position: fixed; inset: 0; z-index: 9999;
+                background: rgba(0, 0, 0, .9); display: flex;
+                align-items: center; justify-content: center;
+                touch-action: pinch-zoom; }
+.bild-overlay[hidden] { display: none; }
+.bild-overlay img { max-width: 100%; max-height: 100%; object-fit: contain;
+                     touch-action: pinch-zoom; }
+.bild-overlay button { position: absolute; top: .6rem; right: .6rem;
+                        min-width: 2.75rem; min-height: 2.75rem;
+                        border-radius: 999px; border: 0;
+                        background: rgba(255, 255, 255, .15); color: #fff;
+                        font-size: 1.3rem; }
+@media (prefers-color-scheme: dark) {
+  body { background: #14161a; color: #e7e9ec; }
+  .blase.bot { background: #1d2026; border-color: #2c313a; }
+  .fuss { background: #14161a; border-color: #2c313a; }
+  .zeile textarea { background: #1d2026; color: #e7e9ec; border-color: #2c313a; }
+  .leiste button { background: #1d2026; color: #6fcfb6; border-color: #2c6a58; }
+  .leiste-label { color: #7d8290; }
+  .interview-aktionen button { background: #1d2026; color: #e7e9ec; }
+  .kalibrierung button, #kalibrierung-neu { background: #1d2026; color: #e7e9ec;
+                                            border-color: #2c6a58; }
+}

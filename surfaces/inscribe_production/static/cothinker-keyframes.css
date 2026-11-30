@@ -1,0 +1,8 @@
+
+@keyframes co-atmen { 0%, 100% { opacity: .4; transform: scale(.85); }
+                       50% { opacity: 1; transform: scale(1); } }
+@keyframes co-punkte { 0% { opacity: .25; } 50% { opacity: 1; }
+                        100% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) {
+  #cothinker-status .co-icon { animation: none !important; }
+}

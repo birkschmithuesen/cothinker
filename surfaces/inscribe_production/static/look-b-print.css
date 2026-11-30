@@ -1,0 +1,10 @@
+@media print {
+body, .panel-textbuch { background: #fff !important; color: #000 !important; font-family: ui-serif, Georgia, "Times New Roman", serif !important; }
+#ux-vorhang, #ux-ansage, #ux-belohnung, .tabs, .roadmap, .fuss,
+#ux-naechstes,
+#ux-rec-zeile { display: none !important; }
+.sprecher { color: #000 !important; font-weight: 700; }
+.regie, .regie-zeile, .angaben, .besetzung { color: #333 !important; opacity: 1 !important; }
+h1, h2, a, .leer, .zurueck { color: #000 !important; }
+.block, .frage, .frage .vorher { border-color: #000 !important; }
+}

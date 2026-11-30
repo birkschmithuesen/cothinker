@@ -1,0 +1,153 @@
+
+.verlauf { display: flex; flex-direction: column; gap: .6rem;
+           padding-bottom: .6rem; }
+.blase { padding: .6rem .8rem; max-width: 90%; font-size: 1.0625rem;
+         border-radius: var(--radius-gross); overflow-wrap: anywhere; }
+.blase.bot { background: var(--grund-2); border: 1px solid var(--linie);
+             align-self: flex-start; border-bottom-left-radius: .3rem; }
+.blase.gruppe { background: var(--signal-tief); border: 1px solid var(--rand);
+                align-self: flex-end; border-bottom-right-radius: .3rem; }
+/* Kursiv traegt "Sprachnachricht"; leise Schrift auf der Gruppenblase
+   (--signal-tief) kam nur auf 4.1:1 (Rundgang, Review an 834edbf). */
+.blase.sprache { color: var(--text); font-style: italic; }
+/* Karte (scrubbed-card): die Transkriptblase eines Interviews -- Bot-Blase
+   (--grund-2), Text in --text: das Paar text/grund-2 steht in KONTRAST. */
+.blase.transkript { color: var(--text); font-style: italic; }
+.blase q { display: block; margin: .55rem 0; padding-left: .7rem;
+           border-left: 3px solid var(--signal); color: var(--signal);
+           font-family: var(--schrift-skript); font-style: italic;
+           font-size: 1.15rem; quotes: none; }
+.blase.vorlaeufig { border-style: dashed; }
+.blase.vorlaeufig::after { color: var(--signal);
+                           font-family: var(--schrift-tech); }
+.leiste { display: flex; flex-direction: column; gap: .4rem;
+          align-self: flex-start; width: 90%; }
+.leiste button { text-align: left; min-height: var(--tippflaeche);
+                 padding: .55rem .8rem; background: var(--grund-2);
+                 color: var(--text); border: 1px solid var(--signal);
+                 border-radius: var(--radius);
+                 font-family: var(--schrift-skript); font-size: 1.05rem; }
+.leiste button:disabled { opacity: .4; }
+.quittung { font-size: .85rem; color: var(--text-leise); align-self: flex-start; }
+#tippt { min-height: 1.3em; font-size: .8rem; color: var(--text-leise);
+         letter-spacing: .06em; text-transform: uppercase;
+         font-family: var(--schrift-tech); }
+#tippt[data-ux-denkt="1"]::after { content: "\258D";
+                                   animation: ux-blinken 1s steps(2) infinite; }
+
+/* -- Knopf 1: Interview als Scheinwerfer ---------------------------- */
+#interview { width: var(--rec-hoehe); height: var(--rec-hoehe);
+             border-radius: 50%; border: 3px solid var(--rec);
+             background: var(--grund-2); color: var(--text); font: inherit;
+             font-family: var(--schrift-tech); font-size: .66rem;
+             letter-spacing: .03em; text-transform: uppercase;
+             display: flex; flex-direction: column; align-items: center;
+             justify-content: center; gap: .15rem; padding: 0 .2rem; }
+/* letter-spacing .03em statt .1em: "AUFNEHMEN" stiess bei .1em am Handy
+   an den Ring (Abnahme-Bild nach dem Review an 834edbf). */
+#interview::before { content: ""; width: 1.1rem; height: 1.1rem;
+                     border-radius: 50%; background: var(--rec); }
+#interview:active { transform: scale(.95); }
+#interview[data-ux-zustand="startet"] { border-color: var(--warn); }
+#interview[data-ux-zustand="startet"]::before { background: var(--warn);
+    animation: ux-puls .7s ease-in-out infinite; }
+#interview[data-ux-zustand="laeuft"] { background: var(--rec);
+    color: var(--auf-rec); border-color: var(--auf-rec);
+    width: calc(var(--rec-hoehe) + 1.1rem);
+    height: calc(var(--rec-hoehe) + 1.1rem); }
+#interview[data-ux-zustand="laeuft"]::before { background: var(--auf-rec);
+    border-radius: .2rem; animation: ux-puls 1.1s ease-in-out infinite; }
+#interview[data-ux-zustand="laedt"] { border-color: var(--warn);
+                                      color: var(--warn); }
+#interview[data-ux-zustand="laedt"]::before { background: var(--warn); }
+#interview[aria-busy="true"] { cursor: progress; }
+/* Neben dem Knopf statt darunter: sonst nimmt der Fuss ein Drittel des
+   Telefons (gemessen am Entwurf vor der Nachbesserung). */
+.fuss { flex-direction: row; flex-wrap: wrap; align-items: center;
+        gap: .5rem .9rem; background: var(--grund);
+        border-top: 1px solid var(--linie); }
+#ux-rec-zeile { flex: 1; font-family: var(--schrift-skript);
+                font-size: 1.1rem; color: var(--text); }
+/* P2, Aufgabe 2: vorher ``var(--rec)`` -- als Text nur 3.45:1 (B) auf dem
+   Grund, unter AA. Der laufende Zustand steht im Wortlaut und in der Uhr. */
+#interview[data-ux-zustand="laeuft"] + #ux-rec-zeile { color: var(--text); }
+#interview[hidden] + #ux-rec-zeile,
+#diskussion[data-laeuft="1"] ~ #ux-rec-zeile { display: none; }
+
+/* -- Knopf 2: Push-to-Talk als Pille -------------------------------- */
+#ptt { min-width: 3.5rem; min-height: var(--tippflaeche);
+       border-radius: 1.4rem; border: 1px dashed var(--signal);
+       background: var(--grund-2); color: var(--signal);
+       font-family: var(--schrift-tech); font-size: .76rem;
+       letter-spacing: .06em; text-transform: uppercase;
+       touch-action: none; padding: 0 .7rem; }
+#ptt[data-haelt="1"] { background: var(--signal); color: var(--auf-signal);
+                       border-style: solid; font-weight: 700; }
+
+/* -- Messwerk ------------------------------------------------------- */
+#uhr { font-family: var(--schrift-tech); font-variant-numeric: tabular-nums;
+       font-size: 1.4rem; color: var(--signal); }
+#pegel { height: .6rem; background: var(--grund-3);
+         border: 1px solid var(--linie); border-radius: 1rem;
+         overflow: hidden; }
+#pegel span { display: block; height: 100%; background: var(--rec);
+              transition: width var(--takt-schnell) linear; }
+#warteschlange { font-family: var(--schrift-tech); font-size: .78rem;
+                 color: var(--signal); min-height: 1.1em; }
+.zeile input { background: var(--grund-2); color: var(--text);
+               border: 1px solid var(--rand); border-radius: 1.4rem;
+               min-height: var(--tippflaeche); }
+#senden { background: var(--signal); color: var(--auf-signal); border: 0;
+          border-radius: 1.4rem; min-height: var(--tippflaeche);
+          padding: 0 1rem; font-weight: 700; }
+/* Die Beschriftung schreibt ``_CHAT_JS`` ("Interview laeuft · 0:03"),
+   und A2 setzt sie bei ``data-laeuft="1"`` auf 1.15rem -- im Kreis ragte
+   sie links und rechts hinaus (Browserlauf (scrubbed-date)). Kleingeschrieben
+   war sie unlesbar und zeigte eine andere Sekunde als ``#uhr`` daneben
+   (Review an 834edbf). Laeuft die Aufnahme, ist sie deshalb nur noch fuer
+   Vorleseprogramme da: ``font-size: 0`` laesst den Text im Knopf (und damit
+   seinen Namen), das Stopp-Quadrat (``::before``, in rem) bleibt. Zeit und
+   Zustand stehen gross in ``#uhr`` und ``#ux-rec-zeile``. In der Pause
+   bleibt sie sichtbar, klein und umbrechend: dort ist "pausiert" die
+   Information, die sonst nirgends steht. */
+#interview[data-laeuft="1"] { font-size: .62rem; letter-spacing: .02em;
+    line-height: 1.15; min-height: 0; padding: .35rem; overflow: hidden;
+    white-space: normal; text-align: center; overflow-wrap: anywhere; }
+#interview[data-laeuft="1"]:not([data-pausiert="1"]) { font-size: 0;
+    letter-spacing: 0; }
+/* Der Fuss ist hier eine umbrechende ZEILE: ohne volle Breite nahm die
+   Eingabezeile ihre Inhaltsbreite, und "Senden" stand am Handy halb
+   ausserhalb des Bildes (Browserlauf (scrubbed-date)). */
+.zeile { flex: 1 1 100%; min-width: 0; }
+/* Uhr und Pegel teilen sich die erste Zeile, wie im Entwurf; ohne Breite
+   schrumpfte der Pegel in der Zeile auf einen Strich. */
+#pegel { flex: 1 1 calc(100% - 7rem); min-width: 4rem; }
+#warteschlange, #fehler, .angehalten { flex: 1 1 100%; }
+#warteschlange:empty { display: none; }
+
+body { background: var(--grund); color: var(--text); }
+/* Am Laptop lief der feste Fuss ueber die ganze Breite, waehrend Chat
+   und Tabs auf 46rem zentriert stehen -- Uhr links aussen, Knoepfe
+   rechts aussen. Dieselbe Breite wie ``body`` in ``_BASIS``. */
+.fuss { max-width: 46rem; margin: 0 auto; }
+.zeile input { min-width: 0; }
+.interview-aktionen button, .angehalten button {
+    background: var(--grund-2); color: var(--text);
+    border: 1px solid var(--rand); border-radius: var(--radius);
+    min-height: var(--tippflaeche); white-space: nowrap; }
+.leiste.ueberholt button { border-color: var(--linie); color: var(--text-leise); }
+#interview[data-laeuft="1"][data-pausiert="1"] { background: var(--grund-3);
+    border-color: var(--warn); color: var(--warn); }
+/* Mobile-App-Shell/Brainstorm ((scrubbed-date), Merge (scrubbed-card)): waehrend ein
+   Interview laeuft, traegt der Interview-Knopf aus web_chat._CSS_CHAT
+   zusaetzlich die Klasse ``.nebenknopf`` (sie blendet ihn ausserhalb der
+   eigenen Sitzung zurueck, siehe web_chat.py), die ``opacity: .8`` setzt --
+   das druecke den Kontrast des laufenden, roten Zustands
+   (``#interview[data-ux-zustand="laeuft"]``, Knopf 1 oben) unter 4.5:1
+   (gemessen 4.06:1). Waehrend tatsaechlich aufgenommen wird, muss der Knopf
+   voll lesbar bleiben: die Klasse gilt nur fuer die Platzierung, nicht fuer
+   diesen Zustand. Hier und nicht in ``css_interview()``, weil der
+   tatsaechliche Selektor aus ``_CHAT_FLAECHEN`` kommt (``scope_css`` haengt
+   ihr ``.panel-chat`` voran) -- in ``css_interview()`` (UNGESCOPT) haette
+   dieselbe Regel die niedrigere Spezifitaet 1,2,0 und verloere. */
+#interview.nebenknopf[data-ux-zustand="laeuft"] { opacity: 1; }

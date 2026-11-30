@@ -1,0 +1,68 @@
+
+#ux-leitfaden { display: none; }
+html[data-ux-interview="1"] .panel:not(#tab-chat),
+html[data-ux-interview="1"] #roadmap,
+html[data-ux-interview="1"] #ux-naechstes,
+html[data-ux-interview="1"] .tabs,
+html[data-ux-interview="1"] #ux-belohnung,
+html[data-ux-interview="1"] #ux-vorhang,
+html[data-ux-interview="1"] #ux-ansage,
+html[data-ux-interview="1"] .panel-chat h1,
+html[data-ux-interview="1"] #verlauf,
+html[data-ux-interview="1"] #tippt,
+html[data-ux-interview="1"] .zeile { display: none; }
+html[data-ux-interview="1"] #tab-chat { display: block; }
+html[data-ux-interview="1"] body .fuss { display: flex; top: 0; bottom: 0;
+    flex-direction: column; flex-wrap: nowrap; justify-content: flex-end;
+    align-items: stretch; gap: 1rem; padding: 1rem 1rem 1.5rem;
+    border-top: 0; overflow-y: auto; }
+html[data-ux-interview="1"] #ux-leitfaden:not([hidden]) { display: block;
+    margin-bottom: auto; flex: 0 1 auto; min-height: 0; overflow-y: auto;
+    background: var(--grund-2); border: 1px solid var(--rand);
+    border-radius: var(--radius); padding: 0 .8rem; }
+html[data-ux-interview="1"] #ux-leitfaden summary {
+    min-height: var(--tippflaeche); display: flex; align-items: center;
+    cursor: pointer; color: var(--text); font-family: var(--schrift-tech);
+    letter-spacing: .06em; list-style: none; }
+html[data-ux-interview="1"] #ux-leitfaden summary::-webkit-details-marker {
+    display: none; }
+html[data-ux-interview="1"] #ux-leitfaden summary::before { content: "\25B8";
+    display: inline-block; width: 1.1em; color: var(--warn); }
+html[data-ux-interview="1"] #ux-leitfaden[open] summary::before {
+    content: "\25BE"; }
+html[data-ux-interview="1"] .ux-leitfaden-text { white-space: pre-wrap;
+    color: var(--text); font-family: var(--schrift-skript);
+    font-size: 1.05rem; line-height: 1.5; padding: 0 0 .7rem; }
+html[data-ux-interview="1"] #uhr { flex: 0 0 auto; font-size: 3.4rem;
+    line-height: 1.1; text-align: center; }
+html[data-ux-interview="1"] #pegel { flex: 0 0 auto; height: .9rem;
+    min-width: 0; }
+html[data-ux-interview="1"] #pegel span { transition: none; animation: none; }
+html[data-ux-interview="1"] #ux-rec-zeile { flex: 0 0 auto; margin: 0;
+    text-align: center; font-size: 1.25rem; animation: none; }
+html[data-ux-interview="1"] #interview[data-pausiert="1"] + #ux-rec-zeile {
+    color: var(--warn); }
+html[data-ux-interview="1"] #warteschlange,
+html[data-ux-interview="1"] #fehler,
+html[data-ux-interview="1"] .angehalten { flex: 0 0 auto; }
+/* Die Warteschlange ist im Interview die eine Meldung, die zaehlt ("Keine
+   Verbindung -- 2 offen"): lesbar statt Kleingedrucktes. */
+html[data-ux-interview="1"] #warteschlange { font-size: .95rem;
+    text-align: center; }
+html[data-ux-interview="1"] #interview[data-ux-zustand] { flex: 0 0 auto;
+    align-self: center;
+    width: 1.3rem; height: 1.3rem; min-height: 0; padding: 0; border: 0;
+    border-radius: 50%; background: var(--rec); font-size: 0;
+    pointer-events: none; animation: none; transition: none; }
+html[data-ux-interview="1"] #interview[data-ux-zustand][data-pausiert="1"] {
+    background: var(--warn); }
+html[data-ux-interview="1"] #interview::before { display: none;
+    animation: none; transition: none; }
+html[data-ux-interview="1"] #interview-aktionen:not([hidden]) {
+    display: flex; flex-direction: column; gap: .75rem; margin: 0; }
+html[data-ux-interview="1"] #interview-pause {
+    min-height: var(--tippflaeche); }
+html[data-ux-interview="1"] #interview-beenden { min-height: 4.5rem;
+    font-size: 1.3rem; font-weight: 700; background: var(--rec);
+    color: var(--auf-rec); border-color: var(--rec);
+    border-radius: var(--radius-gross); }
