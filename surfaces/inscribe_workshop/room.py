@@ -157,8 +157,12 @@ class Table:
         cause = self.room.current_cause()
         with self._lock:      # two runtime sinks reach one wire; emit re-enters
             before = self.wire.step
+            conn = self._conn_for_audience(intent.audience)
             for typ, payload in self.wire.on_intent(intent):
-                self.emit(typ, payload, cause=cause)
+                if conn is not None:          # a per-seat intent: the one socket, never a broadcast
+                    self.emit_to(conn, typ, payload, cause=cause)
+                elif intent.audience == "room":
+                    self.emit(typ, payload, cause=cause)
                 if typ == "speak_queue":      # after any speak_queue: send the changed seat panels
                     self._send_panels(cause)
             if self.wire.step != before:
@@ -175,6 +179,18 @@ class Table:
             return
         typ, out = got
         self.emit(typ, out, cause=self.room.current_cause())
+
+    def _conn_for_audience(self, audience: str) -> Connection | None:
+        """The seat's own connection for a `person:P<seat>` audience; None for
+        anything else (`room`, `operator`, or a seat nobody holds)."""
+        prefix = "person:P"
+        if not audience.startswith(prefix):
+            return None
+        try:
+            seat = int(audience[len(prefix):])
+        except ValueError:
+            return None
+        return self.seats.conn_for_seat(seat)
 
     def step(self) -> str:
         with self._lock:

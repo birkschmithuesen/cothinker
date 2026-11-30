@@ -258,6 +258,31 @@ def test_room_back_returns_every_table(tmp_path):
     assert room.current_phase() == "0"
 
 
+def test_vad_message_reaches_only_the_seats_own_connection(tmp_path):
+    """Table.on_text's "vad" branch builds a seat_status_intent (audio.py) and hands it
+    to Table.handle_intent, which used to reach TableWire.on_intent and get dropped
+    (no rule for "seat:status") -- the regression is the whole path, not the intent
+    alone: it must reach the seat's own connection, and nobody else's."""
+    golden = _golden("phase_walk")
+    room, _ = _room(tmp_path, golden)
+    table = room.table("01")
+    seat_sent: list[dict] = []
+    other_sent: list[dict] = []
+    seat_conn = Connection(lambda data: seat_sent.append(json.loads(data)) or True)
+    other_conn = Connection(lambda data: other_sent.append(json.loads(data)) or True)
+    table.connect(seat_conn)
+    table.connect(other_conn)
+    table.on_text(seat_conn, json.dumps({"type": "hello", "seat": 3}))
+    table.on_text(other_conn, json.dumps({"type": "hello", "seat": 1}))
+    seat_sent.clear()
+    other_sent.clear()
+    table.on_text(seat_conn, json.dumps({"type": "vad", "speaking": True, "t": 1.0, "id": "vad-1"}))
+    assert [m["type"] for m in seat_sent] == ["seat_status"]
+    assert seat_sent[0]["seat"] == 3
+    assert seat_sent[0]["speaking"] is True
+    assert other_sent == []
+
+
 class _Probe:
     id = "capture-bullets"
     api_version = 1
