@@ -213,6 +213,12 @@ blocks/piece_model/tools_read.py                                                
 blocks/piece_model/tools_structure.py                                            block:piece-model
 blocks/piece_model/structure.py                                                   block:piece-model
 blocks/piece_model/views.py                                                       block:piece-model
+blocks/piece_model/decisions.py                                                   block:piece-model
+blocks/piece_model/pending.py                                                     block:piece-model
+blocks/piece_model/questions.py                                                   block:piece-model
+blocks/piece_model/tools_decisions.py                                            block:piece-model
+blocks/piece_model/tools_pending.py                                              block:piece-model
+blocks/piece_model/tools_questions.py                                            block:piece-model
 blocks/mirroring_coach/__init__.py                                                block:mirroring-coach
 blocks/mirroring_coach/coach.py                                                   block:mirroring-coach
 blocks/mirroring_coach/context.py                                                 block:mirroring-coach
