@@ -10,7 +10,7 @@ dossier.py / wall_themes.py, moved onto the core block contract (issue
 produced by running the ARCHIVE's own functions against invented input;
 these tests check the ported functions reproduce them exactly.
 
-    python3 -m pytest -q tests/test_contrast_pairs.py
+    python3 -m pytest -q blocks/contrast_pairs/tests/test_contrast_pairs.py
 """
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ from pathlib import Path
 
 from blocks.contrast_pairs import dossier, sort, sort_themes, wall_themes
 
-GOLDEN = Path(__file__).resolve().parent / "fixtures" / "contrast_pairs" / "golden"
+GOLDEN = Path(__file__).resolve().parents[3] / "tests" / "fixtures" / "contrast_pairs" / "golden"
 
 
 def _load(name: str, kind: str) -> dict:
