@@ -10,7 +10,7 @@
 # modules). `source` names the module and symbol; `source_sha256` is the
 # sha256 of that inline string (its evaluated text, UTF-8) as recorded from
 # the frozen source when the extraction was made; `sha256` is the sha256 of
-# the committed file. tests/test_inscribe_production_surface.py recomputes
+# the committed file. surfaces/inscribe_production/tests/test_inscribe_production_surface.py recomputes
 # `sha256` for every file here, so this manifest needs no access to the
 # source to be checked.
 #

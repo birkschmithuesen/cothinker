@@ -7,7 +7,7 @@
 """The InScribe production surface: static pages taken over unchanged from
 the previous long-format application, and the design states it declares.
 
-python3 -m pytest -q tests/test_inscribe_production_surface.py
+python3 -m pytest -q surfaces/inscribe_production/tests/test_inscribe_production_surface.py
 """
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ import sys
 import tomllib
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[1]
+REPO = Path(__file__).resolve().parents[3]
 
 if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
@@ -392,7 +392,9 @@ def test_group_page_served_for_valid_token_only(tmp_path):
         assert client.get(url).status_code == 404, url
 
     # exports: the group's artefacts only, never outside the folder
-    group.runtime._artefact("notes.md", "# Notes\n")
+    artefact_dir = Path(group.runtime.cfg.session_dir) / "artefacts"
+    artefact_dir.mkdir(parents=True, exist_ok=True)
+    (artefact_dir / "notes.md").write_text("# Notes\n", encoding="utf-8")
     served = client.get("/g/link-token-a/files/notes.md")
     assert served.status_code == 200 and served.text == "# Notes\n"
     assert client.get("/g/link-token-a/chat/datei/notes.md").text == "# Notes\n"
