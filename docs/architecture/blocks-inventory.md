@@ -65,6 +65,7 @@ tables below are built from.
 | voice attribution (who is talking right now, by track/STT speaker label) | Show + share | `blocks/voice_attribution/__init__.py` 104, `voice.py` 73 — 177 | Reflect | 1× |
 | call window (listen:room open/close by voice, tap, or timeout) | Capture | `blocks/call_window/__init__.py` 108 | Reflect | 1× |
 | live transcript (side panel: last 10 finished lines + the in-progress partial) | Show + share | `blocks/live_transcript/__init__.py` 114, `transcript.py` 86 — 200 | Reflect | 1× |
+| conversation agent | Agent behaviour | `blocks/conversation_agent/__init__.py`, `threshold.py`, `turn.py` | InScribe | 1× |
 | status line | Show + share | `blocks/status_line/__init__.py` 86, `line.py` 24 — 110 | Reflect | 1× |
 | merge terms | Capture | `blocks/merge_terms/__init__.py` 120, `term_merge.py` 271 — 391 | core | 1× |
 | graph (session / results / terms) | Show + share | `stage/session_graph.py` 389 | Reflect | 1× |
@@ -146,6 +147,7 @@ block:capture-bullets        block — capture bullets (main-turn reply parser)
 block:minutes-document       block — minutes document
 block:mirroring-coach        block — mirroring / coach question
 block:knowledge-link         block — knowledge link (vault notes)
+block:conversation-agent     block — conversation agent (group turn over the Agent API)
 block:status-line            block — status line
 block:release                block — release (publish a session's results to guests)
 block:graph                  block — graph (session / results / term graph)
@@ -284,6 +286,9 @@ blocks/knowledge_link/__init__.py                                               
 blocks/knowledge_link/wiki.py                                                     block:knowledge-link
 blocks/forms_styles/__init__.py                                                   block:forms-styles
 blocks/forms_styles/catalogue.py                                                  block:forms-styles
+blocks/conversation_agent/__init__.py                                             block:conversation-agent
+blocks/conversation_agent/threshold.py                                            block:conversation-agent
+blocks/conversation_agent/turn.py                                                 block:conversation-agent
 gateway/worker.py                                                                 core:agent
 graph/__init__.py                                                                 core:session
 graph/graph_build.py                                                              core:session
