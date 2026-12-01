@@ -214,8 +214,11 @@ blocks/graph/session_graph.py                                                   
 blocks/release/__init__.py                                                       block:release
 blocks/release/logic.py                                                          block:release
 blocks/piece_model/__init__.py                                                   block:piece-model
+blocks/piece_model/cards.py                                                      block:piece-model
+blocks/piece_model/follow.py                                                     block:piece-model
 blocks/piece_model/gaps.py                                                       block:piece-model
 blocks/piece_model/store.py                                                      block:piece-model
+blocks/piece_model/texts.py                                                      block:piece-model
 blocks/piece_model/tools_read.py                                                 block:piece-model
 blocks/piece_model/tools_structure.py                                            block:piece-model
 blocks/piece_model/structure.py                                                   block:piece-model
