@@ -1,0 +1,8 @@
+{
+  "reply": "{\"card_about\": \"Alice confronts Bob over a missing key in the pantry.\", \"points\": [\"Alice accuses Bob of taking the key.\", \"Bob denies it.\"], \"quotes\": [\"Where is the key?\", \"I never had it.\", \"This line was never said.\"]}",
+  "expected": {
+    "card_about": "Alice confronts Bob over a missing key in the pantry.",
+    "points": ["Alice accuses Bob of taking the key.", "Bob denies it."],
+    "card_quotes": ["Where is the key?", "I never had it."]
+  }
+}
