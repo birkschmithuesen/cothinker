@@ -21,6 +21,12 @@ and is not scanned here -- it is the pre-existing workshop skin. Its two
 product-accent properties are wired to tokens (`test_workshop_tokens.py`);
 its much larger, unrelated palette (job colours, status colours, etc.)
 is out of this card's scope -- see the PR summary.
+
+Scope note: `surfaces/inscribe_production/static/*.css` is exempt. Those
+stylesheets are taken over unchanged from the previous implementation
+(issue #75: "a look change is a separate decision"); converting their hex
+literals to `var(--ct-*)` tokens is tracked in issue #256, which removes
+this exemption when done.
 """
 from __future__ import annotations
 
@@ -31,6 +37,9 @@ from surfaces.design.build import GENERATED_MARKER, REPO_ROOT, build, render_css
 
 REPO = Path(__file__).resolve().parents[3]
 HEX_COLOR = re.compile(r"#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})\b")
+
+# Stylesheets taken over unchanged; token conversion is issue #256.
+EXEMPT_PREFIXES = ("surfaces/inscribe_production/static/",)
 
 # Every surface that carries its own generated copy of tokens.css (ADR 0023,
 # issue #172): `python -m surfaces.design.build --out-dir surfaces/<name>`.
@@ -59,6 +68,8 @@ def find_surface_stylesheets_with_hardcoded_colors(repo: Path = REPO) -> dict[st
         return offenders
     for css_path in sorted(surfaces_dir.rglob("*.css")):
         rel = css_path.relative_to(repo).as_posix()
+        if rel.startswith(EXEMPT_PREFIXES):
+            continue
         text = css_path.read_text(encoding="utf-8")
         if _is_generated(text):
             continue
