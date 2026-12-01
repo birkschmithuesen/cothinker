@@ -42,6 +42,12 @@ DEFAULT_PRIVATE_LIST_GLOB = str(pathlib.Path.home() / ".config" / "cothinker" / 
 CANARY = "cothinker" + "canary"
 TOKEN_RE = re.compile(r"[^a-z0-9]+")
 COMMIT_MARK = "\x01COTHINKER-COMMIT "
+# The subject GitHub writes for a web merge is generated from the branch name and
+# carries no content of its own. Only the card-id shape inside THAT one line is
+# masked (every other rule still sees it; every other line is untouched).
+GITHUB_MERGE_SUBJECT_RE = re.compile(r"^Merge pull request #\d+ from [^ ]+$")
+CARD_ID_RE = re.compile(r"\bt_[0-9a-f]{8}\b")
+SUBJECT_LINE_NO = 3  # after COMMIT_MARK+hash: 1 author, 2 committer, 3 subject
 
 # Raster image extensions actually tracked under docs/ in this repo (only
 # .png so far; extend if another raster type shows up there).
@@ -153,11 +159,14 @@ def history_lines(repo):
     out = subprocess.run(
         ["git", "-C", str(repo), "log", "--all", "-p", "--no-color", "--format=" + fmt],
         capture_output=True, check=True, env=clean_git_env()).stdout.decode("utf-8", "replace")
-    commit, path = "?", "META"
+    commit, path, n = "?", "META", 0
     for line in out.splitlines():
         if line.startswith(COMMIT_MARK):
-            commit, path = line[len(COMMIT_MARK):][:12], "META"
+            commit, path, n = line[len(COMMIT_MARK):][:12], "META", 0
             continue
+        n += 1
+        if path == "META" and n == SUBJECT_LINE_NO and GITHUB_MERGE_SUBJECT_RE.match(line):
+            line = CARD_ID_RE.sub("t_XXXXXXXX", line)
         if line.startswith("diff --git "):
             path = line.split(" b/", 1)[-1]
             continue
