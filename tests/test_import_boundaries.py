@@ -37,8 +37,6 @@ WORKSHOP_IMPORT_ALLOWLIST = frozenset({
     "shared/speechmatics.py",
     "scripts/build-wall-demo.py",
     "scripts/measure-echo-rolling.py",
-    "scripts/measure-own-question.py",
-    "scripts/own-question-turn-dump.py",
     "scripts/render-floor-spot-png.py",
 })
 

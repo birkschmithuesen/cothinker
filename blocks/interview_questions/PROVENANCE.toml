@@ -1,0 +1,46 @@
+# Provenance of imported prompt files under blocks/interview_questions/.
+# Each entry: path (repo-relative), sha256 (hex), reviewed (bool), note (generic
+# description of anything removed into instance content). tests/test_public_text_hygiene.py
+# enforces this file.
+
+[[file]]
+path = "blocks/interview_questions/prompts/own_question_own.en.md"
+sha256 = "5ec2afb70381e7f0d715b82188bdcb42422973c8c7f9ac4728b386ad11f15506"
+reviewed = true
+note = "ported verbatim from the archive's workshop/prompts/ (private repo); no instance/venue/person names or internal ids"
+
+[[file]]
+path = "blocks/interview_questions/prompts/own_question_s4e_conservative.en.md"
+sha256 = "a853f4f60ce132342c2721bf3e3da211787ddca06fa932e2ddac69c49aa1c3d7"
+reviewed = true
+note = "ported verbatim from the archive's workshop/prompts/ (private repo); no instance/venue/person names or internal ids"
+
+[[file]]
+path = "blocks/interview_questions/prompts/own_question_s4e_negative.en.md"
+sha256 = "e156297680324bb32d4fb7d2f76a17bd522b9df4bd04cdbcd903968af8ff79ec"
+reviewed = true
+note = "ported verbatim from the archive's workshop/prompts/ (private repo); no instance/venue/person names or internal ids"
+
+[[file]]
+path = "blocks/interview_questions/prompts/own_question_s4e_numbered.en.md"
+sha256 = "0514789d4406ff9b67c34967cb11427e0932df638d5410479a50a148853d46cd"
+reviewed = true
+note = "ported verbatim from the archive's workshop/prompts/ (private repo); no instance/venue/person names or internal ids"
+
+[[file]]
+path = "blocks/interview_questions/prompts/own_question_sweep_v1.en.md"
+sha256 = "d4bd77167b37d641f2c979d78a76cd9cfa96a94f5aa432bc69fe09957013770f"
+reviewed = true
+note = "ported verbatim from the archive's workshop/prompts/ (private repo); no instance/venue/person names or internal ids"
+
+[[file]]
+path = "blocks/interview_questions/prompts/own_question_sweep_v2.en.md"
+sha256 = "4e0c6d8c6b10ae87dae9507a63eab1fe957247c8897f9a4e38bbe5aa1f2a6245"
+reviewed = true
+note = "ported verbatim from the archive's workshop/prompts/ (private repo); no instance/venue/person names or internal ids"
+
+[[file]]
+path = "blocks/interview_questions/prompts/own_question_sweep_v3.en.md"
+sha256 = "941c556c13014bd02dcecfbdbff6b1206e49d33041a94609b2776ee93dc59cfb"
+reviewed = true
+note = "ported verbatim from the archive's workshop/prompts/ (private repo); no instance/venue/person names or internal ids"

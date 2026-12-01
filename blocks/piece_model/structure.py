@@ -16,6 +16,7 @@ from __future__ import annotations
 
 from difflib import SequenceMatcher
 
+from .follow import unconfirm_card_on_change
 from .store import live, next_id
 
 FRAME_FIELDS = {
@@ -191,6 +192,8 @@ def add_scene(piece: dict, title: str, what_happens: str | None = None,
     match = _find_near_duplicate(piece, title)
     if match is not None:
         changed = _merge_scene_fields(piece, match, what_happens, place, cast_ids, form)
+        if changed:
+            unconfirm_card_on_change(match)
         return _ok({"scene": match}, changed=changed,
                    warnings=[f"near_duplicate: using existing scene {match['id']}"])
 
@@ -284,6 +287,8 @@ def revise_scene(piece: dict, scene: int, place: str | None = None,
         target["removed"] = False
         changed = True
 
+    if changed:
+        unconfirm_card_on_change(target)
     return _ok({"scene": target}, changed=changed, warnings=warnings)
 
 

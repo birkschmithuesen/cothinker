@@ -1,0 +1,78 @@
+{
+  "cases": [
+    {
+      "name": "v1_hits_on_second_checkpoint",
+      "model": "claude-opus-5-5",
+      "prompt_key": "v1",
+      "checkpoints": [
+        {"transcript_so_far": "Tell me about", "elapsed_s": 1.0},
+        {"transcript_so_far": "Tell me about your favourite memory of Ada", "elapsed_s": 3.0}
+      ],
+      "questions_shown": [],
+      "llm_replies": [
+        {"text": "{\"asked\": false, \"question\": \"\", \"confidence\": 0}", "usage": {"input_tokens": 50, "output_tokens": 5}},
+        {"text": "{\"asked\": true, \"question\": \"Tell me about your favourite memory of Ada\", \"confidence\": 0.9}", "usage": {"input_tokens": 60, "output_tokens": 8}}
+      ]
+    },
+    {
+      "name": "v1_no_confident_hit",
+      "model": "claude-opus-5-5",
+      "prompt_key": "v1",
+      "checkpoints": [
+        {"transcript_so_far": "Hello there Ben", "elapsed_s": 1.0}
+      ],
+      "questions_shown": [],
+      "llm_replies": [
+        {"text": "{\"asked\": false, \"question\": \"\", \"confidence\": 0}", "usage": {"input_tokens": 20, "output_tokens": 4}}
+      ]
+    },
+    {
+      "name": "v3_with_cards_hit_first",
+      "model": "claude-opus-5-5",
+      "prompt_key": "v3",
+      "checkpoints": [
+        {"transcript_so_far": "Why did you move to this city, Cleo", "elapsed_s": 2.0}
+      ],
+      "questions_shown": ["What made you move to this city", "How did you meet Ada"],
+      "llm_replies": [
+        {"text": "{\"asked\": true, \"question\": \"Why did you move to this city\", \"confidence\": 0.85}", "usage": {"input_tokens": 70, "output_tokens": 9}}
+      ]
+    },
+    {
+      "name": "format_error_then_hit",
+      "model": "claude-opus-5-5",
+      "prompt_key": "v2",
+      "checkpoints": [
+        {"transcript_so_far": "garbled start", "elapsed_s": 1.5},
+        {"transcript_so_far": "garbled start Do you like tea or coffee", "elapsed_s": 4.0}
+      ],
+      "questions_shown": [],
+      "llm_replies": [
+        {"text": "not json at all"},
+        {"text": "{\"asked\": true, \"question\": \"Do you like tea or coffee\", \"confidence\": 0.8}", "usage": {"input_tokens": 55, "output_tokens": 7}}
+      ]
+    },
+    {
+      "name": "no_checkpoints",
+      "model": "claude-opus-5-5",
+      "prompt_key": "v1",
+      "checkpoints": [],
+      "questions_shown": [],
+      "llm_replies": []
+    },
+    {
+      "name": "low_confidence_never_hits",
+      "model": "claude-opus-5-5",
+      "prompt_key": "v1",
+      "checkpoints": [
+        {"transcript_so_far": "Maybe a question", "elapsed_s": 1.0},
+        {"transcript_so_far": "Maybe a question about Ben", "elapsed_s": 2.5}
+      ],
+      "questions_shown": [],
+      "llm_replies": [
+        {"text": "{\"asked\": true, \"question\": \"About Ben\", \"confidence\": 0.5}", "usage": {"input_tokens": 30, "output_tokens": 5}},
+        {"text": "{\"asked\": true, \"question\": \"About Ben again\", \"confidence\": 0.6}", "usage": {"input_tokens": 35, "output_tokens": 5}}
+      ]
+    }
+  ]
+}

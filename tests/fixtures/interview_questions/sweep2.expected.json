@@ -1,0 +1,96 @@
+{
+  "cases": [
+    {
+      "name": "numbered_context_rolling_hits_card",
+      "result": {
+        "prediction": {
+          "kind": "card",
+          "card_index": 0,
+          "text": "",
+          "malformed": false
+        },
+        "display_ms": 1020.0,
+        "calls_made": 1,
+        "malformed": 0,
+        "errors": 0,
+        "usage": {
+          "input_tokens": 40,
+          "output_tokens": 6
+        }
+      }
+    },
+    {
+      "name": "conservative_turn_done_no_cards",
+      "result": {
+        "prediction": {
+          "kind": "own",
+          "card_index": null,
+          "text": "Why did you move here",
+          "malformed": false
+        },
+        "display_ms": 1020.0,
+        "calls_made": 1,
+        "malformed": 0,
+        "errors": 0,
+        "usage": {
+          "input_tokens": 45,
+          "output_tokens": 7
+        }
+      }
+    },
+    {
+      "name": "negative_rolling_two_calls_second_hits",
+      "result": {
+        "prediction": {
+          "kind": "none",
+          "card_index": null,
+          "text": "",
+          "malformed": false
+        },
+        "display_ms": null,
+        "calls_made": 2,
+        "malformed": 1,
+        "errors": 0,
+        "usage": {
+          "input_tokens": 42,
+          "output_tokens": 8
+        }
+      }
+    },
+    {
+      "name": "error_call_counts_as_errors_not_malformed",
+      "result": {
+        "prediction": {
+          "kind": "none",
+          "card_index": null,
+          "text": "",
+          "malformed": false
+        },
+        "display_ms": null,
+        "calls_made": 1,
+        "malformed": 0,
+        "errors": 1,
+        "usage": {}
+      }
+    },
+    {
+      "name": "turn_done_cards_single_call_card_match",
+      "result": {
+        "prediction": {
+          "kind": "card",
+          "card_index": 1,
+          "text": "",
+          "malformed": false
+        },
+        "display_ms": 520.0,
+        "calls_made": 1,
+        "malformed": 0,
+        "errors": 0,
+        "usage": {
+          "input_tokens": 50,
+          "output_tokens": 6
+        }
+      }
+    }
+  ]
+}

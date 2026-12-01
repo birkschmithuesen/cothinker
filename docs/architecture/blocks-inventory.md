@@ -168,6 +168,7 @@ block:translation            block — scene translation and the operator-view t
 block:merge-terms            block — merge terms
 block:contrast-pairs         block — contrast pairs (sort step pairs, wall themes, dossier)
 block:characters             block — character sheets, speaking style, source, speaker detection
+block:interview-questions    block — interview questions (own-question card)
 retire                       dropped by the target (decision 25 engines)
 ```
 
@@ -214,8 +215,11 @@ blocks/graph/session_graph.py                                                   
 blocks/release/__init__.py                                                       block:release
 blocks/release/logic.py                                                          block:release
 blocks/piece_model/__init__.py                                                   block:piece-model
+blocks/piece_model/cards.py                                                      block:piece-model
+blocks/piece_model/follow.py                                                     block:piece-model
 blocks/piece_model/gaps.py                                                       block:piece-model
 blocks/piece_model/store.py                                                      block:piece-model
+blocks/piece_model/texts.py                                                      block:piece-model
 blocks/piece_model/tools_read.py                                                 block:piece-model
 blocks/piece_model/tools_structure.py                                            block:piece-model
 blocks/piece_model/structure.py                                                   block:piece-model
@@ -226,6 +230,12 @@ blocks/characters/manner.py                                                     
 blocks/characters/profile.py                                                     block:characters
 blocks/characters/speakers.py                                                    block:characters
 blocks/characters/store.py                                                       block:characters
+blocks/piece_model/decisions.py                                                   block:piece-model
+blocks/piece_model/pending.py                                                     block:piece-model
+blocks/piece_model/questions.py                                                   block:piece-model
+blocks/piece_model/tools_decisions.py                                            block:piece-model
+blocks/piece_model/tools_pending.py                                              block:piece-model
+blocks/piece_model/tools_questions.py                                            block:piece-model
 blocks/mirroring_coach/__init__.py                                                block:mirroring-coach
 blocks/mirroring_coach/coach.py                                                   block:mirroring-coach
 blocks/mirroring_coach/context.py                                                 block:mirroring-coach
@@ -411,6 +421,12 @@ blocks/contrast_pairs/sort.py                                                   
 blocks/contrast_pairs/sort_themes.py                                             block:contrast-pairs
 blocks/contrast_pairs/dossier.py                                                 block:contrast-pairs
 blocks/contrast_pairs/wall_themes.py                                             block:contrast-pairs
+blocks/interview_questions/__init__.py                                            block:interview-questions
+blocks/interview_questions/_llm.py                                                block:interview-questions
+blocks/interview_questions/own_question.py                                       block:interview-questions
+blocks/interview_questions/own_question_match.py                                 block:interview-questions
+blocks/interview_questions/own_question_sweep.py                                 block:interview-questions
+blocks/interview_questions/own_question_sweep2.py                                block:interview-questions
 surfaces/inscribe_production/__init__.py                                          surface:inscribe-production
 surfaces/inscribe_production/app.py                                               surface:inscribe-production
 surfaces/inscribe_production/extensions.py                                        surface:inscribe-production
