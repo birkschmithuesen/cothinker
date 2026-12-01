@@ -1,0 +1,28 @@
+{
+  "cases": [
+    {
+      "name": "question_passes_quote_check",
+      "question": "What made you move to this city"
+    },
+    {
+      "name": "model_says_no_question_yet",
+      "question": null
+    },
+    {
+      "name": "invented_question_fails_quote_check",
+      "question": null
+    },
+    {
+      "name": "format_error_non_string_question",
+      "question": null
+    },
+    {
+      "name": "transport_error",
+      "question": null
+    },
+    {
+      "name": "cards_are_negative_context_only",
+      "question": "How did you two first meet"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "cases": [
+    {
+      "name": "exact_card_text",
+      "cards": ["What made you move to this city", "How did you meet Ada", "What is your favourite memory of Ben"],
+      "card_match": {"text": "What made you move to this city"},
+      "canonicalize": {"reply": {"choice": "1", "question": "", "confidence": 0.9}}
+    },
+    {
+      "name": "paraphrased_card",
+      "cards": ["What made you move to this city", "How did you meet Ada"],
+      "card_match": {"text": "Why did you move here"},
+      "canonicalize": {"reply": {"choice": "own", "question": "Why did you move here", "confidence": 0.8}}
+    },
+    {
+      "name": "own_question_no_card_overlap",
+      "cards": ["What made you move to this city", "How did you meet Ada"],
+      "card_match": {"text": "Do you prefer tea or coffee in the morning"},
+      "canonicalize": {"reply": {"choice": "own", "question": "Do you prefer tea or coffee in the morning", "confidence": 0.75}}
+    },
+    {
+      "name": "tie_between_two_cards",
+      "cards": ["Tell me about your favourite childhood memory", "Tell me about your favourite holiday memory"],
+      "card_match": {"text": "Tell me about your favourite memory"},
+      "canonicalize": null
+    },
+    {
+      "name": "no_question_low_confidence",
+      "cards": ["What made you move to this city"],
+      "card_match": {"text": ""},
+      "canonicalize": {"reply": {"choice": "own", "question": "Why did you move here", "confidence": 0.4}}
+    },
+    {
+      "name": "none_choice",
+      "cards": ["What made you move to this city"],
+      "card_match": {"text": ""},
+      "canonicalize": {"reply": {"choice": "none", "question": "", "confidence": 0.9}}
+    },
+    {
+      "name": "malformed_reply_not_a_dict",
+      "cards": ["What made you move to this city"],
+      "card_match": {"text": ""},
+      "canonicalize": {"reply": "not-a-dict"}
+    },
+    {
+      "name": "own_choice_but_empty_question",
+      "cards": ["What made you move to this city"],
+      "card_match": {"text": ""},
+      "canonicalize": {"reply": {"choice": "own", "question": "", "confidence": 0.9}}
+    },
+    {
+      "name": "numbered_choice_out_of_range",
+      "cards": ["What made you move to this city"],
+      "card_match": {"text": ""},
+      "canonicalize": {"reply": {"choice": "5", "question": "", "confidence": 0.9}}
+    },
+    {
+      "name": "empty_cards_list",
+      "cards": [],
+      "card_match": {"text": "Do you prefer tea or coffee"}
+    }
+  ]
+}
