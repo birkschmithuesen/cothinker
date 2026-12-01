@@ -1,0 +1,10 @@
+
+.szenenkarte { line-height: 1.5; }
+.karte-typ { margin: 0 0 .3rem; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--text-leise, #6b6b6b); }
+.karte-worum { margin: 0 0 .7rem; font-size: 1.05rem; }
+.karte-angaben { margin: 0 0 .7rem; font-size: .9rem; }
+.worum-kopf { margin: .5rem 0 .25rem; font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--text-leise, #6b6b6b); }
+.worum-liste { margin: 0 0 .5rem; padding-left: 1.1rem; }
+.worum-liste li { margin: .22rem 0; }
+.karte-zitat { margin: .35rem 0 .55rem; padding: .1rem 0 .1rem .8rem; border-left: 2px solid var(--linie, #ddd8cc); font-style: italic; }
+.karte-zitat .quelle { font-style: normal; font-size: .82em; color: var(--text-leise, #6b6b6b); }

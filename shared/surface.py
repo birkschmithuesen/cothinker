@@ -97,7 +97,8 @@ class IntentBoard:
         self._clock = clock
         self._intents: dict[str, ViewIntent] = {}
         self._logged_unrenderable_ids: set[str] = set()
-        self._lock = threading.Lock()
+        # readers on other threads (a web surface) iterate while blocks write
+        self._lock = threading.RLock()
 
     def put(self, intent: ViewIntent) -> None:
         with self._lock:

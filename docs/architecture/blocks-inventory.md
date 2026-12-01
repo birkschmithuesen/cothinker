@@ -139,6 +139,7 @@ core:surface-api              core Surface API (view intents out, user actions i
 surface:stage                surface — meeting web view (stage)
 surface:guest-view           surface — guest view (read-only released results)
 surface:inscribe-workshop    surface — InScribe Workshop (phones, per-seat links, room and tables)
+surface:inscribe-production  surface — InScribe Production group page (chat, phase bar, stream, per-group session host)
 block:segment                block — utterance batching / turn boundaries
 block:topics                 block — topic change
 block:decisions-tasks-questions  block — decisions / tasks / open questions
@@ -403,4 +404,11 @@ blocks/contrast_pairs/sort.py                                                   
 blocks/contrast_pairs/sort_themes.py                                             block:contrast-pairs
 blocks/contrast_pairs/dossier.py                                                 block:contrast-pairs
 blocks/contrast_pairs/wall_themes.py                                             block:contrast-pairs
+surfaces/inscribe_production/__init__.py                                          surface:inscribe-production
+surfaces/inscribe_production/app.py                                               surface:inscribe-production
+surfaces/inscribe_production/extensions.py                                        surface:inscribe-production
+surfaces/inscribe_production/group_view.py                                        surface:inscribe-production
+surfaces/inscribe_production/limits.py                                            surface:inscribe-production
+surfaces/inscribe_production/page.py                                              surface:inscribe-production
+surfaces/inscribe_production/session_host.py                                      surface:inscribe-production
 ```

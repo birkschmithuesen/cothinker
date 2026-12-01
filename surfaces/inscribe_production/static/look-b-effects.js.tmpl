@@ -1,0 +1,13 @@
+
+(function () {
+  'use strict';
+  var RUHIG = window.matchMedia
+    && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var TAKT_MOMENT = __TAKT_MOMENT__;
+  var MOMENT = '__MOMENT__';
+  var TEXTE = __TEXTE__;
+  var el = function (id) { return document.getElementById(id); };
+  // Die Bausteine kommen in den Aufgaben 5 bis 9. Ohne sie tut dieses
+  // Skript nichts -- und genau das soll es dann auch tun.
+  __BAUSTEINE__
+})();
