@@ -1,0 +1,16 @@
+# Provenance of prompt files under blocks/piece_model/prompts/.
+# Each entry: path (repo-relative), sha256 (hex), reviewed (bool), note (generic
+# description of anything removed into instance content). tests/test_public_text_hygiene.py
+# enforces this file.
+
+[[file]]
+path = "blocks/piece_model/prompts/scene_card.de.md"
+sha256 = "864297373449b93d9f5a5c7bad8d2f33db3079c93a0602f2d328df4a42338daf"
+reviewed = true
+note = "written for this block; generic text, no instance/venue/person names or internal ids"
+
+[[file]]
+path = "blocks/piece_model/prompts/scene_card.en.md"
+sha256 = "b3265391676761dde92a589d8995d218891ed7a0073e31151d70727ef84aaef5"
+reviewed = true
+note = "written for this block; generic text, no instance/venue/person names or internal ids"
