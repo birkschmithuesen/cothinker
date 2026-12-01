@@ -64,6 +64,10 @@ class Group:
     profile_dir: Path
     profile_files: list[Path] = field(default_factory=list)
     _raw_lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
+    #: Set by whoever attaches per-group state outside this module (the
+    #: audio session, today) that must end when the group does. Called once,
+    #: before the runtime stops; a failure is logged, never raised.
+    on_stop: Callable[[], None] | None = field(default=None, repr=False, compare=False)
 
     @property
     def raw_transcript_path(self) -> Path:
@@ -187,6 +191,11 @@ class SessionHost:
             group = self._groups.pop(group_id, None)
         self.registry.unregister(group_id)
         if group is not None:
+            if group.on_stop is not None:
+                try:
+                    group.on_stop()
+                except Exception as e:  # noqa: BLE001 -- the runtime stops either way
+                    self._log(f"stop_group: on_stop failed: {type(e).__name__}")
             group.runtime.stop()
 
     # -- recognised speech ---------------------------------------------------

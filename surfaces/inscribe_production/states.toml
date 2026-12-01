@@ -8,9 +8,11 @@
 # Convention of tools/design_gate/: `states` is the list of state names a
 # reference image may bind to (a reference naming anything else fails to
 # load). One state per production phase and per tab of the combined group
-# page: `group-<phase>-chat` and `group-<phase>-cothinker`. The phase ids
-# are those of the production format in templates/inscribe/template.toml;
-# the test keeps both lists in step.
+# page: `group-<phase>-chat` and `group-<phase>-cothinker`; plus, since
+# issue #80, `group-<phase>-listening` -- the group's audio controls while
+# the group's discussion or an interview is being listened to. The phase
+# ids are those of the production format in templates/inscribe/
+# template.toml; the test keeps both lists in step.
 #
 # Every state is rendered at both viewports below (the `device` key of a
 # reference entry names one of them). No reference images are committed
@@ -19,18 +21,25 @@
 states = [
   "group-terms-chat",
   "group-terms-cothinker",
+  "group-terms-listening",
   "group-questions-chat",
   "group-questions-cothinker",
+  "group-questions-listening",
   "group-interviews-chat",
   "group-interviews-cothinker",
+  "group-interviews-listening",
   "group-frame-chat",
   "group-frame-cothinker",
+  "group-frame-listening",
   "group-selection-chat",
   "group-selection-cothinker",
+  "group-selection-listening",
   "group-cards-chat",
   "group-cards-cothinker",
+  "group-cards-listening",
   "group-script-chat",
   "group-script-cothinker",
+  "group-script-listening",
 ]
 
 [viewports.mobile]

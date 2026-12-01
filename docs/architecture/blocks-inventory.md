@@ -406,6 +406,7 @@ blocks/contrast_pairs/dossier.py                                                
 blocks/contrast_pairs/wall_themes.py                                             block:contrast-pairs
 surfaces/inscribe_production/__init__.py                                          surface:inscribe-production
 surfaces/inscribe_production/app.py                                               surface:inscribe-production
+surfaces/inscribe_production/audio.py                                             surface:inscribe-production
 surfaces/inscribe_production/extensions.py                                        surface:inscribe-production
 surfaces/inscribe_production/group_view.py                                        surface:inscribe-production
 surfaces/inscribe_production/limits.py                                            surface:inscribe-production
