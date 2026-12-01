@@ -1,0 +1,6 @@
+{
+ "instance_files": {
+  "content/prompts/prologue_editor.md": "## universal\nu1: After hearing it once, do you know where and when the scene is set?\nu2: Does at least one figure want something, and can you feel what stands in the way?\nu3: Is something at stake for a concrete figure?\n\n## count\nc1: Count the themes or strands the text raises, with one verbatim quote each.\n\n## genre_satire\ns1: Does the text exaggerate an everyday habit until it becomes funny?\n\n## genre_premiere\np1: Does the text show something happening for the first time?\n\n## genre_fit\nfit: Does the text fulfil the announced genre?\n"
+ },
+ "genre": "Satire"
+}

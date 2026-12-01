@@ -1,0 +1,2216 @@
+{
+ "editor_disabled_and_late": {
+  "calls": [
+   {
+    "label": "prun.PrologueRun",
+    "result": {
+     "__type__": "PrologueRun"
+    }
+   },
+   {
+    "label": "run.start",
+    "result": [
+     {
+      "__type__": "WriteInput"
+     },
+     {
+      "__type__": "SendTurn",
+      "kind": "dispatch",
+      "model": "claude-fable-5-1",
+      "text": "Write the prologue now. The method is in `<WORK>/editor_disabled_and_late/skill/SKILL.md`, the input in `<WORK>/editor_disabled_and_late/tisch-01/prolog-eingabe.json`.\nCommission 2 drafts. Reply afterwards with only: started",
+      "timeout_s": 45.0
+     }
+    ]
+   },
+   {
+    "label": "run.on_turn_done",
+    "result": []
+   },
+   {
+    "label": "run.on_tick",
+    "result": [
+     {
+      "__type__": "SnapshotScene",
+      "source": "szene.md"
+     },
+     {
+      "__type__": "SendTurn",
+      "kind": "pick",
+      "model": "claude-fable-5-1",
+      "text": "The drafts are ready: <WORK>/editor_disabled_and_late/tisch-01/entwurf-1.md, <WORK>/editor_disabled_and_late/tisch-01/entwurf-2.md. Choose per the method in `<WORK>/editor_disabled_and_late/skill/SKILL.md` and write the\nresult to `<WORK>/editor_disabled_and_late/tisch-01/szene.md`. Reply afterwards with only: done",
+      "timeout_s": 60.0
+     }
+    ]
+   },
+   {
+    "label": "run.on_turn_done",
+    "result": []
+   },
+   {
+    "label": "run.on_tick",
+    "result": [
+     {
+      "__type__": "SnapshotScene",
+      "source": "szene.md"
+     },
+     {
+      "__type__": "State",
+      "detail": {},
+      "state": "ready"
+     },
+     {
+      "__type__": "Trace",
+      "row": {
+       "cause_type": "prologue_ready",
+       "cliche_count": 0,
+       "drafts_found": 2,
+       "duration_ms": 30000,
+       "editor_asked": 0,
+       "editor_invalid": 0,
+       "editor_kept": "original",
+       "editor_ms": "<t>",
+       "editor_no": 0,
+       "editor_revised": 0,
+       "editor_skip": "disabled",
+       "event": "prologue",
+       "lang_checked": 1,
+       "lang_mismatch": 0,
+       "links_verified": 2,
+       "over_length": 0,
+       "placeholder_leak": 0,
+       "premise_checker_ms": "<t>",
+       "premise_count": 0,
+       "premise_tokens_in": 0,
+       "premise_tokens_out": 0,
+       "repair": 0,
+       "repeat_word_count": 5,
+       "route": "pick",
+       "selected_by": "fallback",
+       "verbatim_unverified": 0,
+       "violations": 0
+      }
+     }
+    ]
+   },
+   {
+    "label": "prun.PrologueRun",
+    "result": {
+     "__type__": "PrologueRun"
+    }
+   },
+   {
+    "label": "run2.start",
+    "result": [
+     {
+      "__type__": "WriteInput"
+     },
+     {
+      "__type__": "SnapshotScene",
+      "source": "szene.md"
+     },
+     {
+      "__type__": "SendTurn",
+      "kind": "fallback",
+      "model": "claude-fable-5-1",
+      "text": "No drafts are available. Work per the method in `<WORK>/editor_disabled_and_late/skill/SKILL.md`, with the input\n`<WORK>/editor_disabled_and_late/tisch-01/prolog-eingabe.json`, and write to `<WORK>/editor_disabled_and_late/tisch-01/szene.md`. Reply afterwards with only: done",
+      "timeout_s": 120.0
+     }
+    ]
+   },
+   {
+    "label": "run2.on_turn_done",
+    "result": []
+   },
+   {
+    "label": "editor too late",
+    "result": [
+     {
+      "__type__": "SnapshotScene",
+      "source": "szene.md"
+     },
+     {
+      "__type__": "State",
+      "detail": {},
+      "state": "ready"
+     },
+     {
+      "__type__": "Trace",
+      "row": {
+       "cause_type": "prologue_ready",
+       "cliche_count": 0,
+       "drafts_found": 0,
+       "duration_ms": 545000,
+       "editor_asked": 0,
+       "editor_invalid": 0,
+       "editor_kept": "original",
+       "editor_ms": "<t>",
+       "editor_no": 0,
+       "editor_revised": 0,
+       "editor_skip": "late",
+       "event": "prologue",
+       "lang_checked": 1,
+       "lang_mismatch": 0,
+       "links_verified": 2,
+       "over_length": 0,
+       "placeholder_leak": 0,
+       "premise_checker_ms": "<t>",
+       "premise_count": 0,
+       "premise_tokens_in": 0,
+       "premise_tokens_out": 0,
+       "repair": 0,
+       "repeat_word_count": 5,
+       "route": "fallback",
+       "verbatim_unverified": 0,
+       "violations": 0
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "editor_round_one_skipped": {
+  "calls": [
+   {
+    "label": "prun.PrologueRun",
+    "result": {
+     "__type__": "PrologueRun"
+    }
+   },
+   {
+    "label": "run.start",
+    "result": [
+     {
+      "__type__": "WriteInput"
+     },
+     {
+      "__type__": "SnapshotScene",
+      "source": "szene.md"
+     },
+     {
+      "__type__": "SendTurn",
+      "kind": "fallback",
+      "model": "claude-fable-5-1",
+      "text": "No drafts are available. Work per the method in `<WORK>/editor_round_one_skipped/skill/SKILL.md`, with the input\n`<WORK>/editor_round_one_skipped/tisch-01/prolog-eingabe.json`, and write to `<WORK>/editor_round_one_skipped/tisch-01/szene.md`. Reply afterwards with only: done",
+      "timeout_s": 120.0
+     }
+    ]
+   },
+   {
+    "label": "run.on_turn_done",
+    "result": []
+   },
+   {
+    "label": "run.on_tick",
+    "result": [
+     {
+      "__type__": "RunEditor",
+      "genre": "Satire",
+      "prologue_text": "At dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\n\nKeeper: You are late, and the last boat is already tied.\n\nFerryman: The tide was late first, so I only followed it.\n\nCartographer: Does either of you know where this channel leads?\n\nKeeper: It leads to the lantern that nobody counts anymore.\n\nFerryman: Then count it again, and we will see whose number is right.\n\nCartographer: I will draw it as it is, not as the office wants it.\n\nKeeper: Then draw it quickly, the bell will ring again soon.\n\nFerryman: And this time we will not pretend to hear nothing.\n\n…",
+      "question_ids": null,
+      "round": 1,
+      "timeout_s": 45.0
+     }
+    ]
+   },
+   {
+    "label": "run.on_editor_done",
+    "result": [
+     {
+      "__type__": "SnapshotScene",
+      "source": "szene.md"
+     },
+     {
+      "__type__": "State",
+      "detail": {},
+      "state": "ready"
+     },
+     {
+      "__type__": "Trace",
+      "row": {
+       "cause_type": "prologue_ready",
+       "cliche_count": 0,
+       "drafts_found": 0,
+       "duration_ms": 50000,
+       "editor_asked": 0,
+       "editor_invalid": 0,
+       "editor_kept": "original",
+       "editor_ms": "<t>",
+       "editor_no": 0,
+       "editor_revised": 0,
+       "editor_skip": "unreachable",
+       "event": "prologue",
+       "lang_checked": 1,
+       "lang_mismatch": 0,
+       "links_verified": 2,
+       "over_length": 0,
+       "placeholder_leak": 0,
+       "premise_checker_ms": "<t>",
+       "premise_count": 0,
+       "premise_tokens_in": 0,
+       "premise_tokens_out": 0,
+       "repair": 0,
+       "repeat_word_count": 5,
+       "route": "fallback",
+       "verbatim_unverified": 0,
+       "violations": 0
+      }
+     }
+    ]
+   },
+   {
+    "label": "prun.PrologueRun",
+    "result": {
+     "__type__": "PrologueRun"
+    }
+   },
+   {
+    "label": "run2.start",
+    "result": [
+     {
+      "__type__": "WriteInput"
+     },
+     {
+      "__type__": "SnapshotScene",
+      "source": "szene.md"
+     },
+     {
+      "__type__": "SendTurn",
+      "kind": "fallback",
+      "model": "claude-fable-5-1",
+      "text": "No drafts are available. Work per the method in `<WORK>/editor_round_one_skipped/skill/SKILL.md`, with the input\n`<WORK>/editor_round_one_skipped/tisch-01/prolog-eingabe.json`, and write to `<WORK>/editor_round_one_skipped/tisch-01/szene.md`. Reply afterwards with only: done",
+      "timeout_s": 120.0
+     }
+    ]
+   },
+   {
+    "label": "run2.on_turn_done",
+    "result": []
+   },
+   {
+    "label": "run2.on_tick",
+    "result": [
+     {
+      "__type__": "RunEditor",
+      "genre": "Satire",
+      "prologue_text": "At dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\n\nKeeper: You are late, and the last boat is already tied.\n\nFerryman: The tide was late first, so I only followed it.\n\nCartographer: Does either of you know where this channel leads?\n\nKeeper: It leads to the lantern that nobody counts anymore.\n\nFerryman: Then count it again, and we will see whose number is right.\n\nCartographer: I will draw it as it is, not as the office wants it.\n\nKeeper: Then draw it quickly, the bell will ring again soon.\n\nFerryman: And this time we will not pretend to hear nothing.\n\n…",
+      "question_ids": null,
+      "round": 1,
+      "timeout_s": 45.0
+     }
+    ]
+   },
+   {
+    "label": "run2.on_editor_done",
+    "result": [
+     {
+      "__type__": "SnapshotScene",
+      "source": "szene.md"
+     },
+     {
+      "__type__": "SendTurn",
+      "kind": "revise",
+      "model": "claude-fable-5-1",
+      "text": "These changes are recommended for `<WORK>/editor_round_one_skipped/tisch-01/szene.md`: - Be more concrete.. Work per the method in\n`<WORK>/editor_round_one_skipped/skill/SKILL.md` and have the result written to `<WORK>/editor_round_one_skipped/tisch-01/szene-revise.md`. Reply afterwards with only:\nstarted",
+      "timeout_s": 45.0
+     }
+    ]
+   },
+   {
+    "label": "run2.on_turn_done",
+    "result": []
+   },
+   {
+    "label": "revision breaks check",
+    "result": [
+     {
+      "__type__": "SnapshotScene",
+      "source": "szene.md"
+     },
+     {
+      "__type__": "State",
+      "detail": {},
+      "state": "ready"
+     },
+     {
+      "__type__": "Trace",
+      "row": {
+       "cause_type": "prologue_ready",
+       "cliche_count": 0,
+       "drafts_found": 0,
+       "duration_ms": 70000,
+       "editor_asked": 4,
+       "editor_invalid": 0,
+       "editor_kept": "original",
+       "editor_ms": "<t>",
+       "editor_no": 1,
+       "editor_revised": 0,
+       "editor_skip": "",
+       "event": "prologue",
+       "lang_checked": 1,
+       "lang_mismatch": 0,
+       "links_verified": 2,
+       "over_length": 0,
+       "placeholder_leak": 0,
+       "premise_checker_ms": "<t>",
+       "premise_count": 0,
+       "premise_tokens_in": 0,
+       "premise_tokens_out": 0,
+       "repair": 0,
+       "repeat_word_count": 5,
+       "route": "fallback",
+       "verbatim_unverified": 0,
+       "violations": 0
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "failures_and_giveup": {
+  "calls": [
+   {
+    "label": "prun.PrologueRun",
+    "result": {
+     "__type__": "PrologueRun"
+    }
+   },
+   {
+    "label": "run.start",
+    "result": [
+     {
+      "__type__": "WriteInput"
+     },
+     {
+      "__type__": "SendTurn",
+      "kind": "dispatch",
+      "model": "claude-fable-5-1",
+      "text": "Write the prologue now. The method is in `<WORK>/failures_and_giveup/skill/SKILL.md`, the input in `<WORK>/failures_and_giveup/tisch-01/prolog-eingabe.json`.\nCommission 2 drafts. Reply afterwards with only: started",
+      "timeout_s": 45.0
+     }
+    ]
+   },
+   {
+    "label": "dispatch failed",
+    "result": [
+     {
+      "__type__": "SnapshotScene",
+      "source": "szene.md"
+     },
+     {
+      "__type__": "SendTurn",
+      "kind": "fallback",
+      "model": "claude-fable-5-1",
+      "text": "No drafts are available. Work per the method in `<WORK>/failures_and_giveup/skill/SKILL.md`, with the input\n`<WORK>/failures_and_giveup/tisch-01/prolog-eingabe.json`, and write to `<WORK>/failures_and_giveup/tisch-01/szene.md`. Reply afterwards with only: done",
+      "timeout_s": 120.0
+     }
+    ]
+   },
+   {
+    "label": "fallback failed, retry",
+    "result": [
+     {
+      "__type__": "SnapshotScene",
+      "source": "szene.md"
+     },
+     {
+      "__type__": "SendTurn",
+      "kind": "fallback",
+      "model": "claude-fable-5-1",
+      "text": "No drafts are available. Work per the method in `<WORK>/failures_and_giveup/skill/SKILL.md`, with the input\n`<WORK>/failures_and_giveup/tisch-01/prolog-eingabe.json`, and write to `<WORK>/failures_and_giveup/tisch-01/szene.md`. Reply afterwards with only: done",
+      "timeout_s": 120.0
+     }
+    ]
+   },
+   {
+    "label": "fallback failed again",
+    "result": []
+   },
+   {
+    "label": "waiting",
+    "result": [
+     {
+      "__type__": "State",
+      "detail": {},
+      "state": "late"
+     }
+    ]
+   },
+   {
+    "label": "late",
+    "result": []
+   },
+   {
+    "label": "giveup",
+    "result": [
+     {
+      "__type__": "State",
+      "detail": {},
+      "state": "failed"
+     },
+     {
+      "__type__": "Trace",
+      "row": {
+       "cause_type": "prologue_failed",
+       "drafts_found": 0,
+       "duration_ms": 601000,
+       "editor_asked": 0,
+       "editor_invalid": 0,
+       "editor_kept": "original",
+       "editor_ms": "<t>",
+       "editor_no": 0,
+       "editor_revised": 0,
+       "editor_skip": "",
+       "event": "prologue",
+       "premise_checker_ms": "<t>",
+       "premise_count": 0,
+       "premise_tokens_in": 0,
+       "premise_tokens_out": 0,
+       "repair": 0,
+       "route": "fallback"
+      }
+     }
+    ]
+   },
+   {
+    "label": "after giveup",
+    "result": []
+   }
+  ]
+ },
+ "fallback_without_drafts_then_editor": {
+  "calls": [
+   {
+    "label": "prun.PrologueRun",
+    "result": {
+     "__type__": "PrologueRun"
+    }
+   },
+   {
+    "label": "run.start",
+    "result": [
+     {
+      "__type__": "WriteInput"
+     },
+     {
+      "__type__": "SendTurn",
+      "kind": "dispatch",
+      "model": "claude-fable-5-1",
+      "text": "Write the prologue now. The method is in `<WORK>/fallback_without_drafts_then_editor/skill/SKILL.md`, the input in `<WORK>/fallback_without_drafts_then_editor/tisch-01/prolog-eingabe.json`.\nCommission 2 drafts. Reply afterwards with only: started",
+      "timeout_s": 45.0
+     }
+    ]
+   },
+   {
+    "label": "run.on_turn_done",
+    "result": []
+   },
+   {
+    "label": "run.on_tick",
+    "result": []
+   },
+   {
+    "label": "draft wait is over",
+    "result": [
+     {
+      "__type__": "SnapshotScene",
+      "source": "szene.md"
+     },
+     {
+      "__type__": "SendTurn",
+      "kind": "fallback",
+      "model": "claude-fable-5-1",
+      "text": "No drafts are available. Work per the method in `<WORK>/fallback_without_drafts_then_editor/skill/SKILL.md`, with the input\n`<WORK>/fallback_without_drafts_then_editor/tisch-01/prolog-eingabe.json`, and write to `<WORK>/fallback_without_drafts_then_editor/tisch-01/szene.md`. Reply afterwards with only: done",
+      "timeout_s": 120.0
+     },
+     {
+      "__type__": "State",
+      "detail": {},
+      "state": "late"
+     }
+    ]
+   },
+   {
+    "label": "run.on_turn_done",
+    "result": []
+   },
+   {
+    "label": "scene lands",
+    "result": [
+     {
+      "__type__": "RunEditor",
+      "genre": "Satire",
+      "prologue_text": "At dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\n\nKeeper: You are late, and the last boat is already tied.\n\nFerryman: The tide was late first, so I only followed it.\n\nCartographer: Does either of you know where this channel leads?\n\nKeeper: It leads to the lantern that nobody counts anymore.\n\nFerryman: Then count it again, and we will see whose number is right.\n\nCartographer: I will draw it as it is, not as the office wants it.\n\nKeeper: Then draw it quickly, the bell will ring again soon.\n\nFerryman: And this time we will not pretend to hear nothing.\n\n…",
+      "question_ids": null,
+      "round": 1,
+      "timeout_s": 45.0
+     }
+    ]
+   },
+   {
+    "label": "run.on_editor_done",
+    "result": [
+     {
+      "__type__": "SnapshotScene",
+      "source": "szene.md"
+     },
+     {
+      "__type__": "State",
+      "detail": {},
+      "state": "ready"
+     },
+     {
+      "__type__": "Trace",
+      "row": {
+       "cause_type": "prologue_ready",
+       "cliche_count": 0,
+       "drafts_found": 0,
+       "duration_ms": 450000,
+       "editor_asked": 4,
+       "editor_invalid": 0,
+       "editor_kept": "original",
+       "editor_ms": "<t>",
+       "editor_no": 0,
+       "editor_revised": 0,
+       "editor_skip": "",
+       "event": "prologue",
+       "lang_checked": 1,
+       "lang_mismatch": 0,
+       "links_verified": 2,
+       "over_length": 0,
+       "placeholder_leak": 0,
+       "premise_checker_ms": "<t>",
+       "premise_count": 0,
+       "premise_tokens_in": 0,
+       "premise_tokens_out": 0,
+       "repair": 0,
+       "repeat_word_count": 5,
+       "route": "fallback",
+       "verbatim_unverified": 0,
+       "violations": 0
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "pairwise_unreachable_degrades_to_pick": {
+  "calls": [
+   {
+    "label": "prun.PrologueRun",
+    "result": {
+     "__type__": "PrologueRun"
+    }
+   },
+   {
+    "label": "run.start",
+    "result": [
+     {
+      "__type__": "WriteInput"
+     },
+     {
+      "__type__": "SendTurn",
+      "kind": "dispatch",
+      "model": "claude-fable-5-1",
+      "text": "Write the prologue now. The method is in `<WORK>/pairwise_unreachable_degrades_to_pick/skill/SKILL.md`, the input in `<WORK>/pairwise_unreachable_degrades_to_pick/tisch-01/prolog-eingabe.json`.\nCommission 2 drafts. Reply afterwards with only: started",
+      "timeout_s": 45.0
+     }
+    ]
+   },
+   {
+    "label": "run.on_turn_done",
+    "result": []
+   },
+   {
+    "label": "run.on_tick",
+    "result": [
+     {
+      "__type__": "ReadDrafts",
+      "draft_ids": [
+       1,
+       2
+      ]
+     }
+    ]
+   },
+   {
+    "label": "run.on_drafts_read",
+    "result": [
+     {
+      "__type__": "RunSelectEditor",
+      "drafts": [
+       [
+        1,
+        "At dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\n\nKeeper: You are late, and the last boat is already tied.\n\nFerryman: The tide was late first, so I only followed it.\n\nCartographer: Does either of you know where this channel leads?\n\nKeeper: It leads to the lantern that nobody counts anymore.\n\nFerryman: Then count it again, and we will see whose number is right.\n\nCartographer: I will draw it as it is, not as the office wants it.\n\nKeeper: Then draw it quickly, the bell will ring again soon.\n\nFerryman: And this time we will not pretend to hear nothing.\n\n…",
+        "Satire"
+       ],
+       [
+        2,
+        "At dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\n\nKeeper: You are late, and the last boat is already tied.\n\nFerryman: The tide was late first, so I only followed it.\n\nCartographer: Does either of you know where this channel leads?\n\nKeeper: It leads to the lantern that nobody counts anymore.\n\nFerryman: Then count it again, and we will see whose number is right.\n\nCartographer: I will draw it as it is, not as the office wants it.\n\nKeeper: Then draw it quickly, the bell will ring again soon.\n\nFerryman: And this time we will not pretend to hear nothing.\n\n…",
+        "Premiere"
+       ]
+      ],
+      "timeout_s": 45.0
+     }
+    ]
+   },
+   {
+    "label": "run.on_select_editor_done",
+    "result": [
+     {
+      "__type__": "RunPairwise",
+      "draft_a": 1,
+      "draft_b": 2,
+      "genre_a": "Satire",
+      "genre_b": "Premiere",
+      "text_a": "At dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\n\nKeeper: You are late, and the last boat is already tied.\n\nFerryman: The tide was late first, so I only followed it.\n\nCartographer: Does either of you know where this channel leads?\n\nKeeper: It leads to the lantern that nobody counts anymore.\n\nFerryman: Then count it again, and we will see whose number is right.\n\nCartographer: I will draw it as it is, not as the office wants it.\n\nKeeper: Then draw it quickly, the bell will ring again soon.\n\nFerryman: And this time we will not pretend to hear nothing.\n\n…",
+      "text_b": "At dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\n\nKeeper: You are late, and the last boat is already tied.\n\nFerryman: The tide was late first, so I only followed it.\n\nCartographer: Does either of you know where this channel leads?\n\nKeeper: It leads to the lantern that nobody counts anymore.\n\nFerryman: Then count it again, and we will see whose number is right.\n\nCartographer: I will draw it as it is, not as the office wants it.\n\nKeeper: Then draw it quickly, the bell will ring again soon.\n\nFerryman: And this time we will not pretend to hear nothing.\n\n…",
+      "timeout_s": 45.0
+     }
+    ]
+   },
+   {
+    "label": "run.on_pairwise_done",
+    "result": [
+     {
+      "__type__": "SnapshotScene",
+      "source": "szene.md"
+     },
+     {
+      "__type__": "SendTurn",
+      "kind": "pick",
+      "model": "claude-fable-5-1",
+      "text": "The drafts are ready: <WORK>/pairwise_unreachable_degrades_to_pick/tisch-01/entwurf-1.md, <WORK>/pairwise_unreachable_degrades_to_pick/tisch-01/entwurf-2.md. Choose per the method in `<WORK>/pairwise_unreachable_degrades_to_pick/skill/SKILL.md` and write the\nresult to `<WORK>/pairwise_unreachable_degrades_to_pick/tisch-01/szene.md`. Reply afterwards with only: done",
+      "timeout_s": 60.0
+     }
+    ]
+   },
+   {
+    "label": "run.on_turn_done",
+    "result": []
+   },
+   {
+    "label": "run.on_tick",
+    "result": [
+     {
+      "__type__": "RunEditor",
+      "genre": "Satire",
+      "prologue_text": "At dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\n\nKeeper: You are late, and the last boat is already tied.\n\nFerryman: The tide was late first, so I only followed it.\n\nCartographer: Does either of you know where this channel leads?\n\nKeeper: It leads to the lantern that nobody counts anymore.\n\nFerryman: Then count it again, and we will see whose number is right.\n\nCartographer: I will draw it as it is, not as the office wants it.\n\nKeeper: Then draw it quickly, the bell will ring again soon.\n\nFerryman: And this time we will not pretend to hear nothing.\n\n…",
+      "question_ids": null,
+      "round": 1,
+      "timeout_s": 45.0
+     }
+    ]
+   }
+  ]
+ },
+ "premise_step_failures": {
+  "calls": [
+   {
+    "label": "prun.PrologueRun",
+    "result": {
+     "__type__": "PrologueRun"
+    }
+   },
+   {
+    "label": "run.start",
+    "result": [
+     {
+      "__type__": "WriteInput"
+     },
+     {
+      "__type__": "SendTurn",
+      "kind": "premises",
+      "model": "claude-fable-5-1",
+      "text": "Your table's setting is settled. Draft five premises for the prologue now, per the method\nin `<WORK>/premise_step_failures/skill/SKILL.md`, section \"Writing premises\", with the input `<WORK>/premise_step_failures/tisch-01/prolog-eingabe.json`. Write them to\n`<WORK>/premise_step_failures/tisch-01/praemissen.md`. Reply afterwards with only: written",
+      "timeout_s": 150.0
+     }
+    ]
+   },
+   {
+    "label": "premises turn failed",
+    "result": [
+     {
+      "__type__": "SendTurn",
+      "kind": "dispatch",
+      "model": "claude-fable-5-1",
+      "text": "Write the prologue now. The method is in `<WORK>/premise_step_failures/skill/SKILL.md`, the input in `<WORK>/premise_step_failures/tisch-01/prolog-eingabe.json`.\nCommission 2 drafts. Reply afterwards with only: started",
+      "timeout_s": 45.0
+     }
+    ]
+   },
+   {
+    "label": "prun.PrologueRun",
+    "result": {
+     "__type__": "PrologueRun"
+    }
+   },
+   {
+    "label": "run2.start",
+    "result": [
+     {
+      "__type__": "WriteInput"
+     },
+     {
+      "__type__": "SendTurn",
+      "kind": "premises",
+      "model": "claude-fable-5-1",
+      "text": "Your table's setting is settled. Draft five premises for the prologue now, per the method\nin `<WORK>/premise_step_failures/skill/SKILL.md`, section \"Writing premises\", with the input `<WORK>/premise_step_failures/tisch-01/prolog-eingabe.json`. Write them to\n`<WORK>/premise_step_failures/tisch-01/praemissen.md`. Reply afterwards with only: written",
+      "timeout_s": 150.0
+     }
+    ]
+   },
+   {
+    "label": "run2.on_turn_done",
+    "result": [
+     {
+      "__type__": "ReadPremises"
+     }
+    ]
+   },
+   {
+    "label": "nothing written",
+    "result": [
+     {
+      "__type__": "SendTurn",
+      "kind": "dispatch",
+      "model": "claude-fable-5-1",
+      "text": "Write the prologue now. The method is in `<WORK>/premise_step_failures/skill/SKILL.md`, the input in `<WORK>/premise_step_failures/tisch-01/prolog-eingabe.json`.\nCommission 2 drafts. Reply afterwards with only: started",
+      "timeout_s": 45.0
+     }
+    ]
+   },
+   {
+    "label": "prun.PrologueRun",
+    "result": {
+     "__type__": "PrologueRun"
+    }
+   },
+   {
+    "label": "run3.start",
+    "result": [
+     {
+      "__type__": "WriteInput"
+     },
+     {
+      "__type__": "SendTurn",
+      "kind": "premises",
+      "model": "claude-fable-5-1",
+      "text": "Your table's setting is settled. Draft five premises for the prologue now, per the method\nin `<WORK>/premise_step_failures/skill/SKILL.md`, section \"Writing premises\", with the input `<WORK>/premise_step_failures/tisch-01/prolog-eingabe.json`. Write them to\n`<WORK>/premise_step_failures/tisch-01/praemissen.md`. Reply afterwards with only: written",
+      "timeout_s": 150.0
+     }
+    ]
+   },
+   {
+    "label": "run3.on_turn_done",
+    "result": [
+     {
+      "__type__": "ReadPremises"
+     }
+    ]
+   },
+   {
+    "label": "run3.on_premises_read",
+    "result": [
+     {
+      "__type__": "RunPremiseCheck",
+      "premises_text": "## First idea\nid: 1\ngenre: Satire\nfuture: Every tide gets a signed permit.\nconflict: The keeper refuses to sign for the sea.\nroles: Keeper, Ferryman\nfirst_deviation: The permit office moves onto the pier.\nending: The bell rings without a permit.\nquote: The harbour clock runs ten minutes slow\nquote: Nobody counts the lanterns anymore\n\n## Second idea\nid: 2\ngenre: Premiere\nfuture: A new channel is opened for one night.\nconflict: The cartographer wants it named, the ferryman wants it quiet.\nroles: Cartographer, Ferryman\nending: Nobody says the name.\nquote: The official map leaves out a whole channel\n\n## Third idea\nid: 3\ngenre: Satire\nfuture: The lantern count becomes a national sport.\nconflict: Counting is forbidden after dusk.\nroles: Keeper\n\n## A stray heading without a genre\nnote: this block is noise\n\n## Fifth idea\ngenre: Partnerschaft\nfuture: Two boats share one rope.\nconflict: Only one knot can hold.\nroles: Ferryman, Cartographer\n",
+      "timeout_s": 90.0
+     }
+    ]
+   },
+   {
+    "label": "checker produced nothing",
+    "result": [
+     {
+      "__type__": "SendTurn",
+      "kind": "dispatch",
+      "model": "claude-fable-5-1",
+      "text": "Write the prologue now. The method is in `<WORK>/premise_step_failures/skill/SKILL.md`, the input in `<WORK>/premise_step_failures/tisch-01/prolog-eingabe.json`.\nCommission 2 drafts. Reply afterwards with only: started",
+      "timeout_s": 45.0
+     }
+    ]
+   },
+   {
+    "label": "prun.PrologueRun",
+    "result": {
+     "__type__": "PrologueRun"
+    }
+   },
+   {
+    "label": "run4.start",
+    "result": [
+     {
+      "__type__": "WriteInput"
+     },
+     {
+      "__type__": "SendTurn",
+      "kind": "premises",
+      "model": "claude-fable-5-1",
+      "text": "Your table's setting is settled. Draft five premises for the prologue now, per the method\nin `<WORK>/premise_step_failures/skill/SKILL.md`, section \"Writing premises\", with the input `<WORK>/premise_step_failures/tisch-01/prolog-eingabe.json`. Write them to\n`<WORK>/premise_step_failures/tisch-01/praemissen.md`. Reply afterwards with only: written",
+      "timeout_s": 150.0
+     }
+    ]
+   },
+   {
+    "label": "run4.on_turn_done",
+    "result": [
+     {
+      "__type__": "ReadPremises"
+     }
+    ]
+   },
+   {
+    "label": "ppm.parse_premises",
+    "result": [
+     {
+      "__type__": "Premise",
+      "conflict": "The keeper refuses to sign for the sea.",
+      "ending": "The bell rings without a permit.",
+      "first_deviation": "The permit office moves onto the pier.",
+      "future": "Every tide gets a signed permit.",
+      "genre": "Satire",
+      "id": "1",
+      "order": 1,
+      "quotes": [
+       "The harbour clock runs ten minutes slow",
+       "Nobody counts the lanterns anymore"
+      ],
+      "roles": "Keeper, Ferryman"
+     },
+     {
+      "__type__": "Premise",
+      "conflict": "The cartographer wants it named, the ferryman wants it quiet.",
+      "ending": "Nobody says the name.",
+      "first_deviation": "",
+      "future": "A new channel is opened for one night.",
+      "genre": "Premiere",
+      "id": "2",
+      "order": 2,
+      "quotes": [
+       "The official map leaves out a whole channel"
+      ],
+      "roles": "Cartographer, Ferryman"
+     },
+     {
+      "__type__": "Premise",
+      "conflict": "Counting is forbidden after dusk.",
+      "ending": "",
+      "first_deviation": "",
+      "future": "The lantern count becomes a national sport.",
+      "genre": "Satire",
+      "id": "3",
+      "order": 3,
+      "quotes": [],
+      "roles": "Keeper"
+     },
+     {
+      "__type__": "Premise",
+      "conflict": "Only one knot can hold.",
+      "ending": "",
+      "first_deviation": "",
+      "future": "Two boats share one rope.",
+      "genre": "Partnerschaft",
+      "id": "5",
+      "order": 5,
+      "quotes": [],
+      "roles": "Ferryman, Cartographer"
+     }
+    ]
+   },
+   {
+    "label": "next best",
+    "result": [
+     {
+      "__type__": "WriteGenreWahl",
+      "text": "## Entwurf 1\ngenre: Satire\nconflict: The keeper refuses to sign for the sea.\nquote: The harbour clock runs ten minutes slow\n\n## Entwurf 2\ngenre: Premiere\nconflict: The cartographer wants it named, the ferryman wants it quiet.\nquote: The official map leaves out a whole channel\n"
+     },
+     {
+      "__type__": "SendTurn",
+      "kind": "dispatch",
+      "model": "claude-fable-5-1",
+      "text": "Write the prologue now. The method is in `<WORK>/premise_step_failures/skill/SKILL.md`, the input in `<WORK>/premise_step_failures/tisch-01/prolog-eingabe.json`.\nCommission 2 drafts. Reply afterwards with only: started",
+      "timeout_s": 45.0
+     }
+    ]
+   }
+  ]
+ },
+ "profile_orchestrated_run": {
+  "calls": [
+   {
+    "label": "prof.ProfileOrchestratedRun",
+    "result": {
+     "__type__": "ProfileOrchestratedRun"
+    }
+   },
+   {
+    "label": "run.start",
+    "result": [
+     {
+      "__type__": "WriteInput"
+     },
+     {
+      "__type__": "SendTurn",
+      "kind": "start",
+      "model": "claude-opus-5-5",
+      "text": "Schreibe den Prolog für Tisch 01. Folge dem Skill unter <WORK>/instance/profiles/main/skills/prolog/SKILL.md. Eingabe: <WORK>/profile_orchestrated_run/tisch-01/prolog-eingabe.json. Zeitbudget insgesamt: 600s. Schreibe das Ergebnis nach <WORK>/profile_orchestrated_run/tisch-01/szene.md. Antworte danach mit genau einer Zeile: done oder fallback: <Grund>",
+      "timeout_s": 600.0
+     }
+    ]
+   },
+   {
+    "label": "run.on_turn_done",
+    "result": []
+   },
+   {
+    "label": "waiting",
+    "result": []
+   },
+   {
+    "label": "late",
+    "result": [
+     {
+      "__type__": "State",
+      "detail": {},
+      "state": "late"
+     }
+    ]
+   },
+   {
+    "label": "scene appears",
+    "result": [
+     {
+      "__type__": "SnapshotScene",
+      "source": "szene.md"
+     },
+     {
+      "__type__": "State",
+      "detail": {},
+      "state": "ready"
+     },
+     {
+      "__type__": "Trace",
+      "row": {
+       "cause_type": "prologue_ready",
+       "cliche_count": 0,
+       "duration_ms": 420000,
+       "event": "prologue",
+       "lang_checked": 1,
+       "lang_mismatch": 0,
+       "links_verified": 2,
+       "over_length": 0,
+       "placeholder_leak": 0,
+       "repeat_word_count": 5,
+       "route": "profiles",
+       "verbatim_unverified": 0,
+       "violations": 0
+      }
+     }
+    ]
+   },
+   {
+    "label": "finished",
+    "result": []
+   },
+   {
+    "label": "prof.ProfileOrchestratedRun",
+    "result": {
+     "__type__": "ProfileOrchestratedRun"
+    }
+   },
+   {
+    "label": "run2.start",
+    "result": [
+     {
+      "__type__": "WriteInput"
+     },
+     {
+      "__type__": "SendTurn",
+      "kind": "start",
+      "model": "claude-opus-5-5",
+      "text": "Schreibe den Prolog für Tisch 01. Folge dem Skill unter <WORK>/instance/profiles/main/skills/prolog/SKILL.md. Eingabe: <WORK>/profile_orchestrated_run/tisch-01/prolog-eingabe.json. Zeitbudget insgesamt: 600s. Schreibe das Ergebnis nach <WORK>/profile_orchestrated_run/tisch-01/szene.md. Antworte danach mit genau einer Zeile: done oder fallback: <Grund>",
+      "timeout_s": 600.0
+     }
+    ]
+   },
+   {
+    "label": "turn failed",
+    "result": [
+     {
+      "__type__": "State",
+      "detail": {},
+      "state": "failed"
+     },
+     {
+      "__type__": "Trace",
+      "row": {
+       "cause_type": "prologue_failed",
+       "duration_ms": 10000,
+       "event": "prologue",
+       "route": "profiles"
+      }
+     }
+    ]
+   },
+   {
+    "label": "prof.ProfileOrchestratedRun",
+    "result": {
+     "__type__": "ProfileOrchestratedRun"
+    }
+   },
+   {
+    "label": "run3.start",
+    "result": [
+     {
+      "__type__": "WriteInput"
+     },
+     {
+      "__type__": "SendTurn",
+      "kind": "start",
+      "model": "claude-opus-5-5",
+      "text": "Schreibe den Prolog für Tisch 01. Folge dem Skill unter <WORK>/instance/profiles/main/skills/prolog/SKILL.md. Eingabe: <WORK>/profile_orchestrated_run/tisch-01/prolog-eingabe.json. Zeitbudget insgesamt: 600s. Schreibe das Ergebnis nach <WORK>/profile_orchestrated_run/tisch-01/szene.md. Antworte danach mit genau einer Zeile: done oder fallback: <Grund>",
+      "timeout_s": 600.0
+     }
+    ]
+   },
+   {
+    "label": "run3.on_turn_done",
+    "result": []
+   },
+   {
+    "label": "giveup",
+    "result": [
+     {
+      "__type__": "State",
+      "detail": {},
+      "state": "late"
+     },
+     {
+      "__type__": "State",
+      "detail": {},
+      "state": "failed"
+     },
+     {
+      "__type__": "Trace",
+      "row": {
+       "cause_type": "prologue_failed",
+       "duration_ms": 601000,
+       "event": "prologue",
+       "route": "profiles"
+      }
+     }
+    ]
+   },
+   {
+    "label": "run3.on_editor_done",
+    "result": []
+   },
+   {
+    "label": "run3.on_drafts_read",
+    "result": []
+   },
+   {
+    "label": "run3.on_select_editor_done",
+    "result": []
+   },
+   {
+    "label": "run3.on_pairwise_done",
+    "result": []
+   }
+  ]
+ },
+ "repair_once": {
+  "calls": [
+   {
+    "label": "prun.PrologueRun",
+    "result": {
+     "__type__": "PrologueRun"
+    }
+   },
+   {
+    "label": "run.start",
+    "result": [
+     {
+      "__type__": "WriteInput"
+     },
+     {
+      "__type__": "SnapshotScene",
+      "source": "szene.md"
+     },
+     {
+      "__type__": "SendTurn",
+      "kind": "fallback",
+      "model": "claude-fable-5-1",
+      "text": "No drafts are available. Work per the method in `<WORK>/repair_once/skill/SKILL.md`, with the input\n`<WORK>/repair_once/tisch-01/prolog-eingabe.json`, and write to `<WORK>/repair_once/tisch-01/szene.md`. Reply afterwards with only: done",
+      "timeout_s": 120.0
+     }
+    ]
+   },
+   {
+    "label": "run.on_turn_done",
+    "result": []
+   },
+   {
+    "label": "violations",
+    "result": [
+     {
+      "__type__": "SnapshotScene",
+      "source": "szene.md"
+     },
+     {
+      "__type__": "SendTurn",
+      "kind": "repair",
+      "model": "claude-fable-5-1",
+      "text": "The prologue in `<WORK>/repair_once/tisch-01/szene.md` violates these rules: There is a placeholder like P1 in the text. Replace it with the role's short. Work per the method in\n`<WORK>/repair_once/skill/SKILL.md`. Reply afterwards with only: done",
+      "timeout_s": 45.0
+     }
+    ]
+   },
+   {
+    "label": "run.on_turn_done",
+    "result": []
+   },
+   {
+    "label": "still violating",
+    "result": [
+     {
+      "__type__": "SnapshotScene",
+      "source": "szene.md"
+     },
+     {
+      "__type__": "State",
+      "detail": {},
+      "state": "ready"
+     },
+     {
+      "__type__": "Trace",
+      "row": {
+       "cause_type": "prologue_ready",
+       "cliche_count": 0,
+       "drafts_found": 0,
+       "duration_ms": 70000,
+       "editor_asked": 0,
+       "editor_invalid": 0,
+       "editor_kept": "original",
+       "editor_ms": "<t>",
+       "editor_no": 0,
+       "editor_revised": 0,
+       "editor_skip": "",
+       "event": "prologue",
+       "lang_checked": 1,
+       "lang_mismatch": 0,
+       "links_verified": 2,
+       "over_length": 0,
+       "placeholder_leak": 1,
+       "premise_checker_ms": "<t>",
+       "premise_count": 0,
+       "premise_tokens_in": 0,
+       "premise_tokens_out": 0,
+       "repair": 1,
+       "repeat_word_count": 3,
+       "route": "fallback",
+       "verbatim_unverified": 0,
+       "violations": 1
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "revision_deadline": {
+  "calls": [
+   {
+    "label": "prun.PrologueRun",
+    "result": {
+     "__type__": "PrologueRun"
+    }
+   },
+   {
+    "label": "run.start",
+    "result": [
+     {
+      "__type__": "WriteInput"
+     },
+     {
+      "__type__": "SnapshotScene",
+      "source": "szene.md"
+     },
+     {
+      "__type__": "SendTurn",
+      "kind": "fallback",
+      "model": "claude-fable-5-1",
+      "text": "No drafts are available. Work per the method in `<WORK>/revision_deadline/skill/SKILL.md`, with the input\n`<WORK>/revision_deadline/tisch-01/prolog-eingabe.json`, and write to `<WORK>/revision_deadline/tisch-01/szene.md`. Reply afterwards with only: done",
+      "timeout_s": 120.0
+     }
+    ]
+   },
+   {
+    "label": "run.on_turn_done",
+    "result": []
+   },
+   {
+    "label": "run.on_tick",
+    "result": [
+     {
+      "__type__": "RunEditor",
+      "genre": "Satire",
+      "prologue_text": "At dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\n\nKeeper: You are late, and the last boat is already tied.\n\nFerryman: The tide was late first, so I only followed it.\n\nCartographer: Does either of you know where this channel leads?\n\nKeeper: It leads to the lantern that nobody counts anymore.\n\nFerryman: Then count it again, and we will see whose number is right.\n\nCartographer: I will draw it as it is, not as the office wants it.\n\nKeeper: Then draw it quickly, the bell will ring again soon.\n\nFerryman: And this time we will not pretend to hear nothing.\n\n…",
+      "question_ids": null,
+      "round": 1,
+      "timeout_s": 45.0
+     }
+    ]
+   },
+   {
+    "label": "run.on_editor_done",
+    "result": [
+     {
+      "__type__": "SnapshotScene",
+      "source": "szene.md"
+     },
+     {
+      "__type__": "SendTurn",
+      "kind": "revise",
+      "model": "claude-fable-5-1",
+      "text": "These changes are recommended for `<WORK>/revision_deadline/tisch-01/szene.md`: - Be more concrete.. Work per the method in\n`<WORK>/revision_deadline/skill/SKILL.md` and have the result written to `<WORK>/revision_deadline/tisch-01/szene-revise.md`. Reply afterwards with only:\nstarted",
+      "timeout_s": 45.0
+     }
+    ]
+   },
+   {
+    "label": "run.on_turn_done",
+    "result": []
+   },
+   {
+    "label": "no revision yet",
+    "result": []
+   },
+   {
+    "label": "deadline passed",
+    "result": [
+     {
+      "__type__": "SnapshotScene",
+      "source": "szene.md"
+     },
+     {
+      "__type__": "State",
+      "detail": {},
+      "state": "ready"
+     },
+     {
+      "__type__": "Trace",
+      "row": {
+       "cause_type": "prologue_ready",
+       "cliche_count": 0,
+       "drafts_found": 0,
+       "duration_ms": 575000,
+       "editor_asked": 4,
+       "editor_invalid": 0,
+       "editor_kept": "original",
+       "editor_ms": "<t>",
+       "editor_no": 1,
+       "editor_revised": 0,
+       "editor_skip": "revise_late",
+       "event": "prologue",
+       "lang_checked": 1,
+       "lang_mismatch": 0,
+       "links_verified": 2,
+       "over_length": 0,
+       "placeholder_leak": 0,
+       "premise_checker_ms": "<t>",
+       "premise_count": 0,
+       "premise_tokens_in": 0,
+       "premise_tokens_out": 0,
+       "repair": 0,
+       "repeat_word_count": 5,
+       "route": "fallback",
+       "verbatim_unverified": 0,
+       "violations": 0
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "selection_by_count_then_revision": {
+  "calls": [
+   {
+    "label": "prun.PrologueRun",
+    "result": {
+     "__type__": "PrologueRun"
+    }
+   },
+   {
+    "label": "run.start",
+    "result": [
+     {
+      "__type__": "WriteInput"
+     },
+     {
+      "__type__": "SendTurn",
+      "kind": "premises",
+      "model": "claude-fable-5-1",
+      "text": "Your table's setting is settled. Draft five premises for the prologue now, per the method\nin `<WORK>/selection_by_count_then_revision/skill/SKILL.md`, section \"Writing premises\", with the input `<WORK>/selection_by_count_then_revision/tisch-01/prolog-eingabe.json`. Write them to\n`<WORK>/selection_by_count_then_revision/tisch-01/praemissen.md`. Reply afterwards with only: written",
+      "timeout_s": 150.0
+     }
+    ]
+   },
+   {
+    "label": "run.on_turn_done",
+    "result": [
+     {
+      "__type__": "ReadPremises"
+     }
+    ]
+   },
+   {
+    "label": "run.on_premises_read",
+    "result": [
+     {
+      "__type__": "RunPremiseCheck",
+      "premises_text": "## First idea\nid: 1\ngenre: Satire\nfuture: Every tide gets a signed permit.\nconflict: The keeper refuses to sign for the sea.\nroles: Keeper, Ferryman\nfirst_deviation: The permit office moves onto the pier.\nending: The bell rings without a permit.\nquote: The harbour clock runs ten minutes slow\nquote: Nobody counts the lanterns anymore\n\n## Second idea\nid: 2\ngenre: Premiere\nfuture: A new channel is opened for one night.\nconflict: The cartographer wants it named, the ferryman wants it quiet.\nroles: Cartographer, Ferryman\nending: Nobody says the name.\nquote: The official map leaves out a whole channel\n\n## Third idea\nid: 3\ngenre: Satire\nfuture: The lantern count becomes a national sport.\nconflict: Counting is forbidden after dusk.\nroles: Keeper\n\n## A stray heading without a genre\nnote: this block is noise\n\n## Fifth idea\ngenre: Partnerschaft\nfuture: Two boats share one rope.\nconflict: Only one knot can hold.\nroles: Ferryman, Cartographer\n",
+      "timeout_s": 90.0
+     }
+    ]
+   },
+   {
+    "label": "ppm.parse_premises",
+    "result": [
+     {
+      "__type__": "Premise",
+      "conflict": "The keeper refuses to sign for the sea.",
+      "ending": "The bell rings without a permit.",
+      "first_deviation": "The permit office moves onto the pier.",
+      "future": "Every tide gets a signed permit.",
+      "genre": "Satire",
+      "id": "1",
+      "order": 1,
+      "quotes": [
+       "The harbour clock runs ten minutes slow",
+       "Nobody counts the lanterns anymore"
+      ],
+      "roles": "Keeper, Ferryman"
+     },
+     {
+      "__type__": "Premise",
+      "conflict": "The cartographer wants it named, the ferryman wants it quiet.",
+      "ending": "Nobody says the name.",
+      "first_deviation": "",
+      "future": "A new channel is opened for one night.",
+      "genre": "Premiere",
+      "id": "2",
+      "order": 2,
+      "quotes": [
+       "The official map leaves out a whole channel"
+      ],
+      "roles": "Cartographer, Ferryman"
+     },
+     {
+      "__type__": "Premise",
+      "conflict": "Counting is forbidden after dusk.",
+      "ending": "",
+      "first_deviation": "",
+      "future": "The lantern count becomes a national sport.",
+      "genre": "Satire",
+      "id": "3",
+      "order": 3,
+      "quotes": [],
+      "roles": "Keeper"
+     },
+     {
+      "__type__": "Premise",
+      "conflict": "Only one knot can hold.",
+      "ending": "",
+      "first_deviation": "",
+      "future": "Two boats share one rope.",
+      "genre": "Partnerschaft",
+      "id": "5",
+      "order": 5,
+      "quotes": [],
+      "roles": "Ferryman, Cartographer"
+     }
+    ]
+   },
+   {
+    "label": "run.on_premise_check_done",
+    "result": [
+     {
+      "__type__": "WriteGenreWahl",
+      "text": "## Entwurf 1\ngenre: Satire\nconflict: The keeper refuses to sign for the sea.\nquote: The harbour clock runs ten minutes slow\n\n## Entwurf 2\ngenre: Premiere\nconflict: The cartographer wants it named, the ferryman wants it quiet.\nquote: The official map leaves out a whole channel\n"
+     },
+     {
+      "__type__": "SendTurn",
+      "kind": "dispatch",
+      "model": "claude-fable-5-1",
+      "text": "Write the prologue now. The method is in `<WORK>/selection_by_count_then_revision/skill/SKILL.md`, the input in `<WORK>/selection_by_count_then_revision/tisch-01/prolog-eingabe.json`.\nCommission 2 drafts. Condition for draft 1: keep the bell Reply afterwards with only: started",
+      "timeout_s": 45.0
+     }
+    ]
+   },
+   {
+    "label": "run.on_turn_done",
+    "result": []
+   },
+   {
+    "label": "no drafts yet",
+    "result": []
+   },
+   {
+    "label": "both drafts",
+    "result": [
+     {
+      "__type__": "ReadDrafts",
+      "draft_ids": [
+       1,
+       2
+      ]
+     }
+    ]
+   },
+   {
+    "label": "run.on_drafts_read",
+    "result": [
+     {
+      "__type__": "RunSelectEditor",
+      "drafts": [
+       [
+        1,
+        "At dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\n\nKeeper: You are late, and the last boat is already tied.\n\nFerryman: The tide was late first, so I only followed it.\n\nCartographer: Does either of you know where this channel leads?\n\nKeeper: It leads to the lantern that nobody counts anymore.\n\nFerryman: Then count it again, and we will see whose number is right.\n\nCartographer: I will draw it as it is, not as the office wants it.\n\nKeeper: Then draw it quickly, the bell will ring again soon.\n\nFerryman: And this time we will not pretend to hear nothing.\n\n…",
+        "Satire"
+       ],
+       [
+        2,
+        "At dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\n\nKeeper: You are late, and the last boat is already tied.\n\nFerryman: The tide was late first, so I only followed it.\n\nCartographer: Does either of you know where this channel leads?\n\nKeeper: It leads to the lantern that nobody counts anymore.\n\nFerryman: Then count it again, and we will see whose number is right.\n\nCartographer: I will draw it as it is, not as the office wants it.\n\nKeeper: Then draw it quickly, the bell will ring again soon.\n\nFerryman: And this time we will not pretend to hear nothing.\n\n…",
+        "Premiere"
+       ]
+      ],
+      "timeout_s": 45.0
+     }
+    ]
+   },
+   {
+    "label": "run.on_select_editor_done",
+    "result": [
+     {
+      "__type__": "CopyDraftToScene",
+      "draft_id": 2
+     }
+    ]
+   },
+   {
+    "label": "winner copied",
+    "result": [
+     {
+      "__type__": "SnapshotScene",
+      "source": "szene.md"
+     },
+     {
+      "__type__": "SendTurn",
+      "kind": "revise",
+      "model": "claude-fable-5-1",
+      "text": "These changes are recommended for `<WORK>/selection_by_count_then_revision/tisch-01/szene.md`: - Be more concrete.. Work per the method in\n`<WORK>/selection_by_count_then_revision/skill/SKILL.md` and have the result written to `<WORK>/selection_by_count_then_revision/tisch-01/szene-revise.md`. Reply afterwards with only:\nstarted",
+      "timeout_s": 45.0
+     }
+    ]
+   },
+   {
+    "label": "run.on_turn_done",
+    "result": []
+   },
+   {
+    "label": "revision landed",
+    "result": [
+     {
+      "__type__": "RunEditor",
+      "genre": "Premiere",
+      "prologue_text": "At dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\n\nKeeper: You are late, and the last boat is already tied.\n\nFerryman: The tide was late first, so I only followed it.\n\nCartographer: Does either of you know where this channel leads?\n\nKeeper: It leads to the lantern that nobody counts anymore.\n\nFerryman: Then count it again, and we will see whose number is right.\n\nCartographer: I will draw it as it is, not as the office wants it.\n\nKeeper: Then draw it quickly, the bell will ring again soon.\n\nFerryman: And this time nobody pretends to hear nothing.\n\n…",
+      "question_ids": [
+       "u1"
+      ],
+      "round": 2,
+      "timeout_s": 45.0
+     }
+    ]
+   },
+   {
+    "label": "run.on_editor_done",
+    "result": [
+     {
+      "__type__": "SnapshotScene",
+      "source": "szene-revise.md"
+     },
+     {
+      "__type__": "State",
+      "detail": {
+       "source": "szene-revise.md"
+      },
+      "state": "ready"
+     },
+     {
+      "__type__": "Trace",
+      "row": {
+       "cause_type": "prologue_ready",
+       "cliche_count": 0,
+       "drafts_found": 2,
+       "duration_ms": 210000,
+       "editor_asked": 4,
+       "editor_invalid": 0,
+       "editor_invalid_1": 0,
+       "editor_invalid_2": 0,
+       "editor_kept": "revised",
+       "editor_ms": "<t>",
+       "editor_no": 1,
+       "editor_no_1": 2,
+       "editor_no_2": 1,
+       "editor_revised": 1,
+       "editor_skip": "",
+       "event": "prologue",
+       "lang_checked": 1,
+       "lang_mismatch": 0,
+       "links_verified": 2,
+       "over_length": 0,
+       "placeholder_leak": 0,
+       "premise_checker_ms": "<t>",
+       "premise_chosen_1": 1,
+       "premise_chosen_2": 2,
+       "premise_chosen_by": "checker",
+       "premise_count": 4,
+       "premise_genre1": "satire",
+       "premise_genre2": "premiere",
+       "premise_keep_count": 2,
+       "premise_tokens_in": 11,
+       "premise_tokens_out": 7,
+       "repair": 0,
+       "repeat_word_count": 5,
+       "route": "select",
+       "selected": 2,
+       "selected_by": "count",
+       "verbatim_unverified": 0,
+       "violations": 0
+      }
+     }
+    ]
+   },
+   {
+    "label": "done stays done",
+    "result": []
+   }
+  ]
+ },
+ "selection_pairwise_consistent": {
+  "calls": [
+   {
+    "label": "prun.PrologueRun",
+    "result": {
+     "__type__": "PrologueRun"
+    }
+   },
+   {
+    "label": "run.start",
+    "result": [
+     {
+      "__type__": "WriteInput"
+     },
+     {
+      "__type__": "SendTurn",
+      "kind": "dispatch",
+      "model": "claude-fable-5-1",
+      "text": "Write the prologue now. The method is in `<WORK>/selection_pairwise_consistent/skill/SKILL.md`, the input in `<WORK>/selection_pairwise_consistent/tisch-01/prolog-eingabe.json`.\nCommission 2 drafts. Reply afterwards with only: started",
+      "timeout_s": 45.0
+     }
+    ]
+   },
+   {
+    "label": "run.on_turn_done",
+    "result": []
+   },
+   {
+    "label": "run.on_tick",
+    "result": [
+     {
+      "__type__": "ReadDrafts",
+      "draft_ids": [
+       1,
+       2
+      ]
+     }
+    ]
+   },
+   {
+    "label": "run.on_drafts_read",
+    "result": [
+     {
+      "__type__": "RunSelectEditor",
+      "drafts": [
+       [
+        1,
+        "At dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\n\nKeeper: You are late, and the last boat is already tied.\n\nFerryman: The tide was late first, so I only followed it.\n\nCartographer: Does either of you know where this channel leads?\n\nKeeper: It leads to the lantern that nobody counts anymore.\n\nFerryman: Then count it again, and we will see whose number is right.\n\nCartographer: I will draw it as it is, not as the office wants it.\n\nKeeper: Then draw it quickly, the bell will ring again soon.\n\nFerryman: And this time we will not pretend to hear nothing.\n\n…",
+        "Satire"
+       ],
+       [
+        2,
+        "At dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\n\nKeeper: You are late, and the last boat is already tied.\n\nFerryman: The tide was late first, so I only followed it.\n\nCartographer: Does either of you know where this channel leads?\n\nKeeper: It leads to the lantern that nobody counts anymore.\n\nFerryman: Then count it again, and we will see whose number is right.\n\nCartographer: I will draw it as it is, not as the office wants it.\n\nKeeper: Then draw it quickly, the bell will ring again soon.\n\nFerryman: And this time we will not pretend to hear nothing.\n\n…",
+        "Premiere"
+       ]
+      ],
+      "timeout_s": 45.0
+     }
+    ]
+   },
+   {
+    "label": "run.on_select_editor_done",
+    "result": [
+     {
+      "__type__": "RunPairwise",
+      "draft_a": 1,
+      "draft_b": 2,
+      "genre_a": "Satire",
+      "genre_b": "Premiere",
+      "text_a": "At dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\n\nKeeper: You are late, and the last boat is already tied.\n\nFerryman: The tide was late first, so I only followed it.\n\nCartographer: Does either of you know where this channel leads?\n\nKeeper: It leads to the lantern that nobody counts anymore.\n\nFerryman: Then count it again, and we will see whose number is right.\n\nCartographer: I will draw it as it is, not as the office wants it.\n\nKeeper: Then draw it quickly, the bell will ring again soon.\n\nFerryman: And this time we will not pretend to hear nothing.\n\n…",
+      "text_b": "At dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\n\nKeeper: You are late, and the last boat is already tied.\n\nFerryman: The tide was late first, so I only followed it.\n\nCartographer: Does either of you know where this channel leads?\n\nKeeper: It leads to the lantern that nobody counts anymore.\n\nFerryman: Then count it again, and we will see whose number is right.\n\nCartographer: I will draw it as it is, not as the office wants it.\n\nKeeper: Then draw it quickly, the bell will ring again soon.\n\nFerryman: And this time we will not pretend to hear nothing.\n\n…",
+      "timeout_s": 45.0
+     }
+    ]
+   },
+   {
+    "label": "run.on_pairwise_done",
+    "result": [
+     {
+      "__type__": "CopyDraftToScene",
+      "draft_id": 2
+     }
+    ]
+   },
+   {
+    "label": "run.on_tick",
+    "result": [
+     {
+      "__type__": "SnapshotScene",
+      "source": "szene.md"
+     },
+     {
+      "__type__": "State",
+      "detail": {},
+      "state": "ready"
+     },
+     {
+      "__type__": "Trace",
+      "row": {
+       "cause_type": "prologue_ready",
+       "cliche_count": 0,
+       "drafts_found": 2,
+       "duration_ms": 50000,
+       "editor_asked": 4,
+       "editor_invalid": 0,
+       "editor_invalid_1": 0,
+       "editor_invalid_2": 0,
+       "editor_kept": "original",
+       "editor_ms": "<t>",
+       "editor_no": 0,
+       "editor_no_1": 0,
+       "editor_no_2": 0,
+       "editor_revised": 0,
+       "editor_skip": "",
+       "event": "prologue",
+       "lang_checked": 1,
+       "lang_mismatch": 0,
+       "links_verified": 2,
+       "over_length": 0,
+       "placeholder_leak": 0,
+       "premise_checker_ms": "<t>",
+       "premise_count": 0,
+       "premise_tokens_in": 0,
+       "premise_tokens_out": 0,
+       "repair": 0,
+       "repeat_word_count": 5,
+       "route": "select",
+       "selected": 2,
+       "selected_by": "pair",
+       "verbatim_unverified": 0,
+       "violations": 0
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "selection_pairwise_inconsistent": {
+  "calls": [
+   {
+    "label": "prun.PrologueRun",
+    "result": {
+     "__type__": "PrologueRun"
+    }
+   },
+   {
+    "label": "run.start",
+    "result": [
+     {
+      "__type__": "WriteInput"
+     },
+     {
+      "__type__": "SendTurn",
+      "kind": "dispatch",
+      "model": "claude-fable-5-1",
+      "text": "Write the prologue now. The method is in `<WORK>/selection_pairwise_inconsistent/skill/SKILL.md`, the input in `<WORK>/selection_pairwise_inconsistent/tisch-01/prolog-eingabe.json`.\nCommission 2 drafts. Reply afterwards with only: started",
+      "timeout_s": 45.0
+     }
+    ]
+   },
+   {
+    "label": "run.on_turn_done",
+    "result": []
+   },
+   {
+    "label": "run.on_tick",
+    "result": [
+     {
+      "__type__": "ReadDrafts",
+      "draft_ids": [
+       1,
+       2
+      ]
+     }
+    ]
+   },
+   {
+    "label": "run.on_drafts_read",
+    "result": [
+     {
+      "__type__": "RunSelectEditor",
+      "drafts": [
+       [
+        1,
+        "At dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\n\nKeeper: You are late, and the last boat is already tied.\n\nFerryman: The tide was late first, so I only followed it.\n\nCartographer: Does either of you know where this channel leads?\n\nKeeper: It leads to the lantern that nobody counts anymore.\n\nFerryman: Then count it again, and we will see whose number is right.\n\nCartographer: I will draw it as it is, not as the office wants it.\n\nKeeper: Then draw it quickly, the bell will ring again soon.\n\nFerryman: And this time we will not pretend to hear nothing.\n\n…",
+        "Satire"
+       ],
+       [
+        2,
+        "At dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\n\nKeeper: You are late, and the last boat is already tied.\n\nFerryman: The tide was late first, so I only followed it.\n\nCartographer: Does either of you know where this channel leads?\n\nKeeper: It leads to the lantern that nobody counts anymore.\n\nFerryman: Then count it again, and we will see whose number is right.\n\nCartographer: I will draw it as it is, not as the office wants it.\n\nKeeper: Then draw it quickly, the bell will ring again soon.\n\nFerryman: And this time we will not pretend to hear nothing.\n\n…",
+        "Premiere"
+       ]
+      ],
+      "timeout_s": 45.0
+     }
+    ]
+   },
+   {
+    "label": "run.on_select_editor_done",
+    "result": [
+     {
+      "__type__": "RunPairwise",
+      "draft_a": 1,
+      "draft_b": 2,
+      "genre_a": "Satire",
+      "genre_b": "Premiere",
+      "text_a": "At dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\n\nKeeper: You are late, and the last boat is already tied.\n\nFerryman: The tide was late first, so I only followed it.\n\nCartographer: Does either of you know where this channel leads?\n\nKeeper: It leads to the lantern that nobody counts anymore.\n\nFerryman: Then count it again, and we will see whose number is right.\n\nCartographer: I will draw it as it is, not as the office wants it.\n\nKeeper: Then draw it quickly, the bell will ring again soon.\n\nFerryman: And this time we will not pretend to hear nothing.\n\n…",
+      "text_b": "At dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\n\nKeeper: You are late, and the last boat is already tied.\n\nFerryman: The tide was late first, so I only followed it.\n\nCartographer: Does either of you know where this channel leads?\n\nKeeper: It leads to the lantern that nobody counts anymore.\n\nFerryman: Then count it again, and we will see whose number is right.\n\nCartographer: I will draw it as it is, not as the office wants it.\n\nKeeper: Then draw it quickly, the bell will ring again soon.\n\nFerryman: And this time we will not pretend to hear nothing.\n\n…",
+      "timeout_s": 45.0
+     }
+    ]
+   },
+   {
+    "label": "run.on_pairwise_done",
+    "result": [
+     {
+      "__type__": "CopyDraftToScene",
+      "draft_id": 1
+     }
+    ]
+   },
+   {
+    "label": "run.on_tick",
+    "result": [
+     {
+      "__type__": "SnapshotScene",
+      "source": "szene.md"
+     },
+     {
+      "__type__": "State",
+      "detail": {},
+      "state": "ready"
+     },
+     {
+      "__type__": "Trace",
+      "row": {
+       "cause_type": "prologue_ready",
+       "cliche_count": 0,
+       "drafts_found": 2,
+       "duration_ms": 50000,
+       "editor_asked": 4,
+       "editor_invalid": 0,
+       "editor_invalid_1": 0,
+       "editor_invalid_2": 0,
+       "editor_kept": "original",
+       "editor_ms": "<t>",
+       "editor_no": 0,
+       "editor_no_1": 0,
+       "editor_no_2": 0,
+       "editor_revised": 0,
+       "editor_skip": "",
+       "event": "prologue",
+       "lang_checked": 1,
+       "lang_mismatch": 0,
+       "links_verified": 2,
+       "over_length": 0,
+       "pair_inconsistent": 1,
+       "placeholder_leak": 0,
+       "premise_checker_ms": "<t>",
+       "premise_count": 0,
+       "premise_tokens_in": 0,
+       "premise_tokens_out": 0,
+       "repair": 0,
+       "repeat_word_count": 5,
+       "route": "select",
+       "selected": 1,
+       "selected_by": "pair",
+       "verbatim_unverified": 0,
+       "violations": 0
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "selection_skipped_and_empty_drafts": {
+  "calls": [
+   {
+    "label": "prun.PrologueRun",
+    "result": {
+     "__type__": "PrologueRun"
+    }
+   },
+   {
+    "label": "run.start",
+    "result": [
+     {
+      "__type__": "WriteInput"
+     },
+     {
+      "__type__": "SendTurn",
+      "kind": "dispatch",
+      "model": "claude-fable-5-1",
+      "text": "Write the prologue now. The method is in `<WORK>/selection_skipped_and_empty_drafts/skill/SKILL.md`, the input in `<WORK>/selection_skipped_and_empty_drafts/tisch-01/prolog-eingabe.json`.\nCommission 2 drafts. Reply afterwards with only: started",
+      "timeout_s": 45.0
+     }
+    ]
+   },
+   {
+    "label": "run.on_turn_done",
+    "result": []
+   },
+   {
+    "label": "one draft after the wait",
+    "result": [
+     {
+      "__type__": "ReadDrafts",
+      "draft_ids": [
+       1
+      ]
+     },
+     {
+      "__type__": "State",
+      "detail": {},
+      "state": "late"
+     }
+    ]
+   },
+   {
+    "label": "run.on_drafts_read",
+    "result": [
+     {
+      "__type__": "RunSelectEditor",
+      "drafts": [
+       [
+        1,
+        "At dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\n\nKeeper: You are late, and the last boat is already tied.\n\nFerryman: The tide was late first, so I only followed it.\n\nCartographer: Does either of you know where this channel leads?\n\nKeeper: It leads to the lantern that nobody counts anymore.\n\nFerryman: Then count it again, and we will see whose number is right.\n\nCartographer: I will draw it as it is, not as the office wants it.\n\nKeeper: Then draw it quickly, the bell will ring again soon.\n\nFerryman: And this time we will not pretend to hear nothing.\n\n…",
+        "Satire"
+       ]
+      ],
+      "timeout_s": 45.0
+     }
+    ]
+   },
+   {
+    "label": "run.on_select_editor_done",
+    "result": [
+     {
+      "__type__": "SnapshotScene",
+      "source": "szene.md"
+     },
+     {
+      "__type__": "SendTurn",
+      "kind": "pick",
+      "model": "claude-fable-5-1",
+      "text": "The drafts are ready: <WORK>/selection_skipped_and_empty_drafts/tisch-01/entwurf-1.md. Choose per the method in `<WORK>/selection_skipped_and_empty_drafts/skill/SKILL.md` and write the\nresult to `<WORK>/selection_skipped_and_empty_drafts/tisch-01/szene.md`. Reply afterwards with only: done",
+      "timeout_s": 60.0
+     }
+    ]
+   },
+   {
+    "label": "prun.PrologueRun",
+    "result": {
+     "__type__": "PrologueRun"
+    }
+   },
+   {
+    "label": "run2.start",
+    "result": [
+     {
+      "__type__": "WriteInput"
+     },
+     {
+      "__type__": "SendTurn",
+      "kind": "dispatch",
+      "model": "claude-fable-5-1",
+      "text": "Write the prologue now. The method is in `<WORK>/selection_skipped_and_empty_drafts/skill/SKILL.md`, the input in `<WORK>/selection_skipped_and_empty_drafts/tisch-01/prolog-eingabe.json`.\nCommission 2 drafts. Reply afterwards with only: started",
+      "timeout_s": 45.0
+     }
+    ]
+   },
+   {
+    "label": "run2.on_turn_done",
+    "result": []
+   },
+   {
+    "label": "run2.on_tick",
+    "result": [
+     {
+      "__type__": "ReadDrafts",
+      "draft_ids": [
+       1,
+       2
+      ]
+     }
+    ]
+   },
+   {
+    "label": "run2.on_drafts_read",
+    "result": [
+     {
+      "__type__": "SnapshotScene",
+      "source": "szene.md"
+     },
+     {
+      "__type__": "SendTurn",
+      "kind": "pick",
+      "model": "claude-fable-5-1",
+      "text": "The drafts are ready: <WORK>/selection_skipped_and_empty_drafts/tisch-01/entwurf-1.md, <WORK>/selection_skipped_and_empty_drafts/tisch-01/entwurf-2.md. Choose per the method in `<WORK>/selection_skipped_and_empty_drafts/skill/SKILL.md` and write the\nresult to `<WORK>/selection_skipped_and_empty_drafts/tisch-01/szene.md`. Reply afterwards with only: done",
+      "timeout_s": 60.0
+     }
+    ]
+   },
+   {
+    "label": "prun.PrologueRun",
+    "result": {
+     "__type__": "PrologueRun"
+    }
+   },
+   {
+    "label": "run3.start",
+    "result": [
+     {
+      "__type__": "WriteInput"
+     },
+     {
+      "__type__": "SendTurn",
+      "kind": "dispatch",
+      "model": "claude-fable-5-1",
+      "text": "Write the prologue now. The method is in `<WORK>/selection_skipped_and_empty_drafts/skill/SKILL.md`, the input in `<WORK>/selection_skipped_and_empty_drafts/tisch-01/prolog-eingabe.json`.\nCommission 2 drafts. Reply afterwards with only: started",
+      "timeout_s": 45.0
+     }
+    ]
+   },
+   {
+    "label": "run3.on_turn_done",
+    "result": []
+   },
+   {
+    "label": "one draft after the wait",
+    "result": [
+     {
+      "__type__": "ReadDrafts",
+      "draft_ids": [
+       2
+      ]
+     },
+     {
+      "__type__": "State",
+      "detail": {},
+      "state": "late"
+     }
+    ]
+   },
+   {
+    "label": "run3.on_drafts_read",
+    "result": [
+     {
+      "__type__": "RunSelectEditor",
+      "drafts": [
+       [
+        2,
+        "At dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\n\nKeeper: You are late, and the last boat is already tied.\n\nFerryman: The tide was late first, so I only followed it.\n\nCartographer: Does either of you know where this channel leads?\n\nKeeper: It leads to the lantern that nobody counts anymore.\n\nFerryman: Then count it again, and we will see whose number is right.\n\nCartographer: I will draw it as it is, not as the office wants it.\n\nKeeper: Then draw it quickly, the bell will ring again soon.\n\nFerryman: And this time we will not pretend to hear nothing.\n\n…",
+        "Satire"
+       ]
+      ],
+      "timeout_s": 45.0
+     }
+    ]
+   },
+   {
+    "label": "run3.on_select_editor_done",
+    "result": [
+     {
+      "__type__": "CopyDraftToScene",
+      "draft_id": 2
+     }
+    ]
+   }
+  ]
+ },
+ "single_draft_start_and_turns": {
+  "calls": [
+   {
+    "label": "prun.PrologueRun",
+    "result": {
+     "__type__": "PrologueRun"
+    }
+   },
+   {
+    "label": "run.start",
+    "result": [
+     {
+      "__type__": "WriteInput"
+     },
+     {
+      "__type__": "SnapshotScene",
+      "source": "szene.md"
+     },
+     {
+      "__type__": "SendTurn",
+      "kind": "fallback",
+      "model": "claude-fable-5-1",
+      "text": "No drafts are available. Work per the method in `<WORK>/single_draft_start_and_turns/skill/SKILL.md`, with the input\n`<WORK>/single_draft_start_and_turns/tisch-01/prolog-eingabe.json`, and write to `<WORK>/single_draft_start_and_turns/tisch-01/szene.md`. Reply afterwards with only: done",
+      "timeout_s": 120.0
+     }
+    ]
+   },
+   {
+    "label": "turns en",
+    "result": [
+     {
+      "dispatch": "Write the prologue now. The method is in `{skill_path}`, the input in `{input_path}`.\nCommission {drafts} drafts.{conditions} Reply afterwards with only: started",
+      "fallback": "No drafts are available. Work per the method in `{skill_path}`, with the input\n`{input_path}`, and write to `{scene_path}`. Reply afterwards with only: done",
+      "pick": "The drafts are ready: {draft_paths}. Choose per the method in `{skill_path}` and write the\nresult to `{scene_path}`. Reply afterwards with only: done",
+      "premises": "Your table's setting is settled. Draft five premises for the prologue now, per the method\nin `{skill_path}`, section \"Writing premises\", with the input `{input_path}`. Write them to\n`{premises_path}`. Reply afterwards with only: written",
+      "repair": "The prologue in `{scene_path}` violates these rules: {reasons}. Work per the method in\n`{skill_path}`. Reply afterwards with only: done",
+      "revise": "These changes are recommended for `{scene_path}`: {recommendations}. Work per the method in\n`{skill_path}` and have the result written to `{revise_path}`. Reply afterwards with only:\nstarted"
+     },
+     {
+      "dialogue_words": "The dialogue lines together have more than 200 words. Shorten individual",
+      "ending": "The last line is not \"…\".",
+      "extra": "There is something outside the form in the text (title, heading, parenthetical,",
+      "language": "The text is not written in the table's language.",
+      "length": "The narration does not have 6 to 22 sentences and 150 to 300 words. If it is too",
+      "lines": "There are not 4 to 20 dialogue lines from at least two roles, each at most 40 words.",
+      "links": "A `link:` line pointing to a place that really is in the material is missing.",
+      "method": "Something from your instructions is in the text. Remove it.",
+      "name": "There is a real name in the text. Replace it with the role's given name.",
+      "placeholder": "There is a placeholder like P1 in the text. Replace it with the role's short",
+      "quote": "The `quote:` line is not a sentence from the text, or longer than 160 characters.",
+      "setting": "The group's place or beginning from the setting is missing from the narration.",
+      "speaker": "A line does not start with a role's speaker label from the input (\"given · short\",",
+      "story_copy": "The text takes a clause verbatim from a role's self-introduction. The group",
+      "verbatim": "The characters » « do not match `quote_mode`."
+     },
+     {
+      "condition": "Condition for draft {n}",
+      "someone": "someone"
+     }
+    ]
+   },
+   {
+    "label": "turns de",
+    "result": [
+     {
+      "dispatch": "Schreibe jetzt den Prolog. Die Methode steht in `{skill_path}`, die Eingabe in\n`{input_path}`. Gib {drafts} Entwuerfe in Auftrag.{conditions} Antworte danach nur:\ngestartet",
+      "fallback": "Es liegen keine Entwuerfe vor. Arbeite nach der Methode in `{skill_path}`, mit der\nEingabe `{input_path}`, und schreibe nach `{scene_path}`. Antworte danach nur: fertig",
+      "pick": "Die Entwuerfe liegen vor: {draft_paths}. Waehle nach der Methode in `{skill_path}` und\nschreibe das Ergebnis nach `{scene_path}`. Antworte danach nur: fertig",
+      "premises": "Das Setting eures Tisches steht. Entwerfe fuenf Praemissen fuer den Prolog, nach der\nMethode in `{skill_path}`, mit der Eingabe `{input_path}`. Schreibe sie nach\n`{premises_path}`. Antworte danach nur: geschrieben",
+      "repair": "Der Prolog in `{scene_path}` verstoesst gegen diese Regeln: {reasons}. Arbeite nach der\nMethode in `{skill_path}`. Antworte danach nur: fertig",
+      "revise": "Diese Aenderungen werden an `{scene_path}` empfohlen: {recommendations}. Arbeite nach\nder Methode in `{skill_path}` und lass das Ergebnis nach `{revise_path}` schreiben.\nAntworte danach nur: gestartet"
+     },
+     {
+      "dialogue_words": "Die Dialogzeilen zusammen haben mehr als 200 Woerter. Kuerze einzelne",
+      "ending": "Die letzte Zeile ist nicht \"...\".",
+      "extra": "Es steht etwas ausserhalb der Form im Text (Titel, Ueberschrift, Klammer,",
+      "language": "Der Text ist nicht in der Sprache des Tisches geschrieben.",
+      "length": "Die Erzaehlung hat nicht 6 bis 22 Saetze und 150 bis 300 Woerter. Ist sie zu",
+      "lines": "Es sind nicht 4 bis 20 Dialogzeilen von mindestens zwei Rollen, jede hoechstens",
+      "links": "Es fehlt eine `link:`-Zeile mit einer Stelle, die wirklich im Material steht.",
+      "method": "Im Text steht etwas aus deinen Anweisungen. Entferne es.",
+      "name": "Es steht ein echter Name im Text. Ersetze ihn durch den Vornamen der Rolle.",
+      "placeholder": "Es steht ein Platzhalter wie P1 im Text. Ersetze ihn durch den Kurznamen",
+      "quote": "Die `quote:`-Zeile ist kein Satz aus dem Text oder laenger als 160 Zeichen.",
+      "setting": "Ort oder Anfang aus dem Setting der Gruppe fehlen in der Erzaehlung.",
+      "speaker": "Eine Zeile beginnt nicht mit der Sprecherkennung einer Rolle aus der Eingabe",
+      "story_copy": "Der Text uebernimmt einen Satzteil woertlich aus der Selbstvorstellung",
+      "verbatim": "Die Zeichen » « passen nicht zu `quote_mode`."
+     },
+     {
+      "condition": "Auflage für Entwurf {n}",
+      "someone": "jemand"
+     }
+    ]
+   },
+   {
+    "label": "turns fallback to de",
+    "result": [
+     {
+      "dispatch": "Schreibe jetzt den Prolog. Die Methode steht in `{skill_path}`, die Eingabe in\n`{input_path}`. Gib {drafts} Entwuerfe in Auftrag.{conditions} Antworte danach nur:\ngestartet",
+      "fallback": "Es liegen keine Entwuerfe vor. Arbeite nach der Methode in `{skill_path}`, mit der\nEingabe `{input_path}`, und schreibe nach `{scene_path}`. Antworte danach nur: fertig",
+      "pick": "Die Entwuerfe liegen vor: {draft_paths}. Waehle nach der Methode in `{skill_path}` und\nschreibe das Ergebnis nach `{scene_path}`. Antworte danach nur: fertig",
+      "premises": "Das Setting eures Tisches steht. Entwerfe fuenf Praemissen fuer den Prolog, nach der\nMethode in `{skill_path}`, mit der Eingabe `{input_path}`. Schreibe sie nach\n`{premises_path}`. Antworte danach nur: geschrieben",
+      "repair": "Der Prolog in `{scene_path}` verstoesst gegen diese Regeln: {reasons}. Arbeite nach der\nMethode in `{skill_path}`. Antworte danach nur: fertig",
+      "revise": "Diese Aenderungen werden an `{scene_path}` empfohlen: {recommendations}. Arbeite nach\nder Methode in `{skill_path}` und lass das Ergebnis nach `{revise_path}` schreiben.\nAntworte danach nur: gestartet"
+     },
+     {
+      "dialogue_words": "Die Dialogzeilen zusammen haben mehr als 200 Woerter. Kuerze einzelne",
+      "ending": "Die letzte Zeile ist nicht \"...\".",
+      "extra": "Es steht etwas ausserhalb der Form im Text (Titel, Ueberschrift, Klammer,",
+      "language": "Der Text ist nicht in der Sprache des Tisches geschrieben.",
+      "length": "Die Erzaehlung hat nicht 6 bis 22 Saetze und 150 bis 300 Woerter. Ist sie zu",
+      "lines": "Es sind nicht 4 bis 20 Dialogzeilen von mindestens zwei Rollen, jede hoechstens",
+      "links": "Es fehlt eine `link:`-Zeile mit einer Stelle, die wirklich im Material steht.",
+      "method": "Im Text steht etwas aus deinen Anweisungen. Entferne es.",
+      "name": "Es steht ein echter Name im Text. Ersetze ihn durch den Vornamen der Rolle.",
+      "placeholder": "Es steht ein Platzhalter wie P1 im Text. Ersetze ihn durch den Kurznamen",
+      "quote": "Die `quote:`-Zeile ist kein Satz aus dem Text oder laenger als 160 Zeichen.",
+      "setting": "Ort oder Anfang aus dem Setting der Gruppe fehlen in der Erzaehlung.",
+      "speaker": "Eine Zeile beginnt nicht mit der Sprecherkennung einer Rolle aus der Eingabe",
+      "story_copy": "Der Text uebernimmt einen Satzteil woertlich aus der Selbstvorstellung",
+      "verbatim": "Die Zeichen » « passen nicht zu `quote_mode`."
+     },
+     {
+      "condition": "Auflage für Entwurf {n}",
+      "someone": "jemand"
+     }
+    ]
+   },
+   {
+    "label": "prun._parse_kv",
+    "result": {
+     "a": "1",
+     "b": "two"
+    }
+   },
+   {
+    "label": "prun._parse_sections",
+    "result": {
+     "x": "line",
+     "y": "z"
+    }
+   }
+  ]
+ }
+}

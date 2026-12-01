@@ -1,0 +1,51 @@
+{
+ "instance_files": {
+  "content/prompts/prologue_editor.md": "## universal\nu1: After hearing it once, do you know where and when the scene is set?\nu2: Does at least one figure want something, and can you feel what stands in the way?\nu3: Is something at stake for a concrete figure?\n\n## count\nc1: Count the themes or strands the text raises, with one verbatim quote each.\n\n## genre_satire\ns1: Does the text exaggerate an everyday habit until it becomes funny?\n\n## genre_premiere\np1: Does the text show something happening for the first time?\n\n## genre_fit\nfit: Does the text fulfil the announced genre?\n"
+ },
+ "scene_filename": "szene.md",
+ "scene_text": "At dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it.\n\nKeeper: You are late, and the last boat is already tied.\n\nFerryman: The tide was late first, so I only followed it.\n\n…\n",
+ "answers": [
+  {
+   "question_id": "u1",
+   "answer": "yes",
+   "quote": "the old ferry pier",
+   "recommendation": ""
+  },
+  {
+   "question_id": "u2",
+   "answer": "no",
+   "quote": "A bell rings once",
+   "recommendation": "Show what stands in the way."
+  },
+  {
+   "question_id": "u3",
+   "answer": "yes",
+   "quote": "an invented line",
+   "recommendation": ""
+  },
+  {
+   "question_id": "c1",
+   "count": 2,
+   "quotes": [
+    "the old ferry pier",
+    "A bell rings once"
+   ]
+  },
+  {
+   "question_id": "s1",
+   "answer": "maybe",
+   "quote": "x"
+  },
+  {
+   "question_id": "p1",
+   "answer": "no",
+   "quote": "last boat is already   tied",
+   "recommendation": null
+  },
+  {
+   "question_id": "fit",
+   "answer": "no",
+   "quote": "The tide was late"
+  }
+ ]
+}

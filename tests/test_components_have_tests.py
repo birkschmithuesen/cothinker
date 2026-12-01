@@ -32,6 +32,10 @@ ALLOWLIST = frozenset({
     "surfaces/operator",   # issue #153 -- landed (issue #159) before ADR 0022
                             # level 1 (issue #155); its tests live in the
                             # repo-level tests/test_operator_*.py layout.
+    "blocks/write_text",   # issue #153 -- issue #68's own acceptance criterion
+                            # names the repo-level tests/test_write_text_prologue.py
+                            # path; its tests live there, same pattern as
+                            # surfaces/operator above.
 })
 
 

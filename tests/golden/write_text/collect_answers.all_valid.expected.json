@@ -1,0 +1,32 @@
+{
+ "returncode": 0,
+ "stderr": "",
+ "stdout": {
+  "answers": [
+   {
+    "count": null,
+    "latency_s": null,
+    "question_id": "u1",
+    "quote": "the old ferry pier",
+    "recommendation": "",
+    "status": "yes",
+    "token": ""
+   },
+   {
+    "count": null,
+    "latency_s": null,
+    "question_id": "u2",
+    "quote": "A bell rings once",
+    "recommendation": "",
+    "status": "yes",
+    "token": ""
+   }
+  ],
+  "recommendations": "",
+  "summary": {
+   "asked": 2,
+   "invalid": 0,
+   "no": 0
+  }
+ }
+}

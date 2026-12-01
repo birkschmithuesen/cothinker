@@ -1,0 +1,723 @@
+{
+ "scenarios": [
+  {
+   "name": "questions",
+   "calls": [
+    {
+     "fn": "ped.questions_for",
+     "args": [
+      null,
+      "en"
+     ],
+     "label": "no genre"
+    },
+    {
+     "fn": "ped.questions_for",
+     "args": [
+      "Satire",
+      "en"
+     ],
+     "label": "satire en"
+    },
+    {
+     "fn": "ped.questions_for",
+     "args": [
+      "Premiere",
+      "en"
+     ],
+     "label": "premiere en"
+    },
+    {
+     "fn": "ped.questions_for",
+     "args": [
+      "Premiere",
+      "de"
+     ],
+     "label": "premiere de"
+    },
+    {
+     "fn": "ped.questions_for",
+     "args": [
+      "no such genre",
+      "en"
+     ],
+     "label": "unknown genre"
+    },
+    {
+     "fn": "ped.genre_slug",
+     "args": [
+      "Neue Erfindung"
+     ]
+    },
+    {
+     "fn": "ped.genre_slug",
+     "args": [
+      "  Utopie mit Preis "
+     ]
+    },
+    {
+     "fn": "ped.genre_slug",
+     "args": [
+      null
+     ]
+    },
+    {
+     "fn": "ped.count_ids",
+     "args": [
+      "en"
+     ]
+    },
+    {
+     "fn": "ped.universal_questions",
+     "args": [
+      "de"
+     ]
+    },
+    {
+     "fn": "ped.summarize",
+     "args": [
+      [
+       {
+        "$": "EditorAnswer",
+        "question_id": "u1",
+        "status": "no"
+       },
+       {
+        "$": "EditorAnswer",
+        "question_id": "u2",
+        "status": "invalid"
+       },
+       {
+        "$": "EditorAnswer",
+        "question_id": "u3",
+        "status": "yes"
+       }
+      ]
+     ]
+    },
+    {
+     "fn": "ped.recommendations_text",
+     "args": [
+      [
+       {
+        "$": "EditorAnswer",
+        "question_id": "u1",
+        "status": "no",
+        "recommendation": " Name the place early. "
+       },
+       {
+        "$": "EditorAnswer",
+        "question_id": "u2",
+        "status": "no",
+        "recommendation": ""
+       },
+       {
+        "$": "EditorAnswer",
+        "question_id": "u3",
+        "status": "yes",
+        "recommendation": "ignored"
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "quotes_and_render",
+   "calls": [
+    {
+     "fn": "ped.quote_verbatim",
+     "args": [
+      "the  harbour clock",
+      "The harbour clock runs"
+     ]
+    },
+    {
+     "fn": "ped.quote_verbatim",
+     "args": [
+      "The harbour clock runs",
+      "The harbour   clock runs ten minutes slow"
+     ]
+    },
+    {
+     "fn": "ped.quote_verbatim",
+     "args": [
+      "",
+      "text"
+     ]
+    },
+    {
+     "fn": "ped.quote_verbatim",
+     "args": [
+      "invented line",
+      "something else"
+     ]
+    },
+    {
+     "fn": "ped.render_prologue_text",
+     "args": [
+      {
+       "$parse": "good"
+      }
+     ]
+    },
+    {
+     "fn": "ped.render_prologue_text",
+     "args": [
+      {
+       "$parse": "no_ending"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "resolve_pairwise",
+   "calls": [
+    {
+     "fn": "ped.resolve_pairwise",
+     "args": [
+      {
+       "$": "PairwiseOutcome",
+       "draft_a": 1,
+       "draft_b": 2,
+       "ab_winner": 2,
+       "ba_winner": 2,
+       "ab_status": "ok",
+       "ba_status": "ok"
+      }
+     ]
+    },
+    {
+     "fn": "ped.resolve_pairwise",
+     "args": [
+      {
+       "$": "PairwiseOutcome",
+       "draft_a": 1,
+       "draft_b": 2,
+       "ab_winner": 1,
+       "ba_winner": 2,
+       "ab_status": "ok",
+       "ba_status": "ok"
+      }
+     ]
+    },
+    {
+     "fn": "ped.resolve_pairwise",
+     "args": [
+      {
+       "$": "PairwiseOutcome",
+       "draft_a": 2,
+       "draft_b": 1,
+       "ab_winner": 2,
+       "ba_winner": null,
+       "ab_status": "ok",
+       "ba_status": "invalid"
+      }
+     ]
+    },
+    {
+     "fn": "ped.resolve_pairwise",
+     "args": [
+      {
+       "$": "PairwiseOutcome",
+       "draft_a": 1,
+       "draft_b": 2,
+       "skipped": "no_client"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ask_question",
+   "calls": [
+    {
+     "fn": "ped.ask_question",
+     "args": [
+      {
+       "$client": {
+        "default": "{\"answer\": \"yes\", \"quote\": \"The harbour clock runs ten minutes slow\", \"recommendation\": \"\"}"
+       }
+      },
+      "m1",
+      {
+       "$scene": "good"
+      },
+      "Satire",
+      "u1",
+      "Where and when?"
+     ],
+     "label": "yes"
+    },
+    {
+     "fn": "ped.ask_question",
+     "args": [
+      {
+       "$client": {
+        "default": "{\"answer\": \"no\", \"quote\": \"The harbour clock runs ten minutes slow\", \"recommendation\": \"Name the place early.\"}"
+       }
+      },
+      "m1",
+      {
+       "$scene": "good"
+      },
+      "Satire",
+      "u1",
+      "Where and when?"
+     ],
+     "label": "no"
+    },
+    {
+     "fn": "ped.ask_question",
+     "args": [
+      {
+       "$client": {
+        "default": "{\"answer\": \"yes\", \"quote\": \"an invented line\", \"recommendation\": \"\"}"
+       }
+      },
+      "m1",
+      {
+       "$scene": "good"
+      },
+      "Satire",
+      "u1",
+      "Where and when?"
+     ],
+     "label": "invalid quote"
+    },
+    {
+     "fn": "ped.ask_question",
+     "args": [
+      {
+       "$client": {
+        "default": "not json at all"
+       }
+      },
+      "m1",
+      {
+       "$scene": "good"
+      },
+      "Satire",
+      "u1",
+      "Where and when?"
+     ],
+     "label": "not json"
+    },
+    {
+     "fn": "ped.ask_question",
+     "args": [
+      {
+       "$client": {
+        "default": "{\"answer\": \"maybe\", \"quote\": \"x\", \"recommendation\": \"\"}"
+       }
+      },
+      "m1",
+      {
+       "$scene": "good"
+      },
+      "Satire",
+      "u1",
+      "Where and when?"
+     ],
+     "label": "bad shape"
+    },
+    {
+     "fn": "ped.ask_question",
+     "args": [
+      {
+       "$client": {
+        "default": {
+         "raise": "ConnectionError"
+        }
+       }
+      },
+      "m1",
+      {
+       "$scene": "good"
+      },
+      "Satire",
+      "u1",
+      "Where and when?"
+     ],
+     "label": "unreachable"
+    },
+    {
+     "fn": "ped.ask_question",
+     "label": "count 2",
+     "args": [
+      {
+       "$client": {
+        "default": "{\"count\": 2, \"quotes\": [\"The harbour clock runs ten minutes slow\", \"Rain begins\"]}"
+       }
+      },
+      "m1",
+      {
+       "$scene": "good"
+      },
+      "Satire",
+      "c1",
+      "Count."
+     ],
+     "kwargs": {
+      "language": "en",
+      "trace": {
+       "$trace": true
+      }
+     }
+    },
+    {
+     "fn": "ped.ask_question",
+     "label": "count 4",
+     "args": [
+      {
+       "$client": {
+        "default": "{\"count\": 4, \"quotes\": [\"The harbour clock runs ten minutes slow\", \"Rain begins\", \"The map shows\", \"A bell rings once\"]}"
+       }
+      },
+      "m1",
+      {
+       "$scene": "good"
+      },
+      "Satire",
+      "c1",
+      "Count."
+     ],
+     "kwargs": {
+      "language": "de"
+     }
+    },
+    {
+     "fn": "ped.ask_question",
+     "label": "count bad quote",
+     "args": [
+      {
+       "$client": {
+        "default": "{\"count\": 1, \"quotes\": [\"an invented line\"]}"
+       }
+      },
+      "m1",
+      {
+       "$scene": "good"
+      },
+      "Satire",
+      "c1",
+      "Count."
+     ],
+     "kwargs": {
+      "language": "en"
+     }
+    },
+    {
+     "fn": "ped.ask_question",
+     "label": "count bad shape",
+     "args": [
+      {
+       "$client": {
+        "default": "{\"count\": 3, \"quotes\": [\"The harbour clock runs ten minutes slow\"]}"
+       }
+      },
+      "m1",
+      {
+       "$scene": "good"
+      },
+      "Satire",
+      "c1",
+      "Count."
+     ],
+     "kwargs": {
+      "language": "en"
+     }
+    }
+   ],
+   "collect": {}
+  },
+  {
+   "name": "run_round",
+   "calls": [
+    {
+     "fn": "ped.run_round",
+     "label": "all questions",
+     "args": [
+      null,
+      {
+       "$scene": "good"
+      },
+      "Satire"
+     ],
+     "kwargs": {
+      "client": {
+       "$client": {
+        "rules": [
+         {
+          "when": "u1",
+          "reply": "{\"answer\": \"yes\", \"quote\": \"The harbour clock runs ten minutes slow\", \"recommendation\": \"\"}"
+         }
+        ],
+        "default": "{\"answer\": \"no\", \"quote\": \"The harbour clock runs ten minutes slow\", \"recommendation\": \"Cut a strand.\"}"
+       }
+      },
+      "language": "en",
+      "trace": {
+       "$trace": true
+      },
+      "module": "demo"
+     }
+    },
+    {
+     "fn": "ped.run_round",
+     "label": "only some ids",
+     "args": [
+      [
+       "u1",
+       "fit",
+       "missing"
+      ],
+      {
+       "$scene": "good"
+      },
+      "Satire"
+     ],
+     "kwargs": {
+      "client": {
+       "$client": {
+        "default": "{\"answer\": \"yes\", \"quote\": \"The harbour clock runs ten minutes slow\", \"recommendation\": \"\"}"
+       }
+      },
+      "language": "en"
+     }
+    },
+    {
+     "fn": "ped.run_round",
+     "label": "no client",
+     "args": [
+      null,
+      {
+       "$scene": "good"
+      },
+      "Satire"
+     ],
+     "kwargs": {
+      "client": null,
+      "language": "en"
+     }
+    },
+    {
+     "fn": "ped.run_round",
+     "label": "no questions",
+     "args": [
+      [
+       "nope"
+      ],
+      {
+       "$scene": "good"
+      },
+      null
+     ],
+     "kwargs": {
+      "client": {
+       "$client": {
+        "default": "{}"
+       }
+      },
+      "language": "en"
+     }
+    },
+    {
+     "fn": "ped.run_round",
+     "label": "unreachable",
+     "args": [
+      null,
+      {
+       "$scene": "good"
+      },
+      null
+     ],
+     "kwargs": {
+      "client": {
+       "$client": {
+        "default": {
+         "raise": "TimeoutError"
+        }
+       }
+      },
+      "language": "en"
+     }
+    }
+   ],
+   "collect": {}
+  },
+  {
+   "name": "selection_and_pairwise",
+   "calls": [
+    {
+     "fn": "ped.run_selection_round",
+     "label": "two drafts",
+     "args": [
+      [
+       [
+        1,
+        {
+         "$scene": "good"
+        },
+        "Satire"
+       ],
+       [
+        2,
+        {
+         "$scene": "revised"
+        },
+        "Premiere"
+       ]
+      ]
+     ],
+     "kwargs": {
+      "client": {
+       "$client": {
+        "default": "{\"answer\": \"yes\", \"quote\": \"The harbour clock runs ten minutes slow\", \"recommendation\": \"\"}"
+       }
+      },
+      "language": "en"
+     }
+    },
+    {
+     "fn": "ped.run_selection_round",
+     "label": "no client",
+     "args": [
+      [
+       [
+        1,
+        {
+         "$scene": "good"
+        },
+        "Satire"
+       ]
+      ]
+     ],
+     "kwargs": {
+      "client": null,
+      "language": "en"
+     }
+    },
+    {
+     "fn": "ped.run_pairwise_round",
+     "label": "pair agree",
+     "args": [
+      1,
+      {
+       "$scene": "good"
+      },
+      "Satire",
+      2,
+      {
+       "$scene": "revised"
+      },
+      "Satire"
+     ],
+     "kwargs": {
+      "client": {
+       "$client": {
+        "rules": [
+         {
+          "when": "revised",
+          "reply": "{\"answer\": \"A\", \"quote\": \"The harbour clock runs ten minutes slow\"}"
+         }
+        ],
+        "default": "{\"answer\": \"A\", \"quote\": \"The harbour clock runs ten minutes slow\"}"
+       }
+      },
+      "language": "en"
+     }
+    },
+    {
+     "fn": "ped.run_pairwise_round",
+     "label": "pair unreachable",
+     "args": [
+      1,
+      {
+       "$scene": "good"
+      },
+      "Satire",
+      2,
+      {
+       "$scene": "revised"
+      },
+      "Satire"
+     ],
+     "kwargs": {
+      "client": {
+       "$client": {
+        "default": {
+         "raise": "ConnectionError"
+        }
+       }
+      },
+      "language": "de"
+     }
+    },
+    {
+     "fn": "ped.run_pairwise_round",
+     "label": "pair no client",
+     "args": [
+      1,
+      {
+       "$scene": "good"
+      },
+      "Satire",
+      2,
+      {
+       "$scene": "revised"
+      },
+      "Satire"
+     ],
+     "kwargs": {
+      "client": null
+     }
+    },
+    {
+     "fn": "ped.plan_reply",
+     "label": "plan_reply tool",
+     "args": [
+      {
+       "content": [
+        {
+         "type": "tool_use",
+         "input": {
+          "answer": "yes"
+         }
+        }
+       ],
+       "usage": {
+        "input_tokens": 3
+       },
+       "model": "m"
+      },
+      1.23456,
+      "fallback-model"
+     ]
+    },
+    {
+     "fn": "ped.plan_reply",
+     "label": "plan_reply text",
+     "args": [
+      {
+       "content": [
+        {
+         "type": "text",
+         "text": "he"
+        },
+        {
+         "type": "text",
+         "text": "llo"
+        }
+       ]
+      },
+      0.5,
+      "fallback-model"
+     ]
+    }
+   ],
+   "collect": {}
+  }
+ ]
+}

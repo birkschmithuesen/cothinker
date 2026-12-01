@@ -1,0 +1,1584 @@
+{
+ "scenarios": [
+  {
+   "name": "parse",
+   "calls": [
+    {
+     "fn": "pc.parse",
+     "args": [
+      {
+       "$scene": "good"
+      }
+     ],
+     "label": "good"
+    },
+    {
+     "fn": "pc.parse",
+     "args": [
+      {
+       "$scene": "unparseable"
+      }
+     ],
+     "label": "blank"
+    },
+    {
+     "fn": "pc.parse",
+     "args": [
+      ""
+     ],
+     "label": "empty"
+    },
+    {
+     "fn": "pc.parse",
+     "args": [
+      "No front matter here.\nKeeper: a line\n…"
+     ],
+     "label": "no front matter"
+    },
+    {
+     "fn": "pc.parse",
+     "args": [
+      "---\ngenre: Satire\n---\n**Keeper:** bold speaker\nNarration after.\n# heading\n(stage note)\n..."
+     ],
+     "label": "odd shapes"
+    }
+   ]
+  },
+  {
+   "name": "check",
+   "calls": [
+    {
+     "fn": "pc.check",
+     "label": "good",
+     "args": [
+      {
+       "$scene": "good"
+      },
+      {
+       "schema": 1,
+       "table": "01",
+       "language": "en",
+       "quote_mode": "paraphrase",
+       "roles": [
+        {
+         "id": "R1",
+         "short": "Keeper",
+         "given": "",
+         "seat_order": 1,
+         "story": "I keep the light at the end of the pier and I have never once seen it go out by itself."
+        },
+        {
+         "id": "R2",
+         "short": "Ferryman",
+         "given": "",
+         "seat_order": 2,
+         "story": "I carry people across a river that changes its mind about where the other side is."
+        },
+        {
+         "id": "R3",
+         "short": "Cartographer",
+         "given": "",
+         "seat_order": 3,
+         "story": "I draw the places that are not on any official map, and nobody pays me for it."
+        }
+       ],
+       "role_of": {
+        "P1": "Keeper",
+        "P2": "Ferryman",
+        "P3": "Cartographer"
+       },
+       "setting": [
+        {
+         "id": "wo",
+         "question": "Where does it take place?",
+         "answer": "On the old ferry pier"
+        },
+        {
+         "id": "beginn",
+         "question": "How does it begin?",
+         "answer": "A bell rings at dusk"
+        },
+        {
+         "id": "ton",
+         "question": "What tone?",
+         "answer": null
+        }
+       ],
+       "bullets": {
+        "P1": [
+         "The harbour clock runs ten minutes slow"
+        ],
+        "P2": [
+         "Nobody counts the lanterns anymore"
+        ],
+        "P3": [
+         "The official map leaves out a whole channel"
+        ]
+       },
+       "block_talk": "P1: The harbour clock runs ten minutes slow\nP2: Nobody counts the lanterns anymore",
+       "pairs": [],
+       "additions": [],
+       "sort": null,
+       "terms": [
+        "lantern",
+        "tide"
+       ],
+       "discussion": {}
+      },
+      [
+       "Ada",
+       "Ben",
+       "Cleo"
+      ]
+     ]
+    },
+    {
+     "fn": "pc.check",
+     "label": "good_premiere",
+     "args": [
+      {
+       "$scene": "good_premiere"
+      },
+      {
+       "schema": 1,
+       "table": "01",
+       "language": "en",
+       "quote_mode": "paraphrase",
+       "roles": [
+        {
+         "id": "R1",
+         "short": "Keeper",
+         "given": "",
+         "seat_order": 1,
+         "story": "I keep the light at the end of the pier and I have never once seen it go out by itself."
+        },
+        {
+         "id": "R2",
+         "short": "Ferryman",
+         "given": "",
+         "seat_order": 2,
+         "story": "I carry people across a river that changes its mind about where the other side is."
+        },
+        {
+         "id": "R3",
+         "short": "Cartographer",
+         "given": "",
+         "seat_order": 3,
+         "story": "I draw the places that are not on any official map, and nobody pays me for it."
+        }
+       ],
+       "role_of": {
+        "P1": "Keeper",
+        "P2": "Ferryman",
+        "P3": "Cartographer"
+       },
+       "setting": [
+        {
+         "id": "wo",
+         "question": "Where does it take place?",
+         "answer": "On the old ferry pier"
+        },
+        {
+         "id": "beginn",
+         "question": "How does it begin?",
+         "answer": "A bell rings at dusk"
+        },
+        {
+         "id": "ton",
+         "question": "What tone?",
+         "answer": null
+        }
+       ],
+       "bullets": {
+        "P1": [
+         "The harbour clock runs ten minutes slow"
+        ],
+        "P2": [
+         "Nobody counts the lanterns anymore"
+        ],
+        "P3": [
+         "The official map leaves out a whole channel"
+        ]
+       },
+       "block_talk": "P1: The harbour clock runs ten minutes slow\nP2: Nobody counts the lanterns anymore",
+       "pairs": [],
+       "additions": [],
+       "sort": null,
+       "terms": [
+        "lantern",
+        "tide"
+       ],
+       "discussion": {}
+      },
+      [
+       "Ada",
+       "Ben",
+       "Cleo"
+      ]
+     ]
+    },
+    {
+     "fn": "pc.check",
+     "label": "placeholder",
+     "args": [
+      {
+       "$scene": "placeholder"
+      },
+      {
+       "schema": 1,
+       "table": "01",
+       "language": "en",
+       "quote_mode": "paraphrase",
+       "roles": [
+        {
+         "id": "R1",
+         "short": "Keeper",
+         "given": "",
+         "seat_order": 1,
+         "story": "I keep the light at the end of the pier and I have never once seen it go out by itself."
+        },
+        {
+         "id": "R2",
+         "short": "Ferryman",
+         "given": "",
+         "seat_order": 2,
+         "story": "I carry people across a river that changes its mind about where the other side is."
+        },
+        {
+         "id": "R3",
+         "short": "Cartographer",
+         "given": "",
+         "seat_order": 3,
+         "story": "I draw the places that are not on any official map, and nobody pays me for it."
+        }
+       ],
+       "role_of": {
+        "P1": "Keeper",
+        "P2": "Ferryman",
+        "P3": "Cartographer"
+       },
+       "setting": [
+        {
+         "id": "wo",
+         "question": "Where does it take place?",
+         "answer": "On the old ferry pier"
+        },
+        {
+         "id": "beginn",
+         "question": "How does it begin?",
+         "answer": "A bell rings at dusk"
+        },
+        {
+         "id": "ton",
+         "question": "What tone?",
+         "answer": null
+        }
+       ],
+       "bullets": {
+        "P1": [
+         "The harbour clock runs ten minutes slow"
+        ],
+        "P2": [
+         "Nobody counts the lanterns anymore"
+        ],
+        "P3": [
+         "The official map leaves out a whole channel"
+        ]
+       },
+       "block_talk": "P1: The harbour clock runs ten minutes slow\nP2: Nobody counts the lanterns anymore",
+       "pairs": [],
+       "additions": [],
+       "sort": null,
+       "terms": [
+        "lantern",
+        "tide"
+       ],
+       "discussion": {}
+      },
+      [
+       "Ada",
+       "Ben",
+       "Cleo"
+      ]
+     ]
+    },
+    {
+     "fn": "pc.check",
+     "label": "name",
+     "args": [
+      {
+       "$scene": "name"
+      },
+      {
+       "schema": 1,
+       "table": "01",
+       "language": "en",
+       "quote_mode": "paraphrase",
+       "roles": [
+        {
+         "id": "R1",
+         "short": "Keeper",
+         "given": "",
+         "seat_order": 1,
+         "story": "I keep the light at the end of the pier and I have never once seen it go out by itself."
+        },
+        {
+         "id": "R2",
+         "short": "Ferryman",
+         "given": "",
+         "seat_order": 2,
+         "story": "I carry people across a river that changes its mind about where the other side is."
+        },
+        {
+         "id": "R3",
+         "short": "Cartographer",
+         "given": "",
+         "seat_order": 3,
+         "story": "I draw the places that are not on any official map, and nobody pays me for it."
+        }
+       ],
+       "role_of": {
+        "P1": "Keeper",
+        "P2": "Ferryman",
+        "P3": "Cartographer"
+       },
+       "setting": [
+        {
+         "id": "wo",
+         "question": "Where does it take place?",
+         "answer": "On the old ferry pier"
+        },
+        {
+         "id": "beginn",
+         "question": "How does it begin?",
+         "answer": "A bell rings at dusk"
+        },
+        {
+         "id": "ton",
+         "question": "What tone?",
+         "answer": null
+        }
+       ],
+       "bullets": {
+        "P1": [
+         "The harbour clock runs ten minutes slow"
+        ],
+        "P2": [
+         "Nobody counts the lanterns anymore"
+        ],
+        "P3": [
+         "The official map leaves out a whole channel"
+        ]
+       },
+       "block_talk": "P1: The harbour clock runs ten minutes slow\nP2: Nobody counts the lanterns anymore",
+       "pairs": [],
+       "additions": [],
+       "sort": null,
+       "terms": [
+        "lantern",
+        "tide"
+       ],
+       "discussion": {}
+      },
+      [
+       "Ada",
+       "Ben",
+       "Cleo"
+      ]
+     ]
+    },
+    {
+     "fn": "pc.check",
+     "label": "short",
+     "args": [
+      {
+       "$scene": "short"
+      },
+      {
+       "schema": 1,
+       "table": "01",
+       "language": "en",
+       "quote_mode": "paraphrase",
+       "roles": [
+        {
+         "id": "R1",
+         "short": "Keeper",
+         "given": "",
+         "seat_order": 1,
+         "story": "I keep the light at the end of the pier and I have never once seen it go out by itself."
+        },
+        {
+         "id": "R2",
+         "short": "Ferryman",
+         "given": "",
+         "seat_order": 2,
+         "story": "I carry people across a river that changes its mind about where the other side is."
+        },
+        {
+         "id": "R3",
+         "short": "Cartographer",
+         "given": "",
+         "seat_order": 3,
+         "story": "I draw the places that are not on any official map, and nobody pays me for it."
+        }
+       ],
+       "role_of": {
+        "P1": "Keeper",
+        "P2": "Ferryman",
+        "P3": "Cartographer"
+       },
+       "setting": [
+        {
+         "id": "wo",
+         "question": "Where does it take place?",
+         "answer": "On the old ferry pier"
+        },
+        {
+         "id": "beginn",
+         "question": "How does it begin?",
+         "answer": "A bell rings at dusk"
+        },
+        {
+         "id": "ton",
+         "question": "What tone?",
+         "answer": null
+        }
+       ],
+       "bullets": {
+        "P1": [
+         "The harbour clock runs ten minutes slow"
+        ],
+        "P2": [
+         "Nobody counts the lanterns anymore"
+        ],
+        "P3": [
+         "The official map leaves out a whole channel"
+        ]
+       },
+       "block_talk": "P1: The harbour clock runs ten minutes slow\nP2: Nobody counts the lanterns anymore",
+       "pairs": [],
+       "additions": [],
+       "sort": null,
+       "terms": [
+        "lantern",
+        "tide"
+       ],
+       "discussion": {}
+      },
+      [
+       "Ada",
+       "Ben",
+       "Cleo"
+      ]
+     ]
+    },
+    {
+     "fn": "pc.check",
+     "label": "no_ending",
+     "args": [
+      {
+       "$scene": "no_ending"
+      },
+      {
+       "schema": 1,
+       "table": "01",
+       "language": "en",
+       "quote_mode": "paraphrase",
+       "roles": [
+        {
+         "id": "R1",
+         "short": "Keeper",
+         "given": "",
+         "seat_order": 1,
+         "story": "I keep the light at the end of the pier and I have never once seen it go out by itself."
+        },
+        {
+         "id": "R2",
+         "short": "Ferryman",
+         "given": "",
+         "seat_order": 2,
+         "story": "I carry people across a river that changes its mind about where the other side is."
+        },
+        {
+         "id": "R3",
+         "short": "Cartographer",
+         "given": "",
+         "seat_order": 3,
+         "story": "I draw the places that are not on any official map, and nobody pays me for it."
+        }
+       ],
+       "role_of": {
+        "P1": "Keeper",
+        "P2": "Ferryman",
+        "P3": "Cartographer"
+       },
+       "setting": [
+        {
+         "id": "wo",
+         "question": "Where does it take place?",
+         "answer": "On the old ferry pier"
+        },
+        {
+         "id": "beginn",
+         "question": "How does it begin?",
+         "answer": "A bell rings at dusk"
+        },
+        {
+         "id": "ton",
+         "question": "What tone?",
+         "answer": null
+        }
+       ],
+       "bullets": {
+        "P1": [
+         "The harbour clock runs ten minutes slow"
+        ],
+        "P2": [
+         "Nobody counts the lanterns anymore"
+        ],
+        "P3": [
+         "The official map leaves out a whole channel"
+        ]
+       },
+       "block_talk": "P1: The harbour clock runs ten minutes slow\nP2: Nobody counts the lanterns anymore",
+       "pairs": [],
+       "additions": [],
+       "sort": null,
+       "terms": [
+        "lantern",
+        "tide"
+       ],
+       "discussion": {}
+      },
+      [
+       "Ada",
+       "Ben",
+       "Cleo"
+      ]
+     ]
+    },
+    {
+     "fn": "pc.check",
+     "label": "bad_speaker",
+     "args": [
+      {
+       "$scene": "bad_speaker"
+      },
+      {
+       "schema": 1,
+       "table": "01",
+       "language": "en",
+       "quote_mode": "paraphrase",
+       "roles": [
+        {
+         "id": "R1",
+         "short": "Keeper",
+         "given": "",
+         "seat_order": 1,
+         "story": "I keep the light at the end of the pier and I have never once seen it go out by itself."
+        },
+        {
+         "id": "R2",
+         "short": "Ferryman",
+         "given": "",
+         "seat_order": 2,
+         "story": "I carry people across a river that changes its mind about where the other side is."
+        },
+        {
+         "id": "R3",
+         "short": "Cartographer",
+         "given": "",
+         "seat_order": 3,
+         "story": "I draw the places that are not on any official map, and nobody pays me for it."
+        }
+       ],
+       "role_of": {
+        "P1": "Keeper",
+        "P2": "Ferryman",
+        "P3": "Cartographer"
+       },
+       "setting": [
+        {
+         "id": "wo",
+         "question": "Where does it take place?",
+         "answer": "On the old ferry pier"
+        },
+        {
+         "id": "beginn",
+         "question": "How does it begin?",
+         "answer": "A bell rings at dusk"
+        },
+        {
+         "id": "ton",
+         "question": "What tone?",
+         "answer": null
+        }
+       ],
+       "bullets": {
+        "P1": [
+         "The harbour clock runs ten minutes slow"
+        ],
+        "P2": [
+         "Nobody counts the lanterns anymore"
+        ],
+        "P3": [
+         "The official map leaves out a whole channel"
+        ]
+       },
+       "block_talk": "P1: The harbour clock runs ten minutes slow\nP2: Nobody counts the lanterns anymore",
+       "pairs": [],
+       "additions": [],
+       "sort": null,
+       "terms": [
+        "lantern",
+        "tide"
+       ],
+       "discussion": {}
+      },
+      [
+       "Ada",
+       "Ben",
+       "Cleo"
+      ]
+     ]
+    },
+    {
+     "fn": "pc.check",
+     "label": "no_links",
+     "args": [
+      {
+       "$scene": "no_links"
+      },
+      {
+       "schema": 1,
+       "table": "01",
+       "language": "en",
+       "quote_mode": "paraphrase",
+       "roles": [
+        {
+         "id": "R1",
+         "short": "Keeper",
+         "given": "",
+         "seat_order": 1,
+         "story": "I keep the light at the end of the pier and I have never once seen it go out by itself."
+        },
+        {
+         "id": "R2",
+         "short": "Ferryman",
+         "given": "",
+         "seat_order": 2,
+         "story": "I carry people across a river that changes its mind about where the other side is."
+        },
+        {
+         "id": "R3",
+         "short": "Cartographer",
+         "given": "",
+         "seat_order": 3,
+         "story": "I draw the places that are not on any official map, and nobody pays me for it."
+        }
+       ],
+       "role_of": {
+        "P1": "Keeper",
+        "P2": "Ferryman",
+        "P3": "Cartographer"
+       },
+       "setting": [
+        {
+         "id": "wo",
+         "question": "Where does it take place?",
+         "answer": "On the old ferry pier"
+        },
+        {
+         "id": "beginn",
+         "question": "How does it begin?",
+         "answer": "A bell rings at dusk"
+        },
+        {
+         "id": "ton",
+         "question": "What tone?",
+         "answer": null
+        }
+       ],
+       "bullets": {
+        "P1": [
+         "The harbour clock runs ten minutes slow"
+        ],
+        "P2": [
+         "Nobody counts the lanterns anymore"
+        ],
+        "P3": [
+         "The official map leaves out a whole channel"
+        ]
+       },
+       "block_talk": "P1: The harbour clock runs ten minutes slow\nP2: Nobody counts the lanterns anymore",
+       "pairs": [],
+       "additions": [],
+       "sort": null,
+       "terms": [
+        "lantern",
+        "tide"
+       ],
+       "discussion": {}
+      },
+      [
+       "Ada",
+       "Ben",
+       "Cleo"
+      ]
+     ]
+    },
+    {
+     "fn": "pc.check",
+     "label": "unparseable",
+     "args": [
+      {
+       "$scene": "unparseable"
+      },
+      {
+       "schema": 1,
+       "table": "01",
+       "language": "en",
+       "quote_mode": "paraphrase",
+       "roles": [
+        {
+         "id": "R1",
+         "short": "Keeper",
+         "given": "",
+         "seat_order": 1,
+         "story": "I keep the light at the end of the pier and I have never once seen it go out by itself."
+        },
+        {
+         "id": "R2",
+         "short": "Ferryman",
+         "given": "",
+         "seat_order": 2,
+         "story": "I carry people across a river that changes its mind about where the other side is."
+        },
+        {
+         "id": "R3",
+         "short": "Cartographer",
+         "given": "",
+         "seat_order": 3,
+         "story": "I draw the places that are not on any official map, and nobody pays me for it."
+        }
+       ],
+       "role_of": {
+        "P1": "Keeper",
+        "P2": "Ferryman",
+        "P3": "Cartographer"
+       },
+       "setting": [
+        {
+         "id": "wo",
+         "question": "Where does it take place?",
+         "answer": "On the old ferry pier"
+        },
+        {
+         "id": "beginn",
+         "question": "How does it begin?",
+         "answer": "A bell rings at dusk"
+        },
+        {
+         "id": "ton",
+         "question": "What tone?",
+         "answer": null
+        }
+       ],
+       "bullets": {
+        "P1": [
+         "The harbour clock runs ten minutes slow"
+        ],
+        "P2": [
+         "Nobody counts the lanterns anymore"
+        ],
+        "P3": [
+         "The official map leaves out a whole channel"
+        ]
+       },
+       "block_talk": "P1: The harbour clock runs ten minutes slow\nP2: Nobody counts the lanterns anymore",
+       "pairs": [],
+       "additions": [],
+       "sort": null,
+       "terms": [
+        "lantern",
+        "tide"
+       ],
+       "discussion": {}
+      },
+      [
+       "Ada",
+       "Ben",
+       "Cleo"
+      ]
+     ]
+    },
+    {
+     "fn": "pc.check",
+     "label": "marked, quote_mode marked",
+     "args": [
+      {
+       "$scene": "marked"
+      },
+      {
+       "schema": 1,
+       "table": "01",
+       "language": "en",
+       "quote_mode": "marked",
+       "roles": [
+        {
+         "id": "R1",
+         "short": "Keeper",
+         "given": "",
+         "seat_order": 1,
+         "story": "I keep the light at the end of the pier and I have never once seen it go out by itself."
+        },
+        {
+         "id": "R2",
+         "short": "Ferryman",
+         "given": "",
+         "seat_order": 2,
+         "story": "I carry people across a river that changes its mind about where the other side is."
+        },
+        {
+         "id": "R3",
+         "short": "Cartographer",
+         "given": "",
+         "seat_order": 3,
+         "story": "I draw the places that are not on any official map, and nobody pays me for it."
+        }
+       ],
+       "role_of": {
+        "P1": "Keeper",
+        "P2": "Ferryman",
+        "P3": "Cartographer"
+       },
+       "setting": [
+        {
+         "id": "wo",
+         "question": "Where does it take place?",
+         "answer": "On the old ferry pier"
+        },
+        {
+         "id": "beginn",
+         "question": "How does it begin?",
+         "answer": "A bell rings at dusk"
+        },
+        {
+         "id": "ton",
+         "question": "What tone?",
+         "answer": null
+        }
+       ],
+       "bullets": {
+        "P1": [
+         "The harbour clock runs ten minutes slow"
+        ],
+        "P2": [
+         "Nobody counts the lanterns anymore"
+        ],
+        "P3": [
+         "The official map leaves out a whole channel"
+        ]
+       },
+       "block_talk": "P1: The harbour clock runs ten minutes slow\nP2: Nobody counts the lanterns anymore",
+       "pairs": [],
+       "additions": [],
+       "sort": null,
+       "terms": [
+        "lantern",
+        "tide"
+       ],
+       "discussion": {}
+      },
+      [
+       "Ada",
+       "Ben",
+       "Cleo"
+      ]
+     ]
+    },
+    {
+     "fn": "pc.check",
+     "label": "marked, quote_mode paraphrase",
+     "args": [
+      {
+       "$scene": "marked"
+      },
+      {
+       "schema": 1,
+       "table": "01",
+       "language": "en",
+       "quote_mode": "paraphrase",
+       "roles": [
+        {
+         "id": "R1",
+         "short": "Keeper",
+         "given": "",
+         "seat_order": 1,
+         "story": "I keep the light at the end of the pier and I have never once seen it go out by itself."
+        },
+        {
+         "id": "R2",
+         "short": "Ferryman",
+         "given": "",
+         "seat_order": 2,
+         "story": "I carry people across a river that changes its mind about where the other side is."
+        },
+        {
+         "id": "R3",
+         "short": "Cartographer",
+         "given": "",
+         "seat_order": 3,
+         "story": "I draw the places that are not on any official map, and nobody pays me for it."
+        }
+       ],
+       "role_of": {
+        "P1": "Keeper",
+        "P2": "Ferryman",
+        "P3": "Cartographer"
+       },
+       "setting": [
+        {
+         "id": "wo",
+         "question": "Where does it take place?",
+         "answer": "On the old ferry pier"
+        },
+        {
+         "id": "beginn",
+         "question": "How does it begin?",
+         "answer": "A bell rings at dusk"
+        },
+        {
+         "id": "ton",
+         "question": "What tone?",
+         "answer": null
+        }
+       ],
+       "bullets": {
+        "P1": [
+         "The harbour clock runs ten minutes slow"
+        ],
+        "P2": [
+         "Nobody counts the lanterns anymore"
+        ],
+        "P3": [
+         "The official map leaves out a whole channel"
+        ]
+       },
+       "block_talk": "P1: The harbour clock runs ten minutes slow\nP2: Nobody counts the lanterns anymore",
+       "pairs": [],
+       "additions": [],
+       "sort": null,
+       "terms": [
+        "lantern",
+        "tide"
+       ],
+       "discussion": {}
+      },
+      [
+       "Ada",
+       "Ben",
+       "Cleo"
+      ]
+     ]
+    },
+    {
+     "fn": "pc.check",
+     "label": "role names are never person names",
+     "args": [
+      {
+       "$scene": "good"
+      },
+      {
+       "schema": 1,
+       "table": "01",
+       "language": "en",
+       "quote_mode": "paraphrase",
+       "roles": [
+        {
+         "id": "R1",
+         "short": "Keeper",
+         "given": "",
+         "seat_order": 1,
+         "story": "I keep the light at the end of the pier and I have never once seen it go out by itself."
+        },
+        {
+         "id": "R2",
+         "short": "Ferryman",
+         "given": "",
+         "seat_order": 2,
+         "story": "I carry people across a river that changes its mind about where the other side is."
+        },
+        {
+         "id": "R3",
+         "short": "Cartographer",
+         "given": "",
+         "seat_order": 3,
+         "story": "I draw the places that are not on any official map, and nobody pays me for it."
+        }
+       ],
+       "role_of": {
+        "P1": "Keeper",
+        "P2": "Ferryman",
+        "P3": "Cartographer"
+       },
+       "setting": [
+        {
+         "id": "wo",
+         "question": "Where does it take place?",
+         "answer": "On the old ferry pier"
+        },
+        {
+         "id": "beginn",
+         "question": "How does it begin?",
+         "answer": "A bell rings at dusk"
+        },
+        {
+         "id": "ton",
+         "question": "What tone?",
+         "answer": null
+        }
+       ],
+       "bullets": {
+        "P1": [
+         "The harbour clock runs ten minutes slow"
+        ],
+        "P2": [
+         "Nobody counts the lanterns anymore"
+        ],
+        "P3": [
+         "The official map leaves out a whole channel"
+        ]
+       },
+       "block_talk": "P1: The harbour clock runs ten minutes slow\nP2: Nobody counts the lanterns anymore",
+       "pairs": [],
+       "additions": [],
+       "sort": null,
+       "terms": [
+        "lantern",
+        "tide"
+       ],
+       "discussion": {}
+      },
+      [
+       "Keeper",
+       "Ada"
+      ]
+     ]
+    },
+    {
+     "fn": "pc.check",
+     "label": "language mismatch",
+     "args": [
+      {
+       "$scene": "good"
+      },
+      {
+       "schema": 1,
+       "table": "01",
+       "language": "de",
+       "quote_mode": "paraphrase",
+       "roles": [
+        {
+         "id": "R1",
+         "short": "Keeper",
+         "given": "",
+         "seat_order": 1,
+         "story": "I keep the light at the end of the pier and I have never once seen it go out by itself."
+        },
+        {
+         "id": "R2",
+         "short": "Ferryman",
+         "given": "",
+         "seat_order": 2,
+         "story": "I carry people across a river that changes its mind about where the other side is."
+        },
+        {
+         "id": "R3",
+         "short": "Cartographer",
+         "given": "",
+         "seat_order": 3,
+         "story": "I draw the places that are not on any official map, and nobody pays me for it."
+        }
+       ],
+       "role_of": {
+        "P1": "Keeper",
+        "P2": "Ferryman",
+        "P3": "Cartographer"
+       },
+       "setting": [
+        {
+         "id": "wo",
+         "question": "Where does it take place?",
+         "answer": "On the old ferry pier"
+        },
+        {
+         "id": "beginn",
+         "question": "How does it begin?",
+         "answer": "A bell rings at dusk"
+        },
+        {
+         "id": "ton",
+         "question": "What tone?",
+         "answer": null
+        }
+       ],
+       "bullets": {
+        "P1": [
+         "The harbour clock runs ten minutes slow"
+        ],
+        "P2": [
+         "Nobody counts the lanterns anymore"
+        ],
+        "P3": [
+         "The official map leaves out a whole channel"
+        ]
+       },
+       "block_talk": "P1: The harbour clock runs ten minutes slow\nP2: Nobody counts the lanterns anymore",
+       "pairs": [],
+       "additions": [],
+       "sort": null,
+       "terms": [
+        "lantern",
+        "tide"
+       ],
+       "discussion": {}
+      },
+      [
+       "Ada",
+       "Ben",
+       "Cleo"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "render",
+   "calls": [
+    {
+     "fn": "pc.render",
+     "label": "good",
+     "args": [
+      {
+       "$check": "good"
+      },
+      {
+       "schema": 1,
+       "table": "01",
+       "language": "en",
+       "quote_mode": "paraphrase",
+       "roles": [
+        {
+         "id": "R1",
+         "short": "Keeper",
+         "given": "",
+         "seat_order": 1,
+         "story": "I keep the light at the end of the pier and I have never once seen it go out by itself."
+        },
+        {
+         "id": "R2",
+         "short": "Ferryman",
+         "given": "",
+         "seat_order": 2,
+         "story": "I carry people across a river that changes its mind about where the other side is."
+        },
+        {
+         "id": "R3",
+         "short": "Cartographer",
+         "given": "",
+         "seat_order": 3,
+         "story": "I draw the places that are not on any official map, and nobody pays me for it."
+        }
+       ],
+       "role_of": {
+        "P1": "Keeper",
+        "P2": "Ferryman",
+        "P3": "Cartographer"
+       },
+       "setting": [
+        {
+         "id": "wo",
+         "question": "Where does it take place?",
+         "answer": "On the old ferry pier"
+        },
+        {
+         "id": "beginn",
+         "question": "How does it begin?",
+         "answer": "A bell rings at dusk"
+        },
+        {
+         "id": "ton",
+         "question": "What tone?",
+         "answer": null
+        }
+       ],
+       "bullets": {
+        "P1": [
+         "The harbour clock runs ten minutes slow"
+        ],
+        "P2": [
+         "Nobody counts the lanterns anymore"
+        ],
+        "P3": [
+         "The official map leaves out a whole channel"
+        ]
+       },
+       "block_talk": "P1: The harbour clock runs ten minutes slow\nP2: Nobody counts the lanterns anymore",
+       "pairs": [],
+       "additions": [],
+       "sort": null,
+       "terms": [
+        "lantern",
+        "tide"
+       ],
+       "discussion": {}
+      }
+     ]
+    },
+    {
+     "fn": "pc.render",
+     "label": "placeholders masked",
+     "args": [
+      {
+       "$check": "placeholder"
+      },
+      {
+       "schema": 1,
+       "table": "01",
+       "language": "en",
+       "quote_mode": "paraphrase",
+       "roles": [
+        {
+         "id": "R1",
+         "short": "Keeper",
+         "given": "",
+         "seat_order": 1,
+         "story": "I keep the light at the end of the pier and I have never once seen it go out by itself."
+        },
+        {
+         "id": "R2",
+         "short": "Ferryman",
+         "given": "",
+         "seat_order": 2,
+         "story": "I carry people across a river that changes its mind about where the other side is."
+        },
+        {
+         "id": "R3",
+         "short": "Cartographer",
+         "given": "",
+         "seat_order": 3,
+         "story": "I draw the places that are not on any official map, and nobody pays me for it."
+        }
+       ],
+       "role_of": {
+        "P1": "Keeper",
+        "P2": "Ferryman",
+        "P3": "Cartographer"
+       },
+       "setting": [
+        {
+         "id": "wo",
+         "question": "Where does it take place?",
+         "answer": "On the old ferry pier"
+        },
+        {
+         "id": "beginn",
+         "question": "How does it begin?",
+         "answer": "A bell rings at dusk"
+        },
+        {
+         "id": "ton",
+         "question": "What tone?",
+         "answer": null
+        }
+       ],
+       "bullets": {
+        "P1": [
+         "The harbour clock runs ten minutes slow"
+        ],
+        "P2": [
+         "Nobody counts the lanterns anymore"
+        ],
+        "P3": [
+         "The official map leaves out a whole channel"
+        ]
+       },
+       "block_talk": "P1: The harbour clock runs ten minutes slow\nP2: Nobody counts the lanterns anymore",
+       "pairs": [],
+       "additions": [],
+       "sort": null,
+       "terms": [
+        "lantern",
+        "tide"
+       ],
+       "discussion": {}
+      }
+     ]
+    },
+    {
+     "fn": "pc.render",
+     "label": "marked verbatim",
+     "args": [
+      {
+       "$check": "marked"
+      },
+      {
+       "schema": 1,
+       "table": "01",
+       "language": "en",
+       "quote_mode": "marked",
+       "roles": [
+        {
+         "id": "R1",
+         "short": "Keeper",
+         "given": "",
+         "seat_order": 1,
+         "story": "I keep the light at the end of the pier and I have never once seen it go out by itself."
+        },
+        {
+         "id": "R2",
+         "short": "Ferryman",
+         "given": "",
+         "seat_order": 2,
+         "story": "I carry people across a river that changes its mind about where the other side is."
+        },
+        {
+         "id": "R3",
+         "short": "Cartographer",
+         "given": "",
+         "seat_order": 3,
+         "story": "I draw the places that are not on any official map, and nobody pays me for it."
+        }
+       ],
+       "role_of": {
+        "P1": "Keeper",
+        "P2": "Ferryman",
+        "P3": "Cartographer"
+       },
+       "setting": [
+        {
+         "id": "wo",
+         "question": "Where does it take place?",
+         "answer": "On the old ferry pier"
+        },
+        {
+         "id": "beginn",
+         "question": "How does it begin?",
+         "answer": "A bell rings at dusk"
+        },
+        {
+         "id": "ton",
+         "question": "What tone?",
+         "answer": null
+        }
+       ],
+       "bullets": {
+        "P1": [
+         "The harbour clock runs ten minutes slow"
+        ],
+        "P2": [
+         "Nobody counts the lanterns anymore"
+        ],
+        "P3": [
+         "The official map leaves out a whole channel"
+        ]
+       },
+       "block_talk": "P1: He said count it again to me",
+       "pairs": [],
+       "additions": [],
+       "sort": null,
+       "terms": [
+        "lantern",
+        "tide"
+       ],
+       "discussion": {}
+      }
+     ]
+    },
+    {
+     "fn": "pc.render",
+     "label": "unparseable",
+     "args": [
+      {
+       "$check": "unparseable"
+      },
+      {
+       "schema": 1,
+       "table": "01",
+       "language": "en",
+       "quote_mode": "paraphrase",
+       "roles": [
+        {
+         "id": "R1",
+         "short": "Keeper",
+         "given": "",
+         "seat_order": 1,
+         "story": "I keep the light at the end of the pier and I have never once seen it go out by itself."
+        },
+        {
+         "id": "R2",
+         "short": "Ferryman",
+         "given": "",
+         "seat_order": 2,
+         "story": "I carry people across a river that changes its mind about where the other side is."
+        },
+        {
+         "id": "R3",
+         "short": "Cartographer",
+         "given": "",
+         "seat_order": 3,
+         "story": "I draw the places that are not on any official map, and nobody pays me for it."
+        }
+       ],
+       "role_of": {
+        "P1": "Keeper",
+        "P2": "Ferryman",
+        "P3": "Cartographer"
+       },
+       "setting": [
+        {
+         "id": "wo",
+         "question": "Where does it take place?",
+         "answer": "On the old ferry pier"
+        },
+        {
+         "id": "beginn",
+         "question": "How does it begin?",
+         "answer": "A bell rings at dusk"
+        },
+        {
+         "id": "ton",
+         "question": "What tone?",
+         "answer": null
+        }
+       ],
+       "bullets": {
+        "P1": [
+         "The harbour clock runs ten minutes slow"
+        ],
+        "P2": [
+         "Nobody counts the lanterns anymore"
+        ],
+        "P3": [
+         "The official map leaves out a whole channel"
+        ]
+       },
+       "block_talk": "P1: The harbour clock runs ten minutes slow\nP2: Nobody counts the lanterns anymore",
+       "pairs": [],
+       "additions": [],
+       "sort": null,
+       "terms": [
+        "lantern",
+        "tide"
+       ],
+       "discussion": {}
+      }
+     ]
+    },
+    {
+     "fn": "pc.render",
+     "label": "names masked",
+     "args": [
+      {
+       "$check": "name"
+      },
+      {
+       "schema": 1,
+       "table": "01",
+       "language": "en",
+       "quote_mode": "paraphrase",
+       "roles": [
+        {
+         "id": "R1",
+         "short": "Keeper",
+         "given": "",
+         "seat_order": 1,
+         "story": "I keep the light at the end of the pier and I have never once seen it go out by itself."
+        },
+        {
+         "id": "R2",
+         "short": "Ferryman",
+         "given": "",
+         "seat_order": 2,
+         "story": "I carry people across a river that changes its mind about where the other side is."
+        },
+        {
+         "id": "R3",
+         "short": "Cartographer",
+         "given": "",
+         "seat_order": 3,
+         "story": "I draw the places that are not on any official map, and nobody pays me for it."
+        }
+       ],
+       "role_of": {
+        "P1": "Keeper",
+        "P2": "Ferryman",
+        "P3": "Cartographer"
+       },
+       "setting": [
+        {
+         "id": "wo",
+         "question": "Where does it take place?",
+         "answer": "On the old ferry pier"
+        },
+        {
+         "id": "beginn",
+         "question": "How does it begin?",
+         "answer": "A bell rings at dusk"
+        },
+        {
+         "id": "ton",
+         "question": "What tone?",
+         "answer": null
+        }
+       ],
+       "bullets": {
+        "P1": [
+         "The harbour clock runs ten minutes slow"
+        ],
+        "P2": [
+         "Nobody counts the lanterns anymore"
+        ],
+        "P3": [
+         "The official map leaves out a whole channel"
+        ]
+       },
+       "block_talk": "P1: The harbour clock runs ten minutes slow\nP2: Nobody counts the lanterns anymore",
+       "pairs": [],
+       "additions": [],
+       "sort": null,
+       "terms": [
+        "lantern",
+        "tide"
+       ],
+       "discussion": {},
+       "names": [
+        "Ben"
+       ]
+      }
+     ]
+    },
+    {
+     "fn": "pinput.role_label",
+     "label": "role_label",
+     "args": [
+      {
+       "short": "Keeper",
+       "given": "Ada"
+      }
+     ]
+    },
+    {
+     "fn": "pinput.role_label",
+     "label": "role_label bare",
+     "args": [
+      {
+       "short": "Keeper"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -118,12 +118,17 @@ def _sort_rule(intent: ViewIntent, wire: "TableWire") -> dict | None:
     return dict(intent.payload)
 
 
+def _scene_state_rule(intent: ViewIntent, wire: "TableWire") -> dict | None:
+    return dict(intent.payload)
+
+
 # Append-only: later issues add their rules here. One rule per message type.
 WIRE: list[WireRule] = [
     WireRule("phase:bar", "step", _step_rule),
     WireRule("phase:bar", "goodbye", _goodbye_rule),
     WireRule("queue:room", "speak_queue", _speak_queue_rule),
     WireRule("sort:", "sort", _sort_rule),
+    WireRule("write-text:scene_state", "scene_state", _scene_state_rule),
 ]
 
 
@@ -212,7 +217,7 @@ class TableWire:
             return self._on_phase_bar(intent)
         if intent.id == "queue:room":
             self._block_payload = intent.payload
-        elif not intent.id.startswith("sort:"):
+        elif not any(intent.id.startswith(rule.prefix) for rule in WIRE):
             return []
         return self._run_rules(intent, [])
 

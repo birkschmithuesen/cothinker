@@ -1,0 +1,1592 @@
+{
+ "scenarios": [
+  {
+   "name": "pure",
+   "calls": [
+    {
+     "fn": "pfast.choose_two",
+     "args": [
+      [
+       {
+        "genre": "Satire",
+        "keep": true
+       },
+       {
+        "genre": "Satire",
+        "keep": true
+       },
+       {
+        "genre": "Premiere",
+        "keep": false
+       }
+      ]
+     ],
+     "label": "different genre wins second slot"
+    },
+    {
+     "fn": "pfast.choose_two",
+     "args": [
+      [
+       {
+        "genre": "Satire"
+       },
+       {
+        "genre": "Satire"
+       }
+      ]
+     ],
+     "label": "same genre only"
+    },
+    {
+     "fn": "pfast.choose_two",
+     "args": [
+      [
+       {
+        "genre": "Satire"
+       }
+      ]
+     ],
+     "label": "single premise"
+    },
+    {
+     "fn": "pfast.choose_two",
+     "args": [
+      []
+     ],
+     "label": "none"
+    },
+    {
+     "fn": "pfast.render_premises_md",
+     "args": [
+      [
+       {
+        "genre": "Satire",
+        "future": "f",
+        "conflict": "c",
+        "roles": "r",
+        "ending": "e",
+        "quotes": [
+         "q1",
+         "q2"
+        ],
+        "keep": true,
+        "reason": "ok",
+        "conditions_for_writer": "w"
+       },
+       {}
+      ]
+     ]
+    },
+    {
+     "fn": "pfast.render_genre_wahl",
+     "args": [
+      [
+       {
+        "genre": "Satire",
+        "conflict": "c",
+        "quotes": [
+         "q1"
+        ]
+       },
+       {
+        "genre": "Premiere"
+       }
+      ]
+     ]
+    },
+    {
+     "fn": "pfast._clean_file_text",
+     "args": [
+      "Sure, here it is:\n---\ngenre: x\n---\nText"
+     ],
+     "label": "prose before"
+    },
+    {
+     "fn": "pfast._clean_file_text",
+     "args": [
+      "```markdown\n---\ngenre: x\n---\nText\n```"
+     ],
+     "label": "fenced"
+    },
+    {
+     "fn": "pfast._clean_file_text",
+     "args": [
+      ""
+     ],
+     "label": "empty"
+    },
+    {
+     "fn": "pfast._strip_front_matter",
+     "args": [
+      "---\na: b\n---\n\nBody"
+     ]
+    },
+    {
+     "fn": "pfast._strip_front_matter",
+     "args": [
+      "No front matter"
+     ]
+    },
+    {
+     "fn": "pfast.writer_user",
+     "args": [
+      {
+       "schema": 1,
+       "table": "01",
+       "language": "en",
+       "quote_mode": "paraphrase",
+       "roles": [
+        {
+         "id": "R1",
+         "short": "Keeper",
+         "given": "",
+         "seat_order": 1,
+         "story": "I keep the light at the end of the pier and I have never once seen it go out by itself."
+        },
+        {
+         "id": "R2",
+         "short": "Ferryman",
+         "given": "",
+         "seat_order": 2,
+         "story": "I carry people across a river that changes its mind about where the other side is."
+        },
+        {
+         "id": "R3",
+         "short": "Cartographer",
+         "given": "",
+         "seat_order": 3,
+         "story": "I draw the places that are not on any official map, and nobody pays me for it."
+        }
+       ],
+       "role_of": {
+        "P1": "Keeper",
+        "P2": "Ferryman",
+        "P3": "Cartographer"
+       },
+       "setting": [
+        {
+         "id": "wo",
+         "question": "Where does it take place?",
+         "answer": "On the old ferry pier"
+        },
+        {
+         "id": "beginn",
+         "question": "How does it begin?",
+         "answer": "A bell rings at dusk"
+        },
+        {
+         "id": "ton",
+         "question": "What tone?",
+         "answer": null
+        }
+       ],
+       "bullets": {
+        "P1": [
+         "The harbour clock runs ten minutes slow"
+        ],
+        "P2": [
+         "Nobody counts the lanterns anymore"
+        ],
+        "P3": [
+         "The official map leaves out a whole channel"
+        ]
+       },
+       "block_talk": "P1: The harbour clock runs ten minutes slow\nP2: Nobody counts the lanterns anymore",
+       "pairs": [],
+       "additions": [],
+       "sort": null,
+       "terms": [
+        "lantern",
+        "tide"
+       ],
+       "discussion": {}
+      },
+      {
+       "genre": "Satire",
+       "future": "f",
+       "conflict": "c",
+       "roles": "r",
+       "ending": "e",
+       "quotes": [
+        "q1",
+        "q2"
+       ],
+       "conditions_for_writer": "keep the bell"
+      },
+      "en"
+     ]
+    },
+    {
+     "fn": "pfast.writer_user",
+     "args": [
+      {
+       "schema": 1,
+       "table": "01",
+       "language": "en",
+       "quote_mode": "paraphrase",
+       "roles": [
+        {
+         "id": "R1",
+         "short": "Keeper",
+         "given": "",
+         "seat_order": 1,
+         "story": "I keep the light at the end of the pier and I have never once seen it go out by itself."
+        },
+        {
+         "id": "R2",
+         "short": "Ferryman",
+         "given": "",
+         "seat_order": 2,
+         "story": "I carry people across a river that changes its mind about where the other side is."
+        },
+        {
+         "id": "R3",
+         "short": "Cartographer",
+         "given": "",
+         "seat_order": 3,
+         "story": "I draw the places that are not on any official map, and nobody pays me for it."
+        }
+       ],
+       "role_of": {
+        "P1": "Keeper",
+        "P2": "Ferryman",
+        "P3": "Cartographer"
+       },
+       "setting": [
+        {
+         "id": "wo",
+         "question": "Where does it take place?",
+         "answer": "On the old ferry pier"
+        },
+        {
+         "id": "beginn",
+         "question": "How does it begin?",
+         "answer": "A bell rings at dusk"
+        },
+        {
+         "id": "ton",
+         "question": "What tone?",
+         "answer": null
+        }
+       ],
+       "bullets": {
+        "P1": [
+         "The harbour clock runs ten minutes slow"
+        ],
+        "P2": [
+         "Nobody counts the lanterns anymore"
+        ],
+        "P3": [
+         "The official map leaves out a whole channel"
+        ]
+       },
+       "block_talk": "P1: The harbour clock runs ten minutes slow\nP2: Nobody counts the lanterns anymore",
+       "pairs": [],
+       "additions": [],
+       "sort": null,
+       "terms": [
+        "lantern",
+        "tide"
+       ],
+       "discussion": {}
+      },
+      {
+       "genre": "Premiere"
+      },
+      "en"
+     ],
+     "label": "writer user minimal"
+    },
+    {
+     "fn": "pfast.revise_user",
+     "args": [
+      {
+       "schema": 1,
+       "table": "01",
+       "language": "en",
+       "quote_mode": "paraphrase",
+       "roles": [
+        {
+         "id": "R1",
+         "short": "Keeper",
+         "given": "",
+         "seat_order": 1,
+         "story": "I keep the light at the end of the pier and I have never once seen it go out by itself."
+        },
+        {
+         "id": "R2",
+         "short": "Ferryman",
+         "given": "",
+         "seat_order": 2,
+         "story": "I carry people across a river that changes its mind about where the other side is."
+        },
+        {
+         "id": "R3",
+         "short": "Cartographer",
+         "given": "",
+         "seat_order": 3,
+         "story": "I draw the places that are not on any official map, and nobody pays me for it."
+        }
+       ],
+       "role_of": {
+        "P1": "Keeper",
+        "P2": "Ferryman",
+        "P3": "Cartographer"
+       },
+       "setting": [
+        {
+         "id": "wo",
+         "question": "Where does it take place?",
+         "answer": "On the old ferry pier"
+        },
+        {
+         "id": "beginn",
+         "question": "How does it begin?",
+         "answer": "A bell rings at dusk"
+        },
+        {
+         "id": "ton",
+         "question": "What tone?",
+         "answer": null
+        }
+       ],
+       "bullets": {
+        "P1": [
+         "The harbour clock runs ten minutes slow"
+        ],
+        "P2": [
+         "Nobody counts the lanterns anymore"
+        ],
+        "P3": [
+         "The official map leaves out a whole channel"
+        ]
+       },
+       "block_talk": "P1: The harbour clock runs ten minutes slow\nP2: Nobody counts the lanterns anymore",
+       "pairs": [],
+       "additions": [],
+       "sort": null,
+       "terms": [
+        "lantern",
+        "tide"
+       ],
+       "discussion": {}
+      },
+      "Current text.",
+      "Satire",
+      "- Fix u2.",
+      "en"
+     ]
+    },
+    {
+     "fn": "pfast.revise_user",
+     "args": [
+      {
+       "schema": 1,
+       "table": "01",
+       "language": "en",
+       "quote_mode": "paraphrase",
+       "roles": [
+        {
+         "id": "R1",
+         "short": "Keeper",
+         "given": "",
+         "seat_order": 1,
+         "story": "I keep the light at the end of the pier and I have never once seen it go out by itself."
+        },
+        {
+         "id": "R2",
+         "short": "Ferryman",
+         "given": "",
+         "seat_order": 2,
+         "story": "I carry people across a river that changes its mind about where the other side is."
+        },
+        {
+         "id": "R3",
+         "short": "Cartographer",
+         "given": "",
+         "seat_order": 3,
+         "story": "I draw the places that are not on any official map, and nobody pays me for it."
+        }
+       ],
+       "role_of": {
+        "P1": "Keeper",
+        "P2": "Ferryman",
+        "P3": "Cartographer"
+       },
+       "setting": [
+        {
+         "id": "wo",
+         "question": "Where does it take place?",
+         "answer": "On the old ferry pier"
+        },
+        {
+         "id": "beginn",
+         "question": "How does it begin?",
+         "answer": "A bell rings at dusk"
+        },
+        {
+         "id": "ton",
+         "question": "What tone?",
+         "answer": null
+        }
+       ],
+       "bullets": {
+        "P1": [
+         "The harbour clock runs ten minutes slow"
+        ],
+        "P2": [
+         "Nobody counts the lanterns anymore"
+        ],
+        "P3": [
+         "The official map leaves out a whole channel"
+        ]
+       },
+       "block_talk": "P1: The harbour clock runs ten minutes slow\nP2: Nobody counts the lanterns anymore",
+       "pairs": [],
+       "additions": [],
+       "sort": null,
+       "terms": [
+        "lantern",
+        "tide"
+       ],
+       "discussion": {}
+      },
+      "Current text.",
+      "Unknown",
+      "",
+      "en"
+     ],
+     "label": "revise user nothing"
+    },
+    {
+     "fn": "pfast.writer_system",
+     "args": [
+      "en"
+     ],
+     "label": "writer system en"
+    },
+    {
+     "fn": "pfast.writer_system",
+     "args": [
+      "de"
+     ],
+     "label": "writer system de"
+    },
+    {
+     "fn": "pfast.writer_system",
+     "args": [
+      "bg"
+     ],
+     "label": "writer system other"
+    },
+    {
+     "fn": "pfast.premise_system",
+     "args": [
+      "en"
+     ],
+     "label": "premise system en"
+    },
+    {
+     "fn": "pfast.premise_system",
+     "args": [
+      "de"
+     ],
+     "label": "premise system de"
+    },
+    {
+     "fn": "pfast._genre_questions",
+     "args": [
+      "Satire",
+      "en"
+     ]
+    },
+    {
+     "fn": "pfast._genre_questions",
+     "args": [
+      "None",
+      "en"
+     ]
+    },
+    {
+     "fn": "pfast._names",
+     "args": [
+      {
+       "$ctx": {}
+      },
+      {
+       "schema": 1,
+       "table": "01",
+       "language": "en",
+       "quote_mode": "paraphrase",
+       "roles": [
+        {
+         "id": "R1",
+         "short": "Keeper",
+         "given": "",
+         "seat_order": 1,
+         "story": "I keep the light at the end of the pier and I have never once seen it go out by itself."
+        },
+        {
+         "id": "R2",
+         "short": "Ferryman",
+         "given": "",
+         "seat_order": 2,
+         "story": "I carry people across a river that changes its mind about where the other side is."
+        },
+        {
+         "id": "R3",
+         "short": "Cartographer",
+         "given": "",
+         "seat_order": 3,
+         "story": "I draw the places that are not on any official map, and nobody pays me for it."
+        }
+       ],
+       "role_of": {
+        "P1": "Keeper",
+        "P2": "Ferryman",
+        "P3": "Cartographer"
+       },
+       "setting": [
+        {
+         "id": "wo",
+         "question": "Where does it take place?",
+         "answer": "On the old ferry pier"
+        },
+        {
+         "id": "beginn",
+         "question": "How does it begin?",
+         "answer": "A bell rings at dusk"
+        },
+        {
+         "id": "ton",
+         "question": "What tone?",
+         "answer": null
+        }
+       ],
+       "bullets": {
+        "P1": [
+         "The harbour clock runs ten minutes slow"
+        ],
+        "P2": [
+         "Nobody counts the lanterns anymore"
+        ],
+        "P3": [
+         "The official map leaves out a whole channel"
+        ]
+       },
+       "block_talk": "P1: The harbour clock runs ten minutes slow\nP2: Nobody counts the lanterns anymore",
+       "pairs": [],
+       "additions": [],
+       "sort": null,
+       "terms": [
+        "lantern",
+        "tide"
+       ],
+       "discussion": {}
+      }
+     ],
+     "label": "names without file"
+    }
+   ]
+  },
+  {
+   "name": "pipeline_revision_kept",
+   "setup": {
+    "files": {
+     "tisch-01/prolog-eingabe.json": "{\"schema\": 1, \"table\": \"01\", \"language\": \"en\", \"quote_mode\": \"paraphrase\", \"roles\": [{\"id\": \"R1\", \"short\": \"Keeper\", \"given\": \"\", \"seat_order\": 1, \"story\": \"I keep the light at the end of the pier and I have never once seen it go out by itself.\"}, {\"id\": \"R2\", \"short\": \"Ferryman\", \"given\": \"\", \"seat_order\": 2, \"story\": \"I carry people across a river that changes its mind about where the other side is.\"}, {\"id\": \"R3\", \"short\": \"Cartographer\", \"given\": \"\", \"seat_order\": 3, \"story\": \"I draw the places that are not on any official map, and nobody pays me for it.\"}], \"role_of\": {\"P1\": \"Keeper\", \"P2\": \"Ferryman\", \"P3\": \"Cartographer\"}, \"setting\": [{\"id\": \"wo\", \"question\": \"Where does it take place?\", \"answer\": \"On the old ferry pier\"}, {\"id\": \"beginn\", \"question\": \"How does it begin?\", \"answer\": \"A bell rings at dusk\"}, {\"id\": \"ton\", \"question\": \"What tone?\", \"answer\": null}], \"bullets\": {\"P1\": [\"The harbour clock runs ten minutes slow\"], \"P2\": [\"Nobody counts the lanterns anymore\"], \"P3\": [\"The official map leaves out a whole channel\"]}, \"block_talk\": \"P1: The harbour clock runs ten minutes slow\\nP2: Nobody counts the lanterns anymore\", \"pairs\": [], \"additions\": [], \"sort\": null, \"terms\": [\"lantern\", \"tide\"], \"discussion\": {}}",
+     "tisch-01/personen.json": "{\"P1\": \"Ada\", \"P2\": \"Ben\", \"P3\": \"Cleo\"}"
+    }
+   },
+   "calls": [
+    {
+     "fn": "pfast.run_fast_pipeline",
+     "args": [
+      {
+       "$ctx": {
+        "language": "en"
+       }
+      },
+      {
+       "$params": {}
+      }
+     ],
+     "kwargs": {
+      "call": {
+       "$fastcall": {
+        "rules": [
+         {
+          "when": "Material (prolog-eingabe.json):",
+          "reply": "{\"premises\": [{\"genre\": \"Satire\", \"future\": \"Every tide gets a permit.\", \"conflict\": \"The keeper will not sign.\", \"roles\": \"Keeper\", \"ending\": \"The bell rings.\", \"quotes\": [\"The harbour clock runs ten minutes slow\", \"Nobody counts\"], \"keep\": true, \"reason\": \"clear\", \"conditions_for_writer\": \"keep the bell\"}, {\"genre\": \"Satire\", \"future\": \"Counting becomes a sport.\", \"conflict\": \"Counting is banned.\", \"roles\": \"Keeper\", \"ending\": \"x\", \"quotes\": [], \"keep\": true, \"reason\": \"same genre\", \"conditions_for_writer\": \"\"}, {\"genre\": \"Premiere\", \"future\": \"A channel opens for one night.\", \"conflict\": \"Name or silence.\", \"roles\": \"Cartographer\", \"ending\": \"Nobody says it.\", \"quotes\": [\"The official map\"], \"keep\": true, \"reason\": \"fresh\", \"conditions_for_writer\": \"\"}, {\"genre\": \"Premiere\", \"future\": \"f\", \"conflict\": \"c\", \"roles\": \"r\", \"ending\": \"e\", \"quotes\": [], \"keep\": false, \"reason\": \"weak\", \"conditions_for_writer\": \"\"}, \"junk\"]}",
+          "usage": {
+           "input_tokens": 5
+          }
+         },
+         {
+          "when": "Current prologue:",
+          "reply": "$scene:revised"
+         },
+         {
+          "when": "YOUR GENRE: Satire",
+          "reply": "$scene:good"
+         },
+         {
+          "when": "YOUR GENRE: Premiere",
+          "reply": "$scene:good_premiere"
+         }
+        ]
+       }
+      },
+      "editor_client": {
+       "$client": {
+        "rules": [
+         {
+          "when": "Does at least one figure",
+          "reply": "{\"answer\": \"no\", \"quote\": \"The harbour clock runs ten minutes slow\", \"recommendation\": \"Show what is in the way.\"}"
+         }
+        ],
+        "default": "{\"answer\": \"yes\", \"quote\": \"The harbour clock runs ten minutes slow\", \"recommendation\": \"\"}"
+       }
+      },
+      "trace": {
+       "$trace": true
+      },
+      "now": {
+       "$now": true
+      },
+      "wall": {
+       "$wall": 1700000000.0
+      }
+     }
+    }
+   ],
+   "collect": {
+    "files": [
+     "tisch-01/praemissen.md",
+     "tisch-01/genre-wahl.md",
+     "tisch-01/entwurf-1.md",
+     "tisch-01/entwurf-2.md",
+     "tisch-01/szene.md",
+     "tisch-01/szene-revise.md",
+     "tisch-01/gewinner.json"
+    ]
+   }
+  },
+  {
+   "name": "pipeline_no_revision_needed",
+   "setup": {
+    "files": {
+     "tisch-01/prolog-eingabe.json": "{\"schema\": 1, \"table\": \"01\", \"language\": \"en\", \"quote_mode\": \"paraphrase\", \"roles\": [{\"id\": \"R1\", \"short\": \"Keeper\", \"given\": \"\", \"seat_order\": 1, \"story\": \"I keep the light at the end of the pier and I have never once seen it go out by itself.\"}, {\"id\": \"R2\", \"short\": \"Ferryman\", \"given\": \"\", \"seat_order\": 2, \"story\": \"I carry people across a river that changes its mind about where the other side is.\"}, {\"id\": \"R3\", \"short\": \"Cartographer\", \"given\": \"\", \"seat_order\": 3, \"story\": \"I draw the places that are not on any official map, and nobody pays me for it.\"}], \"role_of\": {\"P1\": \"Keeper\", \"P2\": \"Ferryman\", \"P3\": \"Cartographer\"}, \"setting\": [{\"id\": \"wo\", \"question\": \"Where does it take place?\", \"answer\": \"On the old ferry pier\"}, {\"id\": \"beginn\", \"question\": \"How does it begin?\", \"answer\": \"A bell rings at dusk\"}, {\"id\": \"ton\", \"question\": \"What tone?\", \"answer\": null}], \"bullets\": {\"P1\": [\"The harbour clock runs ten minutes slow\"], \"P2\": [\"Nobody counts the lanterns anymore\"], \"P3\": [\"The official map leaves out a whole channel\"]}, \"block_talk\": \"P1: The harbour clock runs ten minutes slow\\nP2: Nobody counts the lanterns anymore\", \"pairs\": [], \"additions\": [], \"sort\": null, \"terms\": [\"lantern\", \"tide\"], \"discussion\": {}}",
+     "tisch-01/personen.json": "{\"P1\": \"Ada\", \"P2\": \"Ben\", \"P3\": \"Cleo\"}"
+    }
+   },
+   "calls": [
+    {
+     "fn": "pfast.run_fast_pipeline",
+     "args": [
+      {
+       "$ctx": {
+        "language": "en"
+       }
+      },
+      {
+       "$params": {}
+      }
+     ],
+     "kwargs": {
+      "call": {
+       "$fastcall": {
+        "rules": [
+         {
+          "when": "Material (prolog-eingabe.json):",
+          "reply": "{\"premises\": [{\"genre\": \"Satire\", \"future\": \"Every tide gets a permit.\", \"conflict\": \"The keeper will not sign.\", \"roles\": \"Keeper\", \"ending\": \"The bell rings.\", \"quotes\": [\"The harbour clock runs ten minutes slow\", \"Nobody counts\"], \"keep\": true, \"reason\": \"clear\", \"conditions_for_writer\": \"keep the bell\"}, {\"genre\": \"Satire\", \"future\": \"Counting becomes a sport.\", \"conflict\": \"Counting is banned.\", \"roles\": \"Keeper\", \"ending\": \"x\", \"quotes\": [], \"keep\": true, \"reason\": \"same genre\", \"conditions_for_writer\": \"\"}, {\"genre\": \"Premiere\", \"future\": \"A channel opens for one night.\", \"conflict\": \"Name or silence.\", \"roles\": \"Cartographer\", \"ending\": \"Nobody says it.\", \"quotes\": [\"The official map\"], \"keep\": true, \"reason\": \"fresh\", \"conditions_for_writer\": \"\"}, {\"genre\": \"Premiere\", \"future\": \"f\", \"conflict\": \"c\", \"roles\": \"r\", \"ending\": \"e\", \"quotes\": [], \"keep\": false, \"reason\": \"weak\", \"conditions_for_writer\": \"\"}, \"junk\"]}",
+          "usage": {
+           "input_tokens": 5
+          }
+         },
+         {
+          "when": "Current prologue:",
+          "reply": "$scene:revised"
+         },
+         {
+          "when": "YOUR GENRE: Satire",
+          "reply": "$scene:good"
+         },
+         {
+          "when": "YOUR GENRE: Premiere",
+          "reply": "$scene:good_premiere"
+         }
+        ]
+       }
+      },
+      "editor_client": {
+       "$client": {
+        "default": "{\"answer\": \"yes\", \"quote\": \"The harbour clock runs ten minutes slow\", \"recommendation\": \"\"}"
+       }
+      },
+      "trace": {
+       "$trace": true
+      },
+      "now": {
+       "$now": true
+      },
+      "wall": {
+       "$wall": 1700000000.0
+      }
+     }
+    }
+   ],
+   "collect": {
+    "files": [
+     "tisch-01/praemissen.md",
+     "tisch-01/genre-wahl.md",
+     "tisch-01/entwurf-1.md",
+     "tisch-01/entwurf-2.md",
+     "tisch-01/szene.md",
+     "tisch-01/szene-revise.md",
+     "tisch-01/gewinner.json"
+    ]
+   }
+  },
+  {
+   "name": "pipeline_too_late_to_revise",
+   "setup": {
+    "files": {
+     "tisch-01/prolog-eingabe.json": "{\"schema\": 1, \"table\": \"01\", \"language\": \"en\", \"quote_mode\": \"paraphrase\", \"roles\": [{\"id\": \"R1\", \"short\": \"Keeper\", \"given\": \"\", \"seat_order\": 1, \"story\": \"I keep the light at the end of the pier and I have never once seen it go out by itself.\"}, {\"id\": \"R2\", \"short\": \"Ferryman\", \"given\": \"\", \"seat_order\": 2, \"story\": \"I carry people across a river that changes its mind about where the other side is.\"}, {\"id\": \"R3\", \"short\": \"Cartographer\", \"given\": \"\", \"seat_order\": 3, \"story\": \"I draw the places that are not on any official map, and nobody pays me for it.\"}], \"role_of\": {\"P1\": \"Keeper\", \"P2\": \"Ferryman\", \"P3\": \"Cartographer\"}, \"setting\": [{\"id\": \"wo\", \"question\": \"Where does it take place?\", \"answer\": \"On the old ferry pier\"}, {\"id\": \"beginn\", \"question\": \"How does it begin?\", \"answer\": \"A bell rings at dusk\"}, {\"id\": \"ton\", \"question\": \"What tone?\", \"answer\": null}], \"bullets\": {\"P1\": [\"The harbour clock runs ten minutes slow\"], \"P2\": [\"Nobody counts the lanterns anymore\"], \"P3\": [\"The official map leaves out a whole channel\"]}, \"block_talk\": \"P1: The harbour clock runs ten minutes slow\\nP2: Nobody counts the lanterns anymore\", \"pairs\": [], \"additions\": [], \"sort\": null, \"terms\": [\"lantern\", \"tide\"], \"discussion\": {}}",
+     "tisch-01/personen.json": "{\"P1\": \"Ada\", \"P2\": \"Ben\", \"P3\": \"Cleo\"}"
+    }
+   },
+   "calls": [
+    {
+     "fn": "pfast.run_fast_pipeline",
+     "args": [
+      {
+       "$ctx": {
+        "language": "en"
+       }
+      },
+      {
+       "$params": {}
+      }
+     ],
+     "kwargs": {
+      "call": {
+       "$fastcall": {
+        "rules": [
+         {
+          "when": "Material (prolog-eingabe.json):",
+          "reply": "{\"premises\": [{\"genre\": \"Satire\", \"future\": \"Every tide gets a permit.\", \"conflict\": \"The keeper will not sign.\", \"roles\": \"Keeper\", \"ending\": \"The bell rings.\", \"quotes\": [\"The harbour clock runs ten minutes slow\", \"Nobody counts\"], \"keep\": true, \"reason\": \"clear\", \"conditions_for_writer\": \"keep the bell\"}, {\"genre\": \"Satire\", \"future\": \"Counting becomes a sport.\", \"conflict\": \"Counting is banned.\", \"roles\": \"Keeper\", \"ending\": \"x\", \"quotes\": [], \"keep\": true, \"reason\": \"same genre\", \"conditions_for_writer\": \"\"}, {\"genre\": \"Premiere\", \"future\": \"A channel opens for one night.\", \"conflict\": \"Name or silence.\", \"roles\": \"Cartographer\", \"ending\": \"Nobody says it.\", \"quotes\": [\"The official map\"], \"keep\": true, \"reason\": \"fresh\", \"conditions_for_writer\": \"\"}, {\"genre\": \"Premiere\", \"future\": \"f\", \"conflict\": \"c\", \"roles\": \"r\", \"ending\": \"e\", \"quotes\": [], \"keep\": false, \"reason\": \"weak\", \"conditions_for_writer\": \"\"}, \"junk\"]}",
+          "usage": {
+           "input_tokens": 5
+          },
+          "advance": 100.0
+         },
+         {
+          "when": "Current prologue:",
+          "reply": "$scene:revised"
+         },
+         {
+          "when": "YOUR GENRE: Satire",
+          "reply": "$scene:good"
+         },
+         {
+          "when": "YOUR GENRE: Premiere",
+          "reply": "$scene:good_premiere"
+         }
+        ]
+       }
+      },
+      "editor_client": {
+       "$client": {
+        "rules": [
+         {
+          "when": "Does at least one figure",
+          "reply": "{\"answer\": \"no\", \"quote\": \"The harbour clock runs ten minutes slow\", \"recommendation\": \"Show what is in the way.\"}"
+         }
+        ],
+        "default": "{\"answer\": \"yes\", \"quote\": \"The harbour clock runs ten minutes slow\", \"recommendation\": \"\"}"
+       }
+      },
+      "trace": {
+       "$trace": true
+      },
+      "now": {
+       "$now": true
+      },
+      "wall": {
+       "$wall": 1700000000.0
+      }
+     }
+    }
+   ],
+   "collect": {
+    "files": [
+     "tisch-01/praemissen.md",
+     "tisch-01/genre-wahl.md",
+     "tisch-01/entwurf-1.md",
+     "tisch-01/entwurf-2.md",
+     "tisch-01/szene.md",
+     "tisch-01/szene-revise.md",
+     "tisch-01/gewinner.json"
+    ]
+   }
+  },
+  {
+   "name": "pipeline_recheck_unreachable",
+   "setup": {
+    "files": {
+     "tisch-01/prolog-eingabe.json": "{\"schema\": 1, \"table\": \"01\", \"language\": \"en\", \"quote_mode\": \"paraphrase\", \"roles\": [{\"id\": \"R1\", \"short\": \"Keeper\", \"given\": \"\", \"seat_order\": 1, \"story\": \"I keep the light at the end of the pier and I have never once seen it go out by itself.\"}, {\"id\": \"R2\", \"short\": \"Ferryman\", \"given\": \"\", \"seat_order\": 2, \"story\": \"I carry people across a river that changes its mind about where the other side is.\"}, {\"id\": \"R3\", \"short\": \"Cartographer\", \"given\": \"\", \"seat_order\": 3, \"story\": \"I draw the places that are not on any official map, and nobody pays me for it.\"}], \"role_of\": {\"P1\": \"Keeper\", \"P2\": \"Ferryman\", \"P3\": \"Cartographer\"}, \"setting\": [{\"id\": \"wo\", \"question\": \"Where does it take place?\", \"answer\": \"On the old ferry pier\"}, {\"id\": \"beginn\", \"question\": \"How does it begin?\", \"answer\": \"A bell rings at dusk\"}, {\"id\": \"ton\", \"question\": \"What tone?\", \"answer\": null}], \"bullets\": {\"P1\": [\"The harbour clock runs ten minutes slow\"], \"P2\": [\"Nobody counts the lanterns anymore\"], \"P3\": [\"The official map leaves out a whole channel\"]}, \"block_talk\": \"P1: The harbour clock runs ten minutes slow\\nP2: Nobody counts the lanterns anymore\", \"pairs\": [], \"additions\": [], \"sort\": null, \"terms\": [\"lantern\", \"tide\"], \"discussion\": {}}",
+     "tisch-01/personen.json": "{\"P1\": \"Ada\", \"P2\": \"Ben\", \"P3\": \"Cleo\"}"
+    }
+   },
+   "calls": [
+    {
+     "fn": "pfast.run_fast_pipeline",
+     "args": [
+      {
+       "$ctx": {
+        "language": "en"
+       }
+      },
+      {
+       "$params": {}
+      }
+     ],
+     "kwargs": {
+      "call": {
+       "$fastcall": {
+        "rules": [
+         {
+          "when": "Material (prolog-eingabe.json):",
+          "reply": "{\"premises\": [{\"genre\": \"Satire\", \"future\": \"Every tide gets a permit.\", \"conflict\": \"The keeper will not sign.\", \"roles\": \"Keeper\", \"ending\": \"The bell rings.\", \"quotes\": [\"The harbour clock runs ten minutes slow\", \"Nobody counts\"], \"keep\": true, \"reason\": \"clear\", \"conditions_for_writer\": \"keep the bell\"}, {\"genre\": \"Satire\", \"future\": \"Counting becomes a sport.\", \"conflict\": \"Counting is banned.\", \"roles\": \"Keeper\", \"ending\": \"x\", \"quotes\": [], \"keep\": true, \"reason\": \"same genre\", \"conditions_for_writer\": \"\"}, {\"genre\": \"Premiere\", \"future\": \"A channel opens for one night.\", \"conflict\": \"Name or silence.\", \"roles\": \"Cartographer\", \"ending\": \"Nobody says it.\", \"quotes\": [\"The official map\"], \"keep\": true, \"reason\": \"fresh\", \"conditions_for_writer\": \"\"}, {\"genre\": \"Premiere\", \"future\": \"f\", \"conflict\": \"c\", \"roles\": \"r\", \"ending\": \"e\", \"quotes\": [], \"keep\": false, \"reason\": \"weak\", \"conditions_for_writer\": \"\"}, \"junk\"]}",
+          "usage": {
+           "input_tokens": 5
+          }
+         },
+         {
+          "when": "Current prologue:",
+          "reply": "$scene:revised"
+         },
+         {
+          "when": "YOUR GENRE: Satire",
+          "reply": "$scene:good"
+         },
+         {
+          "when": "YOUR GENRE: Premiere",
+          "reply": "$scene:good_premiere"
+         }
+        ]
+       }
+      },
+      "editor_client": {
+       "$client": {
+        "rules": [
+         {
+          "when": "nobody pretends",
+          "reply": {
+           "raise": "ConnectionError"
+          }
+         },
+         {
+          "when": "Does at least one figure",
+          "reply": "{\"answer\": \"no\", \"quote\": \"The harbour clock runs ten minutes slow\", \"recommendation\": \"Show what is in the way.\"}"
+         }
+        ],
+        "default": "{\"answer\": \"yes\", \"quote\": \"The harbour clock runs ten minutes slow\", \"recommendation\": \"\"}"
+       }
+      },
+      "trace": {
+       "$trace": true
+      },
+      "now": {
+       "$now": true
+      },
+      "wall": {
+       "$wall": 1700000000.0
+      }
+     }
+    }
+   ],
+   "collect": {
+    "files": [
+     "tisch-01/praemissen.md",
+     "tisch-01/genre-wahl.md",
+     "tisch-01/entwurf-1.md",
+     "tisch-01/entwurf-2.md",
+     "tisch-01/szene.md",
+     "tisch-01/szene-revise.md",
+     "tisch-01/gewinner.json"
+    ]
+   }
+  },
+  {
+   "name": "pipeline_revision_breaks_check",
+   "setup": {
+    "files": {
+     "tisch-01/prolog-eingabe.json": "{\"schema\": 1, \"table\": \"01\", \"language\": \"en\", \"quote_mode\": \"paraphrase\", \"roles\": [{\"id\": \"R1\", \"short\": \"Keeper\", \"given\": \"\", \"seat_order\": 1, \"story\": \"I keep the light at the end of the pier and I have never once seen it go out by itself.\"}, {\"id\": \"R2\", \"short\": \"Ferryman\", \"given\": \"\", \"seat_order\": 2, \"story\": \"I carry people across a river that changes its mind about where the other side is.\"}, {\"id\": \"R3\", \"short\": \"Cartographer\", \"given\": \"\", \"seat_order\": 3, \"story\": \"I draw the places that are not on any official map, and nobody pays me for it.\"}], \"role_of\": {\"P1\": \"Keeper\", \"P2\": \"Ferryman\", \"P3\": \"Cartographer\"}, \"setting\": [{\"id\": \"wo\", \"question\": \"Where does it take place?\", \"answer\": \"On the old ferry pier\"}, {\"id\": \"beginn\", \"question\": \"How does it begin?\", \"answer\": \"A bell rings at dusk\"}, {\"id\": \"ton\", \"question\": \"What tone?\", \"answer\": null}], \"bullets\": {\"P1\": [\"The harbour clock runs ten minutes slow\"], \"P2\": [\"Nobody counts the lanterns anymore\"], \"P3\": [\"The official map leaves out a whole channel\"]}, \"block_talk\": \"P1: The harbour clock runs ten minutes slow\\nP2: Nobody counts the lanterns anymore\", \"pairs\": [], \"additions\": [], \"sort\": null, \"terms\": [\"lantern\", \"tide\"], \"discussion\": {}}",
+     "tisch-01/personen.json": "{\"P1\": \"Ada\", \"P2\": \"Ben\", \"P3\": \"Cleo\"}"
+    }
+   },
+   "calls": [
+    {
+     "fn": "pfast.run_fast_pipeline",
+     "args": [
+      {
+       "$ctx": {
+        "language": "en"
+       }
+      },
+      {
+       "$params": {}
+      }
+     ],
+     "kwargs": {
+      "call": {
+       "$fastcall": {
+        "rules": [
+         {
+          "when": "Material (prolog-eingabe.json):",
+          "reply": "{\"premises\": [{\"genre\": \"Satire\", \"future\": \"Every tide gets a permit.\", \"conflict\": \"The keeper will not sign.\", \"roles\": \"Keeper\", \"ending\": \"The bell rings.\", \"quotes\": [\"The harbour clock runs ten minutes slow\", \"Nobody counts\"], \"keep\": true, \"reason\": \"clear\", \"conditions_for_writer\": \"keep the bell\"}, {\"genre\": \"Satire\", \"future\": \"Counting becomes a sport.\", \"conflict\": \"Counting is banned.\", \"roles\": \"Keeper\", \"ending\": \"x\", \"quotes\": [], \"keep\": true, \"reason\": \"same genre\", \"conditions_for_writer\": \"\"}, {\"genre\": \"Premiere\", \"future\": \"A channel opens for one night.\", \"conflict\": \"Name or silence.\", \"roles\": \"Cartographer\", \"ending\": \"Nobody says it.\", \"quotes\": [\"The official map\"], \"keep\": true, \"reason\": \"fresh\", \"conditions_for_writer\": \"\"}, {\"genre\": \"Premiere\", \"future\": \"f\", \"conflict\": \"c\", \"roles\": \"r\", \"ending\": \"e\", \"quotes\": [], \"keep\": false, \"reason\": \"weak\", \"conditions_for_writer\": \"\"}, \"junk\"]}",
+          "usage": {
+           "input_tokens": 5
+          }
+         },
+         {
+          "when": "Current prologue:",
+          "reply": "$scene:placeholder"
+         },
+         {
+          "when": "YOUR GENRE: Satire",
+          "reply": "$scene:good"
+         },
+         {
+          "when": "YOUR GENRE: Premiere",
+          "reply": "$scene:good_premiere"
+         }
+        ]
+       }
+      },
+      "editor_client": {
+       "$client": {
+        "rules": [
+         {
+          "when": "Does at least one figure",
+          "reply": "{\"answer\": \"no\", \"quote\": \"The harbour clock runs ten minutes slow\", \"recommendation\": \"Show what is in the way.\"}"
+         }
+        ],
+        "default": "{\"answer\": \"yes\", \"quote\": \"The harbour clock runs ten minutes slow\", \"recommendation\": \"\"}"
+       }
+      },
+      "trace": {
+       "$trace": true
+      },
+      "now": {
+       "$now": true
+      },
+      "wall": {
+       "$wall": 1700000000.0
+      }
+     }
+    }
+   ],
+   "collect": {
+    "files": [
+     "tisch-01/praemissen.md",
+     "tisch-01/genre-wahl.md",
+     "tisch-01/entwurf-1.md",
+     "tisch-01/entwurf-2.md",
+     "tisch-01/szene.md",
+     "tisch-01/szene-revise.md",
+     "tisch-01/gewinner.json"
+    ]
+   }
+  },
+  {
+   "name": "pipeline_revise_call_fails",
+   "setup": {
+    "files": {
+     "tisch-01/prolog-eingabe.json": "{\"schema\": 1, \"table\": \"01\", \"language\": \"en\", \"quote_mode\": \"paraphrase\", \"roles\": [{\"id\": \"R1\", \"short\": \"Keeper\", \"given\": \"\", \"seat_order\": 1, \"story\": \"I keep the light at the end of the pier and I have never once seen it go out by itself.\"}, {\"id\": \"R2\", \"short\": \"Ferryman\", \"given\": \"\", \"seat_order\": 2, \"story\": \"I carry people across a river that changes its mind about where the other side is.\"}, {\"id\": \"R3\", \"short\": \"Cartographer\", \"given\": \"\", \"seat_order\": 3, \"story\": \"I draw the places that are not on any official map, and nobody pays me for it.\"}], \"role_of\": {\"P1\": \"Keeper\", \"P2\": \"Ferryman\", \"P3\": \"Cartographer\"}, \"setting\": [{\"id\": \"wo\", \"question\": \"Where does it take place?\", \"answer\": \"On the old ferry pier\"}, {\"id\": \"beginn\", \"question\": \"How does it begin?\", \"answer\": \"A bell rings at dusk\"}, {\"id\": \"ton\", \"question\": \"What tone?\", \"answer\": null}], \"bullets\": {\"P1\": [\"The harbour clock runs ten minutes slow\"], \"P2\": [\"Nobody counts the lanterns anymore\"], \"P3\": [\"The official map leaves out a whole channel\"]}, \"block_talk\": \"P1: The harbour clock runs ten minutes slow\\nP2: Nobody counts the lanterns anymore\", \"pairs\": [], \"additions\": [], \"sort\": null, \"terms\": [\"lantern\", \"tide\"], \"discussion\": {}}",
+     "tisch-01/personen.json": "{\"P1\": \"Ada\", \"P2\": \"Ben\", \"P3\": \"Cleo\"}"
+    }
+   },
+   "calls": [
+    {
+     "fn": "pfast.run_fast_pipeline",
+     "args": [
+      {
+       "$ctx": {
+        "language": "en"
+       }
+      },
+      {
+       "$params": {}
+      }
+     ],
+     "kwargs": {
+      "call": {
+       "$fastcall": {
+        "rules": [
+         {
+          "when": "Material (prolog-eingabe.json):",
+          "reply": "{\"premises\": [{\"genre\": \"Satire\", \"future\": \"Every tide gets a permit.\", \"conflict\": \"The keeper will not sign.\", \"roles\": \"Keeper\", \"ending\": \"The bell rings.\", \"quotes\": [\"The harbour clock runs ten minutes slow\", \"Nobody counts\"], \"keep\": true, \"reason\": \"clear\", \"conditions_for_writer\": \"keep the bell\"}, {\"genre\": \"Satire\", \"future\": \"Counting becomes a sport.\", \"conflict\": \"Counting is banned.\", \"roles\": \"Keeper\", \"ending\": \"x\", \"quotes\": [], \"keep\": true, \"reason\": \"same genre\", \"conditions_for_writer\": \"\"}, {\"genre\": \"Premiere\", \"future\": \"A channel opens for one night.\", \"conflict\": \"Name or silence.\", \"roles\": \"Cartographer\", \"ending\": \"Nobody says it.\", \"quotes\": [\"The official map\"], \"keep\": true, \"reason\": \"fresh\", \"conditions_for_writer\": \"\"}, {\"genre\": \"Premiere\", \"future\": \"f\", \"conflict\": \"c\", \"roles\": \"r\", \"ending\": \"e\", \"quotes\": [], \"keep\": false, \"reason\": \"weak\", \"conditions_for_writer\": \"\"}, \"junk\"]}",
+          "usage": {
+           "input_tokens": 5
+          }
+         },
+         {
+          "when": "Current prologue:",
+          "reply": "$scene:revised",
+          "ok": false,
+          "error": "timeout"
+         },
+         {
+          "when": "YOUR GENRE: Satire",
+          "reply": "$scene:good"
+         },
+         {
+          "when": "YOUR GENRE: Premiere",
+          "reply": "$scene:good_premiere"
+         }
+        ]
+       }
+      },
+      "editor_client": {
+       "$client": {
+        "rules": [
+         {
+          "when": "Does at least one figure",
+          "reply": "{\"answer\": \"no\", \"quote\": \"The harbour clock runs ten minutes slow\", \"recommendation\": \"Show what is in the way.\"}"
+         }
+        ],
+        "default": "{\"answer\": \"yes\", \"quote\": \"The harbour clock runs ten minutes slow\", \"recommendation\": \"\"}"
+       }
+      },
+      "trace": {
+       "$trace": true
+      },
+      "now": {
+       "$now": true
+      },
+      "wall": {
+       "$wall": 1700000000.0
+      }
+     }
+    }
+   ],
+   "collect": {
+    "files": [
+     "tisch-01/praemissen.md",
+     "tisch-01/genre-wahl.md",
+     "tisch-01/entwurf-1.md",
+     "tisch-01/entwurf-2.md",
+     "tisch-01/szene.md",
+     "tisch-01/szene-revise.md",
+     "tisch-01/gewinner.json"
+    ]
+   }
+  },
+  {
+   "name": "pipeline_premises_call_fails",
+   "setup": {
+    "files": {
+     "tisch-01/prolog-eingabe.json": "{\"schema\": 1, \"table\": \"01\", \"language\": \"en\", \"quote_mode\": \"paraphrase\", \"roles\": [{\"id\": \"R1\", \"short\": \"Keeper\", \"given\": \"\", \"seat_order\": 1, \"story\": \"I keep the light at the end of the pier and I have never once seen it go out by itself.\"}, {\"id\": \"R2\", \"short\": \"Ferryman\", \"given\": \"\", \"seat_order\": 2, \"story\": \"I carry people across a river that changes its mind about where the other side is.\"}, {\"id\": \"R3\", \"short\": \"Cartographer\", \"given\": \"\", \"seat_order\": 3, \"story\": \"I draw the places that are not on any official map, and nobody pays me for it.\"}], \"role_of\": {\"P1\": \"Keeper\", \"P2\": \"Ferryman\", \"P3\": \"Cartographer\"}, \"setting\": [{\"id\": \"wo\", \"question\": \"Where does it take place?\", \"answer\": \"On the old ferry pier\"}, {\"id\": \"beginn\", \"question\": \"How does it begin?\", \"answer\": \"A bell rings at dusk\"}, {\"id\": \"ton\", \"question\": \"What tone?\", \"answer\": null}], \"bullets\": {\"P1\": [\"The harbour clock runs ten minutes slow\"], \"P2\": [\"Nobody counts the lanterns anymore\"], \"P3\": [\"The official map leaves out a whole channel\"]}, \"block_talk\": \"P1: The harbour clock runs ten minutes slow\\nP2: Nobody counts the lanterns anymore\", \"pairs\": [], \"additions\": [], \"sort\": null, \"terms\": [\"lantern\", \"tide\"], \"discussion\": {}}",
+     "tisch-01/personen.json": "{\"P1\": \"Ada\", \"P2\": \"Ben\", \"P3\": \"Cleo\"}"
+    }
+   },
+   "calls": [
+    {
+     "fn": "pfast.run_fast_pipeline",
+     "args": [
+      {
+       "$ctx": {
+        "language": "en"
+       }
+      },
+      {
+       "$params": {}
+      }
+     ],
+     "kwargs": {
+      "call": {
+       "$fastcall": {
+        "rules": [
+         {
+          "when": "Current prologue:",
+          "reply": "$scene:revised"
+         },
+         {
+          "when": "YOUR GENRE: Satire",
+          "reply": "$scene:good"
+         },
+         {
+          "when": "YOUR GENRE: Premiere",
+          "reply": "$scene:good_premiere"
+         }
+        ]
+       }
+      },
+      "editor_client": {
+       "$client": {
+        "default": "{\"answer\": \"yes\", \"quote\": \"The harbour clock runs ten minutes slow\", \"recommendation\": \"\"}"
+       }
+      },
+      "trace": {
+       "$trace": true
+      },
+      "now": {
+       "$now": true
+      },
+      "wall": {
+       "$wall": 1700000000.0
+      }
+     }
+    }
+   ],
+   "collect": {
+    "files": [
+     "tisch-01/praemissen.md",
+     "tisch-01/genre-wahl.md",
+     "tisch-01/entwurf-1.md",
+     "tisch-01/entwurf-2.md",
+     "tisch-01/szene.md",
+     "tisch-01/szene-revise.md",
+     "tisch-01/gewinner.json"
+    ]
+   }
+  },
+  {
+   "name": "pipeline_single_premise",
+   "setup": {
+    "files": {
+     "tisch-01/prolog-eingabe.json": "{\"schema\": 1, \"table\": \"01\", \"language\": \"en\", \"quote_mode\": \"paraphrase\", \"roles\": [{\"id\": \"R1\", \"short\": \"Keeper\", \"given\": \"\", \"seat_order\": 1, \"story\": \"I keep the light at the end of the pier and I have never once seen it go out by itself.\"}, {\"id\": \"R2\", \"short\": \"Ferryman\", \"given\": \"\", \"seat_order\": 2, \"story\": \"I carry people across a river that changes its mind about where the other side is.\"}, {\"id\": \"R3\", \"short\": \"Cartographer\", \"given\": \"\", \"seat_order\": 3, \"story\": \"I draw the places that are not on any official map, and nobody pays me for it.\"}], \"role_of\": {\"P1\": \"Keeper\", \"P2\": \"Ferryman\", \"P3\": \"Cartographer\"}, \"setting\": [{\"id\": \"wo\", \"question\": \"Where does it take place?\", \"answer\": \"On the old ferry pier\"}, {\"id\": \"beginn\", \"question\": \"How does it begin?\", \"answer\": \"A bell rings at dusk\"}, {\"id\": \"ton\", \"question\": \"What tone?\", \"answer\": null}], \"bullets\": {\"P1\": [\"The harbour clock runs ten minutes slow\"], \"P2\": [\"Nobody counts the lanterns anymore\"], \"P3\": [\"The official map leaves out a whole channel\"]}, \"block_talk\": \"P1: The harbour clock runs ten minutes slow\\nP2: Nobody counts the lanterns anymore\", \"pairs\": [], \"additions\": [], \"sort\": null, \"terms\": [\"lantern\", \"tide\"], \"discussion\": {}}",
+     "tisch-01/personen.json": "{\"P1\": \"Ada\", \"P2\": \"Ben\", \"P3\": \"Cleo\"}"
+    }
+   },
+   "calls": [
+    {
+     "fn": "pfast.run_fast_pipeline",
+     "args": [
+      {
+       "$ctx": {
+        "language": "en"
+       }
+      },
+      {
+       "$params": {}
+      }
+     ],
+     "kwargs": {
+      "call": {
+       "$fastcall": {
+        "rules": [
+         {
+          "when": "Material (prolog-eingabe.json):",
+          "reply": "{\"premises\": [{\"genre\": \"Satire\", \"future\": \"f\", \"conflict\": \"c\", \"roles\": \"r\", \"ending\": \"e\", \"quotes\": [], \"keep\": true, \"reason\": \"r\", \"conditions_for_writer\": \"\"}]}",
+          "usage": {
+           "input_tokens": 5
+          }
+         },
+         {
+          "when": "Current prologue:",
+          "reply": "$scene:revised"
+         },
+         {
+          "when": "YOUR GENRE: Satire",
+          "reply": "$scene:good"
+         },
+         {
+          "when": "YOUR GENRE: Premiere",
+          "reply": "$scene:good_premiere"
+         }
+        ]
+       }
+      },
+      "editor_client": {
+       "$client": {
+        "default": "{\"answer\": \"yes\", \"quote\": \"The harbour clock runs ten minutes slow\", \"recommendation\": \"\"}"
+       }
+      },
+      "trace": {
+       "$trace": true
+      },
+      "now": {
+       "$now": true
+      },
+      "wall": {
+       "$wall": 1700000000.0
+      }
+     }
+    }
+   ],
+   "collect": {
+    "files": [
+     "tisch-01/praemissen.md",
+     "tisch-01/genre-wahl.md",
+     "tisch-01/entwurf-1.md",
+     "tisch-01/entwurf-2.md",
+     "tisch-01/szene.md",
+     "tisch-01/szene-revise.md",
+     "tisch-01/gewinner.json"
+    ]
+   }
+  },
+  {
+   "name": "pipeline_writers_fail",
+   "setup": {
+    "files": {
+     "tisch-01/prolog-eingabe.json": "{\"schema\": 1, \"table\": \"01\", \"language\": \"en\", \"quote_mode\": \"paraphrase\", \"roles\": [{\"id\": \"R1\", \"short\": \"Keeper\", \"given\": \"\", \"seat_order\": 1, \"story\": \"I keep the light at the end of the pier and I have never once seen it go out by itself.\"}, {\"id\": \"R2\", \"short\": \"Ferryman\", \"given\": \"\", \"seat_order\": 2, \"story\": \"I carry people across a river that changes its mind about where the other side is.\"}, {\"id\": \"R3\", \"short\": \"Cartographer\", \"given\": \"\", \"seat_order\": 3, \"story\": \"I draw the places that are not on any official map, and nobody pays me for it.\"}], \"role_of\": {\"P1\": \"Keeper\", \"P2\": \"Ferryman\", \"P3\": \"Cartographer\"}, \"setting\": [{\"id\": \"wo\", \"question\": \"Where does it take place?\", \"answer\": \"On the old ferry pier\"}, {\"id\": \"beginn\", \"question\": \"How does it begin?\", \"answer\": \"A bell rings at dusk\"}, {\"id\": \"ton\", \"question\": \"What tone?\", \"answer\": null}], \"bullets\": {\"P1\": [\"The harbour clock runs ten minutes slow\"], \"P2\": [\"Nobody counts the lanterns anymore\"], \"P3\": [\"The official map leaves out a whole channel\"]}, \"block_talk\": \"P1: The harbour clock runs ten minutes slow\\nP2: Nobody counts the lanterns anymore\", \"pairs\": [], \"additions\": [], \"sort\": null, \"terms\": [\"lantern\", \"tide\"], \"discussion\": {}}",
+     "tisch-01/personen.json": "{\"P1\": \"Ada\", \"P2\": \"Ben\", \"P3\": \"Cleo\"}"
+    }
+   },
+   "calls": [
+    {
+     "fn": "pfast.run_fast_pipeline",
+     "args": [
+      {
+       "$ctx": {
+        "language": "en"
+       }
+      },
+      {
+       "$params": {}
+      }
+     ],
+     "kwargs": {
+      "call": {
+       "$fastcall": {
+        "rules": [
+         {
+          "when": "Material (prolog-eingabe.json):",
+          "reply": "{\"premises\": [{\"genre\": \"Satire\", \"future\": \"Every tide gets a permit.\", \"conflict\": \"The keeper will not sign.\", \"roles\": \"Keeper\", \"ending\": \"The bell rings.\", \"quotes\": [\"The harbour clock runs ten minutes slow\", \"Nobody counts\"], \"keep\": true, \"reason\": \"clear\", \"conditions_for_writer\": \"keep the bell\"}, {\"genre\": \"Satire\", \"future\": \"Counting becomes a sport.\", \"conflict\": \"Counting is banned.\", \"roles\": \"Keeper\", \"ending\": \"x\", \"quotes\": [], \"keep\": true, \"reason\": \"same genre\", \"conditions_for_writer\": \"\"}, {\"genre\": \"Premiere\", \"future\": \"A channel opens for one night.\", \"conflict\": \"Name or silence.\", \"roles\": \"Cartographer\", \"ending\": \"Nobody says it.\", \"quotes\": [\"The official map\"], \"keep\": true, \"reason\": \"fresh\", \"conditions_for_writer\": \"\"}, {\"genre\": \"Premiere\", \"future\": \"f\", \"conflict\": \"c\", \"roles\": \"r\", \"ending\": \"e\", \"quotes\": [], \"keep\": false, \"reason\": \"weak\", \"conditions_for_writer\": \"\"}, \"junk\"]}",
+          "usage": {
+           "input_tokens": 5
+          }
+         }
+        ]
+       }
+      },
+      "editor_client": {
+       "$client": {
+        "default": "{\"answer\": \"yes\", \"quote\": \"The harbour clock runs ten minutes slow\", \"recommendation\": \"\"}"
+       }
+      },
+      "trace": {
+       "$trace": true
+      },
+      "now": {
+       "$now": true
+      },
+      "wall": {
+       "$wall": 1700000000.0
+      }
+     }
+    }
+   ],
+   "collect": {
+    "files": [
+     "tisch-01/praemissen.md",
+     "tisch-01/genre-wahl.md",
+     "tisch-01/entwurf-1.md",
+     "tisch-01/entwurf-2.md",
+     "tisch-01/szene.md",
+     "tisch-01/szene-revise.md",
+     "tisch-01/gewinner.json"
+    ]
+   }
+  },
+  {
+   "name": "pipeline_violating_drafts_only",
+   "setup": {
+    "files": {
+     "tisch-01/prolog-eingabe.json": "{\"schema\": 1, \"table\": \"01\", \"language\": \"en\", \"quote_mode\": \"paraphrase\", \"roles\": [{\"id\": \"R1\", \"short\": \"Keeper\", \"given\": \"\", \"seat_order\": 1, \"story\": \"I keep the light at the end of the pier and I have never once seen it go out by itself.\"}, {\"id\": \"R2\", \"short\": \"Ferryman\", \"given\": \"\", \"seat_order\": 2, \"story\": \"I carry people across a river that changes its mind about where the other side is.\"}, {\"id\": \"R3\", \"short\": \"Cartographer\", \"given\": \"\", \"seat_order\": 3, \"story\": \"I draw the places that are not on any official map, and nobody pays me for it.\"}], \"role_of\": {\"P1\": \"Keeper\", \"P2\": \"Ferryman\", \"P3\": \"Cartographer\"}, \"setting\": [{\"id\": \"wo\", \"question\": \"Where does it take place?\", \"answer\": \"On the old ferry pier\"}, {\"id\": \"beginn\", \"question\": \"How does it begin?\", \"answer\": \"A bell rings at dusk\"}, {\"id\": \"ton\", \"question\": \"What tone?\", \"answer\": null}], \"bullets\": {\"P1\": [\"The harbour clock runs ten minutes slow\"], \"P2\": [\"Nobody counts the lanterns anymore\"], \"P3\": [\"The official map leaves out a whole channel\"]}, \"block_talk\": \"P1: The harbour clock runs ten minutes slow\\nP2: Nobody counts the lanterns anymore\", \"pairs\": [], \"additions\": [], \"sort\": null, \"terms\": [\"lantern\", \"tide\"], \"discussion\": {}}",
+     "tisch-01/personen.json": "{\"P1\": \"Ada\", \"P2\": \"Ben\", \"P3\": \"Cleo\"}"
+    }
+   },
+   "calls": [
+    {
+     "fn": "pfast.run_fast_pipeline",
+     "args": [
+      {
+       "$ctx": {
+        "language": "en"
+       }
+      },
+      {
+       "$params": {}
+      }
+     ],
+     "kwargs": {
+      "call": {
+       "$fastcall": {
+        "rules": [
+         {
+          "when": "Material (prolog-eingabe.json):",
+          "reply": "{\"premises\": [{\"genre\": \"Satire\", \"future\": \"Every tide gets a permit.\", \"conflict\": \"The keeper will not sign.\", \"roles\": \"Keeper\", \"ending\": \"The bell rings.\", \"quotes\": [\"The harbour clock runs ten minutes slow\", \"Nobody counts\"], \"keep\": true, \"reason\": \"clear\", \"conditions_for_writer\": \"keep the bell\"}, {\"genre\": \"Satire\", \"future\": \"Counting becomes a sport.\", \"conflict\": \"Counting is banned.\", \"roles\": \"Keeper\", \"ending\": \"x\", \"quotes\": [], \"keep\": true, \"reason\": \"same genre\", \"conditions_for_writer\": \"\"}, {\"genre\": \"Premiere\", \"future\": \"A channel opens for one night.\", \"conflict\": \"Name or silence.\", \"roles\": \"Cartographer\", \"ending\": \"Nobody says it.\", \"quotes\": [\"The official map\"], \"keep\": true, \"reason\": \"fresh\", \"conditions_for_writer\": \"\"}, {\"genre\": \"Premiere\", \"future\": \"f\", \"conflict\": \"c\", \"roles\": \"r\", \"ending\": \"e\", \"quotes\": [], \"keep\": false, \"reason\": \"weak\", \"conditions_for_writer\": \"\"}, \"junk\"]}",
+          "usage": {
+           "input_tokens": 5
+          }
+         },
+         {
+          "when": "YOUR GENRE: Satire",
+          "reply": "$scene:placeholder"
+         },
+         {
+          "when": "YOUR GENRE: Premiere",
+          "reply": "$scene:name"
+         },
+         {
+          "when": "Current prologue:",
+          "reply": "$scene:revised"
+         }
+        ]
+       }
+      },
+      "editor_client": {
+       "$client": {
+        "default": "{\"answer\": \"yes\", \"quote\": \"The harbour clock runs ten minutes slow\", \"recommendation\": \"\"}"
+       }
+      },
+      "trace": {
+       "$trace": true
+      },
+      "now": {
+       "$now": true
+      },
+      "wall": {
+       "$wall": 1700000000.0
+      }
+     }
+    }
+   ],
+   "collect": {
+    "files": [
+     "tisch-01/praemissen.md",
+     "tisch-01/genre-wahl.md",
+     "tisch-01/entwurf-1.md",
+     "tisch-01/entwurf-2.md",
+     "tisch-01/szene.md",
+     "tisch-01/szene-revise.md",
+     "tisch-01/gewinner.json"
+    ]
+   }
+  },
+  {
+   "name": "pipeline_no_input",
+   "setup": {
+    "files": {}
+   },
+   "calls": [
+    {
+     "fn": "pfast.run_fast_pipeline",
+     "args": [
+      {
+       "$ctx": {
+        "language": "en"
+       }
+      },
+      {
+       "$params": {}
+      }
+     ],
+     "kwargs": {
+      "call": {
+       "$fastcall": {
+        "rules": [
+         {
+          "when": "Material (prolog-eingabe.json):",
+          "reply": "{\"premises\": [{\"genre\": \"Satire\", \"future\": \"Every tide gets a permit.\", \"conflict\": \"The keeper will not sign.\", \"roles\": \"Keeper\", \"ending\": \"The bell rings.\", \"quotes\": [\"The harbour clock runs ten minutes slow\", \"Nobody counts\"], \"keep\": true, \"reason\": \"clear\", \"conditions_for_writer\": \"keep the bell\"}, {\"genre\": \"Satire\", \"future\": \"Counting becomes a sport.\", \"conflict\": \"Counting is banned.\", \"roles\": \"Keeper\", \"ending\": \"x\", \"quotes\": [], \"keep\": true, \"reason\": \"same genre\", \"conditions_for_writer\": \"\"}, {\"genre\": \"Premiere\", \"future\": \"A channel opens for one night.\", \"conflict\": \"Name or silence.\", \"roles\": \"Cartographer\", \"ending\": \"Nobody says it.\", \"quotes\": [\"The official map\"], \"keep\": true, \"reason\": \"fresh\", \"conditions_for_writer\": \"\"}, {\"genre\": \"Premiere\", \"future\": \"f\", \"conflict\": \"c\", \"roles\": \"r\", \"ending\": \"e\", \"quotes\": [], \"keep\": false, \"reason\": \"weak\", \"conditions_for_writer\": \"\"}, \"junk\"]}",
+          "usage": {
+           "input_tokens": 5
+          }
+         },
+         {
+          "when": "Current prologue:",
+          "reply": "$scene:revised"
+         },
+         {
+          "when": "YOUR GENRE: Satire",
+          "reply": "$scene:good"
+         },
+         {
+          "when": "YOUR GENRE: Premiere",
+          "reply": "$scene:good_premiere"
+         }
+        ]
+       }
+      },
+      "editor_client": {
+       "$client": {}
+      },
+      "trace": {
+       "$trace": true
+      },
+      "now": {
+       "$now": true
+      },
+      "wall": {
+       "$wall": 1700000000.0
+      }
+     }
+    }
+   ],
+   "collect": {
+    "files": [
+     "tisch-01/praemissen.md",
+     "tisch-01/genre-wahl.md",
+     "tisch-01/entwurf-1.md",
+     "tisch-01/entwurf-2.md",
+     "tisch-01/szene.md",
+     "tisch-01/szene-revise.md",
+     "tisch-01/gewinner.json"
+    ]
+   }
+  },
+  {
+   "name": "fast_run_states",
+   "calls": [
+    {
+     "fn": "pfast.FastRun",
+     "args": [
+      {
+       "$params": {}
+      },
+      {
+       "$now": true
+      },
+      {
+       "$ctx": {
+        "language": "en"
+       }
+      }
+     ],
+     "as": "run"
+    },
+    {
+     "fn": "run.start",
+     "set_now": 0,
+     "args": []
+    },
+    {
+     "fn": "run.on_tick",
+     "set_now": 500,
+     "args": [
+      {
+       "$set": []
+      },
+      null
+     ],
+     "label": "late"
+    },
+    {
+     "fn": "run.on_tick",
+     "set_now": 601,
+     "args": [
+      {
+       "$set": []
+      },
+      null
+     ],
+     "label": "giveup"
+    },
+    {
+     "fn": "run.on_pipeline_done",
+     "args": [
+      {
+       "$": "FastOutcome",
+       "ready": true
+      }
+     ],
+     "label": "after done"
+    },
+    {
+     "fn": "pfast.FastRun",
+     "args": [
+      {
+       "$params": {}
+      },
+      {
+       "$now": true
+      },
+      {
+       "$ctx": {
+        "language": "en"
+       }
+      }
+     ],
+     "as": "run2"
+    },
+    {
+     "fn": "run2.start",
+     "set_now": 0,
+     "args": []
+    },
+    {
+     "fn": "run2.on_pipeline_done",
+     "set_now": 10,
+     "args": [
+      {
+       "$": "FastOutcome",
+       "ready": true,
+       "trace_fields": {
+        "selected": 2
+       }
+      }
+     ],
+     "label": "ready"
+    },
+    {
+     "fn": "pfast.FastRun",
+     "args": [
+      {
+       "$params": {}
+      },
+      {
+       "$now": true
+      },
+      {
+       "$ctx": {
+        "language": "en"
+       }
+      }
+     ],
+     "as": "run3"
+    },
+    {
+     "fn": "run3.start",
+     "set_now": 0,
+     "args": []
+    },
+    {
+     "fn": "run3.on_pipeline_done",
+     "set_now": 10,
+     "args": [
+      {
+       "$": "FastOutcome",
+       "ready": false,
+       "reason": "no_usable_draft"
+      }
+     ],
+     "label": "failed"
+    },
+    {
+     "fn": "run3.on_turn_done",
+     "args": [
+      "x",
+      true
+     ]
+    },
+    {
+     "fn": "run3.on_editor_done",
+     "args": [
+      null
+     ]
+    },
+    {
+     "fn": "run3.on_premises_read",
+     "args": [
+      ""
+     ]
+    }
+   ]
+  }
+ ]
+}
