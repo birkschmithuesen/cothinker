@@ -4,7 +4,7 @@
 # This program is free software: you can redistribute it and/or modify it
 # under the terms of the GNU Affero General Public License, version 3.
 # It is provided WITHOUT ANY WARRANTY. See LICENSE.
-"""python3 -m pytest -q tests/test_characters.py"""
+"""python3 -m pytest -q blocks/characters/tests/test_characters.py"""
 from __future__ import annotations
 
 import json
@@ -15,7 +15,7 @@ from blocks.characters.figures import character_sheet, set_figure_source, set_sp
 from blocks.characters.store import CharactersStore
 from shared.modules import StateStore
 
-GOLDEN_DIR = Path(__file__).resolve().parent / "golden" / "characters"
+GOLDEN_DIR = Path(__file__).resolve().parents[3] / "tests" / "golden" / "characters"
 
 
 def make_store(tmp_path):
