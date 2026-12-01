@@ -167,6 +167,7 @@ block:piece-model            block — piece model (one JSON piece per group, hi
 block:translation            block — scene translation and the operator-view translation cache
 block:merge-terms            block — merge terms
 block:contrast-pairs         block — contrast pairs (sort step pairs, wall themes, dossier)
+block:characters             block — character sheets, speaking style, source, speaker detection
 block:interview-questions    block — interview questions (own-question card)
 retire                       dropped by the target (decision 25 engines)
 ```
@@ -223,6 +224,12 @@ blocks/piece_model/tools_read.py                                                
 blocks/piece_model/tools_structure.py                                            block:piece-model
 blocks/piece_model/structure.py                                                   block:piece-model
 blocks/piece_model/views.py                                                       block:piece-model
+blocks/characters/__init__.py                                                    block:characters
+blocks/characters/figures.py                                                     block:characters
+blocks/characters/manner.py                                                      block:characters
+blocks/characters/profile.py                                                     block:characters
+blocks/characters/speakers.py                                                    block:characters
+blocks/characters/store.py                                                       block:characters
 blocks/piece_model/decisions.py                                                   block:piece-model
 blocks/piece_model/pending.py                                                     block:piece-model
 blocks/piece_model/questions.py                                                   block:piece-model
