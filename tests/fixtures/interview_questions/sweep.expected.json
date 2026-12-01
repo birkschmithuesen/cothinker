@@ -1,0 +1,91 @@
+{
+  "cases": [
+    {
+      "name": "v1_hits_on_second_checkpoint",
+      "result": {
+        "extracted": "Tell me about your favourite memory of Ada",
+        "confidence": 0.9,
+        "hit_elapsed_s": 3.0,
+        "hit_latency_s": 0.01,
+        "calls_made": 2,
+        "outcome": "ok",
+        "usage": {
+          "input_tokens": 110,
+          "output_tokens": 13
+        }
+      }
+    },
+    {
+      "name": "v1_no_confident_hit",
+      "result": {
+        "extracted": null,
+        "confidence": null,
+        "hit_elapsed_s": null,
+        "hit_latency_s": null,
+        "calls_made": 1,
+        "outcome": "no_confident_hit",
+        "usage": {
+          "input_tokens": 20,
+          "output_tokens": 4
+        }
+      }
+    },
+    {
+      "name": "v3_with_cards_hit_first",
+      "result": {
+        "extracted": "Why did you move to this city",
+        "confidence": 0.85,
+        "hit_elapsed_s": 2.0,
+        "hit_latency_s": 0.01,
+        "calls_made": 1,
+        "outcome": "ok",
+        "usage": {
+          "input_tokens": 70,
+          "output_tokens": 9
+        }
+      }
+    },
+    {
+      "name": "format_error_then_hit",
+      "result": {
+        "extracted": "Do you like tea or coffee",
+        "confidence": 0.8,
+        "hit_elapsed_s": 4.0,
+        "hit_latency_s": 0.01,
+        "calls_made": 2,
+        "outcome": "ok",
+        "usage": {
+          "input_tokens": 55,
+          "output_tokens": 7
+        }
+      }
+    },
+    {
+      "name": "no_checkpoints",
+      "result": {
+        "extracted": null,
+        "confidence": null,
+        "hit_elapsed_s": null,
+        "hit_latency_s": null,
+        "calls_made": 0,
+        "outcome": "no_checkpoints",
+        "usage": {}
+      }
+    },
+    {
+      "name": "low_confidence_never_hits",
+      "result": {
+        "extracted": null,
+        "confidence": null,
+        "hit_elapsed_s": null,
+        "hit_latency_s": null,
+        "calls_made": 2,
+        "outcome": "no_confident_hit",
+        "usage": {
+          "input_tokens": 65,
+          "output_tokens": 10
+        }
+      }
+    }
+  ]
+}
