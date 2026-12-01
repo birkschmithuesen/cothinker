@@ -1,0 +1,28 @@
+{
+  "persons": {
+    "P1": ["We should let every volunteer vote on each decision.",
+           "A shared calendar would stop double-booking the tool shed."],
+    "P2": ["An automated watering schedule run by sensors beats a volunteer rota.",
+           "Volunteers keep forgetting the watering app anyway."],
+    "P3": ["Volunteers want ownership of the garden, not more apps."]
+  },
+  "shared": ["watering schedule", "volunteer rota"],
+  "language": "en",
+  "params": {"themes_max": 5, "title_max_chars": 40, "line_max_chars": 120},
+  "llm_reply": {
+    "pairs": [
+      {"a": "Volunteer-run watering rota", "b": "Sensor-automated watering",
+       "persons_a": ["P1", "P3"], "persons_b": ["P2"],
+       "evidence_a": [1, 3], "evidence_b": [2],
+       "stakes": 2, "stakes_why": "Decides whether the garden answers to its volunteers or to a sensor.",
+       "kind": "contrast", "question": "Should the garden trust a rota or a sensor with the water bill?",
+       "search_key": "volunteer rota vs automated irrigation"},
+      {"a": "Shared tool-shed calendar", "b": "No shared calendar needed",
+       "persons_a": ["P1"], "persons_b": ["P2"],
+       "evidence_a": [4], "evidence_b": [5],
+       "stakes": 1, "stakes_why": "A small coordination friction, not a governance question.",
+       "kind": "contrast", "question": "Is a shared calendar worth one more app to maintain?",
+       "search_key": "shared calendar vs no calendar"}
+    ]
+  }
+}

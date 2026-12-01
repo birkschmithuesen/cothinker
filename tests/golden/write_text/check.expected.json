@@ -1,0 +1,1214 @@
+{
+ "check": {
+  "calls": [
+   {
+    "label": "good",
+    "result": {
+     "__type__": "CheckResult",
+     "cliche_count": 0,
+     "dialogue_words": 83,
+     "lang_checked": true,
+     "lang_mismatch": false,
+     "links_verified": 2,
+     "over_length": 0,
+     "parsed": {
+      "__type__": "Parsed",
+      "ending": true,
+      "extra": [],
+      "lines": [
+       [
+        "Keeper",
+        "You are late, and the last boat is already tied."
+       ],
+       [
+        "Ferryman",
+        "The tide was late first, so I only followed it."
+       ],
+       [
+        "Cartographer",
+        "Does either of you know where this channel leads?"
+       ],
+       [
+        "Keeper",
+        "It leads to the lantern that nobody counts anymore."
+       ],
+       [
+        "Ferryman",
+        "Then count it again, and we will see whose number is right."
+       ],
+       [
+        "Cartographer",
+        "I will draw it as it is, not as the office wants it."
+       ],
+       [
+        "Keeper",
+        "Then draw it quickly, the bell will ring again soon."
+       ],
+       [
+        "Ferryman",
+        "And this time we will not pretend to hear nothing."
+       ]
+      ],
+      "links": [
+       [
+        "Keeper",
+        "The harbour clock runs ten minutes slow"
+       ],
+       [
+        "Ferryman",
+        "Nobody counts the lanterns anymore"
+       ]
+      ],
+      "meta": {
+       "genre": "Satire",
+       "quote": "The harbour clock runs ten minutes slow"
+      },
+      "narration": "At dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first."
+     },
+     "quote": "The harbour clock runs ten minutes slow",
+     "repeat_word_count": 5,
+     "setting_cover": 2,
+     "verbatim_unverified": 0,
+     "violations": []
+    }
+   },
+   {
+    "label": "good_premiere",
+    "result": {
+     "__type__": "CheckResult",
+     "cliche_count": 0,
+     "dialogue_words": 83,
+     "lang_checked": true,
+     "lang_mismatch": false,
+     "links_verified": 2,
+     "over_length": 0,
+     "parsed": {
+      "__type__": "Parsed",
+      "ending": true,
+      "extra": [],
+      "lines": [
+       [
+        "Keeper",
+        "You are late, and the last boat is already tied."
+       ],
+       [
+        "Ferryman",
+        "The tide was late first, so I only followed it."
+       ],
+       [
+        "Cartographer",
+        "Does either of you know where this channel leads?"
+       ],
+       [
+        "Keeper",
+        "It leads to the lantern that nobody counts anymore."
+       ],
+       [
+        "Ferryman",
+        "Then count it again, and we will see whose number is right."
+       ],
+       [
+        "Cartographer",
+        "I will draw it as it is, not as the office wants it."
+       ],
+       [
+        "Keeper",
+        "Then draw it quickly, the bell will ring again soon."
+       ],
+       [
+        "Ferryman",
+        "And this time we will not pretend to hear nothing."
+       ]
+      ],
+      "links": [
+       [
+        "Keeper",
+        "The harbour clock runs ten minutes slow"
+       ],
+       [
+        "Ferryman",
+        "Nobody counts the lanterns anymore"
+       ]
+      ],
+      "meta": {
+       "genre": "Premiere",
+       "quote": "The harbour clock runs ten minutes slow"
+      },
+      "narration": "At dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first."
+     },
+     "quote": "The harbour clock runs ten minutes slow",
+     "repeat_word_count": 5,
+     "setting_cover": 2,
+     "verbatim_unverified": 0,
+     "violations": []
+    }
+   },
+   {
+    "label": "placeholder",
+    "result": {
+     "__type__": "CheckResult",
+     "cliche_count": 0,
+     "dialogue_words": 80,
+     "lang_checked": true,
+     "lang_mismatch": false,
+     "links_verified": 2,
+     "over_length": 0,
+     "parsed": {
+      "__type__": "Parsed",
+      "ending": true,
+      "extra": [],
+      "lines": [
+       [
+        "Keeper",
+        "You are late, and the last boat is already tied."
+       ],
+       [
+        "Ferryman",
+        "The tide was late first, so I only followed it."
+       ],
+       [
+        "Cartographer",
+        "Does either of you know where this channel leads?"
+       ],
+       [
+        "Keeper",
+        "P1 will carry the lantern tonight."
+       ],
+       [
+        "Ferryman",
+        "Then count it again, and we will see whose number is right."
+       ],
+       [
+        "Cartographer",
+        "I will draw it as it is, not as the office wants it."
+       ],
+       [
+        "Keeper",
+        "Then draw it quickly, the bell will ring again soon."
+       ],
+       [
+        "Ferryman",
+        "And this time we will not pretend to hear nothing."
+       ]
+      ],
+      "links": [
+       [
+        "Keeper",
+        "The harbour clock runs ten minutes slow"
+       ],
+       [
+        "Ferryman",
+        "Nobody counts the lanterns anymore"
+       ]
+      ],
+      "meta": {
+       "genre": "Satire",
+       "quote": "The harbour clock runs ten minutes slow"
+      },
+      "narration": "At dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first."
+     },
+     "quote": "The harbour clock runs ten minutes slow",
+     "repeat_word_count": 3,
+     "setting_cover": 2,
+     "verbatim_unverified": 0,
+     "violations": [
+      "placeholder"
+     ]
+    }
+   },
+   {
+    "label": "name",
+    "result": {
+     "__type__": "CheckResult",
+     "cliche_count": 0,
+     "dialogue_words": 80,
+     "lang_checked": true,
+     "lang_mismatch": false,
+     "links_verified": 2,
+     "over_length": 0,
+     "parsed": {
+      "__type__": "Parsed",
+      "ending": true,
+      "extra": [],
+      "lines": [
+       [
+        "Keeper",
+        "You are late, and the last boat is already tied."
+       ],
+       [
+        "Ferryman",
+        "The tide was late first, so I only followed it."
+       ],
+       [
+        "Cartographer",
+        "Does either of you know where this channel leads?"
+       ],
+       [
+        "Keeper",
+        "Ben will carry the lantern tonight."
+       ],
+       [
+        "Ferryman",
+        "Then count it again, and we will see whose number is right."
+       ],
+       [
+        "Cartographer",
+        "I will draw it as it is, not as the office wants it."
+       ],
+       [
+        "Keeper",
+        "Then draw it quickly, the bell will ring again soon."
+       ],
+       [
+        "Ferryman",
+        "And this time we will not pretend to hear nothing."
+       ]
+      ],
+      "links": [
+       [
+        "Keeper",
+        "The harbour clock runs ten minutes slow"
+       ],
+       [
+        "Ferryman",
+        "Nobody counts the lanterns anymore"
+       ]
+      ],
+      "meta": {
+       "genre": "Satire",
+       "quote": "The harbour clock runs ten minutes slow"
+      },
+      "narration": "At dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first."
+     },
+     "quote": "The harbour clock runs ten minutes slow",
+     "repeat_word_count": 3,
+     "setting_cover": 2,
+     "verbatim_unverified": 0,
+     "violations": [
+      "name"
+     ]
+    }
+   },
+   {
+    "label": "short",
+    "result": {
+     "__type__": "CheckResult",
+     "cliche_count": 0,
+     "dialogue_words": 83,
+     "lang_checked": true,
+     "lang_mismatch": false,
+     "links_verified": 2,
+     "over_length": 0,
+     "parsed": {
+      "__type__": "Parsed",
+      "ending": true,
+      "extra": [],
+      "lines": [
+       [
+        "Keeper",
+        "You are late, and the last boat is already tied."
+       ],
+       [
+        "Ferryman",
+        "The tide was late first, so I only followed it."
+       ],
+       [
+        "Cartographer",
+        "Does either of you know where this channel leads?"
+       ],
+       [
+        "Keeper",
+        "It leads to the lantern that nobody counts anymore."
+       ],
+       [
+        "Ferryman",
+        "Then count it again, and we will see whose number is right."
+       ],
+       [
+        "Cartographer",
+        "I will draw it as it is, not as the office wants it."
+       ],
+       [
+        "Keeper",
+        "Then draw it quickly, the bell will ring again soon."
+       ],
+       [
+        "Ferryman",
+        "And this time we will not pretend to hear nothing."
+       ]
+      ],
+      "links": [
+       [
+        "Keeper",
+        "The harbour clock runs ten minutes slow"
+       ],
+       [
+        "Ferryman",
+        "Nobody counts the lanterns anymore"
+       ]
+      ],
+      "meta": {
+       "genre": "Satire",
+       "quote": "The harbour clock runs ten minutes slow"
+      },
+      "narration": "The pier is quiet. A bell rings. Nobody answers."
+     },
+     "quote": null,
+     "repeat_word_count": 4,
+     "setting_cover": 2,
+     "verbatim_unverified": 0,
+     "violations": [
+      "length",
+      "quote"
+     ]
+    }
+   },
+   {
+    "label": "no_ending",
+    "result": {
+     "__type__": "CheckResult",
+     "cliche_count": 0,
+     "dialogue_words": 83,
+     "lang_checked": true,
+     "lang_mismatch": false,
+     "links_verified": 2,
+     "over_length": 0,
+     "parsed": {
+      "__type__": "Parsed",
+      "ending": false,
+      "extra": [],
+      "lines": [
+       [
+        "Keeper",
+        "You are late, and the last boat is already tied."
+       ],
+       [
+        "Ferryman",
+        "The tide was late first, so I only followed it."
+       ],
+       [
+        "Cartographer",
+        "Does either of you know where this channel leads?"
+       ],
+       [
+        "Keeper",
+        "It leads to the lantern that nobody counts anymore."
+       ],
+       [
+        "Ferryman",
+        "Then count it again, and we will see whose number is right."
+       ],
+       [
+        "Cartographer",
+        "I will draw it as it is, not as the office wants it."
+       ],
+       [
+        "Keeper",
+        "Then draw it quickly, the bell will ring again soon."
+       ],
+       [
+        "Ferryman",
+        "And this time we will not pretend to hear nothing."
+       ]
+      ],
+      "links": [
+       [
+        "Keeper",
+        "The harbour clock runs ten minutes slow"
+       ],
+       [
+        "Ferryman",
+        "Nobody counts the lanterns anymore"
+       ]
+      ],
+      "meta": {
+       "genre": "Satire",
+       "quote": "The harbour clock runs ten minutes slow"
+      },
+      "narration": "At dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first."
+     },
+     "quote": "The harbour clock runs ten minutes slow",
+     "repeat_word_count": 5,
+     "setting_cover": 2,
+     "verbatim_unverified": 0,
+     "violations": [
+      "ending"
+     ]
+    }
+   },
+   {
+    "label": "bad_speaker",
+    "result": {
+     "__type__": "CheckResult",
+     "cliche_count": 0,
+     "dialogue_words": 80,
+     "lang_checked": true,
+     "lang_mismatch": false,
+     "links_verified": 2,
+     "over_length": 0,
+     "parsed": {
+      "__type__": "Parsed",
+      "ending": true,
+      "extra": [],
+      "lines": [
+       [
+        "Keeper",
+        "You are late, and the last boat is already tied."
+       ],
+       [
+        "Ferryman",
+        "The tide was late first, so I only followed it."
+       ],
+       [
+        "Cartographer",
+        "Does either of you know where this channel leads?"
+       ],
+       [
+        "Captain",
+        "I am not on the list."
+       ],
+       [
+        "Ferryman",
+        "Then count it again, and we will see whose number is right."
+       ],
+       [
+        "Cartographer",
+        "I will draw it as it is, not as the office wants it."
+       ],
+       [
+        "Keeper",
+        "Then draw it quickly, the bell will ring again soon."
+       ],
+       [
+        "Ferryman",
+        "And this time we will not pretend to hear nothing."
+       ]
+      ],
+      "links": [
+       [
+        "Keeper",
+        "The harbour clock runs ten minutes slow"
+       ],
+       [
+        "Ferryman",
+        "Nobody counts the lanterns anymore"
+       ]
+      ],
+      "meta": {
+       "genre": "Satire",
+       "quote": "The harbour clock runs ten minutes slow"
+      },
+      "narration": "At dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first."
+     },
+     "quote": "The harbour clock runs ten minutes slow",
+     "repeat_word_count": 3,
+     "setting_cover": 2,
+     "verbatim_unverified": 0,
+     "violations": [
+      "speaker"
+     ]
+    }
+   },
+   {
+    "label": "no_links",
+    "result": {
+     "__type__": "CheckResult",
+     "cliche_count": 0,
+     "dialogue_words": 83,
+     "lang_checked": true,
+     "lang_mismatch": false,
+     "links_verified": 0,
+     "over_length": 0,
+     "parsed": {
+      "__type__": "Parsed",
+      "ending": true,
+      "extra": [],
+      "lines": [
+       [
+        "Keeper",
+        "You are late, and the last boat is already tied."
+       ],
+       [
+        "Ferryman",
+        "The tide was late first, so I only followed it."
+       ],
+       [
+        "Cartographer",
+        "Does either of you know where this channel leads?"
+       ],
+       [
+        "Keeper",
+        "It leads to the lantern that nobody counts anymore."
+       ],
+       [
+        "Ferryman",
+        "Then count it again, and we will see whose number is right."
+       ],
+       [
+        "Cartographer",
+        "I will draw it as it is, not as the office wants it."
+       ],
+       [
+        "Keeper",
+        "Then draw it quickly, the bell will ring again soon."
+       ],
+       [
+        "Ferryman",
+        "And this time we will not pretend to hear nothing."
+       ]
+      ],
+      "links": [],
+      "meta": {
+       "genre": "Satire",
+       "quote": "The harbour clock runs ten minutes slow"
+      },
+      "narration": "At dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first."
+     },
+     "quote": "The harbour clock runs ten minutes slow",
+     "repeat_word_count": 5,
+     "setting_cover": 2,
+     "verbatim_unverified": 0,
+     "violations": [
+      "links"
+     ]
+    }
+   },
+   {
+    "label": "unparseable",
+    "result": {
+     "__type__": "CheckResult",
+     "cliche_count": 0,
+     "dialogue_words": 0,
+     "lang_checked": false,
+     "lang_mismatch": false,
+     "links_verified": 0,
+     "over_length": 0,
+     "parsed": null,
+     "quote": null,
+     "repeat_word_count": 0,
+     "setting_cover": 0,
+     "verbatim_unverified": 0,
+     "violations": []
+    }
+   },
+   {
+    "label": "marked, quote_mode marked",
+    "result": {
+     "__type__": "CheckResult",
+     "cliche_count": 0,
+     "dialogue_words": 81,
+     "lang_checked": true,
+     "lang_mismatch": false,
+     "links_verified": 2,
+     "over_length": 0,
+     "parsed": {
+      "__type__": "Parsed",
+      "ending": true,
+      "extra": [],
+      "lines": [
+       [
+        "Keeper",
+        "You are late, and the last boat is already tied."
+       ],
+       [
+        "Ferryman",
+        "The tide was late first, so I only followed it."
+       ],
+       [
+        "Cartographer",
+        "Does either of you know where this channel leads?"
+       ],
+       [
+        "Keeper",
+        "He said »count it again« to me."
+       ],
+       [
+        "Ferryman",
+        "Then count it again, and we will see whose number is right."
+       ],
+       [
+        "Cartographer",
+        "I will draw it as it is, not as the office wants it."
+       ],
+       [
+        "Keeper",
+        "Then draw it quickly, the bell will ring again soon."
+       ],
+       [
+        "Ferryman",
+        "And this time we will not pretend to hear nothing."
+       ]
+      ],
+      "links": [
+       [
+        "Keeper",
+        "The harbour clock runs ten minutes slow"
+       ],
+       [
+        "Ferryman",
+        "Nobody counts the lanterns anymore"
+       ]
+      ],
+      "meta": {
+       "genre": "Satire",
+       "quote": "The harbour clock runs ten minutes slow"
+      },
+      "narration": "At dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first."
+     },
+     "quote": "The harbour clock runs ten minutes slow",
+     "repeat_word_count": 5,
+     "setting_cover": 2,
+     "verbatim_unverified": 1,
+     "violations": []
+    }
+   },
+   {
+    "label": "marked, quote_mode paraphrase",
+    "result": {
+     "__type__": "CheckResult",
+     "cliche_count": 0,
+     "dialogue_words": 81,
+     "lang_checked": true,
+     "lang_mismatch": false,
+     "links_verified": 2,
+     "over_length": 0,
+     "parsed": {
+      "__type__": "Parsed",
+      "ending": true,
+      "extra": [],
+      "lines": [
+       [
+        "Keeper",
+        "You are late, and the last boat is already tied."
+       ],
+       [
+        "Ferryman",
+        "The tide was late first, so I only followed it."
+       ],
+       [
+        "Cartographer",
+        "Does either of you know where this channel leads?"
+       ],
+       [
+        "Keeper",
+        "He said »count it again« to me."
+       ],
+       [
+        "Ferryman",
+        "Then count it again, and we will see whose number is right."
+       ],
+       [
+        "Cartographer",
+        "I will draw it as it is, not as the office wants it."
+       ],
+       [
+        "Keeper",
+        "Then draw it quickly, the bell will ring again soon."
+       ],
+       [
+        "Ferryman",
+        "And this time we will not pretend to hear nothing."
+       ]
+      ],
+      "links": [
+       [
+        "Keeper",
+        "The harbour clock runs ten minutes slow"
+       ],
+       [
+        "Ferryman",
+        "Nobody counts the lanterns anymore"
+       ]
+      ],
+      "meta": {
+       "genre": "Satire",
+       "quote": "The harbour clock runs ten minutes slow"
+      },
+      "narration": "At dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first."
+     },
+     "quote": "The harbour clock runs ten minutes slow",
+     "repeat_word_count": 5,
+     "setting_cover": 2,
+     "verbatim_unverified": 0,
+     "violations": [
+      "verbatim"
+     ]
+    }
+   },
+   {
+    "label": "role names are never person names",
+    "result": {
+     "__type__": "CheckResult",
+     "cliche_count": 0,
+     "dialogue_words": 83,
+     "lang_checked": true,
+     "lang_mismatch": false,
+     "links_verified": 2,
+     "over_length": 0,
+     "parsed": {
+      "__type__": "Parsed",
+      "ending": true,
+      "extra": [],
+      "lines": [
+       [
+        "Keeper",
+        "You are late, and the last boat is already tied."
+       ],
+       [
+        "Ferryman",
+        "The tide was late first, so I only followed it."
+       ],
+       [
+        "Cartographer",
+        "Does either of you know where this channel leads?"
+       ],
+       [
+        "Keeper",
+        "It leads to the lantern that nobody counts anymore."
+       ],
+       [
+        "Ferryman",
+        "Then count it again, and we will see whose number is right."
+       ],
+       [
+        "Cartographer",
+        "I will draw it as it is, not as the office wants it."
+       ],
+       [
+        "Keeper",
+        "Then draw it quickly, the bell will ring again soon."
+       ],
+       [
+        "Ferryman",
+        "And this time we will not pretend to hear nothing."
+       ]
+      ],
+      "links": [
+       [
+        "Keeper",
+        "The harbour clock runs ten minutes slow"
+       ],
+       [
+        "Ferryman",
+        "Nobody counts the lanterns anymore"
+       ]
+      ],
+      "meta": {
+       "genre": "Satire",
+       "quote": "The harbour clock runs ten minutes slow"
+      },
+      "narration": "At dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first."
+     },
+     "quote": "The harbour clock runs ten minutes slow",
+     "repeat_word_count": 5,
+     "setting_cover": 2,
+     "verbatim_unverified": 0,
+     "violations": []
+    }
+   },
+   {
+    "label": "language mismatch",
+    "result": {
+     "__type__": "CheckResult",
+     "cliche_count": 0,
+     "dialogue_words": 83,
+     "lang_checked": true,
+     "lang_mismatch": true,
+     "links_verified": 2,
+     "over_length": 0,
+     "parsed": {
+      "__type__": "Parsed",
+      "ending": true,
+      "extra": [],
+      "lines": [
+       [
+        "Keeper",
+        "You are late, and the last boat is already tied."
+       ],
+       [
+        "Ferryman",
+        "The tide was late first, so I only followed it."
+       ],
+       [
+        "Cartographer",
+        "Does either of you know where this channel leads?"
+       ],
+       [
+        "Keeper",
+        "It leads to the lantern that nobody counts anymore."
+       ],
+       [
+        "Ferryman",
+        "Then count it again, and we will see whose number is right."
+       ],
+       [
+        "Cartographer",
+        "I will draw it as it is, not as the office wants it."
+       ],
+       [
+        "Keeper",
+        "Then draw it quickly, the bell will ring again soon."
+       ],
+       [
+        "Ferryman",
+        "And this time we will not pretend to hear nothing."
+       ]
+      ],
+      "links": [
+       [
+        "Keeper",
+        "The harbour clock runs ten minutes slow"
+       ],
+       [
+        "Ferryman",
+        "Nobody counts the lanterns anymore"
+       ]
+      ],
+      "meta": {
+       "genre": "Satire",
+       "quote": "The harbour clock runs ten minutes slow"
+      },
+      "narration": "At dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first."
+     },
+     "quote": "The harbour clock runs ten minutes slow",
+     "repeat_word_count": 8,
+     "setting_cover": 2,
+     "verbatim_unverified": 0,
+     "violations": [
+      "language"
+     ]
+    }
+   }
+  ]
+ },
+ "parse": {
+  "calls": [
+   {
+    "label": "good",
+    "result": {
+     "__type__": "Parsed",
+     "ending": true,
+     "extra": [],
+     "lines": [
+      [
+       "Keeper",
+       "You are late, and the last boat is already tied."
+      ],
+      [
+       "Ferryman",
+       "The tide was late first, so I only followed it."
+      ],
+      [
+       "Cartographer",
+       "Does either of you know where this channel leads?"
+      ],
+      [
+       "Keeper",
+       "It leads to the lantern that nobody counts anymore."
+      ],
+      [
+       "Ferryman",
+       "Then count it again, and we will see whose number is right."
+      ],
+      [
+       "Cartographer",
+       "I will draw it as it is, not as the office wants it."
+      ],
+      [
+       "Keeper",
+       "Then draw it quickly, the bell will ring again soon."
+      ],
+      [
+       "Ferryman",
+       "And this time we will not pretend to hear nothing."
+      ]
+     ],
+     "links": [
+      [
+       "Keeper",
+       "The harbour clock runs ten minutes slow"
+      ],
+      [
+       "Ferryman",
+       "Nobody counts the lanterns anymore"
+      ]
+     ],
+     "meta": {
+      "genre": "Satire",
+      "quote": "The harbour clock runs ten minutes slow"
+     },
+     "narration": "At dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first."
+    }
+   },
+   {
+    "label": "blank",
+    "result": null
+   },
+   {
+    "label": "empty",
+    "result": null
+   },
+   {
+    "label": "no front matter",
+    "result": {
+     "__type__": "Parsed",
+     "ending": true,
+     "extra": [],
+     "lines": [
+      [
+       "Keeper",
+       "a line"
+      ]
+     ],
+     "links": [],
+     "meta": {},
+     "narration": "No front matter here."
+    }
+   },
+   {
+    "label": "odd shapes",
+    "result": {
+     "__type__": "Parsed",
+     "ending": true,
+     "extra": [
+      "Narration after.",
+      "# heading",
+      "(stage note)"
+     ],
+     "lines": [
+      [
+       "Keeper",
+       "bold speaker"
+      ]
+     ],
+     "links": [],
+     "meta": {
+      "genre": "Satire"
+     },
+     "narration": ""
+    }
+   }
+  ]
+ },
+ "render": {
+  "calls": [
+   {
+    "label": "good",
+    "result": {
+     "ending": "…",
+     "lines": [
+      {
+       "role": "Keeper",
+       "text": "You are late, and the last boat is already tied.",
+       "verbatim": []
+      },
+      {
+       "role": "Ferryman",
+       "text": "The tide was late first, so I only followed it.",
+       "verbatim": []
+      },
+      {
+       "role": "Cartographer",
+       "text": "Does either of you know where this channel leads?",
+       "verbatim": []
+      },
+      {
+       "role": "Keeper",
+       "text": "It leads to the lantern that nobody counts anymore.",
+       "verbatim": []
+      },
+      {
+       "role": "Ferryman",
+       "text": "Then count it again, and we will see whose number is right.",
+       "verbatim": []
+      },
+      {
+       "role": "Cartographer",
+       "text": "I will draw it as it is, not as the office wants it.",
+       "verbatim": []
+      },
+      {
+       "role": "Keeper",
+       "text": "Then draw it quickly, the bell will ring again soon.",
+       "verbatim": []
+      },
+      {
+       "role": "Ferryman",
+       "text": "And this time we will not pretend to hear nothing.",
+       "verbatim": []
+      }
+     ],
+     "narration": "At dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first."
+    }
+   },
+   {
+    "label": "placeholders masked",
+    "result": {
+     "ending": "…",
+     "lines": [
+      {
+       "role": "Keeper",
+       "text": "You are late, and the last boat is already tied.",
+       "verbatim": []
+      },
+      {
+       "role": "Ferryman",
+       "text": "The tide was late first, so I only followed it.",
+       "verbatim": []
+      },
+      {
+       "role": "Cartographer",
+       "text": "Does either of you know where this channel leads?",
+       "verbatim": []
+      },
+      {
+       "role": "Keeper",
+       "text": "someone will carry the lantern tonight.",
+       "verbatim": []
+      },
+      {
+       "role": "Ferryman",
+       "text": "Then count it again, and we will see whose number is right.",
+       "verbatim": []
+      },
+      {
+       "role": "Cartographer",
+       "text": "I will draw it as it is, not as the office wants it.",
+       "verbatim": []
+      },
+      {
+       "role": "Keeper",
+       "text": "Then draw it quickly, the bell will ring again soon.",
+       "verbatim": []
+      },
+      {
+       "role": "Ferryman",
+       "text": "And this time we will not pretend to hear nothing.",
+       "verbatim": []
+      }
+     ],
+     "narration": "At dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first."
+    }
+   },
+   {
+    "label": "marked verbatim",
+    "result": {
+     "ending": "…",
+     "lines": [
+      {
+       "role": "Keeper",
+       "text": "You are late, and the last boat is already tied.",
+       "verbatim": []
+      },
+      {
+       "role": "Ferryman",
+       "text": "The tide was late first, so I only followed it.",
+       "verbatim": []
+      },
+      {
+       "role": "Cartographer",
+       "text": "Does either of you know where this channel leads?",
+       "verbatim": []
+      },
+      {
+       "role": "Keeper",
+       "text": "He said »count it again« to me.",
+       "verbatim": [
+        [
+         8,
+         24
+        ]
+       ]
+      },
+      {
+       "role": "Ferryman",
+       "text": "Then count it again, and we will see whose number is right.",
+       "verbatim": []
+      },
+      {
+       "role": "Cartographer",
+       "text": "I will draw it as it is, not as the office wants it.",
+       "verbatim": []
+      },
+      {
+       "role": "Keeper",
+       "text": "Then draw it quickly, the bell will ring again soon.",
+       "verbatim": []
+      },
+      {
+       "role": "Ferryman",
+       "text": "And this time we will not pretend to hear nothing.",
+       "verbatim": []
+      }
+     ],
+     "narration": "At dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first."
+    }
+   },
+   {
+    "label": "unparseable",
+    "result": {
+     "ending": "",
+     "lines": [],
+     "narration": ""
+    }
+   },
+   {
+    "label": "names masked",
+    "result": {
+     "ending": "…",
+     "lines": [
+      {
+       "role": "Keeper",
+       "text": "You are late, and the last boat is already tied.",
+       "verbatim": []
+      },
+      {
+       "role": "Ferryman",
+       "text": "The tide was late first, so I only followed it.",
+       "verbatim": []
+      },
+      {
+       "role": "Cartographer",
+       "text": "Does either of you know where this channel leads?",
+       "verbatim": []
+      },
+      {
+       "role": "Keeper",
+       "text": "someone will carry the lantern tonight.",
+       "verbatim": []
+      },
+      {
+       "role": "Ferryman",
+       "text": "Then count it again, and we will see whose number is right.",
+       "verbatim": []
+      },
+      {
+       "role": "Cartographer",
+       "text": "I will draw it as it is, not as the office wants it.",
+       "verbatim": []
+      },
+      {
+       "role": "Keeper",
+       "text": "Then draw it quickly, the bell will ring again soon.",
+       "verbatim": []
+      },
+      {
+       "role": "Ferryman",
+       "text": "And this time we will not pretend to hear nothing.",
+       "verbatim": []
+      }
+     ],
+     "narration": "At dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first."
+    }
+   },
+   {
+    "label": "role_label",
+    "result": "Ada · Keeper"
+   },
+   {
+    "label": "role_label bare",
+    "result": "Keeper"
+   }
+  ]
+ }
+}

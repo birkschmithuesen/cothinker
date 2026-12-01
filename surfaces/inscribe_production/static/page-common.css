@@ -1,0 +1,18 @@
+
+ul.fragen { list-style: none; padding: 0; margin: 0; }
+ul.fragen li { margin: .25em 0; }
+pre.leitfaden { white-space: pre-wrap; font-family: inherit; margin: 0; }
+* { box-sizing: border-box; }
+html { overflow-x: hidden; }
+body { margin: 0; padding: 1rem 1.2rem 3rem; overflow-x: hidden;
+       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+       line-height: 1.45; }
+h1 { font-size: 1.5rem; margin: 0 0 .8rem; }
+h2 { font-size: 1.15rem; margin: 1.6rem 0 .5rem; }
+h3 { font-size: 1rem; margin: 0 0 .4rem; }
+.stand { font-weight: normal; font-size: .8rem; opacity: .6; }
+.leer { opacity: .45; font-style: italic; }
+dt { font-size: .78rem; text-transform: uppercase; letter-spacing: .04em;
+     opacity: .6; margin-top: .5rem; }
+dd { margin: 0; }
+dl { margin: 0; }

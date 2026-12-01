@@ -1,0 +1,73 @@
+
+header { position: sticky; top: 0; z-index: 4; background: var(--grund);
+         border-bottom: 1px solid var(--linie); padding: .5rem .75rem; }
+.roadmap > summary { list-style: none; cursor: pointer;
+                     min-height: var(--tippflaeche); display: flex;
+                     align-items: center; gap: .5rem; color: var(--signal);
+                     font-family: var(--schrift-tech); font-size: .9rem;
+                     letter-spacing: .04em; }
+.roadmap > summary::-webkit-details-marker { display: none; }
+/* P2/(scrubbed-name)-Kopfzeile-Karte: der fixe Teil der Zusammenfassungszeile --
+   schrumpft bei Bedarf selbst mit Ellipse (ein langer Phasenname plus
+   Fortschrittslichter kann auf 390px schon allein ueber die Breite gehen),
+   aber nie unter seine Mindestbreite ("Phase 4/7" bleibt immer lesbar).
+   Mit festem ``flex: 0 0 auto`` schob ein langer Name "Next up" gemessen
+   komplett aus dem sichtbaren Bereich heraus, statt es zu kuerzen. */
+.roadmap-kopf { flex: 1 1 auto; min-width: 3.5rem; overflow: hidden;
+                text-overflow: ellipsis; white-space: nowrap; }
+.phasen { list-style: none; margin: .4rem 0 .2rem; padding: 0;
+          max-height: 58vh; overflow-y: auto; }
+.phase { border-left: 2px solid var(--linie); padding: 0 0 .35rem .55rem;
+         margin: 0 0 .35rem; }
+.phase.aktiv { border-left-color: var(--warn); }
+.phase-knopf { display: block; width: 100%; text-align: left; font: inherit;
+               min-height: var(--tippflaeche); background: var(--grund-2);
+               color: var(--text); border: 1px solid var(--rand);
+               border-radius: var(--radius); padding: .45rem .6rem;
+               transition: background var(--takt-schnell) linear; }
+.phase.aktiv .phase-knopf { border-color: var(--warn); color: var(--warn); }
+.phase-knopf[data-sicher="1"] { background: var(--warn); color: var(--auf-warn);
+                                border-color: var(--warn); font-weight: 700; }
+/* Browserlauf (scrubbed-date): ``web_vereint._CSS_VEREINT`` setzt die Flaechen
+   der Liste HELL und mit ``.roadmap``-Praefix -- (0,2,0) und mehr, also
+   staerker als die rohen Regeln oben. Ergebnis im Bild: weisse
+   Phasenknoepfe mit heller Schrift, unlesbar, in beiden Farbschemata.
+   Hier nur FARBEN, gleich stark praefixiert und spaeter im Dokument; die
+   Schrift bleibt bei den Regeln oben und bei ``_TABS_B`` (ein ``font:``
+   hier wuerde die Skriptschrift aus B wieder zuruecksetzen). */
+.roadmap .phase-knopf { background: var(--grund-2); color: var(--text);
+                        border-color: var(--rand); }
+.roadmap .phase.aktiv .phase-knopf { border-color: var(--warn);
+                                     color: var(--warn); }
+.roadmap .phase-knopf[data-sicher="1"] { background: var(--warn);
+                                         color: var(--auf-warn);
+                                         border-color: var(--warn); }
+.roadmap li.phase.aktiv { background: transparent; border: 0;
+                          border-left: 2px solid var(--warn); border-radius: 0; }
+.roadmap .phase-abbrechen { background: var(--grund-2); color: var(--text);
+                            border-color: var(--rand); }
+.roadmap li.aufgabe:hover { background: var(--grund-3); }
+/* Im Chat-Tab steht unten der feste Fuss, waehrend einer Aufnahme rund
+   ein Drittel des Telefons hoch. Mit 58vh schob die offene Aktfolge die
+   Tableiste darunter, und sie lag ueber Uhr und Pegel (Browserlauf
+   (scrubbed-date), 390x844). Die Liste scrollt in sich. */
+body[data-tab="chat"] .roadmap .phasen { max-height: 30vh; }
+.aufgaben { list-style: none; margin: .3rem 0 0; padding: 0 0 0 .1rem;
+            font-size: .88rem; }
+.aufgabe { min-height: var(--tippflaeche); display: flex; align-items: center;
+           gap: .45rem; cursor: pointer; color: var(--text-leise); }
+.aufgabe.erledigt { color: var(--signal); }
+.aufgabe.laeuft { color: var(--warn); }
+#ux-balken { flex: 1; height: .4rem; background: var(--grund-3);
+             border: 1px solid var(--linie); border-radius: var(--radius); }
+#ux-balken i { display: block; height: 100%; width: var(--fortschritt, 0%);
+               background: var(--signal); }
+/* P2/(scrubbed-name)-Kopfzeile-Karte: "Next up" ist jetzt ein Flex-Kind INNERHALB
+   derselben Zeile wie "Phase N/7 · Name" -- kein eigener Flex-Zeilen-
+   Teilnehmer mehr, kein negatives Margin, kein Ueberlappen. */
+#ux-naechstes { flex: 1 1 auto; min-width: 0; margin-left: auto;
+                padding: 0 0 0 .4rem; font-size: .9rem; line-height: 1.35;
+                color: var(--text-leise); white-space: nowrap;
+                overflow: hidden; text-overflow: ellipsis; text-align: right; }
+#ux-naechstes[hidden] { display: none; }
+#ux-naechstes b { color: var(--text); font-weight: 600; }

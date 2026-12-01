@@ -1,0 +1,21 @@
+# Provenance of imported prompt files under blocks/contrast_pairs/prompts/.
+# Each entry: path (repo-relative), sha256 (hex), reviewed (bool), note (generic description of
+# anything removed into instance content). tests/test_public_text_hygiene.py enforces this file.
+
+[[file]]
+path = "blocks/contrast_pairs/prompts/sort_themes.en.md"
+sha256 = "9598d4fcef3ef0dbc0bc2c2e4f0f827c8058fd75b8b9994f8d2ff67b860c55e6"
+reviewed = true
+note = "example concept pair genericised (no event-specific domain terms)"
+
+[[file]]
+path = "blocks/contrast_pairs/prompts/sort_themes.de.md"
+sha256 = "61875c1ee5ab471e4ce596a53da5130dacc51fcbfc4f0b83288e1770b3697b79"
+reviewed = true
+note = "example concept pair genericised (no event-specific domain terms)"
+
+[[file]]
+path = "blocks/contrast_pairs/prompts/wall_themes.en.md"
+sha256 = "266c72fb11aceda532ef7c64e891744f44fc0c8144c3e37ae457c3d16bc159cb"
+reviewed = true
+note = "example terms translated to English for a single-language illustration"

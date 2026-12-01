@@ -1,0 +1,944 @@
+{
+ "choose": {
+  "calls": [
+   {
+    "label": "ppm.parse_premises",
+    "result": [
+     {
+      "__type__": "Premise",
+      "conflict": "The keeper refuses to sign for the sea.",
+      "ending": "The bell rings without a permit.",
+      "first_deviation": "The permit office moves onto the pier.",
+      "future": "Every tide gets a signed permit.",
+      "genre": "Satire",
+      "id": "1",
+      "order": 1,
+      "quotes": [
+       "The harbour clock runs ten minutes slow",
+       "Nobody counts the lanterns anymore"
+      ],
+      "roles": "Keeper, Ferryman"
+     },
+     {
+      "__type__": "Premise",
+      "conflict": "The cartographer wants it named, the ferryman wants it quiet.",
+      "ending": "Nobody says the name.",
+      "first_deviation": "",
+      "future": "A new channel is opened for one night.",
+      "genre": "Premiere",
+      "id": "2",
+      "order": 2,
+      "quotes": [
+       "The official map leaves out a whole channel"
+      ],
+      "roles": "Cartographer, Ferryman"
+     },
+     {
+      "__type__": "Premise",
+      "conflict": "Counting is forbidden after dusk.",
+      "ending": "",
+      "first_deviation": "",
+      "future": "The lantern count becomes a national sport.",
+      "genre": "Satire",
+      "id": "3",
+      "order": 3,
+      "quotes": [],
+      "roles": "Keeper"
+     },
+     {
+      "__type__": "Premise",
+      "conflict": "Only one knot can hold.",
+      "ending": "",
+      "first_deviation": "",
+      "future": "Two boats share one rope.",
+      "genre": "Partnerschaft",
+      "id": "5",
+      "order": 5,
+      "quotes": [],
+      "roles": "Ferryman, Cartographer"
+     }
+    ]
+   },
+   {
+    "label": "checker",
+    "result": {
+     "__type__": "Choice",
+     "by": "checker",
+     "chosen": [
+      {
+       "__type__": "Premise",
+       "conflict": "The keeper refuses to sign for the sea.",
+       "ending": "The bell rings without a permit.",
+       "first_deviation": "The permit office moves onto the pier.",
+       "future": "Every tide gets a signed permit.",
+       "genre": "Satire",
+       "id": "1",
+       "order": 1,
+       "quotes": [
+        "The harbour clock runs ten minutes slow",
+        "Nobody counts the lanterns anymore"
+       ],
+       "roles": "Keeper, Ferryman"
+      },
+      {
+       "__type__": "Premise",
+       "conflict": "The cartographer wants it named, the ferryman wants it quiet.",
+       "ending": "Nobody says the name.",
+       "first_deviation": "",
+       "future": "A new channel is opened for one night.",
+       "genre": "Premiere",
+       "id": "2",
+       "order": 2,
+       "quotes": [
+        "The official map leaves out a whole channel"
+       ],
+       "roles": "Cartographer, Ferryman"
+      }
+     ],
+     "keep_count": 2
+    }
+   },
+   {
+    "label": "next best",
+    "result": {
+     "__type__": "Choice",
+     "by": "next_best",
+     "chosen": [
+      {
+       "__type__": "Premise",
+       "conflict": "The keeper refuses to sign for the sea.",
+       "ending": "The bell rings without a permit.",
+       "first_deviation": "The permit office moves onto the pier.",
+       "future": "Every tide gets a signed permit.",
+       "genre": "Satire",
+       "id": "1",
+       "order": 1,
+       "quotes": [
+        "The harbour clock runs ten minutes slow",
+        "Nobody counts the lanterns anymore"
+       ],
+       "roles": "Keeper, Ferryman"
+      },
+      {
+       "__type__": "Premise",
+       "conflict": "The cartographer wants it named, the ferryman wants it quiet.",
+       "ending": "Nobody says the name.",
+       "first_deviation": "",
+       "future": "A new channel is opened for one night.",
+       "genre": "Premiere",
+       "id": "2",
+       "order": 2,
+       "quotes": [
+        "The official map leaves out a whole channel"
+       ],
+       "roles": "Cartographer, Ferryman"
+      }
+     ],
+     "keep_count": 2
+    }
+   },
+   {
+    "label": "same genre, no alternative",
+    "result": {
+     "__type__": "Choice",
+     "by": "fallback",
+     "chosen": [
+      {
+       "__type__": "Premise",
+       "conflict": "The keeper refuses to sign for the sea.",
+       "ending": "The bell rings without a permit.",
+       "first_deviation": "The permit office moves onto the pier.",
+       "future": "Every tide gets a signed permit.",
+       "genre": "Satire",
+       "id": "1",
+       "order": 1,
+       "quotes": [
+        "The harbour clock runs ten minutes slow",
+        "Nobody counts the lanterns anymore"
+       ],
+       "roles": "Keeper, Ferryman"
+      },
+      {
+       "__type__": "Premise",
+       "conflict": "The cartographer wants it named, the ferryman wants it quiet.",
+       "ending": "Nobody says the name.",
+       "first_deviation": "",
+       "future": "A new channel is opened for one night.",
+       "genre": "Premiere",
+       "id": "2",
+       "order": 2,
+       "quotes": [
+        "The official map leaves out a whole channel"
+       ],
+       "roles": "Cartographer, Ferryman"
+      }
+     ],
+     "keep_count": 2
+    }
+   },
+   {
+    "label": "bad ranking",
+    "result": {
+     "__type__": "Choice",
+     "by": "fallback",
+     "chosen": [
+      {
+       "__type__": "Premise",
+       "conflict": "The keeper refuses to sign for the sea.",
+       "ending": "The bell rings without a permit.",
+       "first_deviation": "The permit office moves onto the pier.",
+       "future": "Every tide gets a signed permit.",
+       "genre": "Satire",
+       "id": "1",
+       "order": 1,
+       "quotes": [
+        "The harbour clock runs ten minutes slow",
+        "Nobody counts the lanterns anymore"
+       ],
+       "roles": "Keeper, Ferryman"
+      },
+      {
+       "__type__": "Premise",
+       "conflict": "The cartographer wants it named, the ferryman wants it quiet.",
+       "ending": "Nobody says the name.",
+       "first_deviation": "",
+       "future": "A new channel is opened for one night.",
+       "genre": "Premiere",
+       "id": "2",
+       "order": 2,
+       "quotes": [
+        "The official map leaves out a whole channel"
+       ],
+       "roles": "Cartographer, Ferryman"
+      }
+     ],
+     "keep_count": 0
+    }
+   },
+   {
+    "label": "one keep",
+    "result": {
+     "__type__": "Choice",
+     "by": "fallback",
+     "chosen": [
+      {
+       "__type__": "Premise",
+       "conflict": "The keeper refuses to sign for the sea.",
+       "ending": "The bell rings without a permit.",
+       "first_deviation": "The permit office moves onto the pier.",
+       "future": "Every tide gets a signed permit.",
+       "genre": "Satire",
+       "id": "1",
+       "order": 1,
+       "quotes": [
+        "The harbour clock runs ten minutes slow",
+        "Nobody counts the lanterns anymore"
+       ],
+       "roles": "Keeper, Ferryman"
+      },
+      {
+       "__type__": "Premise",
+       "conflict": "The cartographer wants it named, the ferryman wants it quiet.",
+       "ending": "Nobody says the name.",
+       "first_deviation": "",
+       "future": "A new channel is opened for one night.",
+       "genre": "Premiere",
+       "id": "2",
+       "order": 2,
+       "quotes": [
+        "The official map leaves out a whole channel"
+       ],
+       "roles": "Cartographer, Ferryman"
+      }
+     ],
+     "keep_count": 1
+    }
+   },
+   {
+    "label": "no ranking",
+    "result": {
+     "__type__": "Choice",
+     "by": "fallback",
+     "chosen": [
+      {
+       "__type__": "Premise",
+       "conflict": "The keeper refuses to sign for the sea.",
+       "ending": "The bell rings without a permit.",
+       "first_deviation": "The permit office moves onto the pier.",
+       "future": "Every tide gets a signed permit.",
+       "genre": "Satire",
+       "id": "1",
+       "order": 1,
+       "quotes": [
+        "The harbour clock runs ten minutes slow",
+        "Nobody counts the lanterns anymore"
+       ],
+       "roles": "Keeper, Ferryman"
+      },
+      {
+       "__type__": "Premise",
+       "conflict": "The cartographer wants it named, the ferryman wants it quiet.",
+       "ending": "Nobody says the name.",
+       "first_deviation": "",
+       "future": "A new channel is opened for one night.",
+       "genre": "Premiere",
+       "id": "2",
+       "order": 2,
+       "quotes": [
+        "The official map leaves out a whole channel"
+       ],
+       "roles": "Cartographer, Ferryman"
+      }
+     ],
+     "keep_count": 0
+    }
+   },
+   {
+    "label": "no premises",
+    "result": {
+     "__type__": "Choice",
+     "by": "fallback",
+     "chosen": [],
+     "keep_count": 0
+    }
+   },
+   {
+    "label": "conditions",
+    "result": [
+     "keep the bell",
+     "",
+     "",
+     ""
+    ]
+   },
+   {
+    "label": "conditions none",
+    "result": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   {
+    "label": "conditions odd",
+    "result": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   }
+  ]
+ },
+ "parse_and_render": {
+  "calls": [
+   {
+    "label": "ppm.parse_premises",
+    "result": [
+     {
+      "__type__": "Premise",
+      "conflict": "The keeper refuses to sign for the sea.",
+      "ending": "The bell rings without a permit.",
+      "first_deviation": "The permit office moves onto the pier.",
+      "future": "Every tide gets a signed permit.",
+      "genre": "Satire",
+      "id": "1",
+      "order": 1,
+      "quotes": [
+       "The harbour clock runs ten minutes slow",
+       "Nobody counts the lanterns anymore"
+      ],
+      "roles": "Keeper, Ferryman"
+     },
+     {
+      "__type__": "Premise",
+      "conflict": "The cartographer wants it named, the ferryman wants it quiet.",
+      "ending": "Nobody says the name.",
+      "first_deviation": "",
+      "future": "A new channel is opened for one night.",
+      "genre": "Premiere",
+      "id": "2",
+      "order": 2,
+      "quotes": [
+       "The official map leaves out a whole channel"
+      ],
+      "roles": "Cartographer, Ferryman"
+     },
+     {
+      "__type__": "Premise",
+      "conflict": "Counting is forbidden after dusk.",
+      "ending": "",
+      "first_deviation": "",
+      "future": "The lantern count becomes a national sport.",
+      "genre": "Satire",
+      "id": "3",
+      "order": 3,
+      "quotes": [],
+      "roles": "Keeper"
+     },
+     {
+      "__type__": "Premise",
+      "conflict": "Only one knot can hold.",
+      "ending": "",
+      "first_deviation": "",
+      "future": "Two boats share one rope.",
+      "genre": "Partnerschaft",
+      "id": "5",
+      "order": 5,
+      "quotes": [],
+      "roles": "Ferryman, Cartographer"
+     }
+    ]
+   },
+   {
+    "label": "empty",
+    "result": []
+   },
+   {
+    "label": "ppm.render_genre_wahl",
+    "result": "## Entwurf 1\ngenre: Satire\nconflict: The keeper refuses to sign for the sea.\nquote: The harbour clock runs ten minutes slow\n\n## Entwurf 2\ngenre: Premiere\nconflict: The cartographer wants it named, the ferryman wants it quiet.\nquote: The official map leaves out a whole channel\n"
+   },
+   {
+    "label": "ppm.render_genre_wahl",
+    "result": "\n"
+   }
+  ]
+ },
+ "prompt": {
+  "calls": [
+   {
+    "label": "en",
+    "result": "You check five premises for a short scene. You do not know the table's own\nconversation, only what is given to you here as `material` and `premises`. You never\nwrite a line of the scene yourself and you never change a premise -- you only judge.\n\nCheck every premise against these questions:\n- Plausibility: is the conflict thinkable in a real situation?\n- Understandable on first hearing, without having to ask.\n- Something is at stake, for a concrete character.\n- Fits the group's setting (`material.setting`), does not contradict it.\n- Every `quote` is verbatim from `material`, never a paraphrase.\n\nOut of the five premises you keep EXACTLY TWO (`keep: true`); reject the other three\n(`keep: false`).\n\nAnswer ONLY with a JSON object of this shape, one entry per premise:\n\n{\"ranking\": [{\"premise\": \"<id>\", \"keep\": true|false, \"reason\": \"<at most two sentences>\"}]}"
+   },
+   {
+    "label": "de",
+    "result": "Du pruefst fuenf Praemissen fuer eine kurze Szene. Du kennst das Gespraech am Tisch\nnicht, nur das, was dir hier als `material` und `premises` mitgegeben wird. Du\nschreibst selbst keine Zeile der Szene und du aenderst keine Praemisse -- du\nbeurteilst nur.\n\nPruefe jede Praemisse gegen diese Fragen:\n- Plausibilitaet: ist der Konflikt in einer realen Situation denkbar?\n- Verstaendlich beim ersten Hoeren, ohne Nachfrage.\n- Es steht etwas auf dem Spiel, fuer eine konkrete Figur.\n- Passt zum Setting der Gruppe (`material.setting`), widerspricht ihm nicht.\n- Jedes `quote` ist woertlich aus `material` belegt, keine Paraphrase.\n\nVon den fuenf Praemissen behaeltst du GENAU ZWEI (`keep: true`), die restlichen drei\nlehnst du ab (`keep: false`).\n\nAntworte AUSSCHLIESSLICH mit einem JSON-Objekt dieser Form, ein Eintrag pro Praemisse:\n\n{\"ranking\": [{\"premise\": \"<id>\", \"keep\": true|false, \"reason\": \"<hoechstens zwei Saetze>\"}]}"
+   },
+   {
+    "label": "ppm._premise_payload",
+    "result": {
+     "conflict": "",
+     "ending": "",
+     "first_deviation": "",
+     "future": "",
+     "genre": "Satire",
+     "id": "7",
+     "quotes": [
+      "a"
+     ],
+     "roles": ""
+    }
+   }
+  ]
+ },
+ "run_premise_check": {
+  "calls": [
+   {
+    "label": "ok fenced",
+    "result": {
+     "__type__": "PremiseCheckOutcome",
+     "ms": "<t>",
+     "premises": [
+      {
+       "__type__": "Premise",
+       "conflict": "The keeper refuses to sign for the sea.",
+       "ending": "The bell rings without a permit.",
+       "first_deviation": "The permit office moves onto the pier.",
+       "future": "Every tide gets a signed permit.",
+       "genre": "Satire",
+       "id": "1",
+       "order": 1,
+       "quotes": [
+        "The harbour clock runs ten minutes slow",
+        "Nobody counts the lanterns anymore"
+       ],
+       "roles": "Keeper, Ferryman"
+      },
+      {
+       "__type__": "Premise",
+       "conflict": "The cartographer wants it named, the ferryman wants it quiet.",
+       "ending": "Nobody says the name.",
+       "first_deviation": "",
+       "future": "A new channel is opened for one night.",
+       "genre": "Premiere",
+       "id": "2",
+       "order": 2,
+       "quotes": [
+        "The official map leaves out a whole channel"
+       ],
+       "roles": "Cartographer, Ferryman"
+      },
+      {
+       "__type__": "Premise",
+       "conflict": "Counting is forbidden after dusk.",
+       "ending": "",
+       "first_deviation": "",
+       "future": "The lantern count becomes a national sport.",
+       "genre": "Satire",
+       "id": "3",
+       "order": 3,
+       "quotes": [],
+       "roles": "Keeper"
+      },
+      {
+       "__type__": "Premise",
+       "conflict": "Only one knot can hold.",
+       "ending": "",
+       "first_deviation": "",
+       "future": "Two boats share one rope.",
+       "genre": "Partnerschaft",
+       "id": "5",
+       "order": 5,
+       "quotes": [],
+       "roles": "Ferryman, Cartographer"
+      }
+     ],
+     "ranking": [
+      {
+       "conditions_for_writer": " keep the bell ",
+       "keep": true,
+       "premise": "1",
+       "reason": "clear"
+      },
+      {
+       "keep": true,
+       "premise": "2",
+       "reason": "fresh"
+      },
+      {
+       "keep": false,
+       "premise": "3",
+       "reason": "weak"
+      }
+     ],
+     "skipped": null,
+     "tokens_in": 11,
+     "tokens_out": 7
+    }
+   },
+   {
+    "label": "ok plain",
+    "result": {
+     "__type__": "PremiseCheckOutcome",
+     "ms": "<t>",
+     "premises": [
+      {
+       "__type__": "Premise",
+       "conflict": "The keeper refuses to sign for the sea.",
+       "ending": "The bell rings without a permit.",
+       "first_deviation": "The permit office moves onto the pier.",
+       "future": "Every tide gets a signed permit.",
+       "genre": "Satire",
+       "id": "1",
+       "order": 1,
+       "quotes": [
+        "The harbour clock runs ten minutes slow",
+        "Nobody counts the lanterns anymore"
+       ],
+       "roles": "Keeper, Ferryman"
+      },
+      {
+       "__type__": "Premise",
+       "conflict": "The cartographer wants it named, the ferryman wants it quiet.",
+       "ending": "Nobody says the name.",
+       "first_deviation": "",
+       "future": "A new channel is opened for one night.",
+       "genre": "Premiere",
+       "id": "2",
+       "order": 2,
+       "quotes": [
+        "The official map leaves out a whole channel"
+       ],
+       "roles": "Cartographer, Ferryman"
+      },
+      {
+       "__type__": "Premise",
+       "conflict": "Counting is forbidden after dusk.",
+       "ending": "",
+       "first_deviation": "",
+       "future": "The lantern count becomes a national sport.",
+       "genre": "Satire",
+       "id": "3",
+       "order": 3,
+       "quotes": [],
+       "roles": "Keeper"
+      },
+      {
+       "__type__": "Premise",
+       "conflict": "Only one knot can hold.",
+       "ending": "",
+       "first_deviation": "",
+       "future": "Two boats share one rope.",
+       "genre": "Partnerschaft",
+       "id": "5",
+       "order": 5,
+       "quotes": [],
+       "roles": "Ferryman, Cartographer"
+      }
+     ],
+     "ranking": [
+      {
+       "conditions_for_writer": " keep the bell ",
+       "keep": true,
+       "premise": "1",
+       "reason": "clear"
+      },
+      {
+       "keep": true,
+       "premise": "2",
+       "reason": "fresh"
+      },
+      {
+       "keep": false,
+       "premise": "3",
+       "reason": "weak"
+      }
+     ],
+     "skipped": null,
+     "tokens_in": 0,
+     "tokens_out": 0
+    }
+   },
+   {
+    "label": "invalid json",
+    "result": {
+     "__type__": "PremiseCheckOutcome",
+     "ms": "<t>",
+     "premises": [
+      {
+       "__type__": "Premise",
+       "conflict": "The keeper refuses to sign for the sea.",
+       "ending": "The bell rings without a permit.",
+       "first_deviation": "The permit office moves onto the pier.",
+       "future": "Every tide gets a signed permit.",
+       "genre": "Satire",
+       "id": "1",
+       "order": 1,
+       "quotes": [
+        "The harbour clock runs ten minutes slow",
+        "Nobody counts the lanterns anymore"
+       ],
+       "roles": "Keeper, Ferryman"
+      },
+      {
+       "__type__": "Premise",
+       "conflict": "The cartographer wants it named, the ferryman wants it quiet.",
+       "ending": "Nobody says the name.",
+       "first_deviation": "",
+       "future": "A new channel is opened for one night.",
+       "genre": "Premiere",
+       "id": "2",
+       "order": 2,
+       "quotes": [
+        "The official map leaves out a whole channel"
+       ],
+       "roles": "Cartographer, Ferryman"
+      },
+      {
+       "__type__": "Premise",
+       "conflict": "Counting is forbidden after dusk.",
+       "ending": "",
+       "first_deviation": "",
+       "future": "The lantern count becomes a national sport.",
+       "genre": "Satire",
+       "id": "3",
+       "order": 3,
+       "quotes": [],
+       "roles": "Keeper"
+      },
+      {
+       "__type__": "Premise",
+       "conflict": "Only one knot can hold.",
+       "ending": "",
+       "first_deviation": "",
+       "future": "Two boats share one rope.",
+       "genre": "Partnerschaft",
+       "id": "5",
+       "order": 5,
+       "quotes": [],
+       "roles": "Ferryman, Cartographer"
+      }
+     ],
+     "ranking": null,
+     "skipped": "invalid_json",
+     "tokens_in": 0,
+     "tokens_out": 0
+    }
+   },
+   {
+    "label": "ranking not a list",
+    "result": {
+     "__type__": "PremiseCheckOutcome",
+     "ms": "<t>",
+     "premises": [
+      {
+       "__type__": "Premise",
+       "conflict": "The keeper refuses to sign for the sea.",
+       "ending": "The bell rings without a permit.",
+       "first_deviation": "The permit office moves onto the pier.",
+       "future": "Every tide gets a signed permit.",
+       "genre": "Satire",
+       "id": "1",
+       "order": 1,
+       "quotes": [
+        "The harbour clock runs ten minutes slow",
+        "Nobody counts the lanterns anymore"
+       ],
+       "roles": "Keeper, Ferryman"
+      },
+      {
+       "__type__": "Premise",
+       "conflict": "The cartographer wants it named, the ferryman wants it quiet.",
+       "ending": "Nobody says the name.",
+       "first_deviation": "",
+       "future": "A new channel is opened for one night.",
+       "genre": "Premiere",
+       "id": "2",
+       "order": 2,
+       "quotes": [
+        "The official map leaves out a whole channel"
+       ],
+       "roles": "Cartographer, Ferryman"
+      },
+      {
+       "__type__": "Premise",
+       "conflict": "Counting is forbidden after dusk.",
+       "ending": "",
+       "first_deviation": "",
+       "future": "The lantern count becomes a national sport.",
+       "genre": "Satire",
+       "id": "3",
+       "order": 3,
+       "quotes": [],
+       "roles": "Keeper"
+      },
+      {
+       "__type__": "Premise",
+       "conflict": "Only one knot can hold.",
+       "ending": "",
+       "first_deviation": "",
+       "future": "Two boats share one rope.",
+       "genre": "Partnerschaft",
+       "id": "5",
+       "order": 5,
+       "quotes": [],
+       "roles": "Ferryman, Cartographer"
+      }
+     ],
+     "ranking": null,
+     "skipped": "invalid_json",
+     "tokens_in": 0,
+     "tokens_out": 0
+    }
+   },
+   {
+    "label": "call raises",
+    "result": {
+     "__type__": "PremiseCheckOutcome",
+     "ms": "<t>",
+     "premises": [
+      {
+       "__type__": "Premise",
+       "conflict": "The keeper refuses to sign for the sea.",
+       "ending": "The bell rings without a permit.",
+       "first_deviation": "The permit office moves onto the pier.",
+       "future": "Every tide gets a signed permit.",
+       "genre": "Satire",
+       "id": "1",
+       "order": 1,
+       "quotes": [
+        "The harbour clock runs ten minutes slow",
+        "Nobody counts the lanterns anymore"
+       ],
+       "roles": "Keeper, Ferryman"
+      },
+      {
+       "__type__": "Premise",
+       "conflict": "The cartographer wants it named, the ferryman wants it quiet.",
+       "ending": "Nobody says the name.",
+       "first_deviation": "",
+       "future": "A new channel is opened for one night.",
+       "genre": "Premiere",
+       "id": "2",
+       "order": 2,
+       "quotes": [
+        "The official map leaves out a whole channel"
+       ],
+       "roles": "Cartographer, Ferryman"
+      },
+      {
+       "__type__": "Premise",
+       "conflict": "Counting is forbidden after dusk.",
+       "ending": "",
+       "first_deviation": "",
+       "future": "The lantern count becomes a national sport.",
+       "genre": "Satire",
+       "id": "3",
+       "order": 3,
+       "quotes": [],
+       "roles": "Keeper"
+      },
+      {
+       "__type__": "Premise",
+       "conflict": "Only one knot can hold.",
+       "ending": "",
+       "first_deviation": "",
+       "future": "Two boats share one rope.",
+       "genre": "Partnerschaft",
+       "id": "5",
+       "order": 5,
+       "quotes": [],
+       "roles": "Ferryman, Cartographer"
+      }
+     ],
+     "ranking": null,
+     "skipped": "error_TimeoutError",
+     "tokens_in": 0,
+     "tokens_out": 0
+    }
+   },
+   {
+    "label": "no premises",
+    "result": {
+     "__type__": "PremiseCheckOutcome",
+     "ms": "<t>",
+     "premises": [],
+     "ranking": null,
+     "skipped": "no_premises",
+     "tokens_in": 0,
+     "tokens_out": 0
+    }
+   },
+   {
+    "label": "checker object",
+    "result": {
+     "__type__": "PremiseChecker"
+    }
+   },
+   {
+    "label": "checker run",
+    "result": {
+     "__type__": "PremiseCheckOutcome",
+     "ms": "<t>",
+     "premises": [
+      {
+       "__type__": "Premise",
+       "conflict": "The keeper refuses to sign for the sea.",
+       "ending": "The bell rings without a permit.",
+       "first_deviation": "The permit office moves onto the pier.",
+       "future": "Every tide gets a signed permit.",
+       "genre": "Satire",
+       "id": "1",
+       "order": 1,
+       "quotes": [
+        "The harbour clock runs ten minutes slow",
+        "Nobody counts the lanterns anymore"
+       ],
+       "roles": "Keeper, Ferryman"
+      },
+      {
+       "__type__": "Premise",
+       "conflict": "The cartographer wants it named, the ferryman wants it quiet.",
+       "ending": "Nobody says the name.",
+       "first_deviation": "",
+       "future": "A new channel is opened for one night.",
+       "genre": "Premiere",
+       "id": "2",
+       "order": 2,
+       "quotes": [
+        "The official map leaves out a whole channel"
+       ],
+       "roles": "Cartographer, Ferryman"
+      },
+      {
+       "__type__": "Premise",
+       "conflict": "Counting is forbidden after dusk.",
+       "ending": "",
+       "first_deviation": "",
+       "future": "The lantern count becomes a national sport.",
+       "genre": "Satire",
+       "id": "3",
+       "order": 3,
+       "quotes": [],
+       "roles": "Keeper"
+      },
+      {
+       "__type__": "Premise",
+       "conflict": "Only one knot can hold.",
+       "ending": "",
+       "first_deviation": "",
+       "future": "Two boats share one rope.",
+       "genre": "Partnerschaft",
+       "id": "5",
+       "order": 5,
+       "quotes": [],
+       "roles": "Ferryman, Cartographer"
+      }
+     ],
+     "ranking": [
+      {
+       "conditions_for_writer": " keep the bell ",
+       "keep": true,
+       "premise": "1",
+       "reason": "clear"
+      },
+      {
+       "keep": true,
+       "premise": "2",
+       "reason": "fresh"
+      },
+      {
+       "keep": false,
+       "premise": "3",
+       "reason": "weak"
+      }
+     ],
+     "skipped": null,
+     "tokens_in": 0,
+     "tokens_out": 0
+    }
+   }
+  ],
+  "premise_calls": [
+   {
+    "base_url": "http://proxy.invalid",
+    "max_tokens": 16000,
+    "model": "m-test",
+    "system": "other",
+    "timeout_s": 12.0,
+    "user": "{\"material\": {\"k\": 1}, \"premises\": [{\"id\": \"1\", \"genre\": \"Satire\", \"future\": \"Every tide gets a signed permit.\", \"conflict\": \"The keeper refuses to sign for the sea.\", \"roles\": \"Keeper, Ferryman\", \"first_deviation\": \"The permit office moves onto the pier.\", \"ending\": \"The bell rings without a permit.\", \"quotes\": [\"The harbour clock runs ten minutes slow\", \"Nobody counts the lanterns anymore\"]}, {\"id\": \"2\", \"genre\": \"Premiere\", \"future\": \"A new channel is opened for one night.\", \"conflict\": \"The cartographer wants it named, the ferryman wants it quiet.\", \"roles\": \"Cartographer, Ferryman\", \"first_deviation\": \"\", \"ending\": \"Nobody says the name.\", \"quotes\": [\"The official map leaves out a whole channel\"]}, {\"id\": \"3\", \"genre\": \"Satire\", \"future\": \"The lantern count becomes a national sport.\", \"conflict\": \"Counting is forbidden after dusk.\", \"roles\": \"Keeper\", \"first_deviation\": \"\", \"ending\": \"\", \"quotes\": []}, {\"id\": \"5\", \"genre\": \"Partnerschaft\", \"future\": \"Two boats share one rope.\", \"conflict\": \"Only one knot can hold.\", \"roles\": \"Ferryman, Cartographer\", \"first_deviation\": \"\", \"ending\": \"\", \"quotes\": []}]}"
+   }
+  ],
+  "trace": [
+   {
+    "duration_s": "<t>",
+    "input_text": "sha256:f84e043f5c95 (1131 bytes)",
+    "model": "claude-opus-5-5",
+    "module": "prologue-premise",
+    "outcome": "ok",
+    "output_parsed": {
+     "ranking": [
+      {
+       "conditions_for_writer": " keep the bell ",
+       "keep": true,
+       "premise": "1",
+       "reason": "clear"
+      },
+      {
+       "keep": true,
+       "premise": "2",
+       "reason": "fresh"
+      },
+      {
+       "keep": false,
+       "premise": "3",
+       "reason": "weak"
+      }
+     ]
+    },
+    "output_raw": "```json\n{\"ranking\": [{\"premise\": \"1\", \"keep\": true, \"reason\": \"clear\", \"conditions_for_writer\": \" keep the bell \"}, {\"premise\": \"2\", \"keep\": true, \"reason\": \"fresh\"}, {\"premise\": \"3\", \"keep\": false, \"reason\": \"weak\"}]}\n```"
+   }
+  ]
+ }
+}

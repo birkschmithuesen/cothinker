@@ -1,0 +1,23 @@
+{
+ "returncode": 0,
+ "stderr": "",
+ "stdout": {
+  "answers": [
+   {
+    "count": null,
+    "latency_s": null,
+    "question_id": "u1",
+    "quote": "Keeper: You are late",
+    "recommendation": "Name the keeper's goal.",
+    "status": "no",
+    "token": ""
+   }
+  ],
+  "recommendations": "- Name the keeper's goal.",
+  "summary": {
+   "asked": 1,
+   "invalid": 0,
+   "no": 1
+  }
+ }
+}

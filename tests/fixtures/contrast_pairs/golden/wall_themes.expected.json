@@ -1,0 +1,33 @@
+{
+  "at_ms": 1000,
+  "contrasts": [
+    {
+      "a": "w1",
+      "b": "w2",
+      "evidence_a": "Volunteers run the watering rota.",
+      "evidence_b": "A sensor could water the beds without anyone there."
+    }
+  ],
+  "input_ids": [
+    "w1",
+    "w2",
+    "w3"
+  ],
+  "themes": [
+    {
+      "id": "table-01-t1",
+      "name": "Who runs the watering",
+      "term_ids": [
+        "w1",
+        "w2"
+      ]
+    },
+    {
+      "id": "table-01-t2",
+      "name": "Coordination tools",
+      "term_ids": [
+        "w3"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+
+body {
+  background: var(--grund);
+  color: var(--text);
+  font-family: var(--schrift-lesen);
+  font-size: 1rem;
+  line-height: 1.5;
+  max-width: 46rem;
+  margin: 0 auto;
+  -webkit-text-size-adjust: 100%;
+}
+h1 { font-size: 1.05rem; letter-spacing: .05em; color: var(--signal); }
+h2 { color: var(--text-leise); border-bottom: 1px solid var(--linie); }
+a { color: var(--signal); }
+::selection { background: var(--signal); color: var(--auf-signal); }
+:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+.leer { color: var(--text-leise); }
+#interview { transition: background var(--takt-schnell) linear,
+                         transform var(--takt-schnell) linear; }
+/* Der Leitfaden (``web._CSS_LEITFADEN``) bekommt nur diesen Rahmen. Er war
+   fuer weisses Papier gesetzt: Ueberschriften ueber ``opacity: .65``
+   gedaempft (3.6:1 auf dem dunklen Grund), Trennlinien schwarz und damit
+   unsichtbar (Review an 834edbf, Rundgang). */
+h2 { opacity: 1; }
+.zurueck { opacity: 1; color: var(--text-leise); }
+.block, .frage { border-top-color: var(--rand); }
+.frage .vorher { border-left-color: var(--signal); }

@@ -1,0 +1,61 @@
+
+.tabs { position: sticky; top: 0; z-index: 5; display: flex; gap: .3rem;
+        padding: .3rem 0; background: inherit; }
+.tabs button { flex: 1; font: inherit; min-height: 2.8rem; border-radius: .6rem;
+               border: 1px solid #c9c4b8; background: #fff; }
+.tabs button[aria-selected="true"] { font-weight: 600; border-width: 2px; }
+/* Der unaufdringliche Marker fuer eine neue CoThinker-Karte ((scrubbed-name),
+   Feedback b, (scrubbed-date)): ein Punkt, kein Text, keine Zahl -- das Oeffnen
+   des Tabs raeumt ihn weg (siehe ``zeige()`` in ``_VEREINT_JS``). */
+.tabs button[data-neu="1"] { position: relative; }
+.tabs button[data-neu="1"]::after {
+  content: ""; position: absolute; top: .35rem; right: .35rem;
+  width: .5rem; height: .5rem; border-radius: 50%; background: #a8201a;
+}
+.panel[hidden] { display: none; }
+.blase.vorlaeufig { opacity: .85; white-space: pre-wrap; }
+.blase.vorlaeufig::after { content: '▍'; animation: blinken 1s steps(2) infinite; }
+.blase.vorlaeufig.fertig::after { content: none; }
+@keyframes blinken { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  /* Der Text erscheint trotzdem stueckweise -- das ist Information, keine
+     Animation. Nur der Cursor hoert auf zu blinken. */
+  .blase.vorlaeufig::after { animation: none; }
+}
+/* Die Phasenleiste -- auf derselben Breite wie die Panels, damit der
+   Uebergang zum Stand-Panel darunter nicht springt. */
+.roadmap { max-width: 44rem; margin: 0 auto .6rem; }
+.roadmap summary { cursor: pointer; padding: .6rem .3rem; min-height: 44px;
+                   display: flex; align-items: center; font-weight: 600; }
+/* Weder Nummern noch Punkte -- die Nummer steht schon im Knopftext
+   ("N · Name"), ein zweites "1." davor waere eine doppelte Wahrheit. */
+.roadmap ol.phasen, .roadmap ul.aufgaben { list-style: none; margin: 0; padding: 0; }
+.roadmap li.phase { margin: .5rem 0; padding: .3rem .4rem; border-radius: .5rem; }
+/* Die aktive Phase sichtbar markiert -- sonst sieht die Liste nach sieben
+   gleichen Zeilen aus, und "wo stehen wir" ist genau die Frage der Karte. */
+.roadmap li.phase.aktiv { background: #eef3ea; border: 1px solid #b9cdae; }
+/* Knopf (klickbare Gruppe) und Span (Telegram-Gruppe, (scrubbed-card)
+   "Abschlussreview I3") sehen gleich aus -- nur eines davon ist ein Knopf. */
+.roadmap .phase-knopf, .roadmap .phase-name {
+  display: flex; align-items: center; width: 100%; min-height: 44px;
+  box-sizing: border-box; font: inherit; font-weight: 600; text-align: left;
+  padding: .4rem .6rem; border-radius: .4rem;
+}
+.roadmap .phase-knopf { border: 1px solid #c9c4b8; background: #fff; cursor: pointer; }
+.roadmap .phase-knopf[data-sicher="1"] { background: #fff3cf; border-color: #d8a93b; }
+.roadmap .phase-name { border: none; background: transparent; padding-left: .2rem; }
+/* UX-Knoepfe Abschnitt 4: nach vorn mit fehlender Voraussetzung steht neben
+   dem (bewaffneten) Phasenknopf ein zweiter, kleiner Knopf fuer "Nein" --
+   verborgen, solange keine Rueckfrage offen ist. */
+.roadmap .phase-kopfzeile { display: flex; align-items: stretch; gap: .3rem; }
+.roadmap .phase-kopfzeile .phase-knopf { flex: 1 1 auto; }
+.roadmap .phase-abbrechen {
+  flex: 0 0 auto; min-height: 44px; min-width: 44px; font: inherit;
+  border: 1px solid #c9c4b8; border-radius: .4rem; background: #fff; cursor: pointer;
+}
+/* Eine Aufgabenzeile loest einen Klick aus (Sprung zu Tab + Feld) --
+   sie soll auch danach aussehen. */
+.roadmap li.aufgabe { display: flex; align-items: center; gap: .4rem;
+                      min-height: 2.4rem; padding: .15rem .4rem .15rem 1.1rem;
+                      cursor: pointer; border-radius: .3rem; }
+.roadmap li.aufgabe:hover { background: #f1efe7; }

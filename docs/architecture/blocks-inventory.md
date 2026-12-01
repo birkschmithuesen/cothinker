@@ -53,6 +53,8 @@ tables below are built from.
 | capture bullets | Condense + write | `blocks/capture_bullets/__init__.py` 67, `parse.py` 108 | Reflect | 1× |
 | minutes document | Condense + write | `shared/minutes_format.py` 454, `blocks/minutes_document/__init__.py` 130, `blocks/minutes_document/minutes.py` 235 (the session host's `gateway/raw_transcript.py` writes the file) | Reflect | 1× |
 | write text | Condense + write | `shared/profiles/skel/main/skills/prolog/scripts/collect_answers.py` 84, `pick_questions.py` 37 — 121 | core | 1× |
+| minutes document | Condense + write | `shared/minutes_format.py` 441 | Reflect | 1× |
+| write text | Condense + write | `blocks/write_text/__init__.py` 229, `blocks/write_text/tools.py` 103 (the two read-only editor tools `pick_questions`, `collect_answers`), `blocks/write_text/prologue/*.py` 5846 (the one-day prologue incl. the editor round, `prologue_editor.py`; the form check `prologue_check.py` it depends on is carried here until the dramaturgy-checks block takes it over) | core | 1× |
 | mirroring / coach question | Agent behaviour | `blocks/mirroring_coach/context.py` 130, `coach.py` 588 (the call lane in `gateway/call_lane.py` and scheduling in `lanes.py`/`agent_lane.py` belong to the Agent API) — 718 | Reflect | 1× |
 | knowledge link (vault) | Agent behaviour | `blocks/knowledge_link/__init__.py` 123, `blocks/knowledge_link/wiki.py` 408, `shared/wiki_names.py` 49 (`graph/*.py`, the vault-note library, is a core library: `core:session`) | Reflect | 1× |
 | status line | Show + share | `blocks/status_line/__init__.py` 143, `group.py` 57, `line.py` 24 — 224 | Reflect | 1× |
@@ -63,6 +65,7 @@ tables below are built from.
 | voice attribution (who is talking right now, by track/STT speaker label) | Show + share | `blocks/voice_attribution/__init__.py` 104, `voice.py` 73 — 177 | Reflect | 1× |
 | call window (listen:room open/close by voice, tap, or timeout) | Capture | `blocks/call_window/__init__.py` 108 | Reflect | 1× |
 | live transcript (side panel: last 10 finished lines + the in-progress partial) | Show + share | `blocks/live_transcript/__init__.py` 114, `transcript.py` 86 — 200 | Reflect | 1× |
+| conversation agent | Agent behaviour | `blocks/conversation_agent/__init__.py`, `threshold.py`, `turn.py` | InScribe | 1× |
 | status line | Show + share | `blocks/status_line/__init__.py` 86, `line.py` 24 — 110 | Reflect | 1× |
 | merge terms | Capture | `blocks/merge_terms/__init__.py` 120, `term_merge.py` 271 — 391 | core | 1× |
 | graph (session / results / terms) | Show + share | `stage/session_graph.py` 389 | Reflect | 1× |
@@ -136,6 +139,7 @@ core:surface-api              core Surface API (view intents out, user actions i
 surface:stage                surface — meeting web view (stage)
 surface:guest-view           surface — guest view (read-only released results)
 surface:inscribe-workshop    surface — InScribe Workshop (phones, per-seat links, room and tables)
+surface:inscribe-production  surface — InScribe Production group page (chat, phase bar, stream, per-group session host)
 block:segment                block — utterance batching / turn boundaries
 block:topics                 block — topic change
 block:decisions-tasks-questions  block — decisions / tasks / open questions
@@ -144,6 +148,7 @@ block:capture-bullets        block — capture bullets (main-turn reply parser)
 block:minutes-document       block — minutes document
 block:mirroring-coach        block — mirroring / coach question
 block:knowledge-link         block — knowledge link (vault notes)
+block:conversation-agent     block — conversation agent (group turn over the Agent API)
 block:status-line            block — status line
 block:release                block — release (publish a session's results to guests)
 block:graph                  block — graph (session / results / term graph)
@@ -161,6 +166,7 @@ block:meeting-chat           block — meeting chat (typed tasks for the agent, 
 block:piece-model            block — piece model (one JSON piece per group, history, undo, read tools)
 block:translation            block — scene translation and the operator-view translation cache
 block:merge-terms            block — merge terms
+block:contrast-pairs         block — contrast pairs (sort step pairs, wall themes, dossier)
 retire                       dropped by the target (decision 25 engines)
 ```
 
@@ -230,6 +236,27 @@ blocks/merge_terms/__init__.py                                                  
 blocks/merge_terms/term_merge.py                                                  block:merge-terms
 blocks/choice_list/__init__.py                                                    block:choice-list
 blocks/choice_list/views.py                                                       block:choice-list
+blocks/write_text/__init__.py                                                     block:write-text
+blocks/write_text/tools.py                                                        block:write-text
+blocks/write_text/prologue/__init__.py                                            block:write-text
+blocks/write_text/prologue/chat.py                                                block:write-text
+blocks/write_text/prologue/label_filter.py                                        block:write-text
+blocks/write_text/prologue/language_guard.py                                      block:write-text
+blocks/write_text/prologue/languages.py                                           block:write-text
+blocks/write_text/prologue/prologue_check.py                                      block:write-text
+blocks/write_text/prologue/prologue_editor.py                                     block:write-text
+blocks/write_text/prologue/prologue_fast.py                                       block:write-text
+blocks/write_text/prologue/prologue_input.py                                      block:write-text
+blocks/write_text/prologue/prologue_orchestrator.py                               block:write-text
+blocks/write_text/prologue/prologue_premise.py                                    block:write-text
+blocks/write_text/prologue/prologue_run.py                                        block:write-text
+blocks/write_text/prologue/prologue_run_profiles.py                               block:write-text
+blocks/write_text/prologue/prologue_seam.py                                       block:write-text
+blocks/write_text/prologue/prologue_time.py                                       block:write-text
+blocks/write_text/prologue/scene.py                                               block:write-text
+blocks/write_text/prologue/table_files.py                                         block:write-text
+blocks/write_text/prologue/textfiles.py                                           block:write-text
+blocks/write_text/prologue/themes_file.py                                         block:write-text
 gateway/agent_lane.py                                                             core:agent
 gateway/block_host_wiring.py                                                      core:session
 gateway/conflict_triage.py                                                        core:session
@@ -266,6 +293,9 @@ blocks/knowledge_link/__init__.py                                               
 blocks/knowledge_link/wiki.py                                                     block:knowledge-link
 blocks/forms_styles/__init__.py                                                   block:forms-styles
 blocks/forms_styles/catalogue.py                                                  block:forms-styles
+blocks/conversation_agent/__init__.py                                             block:conversation-agent
+blocks/conversation_agent/threshold.py                                            block:conversation-agent
+blocks/conversation_agent/turn.py                                                 block:conversation-agent
 gateway/worker.py                                                                 core:agent
 graph/__init__.py                                                                 core:session
 graph/graph_build.py                                                              core:session
@@ -289,8 +319,6 @@ shared/phases.py                                                                
 shared/session_runtime.py                                                         core:session
 shared/profiles.py                                                                core:instance
 shared/templates.py                                                               core:instance
-shared/profiles/skel/main/skills/prolog/scripts/collect_answers.py               block:write-text
-shared/profiles/skel/main/skills/prolog/scripts/pick_questions.py                block:write-text
 shared/speechmatics.py                                                            stt:engine-speechmatics
 shared/surface.py                                                                  core:surface-api
 shared/text.py                                                                    surface:stage
@@ -377,4 +405,16 @@ surfaces/inscribe_workshop/strings.py                                           
 surfaces/inscribe_workshop/app.py                                                surface:inscribe-workshop
 surfaces/inscribe_workshop/seats.py                                              surface:inscribe-workshop
 surfaces/inscribe_workshop/__main__.py                                           surface:inscribe-workshop
+blocks/contrast_pairs/__init__.py                                                block:contrast-pairs
+blocks/contrast_pairs/sort.py                                                    block:contrast-pairs
+blocks/contrast_pairs/sort_themes.py                                             block:contrast-pairs
+blocks/contrast_pairs/dossier.py                                                 block:contrast-pairs
+blocks/contrast_pairs/wall_themes.py                                             block:contrast-pairs
+surfaces/inscribe_production/__init__.py                                          surface:inscribe-production
+surfaces/inscribe_production/app.py                                               surface:inscribe-production
+surfaces/inscribe_production/extensions.py                                        surface:inscribe-production
+surfaces/inscribe_production/group_view.py                                        surface:inscribe-production
+surfaces/inscribe_production/limits.py                                            surface:inscribe-production
+surfaces/inscribe_production/page.py                                              surface:inscribe-production
+surfaces/inscribe_production/session_host.py                                      surface:inscribe-production
 ```

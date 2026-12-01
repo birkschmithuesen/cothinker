@@ -1,0 +1,21 @@
+
+#ux-vorhang { position: fixed; inset: 0; z-index: 9; pointer-events: none;
+              transform: translateY(-101%);
+              background: repeating-linear-gradient(to right,
+                var(--vorhang-1) 0 1.1rem, var(--vorhang-2) 1.1rem 2.2rem); }
+#ux-vorhang[data-an="1"] { animation: ux-vorhang var(--takt-moment) ease-in-out 1; }
+#ux-ansage { position: fixed; inset: 0; z-index: 10; display: grid;
+             place-items: center; pointer-events: none; }
+#ux-ansage[hidden] { display: none; }
+#ux-ansage b { font-family: var(--schrift-skript); font-size: 1.7rem;
+               letter-spacing: .12em; color: var(--signal);
+               background: var(--grund);
+               border-top: 1px solid var(--signal);
+               border-bottom: 1px solid var(--signal); padding: .7rem 1.4rem;
+               /* Mobile-App-Shell ((scrubbed-date)): 100% des eigenen, schon
+                  auf den sichtbaren Bereich geklammerten Elternkastens
+                  (#ux-ansage { inset: 0 }) -- 100vw zaehlt auf dem Telefon
+                  gelegentlich breiter als der sichtbare Ausschnitt
+                  (Scrollbar-Kompensation, Rundung) und war Teil des
+                  seitlichen Wackelns aus (scrubbed-name)s Befund. */
+               max-width: calc(100% - 1.5rem); text-align: center; }
