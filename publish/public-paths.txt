@@ -73,8 +73,6 @@ shared/agent.py
 shared/modules.py
 shared/profiles.py
 shared/profiles/skel/main/config.yaml
-shared/profiles/skel/main/skills/prolog/scripts/collect_answers.py
-shared/profiles/skel/main/skills/prolog/scripts/pick_questions.py
 shared/speechmatics.py
 shared/utterance.py
 

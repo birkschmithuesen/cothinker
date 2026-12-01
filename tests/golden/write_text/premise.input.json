@@ -1,0 +1,418 @@
+{
+ "scenarios": [
+  {
+   "name": "parse_and_render",
+   "calls": [
+    {
+     "fn": "ppm.parse_premises",
+     "args": [
+      "## First idea\nid: 1\ngenre: Satire\nfuture: Every tide gets a signed permit.\nconflict: The keeper refuses to sign for the sea.\nroles: Keeper, Ferryman\nfirst_deviation: The permit office moves onto the pier.\nending: The bell rings without a permit.\nquote: The harbour clock runs ten minutes slow\nquote: Nobody counts the lanterns anymore\n\n## Second idea\nid: 2\ngenre: Premiere\nfuture: A new channel is opened for one night.\nconflict: The cartographer wants it named, the ferryman wants it quiet.\nroles: Cartographer, Ferryman\nending: Nobody says the name.\nquote: The official map leaves out a whole channel\n\n## Third idea\nid: 3\ngenre: Satire\nfuture: The lantern count becomes a national sport.\nconflict: Counting is forbidden after dusk.\nroles: Keeper\n\n## A stray heading without a genre\nnote: this block is noise\n\n## Fifth idea\ngenre: Partnerschaft\nfuture: Two boats share one rope.\nconflict: Only one knot can hold.\nroles: Ferryman, Cartographer\n"
+     ],
+     "as": "premises"
+    },
+    {
+     "fn": "ppm.parse_premises",
+     "args": [
+      ""
+     ],
+     "label": "empty"
+    },
+    {
+     "fn": "ppm.render_genre_wahl",
+     "args": [
+      {
+       "$ref": "premises"
+      }
+     ]
+    },
+    {
+     "fn": "ppm.render_genre_wahl",
+     "args": [
+      []
+     ]
+    }
+   ]
+  },
+  {
+   "name": "choose",
+   "calls": [
+    {
+     "fn": "ppm.parse_premises",
+     "args": [
+      "## First idea\nid: 1\ngenre: Satire\nfuture: Every tide gets a signed permit.\nconflict: The keeper refuses to sign for the sea.\nroles: Keeper, Ferryman\nfirst_deviation: The permit office moves onto the pier.\nending: The bell rings without a permit.\nquote: The harbour clock runs ten minutes slow\nquote: Nobody counts the lanterns anymore\n\n## Second idea\nid: 2\ngenre: Premiere\nfuture: A new channel is opened for one night.\nconflict: The cartographer wants it named, the ferryman wants it quiet.\nroles: Cartographer, Ferryman\nending: Nobody says the name.\nquote: The official map leaves out a whole channel\n\n## Third idea\nid: 3\ngenre: Satire\nfuture: The lantern count becomes a national sport.\nconflict: Counting is forbidden after dusk.\nroles: Keeper\n\n## A stray heading without a genre\nnote: this block is noise\n\n## Fifth idea\ngenre: Partnerschaft\nfuture: Two boats share one rope.\nconflict: Only one knot can hold.\nroles: Ferryman, Cartographer\n"
+     ],
+     "as": "premises"
+    },
+    {
+     "fn": "ppm.choose_pair",
+     "args": [
+      {
+       "$ref": "premises"
+      },
+      [
+       {
+        "premise": "1",
+        "keep": true,
+        "reason": "clear",
+        "conditions_for_writer": " keep the bell "
+       },
+       {
+        "premise": "2",
+        "keep": true,
+        "reason": "fresh"
+       },
+       {
+        "premise": "3",
+        "keep": false,
+        "reason": "weak"
+       }
+      ]
+     ],
+     "label": "checker"
+    },
+    {
+     "fn": "ppm.choose_pair",
+     "args": [
+      {
+       "$ref": "premises"
+      },
+      [
+       {
+        "premise": "1",
+        "keep": true
+       },
+       {
+        "premise": "3",
+        "keep": true
+       },
+       {
+        "premise": "2",
+        "keep": false
+       }
+      ]
+     ],
+     "label": "next best"
+    },
+    {
+     "fn": "ppm.choose_pair",
+     "args": [
+      {
+       "$ref": "premises"
+      },
+      [
+       {
+        "premise": "1",
+        "keep": true
+       },
+       {
+        "premise": "3",
+        "keep": true
+       }
+      ]
+     ],
+     "label": "same genre, no alternative"
+    },
+    {
+     "fn": "ppm.choose_pair",
+     "args": [
+      {
+       "$ref": "premises"
+      },
+      [
+       {
+        "premise": "99",
+        "keep": true
+       },
+       {
+        "premise": "1",
+        "keep": true
+       }
+      ]
+     ],
+     "label": "bad ranking"
+    },
+    {
+     "fn": "ppm.choose_pair",
+     "args": [
+      {
+       "$ref": "premises"
+      },
+      [
+       {
+        "premise": "1",
+        "keep": true
+       },
+       {
+        "premise": "2",
+        "keep": false
+       }
+      ]
+     ],
+     "label": "one keep"
+    },
+    {
+     "fn": "ppm.choose_pair",
+     "args": [
+      {
+       "$ref": "premises"
+      },
+      null
+     ],
+     "label": "no ranking"
+    },
+    {
+     "fn": "ppm.choose_pair",
+     "args": [
+      [],
+      [
+       {
+        "premise": "1",
+        "keep": true,
+        "reason": "clear",
+        "conditions_for_writer": " keep the bell "
+       },
+       {
+        "premise": "2",
+        "keep": true,
+        "reason": "fresh"
+       },
+       {
+        "premise": "3",
+        "keep": false,
+        "reason": "weak"
+       }
+      ]
+     ],
+     "label": "no premises"
+    },
+    {
+     "fn": "ppm.chosen_conditions",
+     "args": [
+      {
+       "$ref": "premises"
+      },
+      [
+       {
+        "premise": "1",
+        "keep": true,
+        "reason": "clear",
+        "conditions_for_writer": " keep the bell "
+       },
+       {
+        "premise": "2",
+        "keep": true,
+        "reason": "fresh"
+       },
+       {
+        "premise": "3",
+        "keep": false,
+        "reason": "weak"
+       }
+      ]
+     ],
+     "label": "conditions"
+    },
+    {
+     "fn": "ppm.chosen_conditions",
+     "args": [
+      {
+       "$ref": "premises"
+      },
+      null
+     ],
+     "label": "conditions none"
+    },
+    {
+     "fn": "ppm.chosen_conditions",
+     "args": [
+      {
+       "$ref": "premises"
+      },
+      [
+       "junk",
+       {
+        "premise": 2,
+        "conditions_for_writer": 5
+       }
+      ]
+     ],
+     "label": "conditions odd"
+    }
+   ]
+  },
+  {
+   "name": "prompt",
+   "calls": [
+    {
+     "fn": "ppm.load_prompt",
+     "args": [
+      "en"
+     ],
+     "label": "en"
+    },
+    {
+     "fn": "ppm.load_prompt",
+     "args": [
+      "de"
+     ],
+     "label": "de"
+    },
+    {
+     "fn": "ppm._premise_payload",
+     "args": [
+      {
+       "$": "Premise",
+       "id": "7",
+       "order": 1,
+       "genre": "Satire",
+       "quotes": [
+        "a"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "run_premise_check",
+   "calls": [
+    {
+     "fn": "ppm.run_premise_check",
+     "label": "ok fenced",
+     "args": [
+      "## First idea\nid: 1\ngenre: Satire\nfuture: Every tide gets a signed permit.\nconflict: The keeper refuses to sign for the sea.\nroles: Keeper, Ferryman\nfirst_deviation: The permit office moves onto the pier.\nending: The bell rings without a permit.\nquote: The harbour clock runs ten minutes slow\nquote: Nobody counts the lanterns anymore\n\n## Second idea\nid: 2\ngenre: Premiere\nfuture: A new channel is opened for one night.\nconflict: The cartographer wants it named, the ferryman wants it quiet.\nroles: Cartographer, Ferryman\nending: Nobody says the name.\nquote: The official map leaves out a whole channel\n\n## Third idea\nid: 3\ngenre: Satire\nfuture: The lantern count becomes a national sport.\nconflict: Counting is forbidden after dusk.\nroles: Keeper\n\n## A stray heading without a genre\nnote: this block is noise\n\n## Fifth idea\ngenre: Partnerschaft\nfuture: Two boats share one rope.\nconflict: Only one knot can hold.\nroles: Ferryman, Cartographer\n",
+      {
+       "setting": []
+      }
+     ],
+     "kwargs": {
+      "language": "en",
+      "call": {
+       "$premcall": {
+        "text": "```json\n{\"ranking\": [{\"premise\": \"1\", \"keep\": true, \"reason\": \"clear\", \"conditions_for_writer\": \" keep the bell \"}, {\"premise\": \"2\", \"keep\": true, \"reason\": \"fresh\"}, {\"premise\": \"3\", \"keep\": false, \"reason\": \"weak\"}]}\n```",
+        "usage": {
+         "input_tokens": 11,
+         "output_tokens": 7
+        }
+       }
+      },
+      "trace": {
+       "$trace": true
+      },
+      "timeout_s": 33.0
+     }
+    },
+    {
+     "fn": "ppm.run_premise_check",
+     "label": "ok plain",
+     "args": [
+      "## First idea\nid: 1\ngenre: Satire\nfuture: Every tide gets a signed permit.\nconflict: The keeper refuses to sign for the sea.\nroles: Keeper, Ferryman\nfirst_deviation: The permit office moves onto the pier.\nending: The bell rings without a permit.\nquote: The harbour clock runs ten minutes slow\nquote: Nobody counts the lanterns anymore\n\n## Second idea\nid: 2\ngenre: Premiere\nfuture: A new channel is opened for one night.\nconflict: The cartographer wants it named, the ferryman wants it quiet.\nroles: Cartographer, Ferryman\nending: Nobody says the name.\nquote: The official map leaves out a whole channel\n\n## Third idea\nid: 3\ngenre: Satire\nfuture: The lantern count becomes a national sport.\nconflict: Counting is forbidden after dusk.\nroles: Keeper\n\n## A stray heading without a genre\nnote: this block is noise\n\n## Fifth idea\ngenre: Partnerschaft\nfuture: Two boats share one rope.\nconflict: Only one knot can hold.\nroles: Ferryman, Cartographer\n",
+      {}
+     ],
+     "kwargs": {
+      "language": "de",
+      "call": {
+       "$premcall": {
+        "text": "Here you go: {\"ranking\": [{\"premise\": \"1\", \"keep\": true, \"reason\": \"clear\", \"conditions_for_writer\": \" keep the bell \"}, {\"premise\": \"2\", \"keep\": true, \"reason\": \"fresh\"}, {\"premise\": \"3\", \"keep\": false, \"reason\": \"weak\"}]}"
+       }
+      }
+     }
+    },
+    {
+     "fn": "ppm.run_premise_check",
+     "label": "invalid json",
+     "args": [
+      "## First idea\nid: 1\ngenre: Satire\nfuture: Every tide gets a signed permit.\nconflict: The keeper refuses to sign for the sea.\nroles: Keeper, Ferryman\nfirst_deviation: The permit office moves onto the pier.\nending: The bell rings without a permit.\nquote: The harbour clock runs ten minutes slow\nquote: Nobody counts the lanterns anymore\n\n## Second idea\nid: 2\ngenre: Premiere\nfuture: A new channel is opened for one night.\nconflict: The cartographer wants it named, the ferryman wants it quiet.\nroles: Cartographer, Ferryman\nending: Nobody says the name.\nquote: The official map leaves out a whole channel\n\n## Third idea\nid: 3\ngenre: Satire\nfuture: The lantern count becomes a national sport.\nconflict: Counting is forbidden after dusk.\nroles: Keeper\n\n## A stray heading without a genre\nnote: this block is noise\n\n## Fifth idea\ngenre: Partnerschaft\nfuture: Two boats share one rope.\nconflict: Only one knot can hold.\nroles: Ferryman, Cartographer\n",
+      {}
+     ],
+     "kwargs": {
+      "language": "en",
+      "call": {
+       "$premcall": {
+        "text": "no ranking here"
+       }
+      }
+     }
+    },
+    {
+     "fn": "ppm.run_premise_check",
+     "label": "ranking not a list",
+     "args": [
+      "## First idea\nid: 1\ngenre: Satire\nfuture: Every tide gets a signed permit.\nconflict: The keeper refuses to sign for the sea.\nroles: Keeper, Ferryman\nfirst_deviation: The permit office moves onto the pier.\nending: The bell rings without a permit.\nquote: The harbour clock runs ten minutes slow\nquote: Nobody counts the lanterns anymore\n\n## Second idea\nid: 2\ngenre: Premiere\nfuture: A new channel is opened for one night.\nconflict: The cartographer wants it named, the ferryman wants it quiet.\nroles: Cartographer, Ferryman\nending: Nobody says the name.\nquote: The official map leaves out a whole channel\n\n## Third idea\nid: 3\ngenre: Satire\nfuture: The lantern count becomes a national sport.\nconflict: Counting is forbidden after dusk.\nroles: Keeper\n\n## A stray heading without a genre\nnote: this block is noise\n\n## Fifth idea\ngenre: Partnerschaft\nfuture: Two boats share one rope.\nconflict: Only one knot can hold.\nroles: Ferryman, Cartographer\n",
+      {}
+     ],
+     "kwargs": {
+      "language": "en",
+      "call": {
+       "$premcall": {
+        "text": "{\"ranking\": \"x\"}"
+       }
+      }
+     }
+    },
+    {
+     "fn": "ppm.run_premise_check",
+     "label": "call raises",
+     "args": [
+      "## First idea\nid: 1\ngenre: Satire\nfuture: Every tide gets a signed permit.\nconflict: The keeper refuses to sign for the sea.\nroles: Keeper, Ferryman\nfirst_deviation: The permit office moves onto the pier.\nending: The bell rings without a permit.\nquote: The harbour clock runs ten minutes slow\nquote: Nobody counts the lanterns anymore\n\n## Second idea\nid: 2\ngenre: Premiere\nfuture: A new channel is opened for one night.\nconflict: The cartographer wants it named, the ferryman wants it quiet.\nroles: Cartographer, Ferryman\nending: Nobody says the name.\nquote: The official map leaves out a whole channel\n\n## Third idea\nid: 3\ngenre: Satire\nfuture: The lantern count becomes a national sport.\nconflict: Counting is forbidden after dusk.\nroles: Keeper\n\n## A stray heading without a genre\nnote: this block is noise\n\n## Fifth idea\ngenre: Partnerschaft\nfuture: Two boats share one rope.\nconflict: Only one knot can hold.\nroles: Ferryman, Cartographer\n",
+      {}
+     ],
+     "kwargs": {
+      "language": "en",
+      "call": {
+       "$premcall": {
+        "text": "",
+        "raise": "TimeoutError"
+       }
+      }
+     }
+    },
+    {
+     "fn": "ppm.run_premise_check",
+     "label": "no premises",
+     "args": [
+      "",
+      {}
+     ],
+     "kwargs": {
+      "language": "en",
+      "call": {
+       "$premcall": {
+        "text": "{\"ranking\": [{\"premise\": \"1\", \"keep\": true, \"reason\": \"clear\", \"conditions_for_writer\": \" keep the bell \"}, {\"premise\": \"2\", \"keep\": true, \"reason\": \"fresh\"}, {\"premise\": \"3\", \"keep\": false, \"reason\": \"weak\"}]}"
+       }
+      }
+     }
+    },
+    {
+     "fn": "ppm.PremiseChecker",
+     "label": "checker object",
+     "as": "checker",
+     "kwargs": {
+      "call": {
+       "$premcall": {
+        "text": "{\"ranking\": [{\"premise\": \"1\", \"keep\": true, \"reason\": \"clear\", \"conditions_for_writer\": \" keep the bell \"}, {\"premise\": \"2\", \"keep\": true, \"reason\": \"fresh\"}, {\"premise\": \"3\", \"keep\": false, \"reason\": \"weak\"}]}"
+       }
+      },
+      "model": "m-test",
+      "base_url": "http://proxy.invalid"
+     }
+    },
+    {
+     "fn": "checker.run",
+     "label": "checker run",
+     "args": [
+      "## First idea\nid: 1\ngenre: Satire\nfuture: Every tide gets a signed permit.\nconflict: The keeper refuses to sign for the sea.\nroles: Keeper, Ferryman\nfirst_deviation: The permit office moves onto the pier.\nending: The bell rings without a permit.\nquote: The harbour clock runs ten minutes slow\nquote: Nobody counts the lanterns anymore\n\n## Second idea\nid: 2\ngenre: Premiere\nfuture: A new channel is opened for one night.\nconflict: The cartographer wants it named, the ferryman wants it quiet.\nroles: Cartographer, Ferryman\nending: Nobody says the name.\nquote: The official map leaves out a whole channel\n\n## Third idea\nid: 3\ngenre: Satire\nfuture: The lantern count becomes a national sport.\nconflict: Counting is forbidden after dusk.\nroles: Keeper\n\n## A stray heading without a genre\nnote: this block is noise\n\n## Fifth idea\ngenre: Partnerschaft\nfuture: Two boats share one rope.\nconflict: Only one knot can hold.\nroles: Ferryman, Cartographer\n",
+      {
+       "k": 1
+      }
+     ],
+     "kwargs": {
+      "language": "en",
+      "timeout_s": 12.0
+     }
+    }
+   ],
+   "collect": {}
+  }
+ ]
+}

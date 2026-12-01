@@ -1,0 +1,59 @@
+{
+ "returncode": 0,
+ "stderr": "",
+ "stdout": {
+  "answers": [
+   {
+    "count": 3,
+    "latency_s": null,
+    "question_id": "c1",
+    "quote": "the old ferry pier | A bell rings once | You are late",
+    "recommendation": "Kürze auf höchstens zwei zusammenhängende Themen/Stränge; die weiteren Nebenstränge entfallen.",
+    "status": "no",
+    "token": ""
+   },
+   {
+    "count": 0,
+    "latency_s": null,
+    "question_id": "c1",
+    "quote": "",
+    "recommendation": "",
+    "status": "yes",
+    "token": ""
+   },
+   {
+    "count": null,
+    "latency_s": null,
+    "question_id": "c1",
+    "quote": "",
+    "recommendation": "",
+    "status": "error",
+    "token": "bad_shape"
+   },
+   {
+    "count": null,
+    "latency_s": null,
+    "question_id": "c1",
+    "quote": "",
+    "recommendation": "",
+    "status": "error",
+    "token": "bad_shape"
+   },
+   {
+    "count": 1,
+    "latency_s": null,
+    "question_id": "c1",
+    "quote": "not in the scene",
+    "recommendation": "",
+    "status": "invalid",
+    "token": "quote_not_verbatim"
+   }
+  ],
+  "recommendations": "- Kürze auf höchstens zwei zusammenhängende Themen/Stränge; die weiteren Nebenstränge entfallen.",
+  "summary": {
+   "asked": 5,
+   "invalid": 1,
+   "no": 1
+  }
+ }
+}

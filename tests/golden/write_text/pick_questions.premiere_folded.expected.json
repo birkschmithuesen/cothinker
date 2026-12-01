@@ -1,0 +1,30 @@
+{
+ "returncode": 0,
+ "stderr": "",
+ "stdout": [
+  {
+   "id": "u1",
+   "text": "After hearing it once, do you know where and when the scene is set?"
+  },
+  {
+   "id": "u2",
+   "text": "Does at least one figure want something, and can you feel what stands in the way?"
+  },
+  {
+   "id": "u3",
+   "text": "Is something at stake for a concrete figure?"
+  },
+  {
+   "id": "c1",
+   "text": "Count the themes or strands the text raises, with one verbatim quote each."
+  },
+  {
+   "id": "p1",
+   "text": "Does the text show something happening for the first time?"
+  },
+  {
+   "id": "fit",
+   "text": "Does the text fulfil the announced genre?"
+  }
+ ]
+}

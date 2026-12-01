@@ -1,0 +1,77 @@
+{
+ "returncode": 0,
+ "stderr": "",
+ "stdout": {
+  "answers": [
+   {
+    "count": null,
+    "latency_s": null,
+    "question_id": "u1",
+    "quote": "the old ferry pier",
+    "recommendation": "",
+    "status": "yes",
+    "token": ""
+   },
+   {
+    "count": null,
+    "latency_s": null,
+    "question_id": "u2",
+    "quote": "A bell rings once",
+    "recommendation": "Show what stands in the way.",
+    "status": "no",
+    "token": ""
+   },
+   {
+    "count": null,
+    "latency_s": null,
+    "question_id": "u3",
+    "quote": "an invented line",
+    "recommendation": "",
+    "status": "invalid",
+    "token": "quote_not_verbatim"
+   },
+   {
+    "count": 2,
+    "latency_s": null,
+    "question_id": "c1",
+    "quote": "the old ferry pier | A bell rings once",
+    "recommendation": "",
+    "status": "yes",
+    "token": ""
+   },
+   {
+    "count": null,
+    "latency_s": null,
+    "question_id": "s1",
+    "quote": "",
+    "recommendation": "",
+    "status": "error",
+    "token": "bad_shape"
+   },
+   {
+    "count": null,
+    "latency_s": null,
+    "question_id": "p1",
+    "quote": "last boat is already   tied",
+    "recommendation": "",
+    "status": "no",
+    "token": ""
+   },
+   {
+    "count": null,
+    "latency_s": null,
+    "question_id": "fit",
+    "quote": "The tide was late",
+    "recommendation": "",
+    "status": "no",
+    "token": ""
+   }
+  ],
+  "recommendations": "- Show what stands in the way.",
+  "summary": {
+   "asked": 7,
+   "invalid": 1,
+   "no": 3
+  }
+ }
+}

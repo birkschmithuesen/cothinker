@@ -1,0 +1,1202 @@
+{
+ "scenarios": [
+  {
+   "name": "legacy_selection_to_ready",
+   "kind": "scene_flow",
+   "language": "en",
+   "files": {
+    "tisch-01/sprache.json": "{\"language\": \"en\"}",
+    "tisch-01/rahmen.json": "{\"language\": \"en\", \"questions\": [{\"id\": \"wo\", \"text\": \"Where does it take place?\", \"answer\": \"On the old ferry pier\"}, {\"id\": \"beginn\", \"text\": \"How does it begin?\", \"answer\": \"A bell rings at dusk\"}]}",
+    "tisch-01/stichpunkte.json": "{\"final\": {\"a1\": {\"person\": \"P1\", \"bullets\": [\"The harbour clock runs ten minutes slow\"]}, \"a2\": {\"person\": \"P2\", \"bullets\": [\"Nobody counts the lanterns anymore\"]}, \"a3\": {\"person\": \"P3\", \"bullets\": [\"The official map leaves out a whole channel\"]}}}",
+    "tisch-01/personen.json": "{\"P1\": \"Ada\", \"P2\": \"Ben\", \"P3\": \"Cleo\"}"
+   },
+   "steps": [
+    {
+     "do": "step_done",
+     "now": 0,
+     "wall": 1000
+    },
+    {
+     "do": "pump",
+     "n": 1,
+     "now": 20
+    },
+    {
+     "do": "pump",
+     "n": 1,
+     "now": 40
+    },
+    {
+     "do": "pump",
+     "n": 1,
+     "now": 60
+    },
+    {
+     "do": "tick",
+     "now": 70
+    },
+    {
+     "do": "pump",
+     "n": 1,
+     "now": 80
+    },
+    {
+     "do": "pump",
+     "n": 1,
+     "now": 90
+    },
+    {
+     "do": "tick",
+     "now": 100,
+     "wall": 1100
+    },
+    {
+     "do": "connect",
+     "wall": 1200
+    }
+   ],
+   "collect": {
+    "files": [
+     "tisch-01/prolog.json",
+     "tisch-01/szene.md",
+     "tisch-01/szene.v1.md",
+     "tisch-01/szene.v2.md",
+     "tisch-01/genre-wahl.md",
+     "tisch-01/gewinner.json",
+     "tisch-01/entwurf-1.md"
+    ]
+   },
+   "port": {
+    "turns": [
+     {
+      "match": "Draft five premises",
+      "writes": {
+       "praemissen.md": "## First idea\nid: 1\ngenre: Satire\nfuture: Every tide gets a signed permit.\nconflict: The keeper refuses to sign for the sea.\nroles: Keeper, Ferryman\nfirst_deviation: The permit office moves onto the pier.\nending: The bell rings without a permit.\nquote: The harbour clock runs ten minutes slow\nquote: Nobody counts the lanterns anymore\n\n## Second idea\nid: 2\ngenre: Premiere\nfuture: A new channel is opened for one night.\nconflict: The cartographer wants it named, the ferryman wants it quiet.\nroles: Cartographer, Ferryman\nending: Nobody says the name.\nquote: The official map leaves out a whole channel\n\n## Third idea\nid: 3\ngenre: Satire\nfuture: The lantern count becomes a national sport.\nconflict: Counting is forbidden after dusk.\nroles: Keeper\n\n## A stray heading without a genre\nnote: this block is noise\n\n## Fifth idea\ngenre: Partnerschaft\nfuture: Two boats share one rope.\nconflict: Only one knot can hold.\nroles: Ferryman, Cartographer\n"
+      }
+     },
+     {
+      "match": "Commission 2 drafts",
+      "writes": {
+       "entwurf-1.md": "---\ngenre: Satire\nquote: The harbour clock runs ten minutes slow\nlink: Keeper | The harbour clock runs ten minutes slow\nlink: Ferryman | Nobody counts the lanterns anymore\n---\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\n\nKeeper: You are late, and the last boat is already tied.\nFerryman: The tide was late first, so I only followed it.\nCartographer: Does either of you know where this channel leads?\nKeeper: It leads to the lantern that nobody counts anymore.\nFerryman: Then count it again, and we will see whose number is right.\nCartographer: I will draw it as it is, not as the office wants it.\nKeeper: Then draw it quickly, the bell will ring again soon.\nFerryman: And this time we will not pretend to hear nothing.\n…\n",
+       "entwurf-2.md": "---\ngenre: Premiere\nquote: The harbour clock runs ten minutes slow\nlink: Keeper | The harbour clock runs ten minutes slow\nlink: Ferryman | Nobody counts the lanterns anymore\n---\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\n\nKeeper: You are late, and the last boat is already tied.\nFerryman: The tide was late first, so I only followed it.\nCartographer: Does either of you know where this channel leads?\nKeeper: It leads to the lantern that nobody counts anymore.\nFerryman: Then count it again, and we will see whose number is right.\nCartographer: I will draw it as it is, not as the office wants it.\nKeeper: Then draw it quickly, the bell will ring again soon.\nFerryman: And this time we will not pretend to hear nothing.\n…\n"
+      }
+     }
+    ]
+   },
+   "editor_client": {
+    "$client": {
+     "rules": [
+      {
+       "when": "prolog_a",
+       "reply": "{\"answer\": \"A\", \"quote\": \"The harbour clock runs ten minutes slow\"}"
+      }
+     ],
+     "default": "{\"answer\": \"yes\", \"quote\": \"The harbour clock runs ten minutes slow\", \"recommendation\": \"\"}"
+    }
+   },
+   "premise_call": {
+    "$premcall": {
+     "text": "{\"ranking\": [{\"premise\": \"1\", \"keep\": true, \"reason\": \"clear\", \"conditions_for_writer\": \" keep the bell \"}, {\"premise\": \"2\", \"keep\": true, \"reason\": \"fresh\"}, {\"premise\": \"3\", \"keep\": false, \"reason\": \"weak\"}]}",
+     "usage": {
+      "input_tokens": 9
+     }
+    }
+   }
+  },
+  {
+   "name": "legacy_revision_round",
+   "kind": "scene_flow",
+   "language": "en",
+   "files": {
+    "tisch-01/sprache.json": "{\"language\": \"en\"}",
+    "tisch-01/rahmen.json": "{\"language\": \"en\", \"questions\": [{\"id\": \"wo\", \"text\": \"Where does it take place?\", \"answer\": \"On the old ferry pier\"}, {\"id\": \"beginn\", \"text\": \"How does it begin?\", \"answer\": \"A bell rings at dusk\"}]}",
+    "tisch-01/stichpunkte.json": "{\"final\": {\"a1\": {\"person\": \"P1\", \"bullets\": [\"The harbour clock runs ten minutes slow\"]}, \"a2\": {\"person\": \"P2\", \"bullets\": [\"Nobody counts the lanterns anymore\"]}, \"a3\": {\"person\": \"P3\", \"bullets\": [\"The official map leaves out a whole channel\"]}}}",
+    "tisch-01/personen.json": "{\"P1\": \"Ada\", \"P2\": \"Ben\", \"P3\": \"Cleo\"}"
+   },
+   "steps": [
+    {
+     "do": "step_done",
+     "now": 0,
+     "wall": 1000
+    },
+    {
+     "do": "pump",
+     "n": 1,
+     "now": 20
+    },
+    {
+     "do": "tick",
+     "now": 30
+    },
+    {
+     "do": "pump",
+     "n": 1,
+     "now": 40
+    },
+    {
+     "do": "pump",
+     "n": 1,
+     "now": 50
+    },
+    {
+     "do": "tick",
+     "now": 60
+    },
+    {
+     "do": "pump",
+     "n": 1,
+     "now": 70
+    },
+    {
+     "do": "tick",
+     "now": 80
+    },
+    {
+     "do": "pump",
+     "n": 1,
+     "now": 90,
+     "wall": 1090
+    }
+   ],
+   "collect": {
+    "files": [
+     "tisch-01/prolog.json",
+     "tisch-01/szene.md",
+     "tisch-01/szene.v1.md",
+     "tisch-01/szene.v2.md",
+     "tisch-01/genre-wahl.md",
+     "tisch-01/gewinner.json",
+     "tisch-01/entwurf-1.md"
+    ]
+   },
+   "params": {
+    "skip_premises": true
+   },
+   "port": {
+    "turns": [
+     {
+      "match": "Commission 2 drafts",
+      "writes": {
+       "entwurf-1.md": "---\ngenre: Satire\nquote: The harbour clock runs ten minutes slow\nlink: Keeper | The harbour clock runs ten minutes slow\nlink: Ferryman | Nobody counts the lanterns anymore\n---\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\n\nKeeper: You are late, and the last boat is already tied.\nFerryman: The tide was late first, so I only followed it.\nCartographer: Does either of you know where this channel leads?\nKeeper: It leads to the lantern that nobody counts anymore.\nFerryman: Then count it again, and we will see whose number is right.\nCartographer: I will draw it as it is, not as the office wants it.\nKeeper: Then draw it quickly, the bell will ring again soon.\nFerryman: And this time we will not pretend to hear nothing.\n…\n",
+       "entwurf-2.md": "---\ngenre: Premiere\nquote: The harbour clock runs ten minutes slow\nlink: Keeper | The harbour clock runs ten minutes slow\nlink: Ferryman | Nobody counts the lanterns anymore\n---\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\n\nKeeper: You are late, and the last boat is already tied.\nFerryman: The tide was late first, so I only followed it.\nCartographer: Does either of you know where this channel leads?\nKeeper: It leads to the lantern that nobody counts anymore.\nFerryman: Then count it again, and we will see whose number is right.\nCartographer: I will draw it as it is, not as the office wants it.\nKeeper: Then draw it quickly, the bell will ring again soon.\nFerryman: And this time we will not pretend to hear nothing.\n…\n"
+      }
+     },
+     {
+      "match": "recommended",
+      "writes": {
+       "szene-revise.md": "---\ngenre: Satire\nquote: The harbour clock runs ten minutes slow\nlink: Keeper | The harbour clock runs ten minutes slow\nlink: Ferryman | Nobody counts the lanterns anymore\n---\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\n\nKeeper: You are late, and the last boat is already tied.\nFerryman: The tide was late first, so I only followed it.\nCartographer: Does either of you know where this channel leads?\nKeeper: It leads to the lantern that nobody counts anymore.\nFerryman: Then count it again, and we will see whose number is right.\nCartographer: I will draw it as it is, not as the office wants it.\nKeeper: Then draw it quickly, the bell will ring again soon.\nFerryman: And this time nobody pretends to hear nothing.\n…\n"
+      }
+     }
+    ]
+   },
+   "editor_client": {
+    "$client": {
+     "rules": [
+      {
+       "when": "prolog_a",
+       "reply": "{\"answer\": \"A\", \"quote\": \"The harbour clock runs ten minutes slow\"}"
+      },
+      {
+       "when": "Does at least one figure",
+       "reply": "{\"answer\": \"no\", \"quote\": \"The harbour clock runs ten minutes slow\", \"recommendation\": \"Show the obstacle.\"}"
+      }
+     ],
+     "default": "{\"answer\": \"yes\", \"quote\": \"The harbour clock runs ten minutes slow\", \"recommendation\": \"\"}"
+    }
+   }
+  },
+  {
+   "name": "legacy_failure_and_giveup",
+   "kind": "scene_flow",
+   "language": "en",
+   "files": {
+    "tisch-01/sprache.json": "{\"language\": \"en\"}",
+    "tisch-01/rahmen.json": "{\"language\": \"en\", \"questions\": [{\"id\": \"wo\", \"text\": \"Where does it take place?\", \"answer\": \"On the old ferry pier\"}, {\"id\": \"beginn\", \"text\": \"How does it begin?\", \"answer\": \"A bell rings at dusk\"}]}",
+    "tisch-01/stichpunkte.json": "{\"final\": {\"a1\": {\"person\": \"P1\", \"bullets\": [\"The harbour clock runs ten minutes slow\"]}, \"a2\": {\"person\": \"P2\", \"bullets\": [\"Nobody counts the lanterns anymore\"]}, \"a3\": {\"person\": \"P3\", \"bullets\": [\"The official map leaves out a whole channel\"]}}}",
+    "tisch-01/personen.json": "{\"P1\": \"Ada\", \"P2\": \"Ben\", \"P3\": \"Cleo\"}"
+   },
+   "steps": [
+    {
+     "do": "step_done",
+     "now": 0,
+     "wall": 1000
+    },
+    {
+     "do": "pump",
+     "n": 1,
+     "now": 50
+    },
+    {
+     "do": "pump",
+     "n": 1,
+     "now": 180
+    },
+    {
+     "do": "pump",
+     "n": 1,
+     "now": 320
+    },
+    {
+     "do": "tick",
+     "now": 400
+    },
+    {
+     "do": "tick",
+     "now": 601,
+     "wall": 1601
+    },
+    {
+     "do": "tick",
+     "now": 610
+    },
+    {
+     "do": "connect",
+     "wall": 1700
+    }
+   ],
+   "collect": {
+    "files": [
+     "tisch-01/prolog.json",
+     "tisch-01/szene.md",
+     "tisch-01/szene.v1.md",
+     "tisch-01/szene.v2.md",
+     "tisch-01/genre-wahl.md",
+     "tisch-01/gewinner.json",
+     "tisch-01/entwurf-1.md"
+    ]
+   },
+   "params": {
+    "skip_premises": true
+   },
+   "port": {
+    "turns": [
+     {
+      "match": "Commission 2 drafts",
+      "result": "failed"
+     },
+     {
+      "match": "No drafts are available",
+      "result": "failed"
+     },
+     {
+      "match": "No drafts are available",
+      "result": "failed"
+     }
+    ]
+   }
+  },
+  {
+   "name": "profiles_agent_one_turn",
+   "kind": "scene_flow",
+   "language": "en",
+   "files": {
+    "tisch-01/sprache.json": "{\"language\": \"en\"}",
+    "tisch-01/rahmen.json": "{\"language\": \"en\", \"questions\": [{\"id\": \"wo\", \"text\": \"Where does it take place?\", \"answer\": \"On the old ferry pier\"}, {\"id\": \"beginn\", \"text\": \"How does it begin?\", \"answer\": \"A bell rings at dusk\"}]}",
+    "tisch-01/stichpunkte.json": "{\"final\": {\"a1\": {\"person\": \"P1\", \"bullets\": [\"The harbour clock runs ten minutes slow\"]}, \"a2\": {\"person\": \"P2\", \"bullets\": [\"Nobody counts the lanterns anymore\"]}, \"a3\": {\"person\": \"P3\", \"bullets\": [\"The official map leaves out a whole channel\"]}}}",
+    "tisch-01/personen.json": "{\"P1\": \"Ada\", \"P2\": \"Ben\", \"P3\": \"Cleo\"}"
+   },
+   "steps": [
+    {
+     "do": "step_done",
+     "now": 0,
+     "wall": 1000
+    },
+    {
+     "do": "pump",
+     "n": 1,
+     "now": 30
+    },
+    {
+     "do": "tick",
+     "now": 40,
+     "wall": 1040
+    }
+   ],
+   "collect": {
+    "files": [
+     "tisch-01/prolog.json",
+     "tisch-01/szene.md",
+     "tisch-01/szene.v1.md",
+     "tisch-01/szene.v2.md",
+     "tisch-01/genre-wahl.md",
+     "tisch-01/gewinner.json",
+     "tisch-01/entwurf-1.md"
+    ]
+   },
+   "env": {
+    "COTHINKER_PROLOGUE_PATH": "profiles"
+   },
+   "port": {
+    "turns": [
+     {
+      "match": "Schreibe den Prolog",
+      "writes": {
+       "szene.md": "---\ngenre: Satire\nquote: The harbour clock runs ten minutes slow\nlink: Keeper | The harbour clock runs ten minutes slow\nlink: Ferryman | Nobody counts the lanterns anymore\n---\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\n\nKeeper: You are late, and the last boat is already tied.\nFerryman: The tide was late first, so I only followed it.\nCartographer: Does either of you know where this channel leads?\nKeeper: It leads to the lantern that nobody counts anymore.\nFerryman: Then count it again, and we will see whose number is right.\nCartographer: I will draw it as it is, not as the office wants it.\nKeeper: Then draw it quickly, the bell will ring again soon.\nFerryman: And this time we will not pretend to hear nothing.\n…\n"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "profiles_turn_fails",
+   "kind": "scene_flow",
+   "language": "en",
+   "files": {
+    "tisch-01/sprache.json": "{\"language\": \"en\"}",
+    "tisch-01/rahmen.json": "{\"language\": \"en\", \"questions\": [{\"id\": \"wo\", \"text\": \"Where does it take place?\", \"answer\": \"On the old ferry pier\"}, {\"id\": \"beginn\", \"text\": \"How does it begin?\", \"answer\": \"A bell rings at dusk\"}]}",
+    "tisch-01/stichpunkte.json": "{\"final\": {\"a1\": {\"person\": \"P1\", \"bullets\": [\"The harbour clock runs ten minutes slow\"]}, \"a2\": {\"person\": \"P2\", \"bullets\": [\"Nobody counts the lanterns anymore\"]}, \"a3\": {\"person\": \"P3\", \"bullets\": [\"The official map leaves out a whole channel\"]}}}",
+    "tisch-01/personen.json": "{\"P1\": \"Ada\", \"P2\": \"Ben\", \"P3\": \"Cleo\"}"
+   },
+   "steps": [
+    {
+     "do": "step_done",
+     "now": 0,
+     "wall": 1000
+    },
+    {
+     "do": "pump",
+     "n": 1,
+     "now": 30
+    },
+    {
+     "do": "button",
+     "name": "edit",
+     "now": 31
+    },
+    {
+     "do": "button",
+     "name": "write_scene",
+     "now": 40,
+     "wall": 1040,
+     "cause": "tap-1"
+    },
+    {
+     "do": "pump",
+     "n": 1,
+     "now": 50
+    }
+   ],
+   "collect": {
+    "files": [
+     "tisch-01/prolog.json",
+     "tisch-01/szene.md",
+     "tisch-01/szene.v1.md",
+     "tisch-01/szene.v2.md",
+     "tisch-01/genre-wahl.md",
+     "tisch-01/gewinner.json",
+     "tisch-01/entwurf-1.md"
+    ]
+   },
+   "env": {
+    "COTHINKER_PROLOGUE_PATH": "profiles"
+   },
+   "port": {
+    "turns": [
+     {
+      "match": "Schreibe den Prolog",
+      "result": "failed"
+     },
+     {
+      "match": "Schreibe den Prolog",
+      "result": "failed"
+     }
+    ]
+   }
+  },
+  {
+   "name": "fast_pipeline",
+   "kind": "scene_flow",
+   "language": "en",
+   "files": {
+    "tisch-01/sprache.json": "{\"language\": \"en\"}",
+    "tisch-01/rahmen.json": "{\"language\": \"en\", \"questions\": [{\"id\": \"wo\", \"text\": \"Where does it take place?\", \"answer\": \"On the old ferry pier\"}, {\"id\": \"beginn\", \"text\": \"How does it begin?\", \"answer\": \"A bell rings at dusk\"}]}",
+    "tisch-01/stichpunkte.json": "{\"final\": {\"a1\": {\"person\": \"P1\", \"bullets\": [\"The harbour clock runs ten minutes slow\"]}, \"a2\": {\"person\": \"P2\", \"bullets\": [\"Nobody counts the lanterns anymore\"]}, \"a3\": {\"person\": \"P3\", \"bullets\": [\"The official map leaves out a whole channel\"]}}}",
+    "tisch-01/personen.json": "{\"P1\": \"Ada\", \"P2\": \"Ben\", \"P3\": \"Cleo\"}"
+   },
+   "steps": [
+    {
+     "do": "step_done",
+     "now": 0,
+     "wall": 1000
+    },
+    {
+     "do": "pump",
+     "n": 1,
+     "now": 10
+    },
+    {
+     "do": "connect",
+     "wall": 1100
+    }
+   ],
+   "collect": {
+    "files": [
+     "tisch-01/prolog.json",
+     "tisch-01/szene.md",
+     "tisch-01/szene.v1.md",
+     "tisch-01/szene.v2.md",
+     "tisch-01/genre-wahl.md",
+     "tisch-01/gewinner.json",
+     "tisch-01/entwurf-1.md"
+    ]
+   },
+   "no_port": true,
+   "fast": {
+    "call": {
+     "$fastcall": {
+      "rules": [
+       {
+        "when": "Material (prolog-eingabe.json):",
+        "reply": "{\"premises\": [{\"genre\": \"Satire\", \"future\": \"Every tide gets a permit.\", \"conflict\": \"The keeper will not sign.\", \"roles\": \"Keeper\", \"ending\": \"The bell rings.\", \"quotes\": [\"The harbour clock runs ten minutes slow\", \"Nobody counts\"], \"keep\": true, \"reason\": \"clear\", \"conditions_for_writer\": \"keep the bell\"}, {\"genre\": \"Satire\", \"future\": \"Counting becomes a sport.\", \"conflict\": \"Counting is banned.\", \"roles\": \"Keeper\", \"ending\": \"x\", \"quotes\": [], \"keep\": true, \"reason\": \"same genre\", \"conditions_for_writer\": \"\"}, {\"genre\": \"Premiere\", \"future\": \"A channel opens for one night.\", \"conflict\": \"Name or silence.\", \"roles\": \"Cartographer\", \"ending\": \"Nobody says it.\", \"quotes\": [\"The official map\"], \"keep\": true, \"reason\": \"fresh\", \"conditions_for_writer\": \"\"}, {\"genre\": \"Premiere\", \"future\": \"f\", \"conflict\": \"c\", \"roles\": \"r\", \"ending\": \"e\", \"quotes\": [], \"keep\": false, \"reason\": \"weak\", \"conditions_for_writer\": \"\"}, \"junk\"]}",
+        "usage": {
+         "input_tokens": 5
+        }
+       },
+       {
+        "when": "Current prologue:",
+        "reply": "$scene:revised"
+       },
+       {
+        "when": "YOUR GENRE: Satire",
+        "reply": "$scene:good"
+       },
+       {
+        "when": "YOUR GENRE: Premiere",
+        "reply": "$scene:good_premiere"
+       }
+      ]
+     }
+    },
+    "editor_client": {
+     "$client": {
+      "rules": [
+       {
+        "when": "Does at least one figure",
+        "reply": "{\"answer\": \"no\", \"quote\": \"The harbour clock runs ten minutes slow\", \"recommendation\": \"Show what is in the way.\"}"
+       }
+      ],
+      "default": "{\"answer\": \"yes\", \"quote\": \"The harbour clock runs ten minutes slow\", \"recommendation\": \"\"}"
+     }
+    }
+   }
+  },
+  {
+   "name": "code_orchestrator_pipeline",
+   "kind": "scene_flow",
+   "language": "en",
+   "files": {
+    "tisch-01/sprache.json": "{\"language\": \"en\"}",
+    "tisch-01/rahmen.json": "{\"language\": \"en\", \"questions\": [{\"id\": \"wo\", \"text\": \"Where does it take place?\", \"answer\": \"On the old ferry pier\"}, {\"id\": \"beginn\", \"text\": \"How does it begin?\", \"answer\": \"A bell rings at dusk\"}]}",
+    "tisch-01/stichpunkte.json": "{\"final\": {\"a1\": {\"person\": \"P1\", \"bullets\": [\"The harbour clock runs ten minutes slow\"]}, \"a2\": {\"person\": \"P2\", \"bullets\": [\"Nobody counts the lanterns anymore\"]}, \"a3\": {\"person\": \"P3\", \"bullets\": [\"The official map leaves out a whole channel\"]}}}",
+    "tisch-01/personen.json": "{\"P1\": \"Ada\", \"P2\": \"Ben\", \"P3\": \"Cleo\"}"
+   },
+   "steps": [
+    {
+     "do": "step_done",
+     "now": 0,
+     "wall": 1000
+    },
+    {
+     "do": "pump",
+     "n": 1,
+     "now": 10
+    }
+   ],
+   "collect": {
+    "files": [
+     "tisch-01/prolog.json",
+     "tisch-01/szene.md",
+     "tisch-01/szene.v1.md",
+     "tisch-01/szene.v2.md",
+     "tisch-01/genre-wahl.md",
+     "tisch-01/gewinner.json",
+     "tisch-01/entwurf-1.md"
+    ]
+   },
+   "no_port": true,
+   "orchestrator": {
+    "caller": {
+     "$caller": {
+      "premises_md": "## First idea\nid: 1\ngenre: Satire\nfuture: Every tide gets a signed permit.\nconflict: The keeper refuses to sign for the sea.\nroles: Keeper, Ferryman\nfirst_deviation: The permit office moves onto the pier.\nending: The bell rings without a permit.\nquote: The harbour clock runs ten minutes slow\nquote: Nobody counts the lanterns anymore\n\n## Second idea\nid: 2\ngenre: Premiere\nfuture: A new channel is opened for one night.\nconflict: The cartographer wants it named, the ferryman wants it quiet.\nroles: Cartographer, Ferryman\nending: Nobody says the name.\nquote: The official map leaves out a whole channel\n\n## Third idea\nid: 3\ngenre: Satire\nfuture: The lantern count becomes a national sport.\nconflict: Counting is forbidden after dusk.\nroles: Keeper\n\n## A stray heading without a genre\nnote: this block is noise\n\n## Fifth idea\ngenre: Partnerschaft\nfuture: Two boats share one rope.\nconflict: Only one knot can hold.\nroles: Ferryman, Cartographer\n",
+      "premise_reply": "{\"ranking\": [{\"premise\": \"1\", \"keep\": true, \"reason\": \"clear\", \"conditions_for_writer\": \" keep the bell \"}, {\"premise\": \"2\", \"keep\": true, \"reason\": \"fresh\"}, {\"premise\": \"3\", \"keep\": false, \"reason\": \"weak\"}]}",
+      "drafts": [
+       "good",
+       "good_premiere"
+      ],
+      "editor_default": "[{\"question_id\": \"u1\", \"answer\": \"no\", \"quote\": \"The harbour clock runs ten minutes slow\", \"recommendation\": \"Fix u1.\"}, {\"question_id\": \"u2\", \"answer\": \"yes\", \"quote\": \"The harbour clock runs ten minutes slow\", \"recommendation\": \"\"}, {\"question_id\": \"u3\", \"answer\": \"yes\", \"quote\": \"The harbour clock runs ten minutes slow\", \"recommendation\": \"\"}, {\"question_id\": \"c1\", \"count\": 1, \"quotes\": [\"The harbour clock runs ten minutes slow\"]}, {\"question_id\": \"s1\", \"answer\": \"yes\", \"quote\": \"The harbour clock runs ten minutes slow\", \"recommendation\": \"\"}, {\"question_id\": \"fit\", \"answer\": \"yes\", \"quote\": \"The harbour clock runs ten minutes slow\", \"recommendation\": \"\"}]",
+      "revise_scene": "revised"
+     }
+    }
+   }
+  },
+  {
+   "name": "code_orchestrator_fails",
+   "kind": "scene_flow",
+   "language": "en",
+   "files": {
+    "tisch-01/sprache.json": "{\"language\": \"en\"}",
+    "tisch-01/rahmen.json": "{\"language\": \"en\", \"questions\": [{\"id\": \"wo\", \"text\": \"Where does it take place?\", \"answer\": \"On the old ferry pier\"}, {\"id\": \"beginn\", \"text\": \"How does it begin?\", \"answer\": \"A bell rings at dusk\"}]}",
+    "tisch-01/stichpunkte.json": "{\"final\": {\"a1\": {\"person\": \"P1\", \"bullets\": [\"The harbour clock runs ten minutes slow\"]}, \"a2\": {\"person\": \"P2\", \"bullets\": [\"Nobody counts the lanterns anymore\"]}, \"a3\": {\"person\": \"P3\", \"bullets\": [\"The official map leaves out a whole channel\"]}}}",
+    "tisch-01/personen.json": "{\"P1\": \"Ada\", \"P2\": \"Ben\", \"P3\": \"Cleo\"}"
+   },
+   "steps": [
+    {
+     "do": "step_done",
+     "now": 0,
+     "wall": 1000
+    },
+    {
+     "do": "pump",
+     "n": 1,
+     "now": 10
+    }
+   ],
+   "collect": {
+    "files": [
+     "tisch-01/prolog.json",
+     "tisch-01/szene.md",
+     "tisch-01/szene.v1.md",
+     "tisch-01/szene.v2.md",
+     "tisch-01/genre-wahl.md",
+     "tisch-01/gewinner.json",
+     "tisch-01/entwurf-1.md"
+    ]
+   },
+   "no_port": true,
+   "orchestrator": {
+    "caller": {
+     "$caller": {
+      "fail": {
+       "stoffentwickler": "timeout"
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "resume_ready_after_restart",
+   "kind": "scene_flow",
+   "language": "en",
+   "files": {
+    "tisch-01/sprache.json": "{\"language\": \"en\"}",
+    "tisch-01/rahmen.json": "{\"language\": \"en\", \"questions\": [{\"id\": \"wo\", \"text\": \"Where does it take place?\", \"answer\": \"On the old ferry pier\"}, {\"id\": \"beginn\", \"text\": \"How does it begin?\", \"answer\": \"A bell rings at dusk\"}]}",
+    "tisch-01/stichpunkte.json": "{\"final\": {\"a1\": {\"person\": \"P1\", \"bullets\": [\"The harbour clock runs ten minutes slow\"]}, \"a2\": {\"person\": \"P2\", \"bullets\": [\"Nobody counts the lanterns anymore\"]}, \"a3\": {\"person\": \"P3\", \"bullets\": [\"The official map leaves out a whole channel\"]}}}",
+    "tisch-01/personen.json": "{\"P1\": \"Ada\", \"P2\": \"Ben\", \"P3\": \"Cleo\"}",
+    "tisch-01/prolog.json": "{\"schema\": 1, \"state\": \"ready\", \"version\": 1, \"runs\": 1, \"started_at\": 5, \"ended_at\": 9, \"source\": \"szene.v1.md\"}",
+    "tisch-01/szene.v1.md": "---\ngenre: Satire\nquote: The harbour clock runs ten minutes slow\nlink: Keeper | The harbour clock runs ten minutes slow\nlink: Ferryman | Nobody counts the lanterns anymore\n---\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\n\nKeeper: You are late, and the last boat is already tied.\nFerryman: The tide was late first, so I only followed it.\nCartographer: Does either of you know where this channel leads?\nKeeper: It leads to the lantern that nobody counts anymore.\nFerryman: Then count it again, and we will see whose number is right.\nCartographer: I will draw it as it is, not as the office wants it.\nKeeper: Then draw it quickly, the bell will ring again soon.\nFerryman: And this time we will not pretend to hear nothing.\n…\n",
+    "tisch-01/prolog-eingabe.json": "{\"schema\": 1, \"table\": \"01\", \"language\": \"en\", \"quote_mode\": \"paraphrase\", \"roles\": [{\"id\": \"R1\", \"short\": \"Keeper\", \"given\": \"\", \"seat_order\": 1, \"story\": \"I keep the light at the end of the pier and I have never once seen it go out by itself.\"}, {\"id\": \"R2\", \"short\": \"Ferryman\", \"given\": \"\", \"seat_order\": 2, \"story\": \"I carry people across a river that changes its mind about where the other side is.\"}, {\"id\": \"R3\", \"short\": \"Cartographer\", \"given\": \"\", \"seat_order\": 3, \"story\": \"I draw the places that are not on any official map, and nobody pays me for it.\"}], \"role_of\": {\"P1\": \"Keeper\", \"P2\": \"Ferryman\", \"P3\": \"Cartographer\"}, \"setting\": [{\"id\": \"wo\", \"question\": \"Where does it take place?\", \"answer\": \"On the old ferry pier\"}, {\"id\": \"beginn\", \"question\": \"How does it begin?\", \"answer\": \"A bell rings at dusk\"}, {\"id\": \"ton\", \"question\": \"What tone?\", \"answer\": null}], \"bullets\": {\"P1\": [\"The harbour clock runs ten minutes slow\"], \"P2\": [\"Nobody counts the lanterns anymore\"], \"P3\": [\"The official map leaves out a whole channel\"]}, \"block_talk\": \"P1: The harbour clock runs ten minutes slow\\nP2: Nobody counts the lanterns anymore\", \"pairs\": [], \"additions\": [], \"sort\": null, \"terms\": [\"lantern\", \"tide\"], \"discussion\": {}}"
+   },
+   "steps": [
+    {
+     "do": "connect",
+     "wall": 3000
+    },
+    {
+     "do": "step_done",
+     "now": 0,
+     "wall": 3001
+    }
+   ],
+   "collect": {
+    "files": [
+     "tisch-01/prolog.json",
+     "tisch-01/szene.md",
+     "tisch-01/szene.v1.md",
+     "tisch-01/szene.v2.md",
+     "tisch-01/genre-wahl.md",
+     "tisch-01/gewinner.json",
+     "tisch-01/entwurf-1.md"
+    ]
+   },
+   "port": {
+    "turns": []
+   }
+  },
+  {
+   "name": "resume_failed_then_button_restarts",
+   "kind": "scene_flow",
+   "language": "en",
+   "files": {
+    "tisch-01/sprache.json": "{\"language\": \"en\"}",
+    "tisch-01/rahmen.json": "{\"language\": \"en\", \"questions\": [{\"id\": \"wo\", \"text\": \"Where does it take place?\", \"answer\": \"On the old ferry pier\"}, {\"id\": \"beginn\", \"text\": \"How does it begin?\", \"answer\": \"A bell rings at dusk\"}]}",
+    "tisch-01/stichpunkte.json": "{\"final\": {\"a1\": {\"person\": \"P1\", \"bullets\": [\"The harbour clock runs ten minutes slow\"]}, \"a2\": {\"person\": \"P2\", \"bullets\": [\"Nobody counts the lanterns anymore\"]}, \"a3\": {\"person\": \"P3\", \"bullets\": [\"The official map leaves out a whole channel\"]}}}",
+    "tisch-01/personen.json": "{\"P1\": \"Ada\", \"P2\": \"Ben\", \"P3\": \"Cleo\"}",
+    "tisch-01/prolog.json": "{\"schema\": 1, \"state\": \"failed\", \"version\": 0, \"runs\": 2, \"started_at\": 5, \"ended_at\": 9, \"source\": null}"
+   },
+   "steps": [
+    {
+     "do": "connect",
+     "wall": 3000
+    },
+    {
+     "do": "button",
+     "name": "write_scene",
+     "now": 5,
+     "wall": 3010,
+     "cause": "tap-2"
+    },
+    {
+     "do": "pump",
+     "n": 1,
+     "now": 15
+    },
+    {
+     "do": "tick",
+     "now": 20,
+     "wall": 3020
+    }
+   ],
+   "collect": {
+    "files": [
+     "tisch-01/prolog.json",
+     "tisch-01/szene.md",
+     "tisch-01/szene.v1.md",
+     "tisch-01/szene.v2.md",
+     "tisch-01/genre-wahl.md",
+     "tisch-01/gewinner.json",
+     "tisch-01/entwurf-1.md"
+    ]
+   },
+   "env": {
+    "COTHINKER_PROLOGUE_PATH": "profiles"
+   },
+   "port": {
+    "turns": [
+     {
+      "match": "Schreibe den Prolog",
+      "writes": {
+       "szene.md": "---\ngenre: Satire\nquote: The harbour clock runs ten minutes slow\nlink: Keeper | The harbour clock runs ten minutes slow\nlink: Ferryman | Nobody counts the lanterns anymore\n---\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\n\nKeeper: You are late, and the last boat is already tied.\nFerryman: The tide was late first, so I only followed it.\nCartographer: Does either of you know where this channel leads?\nKeeper: It leads to the lantern that nobody counts anymore.\nFerryman: Then count it again, and we will see whose number is right.\nCartographer: I will draw it as it is, not as the office wants it.\nKeeper: Then draw it quickly, the bell will ring again soon.\nFerryman: And this time we will not pretend to hear nothing.\n…\n"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "resume_interrupted_with_usable_scene",
+   "kind": "scene_flow",
+   "language": "en",
+   "files": {
+    "tisch-01/sprache.json": "{\"language\": \"en\"}",
+    "tisch-01/rahmen.json": "{\"language\": \"en\", \"questions\": [{\"id\": \"wo\", \"text\": \"Where does it take place?\", \"answer\": \"On the old ferry pier\"}, {\"id\": \"beginn\", \"text\": \"How does it begin?\", \"answer\": \"A bell rings at dusk\"}]}",
+    "tisch-01/stichpunkte.json": "{\"final\": {\"a1\": {\"person\": \"P1\", \"bullets\": [\"The harbour clock runs ten minutes slow\"]}, \"a2\": {\"person\": \"P2\", \"bullets\": [\"Nobody counts the lanterns anymore\"]}, \"a3\": {\"person\": \"P3\", \"bullets\": [\"The official map leaves out a whole channel\"]}}}",
+    "tisch-01/personen.json": "{\"P1\": \"Ada\", \"P2\": \"Ben\", \"P3\": \"Cleo\"}",
+    "tisch-01/prolog.json": "{\"schema\": 1, \"state\": \"waiting\", \"version\": 0, \"runs\": 1, \"started_at\": 5, \"ended_at\": null, \"source\": null}",
+    "tisch-01/szene.md": "---\ngenre: Satire\nquote: The harbour clock runs ten minutes slow\nlink: Keeper | The harbour clock runs ten minutes slow\nlink: Ferryman | Nobody counts the lanterns anymore\n---\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\n\nKeeper: You are late, and the last boat is already tied.\nFerryman: The tide was late first, so I only followed it.\nCartographer: Does either of you know where this channel leads?\nKeeper: It leads to the lantern that nobody counts anymore.\nFerryman: Then count it again, and we will see whose number is right.\nCartographer: I will draw it as it is, not as the office wants it.\nKeeper: Then draw it quickly, the bell will ring again soon.\nFerryman: And this time we will not pretend to hear nothing.\n…\n"
+   },
+   "steps": [
+    {
+     "do": "step_done",
+     "now": 0,
+     "wall": 4000
+    },
+    {
+     "do": "connect",
+     "wall": 4010
+    }
+   ],
+   "collect": {
+    "files": [
+     "tisch-01/prolog.json",
+     "tisch-01/szene.md",
+     "tisch-01/szene.v1.md",
+     "tisch-01/szene.v2.md",
+     "tisch-01/genre-wahl.md",
+     "tisch-01/gewinner.json",
+     "tisch-01/entwurf-1.md"
+    ]
+   },
+   "port": {
+    "turns": []
+   }
+  },
+  {
+   "name": "resume_interrupted_without_scene_restarts",
+   "kind": "scene_flow",
+   "language": "en",
+   "files": {
+    "tisch-01/sprache.json": "{\"language\": \"en\"}",
+    "tisch-01/rahmen.json": "{\"language\": \"en\", \"questions\": [{\"id\": \"wo\", \"text\": \"Where does it take place?\", \"answer\": \"On the old ferry pier\"}, {\"id\": \"beginn\", \"text\": \"How does it begin?\", \"answer\": \"A bell rings at dusk\"}]}",
+    "tisch-01/stichpunkte.json": "{\"final\": {\"a1\": {\"person\": \"P1\", \"bullets\": [\"The harbour clock runs ten minutes slow\"]}, \"a2\": {\"person\": \"P2\", \"bullets\": [\"Nobody counts the lanterns anymore\"]}, \"a3\": {\"person\": \"P3\", \"bullets\": [\"The official map leaves out a whole channel\"]}}}",
+    "tisch-01/personen.json": "{\"P1\": \"Ada\", \"P2\": \"Ben\", \"P3\": \"Cleo\"}",
+    "tisch-01/prolog.json": "{\"schema\": 1, \"state\": \"waiting\", \"version\": 0, \"runs\": 1, \"started_at\": 5, \"ended_at\": null, \"source\": null}"
+   },
+   "steps": [
+    {
+     "do": "connect",
+     "wall": 4000
+    }
+   ],
+   "collect": {
+    "files": [
+     "tisch-01/prolog.json",
+     "tisch-01/szene.md",
+     "tisch-01/szene.v1.md",
+     "tisch-01/szene.v2.md",
+     "tisch-01/genre-wahl.md",
+     "tisch-01/gewinner.json",
+     "tisch-01/entwurf-1.md"
+    ]
+   },
+   "env": {
+    "COTHINKER_PROLOGUE_PATH": "profiles"
+   },
+   "port": {
+    "turns": [
+     {
+      "match": "Schreibe den Prolog",
+      "result": "failed"
+     }
+    ]
+   }
+  },
+  {
+   "name": "abandon_close_and_no_autostart",
+   "kind": "scene_flow",
+   "language": "en",
+   "files": {
+    "tisch-01/sprache.json": "{\"language\": \"en\"}",
+    "tisch-01/rahmen.json": "{\"language\": \"en\", \"questions\": [{\"id\": \"wo\", \"text\": \"Where does it take place?\", \"answer\": \"On the old ferry pier\"}, {\"id\": \"beginn\", \"text\": \"How does it begin?\", \"answer\": \"A bell rings at dusk\"}]}",
+    "tisch-01/stichpunkte.json": "{\"final\": {\"a1\": {\"person\": \"P1\", \"bullets\": [\"The harbour clock runs ten minutes slow\"]}, \"a2\": {\"person\": \"P2\", \"bullets\": [\"Nobody counts the lanterns anymore\"]}, \"a3\": {\"person\": \"P3\", \"bullets\": [\"The official map leaves out a whole channel\"]}}}",
+    "tisch-01/personen.json": "{\"P1\": \"Ada\", \"P2\": \"Ben\", \"P3\": \"Cleo\"}"
+   },
+   "steps": [
+    {
+     "do": "step_done",
+     "now": 0,
+     "wall": 1000
+    },
+    {
+     "do": "button",
+     "name": "write_scene",
+     "now": 5,
+     "wall": 1005
+    },
+    {
+     "do": "abandon",
+     "step": "other"
+    },
+    {
+     "do": "abandon",
+     "step": "prologue"
+    },
+    {
+     "do": "close"
+    }
+   ],
+   "collect": {
+    "files": [
+     "tisch-01/prolog.json",
+     "tisch-01/szene.md",
+     "tisch-01/szene.v1.md",
+     "tisch-01/szene.v2.md",
+     "tisch-01/genre-wahl.md",
+     "tisch-01/gewinner.json",
+     "tisch-01/entwurf-1.md"
+    ]
+   },
+   "params": {
+    "autostart": false
+   },
+   "env": {
+    "COTHINKER_PROLOGUE_PATH": "profiles"
+   },
+   "port": {
+    "turns": [
+     {
+      "match": "Schreibe den Prolog",
+      "result": "failed"
+     }
+    ]
+   }
+  },
+  {
+   "name": "agent_unavailable",
+   "kind": "scene_flow",
+   "language": "en",
+   "files": {
+    "tisch-01/sprache.json": "{\"language\": \"en\"}",
+    "tisch-01/rahmen.json": "{\"language\": \"en\", \"questions\": [{\"id\": \"wo\", \"text\": \"Where does it take place?\", \"answer\": \"On the old ferry pier\"}, {\"id\": \"beginn\", \"text\": \"How does it begin?\", \"answer\": \"A bell rings at dusk\"}]}",
+    "tisch-01/stichpunkte.json": "{\"final\": {\"a1\": {\"person\": \"P1\", \"bullets\": [\"The harbour clock runs ten minutes slow\"]}, \"a2\": {\"person\": \"P2\", \"bullets\": [\"Nobody counts the lanterns anymore\"]}, \"a3\": {\"person\": \"P3\", \"bullets\": [\"The official map leaves out a whole channel\"]}}}",
+    "tisch-01/personen.json": "{\"P1\": \"Ada\", \"P2\": \"Ben\", \"P3\": \"Cleo\"}"
+   },
+   "steps": [
+    {
+     "do": "step_done",
+     "now": 0,
+     "wall": 1000
+    },
+    {
+     "do": "pump",
+     "n": 1,
+     "now": 5
+    },
+    {
+     "do": "tick",
+     "now": 700
+    }
+   ],
+   "collect": {
+    "files": [
+     "tisch-01/prolog.json",
+     "tisch-01/szene.md",
+     "tisch-01/szene.v1.md",
+     "tisch-01/szene.v2.md",
+     "tisch-01/genre-wahl.md",
+     "tisch-01/gewinner.json",
+     "tisch-01/entwurf-1.md"
+    ]
+   },
+   "no_port": true,
+   "env": {
+    "COTHINKER_PROLOGUE_PATH": "profiles"
+   }
+  },
+  {
+   "name": "wall_terms",
+   "calls": [
+    {
+     "fn": "scene.wall_terms",
+     "args": [
+      {
+       "$path": "tisch-01"
+      },
+      "01"
+     ],
+     "label": "wall terms"
+    },
+    {
+     "fn": "scene.wall_terms",
+     "args": [
+      {
+       "$path": "tisch-01"
+      },
+      "02"
+     ],
+     "label": "wall terms other table"
+    }
+   ],
+   "setup": {
+    "files": {
+     "wand.json": "{\"terms\": [{\"label\": \"lantern\", \"hub_ids\": {\"01\": \"h1\"}, \"added_at\": 5}, {\"label\": \"P3 leak\", \"tables\": {\"01\": 1}, \"added_at\": 9}, {\"label\": \"Tide\", \"slot\": {\"table\": \"01\"}, \"added_at\": 7}, {\"label\": \"tide\", \"slot\": {\"table\": \"01\"}, \"added_at\": 6}, {\"label\": \"elsewhere\", \"slot\": {\"table\": \"02\"}, \"added_at\": 8}, {\"label\": 7}, \"junk\"]}",
+     "wand-themen.json": "{\"scopes\": {\"01\": {\"applied\": {\"at_ms\": 8, \"themes\": [{\"name\": \"Harbour light\"}, {\"x\": 1}]}}}}",
+     "tisch-01/begriffe.json": "{\"terms\": [{\"term\": \"fallback\"}]}"
+    }
+   }
+  },
+  {
+   "name": "wall_terms_hub_fallback",
+   "calls": [
+    {
+     "fn": "scene.wall_terms",
+     "args": [
+      {
+       "$path": "tisch-01"
+      },
+      "01"
+     ]
+    }
+   ],
+   "setup": {
+    "files": {
+     "tisch-01/begriffe.json": "{\"terms\": [{\"term\": \"lantern\"}, {\"term\": \"Lantern\"}, {\"term\": \"demo one\", \"demo\": true}, {\"term\": \"late\", \"phases\": [\"feedback\"]}, {\"term\": \"P2 leak\"}, {\"term\": \"tide\"}]}"
+    }
+   }
+  },
+  {
+   "name": "snapshots_and_files",
+   "calls": [
+    {
+     "fn": "scene.read_agent_file",
+     "args": [
+      {
+       "$path": "tisch-01"
+      },
+      "szene.md"
+     ],
+     "label": "missing"
+    },
+    {
+     "fn": "scene.write_snapshot",
+     "args": [
+      {
+       "$path": "tisch-01"
+      },
+      "first"
+     ]
+    },
+    {
+     "fn": "scene.write_snapshot",
+     "args": [
+      {
+       "$path": "tisch-01"
+      },
+      "second"
+     ]
+    },
+    {
+     "fn": "scene.snapshot_numbers",
+     "args": [
+      {
+       "$path": "tisch-01"
+      }
+     ]
+    },
+    {
+     "fn": "scene.snapshot_path",
+     "args": [
+      {
+       "$path": "tisch-01"
+      },
+      3
+     ]
+    },
+    {
+     "fn": "scene.read_agent_file",
+     "args": [
+      {
+       "$path": "tisch-01"
+      },
+      "szene.v2.md"
+     ],
+     "label": "second snapshot"
+    },
+    {
+     "fn": "scene.drafts_present",
+     "args": [
+      {
+       "$path": "tisch-01"
+      }
+     ]
+    },
+    {
+     "fn": "scene._display_names",
+     "args": [
+      {
+       "P1": "Ada",
+       "P2": "Keeper",
+       "P3": "Anonymous 2",
+       "P4": "Anonymous",
+       "P5": 7
+      },
+      [
+       {
+        "id": "R1",
+        "short": "Keeper",
+        "given": "",
+        "seat_order": 1,
+        "story": "I keep the light at the end of the pier and I have never once seen it go out by itself."
+       },
+       {
+        "id": "R2",
+        "short": "Ferryman",
+        "given": "",
+        "seat_order": 2,
+        "story": "I carry people across a river that changes its mind about where the other side is."
+       },
+       {
+        "id": "R3",
+        "short": "Cartographer",
+        "given": "",
+        "seat_order": 3,
+        "story": "I draw the places that are not on any official map, and nobody pays me for it."
+       }
+      ]
+     ],
+     "label": "display names"
+    },
+    {
+     "fn": "scene._is_role_display",
+     "args": [
+      "Keeper",
+      [
+       {
+        "id": "R1",
+        "short": "Keeper",
+        "given": "",
+        "seat_order": 1,
+        "story": "I keep the light at the end of the pier and I have never once seen it go out by itself."
+       },
+       {
+        "id": "R2",
+        "short": "Ferryman",
+        "given": "",
+        "seat_order": 2,
+        "story": "I carry people across a river that changes its mind about where the other side is."
+       },
+       {
+        "id": "R3",
+        "short": "Cartographer",
+        "given": "",
+        "seat_order": 3,
+        "story": "I draw the places that are not on any official map, and nobody pays me for it."
+       }
+      ]
+     ]
+    },
+    {
+     "fn": "scene._is_role_display",
+     "args": [
+      "Ada",
+      [
+       {
+        "id": "R1",
+        "short": "Keeper",
+        "given": "",
+        "seat_order": 1,
+        "story": "I keep the light at the end of the pier and I have never once seen it go out by itself."
+       },
+       {
+        "id": "R2",
+        "short": "Ferryman",
+        "given": "",
+        "seat_order": 2,
+        "story": "I carry people across a river that changes its mind about where the other side is."
+       },
+       {
+        "id": "R3",
+        "short": "Cartographer",
+        "given": "",
+        "seat_order": 3,
+        "story": "I draw the places that are not on any official map, and nobody pays me for it."
+       }
+      ]
+     ]
+    },
+    {
+     "fn": "scene.STATE_FILE"
+    }
+   ],
+   "setup": {
+    "files": {
+     "tisch-01/entwurf-1.md": "---\ngenre: Satire\nquote: The harbour clock runs ten minutes slow\nlink: Keeper | The harbour clock runs ten minutes slow\nlink: Ferryman | Nobody counts the lanterns anymore\n---\nAt dusk the old ferry pier is the only place in the harbour that still has a light on. A bell rings once, and everybody pretends not to hear it. The harbour clock runs ten minutes slow, so every arrival feels like a small miracle. The keeper counts the lanterns along the railing, and as always one of them is missing. Nobody remembers who took it, but everybody remembers the night it went dark. The ferryman ties his boat twice, because the first knot never holds against the tide. A cartographer unrolls a map on the wet planks and weighs the corners down with her boots. The map shows a channel that the harbour office swears does not exist. Rain begins, softly at first, and the three of them stand close without saying why. Somewhere below the pier the water keeps its own schedule, slower even than the clock. Each of them has come here to ask the same question, and each of them hopes another will ask it first.\n\nKeeper: You are late, and the last boat is already tied.\nFerryman: The tide was late first, so I only followed it.\nCartographer: Does either of you know where this channel leads?\nKeeper: It leads to the lantern that nobody counts anymore.\nFerryman: Then count it again, and we will see whose number is right.\nCartographer: I will draw it as it is, not as the office wants it.\nKeeper: Then draw it quickly, the bell will ring again soon.\nFerryman: And this time we will not pretend to hear nothing.\n…\n",
+     "tisch-01/entwurf-2.md": "   "
+    }
+   },
+   "collect": {
+    "files": [
+     "tisch-01/szene.v1.md",
+     "tisch-01/szene.v2.md"
+    ]
+   }
+  },
+  {
+   "name": "check_and_render_scene",
+   "calls": [
+    {
+     "fn": "scene.check_scene",
+     "args": [
+      {
+       "$scene": "good"
+      },
+      {
+       "$ctx": {
+        "language": "en"
+       }
+      }
+     ],
+     "label": "good"
+    },
+    {
+     "fn": "scene.check_scene",
+     "args": [
+      {
+       "$scene": "placeholder"
+      },
+      {
+       "$ctx": {
+        "language": "en"
+       }
+      }
+     ],
+     "label": "violating"
+    },
+    {
+     "fn": "scene.check_scene",
+     "args": [
+      "   ",
+      {
+       "$ctx": {
+        "language": "en"
+       }
+      }
+     ],
+     "label": "blank"
+    },
+    {
+     "fn": "scene.render_scene",
+     "args": [
+      {
+       "$scene": "good"
+      },
+      {
+       "$ctx": {
+        "language": "en"
+       }
+      }
+     ],
+     "label": "render good"
+    },
+    {
+     "fn": "scene.render_scene",
+     "args": [
+      {
+       "$scene": "name"
+      },
+      {
+       "$ctx": {
+        "language": "en"
+       }
+      }
+     ],
+     "label": "render with a name"
+    },
+    {
+     "fn": "scene.write_input",
+     "args": [
+      {
+       "$ctx": {
+        "language": "en"
+       }
+      },
+      {
+       "$params": {}
+      }
+     ],
+     "label": "write input"
+    }
+   ],
+   "setup": {
+    "files": {
+     "tisch-01/sprache.json": "{\"language\": \"en\"}",
+     "tisch-01/rahmen.json": "{\"language\": \"en\", \"questions\": [{\"id\": \"wo\", \"text\": \"Where does it take place?\", \"answer\": \"On the old ferry pier\"}, {\"id\": \"beginn\", \"text\": \"How does it begin?\", \"answer\": \"A bell rings at dusk\"}]}",
+     "tisch-01/stichpunkte.json": "{\"final\": {\"a1\": {\"person\": \"P1\", \"bullets\": [\"The harbour clock runs ten minutes slow\"]}, \"a2\": {\"person\": \"P2\", \"bullets\": [\"Nobody counts the lanterns anymore\"]}, \"a3\": {\"person\": \"P3\", \"bullets\": [\"The official map leaves out a whole channel\"]}}}",
+     "tisch-01/personen.json": "{\"P1\": \"Ada\", \"P2\": \"Ben\", \"P3\": \"Cleo\"}",
+     "tisch-01/prolog-eingabe.json": "{\"schema\": 1, \"table\": \"01\", \"language\": \"en\", \"quote_mode\": \"paraphrase\", \"roles\": [{\"id\": \"R1\", \"short\": \"Keeper\", \"given\": \"\", \"seat_order\": 1, \"story\": \"I keep the light at the end of the pier and I have never once seen it go out by itself.\"}, {\"id\": \"R2\", \"short\": \"Ferryman\", \"given\": \"\", \"seat_order\": 2, \"story\": \"I carry people across a river that changes its mind about where the other side is.\"}, {\"id\": \"R3\", \"short\": \"Cartographer\", \"given\": \"\", \"seat_order\": 3, \"story\": \"I draw the places that are not on any official map, and nobody pays me for it.\"}], \"role_of\": {\"P1\": \"Keeper\", \"P2\": \"Ferryman\", \"P3\": \"Cartographer\"}, \"setting\": [{\"id\": \"wo\", \"question\": \"Where does it take place?\", \"answer\": \"On the old ferry pier\"}, {\"id\": \"beginn\", \"question\": \"How does it begin?\", \"answer\": \"A bell rings at dusk\"}, {\"id\": \"ton\", \"question\": \"What tone?\", \"answer\": null}], \"bullets\": {\"P1\": [\"The harbour clock runs ten minutes slow\"], \"P2\": [\"Nobody counts the lanterns anymore\"], \"P3\": [\"The official map leaves out a whole channel\"]}, \"block_talk\": \"P1: The harbour clock runs ten minutes slow\\nP2: Nobody counts the lanterns anymore\", \"pairs\": [], \"additions\": [], \"sort\": null, \"terms\": [\"lantern\", \"tide\"], \"discussion\": {}}"
+    }
+   }
+  },
+  {
+   "name": "make_run_selection",
+   "calls": [
+    {
+     "fn": "scene.make_run",
+     "args": [
+      {
+       "$params": {}
+      },
+      {
+       "$now": true
+      },
+      {
+       "$ctx": {}
+      }
+     ],
+     "label": "default is the legacy run"
+    }
+   ],
+   "setup": {
+    "files": {}
+   }
+  }
+ ]
+}

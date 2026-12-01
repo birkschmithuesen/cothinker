@@ -1,0 +1,9 @@
+# Provenance of imported prompt, profile and catalogue files under blocks/write_text/.
+# Each entry: path (repo-relative), sha256 (hex), reviewed (bool), note (generic description of
+# anything removed into instance content). tests/test_public_text_hygiene.py enforces this file.
+#
+# The prologue's prompts (turn texts, premise-check prompt, editor questions) and the writer's
+# method files are instance content, read at run time through the instance
+# (`content/prompts/prologue_*.md`, `profiles/main/skills/prologue/`). The block package itself
+# imports no prompt files, so no entry is listed here; the examples live under
+# instances/example/ and are covered by that tree's own checks.

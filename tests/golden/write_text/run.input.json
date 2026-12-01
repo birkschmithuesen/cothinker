@@ -1,0 +1,2250 @@
+{
+ "scenarios": [
+  {
+   "name": "selection_by_count_then_revision",
+   "calls": [
+    {
+     "fn": "prun.PrologueRun",
+     "args": [
+      {
+       "$params": {}
+      },
+      {
+       "$now": true
+      },
+      {
+       "$ctx": {
+        "language": "en"
+       }
+      }
+     ],
+     "as": "run"
+    },
+    {
+     "fn": "run.start",
+     "set_now": 0,
+     "args": []
+    },
+    {
+     "fn": "run.on_turn_done",
+     "set_now": 30,
+     "args": [
+      "premises",
+      true
+     ]
+    },
+    {
+     "fn": "run.on_premises_read",
+     "set_now": 31,
+     "args": [
+      "## First idea\nid: 1\ngenre: Satire\nfuture: Every tide gets a signed permit.\nconflict: The keeper refuses to sign for the sea.\nroles: Keeper, Ferryman\nfirst_deviation: The permit office moves onto the pier.\nending: The bell rings without a permit.\nquote: The harbour clock runs ten minutes slow\nquote: Nobody counts the lanterns anymore\n\n## Second idea\nid: 2\ngenre: Premiere\nfuture: A new channel is opened for one night.\nconflict: The cartographer wants it named, the ferryman wants it quiet.\nroles: Cartographer, Ferryman\nending: Nobody says the name.\nquote: The official map leaves out a whole channel\n\n## Third idea\nid: 3\ngenre: Satire\nfuture: The lantern count becomes a national sport.\nconflict: Counting is forbidden after dusk.\nroles: Keeper\n\n## A stray heading without a genre\nnote: this block is noise\n\n## Fifth idea\ngenre: Partnerschaft\nfuture: Two boats share one rope.\nconflict: Only one knot can hold.\nroles: Ferryman, Cartographer\n"
+     ]
+    },
+    {
+     "fn": "ppm.parse_premises",
+     "args": [
+      "## First idea\nid: 1\ngenre: Satire\nfuture: Every tide gets a signed permit.\nconflict: The keeper refuses to sign for the sea.\nroles: Keeper, Ferryman\nfirst_deviation: The permit office moves onto the pier.\nending: The bell rings without a permit.\nquote: The harbour clock runs ten minutes slow\nquote: Nobody counts the lanterns anymore\n\n## Second idea\nid: 2\ngenre: Premiere\nfuture: A new channel is opened for one night.\nconflict: The cartographer wants it named, the ferryman wants it quiet.\nroles: Cartographer, Ferryman\nending: Nobody says the name.\nquote: The official map leaves out a whole channel\n\n## Third idea\nid: 3\ngenre: Satire\nfuture: The lantern count becomes a national sport.\nconflict: Counting is forbidden after dusk.\nroles: Keeper\n\n## A stray heading without a genre\nnote: this block is noise\n\n## Fifth idea\ngenre: Partnerschaft\nfuture: Two boats share one rope.\nconflict: Only one knot can hold.\nroles: Ferryman, Cartographer\n"
+     ],
+     "as": "premises"
+    },
+    {
+     "fn": "run.on_premise_check_done",
+     "set_now": 60,
+     "args": [
+      {
+       "$": "PremiseCheckOutcome",
+       "premises": {
+        "$ref": "premises"
+       },
+       "ranking": [
+        {
+         "premise": "1",
+         "keep": true,
+         "reason": "clear",
+         "conditions_for_writer": " keep the bell "
+        },
+        {
+         "premise": "2",
+         "keep": true,
+         "reason": "fresh"
+        },
+        {
+         "premise": "3",
+         "keep": false,
+         "reason": "weak"
+        }
+       ],
+       "ms": 1200,
+       "tokens_in": 11,
+       "tokens_out": 7
+      }
+     ]
+    },
+    {
+     "fn": "run.on_turn_done",
+     "set_now": 61,
+     "args": [
+      "dispatch",
+      true
+     ]
+    },
+    {
+     "fn": "run.on_tick",
+     "set_now": 100,
+     "args": [
+      {
+       "$set": []
+      },
+      null
+     ],
+     "label": "no drafts yet"
+    },
+    {
+     "fn": "run.on_tick",
+     "set_now": 130,
+     "args": [
+      {
+       "$set": [
+        1,
+        2
+       ]
+      },
+      null
+     ],
+     "label": "both drafts"
+    },
+    {
+     "fn": "run.on_drafts_read",
+     "set_now": 131,
+     "args": [
+      {
+       "$intmap": {
+        "1": {
+         "$scene": "good"
+        },
+        "2": {
+         "$scene": "good_premiere"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "fn": "run.on_select_editor_done",
+     "set_now": 150,
+     "args": [
+      {
+       "$": "SelectionOutcome",
+       "ms": 800,
+       "by_draft": {
+        "$intmap": {
+         "1": {
+          "$": "EditorOutcome",
+          "answers": [
+           {
+            "$": "EditorAnswer",
+            "question_id": "u1",
+            "status": "no",
+            "quote": "The harbour clock runs ten minutes slow",
+            "recommendation": "Be more concrete."
+           },
+           {
+            "$": "EditorAnswer",
+            "question_id": "u2",
+            "status": "no",
+            "quote": "The harbour clock runs ten minutes slow",
+            "recommendation": "Be more concrete."
+           },
+           {
+            "$": "EditorAnswer",
+            "question_id": "u3",
+            "status": "yes",
+            "quote": "The harbour clock runs ten minutes slow",
+            "recommendation": ""
+           },
+           {
+            "$": "EditorAnswer",
+            "question_id": "c1",
+            "status": "yes",
+            "quote": "The harbour clock runs ten minutes slow",
+            "recommendation": "",
+            "count": 1
+           }
+          ],
+          "ms": 500,
+          "skipped": null
+         },
+         "2": {
+          "$": "EditorOutcome",
+          "answers": [
+           {
+            "$": "EditorAnswer",
+            "question_id": "u1",
+            "status": "no",
+            "quote": "The harbour clock runs ten minutes slow",
+            "recommendation": "Be more concrete."
+           },
+           {
+            "$": "EditorAnswer",
+            "question_id": "u2",
+            "status": "yes",
+            "quote": "The harbour clock runs ten minutes slow",
+            "recommendation": ""
+           },
+           {
+            "$": "EditorAnswer",
+            "question_id": "u3",
+            "status": "yes",
+            "quote": "The harbour clock runs ten minutes slow",
+            "recommendation": ""
+           },
+           {
+            "$": "EditorAnswer",
+            "question_id": "c1",
+            "status": "yes",
+            "quote": "The harbour clock runs ten minutes slow",
+            "recommendation": "",
+            "count": 1
+           }
+          ],
+          "ms": 500,
+          "skipped": null
+         }
+        }
+       }
+      }
+     ]
+    },
+    {
+     "fn": "run.on_tick",
+     "set_now": 160,
+     "args": [
+      {
+       "$set": []
+      },
+      {
+       "$check": "good_premiere"
+      },
+      {
+       "$scene": "good_premiere"
+      }
+     ],
+     "label": "winner copied"
+    },
+    {
+     "fn": "run.on_turn_done",
+     "set_now": 170,
+     "args": [
+      "revise",
+      true
+     ]
+    },
+    {
+     "fn": "run.on_tick",
+     "set_now": 200,
+     "args": [
+      {
+       "$set": []
+      },
+      {
+       "$check": "revised"
+      },
+      {
+       "$scene": "revised"
+      }
+     ],
+     "label": "revision landed"
+    },
+    {
+     "fn": "run.on_editor_done",
+     "set_now": 210,
+     "args": [
+      {
+       "$": "EditorOutcome",
+       "answers": [
+        {
+         "$": "EditorAnswer",
+         "question_id": "u1",
+         "status": "no",
+         "quote": "The harbour clock runs ten minutes slow",
+         "recommendation": "again"
+        }
+       ],
+       "ms": 500,
+       "skipped": null
+      }
+     ]
+    },
+    {
+     "fn": "run.on_tick",
+     "set_now": 211,
+     "args": [
+      {
+       "$set": []
+      },
+      null
+     ],
+     "label": "done stays done"
+    }
+   ]
+  },
+  {
+   "name": "selection_pairwise_consistent",
+   "calls": [
+    {
+     "fn": "prun.PrologueRun",
+     "args": [
+      {
+       "$params": {
+        "skip_premises": true
+       }
+      },
+      {
+       "$now": true
+      },
+      {
+       "$ctx": {
+        "language": "en"
+       }
+      }
+     ],
+     "as": "run"
+    },
+    {
+     "fn": "run.start",
+     "set_now": 0,
+     "args": []
+    },
+    {
+     "fn": "run.on_turn_done",
+     "set_now": 5,
+     "args": [
+      "dispatch",
+      true
+     ]
+    },
+    {
+     "fn": "run.on_tick",
+     "set_now": 20,
+     "args": [
+      {
+       "$set": [
+        1,
+        2
+       ]
+      },
+      null
+     ]
+    },
+    {
+     "fn": "run.on_drafts_read",
+     "set_now": 21,
+     "args": [
+      {
+       "$intmap": {
+        "1": {
+         "$scene": "good"
+        },
+        "2": {
+         "$scene": "good_premiere"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "fn": "run.on_select_editor_done",
+     "set_now": 30,
+     "args": [
+      {
+       "$": "SelectionOutcome",
+       "ms": 100,
+       "by_draft": {
+        "$intmap": {
+         "1": {
+          "$": "EditorOutcome",
+          "answers": [
+           {
+            "$": "EditorAnswer",
+            "question_id": "u1",
+            "status": "yes",
+            "quote": "The harbour clock runs ten minutes slow",
+            "recommendation": ""
+           },
+           {
+            "$": "EditorAnswer",
+            "question_id": "u2",
+            "status": "yes",
+            "quote": "The harbour clock runs ten minutes slow",
+            "recommendation": ""
+           },
+           {
+            "$": "EditorAnswer",
+            "question_id": "u3",
+            "status": "yes",
+            "quote": "The harbour clock runs ten minutes slow",
+            "recommendation": ""
+           },
+           {
+            "$": "EditorAnswer",
+            "question_id": "c1",
+            "status": "yes",
+            "quote": "The harbour clock runs ten minutes slow",
+            "recommendation": "",
+            "count": 1
+           }
+          ],
+          "ms": 500,
+          "skipped": null
+         },
+         "2": {
+          "$": "EditorOutcome",
+          "answers": [
+           {
+            "$": "EditorAnswer",
+            "question_id": "u1",
+            "status": "yes",
+            "quote": "The harbour clock runs ten minutes slow",
+            "recommendation": ""
+           },
+           {
+            "$": "EditorAnswer",
+            "question_id": "u2",
+            "status": "yes",
+            "quote": "The harbour clock runs ten minutes slow",
+            "recommendation": ""
+           },
+           {
+            "$": "EditorAnswer",
+            "question_id": "u3",
+            "status": "yes",
+            "quote": "The harbour clock runs ten minutes slow",
+            "recommendation": ""
+           },
+           {
+            "$": "EditorAnswer",
+            "question_id": "c1",
+            "status": "yes",
+            "quote": "The harbour clock runs ten minutes slow",
+            "recommendation": "",
+            "count": 1
+           }
+          ],
+          "ms": 500,
+          "skipped": null
+         }
+        }
+       }
+      }
+     ]
+    },
+    {
+     "fn": "run.on_pairwise_done",
+     "set_now": 40,
+     "args": [
+      {
+       "$": "PairwiseOutcome",
+       "draft_a": 1,
+       "draft_b": 2,
+       "ab_winner": 2,
+       "ba_winner": 2,
+       "ab_status": "ok",
+       "ba_status": "ok",
+       "ms": 60
+      }
+     ]
+    },
+    {
+     "fn": "run.on_tick",
+     "set_now": 50,
+     "args": [
+      {
+       "$set": []
+      },
+      {
+       "$check": "good_premiere"
+      },
+      {
+       "$scene": "good_premiere"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "selection_pairwise_inconsistent",
+   "calls": [
+    {
+     "fn": "prun.PrologueRun",
+     "args": [
+      {
+       "$params": {
+        "skip_premises": true
+       }
+      },
+      {
+       "$now": true
+      },
+      {
+       "$ctx": {
+        "language": "en"
+       }
+      }
+     ],
+     "as": "run"
+    },
+    {
+     "fn": "run.start",
+     "set_now": 0,
+     "args": []
+    },
+    {
+     "fn": "run.on_turn_done",
+     "set_now": 5,
+     "args": [
+      "dispatch",
+      true
+     ]
+    },
+    {
+     "fn": "run.on_tick",
+     "set_now": 20,
+     "args": [
+      {
+       "$set": [
+        1,
+        2
+       ]
+      },
+      null
+     ]
+    },
+    {
+     "fn": "run.on_drafts_read",
+     "set_now": 21,
+     "args": [
+      {
+       "$intmap": {
+        "1": {
+         "$scene": "good"
+        },
+        "2": {
+         "$scene": "good_premiere"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "fn": "run.on_select_editor_done",
+     "set_now": 30,
+     "args": [
+      {
+       "$": "SelectionOutcome",
+       "ms": 100,
+       "by_draft": {
+        "$intmap": {
+         "1": {
+          "$": "EditorOutcome",
+          "answers": [
+           {
+            "$": "EditorAnswer",
+            "question_id": "u1",
+            "status": "yes",
+            "quote": "The harbour clock runs ten minutes slow",
+            "recommendation": ""
+           },
+           {
+            "$": "EditorAnswer",
+            "question_id": "u2",
+            "status": "yes",
+            "quote": "The harbour clock runs ten minutes slow",
+            "recommendation": ""
+           },
+           {
+            "$": "EditorAnswer",
+            "question_id": "u3",
+            "status": "yes",
+            "quote": "The harbour clock runs ten minutes slow",
+            "recommendation": ""
+           },
+           {
+            "$": "EditorAnswer",
+            "question_id": "c1",
+            "status": "yes",
+            "quote": "The harbour clock runs ten minutes slow",
+            "recommendation": "",
+            "count": 1
+           }
+          ],
+          "ms": 500,
+          "skipped": null
+         },
+         "2": {
+          "$": "EditorOutcome",
+          "answers": [
+           {
+            "$": "EditorAnswer",
+            "question_id": "u1",
+            "status": "yes",
+            "quote": "The harbour clock runs ten minutes slow",
+            "recommendation": ""
+           },
+           {
+            "$": "EditorAnswer",
+            "question_id": "u2",
+            "status": "yes",
+            "quote": "The harbour clock runs ten minutes slow",
+            "recommendation": ""
+           },
+           {
+            "$": "EditorAnswer",
+            "question_id": "u3",
+            "status": "yes",
+            "quote": "The harbour clock runs ten minutes slow",
+            "recommendation": ""
+           },
+           {
+            "$": "EditorAnswer",
+            "question_id": "c1",
+            "status": "yes",
+            "quote": "The harbour clock runs ten minutes slow",
+            "recommendation": "",
+            "count": 1
+           }
+          ],
+          "ms": 500,
+          "skipped": null
+         }
+        }
+       }
+      }
+     ]
+    },
+    {
+     "fn": "run.on_pairwise_done",
+     "set_now": 40,
+     "args": [
+      {
+       "$": "PairwiseOutcome",
+       "draft_a": 1,
+       "draft_b": 2,
+       "ab_winner": 1,
+       "ba_winner": 2,
+       "ab_status": "ok",
+       "ba_status": "ok",
+       "ms": 60
+      }
+     ]
+    },
+    {
+     "fn": "run.on_tick",
+     "set_now": 50,
+     "args": [
+      {
+       "$set": []
+      },
+      {
+       "$check": "good"
+      },
+      {
+       "$scene": "good"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pairwise_unreachable_degrades_to_pick",
+   "calls": [
+    {
+     "fn": "prun.PrologueRun",
+     "args": [
+      {
+       "$params": {
+        "skip_premises": true
+       }
+      },
+      {
+       "$now": true
+      },
+      {
+       "$ctx": {
+        "language": "en"
+       }
+      }
+     ],
+     "as": "run"
+    },
+    {
+     "fn": "run.start",
+     "set_now": 0,
+     "args": []
+    },
+    {
+     "fn": "run.on_turn_done",
+     "set_now": 5,
+     "args": [
+      "dispatch",
+      true
+     ]
+    },
+    {
+     "fn": "run.on_tick",
+     "set_now": 20,
+     "args": [
+      {
+       "$set": [
+        1,
+        2
+       ]
+      },
+      null
+     ]
+    },
+    {
+     "fn": "run.on_drafts_read",
+     "set_now": 21,
+     "args": [
+      {
+       "$intmap": {
+        "1": {
+         "$scene": "good"
+        },
+        "2": {
+         "$scene": "good_premiere"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "fn": "run.on_select_editor_done",
+     "set_now": 30,
+     "args": [
+      {
+       "$": "SelectionOutcome",
+       "by_draft": {
+        "$intmap": {
+         "1": {
+          "$": "EditorOutcome",
+          "answers": [
+           {
+            "$": "EditorAnswer",
+            "question_id": "u1",
+            "status": "yes",
+            "quote": "The harbour clock runs ten minutes slow",
+            "recommendation": ""
+           },
+           {
+            "$": "EditorAnswer",
+            "question_id": "u2",
+            "status": "yes",
+            "quote": "The harbour clock runs ten minutes slow",
+            "recommendation": ""
+           },
+           {
+            "$": "EditorAnswer",
+            "question_id": "u3",
+            "status": "yes",
+            "quote": "The harbour clock runs ten minutes slow",
+            "recommendation": ""
+           },
+           {
+            "$": "EditorAnswer",
+            "question_id": "c1",
+            "status": "yes",
+            "quote": "The harbour clock runs ten minutes slow",
+            "recommendation": "",
+            "count": 1
+           }
+          ],
+          "ms": 500,
+          "skipped": null
+         },
+         "2": {
+          "$": "EditorOutcome",
+          "answers": [
+           {
+            "$": "EditorAnswer",
+            "question_id": "u1",
+            "status": "yes",
+            "quote": "The harbour clock runs ten minutes slow",
+            "recommendation": ""
+           },
+           {
+            "$": "EditorAnswer",
+            "question_id": "u2",
+            "status": "yes",
+            "quote": "The harbour clock runs ten minutes slow",
+            "recommendation": ""
+           },
+           {
+            "$": "EditorAnswer",
+            "question_id": "u3",
+            "status": "yes",
+            "quote": "The harbour clock runs ten minutes slow",
+            "recommendation": ""
+           },
+           {
+            "$": "EditorAnswer",
+            "question_id": "c1",
+            "status": "yes",
+            "quote": "The harbour clock runs ten minutes slow",
+            "recommendation": "",
+            "count": 1
+           }
+          ],
+          "ms": 500,
+          "skipped": null
+         }
+        }
+       }
+      }
+     ]
+    },
+    {
+     "fn": "run.on_pairwise_done",
+     "set_now": 40,
+     "args": [
+      {
+       "$": "PairwiseOutcome",
+       "draft_a": 1,
+       "draft_b": 2,
+       "skipped": "unreachable"
+      }
+     ]
+    },
+    {
+     "fn": "run.on_turn_done",
+     "set_now": 50,
+     "args": [
+      "pick",
+      true
+     ]
+    },
+    {
+     "fn": "run.on_tick",
+     "set_now": 60,
+     "args": [
+      {
+       "$set": []
+      },
+      {
+       "$check": "good"
+      },
+      {
+       "$scene": "good"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "selection_skipped_and_empty_drafts",
+   "calls": [
+    {
+     "fn": "prun.PrologueRun",
+     "args": [
+      {
+       "$params": {
+        "skip_premises": true
+       }
+      },
+      {
+       "$now": true
+      },
+      {
+       "$ctx": {
+        "language": "en"
+       }
+      }
+     ],
+     "as": "run"
+    },
+    {
+     "fn": "run.start",
+     "set_now": 0,
+     "args": []
+    },
+    {
+     "fn": "run.on_turn_done",
+     "set_now": 5,
+     "args": [
+      "dispatch",
+      true
+     ]
+    },
+    {
+     "fn": "run.on_tick",
+     "set_now": 401,
+     "args": [
+      {
+       "$set": [
+        1
+       ]
+      },
+      null
+     ],
+     "label": "one draft after the wait"
+    },
+    {
+     "fn": "run.on_drafts_read",
+     "set_now": 402,
+     "args": [
+      {
+       "$intmap": {
+        "1": {
+         "$scene": "good"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "fn": "run.on_select_editor_done",
+     "set_now": 30,
+     "args": [
+      {
+       "$": "SelectionOutcome",
+       "by_draft": {
+        "$intmap": {
+         "1": {
+          "$": "EditorOutcome",
+          "answers": [],
+          "ms": 500,
+          "skipped": "unreachable"
+         }
+        }
+       }
+      }
+     ]
+    },
+    {
+     "fn": "prun.PrologueRun",
+     "args": [
+      {
+       "$params": {
+        "skip_premises": true
+       }
+      },
+      {
+       "$now": true
+      },
+      {
+       "$ctx": {
+        "language": "en"
+       }
+      }
+     ],
+     "as": "run2"
+    },
+    {
+     "fn": "run2.start",
+     "set_now": 0,
+     "args": []
+    },
+    {
+     "fn": "run2.on_turn_done",
+     "set_now": 5,
+     "args": [
+      "dispatch",
+      true
+     ]
+    },
+    {
+     "fn": "run2.on_tick",
+     "set_now": 20,
+     "args": [
+      {
+       "$set": [
+        1,
+        2
+       ]
+      },
+      null
+     ]
+    },
+    {
+     "fn": "run2.on_drafts_read",
+     "set_now": 21,
+     "args": [
+      {
+       "$intmap": {
+        "1": {
+         "$scene": "unparseable"
+        },
+        "2": {
+         "$scene": "unparseable"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "fn": "prun.PrologueRun",
+     "args": [
+      {
+       "$params": {
+        "skip_premises": true
+       }
+      },
+      {
+       "$now": true
+      },
+      {
+       "$ctx": {
+        "language": "en"
+       }
+      }
+     ],
+     "as": "run3"
+    },
+    {
+     "fn": "run3.start",
+     "set_now": 0,
+     "args": []
+    },
+    {
+     "fn": "run3.on_turn_done",
+     "set_now": 5,
+     "args": [
+      "dispatch",
+      true
+     ]
+    },
+    {
+     "fn": "run3.on_tick",
+     "set_now": 401,
+     "args": [
+      {
+       "$set": [
+        2
+       ]
+      },
+      null
+     ],
+     "label": "one draft after the wait"
+    },
+    {
+     "fn": "run3.on_drafts_read",
+     "set_now": 402,
+     "args": [
+      {
+       "$intmap": {
+        "2": {
+         "$scene": "good"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "fn": "run3.on_select_editor_done",
+     "set_now": 30,
+     "args": [
+      {
+       "$": "SelectionOutcome",
+       "by_draft": {
+        "$intmap": {
+         "2": {
+          "$": "EditorOutcome",
+          "answers": [
+           {
+            "$": "EditorAnswer",
+            "question_id": "u1",
+            "status": "yes",
+            "quote": "The harbour clock runs ten minutes slow",
+            "recommendation": ""
+           },
+           {
+            "$": "EditorAnswer",
+            "question_id": "u2",
+            "status": "yes",
+            "quote": "The harbour clock runs ten minutes slow",
+            "recommendation": ""
+           },
+           {
+            "$": "EditorAnswer",
+            "question_id": "u3",
+            "status": "no",
+            "quote": "The harbour clock runs ten minutes slow",
+            "recommendation": "Be more concrete."
+           },
+           {
+            "$": "EditorAnswer",
+            "question_id": "c1",
+            "status": "yes",
+            "quote": "The harbour clock runs ten minutes slow",
+            "recommendation": "",
+            "count": 1
+           }
+          ],
+          "ms": 500,
+          "skipped": null
+         }
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "fallback_without_drafts_then_editor",
+   "calls": [
+    {
+     "fn": "prun.PrologueRun",
+     "args": [
+      {
+       "$params": {
+        "skip_premises": true
+       }
+      },
+      {
+       "$now": true
+      },
+      {
+       "$ctx": {
+        "language": "en"
+       }
+      }
+     ],
+     "as": "run"
+    },
+    {
+     "fn": "run.start",
+     "set_now": 0,
+     "args": []
+    },
+    {
+     "fn": "run.on_turn_done",
+     "set_now": 5,
+     "args": [
+      "dispatch",
+      true
+     ]
+    },
+    {
+     "fn": "run.on_tick",
+     "set_now": 100,
+     "args": [
+      {
+       "$set": []
+      },
+      null
+     ]
+    },
+    {
+     "fn": "run.on_tick",
+     "set_now": 401,
+     "args": [
+      {
+       "$set": []
+      },
+      null
+     ],
+     "label": "draft wait is over"
+    },
+    {
+     "fn": "run.on_turn_done",
+     "set_now": 430,
+     "args": [
+      "fallback",
+      true
+     ]
+    },
+    {
+     "fn": "run.on_tick",
+     "set_now": 440,
+     "args": [
+      {
+       "$set": []
+      },
+      {
+       "$check": "good"
+      },
+      {
+       "$scene": "good"
+      }
+     ],
+     "label": "scene lands"
+    },
+    {
+     "fn": "run.on_editor_done",
+     "set_now": 450,
+     "args": [
+      {
+       "$": "EditorOutcome",
+       "answers": [
+        {
+         "$": "EditorAnswer",
+         "question_id": "u1",
+         "status": "yes",
+         "quote": "The harbour clock runs ten minutes slow",
+         "recommendation": ""
+        },
+        {
+         "$": "EditorAnswer",
+         "question_id": "u2",
+         "status": "yes",
+         "quote": "The harbour clock runs ten minutes slow",
+         "recommendation": ""
+        },
+        {
+         "$": "EditorAnswer",
+         "question_id": "u3",
+         "status": "yes",
+         "quote": "The harbour clock runs ten minutes slow",
+         "recommendation": ""
+        },
+        {
+         "$": "EditorAnswer",
+         "question_id": "c1",
+         "status": "yes",
+         "quote": "The harbour clock runs ten minutes slow",
+         "recommendation": "",
+         "count": 1
+        }
+       ],
+       "ms": 500,
+       "skipped": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "repair_once",
+   "calls": [
+    {
+     "fn": "prun.PrologueRun",
+     "args": [
+      {
+       "$params": {
+        "skip_premises": true,
+        "drafts": 1
+       }
+      },
+      {
+       "$now": true
+      },
+      {
+       "$ctx": {
+        "language": "en"
+       }
+      }
+     ],
+     "as": "run"
+    },
+    {
+     "fn": "run.start",
+     "set_now": 0,
+     "args": []
+    },
+    {
+     "fn": "run.on_turn_done",
+     "set_now": 30,
+     "args": [
+      "fallback",
+      true
+     ]
+    },
+    {
+     "fn": "run.on_tick",
+     "set_now": 40,
+     "args": [
+      {
+       "$set": []
+      },
+      {
+       "$check": "placeholder"
+      },
+      {
+       "$scene": "placeholder"
+      }
+     ],
+     "label": "violations"
+    },
+    {
+     "fn": "run.on_turn_done",
+     "set_now": 60,
+     "args": [
+      "repair",
+      true
+     ]
+    },
+    {
+     "fn": "run.on_tick",
+     "set_now": 70,
+     "args": [
+      {
+       "$set": []
+      },
+      {
+       "$check": "placeholder"
+      },
+      {
+       "$scene": "placeholder"
+      }
+     ],
+     "label": "still violating"
+    }
+   ]
+  },
+  {
+   "name": "editor_round_one_skipped",
+   "calls": [
+    {
+     "fn": "prun.PrologueRun",
+     "args": [
+      {
+       "$params": {
+        "skip_premises": true,
+        "drafts": 1
+       }
+      },
+      {
+       "$now": true
+      },
+      {
+       "$ctx": {
+        "language": "en"
+       }
+      }
+     ],
+     "as": "run"
+    },
+    {
+     "fn": "run.start",
+     "set_now": 0,
+     "args": []
+    },
+    {
+     "fn": "run.on_turn_done",
+     "set_now": 30,
+     "args": [
+      "fallback",
+      true
+     ]
+    },
+    {
+     "fn": "run.on_tick",
+     "set_now": 40,
+     "args": [
+      {
+       "$set": []
+      },
+      {
+       "$check": "good"
+      },
+      {
+       "$scene": "good"
+      }
+     ]
+    },
+    {
+     "fn": "run.on_editor_done",
+     "set_now": 50,
+     "args": [
+      {
+       "$": "EditorOutcome",
+       "answers": [],
+       "ms": 500,
+       "skipped": "unreachable"
+      }
+     ]
+    },
+    {
+     "fn": "prun.PrologueRun",
+     "args": [
+      {
+       "$params": {
+        "skip_premises": true,
+        "drafts": 1
+       }
+      },
+      {
+       "$now": true
+      },
+      {
+       "$ctx": {
+        "language": "en"
+       }
+      }
+     ],
+     "as": "run2"
+    },
+    {
+     "fn": "run2.start",
+     "set_now": 0,
+     "args": []
+    },
+    {
+     "fn": "run2.on_turn_done",
+     "set_now": 30,
+     "args": [
+      "fallback",
+      true
+     ]
+    },
+    {
+     "fn": "run2.on_tick",
+     "set_now": 40,
+     "args": [
+      {
+       "$set": []
+      },
+      {
+       "$check": "good"
+      },
+      {
+       "$scene": "good"
+      }
+     ]
+    },
+    {
+     "fn": "run2.on_editor_done",
+     "set_now": 50,
+     "args": [
+      {
+       "$": "EditorOutcome",
+       "answers": [
+        {
+         "$": "EditorAnswer",
+         "question_id": "u1",
+         "status": "yes",
+         "quote": "The harbour clock runs ten minutes slow",
+         "recommendation": ""
+        },
+        {
+         "$": "EditorAnswer",
+         "question_id": "u2",
+         "status": "no",
+         "quote": "The harbour clock runs ten minutes slow",
+         "recommendation": "Be more concrete."
+        },
+        {
+         "$": "EditorAnswer",
+         "question_id": "u3",
+         "status": "yes",
+         "quote": "The harbour clock runs ten minutes slow",
+         "recommendation": ""
+        },
+        {
+         "$": "EditorAnswer",
+         "question_id": "c1",
+         "status": "yes",
+         "quote": "The harbour clock runs ten minutes slow",
+         "recommendation": "",
+         "count": 1
+        }
+       ],
+       "ms": 500,
+       "skipped": null
+      }
+     ]
+    },
+    {
+     "fn": "run2.on_turn_done",
+     "set_now": 60,
+     "args": [
+      "revise",
+      true
+     ]
+    },
+    {
+     "fn": "run2.on_tick",
+     "set_now": 70,
+     "args": [
+      {
+       "$set": []
+      },
+      {
+       "$check": "placeholder"
+      },
+      {
+       "$scene": "placeholder"
+      }
+     ],
+     "label": "revision breaks check"
+    }
+   ]
+  },
+  {
+   "name": "revision_deadline",
+   "calls": [
+    {
+     "fn": "prun.PrologueRun",
+     "args": [
+      {
+       "$params": {
+        "skip_premises": true,
+        "drafts": 1
+       }
+      },
+      {
+       "$now": true
+      },
+      {
+       "$ctx": {
+        "language": "en"
+       }
+      }
+     ],
+     "as": "run"
+    },
+    {
+     "fn": "run.start",
+     "set_now": 0,
+     "args": []
+    },
+    {
+     "fn": "run.on_turn_done",
+     "set_now": 30,
+     "args": [
+      "fallback",
+      true
+     ]
+    },
+    {
+     "fn": "run.on_tick",
+     "set_now": 40,
+     "args": [
+      {
+       "$set": []
+      },
+      {
+       "$check": "good"
+      },
+      {
+       "$scene": "good"
+      }
+     ]
+    },
+    {
+     "fn": "run.on_editor_done",
+     "set_now": 50,
+     "args": [
+      {
+       "$": "EditorOutcome",
+       "answers": [
+        {
+         "$": "EditorAnswer",
+         "question_id": "u1",
+         "status": "yes",
+         "quote": "The harbour clock runs ten minutes slow",
+         "recommendation": ""
+        },
+        {
+         "$": "EditorAnswer",
+         "question_id": "u2",
+         "status": "no",
+         "quote": "The harbour clock runs ten minutes slow",
+         "recommendation": "Be more concrete."
+        },
+        {
+         "$": "EditorAnswer",
+         "question_id": "u3",
+         "status": "yes",
+         "quote": "The harbour clock runs ten minutes slow",
+         "recommendation": ""
+        },
+        {
+         "$": "EditorAnswer",
+         "question_id": "c1",
+         "status": "yes",
+         "quote": "The harbour clock runs ten minutes slow",
+         "recommendation": "",
+         "count": 1
+        }
+       ],
+       "ms": 500,
+       "skipped": null
+      }
+     ]
+    },
+    {
+     "fn": "run.on_turn_done",
+     "set_now": 60,
+     "args": [
+      "revise",
+      true
+     ]
+    },
+    {
+     "fn": "run.on_tick",
+     "set_now": 100,
+     "args": [
+      {
+       "$set": []
+      },
+      null
+     ],
+     "label": "no revision yet"
+    },
+    {
+     "fn": "run.on_tick",
+     "set_now": 575,
+     "args": [
+      {
+       "$set": []
+      },
+      null
+     ],
+     "label": "deadline passed"
+    }
+   ]
+  },
+  {
+   "name": "editor_disabled_and_late",
+   "calls": [
+    {
+     "fn": "prun.PrologueRun",
+     "args": [
+      {
+       "$params": {
+        "skip_premises": true,
+        "editor_rounds": 0
+       }
+      },
+      {
+       "$now": true
+      },
+      {
+       "$ctx": {
+        "language": "en"
+       }
+      }
+     ],
+     "as": "run"
+    },
+    {
+     "fn": "run.start",
+     "set_now": 0,
+     "args": []
+    },
+    {
+     "fn": "run.on_turn_done",
+     "set_now": 5,
+     "args": [
+      "dispatch",
+      true
+     ]
+    },
+    {
+     "fn": "run.on_tick",
+     "set_now": 20,
+     "args": [
+      {
+       "$set": [
+        1,
+        2
+       ]
+      },
+      null
+     ]
+    },
+    {
+     "fn": "run.on_turn_done",
+     "set_now": 25,
+     "args": [
+      "pick",
+      true
+     ]
+    },
+    {
+     "fn": "run.on_tick",
+     "set_now": 30,
+     "args": [
+      {
+       "$set": []
+      },
+      {
+       "$check": "good"
+      },
+      {
+       "$scene": "good"
+      }
+     ]
+    },
+    {
+     "fn": "prun.PrologueRun",
+     "args": [
+      {
+       "$params": {
+        "skip_premises": true,
+        "drafts": 1
+       }
+      },
+      {
+       "$now": true
+      },
+      {
+       "$ctx": {
+        "language": "en"
+       }
+      }
+     ],
+     "as": "run2"
+    },
+    {
+     "fn": "run2.start",
+     "set_now": 0,
+     "args": []
+    },
+    {
+     "fn": "run2.on_turn_done",
+     "set_now": 30,
+     "args": [
+      "fallback",
+      true
+     ]
+    },
+    {
+     "fn": "run2.on_tick",
+     "set_now": 545,
+     "args": [
+      {
+       "$set": []
+      },
+      {
+       "$check": "good"
+      },
+      {
+       "$scene": "good"
+      }
+     ],
+     "label": "editor too late"
+    }
+   ]
+  },
+  {
+   "name": "failures_and_giveup",
+   "calls": [
+    {
+     "fn": "prun.PrologueRun",
+     "args": [
+      {
+       "$params": {
+        "skip_premises": true
+       }
+      },
+      {
+       "$now": true
+      },
+      {
+       "$ctx": {
+        "language": "en"
+       }
+      }
+     ],
+     "as": "run"
+    },
+    {
+     "fn": "run.start",
+     "set_now": 0,
+     "args": []
+    },
+    {
+     "fn": "run.on_turn_done",
+     "set_now": 45,
+     "args": [
+      "dispatch",
+      false
+     ],
+     "label": "dispatch failed"
+    },
+    {
+     "fn": "run.on_turn_done",
+     "set_now": 170,
+     "args": [
+      "fallback",
+      false
+     ],
+     "label": "fallback failed, retry"
+    },
+    {
+     "fn": "run.on_turn_done",
+     "set_now": 300,
+     "args": [
+      "fallback",
+      false
+     ],
+     "label": "fallback failed again"
+    },
+    {
+     "fn": "run.on_tick",
+     "set_now": 400,
+     "args": [
+      {
+       "$set": []
+      },
+      null
+     ],
+     "label": "waiting"
+    },
+    {
+     "fn": "run.on_tick",
+     "set_now": 395,
+     "args": [
+      {
+       "$set": []
+      },
+      null
+     ],
+     "label": "late"
+    },
+    {
+     "fn": "run.on_tick",
+     "set_now": 601,
+     "args": [
+      {
+       "$set": []
+      },
+      null
+     ],
+     "label": "giveup"
+    },
+    {
+     "fn": "run.on_tick",
+     "set_now": 610,
+     "args": [
+      {
+       "$set": []
+      },
+      null
+     ],
+     "label": "after giveup"
+    }
+   ]
+  },
+  {
+   "name": "premise_step_failures",
+   "calls": [
+    {
+     "fn": "prun.PrologueRun",
+     "args": [
+      {
+       "$params": {}
+      },
+      {
+       "$now": true
+      },
+      {
+       "$ctx": {
+        "language": "en"
+       }
+      }
+     ],
+     "as": "run"
+    },
+    {
+     "fn": "run.start",
+     "set_now": 0,
+     "args": []
+    },
+    {
+     "fn": "run.on_turn_done",
+     "set_now": 30,
+     "args": [
+      "premises",
+      false
+     ],
+     "label": "premises turn failed"
+    },
+    {
+     "fn": "prun.PrologueRun",
+     "args": [
+      {
+       "$params": {}
+      },
+      {
+       "$now": true
+      },
+      {
+       "$ctx": {
+        "language": "en"
+       }
+      }
+     ],
+     "as": "run2"
+    },
+    {
+     "fn": "run2.start",
+     "set_now": 0,
+     "args": []
+    },
+    {
+     "fn": "run2.on_turn_done",
+     "set_now": 30,
+     "args": [
+      "premises",
+      true
+     ]
+    },
+    {
+     "fn": "run2.on_premises_read",
+     "set_now": 31,
+     "args": [
+      ""
+     ],
+     "label": "nothing written"
+    },
+    {
+     "fn": "prun.PrologueRun",
+     "args": [
+      {
+       "$params": {}
+      },
+      {
+       "$now": true
+      },
+      {
+       "$ctx": {
+        "language": "en"
+       }
+      }
+     ],
+     "as": "run3"
+    },
+    {
+     "fn": "run3.start",
+     "set_now": 0,
+     "args": []
+    },
+    {
+     "fn": "run3.on_turn_done",
+     "set_now": 30,
+     "args": [
+      "premises",
+      true
+     ]
+    },
+    {
+     "fn": "run3.on_premises_read",
+     "set_now": 31,
+     "args": [
+      "## First idea\nid: 1\ngenre: Satire\nfuture: Every tide gets a signed permit.\nconflict: The keeper refuses to sign for the sea.\nroles: Keeper, Ferryman\nfirst_deviation: The permit office moves onto the pier.\nending: The bell rings without a permit.\nquote: The harbour clock runs ten minutes slow\nquote: Nobody counts the lanterns anymore\n\n## Second idea\nid: 2\ngenre: Premiere\nfuture: A new channel is opened for one night.\nconflict: The cartographer wants it named, the ferryman wants it quiet.\nroles: Cartographer, Ferryman\nending: Nobody says the name.\nquote: The official map leaves out a whole channel\n\n## Third idea\nid: 3\ngenre: Satire\nfuture: The lantern count becomes a national sport.\nconflict: Counting is forbidden after dusk.\nroles: Keeper\n\n## A stray heading without a genre\nnote: this block is noise\n\n## Fifth idea\ngenre: Partnerschaft\nfuture: Two boats share one rope.\nconflict: Only one knot can hold.\nroles: Ferryman, Cartographer\n"
+     ]
+    },
+    {
+     "fn": "run3.on_premise_check_done",
+     "set_now": 40,
+     "args": [
+      {
+       "$": "PremiseCheckOutcome",
+       "premises": [],
+       "skipped": "invalid_json"
+      }
+     ],
+     "label": "checker produced nothing"
+    },
+    {
+     "fn": "prun.PrologueRun",
+     "args": [
+      {
+       "$params": {}
+      },
+      {
+       "$now": true
+      },
+      {
+       "$ctx": {
+        "language": "en"
+       }
+      }
+     ],
+     "as": "run4"
+    },
+    {
+     "fn": "run4.start",
+     "set_now": 0,
+     "args": []
+    },
+    {
+     "fn": "run4.on_turn_done",
+     "set_now": 30,
+     "args": [
+      "premises",
+      true
+     ]
+    },
+    {
+     "fn": "ppm.parse_premises",
+     "args": [
+      "## First idea\nid: 1\ngenre: Satire\nfuture: Every tide gets a signed permit.\nconflict: The keeper refuses to sign for the sea.\nroles: Keeper, Ferryman\nfirst_deviation: The permit office moves onto the pier.\nending: The bell rings without a permit.\nquote: The harbour clock runs ten minutes slow\nquote: Nobody counts the lanterns anymore\n\n## Second idea\nid: 2\ngenre: Premiere\nfuture: A new channel is opened for one night.\nconflict: The cartographer wants it named, the ferryman wants it quiet.\nroles: Cartographer, Ferryman\nending: Nobody says the name.\nquote: The official map leaves out a whole channel\n\n## Third idea\nid: 3\ngenre: Satire\nfuture: The lantern count becomes a national sport.\nconflict: Counting is forbidden after dusk.\nroles: Keeper\n\n## A stray heading without a genre\nnote: this block is noise\n\n## Fifth idea\ngenre: Partnerschaft\nfuture: Two boats share one rope.\nconflict: Only one knot can hold.\nroles: Ferryman, Cartographer\n"
+     ],
+     "as": "premises"
+    },
+    {
+     "fn": "run4.on_premise_check_done",
+     "set_now": 40,
+     "args": [
+      {
+       "$": "PremiseCheckOutcome",
+       "premises": {
+        "$ref": "premises"
+       },
+       "ranking": [
+        {
+         "premise": "1",
+         "keep": true
+        },
+        {
+         "premise": "3",
+         "keep": true
+        },
+        {
+         "premise": "2",
+         "keep": false
+        }
+       ],
+       "skipped": null
+      }
+     ],
+     "label": "next best"
+    }
+   ]
+  },
+  {
+   "name": "single_draft_start_and_turns",
+   "calls": [
+    {
+     "fn": "prun.PrologueRun",
+     "args": [
+      {
+       "$params": {
+        "drafts": 1
+       }
+      },
+      {
+       "$now": true
+      },
+      {
+       "$ctx": {
+        "language": "en"
+       }
+      }
+     ],
+     "as": "run"
+    },
+    {
+     "fn": "run.start",
+     "set_now": 0,
+     "args": []
+    },
+    {
+     "fn": "prun.turns_for",
+     "args": [
+      "en"
+     ],
+     "label": "turns en"
+    },
+    {
+     "fn": "prun.turns_for",
+     "args": [
+      "de"
+     ],
+     "label": "turns de"
+    },
+    {
+     "fn": "prun.turns_for",
+     "args": [
+      "bg"
+     ],
+     "label": "turns fallback to de"
+    },
+    {
+     "fn": "prun._parse_kv",
+     "args": [
+      "a: 1\nbroken\n b : two "
+     ]
+    },
+    {
+     "fn": "prun._parse_sections",
+     "args": [
+      "## x\nline\n\n## y\nz"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "profile_orchestrated_run",
+   "calls": [
+    {
+     "fn": "prof.ProfileOrchestratedRun",
+     "args": [
+      {
+       "$params": {}
+      },
+      {
+       "$now": true
+      },
+      {
+       "$ctx": {
+        "language": "en"
+       }
+      }
+     ],
+     "as": "run"
+    },
+    {
+     "fn": "run.start",
+     "set_now": 0,
+     "args": []
+    },
+    {
+     "fn": "run.on_turn_done",
+     "set_now": 5,
+     "args": [
+      "start",
+      true
+     ]
+    },
+    {
+     "fn": "run.on_tick",
+     "set_now": 50,
+     "args": [
+      {
+       "$set": []
+      },
+      null
+     ],
+     "label": "waiting"
+    },
+    {
+     "fn": "run.on_tick",
+     "set_now": 400,
+     "args": [
+      {
+       "$set": []
+      },
+      null
+     ],
+     "label": "late"
+    },
+    {
+     "fn": "run.on_tick",
+     "set_now": 420,
+     "args": [
+      {
+       "$set": []
+      },
+      {
+       "$check": "good"
+      }
+     ],
+     "label": "scene appears"
+    },
+    {
+     "fn": "run.on_tick",
+     "set_now": 430,
+     "args": [
+      {
+       "$set": []
+      },
+      null
+     ],
+     "label": "finished"
+    },
+    {
+     "fn": "prof.ProfileOrchestratedRun",
+     "args": [
+      {
+       "$params": {}
+      },
+      {
+       "$now": true
+      },
+      {
+       "$ctx": {
+        "language": "en"
+       }
+      }
+     ],
+     "as": "run2"
+    },
+    {
+     "fn": "run2.start",
+     "set_now": 0,
+     "args": []
+    },
+    {
+     "fn": "run2.on_turn_done",
+     "set_now": 10,
+     "args": [
+      "start",
+      false
+     ],
+     "label": "turn failed"
+    },
+    {
+     "fn": "prof.ProfileOrchestratedRun",
+     "args": [
+      {
+       "$params": {}
+      },
+      {
+       "$now": true
+      },
+      {
+       "$ctx": {
+        "language": "en"
+       }
+      }
+     ],
+     "as": "run3"
+    },
+    {
+     "fn": "run3.start",
+     "set_now": 0,
+     "args": []
+    },
+    {
+     "fn": "run3.on_turn_done",
+     "set_now": 10,
+     "args": [
+      "start",
+      true
+     ]
+    },
+    {
+     "fn": "run3.on_tick",
+     "set_now": 601,
+     "args": [
+      {
+       "$set": []
+      },
+      null
+     ],
+     "label": "giveup"
+    },
+    {
+     "fn": "run3.on_editor_done",
+     "args": [
+      null
+     ]
+    },
+    {
+     "fn": "run3.on_drafts_read",
+     "args": [
+      {}
+     ]
+    },
+    {
+     "fn": "run3.on_select_editor_done",
+     "args": [
+      null
+     ]
+    },
+    {
+     "fn": "run3.on_pairwise_done",
+     "args": [
+      null
+     ]
+    }
+   ]
+  }
+ ]
+}

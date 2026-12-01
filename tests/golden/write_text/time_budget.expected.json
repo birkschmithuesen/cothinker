@@ -1,0 +1,61 @@
+{
+ "bad_marker": {
+  "calls": [
+   {
+    "label": "garbage marker",
+    "result": 600.0
+   },
+   {
+    "label": "small budget no clock",
+    "result": true
+   }
+  ]
+ },
+ "marker": {
+  "calls": [
+   {
+    "label": "no marker",
+    "result": 600.0
+   },
+   {
+    "label": "ptime.mark_start",
+    "result": null
+   },
+   {
+    "label": "at start",
+    "result": 600.0
+   },
+   {
+    "label": "later",
+    "result": 359.5
+   },
+   {
+    "label": "plenty left",
+    "result": false
+   },
+   {
+    "label": "exactly the floor",
+    "result": false
+   },
+   {
+    "label": "below the floor",
+    "result": true
+   },
+   {
+    "label": "custom floor",
+    "result": false
+   },
+   {
+    "label": "restart",
+    "result": null
+   },
+   {
+    "label": "negative",
+    "result": 50.0
+   }
+  ],
+  "files": {
+   "tisch-01/.prolog-start": "250.0"
+  }
+ }
+}
