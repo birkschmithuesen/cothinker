@@ -13,6 +13,13 @@ level-2 orders a prompt carries: for every `AUFTRAG <id>: ...` line, the
 first needle found in that line contributes its action with `"order": <id>`
 added. The ids depend on how the decider's results split across turns, so
 a fixed reply could not name them.
+
+FAKE_WORKER_SCRIPT (a path to a JSONL file) answers with recorded replies:
+every line that carries an `agent` object answers the first turn whose
+prompt contains that line's `text`, once. A turn that matches several lines
+gets their replies merged in file order; a turn that matches none gets an
+empty answer (a run without a change). The zero-key demo's invented meeting
+(`deploy/demo/meeting.jsonl`) is such a file.
 """
 import json
 import os
@@ -51,8 +58,45 @@ def order_reply(prompt: str, actions: dict, verlauf=()) -> str:
     }, ensure_ascii=False) + "\n```"
 
 
+REPLY_KEYS = ("verlauf", "entscheidungen", "aufgaben", "offene_fragen", "buehne")
+
+
+def load_script(path: str) -> list:
+    """`[(text, agent_reply), ...]` from a FAKE_WORKER_SCRIPT file, in file
+    order; lines without an `agent` object are skipped."""
+    entries = []
+    with open(path, encoding="utf-8") as fh:
+        for raw in fh:
+            raw = raw.strip()
+            if not raw:
+                continue
+            line = json.loads(raw)
+            if isinstance(line.get("agent"), dict) and line.get("text"):
+                entries.append((str(line["text"]), line["agent"]))
+    return entries
+
+
+def script_reply(prompt: str, entries: list, used: set) -> str:
+    """The merged recorded reply for one turn; marks the entries it used."""
+    merged = {key: [] for key in REPLY_KEYS}
+    hit = False
+    for i, (text, agent) in enumerate(entries):
+        if i in used or text not in prompt:
+            continue
+        used.add(i)
+        hit = True
+        for key in REPLY_KEYS:
+            merged[key].extend(agent.get(key) or [])
+    if not hit:
+        return ""
+    return "```json\n" + json.dumps(merged, ensure_ascii=False) + "\n```"
+
+
 def main() -> int:
     log_path = os.environ.get("FAKE_WORKER_LOG", "")
+    script_path = os.environ.get("FAKE_WORKER_SCRIPT", "")
+    script = load_script(script_path) if script_path else None
+    used: set = set()
     order_actions = json.loads(os.environ.get("FAKE_WORKER_ORDER_ACTIONS")
                                or "null")
     order_verlauf = json.loads(os.environ.get("FAKE_WORKER_ORDER_VERLAUF")
@@ -77,9 +121,13 @@ def main() -> int:
         if log_path:
             with open(log_path, "a", encoding="utf-8") as f:
                 f.write(json.dumps(msg, ensure_ascii=False) + "\n")
-        reply = (order_reply(str(msg.get("prompt") or ""), order_actions,
-                             order_verlauf)
-                 if isinstance(order_actions, dict) else final)
+        prompt = str(msg.get("prompt") or "")
+        if script is not None:
+            reply = script_reply(prompt, script, used)
+        elif isinstance(order_actions, dict):
+            reply = order_reply(prompt, order_actions, order_verlauf)
+        else:
+            reply = final
         send({"type": "result", "id": msg.get("id"), "ok": True,
               "failed": False, "partial": False, "final": reply,
               "usage": {"input_tokens": 0, "output_tokens": 0},
