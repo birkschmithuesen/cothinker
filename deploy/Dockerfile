@@ -34,6 +34,6 @@ RUN set -eu; \
 
 COPY . .
 RUN useradd --create-home --uid 10001 cothinker \
- && mkdir -p /data /models \
- && chown cothinker /data /models
+ && mkdir -p /data /models stt/logs \
+ && chown cothinker /data /models stt/logs
 USER cothinker
