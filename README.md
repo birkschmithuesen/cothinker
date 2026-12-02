@@ -18,6 +18,23 @@ essentials, keep it clear, and leave room to think. Empty space on the
 page is not unused space — a full page takes the thinking away from the
 group by filling it with reading.
 
+## Architecture at a glance
+
+![CoThinker architecture: foundation, headless core with the five APIs, blocks, method templates, surfaces, instances](docs/architecture/arch-en-v3.png)
+
+**How to read it.** Read from the bottom up: each layer only depends on the
+layers below it. The *foundation* is the agent runtime. The *headless core*
+(`shared/`, `gateway/`, `stt/`) runs a session and exposes five APIs (STT,
+Agent, Surface, Module, Instance). *Blocks* (`blocks/`) are the small units
+that do the actual work; a *method template* (`templates/`) is just a TOML
+list of blocks, phases and rules; *surfaces* (`surfaces/`, `stage/`) show the
+result to people; an *instance* (a private repository) picks a template and
+surfaces and adds its own content. Solid boxes are built on `main`; dashed,
+hatched boxes marked TARGET are planned and not built yet. The HTML source
+is [`arch-en-v3.html`](docs/architecture/arch-en-v3.html); regenerate the PNG
+with `python3 docs/architecture/render_png.py`. More detail:
+[`docs/architecture/target.md`](docs/architecture/target.md).
+
 ## The idea in three sentences
 
 1. **Listen without being in the way.** Speech becomes text, text becomes
@@ -97,6 +114,27 @@ example instance contains and why.
 | see a complete, invented instance | [`instances/example/README.md`](instances/example/README.md) |
 | build a surface (screen, room display, phone view) | [`docs/contributing-surfaces.md`](docs/contributing-surfaces.md) |
 | follow what is being built, in plain words | [progress reports](https://cothinker.eu/dev/) |
+
+## API docs
+
+The surface APIs are generated from code and committed
+(`surfaces/contract/openapi.json` + `asyncapi.yaml`, and
+`surfaces/operator/openapi.json` + `asyncapi.yaml`). A GitHub Pages workflow
+renders them on every push to `main` as static, browsable pages, so you can
+read them without starting anything:
+
+- Surface contract (participant / room): [REST](https://birkschmithuesen.github.io/cothinker/contract/openapi.html) · [events](https://birkschmithuesen.github.io/cothinker/contract/asyncapi/index.html)
+- Operator contract: [REST](https://birkschmithuesen.github.io/cothinker/operator/openapi.html) · [events](https://birkschmithuesen.github.io/cothinker/operator/asyncapi/index.html)
+
+For the interactive `/docs` (Swagger UI) on your own machine, start the
+fixture server:
+
+```bash
+python -m surfaces.contract --fixtures meeting
+```
+
+and open <http://127.0.0.1:8000/docs>. See
+[`docs/surface-contract.md`](docs/surface-contract.md) for the contract itself.
 
 ## Repo map
 
