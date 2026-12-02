@@ -79,7 +79,32 @@ in [`docs/architecture.md`](docs/architecture.md).
 
 ## Quickstart
 
-Clone the repository, then run the instance loader's format check against
+With only Docker installed:
+
+```bash
+git clone https://github.com/birkschmithuesen/cothinker.git
+cd cothinker
+docker compose up
+```
+
+No accounts, no keys. The first start builds one image; then an invented
+meeting is replayed through the real pipeline (speech-to-text API,
+minutes, stage) with recorded agent answers. The start log prints the
+link to open, for example
+`CoThinker is running. Open the stage: http://localhost:8020/?t=...`.
+The surface contract API is at <http://localhost:8092/docs>, and the
+operator console's link is in the log as well. Everything listens on
+`127.0.0.1` only. `docker compose down -v` stops it and removes the demo
+data.
+
+A language model of your choice, a speech-to-text engine of your choice
+and a self-hosted video call are each one optional profile plus a few
+lines in `.env` (copy `.env.example`). See
+[`docs/self-hosting.md`](docs/self-hosting.md).
+
+### Without Docker
+
+Run the instance loader's format check against
 `instances/example/` — a fully invented instance that exists for exactly
 this purpose, with no real deployment's content in it:
 
@@ -110,6 +135,7 @@ example instance contains and why.
 
 | You want to… | Read |
 |---|---|
+| run CoThinker with your own model, speech-to-text engine or video call | [`docs/self-hosting.md`](docs/self-hosting.md) |
 | understand how CoThinker talks to its agent and to speech-to-text | [`docs/architecture.md`](docs/architecture.md) |
 | understand the instance directory format (configuration and content for one deployment) | [`docs/instance-format.md`](docs/instance-format.md) |
 | understand the module format (optional, pluggable session behaviour) | [`docs/module-format.md`](docs/module-format.md) |
@@ -156,6 +182,7 @@ docs/        architecture, ADRs (docs/adr), format and contract documents
 scripts/     operator and CI scripts: ADR/DCO checks, acceptance runners, probes
 publish/     publish-gate configuration: denylist, allowlist, export paths
 tools/       repo maintenance tooling (inventory classifier, publish checks)
+deploy/      the Docker Compose stack's entry points (compose.yaml, .env.example)
 tests/       the root test suite: python3 -m pytest -q
 ```
 
