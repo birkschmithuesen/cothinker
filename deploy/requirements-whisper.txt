@@ -1,0 +1,2 @@
+# STT_ENGINE=whisper-local: the stt image's local Whisper (CPU, int8).
+faster-whisper==1.2.1
