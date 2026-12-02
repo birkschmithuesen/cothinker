@@ -9,7 +9,7 @@ EXPECTED = {
     "control": "No projects available.", "services": "No services reported.",
     "meeting": "Nobody in the meeting.", "stt": "Speech recognition not connected.",
     "session": "No session running.", "session-agenda": "No agenda.",
-    "call": "No call yet.", "errors": "No errors.",
+    "call": "No call yet.", "errors": "No errors.", "config": "No configuration reported.",
 }
 
 
