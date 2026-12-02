@@ -250,7 +250,34 @@ def inprocess_subject(scenario):
         session.close()
 
 
-BUILTIN_SUBJECTS = {"sse": sse_subject, "inprocess": inprocess_subject}
+# ----------------------------------------------- built-in subjects: replay engine
+REPLAY_LINES = {
+    "utterance": [{"t_start": 0.0, "t_end": 0.8, "speaker": "S1", "text": "Hello everyone"}],
+    "two_speakers": [
+        {"t_start": 0.0, "t_end": 1.0, "speaker": "S1", "text": "one"},
+        {"t_start": 1.2, "t_end": 2.0, "speaker": "S2", "text": "two"},
+    ],
+    "end": [],
+}
+
+
+@contextlib.contextmanager
+def replay_subject(scenario):
+    """The `replay` engine (deploy/replay_stt.py, ADR 0028) over `SseSource`."""
+    from deploy.replay_stt import serve_lines
+    server = serve_lines(REPLAY_LINES[scenario], host="127.0.0.1", port=0,
+                         speed=20.0, hold_open=False)
+    try:
+        cfg = SttConfig(transport="sse", url=f"http://127.0.0.1:{server.server_address[1]}",
+                        read_timeout_s=5.0)
+        yield open_stt(cfg)
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+BUILTIN_SUBJECTS = {"sse": sse_subject, "inprocess": inprocess_subject,
+                    "replay": replay_subject}
 
 
 def resolve_outside(value: str):
