@@ -337,6 +337,7 @@ shared/phases.py                                                                
 shared/session_runtime.py                                                         core:session
 shared/profiles.py                                                                core:instance
 shared/templates.py                                                               core:instance
+shared/stack_config.py                                                            core:instance
 shared/speechmatics.py                                                            stt:engine-speechmatics
 shared/surface.py                                                                  core:surface-api
 shared/text.py                                                                    surface:stage
