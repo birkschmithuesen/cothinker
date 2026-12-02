@@ -123,8 +123,8 @@ The surface APIs are generated from code and committed
 renders them on every push to `main` as static, browsable pages, so you can
 read them without starting anything:
 
-- Surface contract (participant / room): [REST](https://birkschmithuesen.github.io/cothinker/contract/openapi.html) · [events](https://birkschmithuesen.github.io/cothinker/contract/asyncapi/index.html)
-- Operator contract: [REST](https://birkschmithuesen.github.io/cothinker/operator/openapi.html) · [events](https://birkschmithuesen.github.io/cothinker/operator/asyncapi/index.html)
+- Surface contract (participant / room): [REST](https://birkschmithuesen.github.io/cothinker/contract/openapi.html) · [events](https://birkschmithuesen.github.io/cothinker/contract/asyncapi.html)
+- Operator contract: [REST](https://birkschmithuesen.github.io/cothinker/operator/openapi.html) · [events](https://birkschmithuesen.github.io/cothinker/operator/asyncapi.html)
 
 For the interactive `/docs` (Swagger UI) on your own machine, start the
 fixture server:

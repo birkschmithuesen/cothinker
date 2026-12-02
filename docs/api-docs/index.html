@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CoThinker — API documentation</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 42rem; margin: 3rem auto; padding: 0 1rem; line-height: 1.5; }
+    code { background: #f2f2f2; padding: 0 .25em; }
+  </style>
+</head>
+<body>
+  <h1>CoThinker — API documentation</h1>
+  <p>Static pages rendered from the OpenAPI and AsyncAPI files committed in the
+  repository. Nothing here talks to a running server.</p>
+  <h2>Surface contract (participant / room)</h2>
+  <ul>
+    <li><a href="contract/openapi.html">REST API (OpenAPI)</a> · <a href="contract/openapi.json">openapi.json</a></li>
+    <li><a href="contract/asyncapi.html">Events (AsyncAPI)</a> · <a href="contract/asyncapi.yaml">asyncapi.yaml</a></li>
+  </ul>
+  <h2>Operator contract</h2>
+  <ul>
+    <li><a href="operator/openapi.html">REST API (OpenAPI)</a> · <a href="operator/openapi.json">openapi.json</a></li>
+    <li><a href="operator/asyncapi.html">Events (AsyncAPI)</a> · <a href="operator/asyncapi.yaml">asyncapi.yaml</a></li>
+  </ul>
+  <p>Source: <a href="https://github.com/birkschmithuesen/cothinker">github.com/birkschmithuesen/cothinker</a>.
+  For the interactive <code>/docs</code> on your machine run
+  <code>python -m surfaces.contract --fixtures meeting</code>.</p>
+</body>
+</html>

@@ -6,7 +6,7 @@ One-off and operator scripts: the pre-commit leak guard, ADR and DCO checks used
 
 ## API / entry points
 
-`check_adr_immutable.py`, `check_dco.py`, `pre-commit-leak-guard.sh`, `acceptance-run.py`, `demo-stage.py`, `extract-session-fixture.py`, `measure-*.py` probes.
+`build-api-docs.sh` (renders the committed OpenAPI/AsyncAPI files as static pages; used by the Pages workflow), `check_adr_immutable.py`, `check_dco.py`, `pre-commit-leak-guard.sh`, `acceptance-run.py`, `demo-stage.py`, `extract-session-fixture.py`, `measure-*.py` probes.
 
 ## Governing ADR
 

@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# CoThinker — render the committed API specs as static pages
+# Copyright (C) 2026 Birk Schmithuesen
+#
+# This program is free software: you can redistribute it and/or modify it
+# under the terms of the GNU Affero General Public License, version 3.
+# It is provided WITHOUT ANY WARRANTY. See LICENSE.
+#
+# Usage: scripts/build-api-docs.sh <out-dir>
+#
+# Renders surfaces/{contract,operator}/openapi.json with Redoc (a
+# self-contained HTML file) and surfaces/{contract,operator}/asyncapi.yaml
+# with the AsyncAPI React component's standalone bundle, copied next to the
+# pages. The result is plain static files: no server, no CDN at read time.
+# Used by .github/workflows/api-docs-pages.yml; runs the same way locally.
+set -euo pipefail
+
+REDOCLY_CLI_VERSION="1.34.5"
+ASYNCAPI_REACT_COMPONENT_VERSION="2.6.5"
+
+out="${1:?usage: scripts/build-api-docs.sh <out-dir>}"
+repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+
+mkdir -p "$out/assets/asyncapi"
+cp "$repo/docs/api-docs/index.html" "$out/index.html"
+
+npm install --prefix "$work" --no-audit --no-fund --ignore-scripts \
+  "@asyncapi/react-component@${ASYNCAPI_REACT_COMPONENT_VERSION}" >/dev/null
+bundle="$work/node_modules/@asyncapi/react-component"
+cp "$bundle/browser/standalone/index.js" "$out/assets/asyncapi/standalone.js"
+cp "$bundle/browser/standalone/index.js.LICENSE.txt" "$out/assets/asyncapi/standalone.js.LICENSE.txt"
+cp "$bundle/styles/default.min.css" "$out/assets/asyncapi/default.min.css"
+
+for api in contract operator; do
+  mkdir -p "$out/$api"
+  npx --yes "@redocly/cli@${REDOCLY_CLI_VERSION}" build-docs \
+    "$repo/surfaces/$api/openapi.json" -o "$out/$api/openapi.html"
+  cp "$repo/surfaces/$api/openapi.json" "$out/$api/openapi.json"
+  cp "$repo/surfaces/$api/asyncapi.yaml" "$out/$api/asyncapi.yaml"
+  python3 "$repo/scripts/asyncapi_for_docs.py" \
+    "$repo/surfaces/$api/asyncapi.yaml" "$out/$api/asyncapi.render.yaml"
+  cp "$repo/docs/api-docs/asyncapi.html" "$out/$api/asyncapi.html"
+done
+
+touch "$out/.nojekyll"
+echo "wrote static API docs to $out"
