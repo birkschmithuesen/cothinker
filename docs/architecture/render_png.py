@@ -36,7 +36,7 @@ def main() -> int:
         page.goto(html.as_uri())
         page.screenshot(path=str(png), full_page=True)
         browser.close()
-    record = {"html_sha256": sha256(html), "png_sha256": sha256(png)}
+    record = {"html_sha256": "sha256:" + sha256(html), "png_sha256": "sha256:" + sha256(png)}  # prefix: bare hex trips detect-secrets
     (HERE / f"{NAME}.render.json").write_text(json.dumps(record, indent=2) + "\n")
     print(f"wrote {png.name} and {NAME}.render.json")
     return 0

@@ -28,11 +28,11 @@ def sha256(path: Path) -> str:
 
 def test_png_was_rendered_from_the_committed_html():
     record = json.loads((ARCH / "arch-en-v3.render.json").read_text())
-    assert record["html_sha256"] == sha256(ARCH / "arch-en-v3.html"), (
+    assert record["html_sha256"] == "sha256:" + sha256(ARCH / "arch-en-v3.html"), (
         "the HTML changed after the last render: run "
         "`python3 docs/architecture/render_png.py`"
     )
-    assert record["png_sha256"] == sha256(ARCH / "arch-en-v3.png"), (
+    assert record["png_sha256"] == "sha256:" + sha256(ARCH / "arch-en-v3.png"), (
         "the PNG changed without a render: run `python3 docs/architecture/render_png.py`"
     )
 
