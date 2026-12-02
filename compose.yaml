@@ -45,6 +45,7 @@ services:
       interval: 3s
       timeout: 5s
       retries: 40
+      start_period: 600s
     depends_on:
       whisper-models:
         condition: service_completed_successfully
@@ -134,6 +135,8 @@ services:
       - ./deploy/hermes/config.yaml:/opt/data/config.yaml:ro
     expose:
       - "8642"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     healthcheck:
       test: ["CMD", "python3", "-c", "import socket; socket.create_connection(('127.0.0.1', 8642), 3)"]
       interval: 5s

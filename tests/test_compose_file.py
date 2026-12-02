@@ -73,6 +73,21 @@ def test_publishing_the_hermes_port_fails_the_rule():
     assert "hermes" in set(cc.published(mutated)) - MAY_PUBLISH
 
 
+# ------------------------------------------------------------ reachability
+def _seconds(text: str) -> int:
+    return int(text[:-1]) * {"s": 1, "m": 60}[text[-1]]
+
+
+def test_stt_waits_for_a_first_start_model_download_before_counting_retries():
+    health = COMPOSE["services"]["stt"]["healthcheck"]
+    assert _seconds(health["start_period"]) >= 600
+
+
+def test_hermes_reaches_a_model_server_on_the_docker_host():
+    hermes = COMPOSE["services"]["hermes"]
+    assert "host.docker.internal:host-gateway" in hermes["extra_hosts"]
+
+
 # -------------------------------------------------- .env.example completeness
 def test_compose_reads_exactly_the_variables_of_env_example():
     names = set(cc.interpolations(COMPOSE_TEXT))
