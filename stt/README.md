@@ -6,7 +6,7 @@ The bundled speech-to-text module: audio sources in, sentence-level events out. 
 
 ## API / entry points
 
-`fundusapps/stt_server/` (the server: `app.py`, `__main__.py`, VAD, `backends/`), `fundusapps/bbb_tap/` (a tap that feeds a web-conference's audio), `fundusapps/common/`, `pipeline/speaker_labels/` (speaker labelling and enrolment).
+`fundusapps/stt_server/` (the server: `stt/fundusapps/stt_server/app.py`, `stt/fundusapps/stt_server/__main__.py`, VAD, `backends/`), `fundusapps/bbb_tap/` (a tap that feeds a web-conference's audio), `fundusapps/common/`, `pipeline/speaker_labels/` (speaker labelling and enrolment).
 
 ## Governing ADR
 
