@@ -1,0 +1,23 @@
+# speaking-share
+
+## What it does
+
+Tracks each speaker's share of the talking time and how long each person held the floor, and emits the share as a view intent on ticks.
+
+## API / entry points
+
+Block class exported from `__init__.py`, following the block contract in `shared/blocks.py`; `talk_share.py` (`TalkShareTracker`) and `room_talk_time.py` (`RoomTalkTime`); consumes `utterance`, `tick` and speaker-queue `block_output` events.
+
+## Governing ADR
+
+[0008](../../docs/adr/0008-everything-that-works-is-a-block.md) (everything that works is a block), [0010](../../docs/adr/0010-reflect-first-template.md) (reflect first template)
+
+## Run its tests
+
+```bash
+python3 -m pytest -q blocks/speaking_share/tests
+```
+
+## Start here
+
+`blocks/speaking_share/talk_share.py`

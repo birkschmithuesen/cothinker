@@ -101,16 +101,30 @@ example instance contains and why.
 ## Repo map
 
 ```
+blocks/      building blocks: small units with a fixed API, one folder each
+templates/   method templates (reflect, inscribe): blocks + phases + rules, TOML only
+surfaces/    surfaces (screens, phones, room display), the surface contract, design tokens
 gateway/     speech-block building, agent orchestration, the stage's state rules
 stage/       the website: server + HTML/CSS/JS
 graph/       builds a note graph from a project's markdown notes
-stt/         the bundled speech-to-text server
-shared/      the instance and module seams, and other shared building blocks
+stt/         the bundled speech-to-text server (own test suite)
+shared/      the core's seams (block, module, template, surface, instance) and runtime
 modules/     optional, pluggable units of session behaviour
 instances/   one directory per deployment: configuration and content, no code
+demo/        a runnable demo session and its acceptance material
+docs/        architecture, ADRs (docs/adr), format and contract documents
+scripts/     operator and CI scripts: ADR/DCO checks, acceptance runners, probes
+publish/     publish-gate configuration: denylist, allowlist, export paths
 tools/       repo maintenance tooling (inventory classifier, publish checks)
-tests/       python3 tests/all.py -- standard library only
+tests/       the root test suite: python3 -m pytest -q
 ```
+
+Every module folder (blocks, surfaces, templates, modules, `stt/`,
+`gateway/`, `stage/`, `graph/`, `shared/`, `tools/`, `scripts/`) has its own
+`README.md` with the same five headings; the template is
+[`docs/module-readme-template.md`](docs/module-readme-template.md). A test
+fails when a top-level folder is missing from this map or a module README
+misses a heading.
 
 ## License and contributing
 

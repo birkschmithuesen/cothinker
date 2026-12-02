@@ -1,4 +1,28 @@
-# Room display (issue #173)
+# Room display
+
+## What it does
+
+Generic 16:9 room surface against the surface contract: shows what the room needs to see, on a projector or a wall screen.
+
+## API / entry points
+
+`index.html` (page), `app.js`, `views.js`, `switcher.js` (view menu), `texts.js` (strings), `tokens.css` (generated).
+
+## Governing ADR
+
+[0012](../../docs/adr/0012-external-display-surface.md) (external display surface), [0019](../../docs/adr/0019-surface-contract-for-external-designers.md) (surface contract for external designers), [0023](../../docs/adr/0023-design-tokens.md) (design tokens)
+
+## Run its tests
+
+```bash
+python3 -m pytest -q surfaces/room_display/tests
+```
+
+## Start here
+
+`surfaces/room_display/index.html`
+
+## Details
 
 Generic 16:9 room surface against the surface contract (ADR 0012, ADR 0019).
 Open `index.html?api=<contract base>/`. Keys: `M` menu, `1`-`6` choose a view, `Esc` close,
