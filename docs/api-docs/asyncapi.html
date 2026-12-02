@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CoThinker — AsyncAPI</title>
+  <link rel="stylesheet" href="../assets/asyncapi/default.min.css">
+</head>
+<body>
+  <div id="asyncapi">Loading the event documentation…</div>
+  <noscript>This page needs JavaScript to render the AsyncAPI document; the raw file is <a href="asyncapi.yaml">asyncapi.yaml</a>.</noscript>
+  <script src="../assets/asyncapi/standalone.js"></script>
+  <script>
+    AsyncApiStandalone.render(
+      { schema: { url: "asyncapi.render.yaml" }, config: { show: { sidebar: true } } },
+      document.getElementById("asyncapi")
+    );
+  </script>
+</body>
+</html>

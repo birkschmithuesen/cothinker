@@ -4,6 +4,19 @@ A surface (the stage, the External Display, or a new one) is designed and
 built against `surfaces/contract/` — never against a self-made simulation
 (ADR 0019). This document assumes no prior familiarity with the repository.
 
+## Read the API docs without starting anything
+
+The committed `openapi.json` and `asyncapi.yaml` of both contracts are
+rendered as static pages on every push to `main` (workflow
+`.github/workflows/api-docs-pages.yml`):
+
+- Surface contract (participant / room): [REST](https://birkschmithuesen.github.io/cothinker/contract/openapi.html) · [events](https://birkschmithuesen.github.io/cothinker/contract/asyncapi.html)
+- Operator contract: [REST](https://birkschmithuesen.github.io/cothinker/operator/openapi.html) · [events](https://birkschmithuesen.github.io/cothinker/operator/asyncapi.html)
+
+The overview page is <https://birkschmithuesen.github.io/cothinker/>. To
+build the same pages locally run `scripts/build-api-docs.sh <out-dir>`
+(needs Node and `pip install pyyaml`).
+
 ## Start fixture mode
 
 ```

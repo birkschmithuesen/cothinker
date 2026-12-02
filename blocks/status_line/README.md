@@ -1,0 +1,23 @@
+# status-line
+
+## What it does
+
+Picks the winning operating state (listening, backlog, working, failed) from the tick's component states and emits the status view intent only when the state or its detail changes; a second mode serves the InScribe group status.
+
+## API / entry points
+
+Block class exported from `__init__.py`, following the block contract in `shared/blocks.py`; `line.py` (meeting mode) and `group.py` (group mode); emits the view intent `status:line`.
+
+## Governing ADR
+
+[0008](../../docs/adr/0008-everything-that-works-is-a-block.md) (everything that works is a block), [0018](../../docs/adr/0018-product-names-interaction-migration-rules.md) (product names interaction migration rules)
+
+## Run its tests
+
+```bash
+python3 -m pytest -q blocks/status_line/tests
+```
+
+## Start here
+
+`blocks/status_line/line.py`

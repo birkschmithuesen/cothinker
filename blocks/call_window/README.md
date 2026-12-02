@@ -1,0 +1,23 @@
+# call-window
+
+## What it does
+
+The stage-facing side of the call window that the wake word opens. It turns a tap into a call to the real segmenter and the segmenter's state into a view intent; the window's state and timers stay in `gateway/segmenter.py`.
+
+## API / entry points
+
+Block class exported from `__init__.py`, following the block contract in `shared/blocks.py`; consumes `action` events with `intent_id == "listen:room"` and emits the view intent for the window.
+
+## Governing ADR
+
+[0008](../../docs/adr/0008-everything-that-works-is-a-block.md) (everything that works is a block), [0024](../../docs/adr/0024-call-window.md) (call window)
+
+## Run its tests
+
+```bash
+python3 -m pytest -q blocks/call_window/tests
+```
+
+## Start here
+
+`blocks/call_window/__init__.py` (the module docstring is the full contract)

@@ -1,0 +1,23 @@
+# mirroring-coach
+
+## What it does
+
+The mirroring coach of the reflect method: listens to the room and, at most once per topic, offers a mirror, a structure or a question, or stays silent.
+
+## API / entry points
+
+Block class exported from `__init__.py`, following the block contract in `shared/blocks.py`; `coach.py` (the coach) and `context.py` (context assembly).
+
+## Governing ADR
+
+[0008](../../docs/adr/0008-everything-that-works-is-a-block.md) (everything that works is a block), [0010](../../docs/adr/0010-reflect-first-template.md) (reflect first template)
+
+## Run its tests
+
+```bash
+python3 -m pytest -q blocks/mirroring_coach/tests
+```
+
+## Start here
+
+`blocks/mirroring_coach/coach.py`

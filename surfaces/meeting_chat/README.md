@@ -1,5 +1,29 @@
 # Meeting chat
 
+## What it does
+
+The chat page of the meeting: participants type a task for the agent and read its answer.
+
+## API / entry points
+
+`index.html` (page), `app.js`, `texts.js` (strings), `tokens.css` (generated); talks to the participant contract's `GET /snapshot`, `GET /events` and `POST /actions` only.
+
+## Governing ADR
+
+[0027](../../docs/adr/0027-meeting-chat.md) (meeting chat), [0019](../../docs/adr/0019-surface-contract-for-external-designers.md) (surface contract for external designers), [0023](../../docs/adr/0023-design-tokens.md) (design tokens)
+
+## Run its tests
+
+```bash
+python3 -m pytest -q surfaces/meeting_chat/tests
+```
+
+## Start here
+
+`surfaces/meeting_chat/index.html`
+
+## Details
+
 Participants type a task for the agent ("compare X and Y as an interactive page on the stage") and read its answer
 (issue #208, ADR 0027). A surface of the participant contract (ADR 0019): `GET /snapshot`, `GET /events`,
 `POST /actions`, nothing else. Served at `/chat/` in a deployment (ADR 0020 as amended by ADR 0027); the operator
