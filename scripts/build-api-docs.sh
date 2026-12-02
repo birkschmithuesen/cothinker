@@ -13,8 +13,11 @@
 # referenced by a relative path; Google Fonts are disabled) and
 # surfaces/{contract,operator}/asyncapi.yaml with the AsyncAPI React
 # component's standalone bundle, also copied next to the pages. The result
-# is plain static files: no server, no CDN at read time, no third-party
-# request. scripts/check_static_pages.py verifies this on the output.
+# is plain static files: no server. The pages and shipped scripts reference
+# no foreign host (Redoc's footer logo is rewritten by
+# scripts/localize_redoc_bundle.sh); scripts/check_static_pages.py checks
+# src/href in the HTML and src URLs in the shipped JS. Not covered: a request
+# a bundle builds at run time from data it fetches or computes.
 # Used by .github/workflows/api-docs-pages.yml; runs the same way locally.
 set -euo pipefail
 
@@ -38,7 +41,8 @@ npm install --prefix "$work" --no-audit --no-fund --ignore-scripts \
 redoc_pkg="$work/node_modules/redoc"
 cp "$redoc_pkg/bundles/redoc.standalone.js" "$out/assets/redoc/redoc.standalone.js"
 cp "$redoc_pkg/LICENSE" "$out/assets/redoc/LICENSE"
-redoc_cdn="https://cdn.redocly.com/redoc/v${REDOC_VERSION}/bundles/redoc.standalone.js"
+# The bundle's footer loads a logo from cdn.redoc.ly; point it at `data:,`.
+"$repo/scripts/localize_redoc_bundle.sh" bundle "$out/assets/redoc/redoc.standalone.js"
 bundle="$work/node_modules/@asyncapi/react-component"
 cp "$bundle/browser/standalone/index.js" "$out/assets/asyncapi/standalone.js"
 cp "$bundle/browser/standalone/index.js.LICENSE.txt" "$out/assets/asyncapi/standalone.js.LICENSE.txt"
@@ -49,9 +53,7 @@ for api in contract operator; do
   npx --yes "@redocly/cli@${REDOCLY_CLI_VERSION}" build-docs \
     "$repo/surfaces/$api/openapi.json" --disableGoogleFont \
     -o "$out/$api/openapi.html"
-  grep -qF "$redoc_cdn" "$out/$api/openapi.html" \
-    || { echo "expected Redoc CDN URL not found in $api/openapi.html" >&2; exit 1; }
-  sed -i "s#${redoc_cdn}#../assets/redoc/redoc.standalone.js#" "$out/$api/openapi.html"
+  "$repo/scripts/localize_redoc_bundle.sh" page "$out/$api/openapi.html" "$REDOC_VERSION"
   cp "$repo/surfaces/$api/openapi.json" "$out/$api/openapi.json"
   cp "$repo/surfaces/$api/asyncapi.yaml" "$out/$api/asyncapi.yaml"
   python3 "$repo/scripts/asyncapi_for_docs.py" \
