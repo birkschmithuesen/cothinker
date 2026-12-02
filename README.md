@@ -7,6 +7,8 @@
 > share a screen, and nobody has to operate the tool: you just keep
 > talking.
 
+**Project site: <https://cothinker.eu>** — what CoThinker is, how to try it, and the developer docs.
+
 The name: a **co-thinker**. It does not just take notes, it thinks *with*
 the group. It keeps track of what holds, points out contradictions it
 notices, and feeds the current state back into the conversation, so the
