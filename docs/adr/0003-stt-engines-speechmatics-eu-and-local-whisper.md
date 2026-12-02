@@ -1,6 +1,6 @@
 # ADR 0003: STT module with Speechmatics EU and optional local Whisper only
 
-- **Status:** accepted
+- **Status:** superseded by ADR 0028
 - **Date:** 2026-11-20
 
 ## Context
