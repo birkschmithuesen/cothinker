@@ -1,0 +1,118 @@
+{
+  "budget_default": 200000,
+  "nothing_sentinel": "NICHTS",
+  "max_tokens": 4000,
+  "timeout_s": 120.0,
+  "cases": [
+    {
+      "name": "card_returned",
+      "card": "Stage card: a kitchen table, one lamp, a letter in the middle.",
+      "model": "default",
+      "model_called": true,
+      "incidents": [],
+      "call": {
+        "art": "brainstorm_karte",
+        "max_tokens": 4000,
+        "timeout": 120.0
+      },
+      "prompt": "Begriffe und Fragen (Phase 1-3):\nBegriffe: kitchen, letter, silence\nFragen: What was never said?\n\nStueckkarte:\nSetting: A kitchen at night.\nFiguren: (noch offen)\nGeschichte: Ada finds a letter and reads it to Ben.\n\nMitschnitt des Brainstormings bisher:\nAda: What if the letter is never opened?\n\nBen: Then the kitchen stays quiet."
+    },
+    {
+      "name": "english_nothing_word_is_kept_as_card",
+      "card": "nothing",
+      "model": "default",
+      "model_called": true,
+      "incidents": [],
+      "call": {
+        "art": "brainstorm_karte",
+        "max_tokens": 4000,
+        "timeout": 120.0
+      },
+      "prompt": "Begriffe und Fragen (Phase 1-3):\nBegriffe: kitchen, letter, silence\nFragen: What was never said?\n\nStueckkarte:\nSetting: A kitchen at night.\nFiguren: (noch offen)\nGeschichte: Ada finds a letter and reads it to Ben.\n\nMitschnitt des Brainstormings bisher:\nAda: We are still collecting ideas."
+    },
+    {
+      "name": "model_returns_sentinel",
+      "card": null,
+      "model": "default",
+      "model_called": true,
+      "incidents": [],
+      "call": {
+        "art": "brainstorm_karte",
+        "max_tokens": 4000,
+        "timeout": 120.0
+      },
+      "prompt": "Begriffe und Fragen (Phase 1-3):\nBegriffe: kitchen, letter, silence\nFragen: What was never said?\n\nStueckkarte:\nSetting: A kitchen at night.\nFiguren: (noch offen)\nGeschichte: Ada finds a letter and reads it to Ben.\n\nMitschnitt des Brainstormings bisher:\nAda: We are still collecting ideas."
+    },
+    {
+      "name": "model_returns_empty",
+      "card": null,
+      "model": "default",
+      "model_called": true,
+      "incidents": [],
+      "call": {
+        "art": "brainstorm_karte",
+        "max_tokens": 4000,
+        "timeout": 120.0
+      },
+      "prompt": "Begriffe und Fragen (Phase 1-3):\nBegriffe: kitchen, letter, silence\nFragen: What was never said?\n\nStueckkarte:\nSetting: A kitchen at night.\nFiguren: (noch offen)\nGeschichte: Ada finds a letter and reads it to Ben.\n\nMitschnitt des Brainstormings bisher:\nAda: We are still collecting ideas."
+    },
+    {
+      "name": "model_fails",
+      "card": null,
+      "model": "default",
+      "model_called": true,
+      "incidents": [
+        "buehnenkarte_fehlgeschlagen"
+      ],
+      "call": {
+        "art": "brainstorm_karte",
+        "max_tokens": 4000,
+        "timeout": 120.0
+      },
+      "prompt": "Begriffe und Fragen (Phase 1-3):\nBegriffe: kitchen, letter, silence\nFragen: What was never said?\n\nStueckkarte:\nSetting: A kitchen at night.\nFiguren: (noch offen)\nGeschichte: Ada finds a letter and reads it to Ben.\n\nMitschnitt des Brainstormings bisher:\nAda: We are still collecting ideas."
+    },
+    {
+      "name": "transcript_over_default_budget",
+      "card": "A stage card.",
+      "model": "default",
+      "model_called": true,
+      "incidents": [
+        "brainstorm_transkript_gekuerzt"
+      ],
+      "call": {
+        "art": "brainstorm_karte",
+        "max_tokens": 4000,
+        "timeout": 120.0
+      },
+      "prompt": {
+        "chars": 200253,
+        "sha256": "03153ff4c7fecfb9d41ad89826f70c509198a04ea50c2bd0f30312a326ee5ef0",
+        "head": "Begriffe und Fragen (Phase 1-3):\nBegriffe: kitchen, letter, silence\nFragen: What was never said?\n\nStueckkarte:\nSetting: A kitchen at night.\nFiguren: (noch offen)\nGeschichte: Ada finds a letter and reads it to Ben.\n\nMitschnitt des Brainstormings bisher:\ns quiet.\n\nBen: and the kitchen stays quiet.\n\nBen: and the kitchen stays quiet.\n\nBen: and the kitchen stays quiet.\n\nBen: and the kitchen stays quiet",
+        "tail": " stays quiet.\n\nBen: and the kitchen stays quiet.\n\nBen: and the kitchen stays quiet.\n\nBen: and the kitchen stays quiet.\n\n",
+        "transcript_chars_in_prompt": 200000,
+        "start_marker_in_prompt": false
+      }
+    },
+    {
+      "name": "transcript_over_env_budget",
+      "card": "A stage card.",
+      "model": "default",
+      "model_called": true,
+      "incidents": [
+        "brainstorm_transkript_gekuerzt"
+      ],
+      "call": {
+        "art": "brainstorm_karte",
+        "max_tokens": 4000,
+        "timeout": 120.0
+      },
+      "prompt": "Begriffe und Fragen (Phase 1-3):\nBegriffe: kitchen, letter, silence\nFragen: What was never said?\n\nStueckkarte:\nSetting: A kitchen at night.\nFiguren: (noch offen)\nGeschichte: Ada finds a letter and reads it to Ben.\n\nMitschnitt des Brainstormings bisher:\nt away. Ben: this is the end that stays."
+    }
+  ],
+  "budget_probe": {
+    "unset": 200000,
+    "env_value": 12345,
+    "env_bad": 200000,
+    "env_zero": 200000
+  }
+}

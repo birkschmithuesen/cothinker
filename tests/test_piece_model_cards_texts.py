@@ -153,3 +153,95 @@ def test_confirm_card_sets_confirmed(tmp_path):
     confirmed = confirm_scene_card(store, scene=1)
     assert confirmed["ok"] is True
     assert confirmed["data"]["scene"]["card_confirmed"] is True
+
+
+# --- texts handed over the event bus by write-text (final review fixes) ------------------------
+
+def _text_event(**body):
+    from shared.modules import CoreEvent
+    return CoreEvent("block_output", {"from": "write-text", "text": {
+        "scene": 1, "language": "en", "source": "write-text", **body}})
+
+
+def test_final_save_marks_the_stored_version_without_a_duplicate(tmp_path):
+    store = make_store(tmp_path)
+    store.update("fill", "agent", fill_basic_scene)
+    save_scene_text(store, 1, "en", "ALICE: Where is the key?", "write-text")
+    plain = store.read()["scenes"][0]
+    assert plain["text_versions"]["en"] == [{"text": "ALICE: Where is the key?", "source": "write-text"}]
+    assert "final" not in plain                                    # existing records are unchanged
+
+    result = save_scene_text(store, 1, "en", "ALICE: Where is the key?", "write-text", final=True)
+    scene = result["data"]["scene"]
+    assert scene["text_versions"]["en"] == [{"text": "ALICE: Where is the key?", "source": "write-text",
+                                             "final": True}]
+    assert scene["final"] == {"en": True}
+
+    save_scene_text(store, 1, "en", "ALICE: Who has the key?", "write-text")   # a revision opens it again
+    scene = store.read()["scenes"][0]
+    assert scene["final"] == {"en": False} and len(scene["text_versions"]["en"]) == 2
+    assert scene["text_versions"]["en"][0]["final"] is True and "final" not in scene["text_versions"]["en"][1]
+
+    other = save_scene_text(store, 1, "it", "ALICE: Dov'e la chiave?", "write-text", final=True)
+    assert other["data"]["scene"]["text_versions"]["it"][0]["final"] is True      # a new final version
+    assert other["data"]["scene"]["final"] == {"en": False, "it": True}
+
+
+def test_piece_events_store_write_text_output(tmp_path):
+    from blocks.piece_model.events import PieceEvents
+    store = make_store(tmp_path)
+    store.update("fill", "agent", fill_basic_scene)
+    events = PieceEvents(store)
+
+    out = events.on_event(_text_event(text="ALICE: Where is the key?"))
+    assert store.read()["scenes"][0]["text"] == {"en": "ALICE: Where is the key?"}
+    cards = out[0].payload["scene_cards"]
+    assert out[0].payload["from"] == "piece-model" and cards[0]["id"] == 1 and cards[0]["order"] == 1
+    events.on_event(_text_event(text="ALICE: Where is the key?", final=True))
+    scene = store.read()["scenes"][0]
+    assert len(scene["text_versions"]["en"]) == 1 and scene["final"] == {"en": True}
+
+    refused = events.on_event(_text_event(scene=9, text="x"))
+    assert refused[0].payload["text_refused"]["error"].startswith("unknown_scene")
+    from shared.modules import CoreEvent
+    assert events.on_event(CoreEvent("block_output", {"from": "someone-else", "text": {}})) == ()
+    assert events.on_event(_text_event(text=3)) == ()                       # malformed: ignored
+
+
+def test_write_text_output_reaches_the_piece_through_the_block_host(tmp_path):
+    from blocks.piece_model.events import PieceEvents, scene_cards_event
+    from blocks.write_text import make_block
+    from shared.blocks import BLOCK_API_VERSION, BlockContext, BlockHost
+
+    store = make_store(tmp_path)
+    store.update("fill", "agent", fill_basic_scene)
+    store.update("card", "agent", lambda p: p["scenes"][0].update(
+        card_type="spoken", card_about="Alice confronts Bob.", points=["the key"], card_confirmed=True))
+
+    class PieceBlock:
+        id, api_version = "piece-model", BLOCK_API_VERSION
+
+        def start(self, ctx, config): pass
+
+        def stop(self): pass
+
+        def on_event(self, ev):
+            return PieceEvents(store).on_event(ev)
+
+    llm = FakeLlm("ALICE: Where is the key?\nBOB: I never had it.")
+    ctx = lambda block_id: BlockContext(  # noqa: E731
+        instance=None, session_dir=tmp_path, state=StateStore(tmp_path / ".blocks" / block_id), agent=None,
+        llm=llm, language="en", clock=lambda: 0.0, emit=lambda intent: None, artefact=lambda n, t: None)
+    host = BlockHost([PieceBlock(), make_block()], ctx_for=ctx)
+    host.start({"write-text": {"mode": "long"}})
+    host.dispatch(scene_cards_event(store))                       # the piece tells write-text its scenes
+
+    written = host.call_tool("write_scene_text", {"scene": 1})
+    assert written["ok"] is True and written["warnings"] == []
+    scene = store.read()["scenes"][0]
+    assert scene["text"] == {"en": "ALICE: Where is the key?\nBOB: I never had it."}
+    assert scene["text_versions"]["en"][0]["source"] == "write-text"
+
+    assert host.call_tool("accept_version", {"scene": 1, "language": "en"})["ok"] is True
+    scene = store.read()["scenes"][0]
+    assert len(scene["text_versions"]["en"]) == 1 and scene["final"] == {"en": True}   # marked, not duplicated

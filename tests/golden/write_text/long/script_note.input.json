@@ -1,0 +1,38 @@
+{
+  "flags": {"bilingual": false, "chat_text_is_script": false, "change_in_chat": false, "omit_quotes": false},
+  "scenes": [
+    {
+      "number": 1,
+      "title": "The letter",
+      "card": {"typ": "spoken", "worum": "Ada reads the letter.", "ort": "kitchen", "wer": "Ada, Ben",
+               "punkte": ["Ada reads"], "zitate": [], "fragen": []},
+      "text": "ADA: I don't know where to start."
+    }
+  ],
+  "saved_notes": ["Only spoken text, no stage directions.", "Ben speaks first."],
+  "passed_note": "Ben speaks first.",
+  "second_passed_note": "Add a pause after the first line.",
+  "llm_replies": {
+    "stagescript": [
+      {"text": "BEN: Start with the letter.\nADA: I don't know where to start.", "kopf": ""},
+      {"text": "BEN: Start with the letter.\n(pause)\nADA: I don't know where to start.", "kopf": ""}
+    ]
+  },
+  "classify": [
+    "Please fix the grammar in this scene.",
+    "Fix the wrong name, Cleo was misheard.",
+    "Make it shorter.",
+    "correggi la grammatica",
+    "",
+    "Did you already write scene 1?",
+    "Is it done?",
+    "what happens in scene two",
+    "Ben should speak first.",
+    "dove sta la scena",
+    "skip",
+    "Cancel.",
+    "niente",
+    "skip this part please"
+  ],
+  "aendere_notes": ["Is scene 1 already done?", "cancel", ""]
+}

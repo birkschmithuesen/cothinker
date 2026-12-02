@@ -7,3 +7,56 @@
 # (`content/prompts/prologue_*.md`, `profiles/main/skills/prologue/`). The block package itself
 # imports no prompt files, so no entry is listed here; the examples live under
 # instances/example/ and are covered by that tree's own checks.
+#
+# The long format's prompts (scene writing, stage script, theatre tells, stage card) are
+# imported from the previous long-format application and listed below. Names of real people,
+# productions and venues, dated measurement remarks and examples quoting real speech were
+# removed or replaced by the invented names Ada, Ben and Cleo. The instance's own writing hint
+# stays instance content and is not part of this block.
+
+[[file]]
+path = "blocks/write_text/prompts/long/scene.de.md"
+sha256 = "8a4d31d71eb0428c332f8056ec4004985fb5648a30adc68fd139aa890b4bcbd6"
+reviewed = true
+note = "dated measurement remarks and references to a specific earlier project removed; example places turned into <Ort> slots; the {{rahmen}} slot is filled by the caller"
+
+[[file]]
+path = "blocks/write_text/prompts/long/scene.en.md"
+sha256 = "31f33a0563de604b45a43a08e79f34fadd4177e4b5c92bec1d45f8a7ec92f8eb"
+reviewed = true
+note = "dated measurement remarks and references to a specific earlier project removed; the {{rahmen}} slot is filled by the caller"
+
+[[file]]
+path = "blocks/write_text/prompts/long/stagescript.de.md"
+sha256 = "587b413938935c6a1f5bdcc4e0d5ae3543f33554472af2b8d8cb5f90bbcf9944"
+reviewed = true
+
+[[file]]
+path = "blocks/write_text/prompts/long/stagescript.en.md"
+sha256 = "89c7ee4a4fae6ce9090ce904d807312cf3dd523c1fa7932c78e919ee9851fccb"
+reviewed = true
+note = "production-specific role names removed from the rule about keeping the group's own words"
+
+[[file]]
+path = "blocks/write_text/prompts/long/theater_tells.de.md"
+sha256 = "f161e4d73366bd03b5593d1719f2ed6217d34a4938c0ccdf3a53a76d208552a8"
+reviewed = true
+note = "example names replaced by invented names; the six entries and their introduction taken from the evaluation of one real production removed into instance content"
+
+[[file]]
+path = "blocks/write_text/prompts/long/theater_tells.en.md"
+sha256 = "d235febe91a2c09ae8fc86213f2fadf66c093136419036bffb7737c3864f5bd6"
+reviewed = true
+note = "example names replaced by invented names; the six entries and their introduction taken from the evaluation of one real production removed into instance content; source module reference and dated measurement note removed; remaining entries renumbered"
+
+[[file]]
+path = "blocks/write_text/prompts/long/stage_card.de.md"
+sha256 = "19a45b2a179dea0274386a853de34ce24f84e2cc86d1f01ecdce16f7c131886d"
+reviewed = true
+note = "person name and date removed from the language rule"
+
+[[file]]
+path = "blocks/write_text/prompts/long/stage_card.en.md"
+sha256 = "c564e954c569447f12ba1dba1fa4334dff156e6840fb890c5a4bd1a39a35bab4"
+reviewed = true
+note = "person name and date removed from the language rule; product-specific tab name replaced by 'the stage'"

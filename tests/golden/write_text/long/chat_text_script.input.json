@@ -1,0 +1,44 @@
+{
+  "configs": [
+    {"name": "off", "chat_text_is_script": false, "change_in_chat": false},
+    {"name": "script_only", "chat_text_is_script": true, "change_in_chat": false},
+    {"name": "script_and_diff", "chat_text_is_script": true, "change_in_chat": true}
+  ],
+  "scenes": [
+    {
+      "number": 1,
+      "title": "The letter",
+      "card": {"typ": "spoken", "worum": "Ada reads the letter.", "ort": "kitchen", "wer": "Ada, Ben",
+               "punkte": ["Ada reads"], "zitate": [], "fragen": []},
+      "text": "ADA: I don't know where to start.\n\nBEN: Start with the letter.\n\nADA: It says everything I never told you.\n\nBEN: Then read it out loud."
+    },
+    {
+      "number": 2,
+      "title": "The answer",
+      "card": {"typ": "spoken", "worum": "Ben answers.", "ort": "kitchen", "wer": "Ben",
+               "punkte": ["Ben answers"], "zitate": [], "fragen": []}
+    }
+  ],
+  "chat_replies": [
+    "Scene 1 of 2:\nHere is a new version.\n\nADA: I don't know where to start.\n\nBEN: Start with the letter.\n\nADA: It says everything I never told you.\n\nCLEO: Then somebody should read it out loud.\n\nIs this ok?",
+    "Scene 1 of 2:\nADA: Hello.",
+    "Scene 7 of 2:\nADA: I don't know where to start.\nBEN: Start with the letter.",
+    "No change is needed here.",
+    "Scene 1 of 2:\nJust a remark without any script lines in it, long enough to count as text but with no speaker lines.",
+    "Scene 1 of 2:\n1. ADA: I don't know where to start.\n2. BEN: Start with the letter.\n3. ADA: It says everything I never told you.\n4. BEN: Then read it out loud."
+  ],
+  "diff_cases": [
+    {"old": "ADA: One.\n\nBEN: Two.\n\nCLEO: Three.", "new": "ADA: One.\n\nBEN: Two, but louder.\n\nCLEO: Three.", "note": "Ben is louder. He also stomps."},
+    {"old": "ADA: One.\n\nBEN: Two.\n\nCLEO: Three.", "new": "ADA: One.\n\nBEN: Two.\n\nCLEO: Three.\n\nADA: Four.", "note": null},
+    {"old": "ADA: One.\n\nBEN: Two.", "new": "ADA: One.", "note": null},
+    {"old": "ADA: One.\n\nBEN: Two.", "new": "ADA: One.\n\nBEN: Two.", "note": "Nothing"},
+    {"old": "", "new": "ADA: One.", "note": null},
+    {"old": "ADA: aaaa bbbb cccc.", "new": "ZZZZ: xxxx yyyy wwww qqqq.", "note": null}
+  ],
+  "verbatim_cases": [
+    {"chat": "ADA: One two three four five.", "model": "ADA: One two three four five."},
+    {"chat": "ADA: One two three four five.", "model": "ADA: One two three four five!"},
+    {"chat": "ADA: One two three four five.", "model": "CLEO: Something else entirely."},
+    {"chat": "", "model": "anything"}
+  ]
+}

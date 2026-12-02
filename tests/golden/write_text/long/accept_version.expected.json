@@ -1,0 +1,139 @@
+{
+  "steps": [
+    {
+      "accept": 2,
+      "reply": "Szene 2 gespeichert",
+      "chat_lines": [
+        "Szene 2 ist gespeichert. Szene 1 ist noch nicht gespeichert.",
+        "Szene 1 von 3 (The letter) steht im Script-Tab. Lest sie dort -- passt sie so? Sonst sagt mir, was anders sein soll."
+      ],
+      "scenes": [
+        {
+          "scene": 1,
+          "text": "ADA: I don't know where to start.",
+          "text_it": "ADA: Non so da dove cominciare.",
+          "accepted": false
+        },
+        {
+          "scene": 2,
+          "text": "BEN: Start with the letter.",
+          "text_it": "BEN: Comincia dalla lettera.",
+          "accepted": true
+        },
+        {
+          "scene": 3,
+          "text": null,
+          "text_it": null,
+          "accepted": false
+        }
+      ],
+      "first_open_scene": 1,
+      "journal": [
+        "Stage Script Szene 2 gespeichert: The answer"
+      ],
+      "model_calls": []
+    },
+    {
+      "accept": 2,
+      "reply": "Szene 2 gespeichert",
+      "chat_lines": [
+        "Szene 2 gespeichert"
+      ],
+      "scenes": [
+        {
+          "scene": 1,
+          "text": "ADA: I don't know where to start.",
+          "text_it": "ADA: Non so da dove cominciare.",
+          "accepted": false
+        },
+        {
+          "scene": 2,
+          "text": "BEN: Start with the letter.",
+          "text_it": "BEN: Comincia dalla lettera.",
+          "accepted": true
+        },
+        {
+          "scene": 3,
+          "text": null,
+          "text_it": null,
+          "accepted": false
+        }
+      ],
+      "first_open_scene": 1,
+      "journal": [
+        "Stage Script Szene 2 gespeichert: The answer"
+      ],
+      "model_calls": []
+    },
+    {
+      "accept": 9,
+      "reply": "Diese Szene ist gerade nicht dran -- gespeichert habe ich nichts.",
+      "chat_lines": [
+        "Diese Szene ist gerade nicht dran -- gespeichert habe ich nichts."
+      ],
+      "scenes": [
+        {
+          "scene": 1,
+          "text": "ADA: I don't know where to start.",
+          "text_it": "ADA: Non so da dove cominciare.",
+          "accepted": false
+        },
+        {
+          "scene": 2,
+          "text": "BEN: Start with the letter.",
+          "text_it": "BEN: Comincia dalla lettera.",
+          "accepted": true
+        },
+        {
+          "scene": 3,
+          "text": null,
+          "text_it": null,
+          "accepted": false
+        }
+      ],
+      "first_open_scene": 1,
+      "journal": [
+        "Stage Script Szene 2 gespeichert: The answer"
+      ],
+      "model_calls": []
+    },
+    {
+      "accept": 1,
+      "reply": "Szene 1 gespeichert",
+      "chat_lines": [
+        "Ich schreibe das Stage Script fuer Szene 3.",
+        "Szene 3 von 3 (The exit) steht im Script-Tab. Lest sie dort -- passt sie so? Sonst sagt mir, was anders sein soll."
+      ],
+      "scenes": [
+        {
+          "scene": 1,
+          "text": "ADA: I don't know where to start.",
+          "text_it": "ADA: Non so da dove cominciare.",
+          "accepted": true
+        },
+        {
+          "scene": 2,
+          "text": "BEN: Start with the letter.",
+          "text_it": "BEN: Comincia dalla lettera.",
+          "accepted": true
+        },
+        {
+          "scene": 3,
+          "text": "ADA: Goodbye.\nBEN: Goodbye.",
+          "text_it": "ADA: Ciao.\nBEN: Ciao.",
+          "accepted": false
+        }
+      ],
+      "first_open_scene": 3,
+      "journal": [
+        "Stage Script Szene 2 gespeichert: The answer",
+        "Stage Script Szene 1 gespeichert: The letter"
+      ],
+      "model_calls": [
+        "stagescript",
+        "skript_spiegel"
+      ]
+    }
+  ],
+  "incidents": []
+}

@@ -1,0 +1,24 @@
+{
+  "flags": {"bilingual": false, "chat_text_is_script": false, "change_in_chat": false, "omit_quotes": false},
+  "scenes": [
+    {
+      "number": 1,
+      "title": "The letter",
+      "card": {"typ": "spoken", "worum": "Ada reads the letter.", "ort": "kitchen", "wer": "Ada, Ben",
+               "punkte": ["Ada reads"], "zitate": [], "fragen": []},
+      "text": "ADA: I don't know where to start.\nBEN: Start with the letter."
+    }
+  ],
+  "accept_first": true,
+  "note": "Ben should speak first.",
+  "llm_replies": {
+    "stagescript": [
+      {"text": "BEN: Start with the letter.\nADA: I don't know where to start.", "kopf": ""}
+    ],
+    "prosa": [
+      "TITLE: The letter\nSHORT: Ada reads.\nSUMMARY: Ada reads the letter aloud.\nDONE DIFFERENTLY: nothing\n\nAda unfolded the page and read.",
+      "TITLE: The letter\nSHORT: Ada reads.\nSUMMARY: Ada reads the letter, Ben answers.\nDONE DIFFERENTLY: Ben answers at the end.\n\nAda unfolded the page and read. Ben answered."
+    ]
+  },
+  "prose_note": "Let Ben answer at the end."
+}

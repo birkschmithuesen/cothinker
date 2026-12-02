@@ -1,0 +1,133 @@
+{
+  "constants": {
+    "tick_s": 15.0,
+    "typing_s": 4.0,
+    "forbidden": [
+      "kino",
+      "film",
+      "vorhang",
+      "kamera",
+      "leinwand",
+      "dreh"
+    ]
+  },
+  "lines": [
+    {
+      "kind": "geschichte",
+      "lines": [
+        "🎭 lege drei Boegen auf die Probeflaeche …",
+        "🔁 lasse die Geschichte einmal im Kopf durchlaufen …",
+        "🔚 suche ein Ende, das noch nachhallt …"
+      ]
+    },
+    {
+      "kind": "prosa",
+      "lines": [
+        "✍️ schreibe, streiche, schreibe nochmal …",
+        "👟 schaue den Figuren bei der Probe zu …",
+        "☕ kurze Pause am Rand der Probeflaeche …",
+        "📐 messe, ob der erste Auftritt schon zieht …"
+      ]
+    },
+    {
+      "kind": "schaerfung",
+      "lines": [
+        "🔍 suche in euren Interviews nach Saetzen, die auf die Buehne wollen …",
+        "🧩 lege Zitate an die Figuren …"
+      ]
+    },
+    {
+      "kind": "stueckpruefung",
+      "lines": [
+        "🎭 stelle mich an den Rand des Platzes und schaue zu …",
+        "📊 zaehle, wo die Spannung haengt …",
+        "🔦 leuchte die Uebergaenge zwischen den Szenen aus …"
+      ]
+    },
+    {
+      "kind": "feinschliff",
+      "lines": [
+        "🎶 hoere, ob das nach Rap, Lied oder Chor klingt …",
+        "🥁 suche den Beat unter den Repliken …",
+        "🗣️ spreche die Repliken einmal laut …"
+      ]
+    },
+    {
+      "kind": "sensibilitaet",
+      "lines": [
+        "🤔 lese die Fragen nochmal mit fremden Augen …",
+        "🫶 pruefe, wo jemand vorsichtig gefragt werden will …"
+      ]
+    },
+    {
+      "kind": "eroeffnung",
+      "lines": [
+        "🎤 uebe den ersten Satz vor dem Spiegel …"
+      ]
+    },
+    {
+      "kind": "sprachstil",
+      "lines": [
+        "🗣️ hoere, wie sie klingt, wenn sie loslegt …",
+        "👂 vergleiche zwei Sprechweisen nebeneinander …"
+      ]
+    },
+    {
+      "kind": " PROSA ",
+      "lines": [
+        "✍️ schreibe, streiche, schreibe nochmal …",
+        "👟 schaue den Figuren bei der Probe zu …",
+        "☕ kurze Pause am Rand der Probeflaeche …",
+        "📐 messe, ob der erste Auftritt schon zieht …"
+      ]
+    },
+    {
+      "kind": "unknown",
+      "lines": [
+        "🎭 arbeite an eurem Stueck …",
+        "👟 gehe die Szene einmal auf der Probeflaeche durch …"
+      ]
+    },
+    {
+      "kind": "",
+      "lines": [
+        "🎭 arbeite an eurem Stueck …",
+        "👟 gehe die Szene einmal auf der Probeflaeche durch …"
+      ]
+    },
+    {
+      "kind": null,
+      "lines": [
+        "🎭 arbeite an eurem Stueck …",
+        "👟 gehe die Szene einmal auf der Probeflaeche durch …"
+      ]
+    }
+  ],
+  "default_lines": [
+    "🎭 arbeite an eurem Stueck …",
+    "👟 gehe die Szene einmal auf der Probeflaeche durch …"
+  ],
+  "no_forbidden_word": true,
+  "cycle": {
+    "kind": "prosa",
+    "lines_in_kind": 4,
+    "draws": 9,
+    "first_cycle_each_line_once": true,
+    "second_cycle_each_line_once": true
+  },
+  "visible_run": {
+    "first_line_is_from_kind": true,
+    "lines_sent": 1,
+    "typing_indicators_at_start": [
+      7
+    ],
+    "deleted": [
+      [
+        7,
+        [
+          101
+        ]
+      ]
+    ]
+  }
+}

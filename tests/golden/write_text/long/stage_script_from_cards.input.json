@@ -1,0 +1,61 @@
+{
+  "flags": {"bilingual": false, "chat_text_is_script": false, "change_in_chat": false, "omit_quotes": false},
+  "scenes": [
+    {
+      "number": 1,
+      "title": "The letter",
+      "card": {
+        "typ": "spoken",
+        "worum": "Ada reads the crumpled letter aloud while Ben listens.",
+        "ort": "kitchen table",
+        "wer": "Ada, Ben",
+        "punkte": ["Ada unfolds the page", "Ben interrupts once"],
+        "zitate": [{"zitat": "It says everything I never told you.", "interview": "Interview 1"}],
+        "fragen": []
+      }
+    },
+    {
+      "number": 2,
+      "title": "The rules",
+      "card": {
+        "typ": "instructions",
+        "worum": "The group tries a listening exercise in pairs.",
+        "ort": "empty hall",
+        "wer": "Cleo, Ada",
+        "punkte": ["Cleo explains the exercise", "Ada keeps time"],
+        "zitate": [],
+        "fragen": []
+      }
+    },
+    {
+      "number": 3,
+      "title": "The exit",
+      "card": {
+        "typ": "instructions",
+        "worum": "Everybody leaves the room one by one.",
+        "ort": "door",
+        "wer": "Ada, Ben, Cleo",
+        "punkte": ["Ben goes last"],
+        "zitate": [],
+        "fragen": []
+      }
+    }
+  ],
+  "llm_replies": {
+    "stagescript": [
+      {
+        "text": "**The letter**\n\n[OPEN: who keeps the letter?]\nADA: I don't know where to start.\n> *Interview quote (1):* \"It says everything I never told you.\" (Interview 1)\nBEN: Start with the letter. [OPEN: Ben or Cleo?]\n\n\n\n(Ada folds the page.)",
+        "kopf": "Setup: an empty hall, three chairs. Ada keeps time, Ben listens, Cleo explains."
+      },
+      {
+        "text": "**Theme**\nCLEO: Turn to your partner.\nADA: I will count to sixty.",
+        "kopf": ""
+      },
+      {
+        "text": "**Exit**\nBEN: After you.",
+        "kopf": ""
+      }
+    ]
+  },
+  "runs": [{"scene": 1}, {"scene": 2}, {"scene": 3}]
+}

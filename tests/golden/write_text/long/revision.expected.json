@@ -1,0 +1,58 @@
+{
+  "script_revision": {
+    "before": {
+      "text": "ADA: I don't know where to start.\nBEN: Start with the letter.",
+      "text_it": null,
+      "accepted": true
+    },
+    "after_run": {
+      "scene": 1,
+      "ok": true,
+      "model_calls": [
+        "stagescript"
+      ],
+      "user_prompt": "Die abgenommene Karte DIESER Szene -- sie ist bindend:\n**Szenenkarte 1 — The letter** · *Sprechtext*\nAda reads the letter.\n**Was passiert:**\n- Ada reads\n\nSo sieht das Skript dieser Szene aus:\nSprechtext in Abschnitten: je Abschnitt eine Ueberschrift (**...**), dann Zeilen \"NAME: ...\". Interviewstellen woertlich im Original als eigene Zeile: > *Interview quote (N):* \"...\". Kurze Bruecken der Performer zwischen den Stimmen, Musik-Cues in [eckigen Klammern].\n\nBisheriges Skript dieser Szene, es soll ueberarbeitet werden:\nADA: I don't know where to start.\nBEN: Start with the letter.\n\nWas die Gruppe geaendert haben will (gilt vor allem anderen):\nBen should speak first.\n\nSchreib jetzt das Stage Script von Szene 1.",
+      "stored": {
+        "text": "BEN: Start with the letter.\nADA: I don't know where to start.",
+        "text_it": null,
+        "accepted": false
+      },
+      "stage_head": null,
+      "stage_head_it": null
+    },
+    "previous_version_in_prompt": true,
+    "note_in_prompt": true,
+    "previous_version_kept_in_scene_row": false
+  },
+  "prose_revision": {
+    "scene_numbers_written": [
+      1,
+      1
+    ],
+    "versions": [
+      {
+        "number": 1,
+        "text": "Ada unfolded the page and read.",
+        "summary": "Ada reads the letter aloud.",
+        "done_differently": null,
+        "provider": "default",
+        "model": "writer-model"
+      },
+      {
+        "number": 2,
+        "text": "Ada unfolded the page and read. Ben answered.",
+        "summary": "Ada reads the letter, Ben answers.",
+        "done_differently": "Ben answers at the end.",
+        "provider": "default",
+        "model": "writer-model"
+      }
+    ],
+    "current_prose": "Ada unfolded the page and read. Ben answered.",
+    "second_prompt_has_note": true,
+    "second_prompt_has_previous_marker": false
+  },
+  "set_aside_versions": {
+    "earlier_versions_field": "ADA: version one.\n\n----- fruehere Fassung -----\n\nADA: version two.",
+    "separator_is_used": 2
+  }
+}
