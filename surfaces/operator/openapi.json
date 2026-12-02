@@ -53,6 +53,68 @@
         "title": "CallAttempt",
         "type": "object"
       },
+      "ConfigGroup": {
+        "description": "One group of the deployment's `.env` (shared/stack_config.py): whether\nit is configured, and the NAMES of what is missing -- never a value.",
+        "properties": {
+          "missing": {
+            "description": "Names of the variables still missing; never a value.",
+            "examples": [
+              [
+                "SPEECHMATICS_API_KEY"
+              ]
+            ],
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "name": {
+            "description": "Which configuration group this entry reports on.",
+            "enum": [
+              "agent",
+              "stt",
+              "call",
+              "tokens"
+            ],
+            "examples": [
+              "stt"
+            ],
+            "title": "Name",
+            "type": "string"
+          },
+          "state": {
+            "description": "`demo`: the zero-key demo default; `off`: not used; `configured`: complete; `incomplete`: a required variable is missing; `generated`: tokens are generated per start.",
+            "enum": [
+              "demo",
+              "off",
+              "configured",
+              "incomplete",
+              "generated"
+            ],
+            "examples": [
+              "configured"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "title": {
+            "description": "Display title of the group.",
+            "examples": [
+              "Speech-to-text"
+            ],
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "title",
+          "state"
+        ],
+        "title": "ConfigGroup",
+        "type": "object"
+      },
       "Disk": {
         "properties": {
           "free_bytes": {
@@ -194,6 +256,14 @@
             ],
             "title": "Can Switch Project",
             "type": "boolean"
+          },
+          "config": {
+            "description": "Per configuration group whether it is configured; empty when the backend does not report it.",
+            "items": {
+              "$ref": "#/components/schemas/ConfigGroup"
+            },
+            "title": "Config",
+            "type": "array"
           },
           "disk": {
             "$ref": "#/components/schemas/Disk"

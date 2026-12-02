@@ -368,6 +368,7 @@ surfaces/operator/app.py                                                        
 surfaces/operator/auth.py                                                        core:surface-api
 surfaces/operator/backend.py                                                     core:surface-api
 surfaces/operator/check.py                                                       core:surface-api
+surfaces/operator/config_backend.py                                               core:surface-api
 surfaces/operator/demo_backend.py                                                core:surface-api
 surfaces/operator/fixtures.py                                                    core:surface-api
 surfaces/operator/generate_spec.py                                               core:surface-api
