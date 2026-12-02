@@ -132,3 +132,16 @@ def test_the_workflow_runs_every_check_this_plan_relies_on():
         for step in job["steps"]:
             uses = step.get("uses", "")
             assert not uses or "@" in uses and len(uses.split("@")[1].split()[0]) == 40, uses
+
+
+def test_the_hermes_port_check_lists_host_bindings_of_the_container():
+    """`compose port` prints ':0' for an exposed, unpublished port, so it can
+    not prove the agent API is unpublished; `docker port` lists real bindings."""
+    wf = yaml.safe_load((REPO / ".github" / "workflows" / "compose.yml").read_text(encoding="utf-8"))
+    runs = [s["run"] for s in wf["jobs"]["agent-fake-llm"]["steps"] if "run" in s]
+    check = [r for r in runs if "docker port" in r or " port hermes" in r]
+    assert check, "the hermes port check is gone"
+    for r in check:
+        assert "docker port" in r and " port hermes" not in r
+        assert "ps -q hermes" in r
+        assert "test -n" in r, "an absent container must fail, not pass vacuously"

@@ -64,7 +64,9 @@ jobs:
           --fake-llm http://127.0.0.1:8999 --budget 600
       - name: the agent API port is not published on the host
         run: |
-          test -z "$(docker compose -f compose.yaml -f deploy/ci/compose.fake-llm.yml --profile hermes port hermes 8642 2>/dev/null)"
+          id="$(docker compose -f compose.yaml -f deploy/ci/compose.fake-llm.yml --profile hermes ps -q hermes)"
+          test -n "$id"
+          test -z "$(docker port "$id")"
       - name: compose logs
         if: always()
         run: docker compose -f compose.yaml -f deploy/ci/compose.fake-llm.yml --profile hermes logs --no-color
