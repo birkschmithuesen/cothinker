@@ -1,6 +1,6 @@
 # ADR 0028: Open STT engine seam, chosen by configuration, never by fallback
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-02
 
 ## Context
