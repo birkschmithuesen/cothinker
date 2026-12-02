@@ -12,4 +12,5 @@ services:
       - "127.0.0.1:8999:8000"
   hermes:
     depends_on:
-      - fake-llm
+      fake-llm:
+        condition: service_started
