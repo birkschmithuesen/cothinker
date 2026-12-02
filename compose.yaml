@@ -159,7 +159,7 @@ services:
   # ---- profile jitsi: self-hosted video call (images of jitsi/docker-jitsi-meet) ----
   jitsi-web:
     profiles: ["jitsi"]
-    image: ghcr.io/jitsi/web:stable-11509-1@sha256:0000000000000000000000000000000000000000000000000000000000000000
+    image: ghcr.io/jitsi/web:stable-11509-1@sha256:3afa84799775efcffd497234a3e3a88dea7ad71508a9a0b34dd92156c29ab997
     ports:
       - "${JITSI_HTTP_PORT:-8000}:8000"
       - "${JITSI_HTTPS_PORT:-8443}:8443"
@@ -175,7 +175,7 @@ services:
 
   jitsi-prosody:
     profiles: ["jitsi"]
-    image: ghcr.io/jitsi/prosody:stable-11509-1@sha256:0000000000000000000000000000000000000000000000000000000000000000
+    image: ghcr.io/jitsi/prosody:stable-11509-1@sha256:78a39b0c19dffd1d4d735b2ed51718120c605fd3154d38b710f9962977e74b97
     expose:
       - "5222"
       - "5347"
@@ -201,7 +201,7 @@ services:
 
   jitsi-jicofo:
     profiles: ["jitsi"]
-    image: ghcr.io/jitsi/jicofo:stable-11509-1@sha256:0000000000000000000000000000000000000000000000000000000000000000
+    image: ghcr.io/jitsi/jicofo:stable-11509-1@sha256:e622573578f030dd5c1857a54e201b4626dfe09f740559e0b71a54271c45b09e
     environment:
       ENABLE_AUTH: "1"
       AUTH_TYPE: jwt
@@ -214,7 +214,7 @@ services:
 
   jitsi-jvb:
     profiles: ["jitsi"]
-    image: ghcr.io/jitsi/jvb:stable-11509-1@sha256:0000000000000000000000000000000000000000000000000000000000000000
+    image: ghcr.io/jitsi/jvb:stable-11509-1@sha256:79c74d79b9cacdf52399492da792fe3ee2b736525db5d2b03625be6a3dc9e964
     ports:
       - "10000:10000/udp"
     environment:

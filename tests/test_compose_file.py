@@ -32,6 +32,12 @@ def test_every_pulled_image_and_base_image_is_pinned_by_digest():
     assert len(cc.pinned_refs(COMPOSE, [DOCKERFILE])) >= 6
 
 
+def test_no_pin_is_an_all_zero_placeholder_digest():
+    refs = cc.pinned_refs(COMPOSE, [DOCKERFILE])
+    assert [r for r in refs if "sha256:" + "0" * 64 in r] == []
+    assert "0" * 64 not in COMPOSE_TEXT
+
+
 @pytest.mark.parametrize("image", [
     "nousresearch/hermes-agent:v0.23.6",
     "nousresearch/hermes-agent@sha256:" + "a" * 64,
