@@ -1,0 +1,3 @@
+# Profile jitsi: the listen-only tap (stt/fundusapps/bbb_tap) next to Chromium.
+numpy
+websocket-client
