@@ -16,6 +16,7 @@ on:
       - "docs/api-docs/**"
       - "scripts/build-api-docs.sh"
       - "scripts/asyncapi_for_docs.py"
+      - "scripts/check_static_pages.py"
       - ".github/workflows/api-docs-pages.yml"
   workflow_dispatch:
 
@@ -42,6 +43,9 @@ jobs:
       # the AsyncAPI React component 2.6.5 (standalone bundle) renders the
       # two asyncapi.yaml files. Versions are pinned in the script.
       - run: scripts/build-api-docs.sh _site
+      # The pages must work offline: fail on any script/stylesheet/image
+      # loaded from a foreign host.
+      - run: python3 scripts/check_static_pages.py _site
       - if: github.event_name == 'push'
         uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
