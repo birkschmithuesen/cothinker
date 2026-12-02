@@ -263,6 +263,9 @@ def test_shorten_scene_matches_golden(tmp_path):
     assert missing["ok"] is False and missing["error"].startswith("unknown_scene")
     bad, _ = h.call("shorten_scene", scene=1, factor=1.5)
     assert bad["ok"] is False and bad["error"].startswith("bad_args")
+    # deviation: the recording never probes the lower boundary; the tool rejects factor=0 too
+    bad_zero, _ = h.call("shorten_scene", scene=1, factor=0)
+    assert bad_zero["ok"] is False and bad_zero["error"].startswith("bad_args")
     assert len(h.llm.calls) == calls
     for case in expected["scene_number_from_value"]:
         assert script.scene_number_from_value(case["value"]) == case["number"]
