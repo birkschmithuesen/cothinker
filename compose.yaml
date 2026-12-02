@@ -118,10 +118,24 @@ services:
 
   # ---- profile hermes: the agent with a model of your choice (ADR 0005) ----
   # Its API port is reachable inside the compose network only; never add `ports:`.
+  # Hermes rewrites its config.yaml at start, so the template is mounted
+  # elsewhere read-only and copied into the writable data volume first.
+  hermes-config:
+    profiles: ["hermes"]
+    image: nousresearch/hermes-agent:v0.23.6@sha256:0baca7f8fc79c3cac0b06d3537e8d2e98b5ee1283f2d7d73a763d42cabfa579b
+    entrypoint: ["sh", "-c", "cp /opt/cothinker/config.yaml /opt/data/config.yaml"]
+    restart: "no"
+    volumes:
+      - hermes-data:/opt/data
+      - ./deploy/hermes/config.yaml:/opt/cothinker/config.yaml:ro
+
   hermes:
     profiles: ["hermes"]
     image: nousresearch/hermes-agent:v0.23.6@sha256:0baca7f8fc79c3cac0b06d3537e8d2e98b5ee1283f2d7d73a763d42cabfa579b
     command: ["gateway", "run"]
+    depends_on:
+      hermes-config:
+        condition: service_completed_successfully
     environment:
       API_SERVER_ENABLED: "true"
       API_SERVER_HOST: 0.0.0.0
@@ -132,7 +146,6 @@ services:
       LLM_MODEL: ${LLM_MODEL:-}
     volumes:
       - hermes-data:/opt/data
-      - ./deploy/hermes/config.yaml:/opt/data/config.yaml:ro
     expose:
       - "8642"
     extra_hosts:

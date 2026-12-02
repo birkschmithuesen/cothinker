@@ -47,8 +47,10 @@ docker compose --profile hermes up
 
 - The Hermes API port (8642) is reachable inside the compose network only;
   it is never published on the host.
-- `deploy/hermes/config.yaml` is mounted into the container; Hermes fills
-  in the three `LLM_*` values from the environment when it loads it.
+- `deploy/hermes/config.yaml` is mounted read-only into a one-shot
+  container that copies it into Hermes's writable data volume before Hermes
+  starts; Hermes fills in the three `LLM_*` values from the environment when
+  it loads it.
 - Without `--profile hermes`, `COTHINKER_AGENT=api` has no agent to reach;
   the consumer logs every failed turn. `COTHINKER_AGENT=fake` (the
   default) needs no model.

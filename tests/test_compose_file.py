@@ -94,6 +94,25 @@ def test_hermes_reaches_a_model_server_on_the_docker_host():
     assert "host.docker.internal:host-gateway" in hermes["extra_hosts"]
 
 
+def test_hermes_mounts_no_file_under_its_data_dir_read_only():
+    # Hermes migrates and rewrites /opt/data/config.yaml at start.
+    for volume in COMPOSE["services"]["hermes"]["volumes"]:
+        assert not (volume.split(":")[1].startswith("/opt/data/") and volume.endswith(":ro")), volume
+    assert "hermes-data:/opt/data" in COMPOSE["services"]["hermes"]["volumes"]
+
+
+def test_a_one_shot_copies_the_config_template_and_hermes_waits_for_it():
+    services = COMPOSE["services"]
+    once, hermes = services["hermes-config"], services["hermes"]
+    assert once["image"] == hermes["image"]
+    assert once["profiles"] == ["hermes"]
+    assert once["restart"] == "no"
+    assert once["entrypoint"] == ["sh", "-c", "cp /opt/cothinker/config.yaml /opt/data/config.yaml"]
+    assert "hermes-data:/opt/data" in once["volumes"]
+    assert "./deploy/hermes/config.yaml:/opt/cothinker/config.yaml:ro" in once["volumes"]
+    assert hermes["depends_on"]["hermes-config"] == {"condition": "service_completed_successfully"}
+
+
 # -------------------------------------------------- .env.example completeness
 def test_compose_reads_exactly_the_variables_of_env_example():
     names = set(cc.interpolations(COMPOSE_TEXT))
