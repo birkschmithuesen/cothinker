@@ -119,3 +119,19 @@ def test_a_new_engine_registers_and_is_selected_by_name(monkeypatch):
     with pytest.raises(EngineRefused, match="needs EXAMPLE_KEY"):
         select({"STT_ENGINE": "example-engine"})
     assert select({"STT_ENGINE": "example-engine", "EXAMPLE_KEY": "k"}).name == "example-engine"
+
+
+def test_the_image_makes_the_stt_servers_log_folder_writable_for_the_service_user():
+    """The STT server creates `logs/` in its working directory at import; the
+    image copies the tree as root, so the folder must be made and chowned there."""
+    from pathlib import Path
+    dockerfile = (Path(__file__).resolve().parents[1] / "deploy" / "Dockerfile").read_text()
+    text = dockerfile.replace("\\\n", " ")
+    before_user = text.split("\nUSER ")[0]
+    runs_server = [e for e in ENGINES.values() if e.needs_modules]
+    assert runs_server
+    for engine in runs_server:
+        logs = f"{engine.cwd}/logs"
+        mkdir = [l for l in before_user.splitlines() if "mkdir" in l and logs in l]
+        chown = [l for l in before_user.splitlines() if "chown" in l and logs in l]
+        assert mkdir and chown, f"{engine.name}: {logs} is not made and chowned before USER"
