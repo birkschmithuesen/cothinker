@@ -1,0 +1,321 @@
+{
+  "configs": [
+    {
+      "name": "off",
+      "results": [
+        {
+          "reply": "Scene 1 of 2:\nHere is a new version.\n\nADA: I don't know where to start.\n\nBEN: Start with the letter.\n\nADA: It says everything I never told you.\n\nCLEO: Then somebody should read it out loud.\n\nIs this ok?",
+          "detected": [
+            1,
+            "ADA: I don't know where to start.\n\nBEN: Start with the letter.\n\nADA: It says everything I never told you.\n\nCLEO: Then somebody should read it out loud."
+          ],
+          "taken_over": false,
+          "scene_1_after": {
+            "text": "ADA: I don't know where to start.\n\nBEN: Start with the letter.\n\nADA: It says everything I never told you.\n\nBEN: Then read it out loud.",
+            "text_it": null,
+            "accepted": false
+          },
+          "scene_1_changed": false,
+          "chat_lines": []
+        },
+        {
+          "reply": "Scene 1 of 2:\nADA: Hello.",
+          "detected": null,
+          "taken_over": false,
+          "scene_1_after": {
+            "text": "ADA: I don't know where to start.\n\nBEN: Start with the letter.\n\nADA: It says everything I never told you.\n\nBEN: Then read it out loud.",
+            "text_it": null,
+            "accepted": false
+          },
+          "scene_1_changed": false,
+          "chat_lines": []
+        },
+        {
+          "reply": "Scene 7 of 2:\nADA: I don't know where to start.\nBEN: Start with the letter.",
+          "detected": null,
+          "taken_over": false,
+          "scene_1_after": {
+            "text": "ADA: I don't know where to start.\n\nBEN: Start with the letter.\n\nADA: It says everything I never told you.\n\nBEN: Then read it out loud.",
+            "text_it": null,
+            "accepted": false
+          },
+          "scene_1_changed": false,
+          "chat_lines": []
+        },
+        {
+          "reply": "No change is needed here.",
+          "detected": null,
+          "taken_over": false,
+          "scene_1_after": {
+            "text": "ADA: I don't know where to start.\n\nBEN: Start with the letter.\n\nADA: It says everything I never told you.\n\nBEN: Then read it out loud.",
+            "text_it": null,
+            "accepted": false
+          },
+          "scene_1_changed": false,
+          "chat_lines": []
+        },
+        {
+          "reply": "Scene 1 of 2:\nJust a remark without any script lines in it, long enough to count as text but with no speaker lines.",
+          "detected": null,
+          "taken_over": false,
+          "scene_1_after": {
+            "text": "ADA: I don't know where to start.\n\nBEN: Start with the letter.\n\nADA: It says everything I never told you.\n\nBEN: Then read it out loud.",
+            "text_it": null,
+            "accepted": false
+          },
+          "scene_1_changed": false,
+          "chat_lines": []
+        },
+        {
+          "reply": "Scene 1 of 2:\n1. ADA: I don't know where to start.\n2. BEN: Start with the letter.\n3. ADA: It says everything I never told you.\n4. BEN: Then read it out loud.",
+          "detected": [
+            1,
+            "1. ADA: I don't know where to start.\n2. BEN: Start with the letter.\n3. ADA: It says everything I never told you.\n4. BEN: Then read it out loud."
+          ],
+          "taken_over": false,
+          "scene_1_after": {
+            "text": "ADA: I don't know where to start.\n\nBEN: Start with the letter.\n\nADA: It says everything I never told you.\n\nBEN: Then read it out loud.",
+            "text_it": null,
+            "accepted": false
+          },
+          "scene_1_changed": false,
+          "chat_lines": []
+        }
+      ]
+    },
+    {
+      "name": "script_only",
+      "results": [
+        {
+          "reply": "Scene 1 of 2:\nHere is a new version.\n\nADA: I don't know where to start.\n\nBEN: Start with the letter.\n\nADA: It says everything I never told you.\n\nCLEO: Then somebody should read it out loud.\n\nIs this ok?",
+          "detected": [
+            1,
+            "ADA: I don't know where to start.\n\nBEN: Start with the letter.\n\nADA: It says everything I never told you.\n\nCLEO: Then somebody should read it out loud."
+          ],
+          "taken_over": true,
+          "scene_1_after": {
+            "text": "ADA: I don't know where to start.\n\nBEN: Start with the letter.\n\nADA: It says everything I never told you.\n\nCLEO: Then somebody should read it out loud.",
+            "text_it": null,
+            "accepted": false
+          },
+          "scene_1_changed": true,
+          "chat_lines": [
+            "Szene 1 von 2 (The letter) steht im Script-Tab. Lest sie dort -- passt sie so? Sonst sagt mir, was anders sein soll."
+          ]
+        },
+        {
+          "reply": "Scene 1 of 2:\nADA: Hello.",
+          "detected": null,
+          "taken_over": false,
+          "scene_1_after": {
+            "text": "ADA: I don't know where to start.\n\nBEN: Start with the letter.\n\nADA: It says everything I never told you.\n\nBEN: Then read it out loud.",
+            "text_it": null,
+            "accepted": false
+          },
+          "scene_1_changed": false,
+          "chat_lines": []
+        },
+        {
+          "reply": "Scene 7 of 2:\nADA: I don't know where to start.\nBEN: Start with the letter.",
+          "detected": null,
+          "taken_over": false,
+          "scene_1_after": {
+            "text": "ADA: I don't know where to start.\n\nBEN: Start with the letter.\n\nADA: It says everything I never told you.\n\nBEN: Then read it out loud.",
+            "text_it": null,
+            "accepted": false
+          },
+          "scene_1_changed": false,
+          "chat_lines": []
+        },
+        {
+          "reply": "No change is needed here.",
+          "detected": null,
+          "taken_over": false,
+          "scene_1_after": {
+            "text": "ADA: I don't know where to start.\n\nBEN: Start with the letter.\n\nADA: It says everything I never told you.\n\nBEN: Then read it out loud.",
+            "text_it": null,
+            "accepted": false
+          },
+          "scene_1_changed": false,
+          "chat_lines": []
+        },
+        {
+          "reply": "Scene 1 of 2:\nJust a remark without any script lines in it, long enough to count as text but with no speaker lines.",
+          "detected": null,
+          "taken_over": false,
+          "scene_1_after": {
+            "text": "ADA: I don't know where to start.\n\nBEN: Start with the letter.\n\nADA: It says everything I never told you.\n\nBEN: Then read it out loud.",
+            "text_it": null,
+            "accepted": false
+          },
+          "scene_1_changed": false,
+          "chat_lines": []
+        },
+        {
+          "reply": "Scene 1 of 2:\n1. ADA: I don't know where to start.\n2. BEN: Start with the letter.\n3. ADA: It says everything I never told you.\n4. BEN: Then read it out loud.",
+          "detected": [
+            1,
+            "1. ADA: I don't know where to start.\n2. BEN: Start with the letter.\n3. ADA: It says everything I never told you.\n4. BEN: Then read it out loud."
+          ],
+          "taken_over": true,
+          "scene_1_after": {
+            "text": "1. ADA: I don't know where to start.\n2. BEN: Start with the letter.\n3. ADA: It says everything I never told you.\n4. BEN: Then read it out loud.",
+            "text_it": null,
+            "accepted": false
+          },
+          "scene_1_changed": true,
+          "chat_lines": [
+            "Szene 1 von 2 (The letter) steht im Script-Tab. Lest sie dort -- passt sie so? Sonst sagt mir, was anders sein soll."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "script_and_diff",
+      "results": [
+        {
+          "reply": "Scene 1 of 2:\nHere is a new version.\n\nADA: I don't know where to start.\n\nBEN: Start with the letter.\n\nADA: It says everything I never told you.\n\nCLEO: Then somebody should read it out loud.\n\nIs this ok?",
+          "detected": [
+            1,
+            "ADA: I don't know where to start.\n\nBEN: Start with the letter.\n\nADA: It says everything I never told you.\n\nCLEO: Then somebody should read it out loud."
+          ],
+          "taken_over": true,
+          "scene_1_after": {
+            "text": "ADA: I don't know where to start.\n\nBEN: Start with the letter.\n\nADA: It says everything I never told you.\n\nCLEO: Then somebody should read it out loud.",
+            "text_it": null,
+            "accepted": false
+          },
+          "scene_1_changed": true,
+          "chat_lines": [
+            "Szene 1 von 2 -- Aenderung: 1 Absaetze geaendert, 0 neu, 0 entfernt\n\nCLEO: Then somebody should read it out loud.\n\nDer Rest der Szene bleibt gleich."
+          ]
+        },
+        {
+          "reply": "Scene 1 of 2:\nADA: Hello.",
+          "detected": null,
+          "taken_over": false,
+          "scene_1_after": {
+            "text": "ADA: I don't know where to start.\n\nBEN: Start with the letter.\n\nADA: It says everything I never told you.\n\nBEN: Then read it out loud.",
+            "text_it": null,
+            "accepted": false
+          },
+          "scene_1_changed": false,
+          "chat_lines": []
+        },
+        {
+          "reply": "Scene 7 of 2:\nADA: I don't know where to start.\nBEN: Start with the letter.",
+          "detected": null,
+          "taken_over": false,
+          "scene_1_after": {
+            "text": "ADA: I don't know where to start.\n\nBEN: Start with the letter.\n\nADA: It says everything I never told you.\n\nBEN: Then read it out loud.",
+            "text_it": null,
+            "accepted": false
+          },
+          "scene_1_changed": false,
+          "chat_lines": []
+        },
+        {
+          "reply": "No change is needed here.",
+          "detected": null,
+          "taken_over": false,
+          "scene_1_after": {
+            "text": "ADA: I don't know where to start.\n\nBEN: Start with the letter.\n\nADA: It says everything I never told you.\n\nBEN: Then read it out loud.",
+            "text_it": null,
+            "accepted": false
+          },
+          "scene_1_changed": false,
+          "chat_lines": []
+        },
+        {
+          "reply": "Scene 1 of 2:\nJust a remark without any script lines in it, long enough to count as text but with no speaker lines.",
+          "detected": null,
+          "taken_over": false,
+          "scene_1_after": {
+            "text": "ADA: I don't know where to start.\n\nBEN: Start with the letter.\n\nADA: It says everything I never told you.\n\nBEN: Then read it out loud.",
+            "text_it": null,
+            "accepted": false
+          },
+          "scene_1_changed": false,
+          "chat_lines": []
+        },
+        {
+          "reply": "Scene 1 of 2:\n1. ADA: I don't know where to start.\n2. BEN: Start with the letter.\n3. ADA: It says everything I never told you.\n4. BEN: Then read it out loud.",
+          "detected": [
+            1,
+            "1. ADA: I don't know where to start.\n2. BEN: Start with the letter.\n3. ADA: It says everything I never told you.\n4. BEN: Then read it out loud."
+          ],
+          "taken_over": true,
+          "scene_1_after": {
+            "text": "1. ADA: I don't know where to start.\n2. BEN: Start with the letter.\n3. ADA: It says everything I never told you.\n4. BEN: Then read it out loud.",
+            "text_it": null,
+            "accepted": false
+          },
+          "scene_1_changed": true,
+          "chat_lines": [
+            "Szene 1 von 2 -- Aenderung: 1 Absaetze geaendert, 0 neu, 0 entfernt\n\n1. ADA: I don't know where to start.\n2. BEN: Start with the letter.\n3. ADA: It says everything I never told you.\n4. BEN: Then read it out loud.\n\nDer Rest der Szene bleibt gleich."
+          ]
+        }
+      ]
+    }
+  ],
+  "diff_messages": [
+    {
+      "old": "ADA: One.\n\nBEN: Two.\n\nCLEO: Three.",
+      "new": "ADA: One.\n\nBEN: Two, but louder.\n\nCLEO: Three.",
+      "note": "Ben is louder. He also stomps.",
+      "message": "Szene 1 von 3 -- Aenderung: Ben is louder.\n\nBEN: Two, but louder.\n\nDer Rest der Szene bleibt gleich."
+    },
+    {
+      "old": "ADA: One.\n\nBEN: Two.\n\nCLEO: Three.",
+      "new": "ADA: One.\n\nBEN: Two.\n\nCLEO: Three.\n\nADA: Four.",
+      "note": null,
+      "message": "Szene 1 von 3 -- Aenderung: 0 Absaetze geaendert, 1 neu, 0 entfernt\n\nADA: Four.\n\nDer Rest der Szene bleibt gleich."
+    },
+    {
+      "old": "ADA: One.\n\nBEN: Two.",
+      "new": "ADA: One.",
+      "note": null,
+      "message": "Szene 1 von 3 -- Aenderung: 0 Absaetze geaendert, 0 neu, 1 entfernt\n\nEntfernt: BEN: Two.\n\nDer Rest der Szene bleibt gleich."
+    },
+    {
+      "old": "ADA: One.\n\nBEN: Two.",
+      "new": "ADA: One.\n\nBEN: Two.",
+      "note": "Nothing",
+      "message": null
+    },
+    {
+      "old": "",
+      "new": "ADA: One.",
+      "note": null,
+      "message": null
+    },
+    {
+      "old": "ADA: aaaa bbbb cccc.",
+      "new": "ZZZZ: xxxx yyyy wwww qqqq.",
+      "note": null,
+      "message": "Szene 1 fast komplett neu geschrieben -- lest sie im Script-Tab."
+    }
+  ],
+  "verbatim_cases": [
+    {
+      "chat": "ADA: One two three four five.",
+      "model": "ADA: One two three four five.",
+      "result": "ADA: One two three four five."
+    },
+    {
+      "chat": "ADA: One two three four five.",
+      "model": "ADA: One two three four five!",
+      "result": "ADA: One two three four five."
+    },
+    {
+      "chat": "ADA: One two three four five.",
+      "model": "CLEO: Something else entirely.",
+      "result": null
+    },
+    {
+      "chat": "",
+      "model": "anything",
+      "result": null
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "needs_head": true,
+  "first_open_scene_before": 1,
+  "runs": [
+    {
+      "scene": 1,
+      "ok": true,
+      "model_calls": [
+        "stagescript"
+      ],
+      "user_prompt": "Die anderen Szenen (nur zur Orientierung):\n2. The rules -- The group tries a listening exercise in pairs.\n3. The exit -- Everybody leaves the room one by one.\n\nDie abgenommene Karte DIESER Szene -- sie ist bindend:\n**Szenenkarte 1 — The letter** · *Sprechtext*\nAda reads the crumpled letter aloud while Ben listens.\n**Was passiert:**\n- Ada unfolds the page\n- Ben interrupts once\n**Interviewstellen:**\n- *“It says everything I never told you.”* (Interview 1)\n\nSo sieht das Skript dieser Szene aus:\nSprechtext in Abschnitten: je Abschnitt eine Ueberschrift (**...**), dann Zeilen \"NAME: ...\". Interviewstellen woertlich im Original als eigene Zeile: > *Interview quote (N):* \"...\". Kurze Bruecken der Performer zwischen den Stimmen, Musik-Cues in [eckigen Klammern].\n\nSchreib zusaetzlich in \"kopf\" EINMAL den Kopf des ganzen Skripts: die Versuchsanordnung (Ziel, Ort, Regeln, Abbruch) und je beteiligter Person ihre Rolle -- was sie tut, was nie, wann sie eingreift. Rollen und Eigenschaften NUR aus Uebersicht und Festlegungen der Gruppe; wo die Gruppe keine genannt hat, keine.\n\nSchreib jetzt das Stage Script von Szene 1.",
+      "stored": {
+        "text": "**The letter**\n\nADA: I don't know where to start.\n\"It says everything I never told you.\"\nBEN: Start with the letter.\n\n(Ada folds the page.)",
+        "text_it": null,
+        "accepted": false
+      },
+      "stage_head": "Setup: an empty hall, three chairs. Ada keeps time, Ben listens, Cleo explains.",
+      "stage_head_it": null
+    },
+    {
+      "scene": 2,
+      "ok": true,
+      "model_calls": [
+        "stagescript"
+      ],
+      "user_prompt": "Kopf des Skripts (steht schon fest):\nSetup: an empty hall, three chairs. Ada keeps time, Ben listens, Cleo explains.\n\nDie anderen Szenen (nur zur Orientierung):\n1. The letter -- Ada reads the crumpled letter aloud while Ben listens.\n3. The exit -- Everybody leaves the room one by one.\n\nDie bisher geschriebenen Szenen im vollen Wortlaut (stehen schon -- an die vorige anschliessen, nichts davon wiederholen, Figuren/Motive/Ton konsistent halten):\n\n### 1. The letter\n**The letter**\n\nADA: I don't know where to start.\n\"It says everything I never told you.\"\nBEN: Start with the letter.\n\n(Ada folds the page.)\n\nDie abgenommene Karte DIESER Szene -- sie ist bindend:\n**Szenenkarte 2 — The rules** · *Handlungsanweisungen*\nThe group tries a listening exercise in pairs.\n**Was passiert:**\n- Cleo explains the exercise\n- Ada keeps time\n\nSo sieht das Skript dieser Szene aus:\nFuer diesen Moment: **Thema** (mit Interview quote im Original), **Handlungsanweisung** je Person (WER TUT WAS), **Einstiegssaetze** der Eingeweihten (2-4, in der Sprache, in der gespielt wird), **KAMERA** (Position/Einstellung), **ABBRUCH** (wann und wie).\n\nSchreib jetzt das Stage Script von Szene 2.",
+      "stored": {
+        "text": "**Theme**\nCLEO: Turn to your partner.\nADA: I will count to sixty.",
+        "text_it": null,
+        "accepted": false
+      },
+      "stage_head": "Setup: an empty hall, three chairs. Ada keeps time, Ben listens, Cleo explains.",
+      "stage_head_it": null
+    },
+    {
+      "scene": 3,
+      "ok": true,
+      "model_calls": [
+        "stagescript"
+      ],
+      "user_prompt": "Kopf des Skripts (steht schon fest):\nSetup: an empty hall, three chairs. Ada keeps time, Ben listens, Cleo explains.\n\nDie anderen Szenen (nur zur Orientierung):\n1. The letter -- Ada reads the crumpled letter aloud while Ben listens.\n2. The rules -- The group tries a listening exercise in pairs.\n\nDie bisher geschriebenen Szenen im vollen Wortlaut (stehen schon -- an die vorige anschliessen, nichts davon wiederholen, Figuren/Motive/Ton konsistent halten):\n\n### 1. The letter\n**The letter**\n\nADA: I don't know where to start.\n\"It says everything I never told you.\"\nBEN: Start with the letter.\n\n(Ada folds the page.)\n\n### 2. The rules\n**Theme**\nCLEO: Turn to your partner.\nADA: I will count to sixty.\n\nDie abgenommene Karte DIESER Szene -- sie ist bindend:\n**Szenenkarte 3 — The exit** · *Handlungsanweisungen*\nEverybody leaves the room one by one.\n**Was passiert:**\n- Ben goes last\n\nSo sieht das Skript dieser Szene aus:\nFuer diesen Moment: **Thema** (mit Interview quote im Original), **Handlungsanweisung** je Person (WER TUT WAS), **Einstiegssaetze** der Eingeweihten (2-4, in der Sprache, in der gespielt wird), **KAMERA** (Position/Einstellung), **ABBRUCH** (wann und wie).\n\nSchreib jetzt das Stage Script von Szene 3.",
+      "stored": {
+        "text": "**Exit**\nBEN: After you.",
+        "text_it": null,
+        "accepted": false
+      },
+      "stage_head": "Setup: an empty hall, three chairs. Ada keeps time, Ben listens, Cleo explains.",
+      "stage_head_it": null
+    }
+  ],
+  "incidents": [],
+  "first_open_scene_after": 1,
+  "final_text_cases": {
+    "none": null,
+    "empty": "",
+    "open_line_dropped_and_inline_open_removed": "ADA: Hi there.",
+    "quote_box_becomes_plain_text": "\"Hello there.\"",
+    "italian_quote_label": "\"Ciao.\"",
+    "blank_lines_collapsed": "A\n\nB"
+  }
+}

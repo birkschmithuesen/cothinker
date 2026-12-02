@@ -1,0 +1,73 @@
+{
+  "runs": [
+    {
+      "scene": 1,
+      "ok": true,
+      "model_calls": [
+        "stagescript"
+      ],
+      "user_prompt": "Die anderen Szenen (nur zur Orientierung):\n2. The answer -- Ben answers.\n\nDie abgenommene Karte DIESER Szene -- sie ist bindend:\n**Szenenkarte 1 — The letter** · *Sprechtext*\nAda reads the letter.\n**Was passiert:**\n- Ada reads\n\nSo sieht das Skript dieser Szene aus:\nSprechtext in Abschnitten: je Abschnitt eine Ueberschrift (**...**), dann Zeilen \"NAME: ...\". Interviewstellen woertlich im Original als eigene Zeile: > *Interview quote (N):* \"...\". Kurze Bruecken der Performer zwischen den Stimmen, Musik-Cues in [eckigen Klammern].\n\nSchreib jetzt das Stage Script von Szene 1.",
+      "stored": {
+        "text": "SCENE 1 -- The letter\nADA: I don't know where to start, and the page is all crumpled in my pocket.\nBEN: Start with the letter, read it out loud.",
+        "text_it": "SCENA 1 -- La lettera\nADA: Non so da dove cominciare, e il foglio e tutto stropicciato nella tasca.\nBEN: Comincia dalla lettera, leggila ad alta voce.",
+        "accepted": false
+      },
+      "stage_head": null,
+      "stage_head_it": null
+    },
+    {
+      "scene": 2,
+      "ok": true,
+      "model_calls": [
+        "stagescript",
+        "skript_spiegel"
+      ],
+      "user_prompt": "Die anderen Szenen (nur zur Orientierung):\n1. The letter -- Ada reads the letter.\n\nDie bisher geschriebenen Szenen im vollen Wortlaut (stehen schon -- an die vorige anschliessen, nichts davon wiederholen, Figuren/Motive/Ton konsistent halten):\n\n### 1. The letter\nSCENE 1 -- The letter\nADA: I don't know where to start, and the page is all crumpled in my pocket.\nBEN: Start with the letter, read it out loud.\n\nDie abgenommene Karte DIESER Szene -- sie ist bindend:\n**Szenenkarte 2 — The answer** · *Sprechtext*\nBen answers.\n**Was passiert:**\n- Ben answers\n\nSo sieht das Skript dieser Szene aus:\nSprechtext in Abschnitten: je Abschnitt eine Ueberschrift (**...**), dann Zeilen \"NAME: ...\". Interviewstellen woertlich im Original als eigene Zeile: > *Interview quote (N):* \"...\". Kurze Bruecken der Performer zwischen den Stimmen, Musik-Cues in [eckigen Klammern].\n\nSchreib jetzt das Stage Script von Szene 2.",
+      "stored": {
+        "text": "ADA: I know.\nBEN: Then say it.",
+        "text_it": "ADA: Lo so.\nBEN: Allora dillo.",
+        "accepted": false
+      },
+      "stage_head": null,
+      "stage_head_it": null
+    }
+  ],
+  "split_cases": [
+    {
+      "input": "SCENE 2 -- The answer\nADA: I know exactly what you mean, and I will say it tonight, before the others arrive.\n\nSCENA 2 -- La risposta\nADA: So esattamente cosa intendi, e lo dico stasera, prima che arrivino gli altri.",
+      "result": [
+        "SCENE 2 -- The answer\nADA: I know exactly what you mean, and I will say it tonight, before the others arrive.",
+        "SCENA 2 -- La risposta\nADA: So esattamente cosa intendi, e lo dico stasera, prima che arrivino gli altri."
+      ]
+    },
+    {
+      "input": "SCENE 1 -- Short\nA: x\nSCENA 1 -- Corto\nA: y",
+      "result": [
+        "SCENE 1 -- Short\nA: x\nSCENA 1 -- Corto\nA: y",
+        null
+      ]
+    },
+    {
+      "input": "ADA: only one language here, no scene heads at all.",
+      "result": [
+        "ADA: only one language here, no scene heads at all.",
+        null
+      ]
+    },
+    {
+      "input": "SCENE 3 only English head, ADA: this text has an English head but no Italian head anywhere in it, not even a little.",
+      "result": [
+        "SCENE 3 only English head, ADA: this text has an English head but no Italian head anywhere in it, not even a little.",
+        null
+      ]
+    },
+    {
+      "input": "",
+      "result": [
+        "",
+        null
+      ]
+    }
+  ],
+  "incidents": []
+}

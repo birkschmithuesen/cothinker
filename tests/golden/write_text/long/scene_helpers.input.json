@@ -1,0 +1,22 @@
+{
+  "zerlege": [
+    "TITLE: The letter\nSHORT: Ada reads.\nSUMMARY: Ada reads the letter aloud.\nDONE DIFFERENTLY: nothing\n\nAda unfolded the page and read.",
+    "**TITEL:** Der Brief\n**KURZ:** Ada liest.\nZUSAMMENFASSUNG: Ada liest vor.\nANDERS GEMACHT: Ben spricht zuerst.\n\nAda faltete das Blatt auf.",
+    "Ada unfolded the page and read, without any header lines.",
+    "TITLE: Only a title\n\nBody text here.",
+    "TITLE: x\nDONE DIFFERENTLY: None.\n\nBody."
+  ],
+  "token": {
+    "estimate_texts": ["", "abcdefghij", "x"],
+    "budget_env": ["", "50000", "500", "abc"],
+    "system_chars": [0, 1900, 9999999]
+  },
+  "order_requests": ["Schreib Szene 4.", "Write scene 12 again", "Szene Nr. 3 neu", "no number at all", ""],
+  "overview": {
+    "logline": "A letter changes a kitchen.",
+    "setting": "A kitchen at night. ",
+    "figuren_zeilen": ["Ada -- reads", "Ben -- listens"],
+    "spannungsbogen": "Quiet, then loud, then quiet.",
+    "szenen_was_passiert": ["Ada finds the letter. ", "Ben answers."]
+  }
+}

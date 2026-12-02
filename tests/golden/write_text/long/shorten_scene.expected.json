@@ -1,0 +1,75 @@
+{
+  "percent": 25,
+  "factor": 0.75,
+  "scene_note": "Kuerze diese Szene um etwa 25 Prozent. Dieselben Ereignisse, dieselbe Reihenfolge, dieselben Figuren, dasselbe Ende -- nur knapper: weniger Wiederholung, kuerzere Repliken, nichts Neues dazu.",
+  "before": {
+    "text": "ADA: I don't know where to start.\nBEN: Start with the letter.\nADA: It is a long letter.\nBEN: Then read the long letter.\nADA: All of it?\nBEN: All of it.",
+    "text_it": null,
+    "accepted": false
+  },
+  "run": {
+    "scene": 1,
+    "ok": true,
+    "model_calls": [
+      "stagescript"
+    ],
+    "user_prompt": "Die anderen Szenen (nur zur Orientierung):\n2. The empty one -- Nothing written yet.\n\nDie abgenommene Karte DIESER Szene -- sie ist bindend:\n**Szenenkarte 1 — The letter** · *Sprechtext*\nAda reads the letter.\n**Was passiert:**\n- Ada reads\n\nSo sieht das Skript dieser Szene aus:\nSprechtext in Abschnitten: je Abschnitt eine Ueberschrift (**...**), dann Zeilen \"NAME: ...\". Interviewstellen woertlich im Original als eigene Zeile: > *Interview quote (N):* \"...\". Kurze Bruecken der Performer zwischen den Stimmen, Musik-Cues in [eckigen Klammern].\n\nBisheriges Skript dieser Szene, es soll ueberarbeitet werden:\nADA: I don't know where to start.\nBEN: Start with the letter.\nADA: It is a long letter.\nBEN: Then read the long letter.\nADA: All of it?\nBEN: All of it.\n\nWas die Gruppe geaendert haben will (gilt vor allem anderen):\nKuerze diese Szene um etwa 25 Prozent. Dieselben Ereignisse, dieselbe Reihenfolge, dieselben Figuren, dasselbe Ende -- nur knapper: weniger Wiederholung, kuerzere Repliken, nichts Neues dazu.\n\nSchreib jetzt das Stage Script von Szene 1.",
+    "stored": {
+      "text": "ADA: I don't know where to start.\nBEN: Start with the letter.\nADA: All of it?\nBEN: All of it.",
+      "text_it": null,
+      "accepted": false
+    },
+    "stage_head": null,
+    "stage_head_it": null
+  },
+  "words_before": 32,
+  "words_after": 20,
+  "nothing_to_shorten": {
+    "empty_scene": [
+      "Da ist noch kein Text, den ich kuerzen koennte.",
+      false
+    ],
+    "missing_scene": [
+      "Da ist noch kein Text, den ich kuerzen koennte.",
+      false
+    ],
+    "chat_lines": [
+      "Da ist noch kein Text, den ich kuerzen koennte.",
+      "Da ist noch kein Text, den ich kuerzen koennte."
+    ]
+  },
+  "scene_number_from_value": [
+    {
+      "value": "3",
+      "number": 3
+    },
+    {
+      "value": "Scene 3",
+      "number": 3
+    },
+    {
+      "value": "scene   12",
+      "number": 12
+    },
+    {
+      "value": "Szene 7",
+      "number": 7
+    },
+    {
+      "value": "Scene three",
+      "number": null
+    },
+    {
+      "value": "Scene 3 and 4",
+      "number": null
+    },
+    {
+      "value": "",
+      "number": null
+    },
+    {
+      "value": null,
+      "number": null
+    }
+  ]
+}

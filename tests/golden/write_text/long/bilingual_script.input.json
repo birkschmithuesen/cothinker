@@ -1,0 +1,40 @@
+{
+  "flags": {"bilingual": true, "chat_text_is_script": false, "change_in_chat": false, "omit_quotes": false},
+  "scenes": [
+    {
+      "number": 1,
+      "title": "The letter",
+      "card": {"typ": "spoken", "worum": "Ada reads the letter.", "ort": "kitchen", "wer": "Ada, Ben",
+               "punkte": ["Ada reads"], "zitate": [], "fragen": []}
+    },
+    {
+      "number": 2,
+      "title": "The answer",
+      "card": {"typ": "spoken", "worum": "Ben answers.", "ort": "kitchen", "wer": "Ben",
+               "punkte": ["Ben answers"], "zitate": [], "fragen": []}
+    }
+  ],
+  "llm_replies": {
+    "stagescript": [
+      {
+        "text": "SCENA 1 -- La lettera\nADA: Non so da dove cominciare, e il foglio e tutto stropicciato nella tasca.\nBEN: Comincia dalla lettera, leggila ad alta voce.\n\nSCENE 1 -- The letter\nADA: I don't know where to start, and the page is all crumpled in my pocket.\nBEN: Start with the letter, read it out loud.",
+        "kopf": ""
+      },
+      {
+        "text": "ADA: I know.\nBEN: Then say it.",
+        "kopf": ""
+      }
+    ],
+    "skript_spiegel": [
+      {"prosa_en": "ADA: I know.\nBEN: Then say it.", "prosa_it": "ADA: Lo so.\nBEN: Allora dillo."}
+    ]
+  },
+  "runs": [{"scene": 1}, {"scene": 2}],
+  "split_cases": [
+    "SCENE 2 -- The answer\nADA: I know exactly what you mean, and I will say it tonight, before the others arrive.\n\nSCENA 2 -- La risposta\nADA: So esattamente cosa intendi, e lo dico stasera, prima che arrivino gli altri.",
+    "SCENE 1 -- Short\nA: x\nSCENA 1 -- Corto\nA: y",
+    "ADA: only one language here, no scene heads at all.",
+    "SCENE 3 only English head, ADA: this text has an English head but no Italian head anywhere in it, not even a little.",
+    ""
+  ]
+}

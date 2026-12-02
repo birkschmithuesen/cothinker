@@ -1,0 +1,6 @@
+{
+  "kinds": ["geschichte", "prosa", "schaerfung", "stueckpruefung", "feinschliff", "sensibilitaet", "eroeffnung", "sprachstil", " PROSA ", "unknown", "", null],
+  "cycle_draws": 9,
+  "cycle_kind": "prosa",
+  "seed": 4
+}

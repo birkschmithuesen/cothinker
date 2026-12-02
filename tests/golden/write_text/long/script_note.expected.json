@@ -1,0 +1,158 @@
+{
+  "pending_before": [
+    "Only spoken text, no stage directions.",
+    "Ben speaks first."
+  ],
+  "used_before": [],
+  "merged_with_passed_note": "Only spoken text, no stage directions.\nBen speaks first.",
+  "merged_with_no_passed_note": "Only spoken text, no stage directions.\nBen speaks first.",
+  "run_1": {
+    "scene": 1,
+    "ok": true,
+    "model_calls": [
+      "stagescript"
+    ],
+    "user_prompt": "Die abgenommene Karte DIESER Szene -- sie ist bindend:\n**Szenenkarte 1 — The letter** · *Sprechtext*\nAda reads the letter.\n**Was passiert:**\n- Ada reads\n\nSo sieht das Skript dieser Szene aus:\nSprechtext in Abschnitten: je Abschnitt eine Ueberschrift (**...**), dann Zeilen \"NAME: ...\". Interviewstellen woertlich im Original als eigene Zeile: > *Interview quote (N):* \"...\". Kurze Bruecken der Performer zwischen den Stimmen, Musik-Cues in [eckigen Klammern].\n\nBisheriges Skript dieser Szene, es soll ueberarbeitet werden:\nADA: I don't know where to start.\n\nWas die Gruppe geaendert haben will (gilt vor allem anderen):\nOnly spoken text, no stage directions.\nBen speaks first.\n\nSchreib jetzt das Stage Script von Szene 1.",
+    "stored": {
+      "text": "BEN: Start with the letter.\nADA: I don't know where to start.",
+      "text_it": null,
+      "accepted": false
+    },
+    "stage_head": null,
+    "stage_head_it": null
+  },
+  "pending_after_run_1": [],
+  "used_after_run_1": [
+    "Only spoken text, no stage directions.",
+    "Ben speaks first."
+  ],
+  "run_2": {
+    "scene": 1,
+    "ok": true,
+    "model_calls": [
+      "stagescript"
+    ],
+    "user_prompt": "Die abgenommene Karte DIESER Szene -- sie ist bindend:\n**Szenenkarte 1 — The letter** · *Sprechtext*\nAda reads the letter.\n**Was passiert:**\n- Ada reads\n\nSo sieht das Skript dieser Szene aus:\nSprechtext in Abschnitten: je Abschnitt eine Ueberschrift (**...**), dann Zeilen \"NAME: ...\". Interviewstellen woertlich im Original als eigene Zeile: > *Interview quote (N):* \"...\". Kurze Bruecken der Performer zwischen den Stimmen, Musik-Cues in [eckigen Klammern].\n\nStaendige Wuensche der Gruppe zu dieser Szene (gelten immer, chronologisch; ein spaeterer Wunsch, der einem frueheren widerspricht, gewinnt):\n- Only spoken text, no stage directions.\n- Ben speaks first.\n\nBisheriges Skript dieser Szene, es soll ueberarbeitet werden:\nBEN: Start with the letter.\nADA: I don't know where to start.\n\nWas die Gruppe geaendert haben will (gilt vor allem anderen):\nAdd a pause after the first line.\n\nSchreib jetzt das Stage Script von Szene 1.",
+    "stored": {
+      "text": "BEN: Start with the letter.\n(pause)\nADA: I don't know where to start.",
+      "text_it": null,
+      "accepted": false
+    },
+    "stage_head": null,
+    "stage_head_it": null
+  },
+  "used_after_run_2": [
+    "Only spoken text, no stage directions.",
+    "Ben speaks first."
+  ],
+  "classify": [
+    {
+      "text": "Please fix the grammar in this scene.",
+      "grammar_request": true,
+      "question_or_unclear": false,
+      "cancel": false
+    },
+    {
+      "text": "Fix the wrong name, Cleo was misheard.",
+      "grammar_request": true,
+      "question_or_unclear": false,
+      "cancel": false
+    },
+    {
+      "text": "Make it shorter.",
+      "grammar_request": false,
+      "question_or_unclear": false,
+      "cancel": false
+    },
+    {
+      "text": "correggi la grammatica",
+      "grammar_request": true,
+      "question_or_unclear": false,
+      "cancel": false
+    },
+    {
+      "text": "",
+      "grammar_request": false,
+      "question_or_unclear": true,
+      "cancel": false
+    },
+    {
+      "text": "Did you already write scene 1?",
+      "grammar_request": false,
+      "question_or_unclear": true,
+      "cancel": false
+    },
+    {
+      "text": "Is it done?",
+      "grammar_request": false,
+      "question_or_unclear": true,
+      "cancel": false
+    },
+    {
+      "text": "what happens in scene two",
+      "grammar_request": false,
+      "question_or_unclear": true,
+      "cancel": false
+    },
+    {
+      "text": "Ben should speak first.",
+      "grammar_request": false,
+      "question_or_unclear": false,
+      "cancel": false
+    },
+    {
+      "text": "dove sta la scena",
+      "grammar_request": false,
+      "question_or_unclear": true,
+      "cancel": false
+    },
+    {
+      "text": "skip",
+      "grammar_request": false,
+      "question_or_unclear": false,
+      "cancel": true
+    },
+    {
+      "text": "Cancel.",
+      "grammar_request": false,
+      "question_or_unclear": false,
+      "cancel": true
+    },
+    {
+      "text": "niente",
+      "grammar_request": false,
+      "question_or_unclear": false,
+      "cancel": true
+    },
+    {
+      "text": "skip this part please",
+      "grammar_request": false,
+      "question_or_unclear": false,
+      "cancel": false
+    }
+  ],
+  "change_request": [
+    {
+      "note": "Is scene 1 already done?",
+      "started_run": false,
+      "chat_lines": [
+        "Ja, Szene 1 steht schon im Script-Tab. Was soll sich an Szene 1 aendern? Schreibt es in einer Nachricht."
+      ]
+    },
+    {
+      "note": "cancel",
+      "started_run": false,
+      "chat_lines": [
+        "Ok, ich aendere Szene 1 nicht."
+      ]
+    },
+    {
+      "note": "",
+      "started_run": false,
+      "chat_lines": [
+        "Ja, Szene 1 steht schon im Script-Tab. Was soll sich an Szene 1 aendern? Schreibt es in einer Nachricht."
+      ]
+    }
+  ],
+  "agent_confirmation_in_source": false
+}

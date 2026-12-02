@@ -1,0 +1,145 @@
+{
+  "constants": {
+    "max_tokens": 200000,
+    "timeout_s": 600.0,
+    "chars_per_token": 1.9,
+    "claude_window": 200000,
+    "default_provider_total": 249984,
+    "reserve": 0.75,
+    "claude_tokens_max": 126000,
+    "default_provider_tokens_max": 37488,
+    "warn_threshold": 0.9,
+    "claude_max_output_tokens": 32000
+  },
+  "parse_reply": [
+    {
+      "reply": "TITLE: The letter\nSHORT: Ada reads.\nSUMMARY: Ada reads the letter aloud.\nDONE DIFFERENTLY: nothing\n\nAda unfolded the page and read.",
+      "result": [
+        "The letter",
+        "Ada reads.",
+        "Ada reads the letter aloud.",
+        null,
+        "Ada unfolded the page and read."
+      ]
+    },
+    {
+      "reply": "**TITEL:** Der Brief\n**KURZ:** Ada liest.\nZUSAMMENFASSUNG: Ada liest vor.\nANDERS GEMACHT: Ben spricht zuerst.\n\nAda faltete das Blatt auf.",
+      "result": [
+        "Der Brief",
+        "Ada liest.",
+        "Ada liest vor.",
+        "Ben spricht zuerst.",
+        "Ada faltete das Blatt auf."
+      ]
+    },
+    {
+      "reply": "Ada unfolded the page and read, without any header lines.",
+      "result": [
+        null,
+        null,
+        null,
+        null,
+        "Ada unfolded the page and read, without any header lines."
+      ]
+    },
+    {
+      "reply": "TITLE: Only a title\n\nBody text here.",
+      "result": [
+        "Only a title",
+        null,
+        null,
+        null,
+        "Body text here."
+      ]
+    },
+    {
+      "reply": "TITLE: x\nDONE DIFFERENTLY: None.\n\nBody.",
+      "result": [
+        "x",
+        null,
+        null,
+        null,
+        "Body."
+      ]
+    }
+  ],
+  "token_estimate": [
+    {
+      "text_chars": 0,
+      "tokens": 0
+    },
+    {
+      "text_chars": 10,
+      "tokens": 5
+    },
+    {
+      "text_chars": 1,
+      "tokens": 0
+    }
+  ],
+  "budgets": [
+    {
+      "env": "",
+      "claude": 126000,
+      "other": 37488,
+      "user_budget": [
+        37488,
+        36488,
+        0
+      ]
+    },
+    {
+      "env": "50000",
+      "claude": 50000,
+      "other": 50000,
+      "user_budget": [
+        50000,
+        49000,
+        0
+      ]
+    },
+    {
+      "env": "500",
+      "claude": 126000,
+      "other": 37488,
+      "user_budget": [
+        37488,
+        36488,
+        0
+      ]
+    },
+    {
+      "env": "abc",
+      "claude": 126000,
+      "other": 37488,
+      "user_budget": [
+        37488,
+        36488,
+        0
+      ]
+    }
+  ],
+  "scene_number_from_order": [
+    {
+      "order": "Schreib Szene 4.",
+      "number": 4
+    },
+    {
+      "order": "Write scene 12 again",
+      "number": 12
+    },
+    {
+      "order": "Szene Nr. 3 neu",
+      "number": 3
+    },
+    {
+      "order": "no number at all",
+      "number": null
+    },
+    {
+      "order": "",
+      "number": null
+    }
+  ],
+  "overview_display": "Logline: A letter changes a kitchen.\n\nSetting: A kitchen at night.\n\nCharacters:\n- Ada -- reads\n- Ben -- listens\n\nTension arc: Quiet, then loud, then quiet.\n\nScenes:\n1. Ada finds the letter.\n2. Ben answers."
+}

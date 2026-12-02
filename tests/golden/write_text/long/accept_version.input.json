@@ -1,0 +1,41 @@
+{
+  "flags": {"bilingual": true, "chat_text_is_script": false, "change_in_chat": false, "omit_quotes": false},
+  "scenes": [
+    {
+      "number": 1,
+      "title": "The letter",
+      "card": {"typ": "spoken", "worum": "Ada reads the letter.", "ort": "kitchen", "wer": "Ada",
+               "punkte": ["Ada reads"], "zitate": [], "fragen": []},
+      "text": "ADA: I don't know where to start.",
+      "text_it": "ADA: Non so da dove cominciare."
+    },
+    {
+      "number": 2,
+      "title": "The answer",
+      "card": {"typ": "spoken", "worum": "Ben answers.", "ort": "kitchen", "wer": "Ben",
+               "punkte": ["Ben answers"], "zitate": [], "fragen": []},
+      "text": "BEN: Start with the letter.",
+      "text_it": "BEN: Comincia dalla lettera."
+    },
+    {
+      "number": 3,
+      "title": "The exit",
+      "card": {"typ": "spoken", "worum": "They leave.", "ort": "door", "wer": "Ada, Ben",
+               "punkte": ["They leave"], "zitate": [], "fragen": []}
+    }
+  ],
+  "llm_replies": {
+    "stagescript": [
+      {"text": "ADA: Goodbye.\nBEN: Goodbye.", "kopf": ""}
+    ],
+    "skript_spiegel": [
+      {"prosa_en": "ADA: Goodbye.\nBEN: Goodbye.", "prosa_it": "ADA: Ciao.\nBEN: Ciao."}
+    ]
+  },
+  "steps": [
+    {"accept": 2},
+    {"accept": 2},
+    {"accept": 9},
+    {"accept": 1}
+  ]
+}

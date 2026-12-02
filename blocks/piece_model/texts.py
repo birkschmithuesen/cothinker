@@ -12,6 +12,13 @@ existing structural views to read. A text written in the wrong language
 for its field is not refused, only flagged -- `shared.language_guard`
 leaves anything it cannot read as undecidable alone.
 
+A save may carry `final=True` (a version a group accepted, per language):
+the latest version of that language is then marked `"final": true` and
+`scene["final"][language]` is set, without storing the same text twice; a
+different text is stored as a new final version. Any later non-final save in
+that language clears the scene's flag again. Without `final` nothing changes
+for a stored version: its record stays `{"text", "source"}`.
+
 Saving text is what a stale scene was waiting for, so it clears `stale`.
 A save IS a text write: it goes through `PieceStore.update` tagged
 `TEXT_RUN_SOURCE`, the same guard that already refuses a text run's own
@@ -29,7 +36,8 @@ def _refused(error: str, rev: int) -> dict:
     return {"ok": False, "data": {}, "warnings": [], "rev": rev, "error": error}
 
 
-def save_scene_text(store: PieceStore, scene: int, language: str, text: str, source: str) -> dict:
+def save_scene_text(store: PieceStore, scene: int, language: str, text: str, source: str,
+                    final: bool = False) -> dict:
     piece = store.read()
     if scene_by_id(piece, scene) is None:
         return _refused(f"unknown_scene: {scene}", piece.get("rev", 0))
@@ -43,8 +51,15 @@ def save_scene_text(store: PieceStore, scene: int, language: str, text: str, sou
     def mutate(working: dict) -> None:
         s = scene_by_id(working, scene)
         versions = s.setdefault("text_versions", {}).setdefault(language, [])
-        versions.append({"text": text, "source": source})
+        if final and versions and versions[-1]["text"] == text:
+            versions[-1]["final"] = True          # accepting the stored version: no duplicate
+        else:
+            versions.append({"text": text, "source": source, **({"final": True} if final else {})})
         s.setdefault("text", {})[language] = text
+        if final:
+            s.setdefault("final", {})[language] = True
+        elif "final" in s:
+            s["final"][language] = False
         if s.get("stale"):
             s["stale"] = False
         captured["scene"] = s
@@ -67,7 +82,9 @@ def make_tools(store: PieceStore) -> list[ToolSpec]:
                 "scene": {"type": "integer"},
                 "language": {"type": "string"},
                 "text": {"type": "string"},
-                "source": {"type": "string"}},
+                "source": {"type": "string"},
+                "final": {"type": "boolean"}},
              "required": ["scene", "language", "text", "source"]},
-            lambda scene, language, text, source: save_scene_text(store, scene, language, text, source)),
+            lambda scene, language, text, source, final=False: save_scene_text(
+                store, scene, language, text, source, final)),
     ]
