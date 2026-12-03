@@ -275,6 +275,8 @@ blocks/write_text/prologue/scene.py                                             
 blocks/write_text/prologue/table_files.py                                         block:write-text
 blocks/write_text/prologue/textfiles.py                                           block:write-text
 blocks/write_text/prologue/themes_file.py                                         block:write-text
+blocks/condense/discussion.py                                                     block:condense
+blocks/condense/feedback.py                                                       block:condense
 gateway/agent_lane.py                                                             core:agent
 gateway/api_worker.py                                                             core:agent
 gateway/block_host_wiring.py                                                      core:session
