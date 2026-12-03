@@ -1,0 +1,15 @@
+{
+  "under": {"raw": {"dashes": 0, "not_but": 0, "adj_triple": 0, "conclusion": 0}, "overflows": []},
+  "over": {
+    "raw": {"dashes": 3, "not_but": 1, "adj_triple": 1, "conclusion": 1},
+    "overflows": ["dashes", "not_but", "adj_triple", "conclusion"],
+    "note_lines": [
+      "Revise the text's language. Same events, same order, same characters, same ending -- only how it is written changes:",
+      "- Fewer dashes. Where one stands, a period, a comma, or no mark at all usually fits instead.",
+      "- No sentences of the form \"not X, but Y\". Just say Y.",
+      "- No adjective triples. One is enough, or an image instead of all three.",
+      "- No conclusion and no moral at the end. The last sentence does not say what it was all about.",
+      "Literal quotes from the interviews stay word for word -- including their breaks, repetitions and filler words. They are the information, not the mistake."
+    ]
+  }
+}

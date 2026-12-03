@@ -15,7 +15,9 @@ Shortening is never done by cutting in code: the model gets the stored text and 
 by about N percent, same events, same order") and writes the tighter version.
 
 Not ported: the previous application's revision orchestration (its buttons, dialog state and the
-check run before showing a revision) and the shortening of the whole short story (next issue).
+check run before showing a revision). The length frame's own quarter-factor plan and its post
+pass (a rewrite note the block builds for itself, not the group) live in `lengths.py`/`passes.py`;
+the short-story draft's own shortening lives in `short_story.py`.
 """
 from __future__ import annotations
 
@@ -47,7 +49,9 @@ def set_aside_versions(texts: Sequence[str]) -> str:
     return VERSION_SEPARATOR.join(t.strip() for t in texts if (t or "").strip())
 
 
-def _write(fmt, number: int, note: str, language: Optional[str]) -> dict:
+def write_with_note(fmt, number: int, note: str, language: Optional[str]) -> dict:
+    """The one writing run behind a note-driven rewrite (revision, shortening, the length frame's
+    post pass): the scene or script writer, whichever `text_kind` this piece uses."""
     if fmt.text_kind == "prose":
         return scene.write_prose(fmt, number, note=note, language=language)
     return script.write_script(fmt, number, note=note, language=language)
@@ -68,7 +72,7 @@ def revise_text(fmt, number: int, instruction: str, language: Optional[str] = No
             + t["what_change"].format(number=number)
         return fmt.ok({"scene": number, "revised": False, "message": message},
                       ["unclear_instruction: nothing was written"])
-    result = _write(fmt, number, instruction, language)
+    result = write_with_note(fmt, number, instruction, language)
     if result["ok"]:
         result["data"]["revised"] = True
         if not (rec["versions"].get(language or fmt.primary) or [])[:-1]:
@@ -92,7 +96,7 @@ def shorten_scene(fmt, number: int, factor: Optional[float] = None, language: Op
     if not (before or "").strip():
         return fmt.ok({"scene": number, "shortened": False},
                       ["nothing_to_shorten: the scene has no text yet"])
-    result = _write(fmt, number, shorten_note(factor, fmt.prompt_language), language)
+    result = write_with_note(fmt, number, shorten_note(factor, fmt.prompt_language), language)
     if result["ok"]:
         result["data"].update({"shortened": True, "factor": factor, "words_before": _words(before),
                                "words_after": _words(result["data"]["text"])})
