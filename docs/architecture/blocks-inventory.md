@@ -175,8 +175,8 @@ block:interview-questions    block — interview questions (own-question card + 
 block:setting-round          block — setting round (block round, model answer, setting check, hint)
 block:feedback-round         block — feedback round (one-day format's Feedback cue)
 block:dramaturgy-checks      block — deterministic dramaturgy checks (mechanics, card fidelity, quote evidence)
-block:capture-terms          block — capture terms (table mode: words, history, confirmations)
 block:interview-round        block — interview round, seats mode (turns, seat ring, question deck, start lock)
+block:capture-terms          block — capture terms (table mode: words, history, confirmations; board mode: long-format term board)
 retire                       dropped by the target (decision 25 engines)
 ```
 
@@ -217,6 +217,7 @@ blocks/live_transcript/__init__.py                                              
 blocks/live_transcript/transcript.py                                              block:live-transcript
 blocks/meeting_chat/__init__.py                                                   block:meeting-chat
 blocks/capture_terms/__init__.py                                                  block:capture-terms
+blocks/capture_terms/board.py                                                     block:capture-terms
 blocks/capture_terms/table.py                                                     block:capture-terms
 blocks/topics/__init__.py                                                         block:topics
 blocks/topics/detect.py                                                           block:topics

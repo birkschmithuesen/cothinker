@@ -1,0 +1,36 @@
+{
+  "entries": [
+    {
+      "agreement": 2,
+      "double_meaning": "",
+      "mentions": 2,
+      "quote": "it connects to where we grew up",
+      "reason": "it connects to where they grew up",
+      "status": "favorite",
+      "term": "garden"
+    },
+    {
+      "agreement": 1,
+      "double_meaning": "",
+      "mentions": 1,
+      "quote": "",
+      "reason": "",
+      "status": "candidate",
+      "term": "home"
+    },
+    {
+      "agreement": 0,
+      "double_meaning": "",
+      "mentions": 1,
+      "quote": "the water keeps coming up",
+      "reason": "",
+      "status": "candidate",
+      "term": "water"
+    }
+  ],
+  "top_terms": [
+    "garden",
+    "home",
+    "water"
+  ]
+}
