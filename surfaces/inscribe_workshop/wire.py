@@ -8,6 +8,11 @@
 rule tables that tie phase ids to the phone's step, and `TableWire`, the
 per-table state that turns `phase:bar` and `queue:room` intents into messages.
 
+`BLOCK_OUTPUT` is the analogous, stateless map for a block's own
+`block_output` events (not a `ViewIntent`): the one-day table format's
+capture-bullets block (issue #65) is the first user -- its `bullet` and
+`echo` kinds.
+
 Pure: no sockets, no clock, no files. Phase ids come from the template (the
 `TableWire` constructor gets them); only the rule tables below name ids. The
 bytes of every message are pinned by the golden files under
@@ -130,6 +135,58 @@ WIRE: list[WireRule] = [
     WireRule("sort:", "sort", _sort_rule),
     WireRule("write-text:scene_state", "scene_state", _scene_state_rule),
 ]
+
+
+def _bullet_rule(payload: Mapping) -> dict | None:
+    """One closed interview answer's shown notes (issue #65), batched by
+    `blocks/capture_bullets/__init__.py` into one `block_output` per
+    answer -- the same `{bullets, terms}` array shape the phone's own
+    `"bullets_live"` handler (`table-state.js`) already reads for the
+    meeting-mode block, so no client change was needed, only this rule's
+    output shape. `answer_id` is this format's own key, absent from a
+    meeting-mode "bullet" (which carries `section`/`topic_id`/`turn`
+    instead) -- that shape is not this surface's and is left for `None`
+    here, same as an unknown prefix above."""
+    if "answer_id" not in payload:
+        return None
+    return {"answer_id": payload.get("answer_id"), "person": payload.get("person"),
+            "bullets": list(payload.get("bullets") or []),
+            "terms": list(payload.get("terms") or []),
+            "final": bool(payload.get("final", True))}
+
+
+def _echo_rule(payload: Mapping) -> dict | None:
+    """One accepted addition of the sort step's rolling echo (issue #65).
+    Left as a standalone "echo" wire message for now -- the phone client
+    has no handler for it (confirmed harmless/dead: `applyEvent`'s
+    `default` case drops it). Which channel echo should actually ride on
+    for this surface is a separate, still-open question for a follow-up
+    card, not this one's to solve."""
+    return {"text": payload.get("text"), "pair": payload.get("pair"),
+            "persons": list(payload.get("persons") or [])}
+
+
+# Append-only, like WIRE above, but for a block's `block_output` payload
+# (`{"from", "kind", ...}`, not a `ViewIntent`) -- later issues add their
+# block's own rule here, one rule per (from, kind) pair. The third column
+# is the WIRE message type sent to the phone, which need not match the
+# block's own `kind` (a "bullet" block_output becomes a "bullets_live"
+# wire message, the shape the client already renders).
+BLOCK_OUTPUT: list[tuple[str, str, str, Callable[[Mapping], dict | None]]] = [
+    ("capture-bullets", "bullet", "bullets_live", _bullet_rule),
+    ("capture-bullets", "echo", "echo", _echo_rule),
+]
+
+
+def block_output_message(payload: Mapping) -> tuple[str, dict] | None:
+    """One phone message for one `block_output` payload, or `None` for a
+    `block_output` this surface does not render (another block's, or a kind
+    the owning block above does not map here)."""
+    for from_id, kind, wire_type, to_payload in BLOCK_OUTPUT:
+        if payload.get("from") == from_id and payload.get("kind") == kind:
+            out = to_payload(payload)
+            return None if out is None else (wire_type, out)
+    return None
 
 
 class TableWire:

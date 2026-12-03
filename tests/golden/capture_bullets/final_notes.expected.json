@@ -1,0 +1,11 @@
+{
+  "raw": {
+    "bullets": ["I want three-week rehearsals instead of six", "What will rehearsals be like in ten years?"],
+    "terms": [{"label": "shorter rehearsals", "note": 0, "evidence": "I'd rather have three weeks"}],
+    "outcome": "ok"
+  },
+  "post": {
+    "shown": ["I want three-week rehearsals instead of six"],
+    "paired": [{"label": "shorter rehearsals", "note": 0, "evidence": "I'd rather have three weeks"}]
+  }
+}

@@ -33,7 +33,8 @@ from shared.templates import Template
 from surfaces.inscribe_workshop.links import short_link_token, table_token
 from surfaces.inscribe_workshop.seats import (SEAT, SeatState, load_object_icons,
                                               load_seat_roles, parse_hello)
-from surfaces.inscribe_workshop.wire import TableWire, envelope, step_payload
+from surfaces.inscribe_workshop.wire import (TableWire, block_output_message,
+                                             envelope, step_payload)
 
 TABLE_SIZE = 5                 # seats per table
 CLOSE_BACKED_UP = 1013         # socket close code: the phone cannot keep up
@@ -72,6 +73,7 @@ class Table:
                           language=language, sink=self.handle_intent, clock=room.clock,
                           log=room.log),
             load=room.load, select=lambda r: r.config.get("runs_in") == "table")
+        self.runtime.on_output(self.handle_block_output)
 
     # --- sockets -------------------------------------------------------------
     def connect(self, conn: Connection) -> None:
@@ -136,6 +138,16 @@ class Table:
                 self.emit(typ, payload, cause=cause)
                 if typ == "speak_queue":      # after any speak_queue: send the changed seat panels
                     self._send_panels(cause)
+
+    def handle_block_output(self, payload: Mapping) -> None:
+        """A block's own `block_output` event (issue #65: capture-bullets'
+        `bullet`/`echo`), routed through `wire.block_output_message` the
+        same way `handle_intent` routes a `ViewIntent` through `wire.on_intent`."""
+        got = block_output_message(payload)
+        if got is None:
+            return
+        typ, out = got
+        self.emit(typ, out, cause=self.room.current_cause())
 
     def step(self) -> str:
         with self._lock:
