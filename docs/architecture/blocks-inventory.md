@@ -73,6 +73,7 @@ tables below are built from.
 | scene / operator-view translation | Localization | `blocks/translation/__init__.py` 106, `scene.py` 98, `ui.py` 36 — 240 | — | 1× |
 | forms & styles (theatre/music form catalogue, scene forms, writing styles) | Agent behaviour | `blocks/forms_styles/__init__.py` 169, `catalogue.py` 175 — 344 | core | 1× |
 | choice list (generic tap list) | Show + share | `blocks/choice_list/__init__.py`, `views.py` | core | 1× |
+| feedback round (one-day format's Feedback cue) | Capture | `blocks/feedback_round/__init__.py` 188 | InScribe | 1× |
 
 **Reflect check:** all 12 of the blocks Birk confirmed for Reflect now have
 code in this repository — topic change, capture bullets, condense,
@@ -169,6 +170,7 @@ block:merge-terms            block — merge terms
 block:contrast-pairs         block — contrast pairs (sort step pairs, wall themes, dossier)
 block:characters             block — character sheets, speaking style, source, speaker detection
 block:interview-questions    block — interview questions (own-question card)
+block:feedback-round         block — feedback round (one-day format's Feedback cue)
 retire                       dropped by the target (decision 25 engines)
 ```
 
@@ -275,6 +277,7 @@ blocks/write_text/prologue/scene.py                                             
 blocks/write_text/prologue/table_files.py                                         block:write-text
 blocks/write_text/prologue/textfiles.py                                           block:write-text
 blocks/write_text/prologue/themes_file.py                                         block:write-text
+blocks/feedback_round/__init__.py                                                 block:feedback-round
 gateway/agent_lane.py                                                             core:agent
 gateway/api_worker.py                                                             core:agent
 gateway/block_host_wiring.py                                                      core:session
