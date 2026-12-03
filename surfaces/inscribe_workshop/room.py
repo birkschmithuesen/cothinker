@@ -51,6 +51,8 @@ CLOSE_BACKED_UP = 1013         # socket close code: the phone cannot keep up
 CONNECT_STEPS = ("feedback", "role_finding", "sort")
 SPEAK_KINDS = ("speak_request", "speak_done", "speak_takeover")
 SPEAK_OPS = {"speak_request": "request", "speak_done": "done"}
+VORSTELLEN_KINDS = ("vorstellen_speak", "vorstellen_done")
+VORSTELLEN_OPS = {"vorstellen_speak": "speak", "vorstellen_done": "done"}
 UTTERANCE_KEYS = ("text", "speaker", "turn_id", "t_start", "t_end", "at")
 
 
@@ -233,6 +235,10 @@ class Table:
                 cid = msg.get("id")
                 self.room.speak_tap(self.nn, conn.seat, kind,
                                     cause=cid if isinstance(cid, str) else None)
+            elif kind in VORSTELLEN_KINDS and conn.seat is not None:
+                cid = msg.get("id")
+                self.room.vorstellen_tap(self.nn, conn.seat, kind,
+                                         cause=cid if isinstance(cid, str) else None)
         except Exception as e:  # noqa: BLE001 -- the socket stays open
             self.room.log(f"table {self.nn}: message failed: {type(e).__name__}")
 
@@ -532,5 +538,20 @@ class Room:
                                                  {"name": f"P{seat}"}, self.clock()))
                 self.room_runtime.act(UserAction("queue:room", "tap", person,
                                                  {"op": op}, self.clock()))
+            finally:
+                self._local.cause = previous
+
+    def vorstellen_tap(self, nn: str, seat: int, kind: str, cause: str | None = None) -> None:
+        """A phone's Speak/Done tap for the intro round -- intro-round
+        `runs_in = "table"`, so unlike `speak_tap` this goes to the table's
+        own runtime, never the room's."""
+        table = self.table(nn)
+        person = f"P{seat}"
+        with self._op_lock:
+            previous = self.current_cause()
+            self._local.cause = cause
+            try:
+                table.runtime.act(UserAction("vorstellen:room", "tap", person,
+                                             {"op": VORSTELLEN_OPS[kind]}, self.clock()))
             finally:
                 self._local.cause = previous

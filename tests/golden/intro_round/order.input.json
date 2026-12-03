@@ -1,0 +1,14 @@
+{
+  "order": ["Ada", "Ben", "Cleo"],
+  "per_person_s": 60.0,
+  "blink_s": 1.5,
+  "steps": [
+    {"label": "speak_ada", "t": 0.0, "call": "on_speak", "args": ["Ada"]},
+    {"label": "done_ada", "t": 10.0, "call": "on_done", "args": ["Ada"]},
+    {"label": "speak_ben", "t": 15.0, "call": "on_speak", "args": ["Ben"]},
+    {"label": "tick_ben_expired", "t": 75.0, "call": "tick", "args": []},
+    {"label": "skip_while_speaking_ben", "t": 80.0, "call": "skip", "args": []},
+    {"label": "speak_cleo", "t": 85.0, "call": "on_speak", "args": ["Cleo"]},
+    {"label": "done_cleo", "t": 90.0, "call": "on_done", "args": ["Cleo"]}
+  ]
+}

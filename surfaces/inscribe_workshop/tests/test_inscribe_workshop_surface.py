@@ -491,6 +491,74 @@ def test_sort_intent_reaches_phone_during_sort_step():
     assert table.on_intent(unknown) == []
 
 
+def test_intro_round_broadcasts_pass_through_unchanged():
+    """issue #90: `vorstellen:room`/`vorstellen_points`/`role_names` have no
+    per-table state to combine with, unlike `phase:bar`/`queue:room` --
+    every table's phones get the same payload the block emitted."""
+    phases = _phase_ids()
+    table = TableWire("01", phases, start_from_desk=True)
+    table.on_intent(_bar("0", phases))
+    vorstellen = ViewIntent(id="vorstellen:room", block="intro-round", kind="queue", audience="room",
+                            payload={"order": ["P1"], "current": "P1"})
+    assert table.on_intent(vorstellen) == [("vorstellen", {"order": ["P1"], "current": "P1"})]
+    names = ViewIntent(id="role_names", block="intro-round", kind="status", audience="room",
+                       payload={"names": {"P1": "scout"}})
+    assert table.on_intent(names) == [("role_names", {"names": {"P1": "scout"}})]
+
+
+def _lines_of_type(sent: list[str], typ: str) -> list[dict]:
+    return [line for raw in sent if (line := json.loads(raw)).get("type") == typ]
+
+
+def test_vorstellen_phone_taps_drive_intro_round(tmp_path):
+    """The phone's Speak/Done tap (table.js `pressVorstellen`) must reach the
+    intro-round block through the table runtime -- the only route this
+    control has, since intro-round `runs_in = "table"`."""
+
+    class _Instance:
+        def block_config(self, block_id: str) -> dict:
+            return {"persons": ["P1", "P2"]} if block_id == "intro-round" else {}
+
+        def content(self, rel: str) -> Path:
+            raise OSError(rel)
+
+    room = Room(template=load_template(TEMPLATE, "workshop"), run_dir=tmp_path,
+                tables=["01"], instance=_Instance(), secret="s",
+                base_url="https://phone.example.org", passive_view="combined",
+                small_tables=True, start_from_desk=True, clock=lambda: 1700000000.0,
+                log=lambda line: None)
+    room.start()
+    room.advance("1b", "operator")
+    table = room.table("01")
+    sent: list[str] = []
+    conn1 = Connection(lambda data: sent.append(data) or True)
+    conn2 = Connection(lambda data: sent.append(data) or True)
+    table.connect(conn1)
+    table.connect(conn2)
+    conn1.seat, conn2.seat = 1, 2
+    sent.clear()
+
+    # P2 taps out of turn -- P1 is still `current`, nobody is speaking yet;
+    # the fixed order must reject this, never let a later seat jump ahead.
+    table.on_text(conn2, json.dumps({"type": "vorstellen_speak", "person": "P2",
+                                    "t": 1700000000.5, "id": "v0"}))
+    rounds = _lines_of_type(sent, "vorstellen")
+    assert not rounds or rounds[-1]["speaking"] is None
+
+    sent.clear()
+    table.on_text(conn1, json.dumps({"type": "vorstellen_speak", "person": "P1",
+                                    "t": 1700000001.0, "id": "v1"}))
+    rounds = _lines_of_type(sent, "vorstellen")
+    assert rounds and rounds[-1]["speaking"] == "P1"
+
+    sent.clear()
+    table.on_text(conn1, json.dumps({"type": "vorstellen_done", "person": "P1",
+                                    "t": 1700000002.0, "id": "v2"}))
+    rounds = _lines_of_type(sent, "vorstellen")
+    assert rounds and rounds[-1]["speaking"] is None
+    assert rounds[-1]["current"] == "P2"
+
+
 # --- static phone page ---------------------------------------------------------
 
 STATIC = REPO / "surfaces" / "inscribe_workshop" / "static"

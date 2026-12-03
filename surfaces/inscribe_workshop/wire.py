@@ -168,6 +168,18 @@ WIRE: list[WireRule] = [
     WireRule("picked", "picked", lambda intent, wire: dict(intent.payload)),
 ]
 
+# intro-round (issue #90): this block's own room-wide broadcasts -- straight
+# passthrough, no per-table state, so they need no WireRule of their own.
+# `role_finding_card`/`role_prompt` are NOT here: their audience is one
+# seat's own phone, not every phone at the table, and routing a message to
+# one seat's socket (rather than broadcasting it) is rendering, out of this
+# issue's scope.
+ROOM_BROADCAST_TYPES: dict[str, str] = {
+    "vorstellen:room": "vorstellen",
+    "vorstellen_points": "vorstellen_points",
+    "role_names": "role_names",
+}
+
 
 def _bullet_rule(payload: Mapping) -> dict | None:
     """One closed interview answer's shown notes (issue #65), batched by
@@ -306,6 +318,10 @@ class TableWire:
             return self._on_phase_bar(intent)
         if intent.id == "queue:room":
             self._block_payload = intent.payload
+        elif intent.id in ROOM_BROADCAST_TYPES:
+            # intro-round (issue #90): no per-table state to combine with --
+            # every table's phones get the same payload, unchanged.
+            return [(ROOM_BROADCAST_TYPES[intent.id], dict(intent.payload))]
         elif not any(intent.id.startswith(rule.prefix) for rule in WIRE):
             return []
         return self._run_rules(intent, [])

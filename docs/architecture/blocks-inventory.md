@@ -77,6 +77,7 @@ tables below are built from.
 | feedback round (one-day format's Feedback cue) | Capture | `blocks/feedback_round/__init__.py` 188 | InScribe | 1× |
 | poster | Show + share | `blocks/poster/__init__.py`, `agent.py`, `poster.py` | core | 1× |
 | interview round (seats mode, recording) | Show + share | `blocks/interview_round/__init__.py` 228, `flow.py` 607, `seats.py` 144, `turns.py` 564, `recording.py` 95 — 1638 | one-day format | 1× |
+| intro round (mic check, role finding, introductions) | Workshop flow | `blocks/intro_round/__init__.py` 269, `intro.py` 177, `mic_check.py` 64, `roles.py` 89 — 599 | inscribe | 1× |
 
 **Reflect check:** all 12 of the blocks Birk confirmed for Reflect now have
 code in this repository — topic change, capture bullets, condense,
@@ -180,6 +181,7 @@ block:feedback-round         block — feedback round (one-day format's Feedback
 block:dramaturgy-checks      block — deterministic dramaturgy checks (mechanics, card fidelity, quote evidence)
 block:interview-round        block — interview round, seats mode (turns, seat ring, question deck, start lock)
 block:capture-terms          block — capture terms (table mode: words, history, confirmations; board mode: long-format term board)
+block:intro-round            block — intro round (mic check, role finding, introductions)
 retire                       dropped by the target (decision 25 engines)
 ```
 
@@ -313,6 +315,10 @@ blocks/interview_round/flow.py                                                  
 blocks/interview_round/seats.py                                                   block:interview-round
 blocks/interview_round/turns.py                                                   block:interview-round
 blocks/interview_round/recording.py                                               block:interview-round
+blocks/intro_round/__init__.py                                                    block:intro-round
+blocks/intro_round/intro.py                                                       block:intro-round
+blocks/intro_round/mic_check.py                                                   block:intro-round
+blocks/intro_round/roles.py                                                       block:intro-round
 gateway/agent_lane.py                                                             core:agent
 gateway/api_worker.py                                                             core:agent
 gateway/block_host_wiring.py                                                      core:session
