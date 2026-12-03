@@ -1,0 +1,1241 @@
+{
+ "cases": {
+  "mid_turn": {
+   "steps": [
+    {
+     "op": [
+      "hello",
+      1
+     ],
+     "emitted": []
+    },
+    {
+     "op": [
+      "hello",
+      2
+     ],
+     "emitted": []
+    },
+    {
+     "op": [
+      "hello",
+      3
+     ],
+     "emitted": []
+    },
+    {
+     "op": [
+      "hello",
+      4
+     ],
+     "emitted": []
+    },
+    {
+     "op": [
+      "hello",
+      5
+     ],
+     "emitted": []
+    },
+    {
+     "op": [
+      "enter"
+     ],
+     "emitted": [
+      {
+       "type": "questions",
+       "payload": {
+        "question_id": "q-0",
+        "options": [
+         {
+          "id": "m1",
+          "text": "What starts your day?"
+         },
+         {
+          "id": "m2",
+          "text": "What do you check first?"
+         },
+         {
+          "id": "m3",
+          "text": "Who do you greet first?"
+         }
+        ],
+        "asker": null,
+        "interviewee": null,
+        "theme": "morning",
+        "last": false,
+        "role_id": null
+       }
+      },
+      {
+       "type": "questions",
+       "payload": {
+        "question_id": "q-1",
+        "options": [
+         {
+          "id": "m1",
+          "text": "What starts your day?"
+         },
+         {
+          "id": "m2",
+          "text": "What do you check first?"
+         },
+         {
+          "id": "m3",
+          "text": "Who do you greet first?"
+         }
+        ],
+        "asker": "P5",
+        "interviewee": "P1",
+        "theme": "morning",
+        "last": false,
+        "role_id": "R1"
+       }
+      },
+      {
+       "type": "turn",
+       "payload": {
+        "state": "answering",
+        "lap": 2,
+        "first": true,
+        "mic_open": false,
+        "person": "P1",
+        "expected_label": "Ada · Weaver",
+        "card": null,
+        "object": "a brass key",
+        "next_object": "a folded map",
+        "start_role": "Ada · Weaver",
+        "past_role_finding": true
+       }
+      },
+      {
+       "type": "turn",
+       "payload": {
+        "state": "answering",
+        "lap": 2,
+        "first": true,
+        "mic_open": false,
+        "person": "P1",
+        "expected_label": "Ada · Weaver",
+        "card": null,
+        "object": "a brass key",
+        "next_object": "a folded map",
+        "start_role": "Ada · Weaver",
+        "past_role_finding": true
+       }
+      }
+     ]
+    },
+    {
+     "op": [
+      "pass"
+     ],
+     "emitted": [
+      {
+       "type": "turn",
+       "payload": {
+        "state": "pass_on",
+        "lap": 2,
+        "first": true,
+        "mic_open": false,
+        "person": null,
+        "expected_label": null,
+        "card": null,
+        "object": "a folded map",
+        "next_object": "a clay cup",
+        "start_role": "Ada · Weaver",
+        "past_role_finding": true
+       }
+      },
+      {
+       "type": "questions",
+       "payload": {
+        "question_id": "q-2",
+        "options": [
+         {
+          "id": "m4",
+          "text": "What do you carry along?"
+         },
+         {
+          "id": "m1",
+          "text": "What starts your day?"
+         },
+         {
+          "id": "m2",
+          "text": "What do you check first?"
+         }
+        ],
+        "asker": "P1",
+        "interviewee": "P2",
+        "theme": "morning",
+        "last": false,
+        "role_id": "R2"
+       }
+      },
+      {
+       "type": "turn",
+       "payload": {
+        "state": "answering",
+        "lap": 2,
+        "first": false,
+        "mic_open": false,
+        "person": "P2",
+        "expected_label": "Ben · Courier",
+        "card": null,
+        "object": "a folded map",
+        "next_object": "a clay cup",
+        "start_role": "Ada · Weaver",
+        "past_role_finding": true
+       }
+      }
+     ],
+     "result": {
+      "ok": true,
+      "from_seat": 1,
+      "to_seat": 2
+     }
+    },
+    {
+     "op": [
+      "pass"
+     ],
+     "emitted": [
+      {
+       "type": "turn",
+       "payload": {
+        "state": "pass_on",
+        "lap": 2,
+        "first": false,
+        "mic_open": false,
+        "person": null,
+        "expected_label": null,
+        "card": null,
+        "object": "a clay cup",
+        "next_object": "a red thread",
+        "start_role": "Ada · Weaver",
+        "past_role_finding": true
+       }
+      },
+      {
+       "type": "questions",
+       "payload": {
+        "question_id": "q-3",
+        "options": [
+         {
+          "id": "m3",
+          "text": "Who do you greet first?"
+         },
+         {
+          "id": "m4",
+          "text": "What do you carry along?"
+         },
+         {
+          "id": "m1",
+          "text": "What starts your day?"
+         }
+        ],
+        "asker": "P2",
+        "interviewee": "P3",
+        "theme": "morning",
+        "last": false,
+        "role_id": "R3"
+       }
+      },
+      {
+       "type": "turn",
+       "payload": {
+        "state": "answering",
+        "lap": 2,
+        "first": false,
+        "mic_open": false,
+        "person": "P3",
+        "expected_label": "Cleo · Gardener",
+        "card": null,
+        "object": "a clay cup",
+        "next_object": "a red thread",
+        "start_role": "Ada · Weaver",
+        "past_role_finding": true
+       }
+      }
+     ],
+     "result": {
+      "ok": true,
+      "from_seat": 2,
+      "to_seat": 3
+     }
+    },
+    {
+     "op": [
+      "done"
+     ],
+     "emitted": [
+      {
+       "type": "turn",
+       "payload": {
+        "state": "pass_on",
+        "lap": 2,
+        "first": false,
+        "mic_open": false,
+        "person": "P3",
+        "expected_label": "Cleo · Gardener",
+        "card": null,
+        "object": "a red thread",
+        "next_object": "a small bell",
+        "start_role": "Ada · Weaver",
+        "past_role_finding": true
+       }
+      },
+      {
+       "type": "questions",
+       "payload": {
+        "question_id": "q-4",
+        "options": [
+         {
+          "id": "m2",
+          "text": "What do you check first?"
+         },
+         {
+          "id": "m3",
+          "text": "Who do you greet first?"
+         },
+         {
+          "id": "m4",
+          "text": "What do you carry along?"
+         }
+        ],
+        "asker": "P3",
+        "interviewee": "P4",
+        "theme": "morning",
+        "last": false,
+        "role_id": "R4"
+       }
+      },
+      {
+       "type": "turn",
+       "payload": {
+        "state": "answering",
+        "lap": 2,
+        "first": false,
+        "mic_open": false,
+        "person": "P4",
+        "expected_label": "Dev · Mapper",
+        "card": null,
+        "object": "a red thread",
+        "next_object": "a small bell",
+        "start_role": "Ada · Weaver",
+        "past_role_finding": true
+       }
+      }
+     ]
+    },
+    {
+     "op": [
+      "pass"
+     ],
+     "emitted": [
+      {
+       "type": "turn",
+       "payload": {
+        "state": "pass_on",
+        "lap": 2,
+        "first": false,
+        "mic_open": false,
+        "person": null,
+        "expected_label": null,
+        "card": null,
+        "object": "a small bell",
+        "next_object": "a brass key",
+        "start_role": "Ada · Weaver",
+        "past_role_finding": true
+       }
+      },
+      {
+       "type": "questions",
+       "payload": {
+        "question_id": "q-5",
+        "options": [
+         {
+          "id": "m1",
+          "text": "What starts your day?"
+         },
+         {
+          "id": "m2",
+          "text": "What do you check first?"
+         },
+         {
+          "id": "m3",
+          "text": "Who do you greet first?"
+         }
+        ],
+        "asker": "P4",
+        "interviewee": "P5",
+        "theme": "morning",
+        "last": false,
+        "role_id": "R5"
+       }
+      },
+      {
+       "type": "turn",
+       "payload": {
+        "state": "answering",
+        "lap": 2,
+        "first": false,
+        "mic_open": false,
+        "person": "P5",
+        "expected_label": "Eli · Keeper",
+        "card": null,
+        "object": "a small bell",
+        "next_object": "a brass key",
+        "start_role": "Ada · Weaver",
+        "past_role_finding": true
+       }
+      }
+     ],
+     "result": {
+      "ok": true,
+      "from_seat": 4,
+      "to_seat": 5
+     }
+    }
+   ]
+  },
+  "with_gaps": {
+   "steps": [
+    {
+     "op": [
+      "hello",
+      2
+     ],
+     "emitted": []
+    },
+    {
+     "op": [
+      "hello",
+      4
+     ],
+     "emitted": []
+    },
+    {
+     "op": [
+      "hello",
+      5
+     ],
+     "emitted": []
+    },
+    {
+     "op": [
+      "enter"
+     ],
+     "emitted": [
+      {
+       "type": "questions",
+       "payload": {
+        "question_id": "q-0",
+        "options": [
+         {
+          "id": "m1",
+          "text": "What starts your day?"
+         },
+         {
+          "id": "m2",
+          "text": "What do you check first?"
+         },
+         {
+          "id": "m3",
+          "text": "Who do you greet first?"
+         }
+        ],
+        "asker": null,
+        "interviewee": null,
+        "theme": "morning",
+        "last": false,
+        "role_id": null
+       }
+      },
+      {
+       "type": "questions",
+       "payload": {
+        "question_id": "q-1",
+        "options": [
+         {
+          "id": "m1",
+          "text": "What starts your day?"
+         },
+         {
+          "id": "m2",
+          "text": "What do you check first?"
+         },
+         {
+          "id": "m3",
+          "text": "Who do you greet first?"
+         }
+        ],
+        "asker": "P5",
+        "interviewee": "P2",
+        "theme": "morning",
+        "last": false,
+        "role_id": "R2"
+       }
+      },
+      {
+       "type": "turn",
+       "payload": {
+        "state": "answering",
+        "lap": 2,
+        "first": true,
+        "mic_open": false,
+        "person": "P2",
+        "expected_label": "Ben · Courier",
+        "card": null,
+        "object": "a folded map",
+        "next_object": "a red thread",
+        "start_role": "Ada · Weaver",
+        "past_role_finding": true
+       }
+      },
+      {
+       "type": "turn",
+       "payload": {
+        "state": "answering",
+        "lap": 2,
+        "first": true,
+        "mic_open": false,
+        "person": "P2",
+        "expected_label": "Ben · Courier",
+        "card": null,
+        "object": "a folded map",
+        "next_object": "a red thread",
+        "start_role": "Ada · Weaver",
+        "past_role_finding": true
+       }
+      }
+     ]
+    },
+    {
+     "op": [
+      "pass"
+     ],
+     "emitted": [
+      {
+       "type": "turn",
+       "payload": {
+        "state": "pass_on",
+        "lap": 2,
+        "first": true,
+        "mic_open": false,
+        "person": null,
+        "expected_label": null,
+        "card": null,
+        "object": "a red thread",
+        "next_object": "a small bell",
+        "start_role": "Ada · Weaver",
+        "past_role_finding": true
+       }
+      },
+      {
+       "type": "questions",
+       "payload": {
+        "question_id": "q-2",
+        "options": [
+         {
+          "id": "m4",
+          "text": "What do you carry along?"
+         },
+         {
+          "id": "m1",
+          "text": "What starts your day?"
+         },
+         {
+          "id": "m2",
+          "text": "What do you check first?"
+         }
+        ],
+        "asker": "P2",
+        "interviewee": "P4",
+        "theme": "morning",
+        "last": false,
+        "role_id": "R4"
+       }
+      },
+      {
+       "type": "turn",
+       "payload": {
+        "state": "answering",
+        "lap": 2,
+        "first": false,
+        "mic_open": false,
+        "person": "P4",
+        "expected_label": "Dev · Mapper",
+        "card": null,
+        "object": "a red thread",
+        "next_object": "a small bell",
+        "start_role": "Ada · Weaver",
+        "past_role_finding": true
+       }
+      }
+     ],
+     "result": {
+      "ok": true,
+      "from_seat": 2,
+      "to_seat": 4
+     }
+    },
+    {
+     "op": [
+      "pass"
+     ],
+     "emitted": [
+      {
+       "type": "turn",
+       "payload": {
+        "state": "pass_on",
+        "lap": 2,
+        "first": false,
+        "mic_open": false,
+        "person": null,
+        "expected_label": null,
+        "card": null,
+        "object": "a small bell",
+        "next_object": "a folded map",
+        "start_role": "Ada · Weaver",
+        "past_role_finding": true
+       }
+      },
+      {
+       "type": "questions",
+       "payload": {
+        "question_id": "q-3",
+        "options": [
+         {
+          "id": "m3",
+          "text": "Who do you greet first?"
+         },
+         {
+          "id": "m4",
+          "text": "What do you carry along?"
+         },
+         {
+          "id": "m1",
+          "text": "What starts your day?"
+         }
+        ],
+        "asker": "P4",
+        "interviewee": "P5",
+        "theme": "morning",
+        "last": false,
+        "role_id": "R5"
+       }
+      },
+      {
+       "type": "turn",
+       "payload": {
+        "state": "answering",
+        "lap": 2,
+        "first": false,
+        "mic_open": false,
+        "person": "P5",
+        "expected_label": "Eli · Keeper",
+        "card": null,
+        "object": "a small bell",
+        "next_object": "a folded map",
+        "start_role": "Ada · Weaver",
+        "past_role_finding": true
+       }
+      }
+     ],
+     "result": {
+      "ok": true,
+      "from_seat": 4,
+      "to_seat": 5
+     }
+    },
+    {
+     "op": [
+      "pass"
+     ],
+     "emitted": [
+      {
+       "type": "turn",
+       "payload": {
+        "state": "pass_on",
+        "lap": 2,
+        "first": false,
+        "mic_open": false,
+        "person": null,
+        "expected_label": null,
+        "card": null,
+        "object": "a folded map",
+        "next_object": "a red thread",
+        "start_role": "Ada · Weaver",
+        "past_role_finding": true
+       }
+      },
+      {
+       "type": "questions",
+       "payload": {
+        "question_id": "q-4",
+        "options": [
+         {
+          "id": "e4",
+          "text": "What do you plan for tomorrow?"
+         },
+         {
+          "id": "e1",
+          "text": "What ends your day?"
+         },
+         {
+          "id": "e2",
+          "text": "What do you leave behind?"
+         }
+        ],
+        "asker": "P5",
+        "interviewee": "P2",
+        "theme": "evening",
+        "last": false,
+        "role_id": "R2"
+       }
+      },
+      {
+       "type": "turn",
+       "payload": {
+        "state": "answering",
+        "lap": 2,
+        "first": false,
+        "mic_open": false,
+        "person": "P2",
+        "expected_label": "Ben · Courier",
+        "card": null,
+        "object": "a folded map",
+        "next_object": "a red thread",
+        "start_role": "Ada · Weaver",
+        "past_role_finding": true
+       }
+      }
+     ],
+     "result": {
+      "ok": true,
+      "from_seat": 5,
+      "to_seat": 2
+     }
+    },
+    {
+     "op": [
+      "pass"
+     ],
+     "emitted": [
+      {
+       "type": "turn",
+       "payload": {
+        "state": "pass_on",
+        "lap": 2,
+        "first": false,
+        "mic_open": false,
+        "person": null,
+        "expected_label": null,
+        "card": null,
+        "object": "a red thread",
+        "next_object": "a small bell",
+        "start_role": "Ada · Weaver",
+        "past_role_finding": true
+       }
+      },
+      {
+       "type": "questions",
+       "payload": {
+        "question_id": "q-5",
+        "options": [
+         {
+          "id": "e3",
+          "text": "Who do you thank?"
+         },
+         {
+          "id": "e4",
+          "text": "What do you plan for tomorrow?"
+         },
+         {
+          "id": "e1",
+          "text": "What ends your day?"
+         }
+        ],
+        "asker": "P2",
+        "interviewee": "P4",
+        "theme": "evening",
+        "last": false,
+        "role_id": "R4"
+       }
+      },
+      {
+       "type": "turn",
+       "payload": {
+        "state": "answering",
+        "lap": 2,
+        "first": false,
+        "mic_open": false,
+        "person": "P4",
+        "expected_label": "Dev · Mapper",
+        "card": null,
+        "object": "a red thread",
+        "next_object": "a small bell",
+        "start_role": "Ada · Weaver",
+        "past_role_finding": true
+       }
+      }
+     ],
+     "result": {
+      "ok": true,
+      "from_seat": 2,
+      "to_seat": 4
+     }
+    }
+   ]
+  },
+  "interview_ends_on_last_pass": {
+   "steps": [
+    {
+     "op": [
+      "hello",
+      1
+     ],
+     "emitted": []
+    },
+    {
+     "op": [
+      "hello",
+      2
+     ],
+     "emitted": []
+    },
+    {
+     "op": [
+      "hello",
+      3
+     ],
+     "emitted": []
+    },
+    {
+     "op": [
+      "hello",
+      4
+     ],
+     "emitted": []
+    },
+    {
+     "op": [
+      "hello",
+      5
+     ],
+     "emitted": []
+    },
+    {
+     "op": [
+      "enter"
+     ],
+     "emitted": [
+      {
+       "type": "questions",
+       "payload": {
+        "question_id": "q-0",
+        "options": [
+         {
+          "id": "m1",
+          "text": "What starts your day?"
+         },
+         {
+          "id": "m2",
+          "text": "What do you check first?"
+         },
+         {
+          "id": "m3",
+          "text": "Who do you greet first?"
+         }
+        ],
+        "asker": null,
+        "interviewee": null,
+        "theme": "morning",
+        "last": false,
+        "role_id": null
+       }
+      },
+      {
+       "type": "questions",
+       "payload": {
+        "question_id": "q-1",
+        "options": [
+         {
+          "id": "m1",
+          "text": "What starts your day?"
+         },
+         {
+          "id": "m2",
+          "text": "What do you check first?"
+         },
+         {
+          "id": "m3",
+          "text": "Who do you greet first?"
+         }
+        ],
+        "asker": "P5",
+        "interviewee": "P1",
+        "theme": "morning",
+        "last": false,
+        "role_id": "R1"
+       }
+      },
+      {
+       "type": "turn",
+       "payload": {
+        "state": "answering",
+        "lap": 2,
+        "first": true,
+        "mic_open": false,
+        "person": "P1",
+        "expected_label": "Ada · Weaver",
+        "card": null,
+        "object": "a brass key",
+        "next_object": "a folded map",
+        "start_role": "Ada · Weaver",
+        "past_role_finding": true
+       }
+      },
+      {
+       "type": "turn",
+       "payload": {
+        "state": "answering",
+        "lap": 2,
+        "first": true,
+        "mic_open": false,
+        "person": "P1",
+        "expected_label": "Ada · Weaver",
+        "card": null,
+        "object": "a brass key",
+        "next_object": "a folded map",
+        "start_role": "Ada · Weaver",
+        "past_role_finding": true
+       }
+      }
+     ]
+    },
+    {
+     "op": [
+      "pass"
+     ],
+     "emitted": [
+      {
+       "type": "turn",
+       "payload": {
+        "state": "pass_on",
+        "lap": 2,
+        "first": true,
+        "mic_open": false,
+        "person": null,
+        "expected_label": null,
+        "card": null,
+        "object": "a folded map",
+        "next_object": "a clay cup",
+        "start_role": "Ada · Weaver",
+        "past_role_finding": true
+       }
+      },
+      {
+       "type": "questions",
+       "payload": {
+        "question_id": "q-2",
+        "options": [
+         {
+          "id": "m4",
+          "text": "What do you carry along?"
+         },
+         {
+          "id": "m1",
+          "text": "What starts your day?"
+         },
+         {
+          "id": "m2",
+          "text": "What do you check first?"
+         }
+        ],
+        "asker": "P1",
+        "interviewee": "P2",
+        "theme": "morning",
+        "last": false,
+        "role_id": "R2"
+       }
+      },
+      {
+       "type": "turn",
+       "payload": {
+        "state": "answering",
+        "lap": 2,
+        "first": false,
+        "mic_open": false,
+        "person": "P2",
+        "expected_label": "Ben · Courier",
+        "card": null,
+        "object": "a folded map",
+        "next_object": "a clay cup",
+        "start_role": "Ada · Weaver",
+        "past_role_finding": true
+       }
+      }
+     ],
+     "result": {
+      "ok": true,
+      "from_seat": 1,
+      "to_seat": 2
+     }
+    },
+    {
+     "op": [
+      "pass"
+     ],
+     "emitted": [
+      {
+       "type": "turn",
+       "payload": {
+        "state": "pass_on",
+        "lap": 2,
+        "first": false,
+        "mic_open": false,
+        "person": null,
+        "expected_label": null,
+        "card": null,
+        "object": "a clay cup",
+        "next_object": "a red thread",
+        "start_role": "Ada · Weaver",
+        "past_role_finding": true
+       }
+      },
+      {
+       "type": "questions",
+       "payload": {
+        "question_id": "q-3",
+        "options": [
+         {
+          "id": "m3",
+          "text": "Who do you greet first?"
+         },
+         {
+          "id": "m4",
+          "text": "What do you carry along?"
+         },
+         {
+          "id": "m1",
+          "text": "What starts your day?"
+         }
+        ],
+        "asker": "P2",
+        "interviewee": "P3",
+        "theme": "morning",
+        "last": false,
+        "role_id": "R3"
+       }
+      },
+      {
+       "type": "turn",
+       "payload": {
+        "state": "answering",
+        "lap": 2,
+        "first": false,
+        "mic_open": false,
+        "person": "P3",
+        "expected_label": "Cleo · Gardener",
+        "card": null,
+        "object": "a clay cup",
+        "next_object": "a red thread",
+        "start_role": "Ada · Weaver",
+        "past_role_finding": true
+       }
+      }
+     ],
+     "result": {
+      "ok": true,
+      "from_seat": 2,
+      "to_seat": 3
+     }
+    },
+    {
+     "op": [
+      "pass"
+     ],
+     "emitted": [
+      {
+       "type": "turn",
+       "payload": {
+        "state": "pass_on",
+        "lap": 2,
+        "first": false,
+        "mic_open": false,
+        "person": null,
+        "expected_label": null,
+        "card": null,
+        "object": "a red thread",
+        "next_object": "a small bell",
+        "start_role": "Ada · Weaver",
+        "past_role_finding": true
+       }
+      },
+      {
+       "type": "questions",
+       "payload": {
+        "question_id": "q-4",
+        "options": [
+         {
+          "id": "m2",
+          "text": "What do you check first?"
+         },
+         {
+          "id": "m3",
+          "text": "Who do you greet first?"
+         },
+         {
+          "id": "m4",
+          "text": "What do you carry along?"
+         }
+        ],
+        "asker": "P3",
+        "interviewee": "P4",
+        "theme": "morning",
+        "last": false,
+        "role_id": "R4"
+       }
+      },
+      {
+       "type": "turn",
+       "payload": {
+        "state": "answering",
+        "lap": 2,
+        "first": false,
+        "mic_open": false,
+        "person": "P4",
+        "expected_label": "Dev · Mapper",
+        "card": null,
+        "object": "a red thread",
+        "next_object": "a small bell",
+        "start_role": "Ada · Weaver",
+        "past_role_finding": true
+       }
+      }
+     ],
+     "result": {
+      "ok": true,
+      "from_seat": 3,
+      "to_seat": 4
+     }
+    },
+    {
+     "op": [
+      "pass"
+     ],
+     "emitted": [
+      {
+       "type": "turn",
+       "payload": {
+        "state": "pass_on",
+        "lap": 2,
+        "first": false,
+        "mic_open": false,
+        "person": null,
+        "expected_label": null,
+        "card": null,
+        "object": "a small bell",
+        "next_object": "a brass key",
+        "start_role": "Ada · Weaver",
+        "past_role_finding": true
+       }
+      },
+      {
+       "type": "questions",
+       "payload": {
+        "question_id": "q-5",
+        "options": [
+         {
+          "id": "m1",
+          "text": "What starts your day?"
+         },
+         {
+          "id": "m2",
+          "text": "What do you check first?"
+         },
+         {
+          "id": "m3",
+          "text": "Who do you greet first?"
+         }
+        ],
+        "asker": "P4",
+        "interviewee": "P5",
+        "theme": "morning",
+        "last": true,
+        "role_id": "R5"
+       }
+      },
+      {
+       "type": "turn",
+       "payload": {
+        "state": "answering",
+        "lap": 2,
+        "first": false,
+        "mic_open": false,
+        "person": "P5",
+        "expected_label": "Eli · Keeper",
+        "card": null,
+        "object": "a small bell",
+        "next_object": "a brass key",
+        "start_role": "Ada · Weaver",
+        "past_role_finding": true
+       }
+      }
+     ],
+     "result": {
+      "ok": true,
+      "from_seat": 4,
+      "to_seat": 5
+     }
+    },
+    {
+     "op": [
+      "pass"
+     ],
+     "emitted": [
+      {
+       "type": "turn",
+       "payload": {
+        "state": "ready",
+        "lap": 2,
+        "first": false,
+        "mic_open": true,
+        "person": null,
+        "expected_label": null,
+        "card": null,
+        "object": "a small bell",
+        "next_object": "a brass key",
+        "start_role": "Ada · Weaver",
+        "past_role_finding": true
+       }
+      },
+      {
+       "type": "turn",
+       "payload": {
+        "state": "pass_on",
+        "lap": 2,
+        "first": false,
+        "mic_open": true,
+        "person": null,
+        "expected_label": null,
+        "card": null,
+        "object": "a small bell",
+        "next_object": "a brass key",
+        "start_role": "Ada · Weaver",
+        "past_role_finding": true
+       }
+      }
+     ],
+     "result": {
+      "ok": true,
+      "from_seat": 5,
+      "to_seat": 5
+     }
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,47 @@
+{
+  "roles": [
+    {"id": "R1", "short": "Weaver", "given": "Ada", "seat_order": 1, "object": "a brass key"},
+    {"id": "R2", "short": "Courier", "given": "Ben", "seat_order": 2, "object": "a folded map"},
+    {"id": "R3", "short": "Gardener", "given": "Cleo", "seat_order": 3, "object": "a clay cup"},
+    {"id": "R4", "short": "Mapper", "given": "Dev", "seat_order": 4, "object": "a red thread"},
+    {"id": "R5", "short": "Keeper", "given": "Eli", "seat_order": 5, "object": "a small bell"}
+  ],
+  "icons": {
+    "a brass key": "object-0",
+    "a folded map": "object-1",
+    "a clay cup": "object-2",
+    "a red thread": "object-3",
+    "a small bell": "object-4"
+  },
+  "questions_sets": {
+    "language": "en", "status": "approved",
+    "sets": [
+      {"id": "s1", "theme": "morning", "questions": [
+        {"id": "m1", "text": "What starts your day?"},
+        {"id": "m2", "text": "What do you check first?"},
+        {"id": "m3", "text": "Who do you greet first?"},
+        {"id": "m4", "text": "What do you carry along?"}
+      ]},
+      {"id": "s2", "theme": "evening", "questions": [
+        {"id": "e1", "text": "What ends your day?"},
+        {"id": "e2", "text": "What do you leave behind?"},
+        {"id": "e3", "text": "Who do you thank?"},
+        {"id": "e4", "text": "What do you plan for tomorrow?"}
+      ]}
+    ]
+  },
+  "questions_roles": {
+    "language": "en", "status": "approved",
+    "generic": [
+      {"id": "g1", "text": "What is different today?"},
+      {"id": "g2", "text": "Who decides here?"}
+    ],
+    "roles": {
+      "R1": [{"id": "r1a", "text": "What is your key for?"}, {"id": "r1b", "text": "What do you unlock first?"}],
+      "R2": [{"id": "r2a", "text": "Where does the map lead?"}, {"id": "r2b", "text": "What is folded away?"}],
+      "R3": [{"id": "r3a", "text": "What grows in the cup?"}, {"id": "r3b", "text": "Who drinks from it?"}],
+      "R4": [{"id": "r4a", "text": "Where does the thread end?"}, {"id": "r4b", "text": "What did you tie?"}],
+      "R5": [{"id": "r5a", "text": "When does the bell ring?"}, {"id": "r5b", "text": "Who answers it?"}]
+    }
+  }
+}

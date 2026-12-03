@@ -1,0 +1,10 @@
+{
+  "cases": [
+    {"name": "locked_until_go", "deck": "sets", "from_start": true, "types": ["start_lock", "seats"],
+     "config": {"start_seat": 1, "start_from_desk": true},
+     "steps": [["hello", 1], ["hello", 2], ["hello", 3], ["enter"], ["gone", 2], ["hello", 2], ["hello", 4]]},
+    {"name": "open_from_start", "deck": "sets", "from_start": true, "types": ["start_lock", "seats"],
+     "config": {"start_seat": 3},
+     "steps": [["hello", 5], ["hello", 3], ["enter"], ["done"], ["gone", 5], ["done"]]}
+  ]
+}
