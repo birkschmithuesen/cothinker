@@ -439,6 +439,7 @@ blocks/interview_questions/own_question_sweep.py                                
 blocks/interview_questions/own_question_sweep2.py                                block:interview-questions
 surfaces/inscribe_production/__init__.py                                          surface:inscribe-production
 surfaces/inscribe_production/app.py                                               surface:inscribe-production
+surfaces/inscribe_production/dashboard.py                                         surface:inscribe-production
 surfaces/inscribe_production/extensions.py                                        surface:inscribe-production
 surfaces/inscribe_production/group_view.py                                        surface:inscribe-production
 surfaces/inscribe_production/limits.py                                            surface:inscribe-production
