@@ -74,6 +74,7 @@ tables below are built from.
 | forms & styles (theatre/music form catalogue, scene forms, writing styles) | Agent behaviour | `blocks/forms_styles/__init__.py` 169, `catalogue.py` 175 — 344 | core | 1× |
 | choice list (generic tap list) | Show + share | `blocks/choice_list/__init__.py`, `views.py` | core | 1× |
 | feedback round (one-day format's Feedback cue) | Capture | `blocks/feedback_round/__init__.py` 188 | InScribe | 1× |
+| poster | Show + share | `blocks/poster/__init__.py`, `agent.py`, `poster.py` | core | 1× |
 
 **Reflect check:** all 12 of the blocks Birk confirmed for Reflect now have
 code in this repository — topic change, capture bullets, condense,
@@ -155,6 +156,7 @@ block:release                block — release (publish a session's results to g
 block:graph                  block — graph (session / results / term graph)
 block:image-generation       block — image generation (image request -> artefact, through a configured provider)
 block:choice-list            block — choice list (generic tap list: accept/reject/edit)
+block:poster                 block — poster (motif, text strip, layout -> one table's announcement poster)
 block:write-text             block — write text (prologue, scene, script)
 block:speaking-share         block — speaking share (talk share + room talk time)
 block:timer                  block — timer (planned items, drift, projected end)
@@ -282,6 +284,9 @@ blocks/write_text/prologue/table_files.py                                       
 blocks/write_text/prologue/textfiles.py                                           block:write-text
 blocks/write_text/prologue/themes_file.py                                         block:write-text
 blocks/feedback_round/__init__.py                                                 block:feedback-round
+blocks/poster/__init__.py                                                         block:poster
+blocks/poster/agent.py                                                            block:poster
+blocks/poster/poster.py                                                           block:poster
 gateway/agent_lane.py                                                             core:agent
 gateway/api_worker.py                                                             core:agent
 gateway/block_host_wiring.py                                                      core:session

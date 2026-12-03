@@ -165,6 +165,14 @@ class Table:
         with self._lock:
             return self.wire.step
 
+    def poster_bytes(self) -> bytes | None:
+        """The table's composed poster (`blocks/poster`'s `poster-<nn>.png`
+        artefact), or None before it exists."""
+        try:
+            return (self.dir / "artefacts" / f"poster-{self.nn}.png").read_bytes()
+        except OSError:
+            return None
+
     def on_text(self, conn: Connection, raw: str) -> None:
         try:
             msg = json.loads(raw)
