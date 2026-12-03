@@ -1,0 +1,104 @@
+{
+  "confirmed": [],
+  "history": [
+    {
+      "event": "new",
+      "person": "Ada",
+      "word": "garden"
+    },
+    {
+      "event": "new",
+      "person": "Ada",
+      "word": "project"
+    },
+    {
+      "event": "new",
+      "person": "Ada",
+      "word": "needs"
+    },
+    {
+      "event": "new",
+      "person": "Ada",
+      "word": "water"
+    },
+    {
+      "event": "merged",
+      "person": "Ben",
+      "word": "garden"
+    },
+    {
+      "event": "new",
+      "person": "Ben",
+      "word": "committee"
+    },
+    {
+      "event": "new",
+      "person": "Ben",
+      "word": "meet"
+    },
+    {
+      "event": "new",
+      "person": "Ben",
+      "word": "tomorrow"
+    }
+  ],
+  "words": [
+    {
+      "confirmed": false,
+      "mentions": 2,
+      "persons": [
+        "Ada",
+        "Ben"
+      ],
+      "word": "garden"
+    },
+    {
+      "confirmed": false,
+      "mentions": 1,
+      "persons": [
+        "Ada"
+      ],
+      "word": "project"
+    },
+    {
+      "confirmed": false,
+      "mentions": 1,
+      "persons": [
+        "Ada"
+      ],
+      "word": "needs"
+    },
+    {
+      "confirmed": false,
+      "mentions": 1,
+      "persons": [
+        "Ada"
+      ],
+      "word": "water"
+    },
+    {
+      "confirmed": false,
+      "mentions": 1,
+      "persons": [
+        "Ben"
+      ],
+      "word": "committee"
+    },
+    {
+      "confirmed": false,
+      "mentions": 1,
+      "persons": [
+        "Ben"
+      ],
+      "word": "meet"
+    },
+    {
+      "confirmed": false,
+      "mentions": 1,
+      "persons": [
+        "Ben"
+      ],
+      "word": "tomorrow"
+    }
+  ]
+}
