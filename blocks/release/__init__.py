@@ -5,9 +5,9 @@
 # This program is free software: you can redistribute it and/or modify it
 # under the terms of the GNU Affero General Public License, version 3.
 # It is provided WITHOUT ANY WARRANTY. See LICENSE.
-"""The release block (issue #102): publishes the chosen results (posters,
-texts, graph) to the guest view when the operator releases them, to the
-target the instance configures.
+"""The release block (issue #102, issue #111 follow-up): publishes the
+chosen results (posters, texts, graph) to the guest view when the
+operator releases them, to the target the instance configures.
 
 Reaching the goodbye cue (`phase` event) only lets the block see that the
 session is there; it never releases anything by itself. Only an `action`
@@ -18,9 +18,18 @@ release (`blocks.release.logic`). An instance that has not configured a
 makes the operator's action a no-op, the same way an unconfigured vault
 makes `knowledge_link` a no-op.
 
-The actual guest-view surface that renders the `artefact` intent this
+The block tracks one released record per table (`{table: released}`),
+keyed by the `table` field the operator's action payload carries,
+alongside `version`/`quote`/`prologue`. Each action only touches the
+table it names -- withdrawing one table's result never affects another
+table's. Every table gets its own `ViewIntent` (`id=f"release:{table}"`,
+the same convention `blocks.poster` uses for `id=f"poster:{table}"`), so
+the `IntentBoard` (keyed by `intent.id`) keeps every table's latest
+result rather than only the last one released.
+
+The actual guest-view surface that renders the `artefact` intents this
 block emits is a sibling task's concern (issue #102's "Out" line) -- this
-block only publishes the intent and the `block_output`.
+block only publishes the intents and the `block_output`.
 """
 from __future__ import annotations
 
@@ -42,7 +51,7 @@ class ReleaseBlock:
     def __init__(self) -> None:
         self._ctx: Optional[BlockContext] = None
         self._target: Optional[str] = None
-        self._released: Optional[dict] = None
+        self._released: dict[str, dict] = {}
 
     def start(self, ctx: BlockContext, config: Mapping[str, object]) -> None:
         self._ctx = ctx
@@ -55,19 +64,22 @@ class ReleaseBlock:
             return ()
         at_ms = int(self._ctx.clock() * 1000)
         kind = ev.payload.get("kind")
+        payload = ev.payload.get("payload") or {}
+        table = payload.get("table")
         if kind == "accept":
-            payload = ev.payload.get("payload") or {}
-            self._released = build_release(
+            released = build_release(
                 version=payload.get("version"), quote=payload.get("quote"),
-                prologue=payload.get("prologue"), at_ms=at_ms)
-        elif kind == "reject" and self._released is not None:
-            self._released = build_withdrawal(self._released, at_ms)
+                prologue=payload.get("prologue"), table=table,
+                poster=payload.get("poster"), at_ms=at_ms)
+        elif kind == "reject" and table in self._released:
+            released = build_withdrawal(self._released[table], at_ms)
         else:
             return ()
+        self._released[table] = released
         self._ctx.emit(ViewIntent(
-            id="release:results", block=self.id, kind="artefact", audience="room",
-            payload={"target": self._target, "released": self._released}))
-        return (CoreEvent("block_output", {"from": self.id, "released": self._released}),)
+            id=f"release:{table}", block=self.id, kind="artefact", audience="room",
+            payload={"target": self._target, "released": released}))
+        return (CoreEvent("block_output", {"from": self.id, "released": released}),)
 
     def stop(self) -> None:
         pass

@@ -1,0 +1,29 @@
+[
+  {
+    "released_at": 1700000000000,
+    "withdrawn_at": null,
+    "version": "v1",
+    "quote": "Ada says the lake belongs to no one.",
+    "prologue": "Three travelers gather at the shoreline to ask what remains when the water rises.",
+    "table": "01",
+    "poster": {"artefact": "poster-01.png", "title": "The Lake Keeps Its Names"}
+  },
+  {
+    "released_at": 1700000010000,
+    "withdrawn_at": null,
+    "version": "v1",
+    "quote": "Ben claims the copper ring remembers every hand that wore it.",
+    "prologue": "Two sisters trade an heirloom ring across a long winter table, each certain it is rightfully hers.",
+    "table": "02",
+    "poster": {"artefact": "poster-02.png", "title": "Nine Rings of Copper"}
+  },
+  {
+    "released_at": 1700000020000,
+    "withdrawn_at": null,
+    "version": "v1",
+    "quote": "Cora insists the lighthouse keeper owes the sea nothing at all.",
+    "prologue": "An old keeper and a young sailor argue through a storm about what is owed, and to whom.",
+    "table": "03",
+    "poster": {"artefact": "poster-03.png", "title": "The Lighthouse Keeper's Debt"}
+  }
+]

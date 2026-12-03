@@ -3,5 +3,7 @@
   "withdrawn_at": null,
   "version": "v1",
   "quote": "Ada said the lake belongs to no one.",
-  "prologue": "Three guests gathered to ask what remains."
+  "prologue": "Three guests gathered to ask what remains.",
+  "table": "01",
+  "poster": {"artefact": "poster-01.png", "title": "The Lake Keeps Its Names"}
 }
