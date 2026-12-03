@@ -27,14 +27,17 @@ from typing import Callable, Mapping, Sequence
 
 from shared.block_registry import load_block
 from shared.blocks import Block
-from shared.session_runtime import RuntimeConfig, SessionRuntime
+from shared.session_runtime import PHASE_BAR, RuntimeConfig, SessionRuntime
 from shared.surface import UserAction, ViewIntent
 from shared.templates import Template
 from surfaces.inscribe_workshop.links import short_link_token, table_token
 from surfaces.inscribe_workshop.seats import (SEAT, SeatState, load_object_icons,
                                               load_seat_roles, parse_hello)
-from surfaces.inscribe_workshop.wire import TableWire, envelope, step_payload
+from surfaces.inscribe_workshop.wire import (ROOM_MODE_WORK, TableWire, envelope,
+                                             step_payload)
 
+DESK_LOG = "desk-log.jsonl"    # the operator's room mode, Q0 start and reset marks
+DESK_ROW_KEYS = ("kind", "after", "at")
 TABLE_SIZE = 5                 # seats per table
 CLOSE_BACKED_UP = 1013         # socket close code: the phone cannot keep up
 CONNECT_STEPS = ("feedback", "role_finding", "sort")
@@ -65,6 +68,8 @@ class Table:
         self._lock = threading.RLock()
         self._conns: list[Connection] = []
         self._seq = 0
+        self.desk_conns: list[Connection] = []      # sockets whose hello said `client: desk`
+        self.phase_t0_ms = room.wall_ms()           # when the table last entered a step
         self.seats = SeatState(roles=load_seat_roles(room.instance, language),
                                icons=room.object_icons, passive_view=room.passive_view)
         self.runtime = SessionRuntime(
@@ -85,6 +90,8 @@ class Table:
         with self._lock:
             if conn in self._conns:
                 self._conns.remove(conn)
+            if conn in self.desk_conns:
+                self.desk_conns.remove(conn)
             if self.seats.drop(conn):
                 conn.seat = None
                 self._send_panels(None)
@@ -132,10 +139,15 @@ class Table:
     def handle_intent(self, intent: ViewIntent) -> None:
         cause = self.room.current_cause()
         with self._lock:      # two runtime sinks reach one wire; emit re-enters
+            before = self.wire.step
             for typ, payload in self.wire.on_intent(intent):
                 self.emit(typ, payload, cause=cause)
                 if typ == "speak_queue":      # after any speak_queue: send the changed seat panels
                     self._send_panels(cause)
+            if self.wire.step != before:
+                self.phase_t0_ms = self.room.wall_ms()
+                if self.room.desk is not None:
+                    self.room.desk.send_states([self])
 
     def step(self) -> str:
         with self._lock:
@@ -147,8 +159,19 @@ class Table:
             if not isinstance(msg, dict):
                 return
             kind = msg.get("type")
-            if kind == "hello":
+            if kind == "hello" and msg.get("client") == "desk":
+                if self.room.desk is not None:
+                    self.room.desk.on_hello(self, conn, msg)
+            elif kind == "hello":
+                with self._lock:
+                    if conn in self.desk_conns:
+                        self.desk_conns.remove(conn)
                 self._on_hello(conn, msg)
+            elif kind == "desk_control":
+                if self.room.desk is not None:
+                    self.room.desk.on_control(self, conn, msg)
+                else:
+                    self.emit_to(conn, "desk_control_result", {"ok": False, "error": "not_desk"})
             elif kind == "mic_permission":
                 self._on_mic_permission(conn, msg)
             elif kind in SPEAK_KINDS and conn.seat is not None:
@@ -166,14 +189,17 @@ class Table:
                 self.emit_to(conn, "view_state", {"view": view, "mic": mic, "person": person},
                              cause=cause)
 
-    def _emit_seats(self, cause: str | None) -> None:
+    def seats_payload(self) -> dict:
         room = self.room
         with self._lock:
-            payload = self.seats.seats_payload(
+            return self.seats.seats_payload(
                 token=room.token_for(self.nn), base_url=room.base_url,
                 short_token=room.short_token(self.nn), step=self.wire.step,
                 small_tables=room.small_tables)
-            self.emit("seats", payload, cause=cause)
+
+    def _emit_seats(self, cause: str | None) -> None:
+        with self._lock:
+            self.emit("seats", self.seats_payload(), cause=cause)
 
     def _on_hello(self, conn: Connection, msg: dict) -> None:
         """A phone's hello naming a seat. Other hellos (views, desk) are not served here."""
@@ -200,7 +226,7 @@ class Table:
             self.emit_to(conn, "start_lock", self.wire.start_lock_payload(), cause=cause)
             self._send_panels(cause)
             self._emit_seats(cause)
-            self.emit_to(conn, "room_mode", self.wire.room_mode_payload(), cause=cause)
+            self.emit_to(conn, "room_mode", self.room.room_mode(), cause=cause)
             self.emit_to(conn, "goodbye", self.wire.goodbye_payload(), cause=cause)
             snapshot = self.wire.speak_queue_snapshot()
             self.emit_to(conn, "speak_queue", snapshot, cause=cause)
@@ -240,11 +266,14 @@ class Room:
         self._local = threading.local()
         self._op_lock = threading.RLock()   # operator calls; taken outside the runtime locks
         self.tables: dict[str, Table] = {}
+        self.desk = None                    # the operator desk, once one is made for this room
         self.room_runtime = SessionRuntime(
             RuntimeConfig(template=template, session_dir=self.run_dir / "room",
                           instance=instance, language=language, sink=self._room_sink,
                           clock=clock, log=log),
             load=load, select=lambda r: r.config.get("runs_in") == "room")
+        self._desk_path = self.run_dir / "room" / DESK_LOG
+        self._desk_rows = self._read_desk_rows()
         for nn in tables:
             self.tables[nn] = Table(self, nn, table_languages.get(nn, language))
 
@@ -281,6 +310,49 @@ class Room:
     def current_phase(self) -> str:
         return self.room_runtime.phases.current().id
 
+    # --- the desk log and the room mode ----------------------------------------
+    def _read_desk_rows(self) -> list[dict]:
+        """The rows of the desk log, read once; a damaged line is skipped."""
+        try:
+            lines = self._desk_path.read_text(encoding="utf-8").splitlines()
+        except OSError:
+            return []
+        rows: list[dict] = []
+        for line in lines:
+            try:
+                row = json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(row, dict) and all(k in row for k in DESK_ROW_KEYS):
+                rows.append(row)
+        return rows
+
+    def write_desk_row(self, kind: str, cause: str, **fields) -> dict:
+        """Append one row: what the operator did, and how long the phase
+        history was at that moment (`after`) so it can be placed in it."""
+        with self._op_lock:
+            row = {"kind": kind, "cause": cause, "at": self.clock(),
+                   "after": len(self.room_runtime.phases.history()), **fields}
+            self._desk_path.parent.mkdir(parents=True, exist_ok=True)
+            with self._desk_path.open("a", encoding="utf-8") as f:
+                f.write(json.dumps(row, ensure_ascii=False) + "\n")
+            self._desk_rows.append(row)
+            return row
+
+    def desk_rows(self) -> list[dict]:
+        return list(self._desk_rows)
+
+    def room_mode(self) -> dict:
+        """The room mode in force: the last mode row of the desk log, else work."""
+        for row in reversed(self.desk_rows()):
+            if row["kind"] == "room_mode":
+                return {k: row.get(k) for k in ("mode", "label_key", "colour")}
+        return dict(ROOM_MODE_WORK)
+
+    def set_room_mode(self, mode: str, label_key: str | None, colour: str | None,
+                      cause: str) -> None:
+        self.write_desk_row("room_mode", cause, mode=mode, label_key=label_key, colour=colour)
+
     # --- lifecycle and phases ------------------------------------------------
     def start(self) -> None:
         self.room_runtime.start()
@@ -308,6 +380,44 @@ class Room:
             if index == 0:
                 return False
             return self.advance(ids[index - 1], cause)
+
+    def undo(self, cause: str = "undo") -> bool:
+        """Reverse the last recorded phase change room-wide: move to the phase it
+        came from. The change stays in the history, the undo is a new entry."""
+        with self._op_lock:
+            history = self.room_runtime.phases.history()
+            if not history:
+                return False
+            return self.advance(history[-1].from_id, cause)
+
+    def act(self, action: UserAction, cause: str | None = None) -> bool:
+        """One operator tap on the room. A tap on the phase bar moves every
+        runtime (`payload["back"]` or `payload["to"]`; the person is the recorded
+        cause); any other tap goes to the room runtime, with `cause` (the id of the
+        message that asked) on every message it makes."""
+        with self._op_lock:
+            if action.intent_id == PHASE_BAR:
+                recorded = action.person or "person"
+                if action.payload.get("back"):
+                    return self.back(recorded)
+                return self.advance(str(action.payload["to"]), recorded)
+            previous = self.current_cause()
+            self._local.cause = cause
+            try:
+                self.room_runtime.act(action)
+            finally:
+                self._local.cause = previous
+            return True
+
+    def act_table(self, nn: str, action: UserAction, cause: str | None = None) -> None:
+        """One operator tap on one table's runtime, with `cause` on every message it makes."""
+        with self._op_lock:
+            previous = self.current_cause()
+            self._local.cause = cause
+            try:
+                self.table(nn).runtime.act(action)
+            finally:
+                self._local.cause = previous
 
     def _room_sink(self, intent: ViewIntent) -> None:
         if intent.id == "phase:bar":      # wall and desk consume it later

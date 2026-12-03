@@ -1,0 +1,10 @@
+{
+ "tables": ["01", "02"],
+ "clock_s": 1700000000.0,
+ "steps": [
+  {"op": "attach_desk", "table": "01"},
+  {"op": "control", "table": "01", "socket": "captured", "msg": {"action": "cue_advance", "expected": 3}},
+  {"op": "control", "table": "01", "socket": "captured", "msg": {"action": "nope"}},
+  {"op": "control", "table": "01", "socket": "captured", "msg": {"action": "room_transition", "target": "envision"}}
+ ]
+}
