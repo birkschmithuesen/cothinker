@@ -99,10 +99,11 @@ def test_static_files_listed_and_clean():
     assert files == [
         "guest_view.css", "guest_view.js",
         "states/empty.html", "states/index.html",
+        "states/poster-01.png", "states/poster-02.png", "states/poster-03.png",
         "states/story-01.html", "states/story-02.html", "states/story-03.html",
     ]
     for rel in files:
-        assert Path(rel).suffix in {".css", ".js", ".html"}, rel
+        assert Path(rel).suffix in {".css", ".js", ".html", ".png"}, rel
         assert not Path(rel).name.startswith("."), rel
 
     states_doc = tomllib.loads((SURFACE_DIR / "states.toml").read_text(encoding="utf-8"))
