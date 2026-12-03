@@ -73,6 +73,7 @@ tables below are built from.
 | scene / operator-view translation | Localization | `blocks/translation/__init__.py` 106, `scene.py` 98, `ui.py` 36 — 240 | — | 1× |
 | forms & styles (theatre/music form catalogue, scene forms, writing styles) | Agent behaviour | `blocks/forms_styles/__init__.py` 169, `catalogue.py` 175 — 344 | core | 1× |
 | choice list (generic tap list) | Show + share | `blocks/choice_list/__init__.py`, `views.py` | core | 1× |
+| setting round (block round, model answer, setting check, hint) | Agent behaviour | `blocks/setting_round/round.py`, `answer.py`, `check.py`, `__init__.py` | InScribe Workshop | 1× |
 
 **Reflect check:** all 12 of the blocks Birk confirmed for Reflect now have
 code in this repository — topic change, capture bullets, condense,
@@ -169,6 +170,7 @@ block:merge-terms            block — merge terms
 block:contrast-pairs         block — contrast pairs (sort step pairs, wall themes, dossier)
 block:characters             block — character sheets, speaking style, source, speaker detection
 block:interview-questions    block — interview questions (own-question card)
+block:setting-round          block — setting round (block round, model answer, setting check, hint)
 retire                       dropped by the target (decision 25 engines)
 ```
 
@@ -279,6 +281,10 @@ blocks/write_text/prologue/scene.py                                             
 blocks/write_text/prologue/table_files.py                                         block:write-text
 blocks/write_text/prologue/textfiles.py                                           block:write-text
 blocks/write_text/prologue/themes_file.py                                         block:write-text
+blocks/setting_round/__init__.py                                                 block:setting-round
+blocks/setting_round/answer.py                                                   block:setting-round
+blocks/setting_round/check.py                                                    block:setting-round
+blocks/setting_round/round.py                                                    block:setting-round
 gateway/agent_lane.py                                                             core:agent
 gateway/api_worker.py                                                             core:agent
 gateway/block_host_wiring.py                                                      core:session

@@ -1,0 +1,92 @@
+{
+  "steps": [
+    {
+      "checked": true,
+      "open_ids": [
+        "who"
+      ],
+      "questions": {
+        "where": {
+          "status": "logged",
+          "answer": "Cleo's old theatre"
+        },
+        "who": {
+          "status": "pending",
+          "answer": null
+        }
+      }
+    },
+    {
+      "checked": true,
+      "open_ids": [
+        "who"
+      ],
+      "questions": {
+        "where": {
+          "status": "logged",
+          "answer": "Cleo's old theatre"
+        },
+        "who": {
+          "status": "pending",
+          "answer": null
+        }
+      }
+    },
+    {
+      "checked": true,
+      "open_ids": [
+        "who"
+      ],
+      "questions": {
+        "where": {
+          "status": "logged",
+          "answer": "Cleo's old theatre"
+        },
+        "who": {
+          "status": "pending",
+          "answer": null
+        }
+      }
+    },
+    {
+      "checked": true,
+      "open_ids": [],
+      "questions": {
+        "where": {
+          "status": "logged",
+          "answer": "Cleo's old theatre"
+        },
+        "who": {
+          "status": "logged",
+          "answer": "Ada and Ben"
+        }
+      }
+    }
+  ],
+  "final_show": {
+    "phase": "discuss",
+    "at": "setting:discuss",
+    "current": null,
+    "n": null,
+    "total": 2,
+    "deadline": 12.0,
+    "questions": [
+      {
+        "id": "where",
+        "text": "Where does the story take place?",
+        "status": "logged",
+        "answer": "Cleo's old theatre",
+        "revised": false,
+        "previous": []
+      },
+      {
+        "id": "who",
+        "text": "Who is in it?",
+        "status": "logged",
+        "answer": "Ada and Ben",
+        "revised": false,
+        "previous": []
+      }
+    ]
+  }
+}

@@ -125,6 +125,16 @@ def _sort_rule(intent: ViewIntent, wire: "TableWire") -> dict | None:
 
 def _scene_state_rule(intent: ViewIntent, wire: "TableWire") -> dict | None:
     return dict(intent.payload)
+def _setting_hint_rule(intent: ViewIntent, wire: "TableWire") -> dict | None:
+    return dict(intent.payload) if intent.id == "setting:hint" else None
+
+
+def _setting_check_rule(intent: ViewIntent, wire: "TableWire") -> dict | None:
+    if intent.id != "setting:check":
+        return None
+    payload = dict(intent.payload)
+    payload.pop("type", None)         # the rule's own `type` field supplies this
+    return payload
 
 
 # Append-only: later issues add their rules here. One rule per message type.
@@ -134,6 +144,8 @@ WIRE: list[WireRule] = [
     WireRule("queue:room", "speak_queue", _speak_queue_rule),
     WireRule("sort:", "sort", _sort_rule),
     WireRule("write-text:scene_state", "scene_state", _scene_state_rule),
+    WireRule("setting:hint", "setting_hint", _setting_hint_rule),
+    WireRule("setting:check", "setting_check", _setting_check_rule),
 ]
 
 
