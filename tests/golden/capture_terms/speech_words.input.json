@@ -1,0 +1,8 @@
+{
+  "description": "Two table speakers mention a shared word across two turns; words come only from speech, no discussion-evaluation confirmation.",
+  "language": "en",
+  "steps": [
+    {"kind": "utterance", "speaker": "Ada", "text": "The garden project needs more water today."},
+    {"kind": "utterance", "speaker": "Ben", "text": "Our garden committee will meet tomorrow."}
+  ]
+}
