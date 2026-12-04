@@ -294,6 +294,25 @@ def extra_dirs_from_env(value: str) -> list:
     return [p.strip() for p in (value or "").split(":") if p.strip()]
 
 
+# Continuous mode (issue #312): ONE agent session for the whole meeting,
+# every turn carries only the raw-transcript lines newer than the previous
+# turn. Selected by this environment setting; unset/0 keeps the rolling
+# window (the default, so existing deployments do not change).
+CONTINUOUS_ENV = "COTHINKER_CALL_LANE_CONTINUOUS"
+
+
+def continuous_from_env(value: str) -> bool:
+    """COTHINKER_CALL_LANE_CONTINUOUS: `1`/`true`/`yes`/`on` turns it on."""
+    return (value or "").strip().lower() in ("1", "true", "yes", "on")
+
+
+# The serial turn's delta wording (`DELTA_PROMPT` in gateway/consumer.py),
+# for the call lane's continuous turns. Same mechanism: the session already
+# holds everything older, so only what is new goes out.
+CALL_DELTA_PROMPT = (
+    "Neu gesprochen seit deiner letzten Runde:\n---\n{block}\n---")
+CALL_DELTA_EMPTY = "(nichts Neues)"
+
 
 class CallLane:
     """One instance per meeting, only constructed when `--lanes` is set.
@@ -312,9 +331,18 @@ class CallLane:
                  call_lane_factory: Optional[Callable] = None,
                  dispatch: Optional[Callable[[str, Mapping], int]] = None,
                  window_size: int = WINDOW_SIZE, roll_every: int = ROLL_EVERY,
+                 continuous: bool = False,
+                 transcript_lines: Optional[Callable[[], list]] = None,
                  now: Callable[[], float] = time.monotonic,
                  log: Callable[..., None] = print) -> None:
         self.log = log
+        # Continuous mode (issue #312): `transcript_lines()` returns every
+        # raw-transcript line so far (oldest first); the lane sends the
+        # ones after the last it already sent.
+        self.continuous = bool(continuous)
+        self._transcript_lines = transcript_lines or (lambda: [])
+        self._sent_upto = 0
+        self._prefix_sent = False
         self.now = now
         self.state = state
         self.writer = writer
@@ -357,6 +385,11 @@ class CallLane:
                 on_result=self._on_call_result,
                 on_dropped=self._on_call_dropped,
                 merge=self._merge_calls, log=log)
+        runner = getattr(self.call_lane, "runner", None)
+        if self.continuous and runner is not None:
+            # The seam keeps a session for `turns_per_session` turns; the
+            # whole meeting is one session.
+            runner.turns_per_session = sys.maxsize
 
     # ---------------------------------------------------------- lifecycle
     def attach(self, dispatch: Callable[[str, Mapping], int]) -> None:
@@ -438,11 +471,7 @@ class CallLane:
         # own, not the address (issue #150).
         calls = [{"text": strip_wake(filtered), "intent": call_intent(text),
                   "ack": ack, "at": self.now()}]
-        self.call_lane.submit(Job(id=self._next_job_id("call"),
-                                  prompt=self._call_prompt(calls),
-                                  timeout=self.call_turn_timeout_s,
-                                  meta={"intent": calls[0]["intent"],
-                                        "calls": calls}))
+        self.call_lane.submit(self._make_job("call", calls))
         return ack
 
     def handle_chat(self, chat_id: str, name: str, text: str) -> None:
@@ -460,11 +489,14 @@ class CallLane:
             self._rolled(self.call_lane)
         calls = [{"text": text, "intent": call_intent(text), "ack": "",
                   "at": self.now(), "chat_id": chat_id}]
-        self.call_lane.submit(Job(id=self._next_job_id("chat"),
-                                  prompt=self._call_prompt(calls),
-                                  timeout=self.call_turn_timeout_s,
-                                  meta={"intent": calls[0]["intent"],
-                                        "calls": calls}))
+        self.call_lane.submit(self._make_job("chat", calls))
+
+    def _make_job(self, prefix: str, calls: list) -> Job:
+        meta: dict = {"intent": calls[0]["intent"], "calls": calls}
+        prompt = (self._continuous_prompt(calls, meta) if self.continuous
+                  else self._call_prompt(calls))
+        return Job(id=self._next_job_id(prefix), prompt=prompt,
+                   timeout=self.call_turn_timeout_s, meta=meta)
 
     def _chat_answer(self, job: Job, *, ok: bool, text: str = "") -> None:
         """The job's chat messages, if it carries any, get their answer
@@ -577,15 +609,17 @@ class CallLane:
             self._rolled(self.call_lane)
         self._publish({"robo_line": {"speaker": label, "text": text}})
 
-    @staticmethod
-    def _rolled(lane) -> None:
+    def _rolled(self, lane) -> None:
         """A window roll: a seam lane opens a fresh agent session next;
-        a worker lane has nothing to do (--no-history)."""
+        a worker lane has nothing to do (--no-history). The continuous
+        mode never resets: its one session outlives every roll."""
+        if self.continuous:
+            return
         on_roll = getattr(lane, "on_roll", None)
         if on_roll is not None:
             on_roll()
 
-    def _call_prompt(self, calls: list) -> str:
+    def _request_text(self, calls: list) -> str:
         if len(calls) == 1:
             request = calls[0]["text"]
         else:
@@ -595,9 +629,43 @@ class CallLane:
         if len(calls) == 1:
             shape = CALL_INTENT_SHAPES.get(calls[0].get("intent") or "", "")
         rules = CALL_ANSWER_RULE + (f"\n{shape}" if shape else "")
-        return self.call_ctx.build_prompt(
-            f"{self._topic_header()}\n{CALL_TOOL_BUDGET_NOTE}\n{rules}\n"
-            f"{request}")
+        return (f"{self._topic_header()}\n{CALL_TOOL_BUDGET_NOTE}\n{rules}\n"
+                f"{request}")
+
+    def _call_prompt(self, calls: list) -> str:
+        return self.call_ctx.build_prompt(self._request_text(calls))
+
+    def _continuous_prompt(self, calls: list, meta: dict, *,
+                           since: Optional[int] = None,
+                           first: Optional[bool] = None) -> str:
+        """One continuous turn: the stable prefix (first turn only), the
+        transcript lines after the last one already sent, then the order.
+        Records on `meta` where this turn's delta starts, so a merge can
+        extend it instead of sending anything twice.
+
+        Nothing is trimmed here: the agent framework's own context
+        compression keeps a long session within its window."""
+        lines = list(self._transcript_lines())
+        with self._lock:
+            if since is None:
+                since = min(self._sent_upto, len(lines))
+                first = not self._prefix_sent
+            self._sent_upto = max(self._sent_upto, len(lines))
+            self._prefix_sent = True
+        meta["delta_from"], meta["first_turn"] = since, bool(first)
+        delta = "\n".join(lines[since:]) or CALL_DELTA_EMPTY
+        parts = [self.call_ctx.project_agenda] if first else []
+        parts.append(CALL_DELTA_PROMPT.format(block=delta))
+        parts.append("## Auftrag\n" + self._request_text(calls))
+        return "\n\n".join(parts)
+
+    def _reset_continuous(self) -> None:
+        """A failed or timed-out turn drops the agent session (the seam
+        opens a fresh one): the next turn starts over with the prefix and
+        the whole transcript, so the new session is not blind."""
+        with self._lock:
+            self._sent_upto = 0
+            self._prefix_sent = False
 
     def _merge_calls(self, waiting: Job, new: Job) -> Job:
         """LaneQueue's `merge`: the waiting call job absorbs the new one.
@@ -607,10 +675,16 @@ class CallLane:
             new.meta.get("calls") or [])
         self.log(f"call lane: {new.id} merged into waiting job "
                  f"({len(calls)} calls)")
-        return Job(id=f"{waiting.id}+{new.id}", prompt=self._call_prompt(calls),
-                   timeout=max(waiting.timeout, new.timeout),
-                   meta={"intent": waiting.meta.get("intent", "generic"),
-                         "calls": calls})
+        meta = {"intent": waiting.meta.get("intent", "generic"),
+                "calls": calls}
+        if self.continuous:
+            prompt = self._continuous_prompt(
+                calls, meta, since=waiting.meta.get("delta_from", 0),
+                first=waiting.meta.get("first_turn", False))
+        else:
+            prompt = self._call_prompt(calls)
+        return Job(id=f"{waiting.id}+{new.id}", prompt=prompt,
+                   timeout=max(waiting.timeout, new.timeout), meta=meta)
 
     def _log_call_outcome(self, job: Job, outcome: str) -> None:
         now = self.now()
@@ -628,6 +702,8 @@ class CallLane:
         self._chat_answer(job, ok=False)
 
     def _on_call_result(self, job: Job, result: dict, duration: float) -> None:
+        if self.continuous and not result.get("ok"):
+            self._reset_continuous()
         if _is_timeout(result):
             self._log_call_outcome(job, "timed out")
             self._write(TIMEOUT_ABORT_TEXT)
