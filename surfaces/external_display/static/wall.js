@@ -19,7 +19,7 @@ import { formatCountdown, effectiveWallHint, effectiveWorkshopStep,
         wifiQrVisible, inQ0Window, q0WallHint, milestoneReached } from "./wall-hint-timer.js";
 import { paintSky, colorWithAlpha } from "./wall-sky.js";
 import { cssVar } from "./token-colors.js";
-import { fitHintFontPx, hintNeedsWrap } from "./wall-hint-fit.js";
+import { fitHintElement } from "./wall-hint-fit.js";
 import { loginLineProgress, createLoginLineTracker, lerpPoint, seatFromPersonId, ROLE_COLORS,
         loginLineEligible, loginLineStrokeWidthPx, loginLineRetract } from "./login-line.js";
 import { wifiUri } from "./wall-wifi.js";
@@ -362,14 +362,7 @@ function refitHint() {
   const min = CFG.HINT_MIN_FONT_PX * (H / REFERENCE_H);
   const measured = text ? measureHintWidth(text, nominal) : 0;
   const maxWidth = W * CFG.HINT_MAX_WIDTH_FRAC;
-  const fitted = fitHintFontPx(measured, nominal, min, maxWidth);
-  hintEl.style.fontSize = fitted + "px";
-  // a line that still overflows at the minimum font wraps; it is never clipped
-  const wrap = hintNeedsWrap(measured, nominal, fitted, maxWidth);
-  hintEl.style.whiteSpace = wrap ? "normal" : "nowrap";
-  hintEl.style.overflow = wrap ? "visible" : "hidden";
-  hintEl.style.padding = wrap ? `0 ${(W - maxWidth) / 2}px` : "0";
-  hintEl.style.boxSizing = "border-box";
+  fitHintElement(hintEl, { measured, nominal, min, maxWidth, wallWidth: W });
   clearHintOfQr();
 }
 // The webfont arrives async (font-display: swap): re-fit once the heading font at 800 is

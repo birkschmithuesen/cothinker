@@ -15,7 +15,32 @@ export function fitHintFontPx(measuredWidthAtNominal, nominalPx, minPx, maxWidth
 
 // True when the hint, at the font `fontPx` it was fitted to, is still wider than `maxWidthPx`
 // (the minimum font was reached): then it wraps onto a second line instead of being clipped.
+// A harmless guard only: it needs a line wider than the box at the minimum font, which real
+// copy never reaches. It is NOT what fixed the clipped headline in the sign-off render -- that
+// clip came from the render viewport (see tools/design_gate/viewport.py).
 export function hintNeedsWrap(measuredWidthAtNominal, nominalPx, fontPx, maxWidthPx) {
   if (!(measuredWidthAtNominal > 0) || !(nominalPx > 0)) return false;
   return measuredWidthAtNominal * (fontPx / nominalPx) > maxWidthPx;
+}
+
+// The box style for the hint at the font it was fitted to: nowrap + hidden normally, normal
+// wrapping inside side padding when even the minimum font overflows `maxWidthPx`.
+export function hintBoxStyle(measuredWidthAtNominal, nominalPx, fontPx, maxWidthPx, wallWidthPx) {
+  const wrap = hintNeedsWrap(measuredWidthAtNominal, nominalPx, fontPx, maxWidthPx);
+  return {
+    whiteSpace: wrap ? "normal" : "nowrap",
+    overflow: wrap ? "visible" : "hidden",
+    padding: wrap ? `0 ${(wallWidthPx - maxWidthPx) / 2}px` : "0",
+  };
+}
+
+// Fits the hint element: sets its font size (fitHintFontPx) and its box style (hintBoxStyle).
+// wall.js's refitHint() calls this with the measured width, so a test can drive it with a stub
+// element. Returns the fitted font size.
+export function fitHintElement(el, { measured, nominal, min, maxWidth, wallWidth }) {
+  const fitted = fitHintFontPx(measured, nominal, min, maxWidth);
+  el.style.fontSize = fitted + "px";
+  Object.assign(el.style, hintBoxStyle(measured, nominal, fitted, maxWidth, wallWidth));
+  el.style.boxSizing = "border-box";
+  return fitted;
 }
