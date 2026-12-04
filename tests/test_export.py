@@ -103,7 +103,7 @@ def test_artefact_intent_offers_download(tmp_path):
     assert len(offers) == 1
     offer = offers[0]
     assert offer.id == "export:script:en:md" and offer.block == "export" and offer.audience == "room"
-    assert offer.payload == {"artefact": "script-en.md", "kind": "script", "language": "en", "format": "md"}
+    assert offer.payload == {"name": "script-en.md", "artefact": "script-en.md", "kind": "script", "language": "en", "format": "md"}
 
 
 # --- 6 -----------------------------------------------------------------------------------------
@@ -239,3 +239,34 @@ def test_action_for_another_intent_changes_nothing(tmp_path):
     h.block.on_event(CoreEvent("action", {"intent_id": "export:other", "kind": "edit",
                                           "payload": {"section": "props", "items": ["rope"]}}))
     assert "rope" not in h.call("export_needs", language="en")["data"]["text"]
+
+
+# --- 10: the download offer reaches the production surface (finding E) ------------------------------
+
+def test_export_offer_is_a_link_the_production_surface_can_serve(tmp_path):
+    """Through the real SessionRuntime writer and `page.artefact_links`: the
+    offer lists a name, and the file exists where the surface's `files`
+    route and `exists` check look (flat `artefacts/<name>`)."""
+    from shared.session_runtime import RuntimeConfig, SessionRuntime
+    from shared.templates import load_template
+    from surfaces.inscribe_production import page
+
+    template = load_template(Path(__file__).resolve().parents[1] / "templates" / "inscribe" / "template.toml",
+                             format="production")
+    seen: list[ViewIntent] = []
+    rt = SessionRuntime(RuntimeConfig(template=template, session_dir=tmp_path / "session",
+                                      group_dir=tmp_path / "group", language="en",
+                                      log=lambda m: None, sink=seen.append))
+    rt.start()
+    block = rt.get("export")
+    block.on_event(CoreEvent("block_output", {"from": "piece-model", "scene_cards": _scene_cards()}))
+    assert block.export_script("en", "md")["ok"] is True
+    assert block.export_needs("en")["ok"] is True
+
+    flat = tmp_path / "session" / "artefacts"
+    offers = [i for i in seen if i.kind == "artefact" and i.block == "export"]
+    assert {i.id for i in offers} == {"export:script:en:md", "export:needs:en"}
+    for offer in offers:
+        links = page.artefact_links(offer, lambda n: (flat / n).is_file())
+        assert links and (flat / links[0]).is_file(), offer
+    assert (flat / "script-en.md").read_text(encoding="utf-8").startswith("# Script")

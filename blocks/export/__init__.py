@@ -131,9 +131,22 @@ class ExportBlock:
     def _fail(self, code: str, detail: str) -> dict:
         return {"ok": False, "data": {}, "warnings": [], "rev": None, "error": f"{code}: {detail}"}
 
+    def _write_artefact(self, name: str, text: str) -> None:
+        """Write where a surface serves downloads from. The production
+        surface's `files/{artefact}` route and its `exists` check read the
+        flat `artefacts/<name>`, which `ctx.artefact_bytes` writes; the
+        per-block `ctx.artefact` folder is the fallback for a host that
+        offers no bytes writer."""
+        if self._ctx.artefact_bytes is not None:
+            self._ctx.artefact_bytes(name, text.encode("utf-8"))
+        else:
+            self._ctx.artefact(name, text)
+
     def _emit_artefact(self, intent_id: str, kind: str, name: str, **extra) -> None:
+        # `name` is what `page.artefact_links` reads; `artefact` stays for
+        # consumers of the earlier payload shape.
         self._ctx.emit(ViewIntent(id=intent_id, block=self.id, kind="artefact", audience="room",
-                                  payload={"artefact": name, "kind": kind, **extra}))
+                                  payload={"name": name, "artefact": name, "kind": kind, **extra}))
 
     # --- tools ---------------------------------------------------------------------
     def export_script(self, language: str, format: str = "md") -> dict:
@@ -143,7 +156,7 @@ class ExportBlock:
             return self._export_script_pdf(language)
         text = script.render(self._piece(), language, format)
         name = script.artefact_name(language, format)
-        self._ctx.artefact(name, text)
+        self._write_artefact(name, text)
         self._emit_artefact(f"export:script:{language}:{format}", "script", name,
                             language=language, format=format)
         return self._ok({"language": language, "format": format, "artefact": name, "text": text})
@@ -161,7 +174,7 @@ class ExportBlock:
                     "warnings": [f"pdf_failed: {e}"]}
         encoded = base64.b64encode(pdf_bytes).decode("ascii")
         name = script.artefact_name(language, "pdf")
-        self._ctx.artefact(name, encoded)
+        self._write_artefact(name, encoded)
         self._emit_artefact(f"export:script:{language}:pdf", "script", name, language=language, format="pdf")
         return self._ok({"language": language, "format": "pdf", "artefact": name, "pdf_base64": encoded})
 
@@ -181,7 +194,7 @@ class ExportBlock:
         data = self._ctx.state.read(NEEDS_FILE) or needs.empty_needs()
         text = needs.render(data, language)
         name = needs.artefact_name(language)
-        self._ctx.artefact(name, text)
+        self._write_artefact(name, text)
         self._emit_artefact(f"export:needs:{language}", "needs", name, language=language)
         return self._ok({"language": language, "artefact": name, "text": text})
 
@@ -191,7 +204,7 @@ class ExportBlock:
         for interview in data.get("items", []):
             text = transcripts.render(interview)
             name = transcripts.artefact_name(interview)
-            self._ctx.artefact(name, text)
+            self._write_artefact(name, text)
             self._emit_artefact(f"export:transcript:{interview['id']}", "transcript", name,
                                 interview=interview["id"])
             results.append({"id": interview["id"], "name": interview.get("name"), "artefact": name, "text": text})
