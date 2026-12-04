@@ -360,7 +360,7 @@ def _static_closure() -> set[str]:
     """Files reachable from table.html (plus the strings.en.js variant served
     as strings.js); ./skin/... is served from stage/static/workshop instead."""
     seen: set[str] = set()
-    todo = ["table.html", "strings.en.js"]
+    todo = ["table.html", "strings.en.js", "desk.html", "gp-desk.html", "desk.js", "gp-desk.js"]
     while todo:
         name = todo.pop()
         if name in seen or name.startswith("skin/"):
@@ -430,6 +430,21 @@ def test_table_page_served_with_seat_token(tmp_path):
     assert skin.content == (REPO / "stage" / "static" / "workshop" / "workshop.css").read_bytes()
 
 
+def test_desk_pages_served_from_real_static_files(tmp_path):
+    client = TestClient(create_app(_app_room(tmp_path)))
+    tok = links.table_token(SECRET, "01")
+    static = SURFACE / "static"
+    table = client.get(f"/table/01/desk?t={tok}")
+    assert (table.status_code, table.content) == (200, (static / "desk.html").read_bytes())
+    room = client.get(f"/desk?t={tok}")
+    assert (room.status_code, room.content) == (200, (static / "gp-desk.html").read_bytes())
+    for url, name in ((f"/table/01/desk.js", "desk.js"), ("/desk/gp-desk.js", "gp-desk.js"),
+                      ("/desk/cue-sheet-data.js", "cue-sheet-data.js")):
+        asset = client.get(url)
+        assert (asset.status_code, asset.content) == (200, (static / name).read_bytes()), url
+    assert client.get("/desk/strings.js").status_code == 200
+
+
 def test_short_link_redirects_to_seat(tmp_path):
     room = _app_room(tmp_path)
     client = TestClient(create_app(room), follow_redirects=False)
@@ -459,7 +474,8 @@ def test_bad_token_refused(tmp_path):
             pass
     for path in ("/table/01/Table.js", "/table/01/table.css", "/table/01/missing.js",
                  "/table/99/table.js", "/table/01/skin/missing.css", "/table/01/skin/a.js",
-                 f"/table/01/desk?t={tok}", f"/table/01/poster?t={tok}", f"/table/01/ws?t={tok}"):
+                 f"/table/01/poster?t={tok}", f"/table/01/ws?t={tok}",
+                 "/table/01/desk", "/table/01/desk?t=wrong", "/desk", f"/table/02/desk?t={tok}"):
         assert client.get(path).status_code == 404, path
     with client.websocket_connect(f"/table/01/ws?t={tok}"):    # the right token is let in
         pass
@@ -541,10 +557,12 @@ def test_states_toml_declares_every_cue_phone_state():
     doc = tomllib.loads((surface / "states.toml").read_text(encoding="utf-8"))
     assert load_states(surface / "states.toml") == frozenset(doc["states"])
     phases = _phase_ids()
-    assert doc["states"] == [f"phone-{p}" for p in phases]
+    assert doc["states"] == [f"{kind}-{p}" for kind in ("phone", "desk", "god") for p in phases]
     assert set(doc["setup"]) == set(doc["states"])
     for state, setup in doc["setup"].items():
-        assert setup["phase"] == state.removeprefix("phone-")
+        kind, _, phase = state.partition("-")
+        assert setup["phase"] == phase
+        assert setup.get("page") == {"phone": None, "desk": "desk", "god": "god"}[kind]
         assert setup["phase"] in phases
         assert 1 <= setup["seat"] <= 5
     assert not (REPO / "surfaces" / "inscribe_workshop" / "reference").exists()
