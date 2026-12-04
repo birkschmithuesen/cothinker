@@ -1,0 +1,6 @@
+{
+  "1": {"label": "Ada · scout", "given": "Ada", "object": "compass",
+        "icon": "icon-compass", "bio": "always moving", "story": "I map new ground."},
+  "3": {"label": "scribe", "given": "", "object": "quill", "icon": "",
+        "bio": "writes it down", "story": "I note what is said."}
+}

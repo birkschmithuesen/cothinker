@@ -1,26 +1,23 @@
 // CoThinker — surfaces/external_display. Copyright (C) 2026 Birk Schmithuesen — AGPL-3.0-only.
-function cssVar(name, fallback) {
-  const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-  return value || fallback;
-}
+import { cssVar } from "./token-colors.js";
 
-export const BG_COLOR = cssVar("--bg", "#000000");
-export const SEPARATOR_COLOR = cssVar("--separator-color", "#333333");
-export const RING_COLOR = cssVar("--ring-color", "#C9A227");
+export const BG_COLOR = cssVar("--bg");
+export const SEPARATOR_COLOR = cssVar("--separator-color");
+export const RING_COLOR = cssVar("--ring-color");
 const RING_WIDTH = cssVar("--ring-width", "3");
-export const LABEL_COLOR = cssVar("--label-color", "#FFFFFF");
-const LABEL_FONT = cssVar("--label-font", "Georgia, \"Times New Roman\", serif");
+export const LABEL_COLOR = cssVar("--label-color");
+const LABEL_FONT = cssVar("--label-font", "sans-serif");
 const LABEL_OUTLINE_WIDTH = cssVar("--label-outline-width", "3");
-export const LABEL_OUTLINE_COLOR = cssVar("--label-outline-color", "#000000");
-const EDGE_COLOR = cssVar("--edge-color", "#858585");
+export const LABEL_OUTLINE_COLOR = cssVar("--label-outline-color");
+const EDGE_COLOR = cssVar("--edge-color");
 const EDGE_OPACITY = cssVar("--edge-opacity", "0.75");
 const TERM_OWN_COLOR = cssVar("--term-own-color", LABEL_COLOR);
-const TERM_SHARED_COLOR = cssVar("--term-shared-color", "#D62828");
+const TERM_SHARED_COLOR = cssVar("--term-shared-color");
 const EDGE_OWN_COLOR = cssVar("--edge-own-color", EDGE_COLOR);
-const EDGE_SHARED_COLOR = cssVar("--edge-shared-color", "#1D4E9C");
-export const QUOTE_COLOR = cssVar("--quote-color", "#F4C300");
-const TERM_FEEDBACK_COLOR = cssVar("--term-feedback-color", "#E0A050");
-const EDGE_CONTRAST_COLOR = cssVar("--edge-contrast-color", "#FF6B35");
+const EDGE_SHARED_COLOR = cssVar("--edge-shared-color");
+export const QUOTE_COLOR = cssVar("--quote-color");
+const TERM_FEEDBACK_COLOR = cssVar("--term-feedback-color");
+const EDGE_CONTRAST_COLOR = cssVar("--edge-contrast-color");
 const THEME_ANCHOR_COLOR = cssVar("--theme-anchor-color", RING_COLOR);
 const EDGE_THEME_MEMBER_COLOR = cssVar("--edge-theme-member-color", EDGE_COLOR);
 const EDGE_THEME_MEMBER_OPACITY = cssVar("--edge-theme-member-opacity", "0.6");
@@ -30,10 +27,10 @@ export const EDGE_THEME_MEMBER_OPACITY_DEFAULT = Number(EDGE_THEME_MEMBER_OPACIT
 const EDGE_THEME_CONTRAST_COLOR = cssVar("--edge-theme-contrast-color", EDGE_CONTRAST_COLOR);
 const EDGE_THEME_CONTRAST_STYLE = cssVar("--edge-theme-contrast-style", "dashed");
 const EDGE_THEME_CONTRAST_WIDTH = cssVar("--edge-theme-contrast-width", "3");
-const THEME_LABEL_FONT = cssVar("--theme-label-font", "\"Unbounded\", sans-serif");
+const THEME_LABEL_FONT = cssVar("--theme-label-font", "sans-serif");
 const THEME_LABEL_FONT_WEIGHT = cssVar("--theme-label-font-weight", "800");
-export const PERSON_COLOR = cssVar("--person-color", "#999999");
-export const SKY_COLOR = cssVar("--sky-color", "#6fa8ff");
+export const PERSON_COLOR = cssVar("--person-color");
+export const SKY_COLOR = cssVar("--sky-color");
 // The idle "breathing" scale's amplitude (spec §6.1) -- not a colour/font
 // choice, so not read from wall-theme.css like the constants above.
 const IDLE_SCALE_AMPLITUDE = 0.08;

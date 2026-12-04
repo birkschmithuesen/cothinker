@@ -1,11 +1,11 @@
 <!doctype html>
 <!-- CoThinker — surfaces/external_display. Copyright (C) 2026 Birk Schmithuesen — AGPL-3.0-only. -->
-<html lang="en">
+<html lang="en" data-theme="display">
 <head>
 <meta charset="utf-8">
 <title>Wall</title>
 <style>
-  html, body { margin: 0; padding: 0; background: var(--bg, #000); overflow: hidden; }
+  html, body { margin: 0; padding: 0; background: var(--bg); overflow: hidden; }
   #room-grid { position: absolute; left: 0; top: 0; opacity: 1; }
   #room-sky { position: absolute; left: 0; top: 0; opacity: 1; }
   #room-grid-transition { position: absolute; left: 0; top: 0; display: none; pointer-events: none; }
@@ -17,7 +17,7 @@
   .wall-poster { position: absolute; top: 0; left: 0; pointer-events: none; }
   .wall-poster img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
 </style>
-<link rel="preload" href="/wall/static/unbounded-800-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/wall/static/tokens.css">
 <link rel="stylesheet" href="/wall/static/wall-theme.css">
 <link rel="stylesheet" href="/wall/static/motion-tokens.css">
 <script src="/wall/static/cytoscape.min.js"></script>

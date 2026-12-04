@@ -166,6 +166,11 @@ class SortStep:
         self.model_called_at = self.now()
         return [AskModel()]
 
+    def add_echo(self, text: str, persons: List[str], pair: Optional[int], at_ms: int) -> None:
+        """One accepted addition of the rolling echo, oldest first. `pair`
+        is the contrast pair's index it continues, or None."""
+        self.echo.append({"text": text, "persons": list(persons), "at": at_ms, "pair": pair})
+
     def on_themes(self, result: ThemesResult) -> list:
         if self.themes_state != "pending" or self.status != "showing":
             return []                 # late or duplicate: discarded

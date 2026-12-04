@@ -15,6 +15,8 @@ import { loginLineProgress, nearestWallEdgePoint, lerpPoint,
         loginLineVisibleTables, wallAnchorByKey,
         loginLineStrokeWidthPx, loginLineRetract } from "./login-line.js";
 import { MOTION, prefersReducedMotion } from "./motion-tokens.js";
+import { cssVar } from "./token-colors.js";
+import { colorWithAlpha } from "./wall-sky.js";
 
 const REDUCED_MOTION = prefersReducedMotion();
 
@@ -51,17 +53,13 @@ function fadeGridOnTimeTravel(mode) {
   gridCanvas.style.opacity = "0";
 }
 
-function cssVar(name, fallback) {
-  const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-  return v || fallback;
-}
-
-const RING_COLOR = cssVar("--ring-color", "#C9A227");
-const LABEL_COLOR = cssVar("--label-color", "#FFFFFF");
-const LABEL_FONT = cssVar("--label-font", "Georgia, \"Times New Roman\", serif");
-const BAUHAUS_YELLOW = cssVar("--bauhaus-yellow", "#F4C300");
-const BAUHAUS_BLUE = cssVar("--bauhaus-blue", "#1D4E9C");
-const BG_COLOR = cssVar("--bg", "#000000");
+const RING_COLOR = cssVar("--ring-color");
+const LABEL_COLOR = cssVar("--label-color");
+const LABEL_FONT = cssVar("--label-font", "sans-serif");
+const BAUHAUS_YELLOW = cssVar("--bauhaus-yellow");
+const BAUHAUS_BLUE = cssVar("--bauhaus-blue");
+const GRID_LINE = colorWithAlpha(LABEL_COLOR, 0.5);
+const BG_COLOR = cssVar("--bg");
 
 const STATUS_COLOR = { connected: LABEL_COLOR, interviewing: BAUHAUS_YELLOW, done: BAUHAUS_BLUE };
 let status = {};
@@ -103,8 +101,8 @@ function drawSpot() {
   ctx.clearRect(0, 0, CFG.CANVAS_W, CFG.CANVAS_H);
   for (const p of POSITIONS) {
     const g = ctx.createRadialGradient(p.x, p.y, SPOT.r0, p.x, p.y, SPOT.r1);
-    g.addColorStop(0, `rgba(255, 255, 255, ${SPOT.intensity})`);
-    g.addColorStop(1, "rgba(0, 0, 0, 0)");
+    g.addColorStop(0, colorWithAlpha(LABEL_COLOR, SPOT.intensity));
+    g.addColorStop(1, colorWithAlpha(LABEL_COLOR, 0));
     ctx.fillStyle = g;
     ctx.beginPath();
     ctx.arc(p.x, p.y, SPOT.r1, 0, Math.PI * 2);
@@ -565,7 +563,7 @@ function applyBlackout(on) {
   if (on && !blackoutEl) {
     blackoutEl = document.createElement("div");
     blackoutEl.id = "control-blackout";
-    Object.assign(blackoutEl.style, { position: "fixed", inset: "0", background: "#000", zIndex: "9999" });
+    Object.assign(blackoutEl.style, { position: "fixed", inset: "0", background: BG_COLOR, zIndex: "9999" });
     document.body.appendChild(blackoutEl);
   } else if (!on && blackoutEl) {
     blackoutEl.remove();
@@ -580,8 +578,8 @@ function applyTestgrid(on) {
     Object.assign(testgridEl.style, {
       position: "fixed", inset: "0", pointerEvents: "none", zIndex: "9998",
       backgroundImage:
-        "repeating-linear-gradient(to right, rgba(255,255,255,0.5) 0 1px, transparent 1px 100px), "
-        + "repeating-linear-gradient(to bottom, rgba(255,255,255,0.5) 0 1px, transparent 1px 100px)",
+        `repeating-linear-gradient(to right, ${GRID_LINE} 0 1px, transparent 1px 100px), `
+        + `repeating-linear-gradient(to bottom, ${GRID_LINE} 0 1px, transparent 1px 100px)`,
     });
     document.body.appendChild(testgridEl);
   } else if (!on && testgridEl) {

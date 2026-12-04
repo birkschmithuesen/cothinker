@@ -150,12 +150,13 @@ def test_echo_rolling_matches_golden():
     bullet, pair, outcome = call_echo(client, "fake-model", "irrelevant-user-text", system="echo-system-prompt")
     assert {"bullet": bullet, "pair": pair, "outcome": outcome} == expected["call"]
 
-    # The block's own table-mode wiring, gated on the "sort" phase: the same
-    # event sequence through CoreEvents, firing the same checks.
+    # The block's own table-mode wiring, gated on the sort phase -- the
+    # template's real phase id "5", the id the session runtime dispatches:
+    # the same event sequence through CoreEvents, firing the same checks.
     block = CaptureBulletsBlock(mode="table", client=FakeClient([inp["llm_replies"][0]] * len(expected["fired"])),
                                 model_id="fake-model")
     block.start(None, {})
-    block.on_event(CoreEvent("phase", {"from": None, "to": "sort"}))
+    block.on_event(CoreEvent("phase", {"from": "4", "to": "5"}))
     echoes = []
     for event in inp["events"]:
         if event["kind"] == "add":
@@ -165,6 +166,58 @@ def test_echo_rolling_matches_golden():
             echoes += _outputs(block.on_event(CoreEvent("segment", {"at": event["at"]})))
     assert len(echoes) == len(expected["fired"])
     assert all(o["kind"] == "echo" for o in echoes)
+
+
+PAIRS = [{"a": "Volunteer rota", "b": "Sensor watering", "question": "Who waters?"},
+         {"a": "Shared calendar", "b": "No calendar", "question": "One more app?"}]
+TALK = "We could pair the volunteer rota with a sensor that sends an alert."
+
+
+def _echo_reply(pair) -> str:
+    return json.dumps({"new": True, "bullet": f"Addition for pair {pair}.", "pair": pair})
+
+
+def _check(block: CaptureBulletsBlock, at: float) -> list[dict]:
+    """One utterance of new talk, then a segment after a pause long enough
+    for the rolling echo to fire one check."""
+    block.on_event(CoreEvent("utterance", {"text": TALK, "speaker": "P1", "at": at}))
+    return _outputs(block.on_event(CoreEvent("segment", {"at": at + 4.0})))
+
+
+def test_echo_pair_is_clamped_to_the_contrast_pairs_it_was_shown():
+    client = FakeClient([_echo_reply(0), _echo_reply(1), _echo_reply(2), _echo_reply(-1)])
+    block = CaptureBulletsBlock(mode="table", client=client, model_id="fake-model")
+    block.start(None, {})
+    block.on_event(CoreEvent("phase", {"from": "4", "to": "5"}))
+    # before contrast-pairs answered: the prompt says "(none yet)", no pair is valid
+    first = _check(block, 0.0)
+    assert "(none yet)" in client.calls[0]["user"].split("CONTRAST PAIRS")[1]
+    assert first[0]["pair"] is None
+    block.on_event(CoreEvent("block_output", {"from": "contrast-pairs", "pairs": PAIRS}))
+    got = [_check(block, at)[0]["pair"] for at in (20.0, 40.0, 60.0)]
+    assert "0: Volunteer rota <-> Sensor watering (Who waters?)" in client.calls[1]["user"]
+    assert got == [1, None, None]          # 1 is real; 2 == len(pairs) and -1 were invented
+
+
+def test_pairs_from_another_block_are_ignored():
+    client = FakeClient([_echo_reply(0)])
+    block = CaptureBulletsBlock(mode="table", client=client, model_id="fake-model")
+    block.start(None, {})
+    block.on_event(CoreEvent("phase", {"from": "4", "to": "5"}))
+    block.on_event(CoreEvent("block_output", {"from": "some-other-block", "pairs": PAIRS}))
+    first = _check(block, 0.0)
+    assert "(none yet)" in client.calls[0]["user"].split("CONTRAST PAIRS")[1]
+    assert first[0]["pair"] is None
+
+
+def test_sort_phase_config_key_overrides_the_default():
+    block = CaptureBulletsBlock(mode="table", client=FakeClient([_echo_reply(None)]),
+                                model_id="fake-model")
+    block.start(None, {"sort_phase": "5b"})
+    block.on_event(CoreEvent("phase", {"from": "4", "to": "5"}))
+    assert _check(block, 0.0) == []        # "5" is not this block's sort phase now
+    block.on_event(CoreEvent("phase", {"from": "5", "to": "5b"}))
+    assert [o["kind"] for o in _check(block, 20.0)] == ["echo"]
 
 
 def test_meeting_mode_unchanged():

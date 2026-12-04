@@ -40,7 +40,7 @@ SCRUB_MARKERS = {
 }
 PLACEHOLDER = re.compile(r"__[A-Z][A-Z_]*__")
 FORMAT_FIELD = re.compile(r"(?<!\{)\{([a-z_]+)\}(?!\})")
-TABS = ("chat", "cothinker")
+TABS = ("chat", "cothinker", "listening")
 VIEWPORTS = ("mobile", "laptop")
 
 
@@ -104,9 +104,9 @@ def _production_phase_ids() -> list[str]:
 
 
 def test_states_toml_declares_every_phase_state():
-    """The design gate's state list holds a chat and a co-thinker state for
-    every production phase of the template (and nothing else), and both
-    viewports are declared."""
+    """The design gate's state list holds a chat, a co-thinker and a
+    listening state for every production phase of the template (and
+    nothing else), and both viewports are declared."""
     phases = _production_phase_ids()
     assert phases, "template declares no production phases"
 

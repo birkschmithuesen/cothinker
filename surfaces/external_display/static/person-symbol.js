@@ -1,7 +1,8 @@
 // CoThinker — surfaces/external_display. Copyright (C) 2026 Birk Schmithuesen — AGPL-3.0-only.
+import { token } from "./token-colors.js";
 
-export const SYMBOL_BLACK = "#000000";
-export const SYMBOL_WHITE = "#ffffff";
+export const SYMBOL_BLACK = token("surface");
+export const SYMBOL_WHITE = token("ink");
 // Symbol box edge / circle DIAMETER -- floor-markers.js: size = r * 1.05 = 0.525 * (2r).
 // Its diagonal (0.742 x diameter) stays inside the rim's inner edge (0.94 x diameter).
 export const SYMBOL_BOX_RATIO = 0.525;
@@ -33,8 +34,8 @@ export function symbolSvg(svgText, iconId, color) {
       const a = attrs.replace(/\s(width|height|viewBox)="[^"]*"/g, "");
       return `<svg width="24" height="24" viewBox="${vb}"${a}>`;
     })
-    .replace(/stroke="#000"/g, `stroke="${color}"`)
-    .replace(/fill="#000"/g, `fill="${color}"`);
+    .replace(/stroke="#0+"/g, `stroke="${color}"`)
+    .replace(/fill="#0+"/g, `fill="${color}"`);
 }
 
 export function symbolDataUrl(svgText, iconId, color) {

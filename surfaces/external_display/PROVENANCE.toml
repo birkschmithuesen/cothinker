@@ -22,7 +22,7 @@ note = "wall and floor view models computed from view intents instead of run-dir
 
 [[file]]
 path = "surfaces/external_display/static/floor-config.js"
-sha256 = "0f96a1e6877462390643d73554b5364ef77a35a5b13fc1220e79c42c9c0dbe4c"
+sha256 = "462d3b65ca27bb1b6d1e057a773b54b61523e1ae04c07ae9e66af305c92c4825"
 reviewed = true
 note = "ported; comments with internal references dropped, instance wording moved to content"
 
@@ -34,7 +34,7 @@ note = "ported; comments with internal references dropped, instance wording move
 
 [[file]]
 path = "surfaces/external_display/static/floor-markers.js"
-sha256 = "e35e14a82e41a34855d0f64813348b826326445fe94610c4ea1509d7452a8008"
+sha256 = "3dcd1d1a7a9a09e173ab4d0f35cd3cb49ba2ad07d9a14a490fccb0b2b383df11"
 reviewed = true
 note = "ported; comments with internal references dropped, instance wording moved to content"
 
@@ -46,25 +46,25 @@ note = "ported; comments with internal references dropped, instance wording move
 
 [[file]]
 path = "surfaces/external_display/static/floor-testgrid.js"
-sha256 = "f7ec54063930a4b627a3eefcb7959981fae0afc926ebb616a94e0c149d111b0b"
+sha256 = "4957b02b9c8062f47cbccf47609ec43a4f04710f9ca17b626323dd28767f851b"
 reviewed = true
 note = "ported; comments with internal references dropped, instance wording moved to content"
 
 [[file]]
 path = "surfaces/external_display/static/floor.html"
-sha256 = "789b55aa66b44b04d59644e4bded8ed8d569665ea90dc5fbb56b5a67aec32fae"
+sha256 = "a2179bd9164e5339c5a1e0fa57390b4db63237ed0fb94f8471e8d0663f01518b"
 reviewed = true
 note = "ported; comments with internal references dropped, instance wording moved to content"
 
 [[file]]
 path = "surfaces/external_display/static/floor.js"
-sha256 = "8f1cc4197e94ea913ca447e31023db9318e0472fd4e008bd4795ff92e21abe8d"
+sha256 = "ad32dd44f00f9594df017bf37fa241e19bd40180e0668206b9e471bc60e8b01a"
 reviewed = true
 note = "ported; comments with internal references dropped, instance wording moved to content"
 
 [[file]]
 path = "surfaces/external_display/static/login-line.js"
-sha256 = "3e279fc5fbecf5834523e19236464b5a785886a17d33cdebe15b8bd328a0bff3"
+sha256 = "e30fb8702dbc8d21a4f8d45dd7a9a1b3877291e596db442f0b1d69c8ef48fb1c"
 reviewed = true
 note = "ported; comments with internal references dropped, instance wording moved to content"
 
@@ -94,13 +94,13 @@ note = "ported; comments with internal references dropped, instance wording move
 
 [[file]]
 path = "surfaces/external_display/static/person-symbol.js"
-sha256 = "5960575987d50a2193c4b6f4b8a7fc5e51118b469d4def3d98e7263858f4769a"
+sha256 = "9778d097488a78f25285b13bc236886d85e96c6d2ecbfb3d9fb8cbf6fbb9d1a9"
 reviewed = true
 note = "ported; comments with internal references dropped, instance wording moved to content"
 
 [[file]]
 path = "surfaces/external_display/static/projection.html"
-sha256 = "c72b37f99209fa4787953c550edd1a845e9ea872a1030aaec9dbab9ef81436fa"
+sha256 = "df67bbbf4b1452792567f894666a3e6e98a82b12b4a623ac52cd8c2376cb6426"
 reviewed = true
 note = "new page for a meeting's timer or graph projection"
 
@@ -118,7 +118,7 @@ note = "ported; comments with internal references dropped, instance wording move
 
 [[file]]
 path = "surfaces/external_display/static/room-grid.js"
-sha256 = "0b836b7a399d0ed5cb7e296245204caa75f879a780571b24ea5f80307d36533b"
+sha256 = "17c6b7d4b16cf90eca15b2ccb68127a20e5c2d4f61eb012f55abfecd37c81916"
 reviewed = true
 note = "ported; comments with internal references dropped, instance wording moved to content"
 
@@ -130,7 +130,7 @@ note = "ported; comments with internal references dropped, instance wording move
 
 [[file]]
 path = "surfaces/external_display/static/room.html"
-sha256 = "c939c36209b7c7a38cb2470a32d39803ed8d9d8534b7f17aa09a0cae738650da"
+sha256 = "26d3d7a80f3e4c8ce6a94ac0d75f7f7251c04afe074e15736d6f0be89dbfffd4"
 reviewed = true
 note = "ported; comments with internal references dropped, instance wording moved to content"
 
@@ -190,13 +190,13 @@ note = "ported; comments with internal references dropped, instance wording move
 
 [[file]]
 path = "surfaces/external_display/static/wall-theme.css"
-sha256 = "b92b65942a810fb8132081aa617b865879894bb708f4260ce5fad578caf41157"
+sha256 = "63d62e04259ccbc194a3bd2bca4e37ce74c76292100b4df6707b28119638c333"
 reviewed = true
 note = "ported; comments with internal references dropped, instance wording moved to content"
 
 [[file]]
 path = "surfaces/external_display/static/wall-theme.js"
-sha256 = "3f7205e345c16cc433d63cf8e5a9e91bb98ec44149e3e42307c26a654ca1aacf"
+sha256 = "743c2af65031b814a52e81f1f420fb11767c0a8730478b7456b4ac6906b30082"
 reviewed = true
 note = "ported; comments with internal references dropped, instance wording moved to content"
 
@@ -208,13 +208,13 @@ note = "ported; comments with internal references dropped, instance wording move
 
 [[file]]
 path = "surfaces/external_display/static/wall.html"
-sha256 = "447b55ea99dcbae9d00beef5a39e36846223f2429b7a83cd442a2b7ee3618054"
+sha256 = "51787a96b5ab93fc9c28a6c172d96c2b5aecc9baa05e5fbd370af1ec617522d2"
 reviewed = true
 note = "ported; comments with internal references dropped, instance wording moved to content"
 
 [[file]]
 path = "surfaces/external_display/static/wall.js"
-sha256 = "9b4c20fcae4b164f25a63688a73e6d76bb67a424adc58f9a4e126e6d88215d37"
+sha256 = "913b8d62a08fcbd78c74f88fc91d8ba754d630b5ed9869a71a8cbed905dfcec4"
 reviewed = true
 note = "ported; comments with internal references dropped, instance wording moved to content"
 
@@ -223,3 +223,15 @@ path = "surfaces/external_display/static/page-layout.js"
 sha256 = "d8c2f84c30d29736096cdd161d766d9980f75887385f6336af28d488bc6658f0"
 reviewed = true
 note = "new, not ported: fetches the room's layout from /wall/layout.json once so no page keeps room geometry of its own"
+
+[[file]]
+path = "surfaces/external_display/static/token-colors.js"
+sha256 = "02963ae2157fd7aa67ceb1fa9f4ea49ecc25de0797d27b6de80eb6276c4c2b4d"
+reviewed = true
+note = "new; resolves design tokens for canvas and SVG code"
+
+[[file]]
+path = "surfaces/external_display/static/tokens.css"
+sha256 = "a9228ae4365fb915841e5049aeb885d82ab6f8246bdca2704e32b77f257b4f50"
+reviewed = true
+note = "generated by python -m surfaces.design.build --out-dir surfaces/external_display/static"

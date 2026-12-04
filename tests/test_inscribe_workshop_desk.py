@@ -18,6 +18,7 @@ from starlette.websockets import WebSocketDisconnect
 
 from shared.block_registry import load_block
 from shared.blocks import BLOCK_API_VERSION
+from shared.instance import InstanceError
 from shared.templates import BlockRef, load_template
 from surfaces.inscribe_workshop import links
 from surfaces.inscribe_workshop.app import create_app
@@ -300,6 +301,37 @@ def test_skip_intro_reaches_intro_round(tmp_path):
     assert _seen(log) == [("intro-round", "01", "desk:skip_roles", {}),
                           ("intro-round", "01", "desk:vorstellen_skip", {})]
     assert _causes(room) == ["operator"] * 3            # no phase move of its own
+
+
+def test_vorstellen_skip_moves_the_real_intro_round_to_the_next_person(tmp_path):
+    """The operator's "Next person" through the real Desk and the real
+    intro-round block (no stand-in): `current` moves P1 -> P2 and the phones
+    get that `vorstellen` round."""
+
+    class _Instance:
+        def block_config(self, block_id: str) -> dict:
+            return {"persons": ["P1", "P2", "P3"]} if block_id == "intro-round" else {}
+
+        def content(self, rel: str) -> Path:
+            raise InstanceError(f"content {rel} missing")
+
+    room = Room(template=load_template(TEMPLATE, "workshop"), run_dir=tmp_path,
+                tables=["01"], instance=_Instance(), secret=SECRET,
+                base_url="https://phone.example.org", passive_view="combined",
+                small_tables=True, start_from_desk=True, clock=lambda: CLOCK_S,
+                log=lambda line: None)
+    room.start()
+    desk = Desk(room)
+    room.advance("1b", "operator")
+    table = room.table("01")
+    sent: list[str] = []
+    table.connect(Connection(lambda data: sent.append(data) or True))
+    sent.clear()
+
+    assert _go(desk, "vorstellen_skip") == {"ok": True, "skipped": None}
+    rounds = [m for m in map(json.loads, sent) if m.get("type") == "vorstellen"]
+    assert rounds and rounds[-1]["current"] == "P2"
+    assert rounds[-1]["speaking"] is None
 
 
 def test_pass_turn_reaches_interview_round(tmp_path):

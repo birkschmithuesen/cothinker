@@ -17,7 +17,8 @@ import { phaseTimerFrac } from "./timer.js";
 import { ROOM_WALLS, roomGridOffset, endWallRoomX } from "./room-config.js";
 import { formatCountdown, effectiveWallHint, effectiveWorkshopStep,
         wifiQrVisible, inQ0Window, q0WallHint, milestoneReached } from "./wall-hint-timer.js";
-import { paintSky } from "./wall-sky.js";
+import { paintSky, colorWithAlpha } from "./wall-sky.js";
+import { cssVar } from "./token-colors.js";
 import { fitHintFontPx } from "./wall-hint-fit.js";
 import { loginLineProgress, createLoginLineTracker, lerpPoint, seatFromPersonId, ROLE_COLORS,
         loginLineEligible, loginLineStrokeWidthPx, loginLineRetract } from "./login-line.js";
@@ -329,9 +330,10 @@ function hintObstacleBox() {
   const w = Math.min(measureHintWidth(currentHint, fontPx), W);
   return { cx: W / 2, cy: hintCentrePx(), halfW: w / 2, halfH: fontPx * 0.6 };
 }
-// Measured in the hint's OWN font (Unbounded 800 + its tracking, wall-theme.css
-// .wall-hint), never measureWidth()'s quote font -- Unbounded runs much wider than
-// the quote face, so fitting with the quote font let long hints overflow the wall.
+// Measured in the hint's OWN computed font (the heading font at weight 800 plus its
+// tracking, wall-theme.css .wall-hint), never measureWidth()'s default quote font -- the
+// two faces differ in width, so fitting with the quote font could let long hints overflow
+// the wall.
 function measureHintWidth(text, fontPx) {
   const cs = getComputedStyle(hintEl);
   return measureWidth(text, fontPx, { fontFamily: cs.fontFamily, fontWeight: cs.fontWeight,
@@ -362,10 +364,10 @@ function refitHint() {
   hintEl.style.fontSize = fitHintFontPx(measured, nominal, min, W * CFG.HINT_MAX_WIDTH_FRAC) + "px";
   clearHintOfQr();
 }
-// The webfont arrives async (font-display: swap): re-fit once Unbounded 800 is
+// The webfont arrives async (font-display: swap): re-fit once the heading font at 800 is
 // really loaded, so the fit never keeps a fallback-font width.
 if (document.fonts && document.fonts.load) {
-  document.fonts.load("800 45px Unbounded").then(() => refitHint(), () => {});
+  document.fonts.load(`800 45px ${cssVar("--heading-font", "sans-serif")}`).then(() => refitHint(), () => {});
 }
 
 let liveCueIndex = null, liveCueHint, lastHintSpeaking = false, lastHintFallback = null;
@@ -620,14 +622,14 @@ function buildLegendRow(id, fontPx, dotPx) {
   iconWrap.appendChild(legendIconContent(id, dotPx, fontPx));
   const text = document.createElement("span");
   text.className = "wall-legend-text";
-  text.style.fontFamily = "\"Archivo\", sans-serif";
+  text.style.fontFamily = "var(--label-font)";
   text.style.fontWeight = "400";
   text.style.fontSize = fontPx + "px";
   if (id === "theme" && LEGEND_TEXT.theme.startsWith("Theme")) {
     const word = document.createElement("span");
     word.className = "wall-legend-theme-word";
     word.textContent = "Theme";
-    word.style.fontFamily = "\"Unbounded\", sans-serif";
+    word.style.fontFamily = "var(--heading-font)";
     word.style.fontWeight = "800";
     text.appendChild(word);
     text.appendChild(document.createTextNode(LEGEND_TEXT.theme.slice("Theme".length)));
@@ -964,7 +966,7 @@ const cy = cytoscape({
         "border-width": personRimPx(1),
         label: "data(label)",
         color: RING_COLOR,
-        "font-family": "Georgia, \"Times New Roman\", serif",
+        "font-family": cssVar("--label-font", "sans-serif"),
         "font-size": CFG.GROUP_FONT_PX * 0.6 * (H / REFERENCE_H),
         "text-valign": "top",
         "text-margin-y": -6,
@@ -3051,6 +3053,7 @@ function applyBlackout(on) {
 // module (its own `?grid=`/`?grid_px=` contract is pinned by the demo-build
 // tests and stays untouched), just a plain line grid toggled live by the
 // operator's own command.
+const TESTGRID_LINE = colorWithAlpha(LABEL_COLOR, 0.5);
 function applyTestgrid(on) {
   if (on && !testgridEl) {
     testgridEl = document.createElement("div");
@@ -3058,8 +3061,8 @@ function applyTestgrid(on) {
     Object.assign(testgridEl.style, {
       position: "fixed", inset: "0", pointerEvents: "none", zIndex: "9998",
       backgroundImage:
-        "repeating-linear-gradient(to right, rgba(255,255,255,0.5) 0 1px, transparent 1px 100px), "
-        + "repeating-linear-gradient(to bottom, rgba(255,255,255,0.5) 0 1px, transparent 1px 100px)",
+        `repeating-linear-gradient(to right, ${TESTGRID_LINE} 0 1px, transparent 1px 100px), `
+        + `repeating-linear-gradient(to bottom, ${TESTGRID_LINE} 0 1px, transparent 1px 100px)`,
     });
     document.body.appendChild(testgridEl);
   } else if (!on && testgridEl) {
@@ -3178,11 +3181,11 @@ function applyRoomMode(mode) {
     roomModeIconEl = buildRoomModeIconEl();
     roomModeWordEl = document.createElement("p");
     Object.assign(roomModeWordEl.style, { fontSize: "min(16vw, 20vh)",
-      fontFamily: "\"Unbounded\", sans-serif", fontWeight: "800", letterSpacing: "0.02em",
+      fontFamily: "var(--heading-font)", fontWeight: "800", letterSpacing: "0.02em",
       lineHeight: "1.1", margin: "0", textTransform: "uppercase" });
     roomModeSentenceEl = document.createElement("p");
     Object.assign(roomModeSentenceEl.style, { fontSize: "min(4vw, 4vh)",
-      fontFamily: "\"Archivo\", sans-serif", fontWeight: "400",
+      fontFamily: "var(--label-font)", fontWeight: "400",
       lineHeight: "1.3", margin: "2vh 0 0 0", maxWidth: "70vw" });
     roomModeEl.append(roomModeIconEl, roomModeWordEl, roomModeSentenceEl);
     document.body.appendChild(roomModeEl);
