@@ -1,0 +1,9 @@
+{
+  "terms": [
+    {"label": "shorter rehearsals", "note": 0, "evidence": "I'd rather have three weeks"},
+    {"label": "real set", "note": 1, "evidence": "with the real set from day one"},
+    {"label": "", "note": 2, "evidence": "junk"},
+    {"label": "shorter rehearsals", "note": 3, "evidence": "dup word"}
+  ],
+  "kept": [0, 1, 3]
+}

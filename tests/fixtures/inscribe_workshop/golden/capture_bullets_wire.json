@@ -1,0 +1,41 @@
+{
+  "description": "wire.block_output_message: capture-bullets' table-mode block_output payloads (bullet -> bullets_live, echo), a meeting-mode bullet (no answer_id, dropped) and another block's payload (dropped) -- issue #65.",
+  "cases": [
+    {
+      "payload": {"from": "capture-bullets", "kind": "bullet", "answer_id": "answer-1",
+                  "person": "P1", "bullets": ["I want three-week rehearsals"],
+                  "terms": [{"label": "shorter rehearsals", "note": 0, "evidence": "e"}], "final": true},
+      "expected": ["bullets_live", {"answer_id": "answer-1", "person": "P1",
+                                    "bullets": ["I want three-week rehearsals"],
+                                    "terms": [{"label": "shorter rehearsals", "note": 0, "evidence": "e"}],
+                                    "final": true}]
+    },
+    {
+      "payload": {"from": "capture-bullets", "kind": "bullet", "answer_id": "answer-2",
+                  "person": null, "bullets": ["I want the real set"], "terms": [], "final": true},
+      "expected": ["bullets_live", {"answer_id": "answer-2", "person": null,
+                                    "bullets": ["I want the real set"], "terms": [], "final": true}]
+    },
+    {
+      "payload": {"from": "capture-bullets", "kind": "echo",
+                  "text": "The group proposes mycelium set panels.", "pair": null,
+                  "persons": ["P1", "P2"]},
+      "expected": ["echo", {"text": "The group proposes mycelium set panels.", "pair": null,
+                            "persons": ["P1", "P2"]}]
+    },
+    {
+      "payload": {"from": "capture-bullets", "kind": "bullet", "section": "verlauf",
+                  "text": "Die Runde startet mit dem Budget.", "topic_id": "", "turn": 3},
+      "expected": null
+    },
+    {
+      "payload": {"from": "capture-bullets", "kind": "parse_failed", "turn": 1, "reason": "no json",
+                  "failed": true, "raw": "x"},
+      "expected": null
+    },
+    {
+      "payload": {"from": "timer", "kind": "bullet", "answer_id": "answer-3", "text": "not mine"},
+      "expected": null
+    }
+  ]
+}

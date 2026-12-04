@@ -1,0 +1,9 @@
+{
+  "fired": [
+    {"at": 5.5, "trigger": "pause",
+     "text": "We could use mycelium panels for the whole set. That would cut a lot of foam waste too."},
+    {"at": 20.0, "trigger": "pause",
+     "text": "We could use mycelium panels for the whole set. That would cut a lot of foam waste too. We could use mycelium panels for the whole set."}
+  ],
+  "call": {"bullet": "The group proposes mycelium set panels.", "pair": null, "outcome": "ok"}
+}
