@@ -40,6 +40,7 @@ from surfaces.contract.models import (
     QueueIntent,
     ShareIntent,
     StageStateSnapshot,
+    ScreenIntent,
     StatusIntent,
     TasksIntent,
     TranscriptPartialIntent,
@@ -163,6 +164,16 @@ class LivePlayer:
                 intents.append(TranscriptPartialIntent(
                     id="transcript:partial", turn_id=old_partial.turn_id,
                     speaker=old_partial.speaker, text="", started_at=old_partial.started_at))
+                continue
+            if name == "screens":
+                # One `screen:<name>` intent per screen whose entry changed
+                # (issue #314), not one for the whole field.
+                old = {e.name: e for e in (getattr(before, name).screens
+                                           if getattr(before, name) else [])}
+                for entry in (new.screens if new is not None else []):
+                    if old.get(entry.name) != entry:
+                        intents.append(ScreenIntent(
+                            id=f"screen:{entry.name}", **entry.model_dump()))
                 continue
             owned = _OWNED_INTENT.get(name)
             if owned is not None and new is not None:

@@ -114,7 +114,7 @@ def test_status_rule_sets_operating_line():
     assert surface.name == "stage" and list(surface.actions()) == []
     assert surface.kinds == {"prompt", "status", "artefact", "graph", "timer",
                              "queue", "voice", "share", "knowledge", "listen", "transcript",
-                             "transcript_partial", "tasks", "chat"}
+                             "transcript_partial", "tasks", "chat", "screen"}
     surface.render([intent("status:line", "status",
                            {"state": "working", "detail": {"count": 3, "failed": False}})])
     assert len(writer.statuses) == 1
@@ -254,6 +254,23 @@ def test_listen_rule_sets_listen_key_and_clears_it():
     assert state.content()["listen"] == listen
     surface.render([])
     assert "listen" not in state.content()
+
+
+def test_screen_rule_keeps_one_entry_per_screen_by_name():
+    """issue #314: each `screen:<name>` intent upserts its screen's entry in
+    `content()["screens"]`; the key is absent until an order played."""
+    surface, state, _, _ = make()
+    assert "screens" not in state.content()
+    wall = {"name": "wall-right", "revision": 1, "label": "A", "start_at": 10.0}
+    floor = {"name": "floor", "revision": 1, "label": "B", "start_at": 10.0}
+    surface.render([intent("screen:wall-right", "screen", wall)])
+    surface.render([intent("screen:wall-right", "screen", wall),
+                    intent("screen:floor", "screen", floor)])
+    assert state.content()["screens"] == {"screens": [floor, wall]}
+    newer = {**wall, "revision": 2}
+    surface.render([intent("screen:wall-right", "screen", newer),
+                    intent("screen:floor", "screen", floor)])
+    assert state.content()["screens"] == {"screens": [floor, newer]}
 
 
 def test_chat_rule_sets_chat_key_and_clears_it():

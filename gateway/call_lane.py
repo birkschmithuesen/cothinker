@@ -47,6 +47,7 @@ from shared.wake_word import call_ack, call_intent, strip_wake  # noqa: E402
 from correction_prefilter import prefilter  # noqa: E402
 from blocks.mirroring_coach.context import ROLL_EVERY, WINDOW_SIZE, LaneContext  # noqa: E402
 from lanes import TIMEOUT_MARKER, Job, LaneQueue  # noqa: E402
+import screen_marker  # noqa: E402
 import stage_image  # noqa: E402
 from worker import WorkerClient  # noqa: E402
 
@@ -144,6 +145,15 @@ CALL_IMAGE_RULE = ("Soll ein Bild gezeigt werden, schreib eine eigene Zeile "
 CALL_EXTRA_IMAGES_LINE = ("  Bilder (mit BILD: zeigen, nicht lesen oder suchen, "
                           "der Pfad genügt): {paths}")
 CALL_IMAGE_REFUSED = "(Bild nicht zeigbar: nur png/jpg/svg/webp aus dem Projektordner oder den Zusatzquellen)"
+
+# Screens (issue #314): one line per connected screen goes into every turn;
+# the marker is a fenced block tagged with the screen name, parsed by
+# `gateway/screen_marker.py`. Playing is on an order only.
+CALL_SCREENS_HEADER = (
+    "Bildschirme im Raum (nur auf ausdruecklichen Auftrag bespielen, als "
+    "Block ```screen:<name> ... ``` oder ```screen:all ... ```, siehe Skill "
+    "screens):")
+CALL_SCREEN_SHOWN = "Auf dem Bildschirm: {names}."
 
 TIMEOUT_ABORT_TEXT = "Robo: dauert zu lange, abgebrochen — bitte wiederholen"
 
@@ -328,6 +338,8 @@ class CallLane:
             window_size=window_size, roll_every=roll_every)
         self._project_agenda = project_agenda
         self._dispatch = dispatch
+        # The `screens` block's overview (`wire_screens`); None = no screens.
+        self.screen_lines: Optional[Callable[[], list]] = None
         self._lock = threading.Lock()
         self._current_topic_id = ""
         # The block text of the decider result being processed; the
@@ -597,7 +609,19 @@ class CallLane:
         rules = CALL_ANSWER_RULE + (f"\n{shape}" if shape else "")
         return self.call_ctx.build_prompt(
             f"{self._topic_header()}\n{CALL_TOOL_BUDGET_NOTE}\n{rules}\n"
-            f"{request}")
+            f"{self._screens_text()}{request}")
+
+    def _screens_text(self) -> str:
+        """One line per connected screen (name, size, what it shows); empty
+        without screens, so a session without the block is unchanged."""
+        try:
+            lines = self.screen_lines() if self.screen_lines else []
+        except Exception as e:                # noqa: BLE001 -- never cost a turn
+            self.log("call lane: screen overview failed:", type(e).__name__)
+            return ""
+        if not lines:
+            return ""
+        return CALL_SCREENS_HEADER + "\n" + "\n".join(f"- {ln}" for ln in lines) + "\n"
 
     def _merge_calls(self, waiting: Job, new: Job) -> Job:
         """LaneQueue's `merge`: the waiting call job absorbs the new one.
@@ -651,6 +675,7 @@ class CallLane:
             return
         self._log_call_outcome(job, "answered")
         text, image = self._take_image(text)
+        text = self._take_screens(job, text)
         reply = f"Robo: {text}"
         if self.call_lane.waiting_count():
             # The mirror holds one line: this answer just replaced a later
@@ -681,6 +706,19 @@ class CallLane:
             self.writer.write()
         except Exception as e:                # noqa: BLE001
             self.log("lane: call result history push not written:", repr(e))
+
+    def _take_screens(self, job: Job, text: str) -> str:
+        """Cut the ```screen:<name>``` blocks out of an answer to an ORDER
+        and hand them to the `screens` block (issue #314). The blocks never
+        stay in the text the room reads. A job without a call behind it is
+        no order: its blocks are dropped and nothing is played."""
+        rest, blocks = screen_marker.extract_blocks(text)
+        if not blocks:
+            return text
+        if job.meta.get("calls"):
+            self._publish({"screen_order": {"blocks": [list(b) for b in blocks]}})
+        names = ", ".join(t for t, _ in blocks)
+        return rest or CALL_SCREEN_SHOWN.format(names=names)
 
     def _take_image(self, text: str):
         """Split a `BILD:` line off a call answer. Returns the text to show

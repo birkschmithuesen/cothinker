@@ -1132,6 +1132,65 @@
         "title": "RejectAction",
         "type": "object"
       },
+      "ScreenEntry": {
+        "description": "What one screen plays (`blocks/screens/`, issue #314): the newest\nrevision of the agent's HTML for `/screens/<name>/`.",
+        "properties": {
+          "label": {
+            "default": "",
+            "description": "What the content is, for the agent's overview: its title or first words.",
+            "examples": [
+              "Roadmap"
+            ],
+            "title": "Label",
+            "type": "string"
+          },
+          "name": {
+            "description": "The screen's name, as in `/screens/<name>/`.",
+            "examples": [
+              "wall-left"
+            ],
+            "title": "Name",
+            "type": "string"
+          },
+          "revision": {
+            "description": "Counts up with every order that plays on this screen; the content is fetched from `/screens/<name>/content?rev=<revision>`.",
+            "examples": [
+              3
+            ],
+            "title": "Revision",
+            "type": "integer"
+          },
+          "start_at": {
+            "description": "Epoch seconds the content is meant to start; the same on every screen of one order, so animations can begin together.",
+            "examples": [
+              1732352402.0
+            ],
+            "title": "Start At",
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "revision",
+          "start_at"
+        ],
+        "title": "ScreenEntry",
+        "type": "object"
+      },
+      "ScreensSnapshot": {
+        "description": "`content()[\"screens\"]`: the `screens` block's `screen:<name>` view\nintents, one entry per screen that has been played on, by name.",
+        "properties": {
+          "screens": {
+            "items": {
+              "$ref": "#/components/schemas/ScreenEntry"
+            },
+            "title": "Screens",
+            "type": "array"
+          }
+        },
+        "title": "ScreensSnapshot",
+        "type": "object"
+      },
       "SessionGraph": {
         "description": "`content()[\"session_graph\"]`: the `graph` block's `graph:session` view-intent\npayload, filled by `blocks/graph/__init__.py::GraphBlock._build()`.",
         "properties": {
@@ -1687,6 +1746,17 @@
               }
             ],
             "description": "The speaker queue, from the `speaker-queue` block; `None` when that block is absent from the session, not merely empty of seats (key-absent-means-hidden, `StageState._content()`)."
+          },
+          "screens": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScreensSnapshot"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the agent has put on the room's screens, from the `screens` block (issue #314); `None` until an order played on a screen (key-absent-means-hidden, `StageState._content()`)."
           },
           "session_graph": {
             "anyOf": [

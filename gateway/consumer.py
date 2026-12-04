@@ -105,7 +105,8 @@ from blocks.knowledge_link import KnowledgeLinkBlock  # noqa: E402
 from gateway.block_host_wiring import (build_session_blocks,  # noqa: E402
                                        coach_block_config, dispatch_call_window_state,
                                        feed_utterance, make_agent_for,
-                                       wire_call_window, wire_meeting_chat)
+                                       wire_call_window, wire_meeting_chat,
+                                       wire_screens)
 from shared.block_registry import load_from  # noqa: E402
 from shared.session_runtime import SessionRuntime  # noqa: E402
 from gateway.raw_transcript import MinutesFile  # noqa: E402
@@ -4000,6 +4001,9 @@ def main() -> int:
         session_blocks, record=minutes_doc.append_raw,
         ask=(lanes.handle_chat if lanes is not None and not a.no_agent else None),
         log=log)
+
+    if lanes is not None:
+        wire_screens(session_blocks, lanes)     # issue #314; no-op without the block
 
     queue = RunQueue(run=run_turn, max_chars=a.max_batch)
     if lanes is not None and decisions.policy_on:

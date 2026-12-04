@@ -49,6 +49,8 @@ table of the migration plan:
                                  decisions-tasks-questions block's list)
     chat:room       chat      -> content()["chat"] (issue #208: the
                                  meeting-chat block's thread)
+    screen:<name>   screen    -> content()["screens"] (issue #314: the
+                                 screens block's newest revision per screen)
 
 Rendering is idempotent: an intent whose payload is unchanged since the
 last call is not applied again, so passing the whole snapshot each time is
@@ -72,7 +74,7 @@ from shared.surface import UserAction, ViewIntent
 
 KINDS = frozenset({"prompt", "status", "artefact", "graph", "timer", "queue",
                    "voice", "share", "knowledge", "listen", "transcript",
-                   "transcript_partial", "tasks", "chat"})
+                   "transcript_partial", "tasks", "chat", "screen"})
 
 # Keys of the agenda the legacy AgendaController owns and the timer intent
 # does not carry; they survive a timer render.
@@ -121,6 +123,7 @@ class StageSurface:
             "listen": ("listen", self._region("listen")),
             "transcript": ("transcript", self._region("transcript_recent")),
             "chat": ("chat", self._region("chat")),
+            "screen": ("screen", self._screen),
             # Keyed by the full id: it shares the `transcript` prefix with
             # `transcript:recent` but has its own kind (issue #181).
             "transcript:partial": ("transcript_partial", self._partial),
@@ -332,6 +335,18 @@ class StageSurface:
         """`tasks:room`: the list itself is `content()["tasks"]` (the
         snapshot's `tasks` is a list, never an object)."""
         self._state.tasks = [dict(t) for t in intent.payload["tasks"]]
+        return True
+
+    def _screen(self, intent: ViewIntent) -> bool:
+        """`screen:<name>` (issue #314): the screen's newest revision goes
+        into `content()["screens"]`, one entry per name, sorted by name."""
+        p = intent.payload
+        entry = {"name": str(p["name"]), "revision": int(p["revision"]),
+                 "label": str(p.get("label") or ""),
+                 "start_at": float(p["start_at"])}
+        entries = {e["name"]: e for e in (self._state.screens or {}).get("screens", [])}
+        entries[entry["name"]] = entry
+        self._state.screens = {"screens": [entries[n] for n in sorted(entries)]}
         return True
 
     def _timer(self, intent: ViewIntent) -> bool:
