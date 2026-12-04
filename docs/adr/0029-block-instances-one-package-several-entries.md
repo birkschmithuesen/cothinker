@@ -1,6 +1,6 @@
 # ADR 0029: Block instances: one package, several template entries
 
-- **Status:** accepted
+- **Status:** proposed
 - **Date:** 2026-12-04
 
 ## Context
@@ -16,7 +16,8 @@ route is a duplicate package per mode (`condense_interview`, `condense_phase_sum
 
 A `[[blocks]]` entry may carry `block = "<package id>"`. The runtime loads that package and gives the instance
 the entry's `id`. Host, context, state directory, configuration, tool owner and the `from` of its events all use
-the instance id. Without `block`, the entry's `id` is the package id, as before. The registry stays unchanged: it
+the instance id, except `llm_for`, which the runtime calls with the package id because an LLM belongs to the
+package. Without `block`, the entry's `id` is the package id, as before. The registry stays unchanged: it
 still resolves a package id, and the instance id is set by `shared/session_runtime.py` after loading.
 
 Example: `id = "condense-phase-summary"`, `block = "condense"`, `mode = "phase-summary"`.
