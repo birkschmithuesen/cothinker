@@ -36,7 +36,9 @@ import re
 from pathlib import Path
 from typing import Callable, Mapping, Optional, Sequence
 
+from blocks.condense.quotes import CONDENSE_MIN_LEN
 from shared.llm import LlmPort
+from shared.text_match import is_verbatim
 
 PHASE_SUMMARY_MAX_CHARS = 1500
 DISCUSSION_SUMMARY_MAX_WORDS = 150
@@ -144,7 +146,7 @@ def _filter_quotes(reply_text: str, texts: Sequence[str]) -> str:
         changed = False
         for match in reversed(list(_QUOTE_PATTERN.finditer(line))):
             quote = _quote_text(match)
-            if any(quote in t for t in texts):
+            if any(is_verbatim(quote, t, CONDENSE_MIN_LEN) for t in texts):
                 continue
             line = _strip_quote(line, match)
             changed = True
