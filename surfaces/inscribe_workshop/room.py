@@ -35,6 +35,8 @@ from shared.templates import Template
 from stt.pipeline.speaker_labels.mic_holder import MicHolderStage
 from surfaces.inscribe_workshop.audio import (flush_table, open_table_session, seat_status_intent,
                                               start_reader, wire_mic_holder)
+from surfaces.external_display import display as display_mod
+from surfaces.external_display import room_source
 from surfaces.inscribe_workshop.links import short_link_token, table_token
 from surfaces.inscribe_workshop.seats import (SEAT, SeatState, load_object_icons,
                                               load_seat_roles, parse_hello)
@@ -49,6 +51,8 @@ CLOSE_BACKED_UP = 1013         # socket close code: the phone cannot keep up
 CONNECT_STEPS = ("feedback", "role_finding", "sort")
 SPEAK_KINDS = ("speak_request", "speak_done", "speak_takeover")
 SPEAK_OPS = {"speak_request": "request", "speak_done": "done"}
+VORSTELLEN_KINDS = ("vorstellen_speak", "vorstellen_done")
+VORSTELLEN_OPS = {"vorstellen_speak": "speak", "vorstellen_done": "done"}
 UTTERANCE_KEYS = ("text", "speaker", "turn_id", "t_start", "t_end", "at")
 
 
@@ -172,7 +176,7 @@ class Table:
 
     def handle_block_output(self, payload: Mapping) -> None:
         """A block's own `block_output` event (issue #65: capture-bullets'
-        `bullet`/`echo`), routed through `wire.block_output_message` the
+        `bullet`), routed through `wire.block_output_message` the
         same way `handle_intent` routes a `ViewIntent` through `wire.on_intent`."""
         got = block_output_message(payload)
         if got is None:
@@ -231,6 +235,10 @@ class Table:
                 cid = msg.get("id")
                 self.room.speak_tap(self.nn, conn.seat, kind,
                                     cause=cid if isinstance(cid, str) else None)
+            elif kind in VORSTELLEN_KINDS and conn.seat is not None:
+                cid = msg.get("id")
+                self.room.vorstellen_tap(self.nn, conn.seat, kind,
+                                         cause=cid if isinstance(cid, str) else None)
         except Exception as e:  # noqa: BLE001 -- the socket stays open
             self.room.log(f"table {self.nn}: message failed: {type(e).__name__}")
 
@@ -346,6 +354,8 @@ class Room:
         self._desk_rows = self._read_desk_rows()
         for nn in tables:
             self.tables[nn] = Table(self, nn, table_languages.get(nn, language))
+        self.display = display_mod.attach(
+            self.room_runtime, instance, board_source=lambda: room_source.room_intents(self))
 
     # --- access --------------------------------------------------------------
     def table(self, nn: str) -> Table:
@@ -528,5 +538,20 @@ class Room:
                                                  {"name": f"P{seat}"}, self.clock()))
                 self.room_runtime.act(UserAction("queue:room", "tap", person,
                                                  {"op": op}, self.clock()))
+            finally:
+                self._local.cause = previous
+
+    def vorstellen_tap(self, nn: str, seat: int, kind: str, cause: str | None = None) -> None:
+        """A phone's Speak/Done tap for the intro round -- intro-round
+        `runs_in = "table"`, so unlike `speak_tap` this goes to the table's
+        own runtime, never the room's."""
+        table = self.table(nn)
+        person = f"P{seat}"
+        with self._op_lock:
+            previous = self.current_cause()
+            self._local.cause = cause
+            try:
+                table.runtime.act(UserAction("vorstellen:room", "tap", person,
+                                             {"op": VORSTELLEN_OPS[kind]}, self.clock()))
             finally:
                 self._local.cause = previous

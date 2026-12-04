@@ -1,0 +1,33 @@
+{
+  "cases": [
+    {
+      "name": "basic",
+      "steps": [
+        ["start", null],
+        ["utter", "Ada", "fragment of a sentence", true],
+        ["utter", "Ada", "Hello, this is Ada speaking.", false],
+        ["utter", "Ben", "Nice to meet you too.", false],
+        ["end"]
+      ]
+    },
+    {
+      "name": "outside",
+      "steps": [
+        ["utter", "Ada", "talking before start", false],
+        ["start", "Kickoff"],
+        ["utter", "Ada", "now recorded", false],
+        ["end"],
+        ["utter", "Ada", "after end", false]
+      ]
+    },
+    {
+      "name": "idempotent_start_end",
+      "steps": [
+        ["start", "First"],
+        ["start", "Second"],
+        ["end"],
+        ["end"]
+      ]
+    }
+  ]
+}

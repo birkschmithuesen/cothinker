@@ -1,0 +1,11 @@
+{
+  "order": ["Ada", "Ben", "Cleo", "Deb"],
+  "per_person_s": 60.0,
+  "blink_s": 1.5,
+  "steps": [
+    {"label": "speak_ada", "t": 0.0, "call": "on_speak", "args": ["Ada"]},
+    {"label": "done_ada", "t": 5.0, "call": "on_done", "args": ["Ada"]},
+    {"label": "skip_ben_never_spoke", "t": 6.0, "call": "skip", "args": []},
+    {"label": "speak_cleo", "t": 7.0, "call": "on_speak", "args": ["Cleo"]}
+  ]
+}

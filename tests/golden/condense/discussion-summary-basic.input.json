@@ -1,0 +1,10 @@
+{
+  "segments": [
+    {"id": 1, "text": "Ada: We want the play to be about distance and connection."},
+    {"id": 2, "text": "Ben: Yeah, like long-distance friendships during the pandemic."},
+    {"id": 3, "text": "Cleo: Maybe set it in two apartments at once, split stage."}
+  ],
+  "llm_replies": [
+    "{\"text\": \"The group wants to explore \\\"long-distance friendships during the pandemic\\\" as the emotional core.\\nThey also considered \\\"a secret letter hidden in the floorboards\\\" as a twist.\\nJust \\\"yes\\\".\"}"
+  ]
+}

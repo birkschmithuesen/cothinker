@@ -1,0 +1,11 @@
+{
+  "roles": [
+    {"short": "scout", "given": "Ada", "object": "compass", "bio": "always moving",
+     "story": "I map new ground.", "points": ["finds paths", "reports back"], "seat_order": 1},
+    {"short": "keeper", "given": "Ben", "object": "lantern", "bio": "keeps watch",
+     "story": "I hold the light.", "points": ["lights the way"], "seat_order": 2},
+    {"short": "scribe", "given": "", "object": "quill", "bio": "writes it down",
+     "story": "I note what is said.", "points": ["keeps the record", "reads it back"], "seat_order": 3}
+  ],
+  "icons": {"compass": "icon-compass", "lantern": "icon-lantern"}
+}

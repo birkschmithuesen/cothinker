@@ -1,0 +1,9 @@
+{
+  "persons": ["P1", "P2", "P3"],
+  "per_person_s": 60.0,
+  "turns": [
+    {"person": "P1", "text": "hello there", "lane_reply": {"ok": true, "final": "MEANINGFUL"}},
+    {"person": "P2", "text": "mumble mumble", "lane_reply": {"ok": true, "final": "NOT_MEANINGFUL"}},
+    {"person": "P3", "text": "garbled", "lane_reply": {"ok": false, "final": ""}}
+  ]
+}

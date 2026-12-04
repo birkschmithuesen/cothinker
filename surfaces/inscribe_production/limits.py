@@ -35,9 +35,10 @@ from typing import Callable
 MESSAGES_PER_MINUTE = 20
 MESSAGES_WINDOW_S = 60
 
-#: Recording segments per hour and group (400 at the last state of the
-#: previous application, sized for pause-based cutting plus push-to-talk).
-#: Kept so the audio entry point can reuse the bucket; no audio endpoint here.
+#: Audio chunks per hour and group (400 at the last state of the previous
+#: application, sized for pause-based cutting plus push-to-talk). The
+#: audio route (`audio.py`) enforces this bucket on every chunk it
+#: forwards to the group's STT session.
 UPLOADS_PER_HOUR = 400
 UPLOADS_WINDOW_S = 3600
 

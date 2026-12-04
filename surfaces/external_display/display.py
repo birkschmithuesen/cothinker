@@ -1,0 +1,208 @@
+# CoThinker — surfaces/external_display: the surface object
+# Copyright (C) 2026 Birk Schmithuesen
+#
+# This program is free software: you can redistribute it and/or modify it
+# under the terms of the GNU Affero General Public License, version 3.
+# It is provided WITHOUT ANY WARRANTY. See LICENSE.
+"""`ExternalDisplay`: the `Surface` (ADR 0006) behind the wall, floor and room pages.
+
+It is handed the room runtime's intents (`render`, called by `SessionRuntime.render`) or
+reads them itself from a board source, and answers the pages' polls: the wall state, the
+floor's seats, the cue, the room mode, and a projection view of a meeting's graph and
+timer. The operator's start button comes back as a `UserAction`.
+
+Intents it renders (audience `room`; any other audience is ignored):
+
+- real runtime intents: `phase:bar` (status) gives the cue, `queue:room` (queue) the speak
+  queue, any `timer` intent the projection's timer, any `graph` intent its graph, `share`
+  and `status` intents the projection's side notes, `topic:<id>` status intents the graph
+  when no `graph` intent exists;
+- the workshop's per-table intents (`seats:<nn>`, `terms:<nn>`, `table:<nn>`, `room:start`,
+  `room:mode`, see render.py). The runtime does not emit these by itself: the room that owns
+  the tables puts them on the board (`room_source.room_intents` builds the seat and step
+  ones from a running room).
+
+`prompt` and `choice_list` are accepted kinds the projections have no picture for; each
+is logged once per kind and then skipped."""
+from __future__ import annotations
+
+import json
+import logging
+import threading
+import time
+from collections import deque
+from typing import Any, Callable, Iterable, Iterator, Optional, Sequence
+
+from shared.instance import InstanceConfig
+from shared.surface import UserAction, ViewIntent
+from surfaces.external_display import render as rnd
+from surfaces.external_display.layout import Layout, load_layout
+
+NAME = "external-display"
+KINDS = frozenset({"graph", "timer", "status", "artefact", "queue", "share", "prompt",
+                   "choice_list"})
+# Kinds some projection has a picture for; the rest of KINDS is logged and skipped.
+SHOWN_KINDS = frozenset({"graph", "timer", "status", "artefact", "queue", "share"})
+OPERATOR = "operator"
+START_INTENT = rnd.ROOM_START
+
+_log = logging.getLogger("external_display")
+
+
+class ExternalDisplay:
+    name = NAME
+    kinds = KINDS
+
+    def __init__(self, board_source, layout: Layout, *, roles: Iterable = (),
+                 object_icons: Optional[dict] = None,
+                 on_action: Callable[[UserAction], None] | None = None,
+                 clock: Callable[[], float] = time.time,
+                 log: Callable[[str], None] = _log.warning) -> None:
+        """`board_source`: a callable returning the current intents, an object with
+        `current()` (an `IntentBoard`), or None to use what `render` last received."""
+        self._source = board_source
+        self.layout = layout
+        self._clock = clock
+        self._log = log
+        self._on_action = on_action
+        self._lock = threading.RLock()
+        self._rendered: list[ViewIntent] = []
+        self._logged_kinds: set[str] = set()
+        self._queued: deque[UserAction] = deque()
+        self._started_at: Optional[float] = None
+        self._wall = rnd.WallState(layout, roles=roles, object_icons=object_icons)
+        self._seq = 0
+        self._last_wall: Optional[str] = None
+
+    # --- Surface ------------------------------------------------------------------------
+    def render(self, intents: Sequence[ViewIntent]) -> None:
+        with self._lock:
+            self._rendered = [i for i in intents if i.audience == "room"]
+            self._check_kinds(intents)
+
+    def actions(self) -> Iterator[UserAction]:
+        with self._lock:
+            taken = list(self._queued)
+            self._queued.clear()
+        return iter(taken)
+
+    # --- intents --------------------------------------------------------------------------
+    def intents(self) -> list[ViewIntent]:
+        """The intents the pages are drawn from: the board source's, else the last rendered,
+        plus the room start the operator pressed here if the board has none."""
+        source = self._source
+        if source is None:
+            current = list(self._rendered)
+        else:
+            current = list(source() if callable(source) else source.current())
+            self._check_kinds(current)
+        current = [i for i in current if i.audience == "room"]
+        if self._started_at is not None and not any(i.id == START_INTENT for i in current):
+            current.append(ViewIntent(id=START_INTENT, block=NAME, kind="status", audience="room",
+                                      payload={"at": self._started_at}))
+        return current
+
+    def _check_kinds(self, intents: Iterable[ViewIntent]) -> None:
+        for intent in intents:
+            if intent.kind not in SHOWN_KINDS and intent.kind not in self._logged_kinds:
+                self._logged_kinds.add(intent.kind)
+                self._log(f"external display: no projection shows intents of kind "
+                          f"{intent.kind!r}; skipped")
+
+    # --- the operator --------------------------------------------------------------------
+    def start(self, person: str = OPERATOR) -> UserAction:
+        """The explicit start of the room: latched here for the wall and posted as a
+        `tap` on `room:start`, to `on_action` if given, else to `actions()`."""
+        now = self._clock()
+        with self._lock:
+            if self._started_at is None:
+                self._started_at = round(now * 1000.0)
+            action = UserAction(START_INTENT, "tap", person, {"at": self._started_at}, now)
+            if self._on_action is None:
+                self._queued.append(action)
+        if self._on_action is not None:
+            self._on_action(action)
+        return action
+
+    # --- what the pages poll ----------------------------------------------------------------
+    def wall_state(self) -> dict:
+        """The wall's picture. `seq` rises whenever the picture changes (the page redraws
+        only then)."""
+        with self._lock:
+            now_ms = int(self._clock() * 1000)
+            state = self._wall.update(self.intents(), now_ms=now_ms)
+            key = json.dumps(state, sort_keys=True, default=str)
+            if key != self._last_wall:
+                self._last_wall = key
+                self._seq += 1
+            return {**state, "seq": self._seq}
+
+    def floor_seats(self) -> dict:
+        with self._lock:
+            return rnd.floor_seats(self.intents())
+
+    def cue(self) -> dict:
+        """`{"index", "hint"}`: the cue's place in the phase bar and the hint line the layout
+        gives it ("" when it maps to none; no `hint` when the layout does not know the cue,
+        so the page keeps what the tables say). `{}` without a phase bar."""
+        with self._lock:
+            cue = rnd.cue_state(self.intents(), self.layout)
+        if cue["cue_index"] is None:
+            return {}
+        out = {"index": cue["cue_index"]}
+        if cue["mapped"]:
+            out["hint"] = cue["hint"] if isinstance(cue["hint"], str) else ""
+        return out
+
+    def page_layout(self) -> dict:
+        """The room the pages lay themselves out in (`Layout.page_geometry`)."""
+        return self.layout.page_geometry()
+
+    def room_mode(self) -> dict:
+        with self._lock:
+            return rnd.room_mode(self.intents(), self.layout)
+
+    def projection(self) -> dict:
+        """A meeting's graph and timer (and side notes) as the projection page draws them:
+        `{"timer": payload|None, "graph": {"nodes", "edges"}|None, "status": [..],
+        "share": payload|None, "now_ms": int}`."""
+        with self._lock:
+            intents = self.intents()
+            now_ms = int(self._clock() * 1000)
+        timer = next((i.payload for i in intents if i.kind == "timer"), None)
+        graph = next((i.payload for i in intents if i.kind == "graph"), None)
+        if graph is None:
+            topics = [i.payload for i in intents
+                      if i.kind == "status" and i.id.startswith("topic:")
+                      and isinstance(i.payload, dict)]
+            if topics:
+                graph = {"nodes": [{"id": str(t.get("id", n)),
+                                    "label": str(t.get("title") or t.get("label") or "")}
+                                   for n, t in enumerate(topics)], "edges": []}
+        status = [{"id": i.id, "payload": i.payload} for i in intents
+                  if i.kind == "status" and not i.id.startswith(("topic:", "phase:", "room:",
+                                                                  "seats:", "table:"))]
+        share = next((i.payload for i in intents if i.kind == "share"), None)
+        return {"timer": timer, "graph": graph, "status": status, "share": share,
+                "now_ms": now_ms}
+
+
+def attach(runtime, instance: InstanceConfig | None = None, *, board_source=None,
+          **kw) -> ExternalDisplay | None:
+    """Attach an External Display to a session runtime whose template lists it under
+    `surfaces` or `optional_surfaces`; None when the template does not.
+
+    Without `board_source`, the display draws what `runtime.render()` pushes to it and is
+    registered on `runtime.surfaces`: the page polls run on other threads and must not read
+    the runtime's intent board, which the runtime mutates under its own lock. With a
+    `board_source` (e.g. `room_source.room_intents`), the display pulls intents from it
+    instead and is not registered on `runtime.surfaces` — registering it too would let a
+    poll (holding the display's lock, then taking the source's) and `runtime.render()`
+    (holding the runtime's lock, then taking the display's) invert the lock order."""
+    template = runtime.cfg.template
+    if NAME not in tuple(template.surfaces) + tuple(template.optional_surfaces):
+        return None
+    display = ExternalDisplay(board_source, load_layout(instance), **kw)
+    if board_source is None:
+        runtime.surfaces.append(display)
+    return display

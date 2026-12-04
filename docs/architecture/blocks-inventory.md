@@ -58,7 +58,7 @@ tables below are built from.
 | mirroring / coach question | Agent behaviour | `blocks/mirroring_coach/context.py` 130, `coach.py` 588 (the call lane in `gateway/call_lane.py` and scheduling in `lanes.py`/`agent_lane.py` belong to the Agent API) — 718 | Reflect | 1× |
 | knowledge link (vault) | Agent behaviour | `blocks/knowledge_link/__init__.py` 123, `blocks/knowledge_link/wiki.py` 408, `shared/wiki_names.py` 49 (`graph/*.py`, the vault-note library, is a core library: `core:session`) | Reflect | 1× |
 | status line | Show + share | `blocks/status_line/__init__.py` 143, `group.py` 57, `line.py` 24 — 224 | Reflect | 1× |
-| graph (session / results / terms) | Show + share | `blocks/graph/__init__.py` 143, `session_graph.py` 386 — 529 | Reflect | 1× |
+| graph (session / results / terms) | Show + share | `blocks/graph/__init__.py` 192, `session_graph.py` 386, `results.py` 70 — 648 | Reflect | 1× |
 | speaking share (talk share + room talk time) | Show + share | `blocks/speaking_share/__init__.py` 86, `talk_share.py` 148, `room_talk_time.py` 108 — 342 | Reflect | 1× |
 | timer (planned items, drift, projected end) | Time | `blocks/timer/clock.py` 59, `blocks/timer/__init__.py` 164 — 223 | Reflect | 1× |
 | speaker queue | Show + share | `blocks/speaker_queue/__init__.py` 149, `queue.py` 82, `round.py` 56 — 287 | Reflect | 1× |
@@ -76,7 +76,8 @@ tables below are built from.
 | setting round (block round, model answer, setting check, hint) | Agent behaviour | `blocks/setting_round/round.py`, `answer.py`, `check.py`, `__init__.py` | InScribe Workshop | 1× |
 | feedback round (one-day format's Feedback cue) | Capture | `blocks/feedback_round/__init__.py` 188 | InScribe | 1× |
 | poster | Show + share | `blocks/poster/__init__.py`, `agent.py`, `poster.py` | core | 1× |
-| interview round (seats mode) | Show + share | `blocks/interview_round/__init__.py` 179, `flow.py` 607, `seats.py` 144, `turns.py` 564 — 1494 | one-day format | 1× |
+| interview round (seats mode, recording) | Show + share | `blocks/interview_round/__init__.py` 228, `flow.py` 607, `seats.py` 144, `turns.py` 564, `recording.py` 95 — 1638 | one-day format | 1× |
+| intro round (mic check, role finding, introductions) | Workshop flow | `blocks/intro_round/__init__.py` 269, `intro.py` 177, `mic_check.py` 64, `roles.py` 89 — 599 | inscribe | 1× |
 
 **Reflect check:** all 12 of the blocks Birk confirmed for Reflect now have
 code in this repository — topic change, capture bullets, condense,
@@ -144,6 +145,7 @@ surface:stage                surface — meeting web view (stage)
 surface:guest-view           surface — guest view (read-only released results)
 surface:inscribe-workshop    surface — InScribe Workshop (phones, per-seat links, room and tables)
 surface:inscribe-production  surface — InScribe Production group page (chat, phase bar, stream, per-group session host)
+surface:external-display    surface — External Display (wall, floor and room projection)
 block:segment                block — utterance batching / turn boundaries
 block:topics                 block — topic change
 block:decisions-tasks-questions  block — decisions / tasks / open questions
@@ -160,6 +162,9 @@ block:image-generation       block — image generation (image request -> artefa
 block:choice-list            block — choice list (generic tap list: accept/reject/edit)
 block:poster                 block — poster (motif, text strip, layout -> one table's announcement poster)
 block:write-text             block — write text (prologue, scene, script)
+block:piece-model            block — piece model (one JSON piece per group, history, undo, read tools)
+block:quote-anchoring         block — quote anchoring (material index, search, passage selection, verbatim quotes)
+block:speaker-queue          block — speaker queue (tap to request/leave the floor)
 block:speaking-share         block — speaking share (talk share + room talk time)
 block:timer                  block — timer (planned items, drift, projected end)
 block:speaker-queue          block — speaker queue (tap to request/leave the floor)
@@ -179,6 +184,7 @@ block:feedback-round         block — feedback round (one-day format's Feedback
 block:dramaturgy-checks      block — deterministic dramaturgy checks (mechanics, card fidelity, quote evidence)
 block:interview-round        block — interview round, seats mode (turns, seat ring, question deck, start lock)
 block:capture-terms          block — capture terms (table mode: words, history, confirmations; board mode: long-format term board)
+block:intro-round            block — intro round (mic check, role finding, introductions)
 retire                       dropped by the target (decision 25 engines)
 ```
 
@@ -229,6 +235,7 @@ blocks/topics/title.py                                                          
 gateway/actions_reader.py                                                         core:session
 blocks/graph/__init__.py                                                          block:graph
 blocks/graph/session_graph.py                                                     block:graph
+blocks/graph/results.py                                                           block:graph
 blocks/release/__init__.py                                                       block:release
 blocks/release/logic.py                                                          block:release
 blocks/piece_model/__init__.py                                                   block:piece-model
@@ -259,6 +266,10 @@ blocks/dramaturgy_checks/mechanics.py                                           
 blocks/dramaturgy_checks/card_fidelity.py                                       block:dramaturgy-checks
 blocks/dramaturgy_checks/evidence.py                                            block:dramaturgy-checks
 blocks/dramaturgy_checks/prologue.py                                            block:dramaturgy-checks
+blocks/quote_anchoring/__init__.py                                               block:quote-anchoring
+blocks/quote_anchoring/core_quotes.py                                            block:quote-anchoring
+blocks/quote_anchoring/index.py                                                  block:quote-anchoring
+blocks/quote_anchoring/passages.py                                               block:quote-anchoring
 blocks/mirroring_coach/__init__.py                                                block:mirroring-coach
 blocks/mirroring_coach/coach.py                                                   block:mirroring-coach
 blocks/mirroring_coach/context.py                                                 block:mirroring-coach
@@ -311,6 +322,13 @@ blocks/interview_round/__init__.py                                              
 blocks/interview_round/flow.py                                                    block:interview-round
 blocks/interview_round/seats.py                                                   block:interview-round
 blocks/interview_round/turns.py                                                   block:interview-round
+blocks/condense/interview.py                                                      block:condense
+blocks/condense/phase_summary.py                                                  block:condense
+blocks/interview_round/recording.py                                               block:interview-round
+blocks/intro_round/__init__.py                                                    block:intro-round
+blocks/intro_round/intro.py                                                       block:intro-round
+blocks/intro_round/mic_check.py                                                   block:intro-round
+blocks/intro_round/roles.py                                                       block:intro-round
 gateway/agent_lane.py                                                             core:agent
 gateway/api_worker.py                                                             core:agent
 gateway/block_host_wiring.py                                                      core:session
@@ -380,6 +398,7 @@ shared/surface.py                                                               
 shared/text.py                                                                    surface:stage
 shared/stt.py                                                                     stt:api-client
 shared/stt_inprocess.py                                                           stt:engine-speechmatics
+shared/text_match.py                                                              block:condense
 shared/tool_api.py                                                                core:session
 shared/utterance.py                                                              stt:engine-speechmatics
 shared/wake_word.py                                                               block:segment
@@ -478,6 +497,7 @@ blocks/interview_questions/selection.py                                         
 surfaces/inscribe_production/__init__.py                                          surface:inscribe-production
 surfaces/inscribe_production/app.py                                               surface:inscribe-production
 surfaces/inscribe_production/dashboard.py                                         surface:inscribe-production
+surfaces/inscribe_production/audio.py                                             surface:inscribe-production
 surfaces/inscribe_production/extensions.py                                        surface:inscribe-production
 surfaces/inscribe_production/group_view.py                                        surface:inscribe-production
 surfaces/inscribe_production/limits.py                                            surface:inscribe-production
@@ -485,4 +505,12 @@ surfaces/inscribe_production/page.py                                            
 surfaces/inscribe_production/session_host.py                                      surface:inscribe-production
 surfaces/inscribe_workshop/desk.py                                               surface:inscribe-workshop
 surfaces/inscribe_workshop/audio.py                                              surface:inscribe-workshop
+surfaces/external_display/__init__.py                                            surface:external-display
+surfaces/external_display/__main__.py                                            surface:external-display
+surfaces/external_display/app.py                                                 surface:external-display
+surfaces/external_display/display.py                                             surface:external-display
+surfaces/external_display/layout.py                                              surface:external-display
+surfaces/external_display/render.py                                              surface:external-display
+surfaces/external_display/room_source.py                                         surface:external-display
+surfaces/external_display/strings.py                                             surface:external-display
 ```
