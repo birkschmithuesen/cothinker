@@ -451,4 +451,5 @@ surfaces/inscribe_production/group_view.py                                      
 surfaces/inscribe_production/limits.py                                            surface:inscribe-production
 surfaces/inscribe_production/page.py                                              surface:inscribe-production
 surfaces/inscribe_production/session_host.py                                      surface:inscribe-production
+surfaces/inscribe_workshop/desk.py                                               surface:inscribe-workshop
 ```

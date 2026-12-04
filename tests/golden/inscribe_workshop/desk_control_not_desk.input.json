@@ -1,0 +1,8 @@
+{
+ "tables": ["01", "02"],
+ "clock_s": 1700000000.0,
+ "steps": [
+  {"op": "attach_phone", "table": "01"},
+  {"op": "control", "table": "01", "socket": "captured", "msg": {"action": "cue_advance"}}
+ ]
+}

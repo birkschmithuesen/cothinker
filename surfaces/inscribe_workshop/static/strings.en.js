@@ -674,6 +674,8 @@ export const STRINGS = {
     roomLookSpeakerDot: "Speaker dot size (px)",
     roomLookSpeakerLineWidth: "Speaker line width (px)",
     roomLookSpeakerLineOpacity: "Speaker line opacity",
+    roomLookFeedbackGridOn: "Grid on (1) / off (0)",
+    roomLookFeedbackLightFactor: "Floor light factor",
     roomLookStandard: "Standard",
     confirmRoomLookStandard: "Reset every room look value to the accepted standard?",
     roomLookClose: "Close",
