@@ -13,7 +13,9 @@ it directly. Blocks come from `shared.block_registry.load_block` (or an
 injected `load`). Block state lives in `session_dir/.blocks/<id>`; a block
 whose template config says `state_scope = "group"` keeps it in
 `group_dir/.blocks/<id>`, so it outlives the session. Artefacts go to
-`session_dir/artefacts/<block id>/<name>`.
+`session_dir/artefacts/<block id>/<name>`; binary artefacts (`artefact_bytes`)
+go flat to `session_dir/artefacts/<name>`, because other blocks and the room
+read them by name.
 
 A template with ONE phase (the meeting) gets no phase event, no phase
 intent and no phase tools, and every block stays active: for it the
@@ -44,6 +46,7 @@ PHASE_BAR = "phase:bar"
 STATE_DIR = ".blocks"
 
 ArtefactWriter = Callable[[str, str], None]
+BytesWriter = Callable[[str, bytes], None]
 
 
 @dataclass
@@ -57,6 +60,7 @@ class RuntimeConfig:
     llm_for: Optional[Callable[[str], object]] = None
     sink: Optional[Callable[[ViewIntent], None]] = None
     artefact_for: Optional[Callable[[str], ArtefactWriter]] = None
+    artefact_bytes_for: Optional[Callable[[str], BytesWriter]] = None
     trace: Optional[Callable[[str, Mapping], None]] = None
     clock: Callable[[], float] = time.time
     log: Callable[[str], None] = print
@@ -124,15 +128,32 @@ class SessionRuntime:
             os.replace(tmp, out / name)
         return artefact
 
+    def _artefact_bytes_writer(self, block_id: str) -> BytesWriter:
+        # Binary artefacts (images, posters) land flat in `artefacts/`: they are
+        # read back by name across blocks (`image-generation` -> `poster`) and by
+        # the room's `GET /table/<nn>/poster`, none of which know the writer's id.
+        def artefact_bytes(name: str, data: bytes) -> None:
+            if not ARTEFACT_NAME.match(name):
+                raise ValueError(f"invalid artefact name {name!r}")
+            out = Path(self.cfg.session_dir) / "artefacts"
+            out.mkdir(parents=True, exist_ok=True)
+            fd, tmp = tempfile.mkstemp(dir=out, prefix=f".{name}.", suffix=".tmp")
+            with os.fdopen(fd, "wb") as f:
+                f.write(data)
+            os.replace(tmp, out / name)
+        return artefact_bytes
+
     def _ctx_for(self, block_id: str) -> BlockContext:
         c = self.cfg
         writer = c.artefact_for(block_id) if c.artefact_for is not None else self._artefact_writer(block_id)
+        bytes_writer = (c.artefact_bytes_for(block_id) if c.artefact_bytes_for is not None
+                        else self._artefact_bytes_writer(block_id))
         return BlockContext(instance=c.instance, session_dir=Path(c.session_dir),
                             state=StateStore(self._state_root(block_id)),
                             agent=c.agent_for(block_id) if c.agent_for is not None else None,
                             llm=c.llm_for(block_id) if c.llm_for is not None else None,
                             language=c.language, clock=c.clock, emit=self._emit,
-                            artefact=writer, trace=c.trace)
+                            artefact=writer, artefact_bytes=bytes_writer, trace=c.trace)
 
     # -- output listeners -------------------------------------------------
     def _observe(self, ev: CoreEvent) -> None:

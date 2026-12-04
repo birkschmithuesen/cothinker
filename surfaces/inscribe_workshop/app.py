@@ -11,9 +11,11 @@ behind a table token. A desk talks over the table's socket (`/table/<NN>/ws`), i
 hello naming `client: "desk"`; the room's `Desk` answers its `desk_control`.
 
 Per table: the phone page (`/table/<NN>/?t=<token>&seat=<k>`), its assets, the
-shared phone skin and one web socket (`/table/<NN>/ws?t=<token>`). The short
-link `/s/<NN><k>/<TOKEN8>` redirects to the seat URL. Every refusal is the same
-plain-text 404, so nothing tells which part was wrong.
+shared phone skin, one web socket (`/table/<NN>/ws?t=<token>`) and its poster
+image once composed (`/table/<NN>/poster?t=<token>`, `blocks/poster`'s
+`poster-<NN>.png` artefact). The short link `/s/<NN><k>/<TOKEN8>` redirects to
+the seat URL. Every refusal is the same plain-text 404, so nothing tells which
+part was wrong.
 
 Threading: sockets live on the event loop, the `Room` and its blocks on
 threads. A socket's `Connection.send` is called from any thread; it only
@@ -171,6 +173,16 @@ def create_app(room: Room, *, static_dir: Path = STATIC_DIR, skin_dir: Path = SK
             return _not_found()
         return RedirectResponse(seat_url(room.base_url, nn, room.token_for(nn), seat),
                                 status_code=302, headers={"Cache-Control": "no-store"})
+
+    @app.get("/table/{nn}/poster")
+    def table_poster(nn: str, request: Request) -> Response:
+        if NN.match(nn) is None or nn not in room.tables:
+            return _not_found()
+        token = request.query_params.get("t", "")
+        if not room.token_ok(nn, token):
+            return _not_found()
+        data = room.table(nn).poster_bytes()
+        return _bytes_response(data, "image/png") if data is not None else _not_found()
 
     @app.get("/table/{nn}/{rest:path}")
     def table_file(nn: str, rest: str, request: Request) -> Response:

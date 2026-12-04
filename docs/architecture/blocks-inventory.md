@@ -75,6 +75,7 @@ tables below are built from.
 | choice list (generic tap list) | Show + share | `blocks/choice_list/__init__.py`, `views.py` | core | 1× |
 | setting round (block round, model answer, setting check, hint) | Agent behaviour | `blocks/setting_round/round.py`, `answer.py`, `check.py`, `__init__.py` | InScribe Workshop | 1× |
 | feedback round (one-day format's Feedback cue) | Capture | `blocks/feedback_round/__init__.py` 188 | InScribe | 1× |
+| poster | Show + share | `blocks/poster/__init__.py`, `agent.py`, `poster.py` | core | 1× |
 | interview round (seats mode) | Show + share | `blocks/interview_round/__init__.py` 179, `flow.py` 607, `seats.py` 144, `turns.py` 564 — 1494 | one-day format | 1× |
 
 **Reflect check:** all 12 of the blocks Birk confirmed for Reflect now have
@@ -157,6 +158,7 @@ block:release                block — release (publish a session's results to g
 block:graph                  block — graph (session / results / term graph)
 block:image-generation       block — image generation (image request -> artefact, through a configured provider)
 block:choice-list            block — choice list (generic tap list: accept/reject/edit)
+block:poster                 block — poster (motif, text strip, layout -> one table's announcement poster)
 block:write-text             block — write text (prologue, scene, script)
 block:speaking-share         block — speaking share (talk share + room talk time)
 block:timer                  block — timer (planned items, drift, projected end)
@@ -301,6 +303,9 @@ blocks/setting_round/round.py                                                   
 blocks/condense/discussion.py                                                     block:condense
 blocks/condense/feedback.py                                                       block:condense
 blocks/feedback_round/__init__.py                                                 block:feedback-round
+blocks/poster/__init__.py                                                         block:poster
+blocks/poster/agent.py                                                            block:poster
+blocks/poster/poster.py                                                           block:poster
 blocks/interview_round/__init__.py                                                block:interview-round
 blocks/interview_round/flow.py                                                    block:interview-round
 blocks/interview_round/seats.py                                                   block:interview-round

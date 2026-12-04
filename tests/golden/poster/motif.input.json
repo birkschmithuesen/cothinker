@@ -1,0 +1,23 @@
+{
+  "prologue": {
+    "narration": "Ada and Ben meet Cleo in a quiet workshop after the others have left.",
+    "lines": [
+      {
+        "role": "Ada",
+        "text": "We should have started the lamp an hour ago."
+      },
+      {
+        "role": "Ben",
+        "text": "Cleo already fixed it, look."
+      },
+      {
+        "role": "Cleo",
+        "text": "It only needed a steadier hand."
+      }
+    ]
+  },
+  "style": "A plain, generic illustration style: simple geometric shapes, flat colors, no text.",
+  "motif": "A lit workshop table at night, two chairs facing each other, a lamp just repaired.",
+  "width": 768,
+  "height": 1088
+}
