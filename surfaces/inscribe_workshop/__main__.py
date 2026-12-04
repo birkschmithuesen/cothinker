@@ -7,9 +7,9 @@
 """`python3 -m surfaces.inscribe_workshop --run DIR [--instance DIR] [--tables 01-10]`
 
 Serves the phone page and one socket per table. `--print-urls BASE` prints the
-seat-card links and exits. `--state phone-<id>` (a state of `states.toml`)
-advances a fresh run to that state's cue and prints the seat URL of the first
-configured table, for the design gate. Exit 2 with a message on bad input."""
+seat-card links and exits. `--state phone-<id>`, `desk-<id>` or `god-<id>` (a state
+of `states.toml`) advances a fresh run to that state's cue and prints the seat, desk
+or overview desk URL of the first configured table, for the design gate. Exit 2 with a message on bad input."""
 from __future__ import annotations
 
 import argparse
@@ -109,7 +109,15 @@ def main(argv: list[str] | None = None) -> int:
             room.advance(step, "setup")
         nn = tables[0]
         base = a.base_url or f"http://{a.host}:{a.port}"
-        print(f"state={a.state} {seat_url(base, nn, room.token_for(nn), setup['seat'])}", flush=True)
+        page = setup.get("page")
+        if page == "desk":
+            url = f"{base}/table/{nn}/desk?t={room.token_for(nn)}"
+        elif page == "god":
+            fragment = "&".join(f"{n}={room.token_for(n)}" for n in tables)
+            url = f"{base}/desk?t={room.token_for(nn)}#{fragment}"
+        else:
+            url = seat_url(base, nn, room.token_for(nn), setup["seat"])
+        print(f"state={a.state} {url}", flush=True)
     import uvicorn
     try:
         uvicorn.run(create_app(room), host=a.host, port=a.port,

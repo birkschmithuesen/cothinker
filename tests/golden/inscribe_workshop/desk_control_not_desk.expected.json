@@ -1,0 +1,5 @@
+{
+ "lines": [
+  "{\"type\": \"desk_control_result\", \"ok\": false, \"error\": \"not_desk\", \"seq\": 1, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}"
+ ]
+}

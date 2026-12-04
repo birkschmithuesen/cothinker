@@ -1,0 +1,19 @@
+{
+  "block_outputs": [
+    {"from": "feedback-round", "feedback": {"text_ref": "feedback-round:1", "seat": "Ada"}},
+    {"from": "feedback-round", "feedback": {"text_ref": "feedback-round:2", "seat": "Ben"}},
+    {"from": "feedback-round", "feedback": {"text_ref": "feedback-round:3", "seat": "Cleo"}}
+  ],
+  "statuses": [
+    {"active": true, "round": 1, "seats": {}, "keywords": []},
+    {"active": true, "round": 1, "seats": {"Ada": 1},
+     "keywords": ["mountains", "stay", "quiet", "night"]},
+    {"active": true, "round": 1, "seats": {"Ada": 1, "Ben": 1},
+     "keywords": ["mountains", "stay", "quiet", "night", "liked", "slow", "pacing"]},
+    {"active": true, "round": 2, "seats": {}, "keywords": []},
+    {"active": true, "round": 2, "seats": {"Cleo": 1},
+     "keywords": ["ending", "hopeful", "warm"]},
+    {"active": false, "round": 2, "seats": {"Cleo": 1},
+     "keywords": ["ending", "hopeful", "warm"]}
+  ]
+}

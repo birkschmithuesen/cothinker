@@ -1,9 +1,16 @@
-# InScribe Workshop: phone states for the design gate, one per cue of the workshop format.
+# InScribe Workshop: phone, operator-desk and room-overview-desk states for the design gate,
+# one per cue of the workshop format.
 # Reference images are added only by a Design-Signoff change (not here).
 # [setup.<state>]: `phase` is the cue the room is advanced to, `seat` the seat the
-# phone logs in as (launcher: `--state <state>`).
+# phone logs in as (launcher: `--state <state>`). `page` names the page the launcher
+# prints the URL of: absent = the phone, "desk" = the first table's operator desk,
+# "god" = the room overview desk.
 states = ["phone-0", "phone-0b", "phone-1", "phone-1b", "phone-2", "phone-3",
-          "phone-4", "phone-5", "phone-6", "phone-7", "phone-8", "phone-9"]
+          "phone-4", "phone-5", "phone-6", "phone-7", "phone-8", "phone-9",
+          "desk-0", "desk-0b", "desk-1", "desk-1b", "desk-2", "desk-3",
+          "desk-4", "desk-5", "desk-6", "desk-7", "desk-8", "desk-9",
+          "god-0", "god-0b", "god-1", "god-1b", "god-2", "god-3",
+          "god-4", "god-5", "god-6", "god-7", "god-8", "god-9"]
 
 [setup."phone-0"]
 phase = "0"
@@ -51,4 +58,124 @@ seat = 1
 
 [setup."phone-9"]
 phase = "9"
+seat = 1
+
+[setup."desk-0"]
+phase = "0"
+page = "desk"
+seat = 1
+
+[setup."desk-0b"]
+phase = "0b"
+page = "desk"
+seat = 1
+
+[setup."desk-1"]
+phase = "1"
+page = "desk"
+seat = 1
+
+[setup."desk-1b"]
+phase = "1b"
+page = "desk"
+seat = 1
+
+[setup."desk-2"]
+phase = "2"
+page = "desk"
+seat = 1
+
+[setup."desk-3"]
+phase = "3"
+page = "desk"
+seat = 1
+
+[setup."desk-4"]
+phase = "4"
+page = "desk"
+seat = 1
+
+[setup."desk-5"]
+phase = "5"
+page = "desk"
+seat = 1
+
+[setup."desk-6"]
+phase = "6"
+page = "desk"
+seat = 1
+
+[setup."desk-7"]
+phase = "7"
+page = "desk"
+seat = 1
+
+[setup."desk-8"]
+phase = "8"
+page = "desk"
+seat = 1
+
+[setup."desk-9"]
+phase = "9"
+page = "desk"
+seat = 1
+
+[setup."god-0"]
+phase = "0"
+page = "god"
+seat = 1
+
+[setup."god-0b"]
+phase = "0b"
+page = "god"
+seat = 1
+
+[setup."god-1"]
+phase = "1"
+page = "god"
+seat = 1
+
+[setup."god-1b"]
+phase = "1b"
+page = "god"
+seat = 1
+
+[setup."god-2"]
+phase = "2"
+page = "god"
+seat = 1
+
+[setup."god-3"]
+phase = "3"
+page = "god"
+seat = 1
+
+[setup."god-4"]
+phase = "4"
+page = "god"
+seat = 1
+
+[setup."god-5"]
+phase = "5"
+page = "god"
+seat = 1
+
+[setup."god-6"]
+phase = "6"
+page = "god"
+seat = 1
+
+[setup."god-7"]
+phase = "7"
+page = "god"
+seat = 1
+
+[setup."god-8"]
+phase = "8"
+page = "god"
+seat = 1
+
+[setup."god-9"]
+phase = "9"
+page = "god"
 seat = 1
