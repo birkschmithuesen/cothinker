@@ -1,0 +1,7 @@
+{
+  "questions_shown": ["Which materials will the workshops use?"],
+  "transcript_so_far": "Mycelium panel.",
+  "llm_replies": [
+    "{\"bullets\": [\"The speaker wants a mycelium panel for the set\"], \"terms\": [{\"label\": \"mycelium\", \"note\": 0, \"evidence\": \"mycelium panel\"}]}"
+  ]
+}

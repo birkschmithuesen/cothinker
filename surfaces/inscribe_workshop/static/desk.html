@@ -1,0 +1,126 @@
+<!doctype html>
+<!-- CoThinker — desk test page: all five phone views of one
+     real table side by side on one screen, driven by the real hub, real STT, real
+     models. An operator test tool -- never shown during a meeting, so its labels stay
+     English.
+     Every iframe is same-origin: /table/NN/?t=<token>&view=<v>, plus every other query
+     param this page itself was opened with. Logic lives in ./desk.js; this file and
+     views.js/table.js/table-state.js are untouched by it.
+
+     #fallback-toggle (the operator override must be
+     reachable, not just present in Table.force_fallback()/force_live()) lives in the
+     toolbar, which is `position: sticky` -- it stays visible above the phone grid
+     through every step and every scroll position, never gated by a round or covered
+     by an iframe, so the operator always has it. It is disabled while the desk's own
+     live socket (desk.js's connectLive) is not open, since there is nothing to send
+     the WS message kind on. AGPL-3.0-only. -->
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desk</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 8px; font: 14px/1.4 system-ui, sans-serif; background: #222; color: #eee; }
+  #toolbar, #control-toolbar, #role-toolbar { display: flex; flex-wrap: wrap; align-items: center;
+    gap: 12px; margin: 0 0 10px; }
+  #toolbar { position: sticky; top: 0; z-index: 10; background: #222; padding: 8px 0; }
+  #toolbar button, #control-toolbar button, #role-toolbar button { font: inherit; padding: 6px 10px;
+    min-height: 36px; min-width: 44px; }
+  #fallback-toggle[data-stt="fallback"] { background: #a33; color: #fff; }
+  #live-line, #state-header { font-family: monospace; white-space: pre; }
+  #state-header { margin: 0 0 10px; }
+  #phase-bar { display: flex; gap: 16px; align-items: center; margin: 0 0 10px; padding: 10px 14px;
+               background: #111; color: #fff; font: 600 20px/1.2 system-ui, sans-serif; border-radius: 6px; }
+  #phase-timer { font-family: monospace; font-size: 28px; }
+  #phase-timer.over { color: #ff5c5c; }
+  #phase-pending { background: #ffb400; color: #000; padding: 4px 10px; border-radius: 4px; }
+  #phase-next { font-size: 20px; padding: 8px 18px; }
+  #phase-next.due { background: #ffb400; }
+  #demo-banner { background: #a85; color: #221; padding: 2px 8px; border-radius: 3px; font-weight: bold; }
+  #role-toolbar label { display: flex; align-items: center; gap: 6px; }
+  .phone.logged-out .frame-wrap { opacity: .25; }
+  #phones { display: flex; justify-content: center; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+  .phone { display: flex; flex-direction: column; align-items: center; }
+  .phone-head { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+  .phone-label { font-weight: bold; }
+  .phone-reload { font: inherit; padding: 2px 8px; min-height: 28px; min-width: 44px; }
+  .frame-wrap { overflow: hidden; background: #000; }
+  .phone-frame { display: block; border: 0; transform-origin: top left; background: #fff; }
+</style>
+</head>
+<body>
+  <div id="toolbar">
+    <span id="table-label"></span>
+    <button id="reload-all" type="button"></button>
+    <button id="size-toggle" type="button"></button>
+    <a id="wall-link" href="#" target="_blank" rel="noopener" style="display:none">Room</a>
+    <button id="fallback-toggle" type="button" disabled></button>
+    <span id="live-line"></span>
+  </div>
+  <!-- jump-to-phase control for single-module tests on the real
+       table -- a "desk_control" message on the table socket,
+       token-checked and accepted only from this desk hello. -->
+  <div id="control-toolbar">
+    <button id="next-step" type="button"></button>
+    <select id="jump-target">
+      <option value="interview_turn"></option>
+      <option value="sort"></option>
+      <option value="prologue"></option>
+      <option value="release"></option>
+      <option value="feedback"></option>
+      <option value="interview_start"></option>
+    </select>
+    <input id="jump-turn" type="number" min="1" value="2" style="width:4em" title="turn k (interview target only)">
+    <button id="jump-go" type="button"></button>
+    <button id="reset-table" type="button"></button>
+    <span id="demo-banner" hidden></span>
+  </div>
+  <!-- SCOPE ADDITION (a)/(b)/(d): test alone with one voice -- manual role binding
+       and a solo-voice mapping, same token/hello checks as the jump controls above. -->
+  <div id="role-toolbar">
+    <button id="assign-role" type="button"></button>
+    <button id="skip-roles" type="button"></button>
+    <label><input id="solo-toggle" type="checkbox"><span id="solo-hint"></span></label>
+    <button id="next-question" type="button" hidden></button>
+  </div>
+  <!-- god-mode phase bar. With --manual-phases the table never changes
+       phase on its own; the timer runs here and "Next step" is the only switch. -->
+  <div id="phase-bar" hidden>
+    <span id="phase-name"></span>
+    <span id="phase-timer"></span>
+    <span id="phase-pending" hidden></span>
+    <button id="phase-next" type="button"></button>
+  </div>
+  <div id="state-header"></div>
+  <div id="phones">
+    <div class="phone" data-view="mic">
+      <div class="phone-head"><span class="phone-label">1 Mic</span>
+        <button class="phone-reload" type="button" data-view="mic">Reload</button></div>
+      <div class="frame-wrap"><iframe class="phone-frame" name="frame-mic" data-view="mic"
+        allow="microphone; autoplay"></iframe></div>
+    </div>
+    <div class="phone" data-view="questions">
+      <div class="phone-head"><span class="phone-label">2 Questions</span>
+        <button class="phone-reload" type="button" data-view="questions">Reload</button></div>
+      <div class="frame-wrap"><iframe class="phone-frame" name="frame-questions" data-view="questions"></iframe></div>
+    </div>
+    <div class="phone" data-view="timer">
+      <div class="phone-head"><span class="phone-label">3 Timer</span>
+        <button class="phone-reload" type="button" data-view="timer">Reload</button></div>
+      <div class="frame-wrap"><iframe class="phone-frame" name="frame-timer" data-view="timer"></iframe></div>
+    </div>
+    <div class="phone" data-view="now">
+      <div class="phone-head"><span class="phone-label">4 Now</span>
+        <button class="phone-reload" type="button" data-view="now">Reload</button></div>
+      <div class="frame-wrap"><iframe class="phone-frame" name="frame-now" data-view="now"></iframe></div>
+    </div>
+    <div class="phone" data-view="all">
+      <div class="phone-head"><span class="phone-label">5 All</span>
+        <button class="phone-reload" type="button" data-view="all">Reload</button></div>
+      <div class="frame-wrap"><iframe class="phone-frame" name="frame-all" data-view="all"></iframe></div>
+    </div>
+  </div>
+  <script type="module" src="./desk.js"></script>
+</body>
+</html>

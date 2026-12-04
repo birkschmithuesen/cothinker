@@ -1,0 +1,13 @@
+{
+  "description": "Three invented seats speak during the Feedback cue; one new round is started mid-cue; the room then moves to the next cue.",
+  "config": {},
+  "events": [
+    {"kind": "phase", "payload": {"from": null, "to": "8", "cause": "operator", "at": 1000.0}},
+    {"kind": "utterance", "payload": {"speaker": "Ada", "text": "The mountains stay quiet at night", "at": 1001.0}},
+    {"kind": "utterance", "payload": {"speaker": "Ben", "text": "Ben liked the slow pacing a lot", "at": 1002.0}},
+    {"kind": "action", "payload": {"intent_id": "feedback-round:round", "kind": "tap", "person": "operator", "payload": {"op": "new"}, "at": 1010.0}},
+    {"kind": "utterance", "payload": {"speaker": "Cleo", "text": "The ending felt hopeful and warm", "at": 1011.0}},
+    {"kind": "phase", "payload": {"from": "8", "to": "9", "cause": "operator", "at": 1020.0}},
+    {"kind": "utterance", "payload": {"speaker": "Ada", "text": "This should not be routed", "at": 1021.0}}
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "raw": {
+    "bullets": ["The speaker wants a mycelium panel for the set"],
+    "terms": [{"label": "mycelium", "note": 0, "evidence": "mycelium panel"}],
+    "outcome": "ok"
+  },
+  "stripped": ["Wants a mycelium panel for the set"]
+}

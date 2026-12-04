@@ -1,0 +1,13 @@
+{
+ "tables": ["01", "02"],
+ "clock_s": 1700000000.0,
+ "steps": [
+  {"op": "clock", "s": 1700000060.0},
+  {"op": "control", "table": "02", "socket": "hidden", "msg": {"action": "open_seat_qr_gate"}},
+  {"op": "control", "table": "02", "socket": "hidden", "msg": {"action": "room_mode_end"}},
+  {"op": "control", "table": "02", "socket": "hidden", "msg": {"action": "start_wall"}},
+  {"op": "control", "table": "02", "socket": "hidden", "msg": {"action": "cue_advance", "expected": 0}},
+  {"op": "attach_desk", "table": "01"},
+  {"op": "emit_desk_state", "table": "01"}
+ ]
+}

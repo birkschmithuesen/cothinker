@@ -102,7 +102,6 @@ scripts/einrichten-aufnahmerechner.ps1
 scripts/extract-session-fixture.py
 scripts/fb-rounds.py
 scripts/known-red-report.py
-scripts/measure-echo-rolling.py
 scripts/measure-own-question.py
 scripts/measure-turn-cuts.py
 scripts/measure_hermes/__init__.py

@@ -1,0 +1,480 @@
+<!doctype html>
+<!-- CoThinker — God Mode desk: all tables at a glance with traffic-light alerts, wired to the
+     real hub -- open as /desk#01=<tok>&02=<tok>&03=<tok>
+     (tokens in the fragment never reach the server log). Logic in /desk/gp-desk.js.
+     AGPL-3.0-only. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>God Mode desk</title>
+<style>
+  * { box-sizing: border-box; }
+  :root { color-scheme: dark; --desk-line: #2f343b; --desk-dim: #9aa0a6; }
+  /* ONE landscape skeleton, 1920x1080, never a
+     page scroll -- html/body/#tables all pinned to the viewport height; only the cue
+     list's own scroll box and the STT-live/right-column panels scroll internally. */
+  html, body { height: 100%; overflow: hidden; }
+  body { margin: 0; padding: 10px; background: #0d0d0f; color: #e8e6e3;
+         font: 13px/1.45 system-ui, sans-serif; }
+  #tables { height: 100%; overflow: hidden; }
+  .empty { font-size: 20px; padding: 16px; }
+
+  /* The operator look --- */
+  .op-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 14px; }
+  .op-screen { background: #0f1114; border: 1px solid var(--desk-line); border-radius: 14px;
+               padding: 18px; color: #e8e6e3; }
+  .op-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+  .op-phase { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: #cfd3d8; }
+  .op-left { font: 700 56px/1 system-ui, sans-serif; font-variant-numeric: tabular-nums; color: #fff; margin: 4px 0; }
+  /* red once the cue's countdown runs past zero -- same convention/colour
+     as desk.html's #phase-timer.over. */
+  .op-left.over { color: #ff5c5c; }
+  .op-sub { font-size: 12px; color: #aeb4bb; }
+  .op-counts { display: flex; gap: 10px; }
+  .op-counts div { background: #1b1f24; border: 1px solid #2f343b; border-radius: 8px; padding: 8px 10px;
+                   min-width: 78px; text-align: center; }
+  .op-counts b { display: block; font-size: 22px; color: #fff; }
+  .op-counts span { font-size: 11px; color: #aeb4bb; }
+  .op-counts .r { border-color: #ff3b30; } .op-counts .r b { color: #ff6b61; }
+  .op-counts .a { border-color: #f2b84b; } .op-counts .a b { color: #ffd27a; }
+  .op-phasebar { display: flex; gap: 3px; margin: 14px 0; }
+  .op-phasebar span { height: 8px; border-radius: 4px; background: #2f343b; position: relative; overflow: hidden; }
+  .op-phasebar span.past { background: #5b636d; }
+  .op-phasebar span.now { background: #3a414a; }
+  .op-phasebar span.now i { position: absolute; left: 0; top: 0; bottom: 0; background: #ffd166; }
+  .op-feed { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+  .op-feed li, .op-alerts li { font-size: 13px; line-height: 1.35; padding: 8px 10px; border-radius: 8px; }
+  .op-a-red { background: rgba(255, 59, 48, .18); color: #ffd5da; }
+  .op-a-amber { background: rgba(242, 184, 75, .13); color: #ffe9bf; }
+  .op-a-info { background: #1b1f24; color: #cfd3d8; }
+  .op-fhead { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+  .op-n { display: inline-grid; place-items: center; min-width: 20px; height: 20px; border-radius: 50%;
+         background: rgba(255, 255, 255, .14); color: #fff; font-size: 11px; font-weight: 700; }
+  .op-todo { margin: 3px 0 0 26px; color: #fff; font-weight: 600; }
+  .op-where { font-size: 12px; font-weight: 700; color: rgba(255, 255, 255, .75); }
+  .op-ft { margin: 4px 0 0 26px; font-weight: 700; font-size: 14px; }
+  .op-a-red .op-ft { color: #ff6b61; } .op-a-amber .op-ft { color: #f2b84b; }
+  .op-fwhy { margin: 1px 0 0 26px; font-size: 12.5px; color: rgba(255, 255, 255, .75); }
+  .op-map { margin: 0 0 12px; position: relative; }
+  .op-tip { position: absolute; z-index: 5; width: 230px; padding: 10px 12px; border-radius: 8px;
+           background: #f4f1ea; color: #1c1c1e; font-size: 12.5px; line-height: 1.4;
+           box-shadow: 0 6px 18px rgba(0, 0, 0, .5); pointer-events: none; }
+  .op-tip[hidden] { display: none; }
+  .tt-h { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; font-size: 13px; }
+  .tt-h span { font-weight: 400; color: #55595f; }
+  .tt-who { color: #4a4f57; font-size: 12px; }
+  .tt-state { font-size: 12px; color: #4a4f57; margin-top: 2px; }
+  .tt-state b { color: #1c1c1e; }
+  .tt-ok { margin-top: 6px; color: #1f6e43; font-weight: 600; }
+  .tt-p { margin-top: 8px; padding-top: 8px; border-top: 1px solid #dcd7cc; }
+  .tt-t { font-weight: 700; }
+  .tt-red .tt-t { color: #c4170c; }
+  .tt-amber .tt-t { color: #8a5a00; }
+  .tt-why { font-size: 12px; color: #4a4f57; }
+  .tt-do { font-size: 12px; font-weight: 600; margin-top: 2px; }
+  .op-seat { cursor: help; }
+  .op-mapside { display: grid; grid-template-columns: minmax(0, 2.6fr) minmax(0, 1fr); gap: 16px;
+               align-items: start; margin: 0 0 14px; }
+  .op-main { min-width: 0; }
+  .op-side { display: flex; flex-direction: column; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
+  .op-side-k { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: rgba(255, 255, 255, .6);
+              margin: 4px 0 0; }
+  .op-side .op-legend { padding: 10px 12px; border: 1px solid #2f343b; border-radius: 8px; background: #181b20; }
+  .op-side .op-feed { margin: 0; }
+  .op-legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font-size: 13px;
+              line-height: 1.3; color: #e8e6e3; }
+  .op-legend li { display: flex; align-items: center; gap: 10px; }
+  .op-legend li svg { flex: none; width: 24px; }
+  .op-legend li.op-lg-k { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+                         color: #9aa1aa; margin-top: 4px; }
+  .op-legend li.op-lg-k:first-child { margin-top: 0; }
+  .op-legend li.op-lg-k:not(:first-child) { border-top: 1px solid #2f343b; padding-top: 8px; }
+  .op-mt { cursor: pointer; } .op-mt:focus { outline: none; } .op-mt:focus-visible circle { stroke: #fff; }
+  @keyframes op-pulse { 50% { opacity: .35; } }
+  @keyframes op-turn { 0%, 100% { stroke-opacity: .95; } 50% { stroke-opacity: .2; } }
+  .op-turn { animation: op-turn 2s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) { .op-turn { animation: none; } }
+  .op-pulse > circle:first-child { animation: op-pulse 2s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) { .op-pulse > circle:first-child { animation: none; } }
+  .op-card.op-flash { outline: 3px solid #ffd166; outline-offset: 2px; }
+  .op-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .op-card { background: #171a1f; border: 1px solid #2f343b; border-radius: 10px; padding: 10px;
+            display: flex; flex-direction: column; gap: 6px; }
+  .op-card.op-red { border-color: #ff3b30; } .op-card.op-amber { border-color: #f2b84b; }
+  .op-card header { display: flex; gap: 10px; align-items: flex-start; }
+  .op-title { font-weight: 700; font-size: 14px; color: #fff; display: flex; align-items: center;
+             gap: 6px; flex-wrap: wrap; }
+  .op-badge { flex: none; }
+  .op-title .op-sub { font-weight: 400; margin-left: 4px; }
+  .op-status { font-size: 12.5px; color: #d7dbe0; margin-top: 2px; line-height: 1.35; }
+  /* the phones' last transcript ticker moved here -- one line, ellipsis,
+     never wraps. */
+  .op-live { font-size: 12px; color: #aeb4bb; margin: 2px 0 0; overflow: hidden;
+            white-space: nowrap; text-overflow: ellipsis; }
+  /* one tick span per seat -- minimal. */
+  .op-stt-ticks { font-size: 12px; color: #aeb4bb; margin: 2px 0 0; }
+  .op-stt-tick { margin-right: 4px; cursor: help; }
+  .op-share { display: flex; gap: 3px; margin-top: 6px; }
+  .op-share span { flex: 1; height: 5px; background: #2f343b; border-radius: 3px; overflow: hidden; }
+  .op-share i { display: block; height: 100%; }
+  .op-alerts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+  .op-alerts li { font-size: 12px; padding: 4px 8px; }
+  .op-fine { font-size: 12px; color: #8fd19e; margin: 0; }
+  .op-mic-na, .op-df-na, .op-mic-gate { font-size: 11px; color: var(--desk-dim); }
+
+  /* the six W-questions per table card -- label/state/answer,
+     answer shortened to ~2 lines by default, full text on tap (toggles .op-wq-expanded)
+     or hover (native title tooltip). Newest answer highlighted for 10s (.op-wq-fresh). */
+  .op-wq { display: flex; flex-direction: column; gap: 3px; margin-top: 4px; }
+  .op-wq-row { display: grid; grid-template-columns: auto 14px 1fr; gap: 6px; align-items: start;
+              font-size: 12px; padding: 3px 4px; border-radius: 6px; cursor: pointer; }
+  .op-wq-row.op-wq-fresh { background: rgba(255, 209, 102, .22); }
+  .op-wq-label { color: #aeb4bb; white-space: nowrap; }
+  .op-wq-state { text-align: center; }
+  .op-wq-answered .op-wq-state { color: #7ee2a1; }
+  .op-wq-open .op-wq-state { color: #6b737d; }
+  .op-wq-answer { color: #e8e6e3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+                 overflow: hidden; }
+  .op-wq-row.op-wq-expanded .op-wq-answer { -webkit-line-clamp: unset; overflow: visible; }
+  details.op-wq-details > summary { cursor: pointer; font-size: 12px; color: #aeb4bb; margin-top: 4px; }
+
+  /* the Q5 discussion W-line -- a 2-column row (no middle
+     state-dot like .op-wq-row above, bold/strikethrough already carries the state);
+     a distinct .op-disc-row class on purpose (never .op-wq-row), so this list never
+     gets mistaken for the unrelated setting-round catalogue's own six rows above.
+     Shimmer reuses the existing op-pulse keyframes (same effect as .op-turn/.op-pulse
+     above), never a second one. */
+  .op-disc { display: flex; flex-direction: column; gap: 3px; margin-top: 4px; }
+  /* the busy status text ("evaluating … (Ns)") plus the
+     manual "evaluate now" trigger, on one row above the seven W slots. */
+  .op-disc-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .op-disc-status { font-size: 12px; color: #aeb4bb; }
+  .op-disc-status[hidden] { display: none; }
+  /* the Q6 stage mark. */
+  .op-stage { font: 800 10.5px/1 system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase;
+             border-radius: 6px; padding: 3px 7px; background: #2b2640; color: #aeb4bb; }
+  .op-stage-done { background: #3b3460; color: #d9d2ff; }
+  .op-stage-poster { background: #ffb400; color: #000; }
+  .op-stage[hidden], .op-demo-badge[hidden], .op-live[hidden], .op-stt-ticks[hidden], .op-share[hidden],
+  .op-alerts[hidden], .op-fine[hidden], .op-wq[hidden], .op-stt-back[hidden], .op-room-swatch[hidden],
+  .op-stt-strip[hidden], .op-stt-speaker[hidden], .op-stt-room-table[hidden], .op-stt-empty[hidden]
+    { display: none; }
+  /* a hanging group's "pass the turn" is THE action. */
+  .op-btn.pass-turn.due { background: #ffb400; border-color: #ffb400; color: #000; }
+  .op-disc-row { display: grid; grid-template-columns: auto 1fr; gap: 6px; align-items: start;
+                font-size: 12px; padding: 3px 4px; }
+  .op-disc-answer { color: #e8e6e3; overflow-wrap: anywhere; }
+  .op-disc-confirmed .op-disc-answer { font-weight: 700; }
+  .op-disc-rejected .op-disc-answer { text-decoration: line-through; color: #6b737d; }
+  .op-disc-none .op-disc-answer { color: #6b737d; }
+  .op-disc-busy .op-disc-row { animation: op-pulse 2s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) { .op-disc-busy .op-disc-row { animation: none; } }
+  .op-open { align-self: flex-start; margin-top: 4px; white-space: nowrap; background: transparent;
+            border: 1px solid #3a414a; color: #e8e6e3; border-radius: 6px; padding: 4px 9px;
+            font: 600 12px system-ui, sans-serif; cursor: pointer; text-decoration: none; display: inline-block; }
+  .op-open:hover { background: #262b31; }
+
+  /* --- additions: real-data connection dot, per-table controls, global controls --- */
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .dot.on { background: #2ecc71; } .dot.off { background: #ff3b3b; animation: op-blink 1s infinite; }
+  @keyframes op-blink { 50% { opacity: .35; } }
+  .op-controls { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .op-btn { font: 600 12px system-ui, sans-serif; padding: 5px 8px; border-radius: 6px; border: 1px solid #3a414a;
+           cursor: pointer; background: #22262c; color: #e8e6e3; }
+  .op-btn:disabled { opacity: .4; cursor: default; }
+  .op-btn.next { background: #2b6cd6; border-color: #2b6cd6; }
+  .op-btn.next.due { background: #ffb400; border-color: #ffb400; color: #000; }
+  .op-btn.reset { background: #5a1f1f; border-color: #5a1f1f; }
+  /* (Q0b): the force-start override is visibly its own colour (amber, same
+     family as the "due" next-phase button above) -- never styled like a plain, safe action. */
+  .op-btn.override { background: #a35a1f; border-color: #a35a1f; }
+  .op-btn.op-next-all { background: #2b6cd6; border-color: #2b6cd6; font-size: 13px; padding: 8px 14px; }
+  .op-fmt { display: inline-flex; gap: 4px; }
+  .op-fmt .op-btn[aria-pressed="true"] { background: #2b6cd6; border-color: #2b6cd6; }
+  /* room modes -- Transition/Go, room-wide, next to the format toggle. */
+  .op-room { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; max-width: 100%; }
+  .op-btn.op-room-transition { background: #4a3a7a; border-color: #4a3a7a; }
+  .op-btn.op-room-go { background: #5a1f1f; border-color: #5a1f1f; }
+  .op-btn.op-room-go.due { background: #ffb400; border-color: #ffb400; color: #000; }
+  .op-room-swatch { font: 600 11px system-ui, sans-serif; padding: 4px 8px; border-radius: 6px; color: #fff; }
+  .op-result { min-height: 1.2em; font-size: 11px; color: #aeb4bb; }
+  .op-result.ok { color: #7ee2a1; } .op-result.err { color: #ff7b7b; font-weight: 700; }
+
+  /* the Show/Probe switch -- same segmented-control look as
+     .op-fmt, Probe's pressed state in amber (not blue) so it reads as "not the safe
+     default", the same family .op-btn.override already uses for the mic-gate override. */
+  .op-mode { display: inline-flex; gap: 4px; }
+  .op-mode .op-btn[aria-pressed="true"] { background: #a35a1f; border-color: #a35a1f; }
+  /* Probe's demo material, visibly marked on the table card it
+     stands in for -- same amber family as the switch's own pressed state above. */
+  .op-demo-badge { margin-left: 6px; padding: 1px 7px; border-radius: 10px; font: 700 10px system-ui, sans-serif;
+                  text-transform: uppercase; letter-spacing: .03em; background: #a35a1f; color: #fff; }
+  /* the manual seat-QR on/off, open state in the same green the
+     room map/legend already uses for "connected"/"ok" (.dot.on). */
+  .op-btn.op-qr-gate.op-gate-open { background: #1f6e43; border-color: #1f6e43; }
+
+  /* the 'Room look' popup -- same dark panel look as.op-screen
+     (background/border/radius), same text colour as the rest of the page; no new
+     colour literal, every value below is copied from a rule already on this page. */
+  .rl-modal { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, .6);
+             display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .rl-modal[hidden] { display: none; }
+  .rl-panel { background: #0f1114; border: 1px solid var(--desk-line); border-radius: 14px;
+             padding: 18px; color: #e8e6e3; width: min(640px, 100%); max-height: 90vh;
+             overflow-y: auto; }
+  .rl-head { display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            margin: 0 0 10px; }
+  .rl-head h2 { margin: 0; font-size: 16px; }
+  .rl-section { margin: 0 0 12px; }
+  .rl-section h3 { margin: 0 0 8px; font-size: 12px; letter-spacing: .04em; text-transform: uppercase;
+                  color: var(--desk-dim); border-top: 1px solid var(--desk-line); padding-top: 10px; }
+  .rl-section:first-of-type h3 { border-top: none; padding-top: 0; }
+  .rl-row { display: grid; grid-template-columns: minmax(0, 1fr) 90px 48px; gap: 8px;
+           align-items: center; margin: 0 0 8px; font-size: 12.5px; }
+  .rl-row label { color: #cfd3d8; overflow-wrap: anywhere; }
+  .rl-row input[type="range"] { width: 90px; }
+  .rl-row input[type="color"] { grid-column: 2 / span 2; width: 48px; height: 26px;
+                                padding: 0; border: 1px solid var(--desk-line); border-radius: 6px;
+                                background: transparent; }
+  .rl-value { font-variant-numeric: tabular-nums; color: var(--desk-dim); text-align: right; }
+  .rl-footer { display: flex; justify-content: flex-end; margin-top: 4px; }
+
+  /* portrait/phone: the panel already fits via max-height/overflow-y
+     above -- only the row grid narrows, same stacked-label posture .op-wq-row uses. */
+  html[data-layout="tall"] .rl-row, html[data-layout="phone"] .rl-row {
+    grid-template-columns: 1fr; }
+  html[data-layout="tall"] .rl-row input[type="range"], html[data-layout="phone"] .rl-row input[type="range"] {
+    width: 100%; }
+  html[data-layout="phone"] .rl-panel { width: 100%; }
+
+  /* the cue-list widget -- border/radius/background from.op-screen,
+     the current-row tint from .op-wq-row.op-wq-fresh (same amber as a just-answered
+     W-question), the Go button from .op-btn.op-next-all (blue, bigger) with .op-btn.next
+     .due's amber "due" state; the table layout itself (th/td borders) is the one new
+     rule, there is no other table styling to reuse. */
+  .op-cuesheet { margin: 0 0 14px; border: 1px solid var(--desk-line); border-radius: 10px;
+                overflow: hidden; background: #0f1114;
+                /* one RGB triplet per colour, shared
+                   by the row highlight below AND the legend swatches -- the legend can never
+                   drift from what the table actually shows. */
+                --cue-current-rgb: 255, 209, 102; --cue-next-rgb: 43, 108, 214; }
+  .op-cuesheet-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+                     padding: 10px 12px; border-bottom: 1px solid #2f343b; font-size: 12.5px; color: #e8e6e3; }
+  .op-cuesheet-head .op-side-k { margin: 0; }
+  .op-cuesheet-legend { display: inline-flex; align-items: center; font-size: 11px; color: #aeb4bb; }
+  .op-cuesheet-legend span { margin-right: 10px; }
+  .op-cue-legend-chip { display: inline-block; width: 11px; height: 11px; border-radius: 3px;
+                       margin: 0 4px 0 2px; vertical-align: middle; }
+  .op-cue-legend-chip.op-cue-legend-current { background: rgb(var(--cue-current-rgb)); }
+  .op-cue-legend-chip.op-cue-legend-next { background: rgb(var(--cue-next-rgb)); }
+  .op-btn.op-cue-go { background: #2b6cd6; border-color: #2b6cd6; font-size: 13px; padding: 8px 14px; }
+  .op-btn.op-cue-go.due { background: #ffb400; border-color: #ffb400; color: #000; }
+  /* (2): hub socket closed -- red bar on top, Go stays disabled meanwhile. */
+  .op-offline-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 9999; background: #d62b2b;
+                    color: #fff; font-weight: 700; text-align: center; padding: 6px 12px; font-size: 15px; }
+  .op-offline-bar[hidden] { display: none; }
+  /* Go, then cue-back/reset-scene/reset-all right next to it (same
+     DOM order as the JS builds them) -- the jump hint's own
+     margin-left:auto (above) is what pushes to the right edge now, not Go's. */
+  .op-btn.op-cue-back { background: #3a414a; border-color: #3a414a; }
+  .op-btn.op-cue-reset { background: #5a1f1f; border-color: #5a1f1f; }
+  .op-cuesheet table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .op-cuesheet th, .op-cuesheet td { padding: 6px 8px; border-bottom: 1px solid #2f343b;
+                                     text-align: left; vertical-align: top; }
+  .op-cuesheet th { background: #181b20; color: #aeb4bb; font-weight: 700; text-transform: uppercase;
+                   font-size: 10.5px; letter-spacing: .04em; white-space: nowrap; }
+  .op-cuesheet tr.op-cue-current { background: rgba(var(--cue-current-rgb), .22); }
+  .op-cuesheet tr.op-cue-next td:first-child { border-left: 3px solid rgb(var(--cue-next-rgb)); }
+  .op-cuesheet .op-cue-label { font-weight: 700; color: #fff; white-space: nowrap; }
+  .op-cuesheet td span.op-cue-cell { color: #cfd3d8; max-width: 220px; display: -webkit-box;
+                             -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+  /* the one landscape skeleton, 1920x1080,
+     never a page scroll -- .op-screen.op-desk is the whole viewport, a flex column of
+     head / bar / cue list / body; only .op-cuesheet-scroll and the STT-live/right
+     column panels scroll inside themselves. */
+  .op-screen.op-desk { display: flex; flex-direction: column; height: 100%; gap: 8px;
+                      overflow: hidden; }
+  .op-screen.op-desk .op-head { flex: none; }
+  .op-sched { display: flex; align-items: center; gap: 10px; }
+  .op-clock { font: 800 28px/1 system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+  .op-drift { display: inline-block; font: 700 12px system-ui, sans-serif; border-radius: 10px;
+             padding: 2px 9px; background: #1b1f24; color: #cfd3d8; }
+  .op-end { font-size: 11px; color: var(--desk-dim); }
+  .op-cue-nr { font-weight: 800; color: #fff; white-space: nowrap; }
+  .op-cue-title { font-weight: 700; color: #fff; }
+  .op-cue-plan-cell { color: #aeb4bb; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .op-cue-duration-cell { color: #aeb4bb; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .op-cuectl { display: inline-flex; gap: 8px; }
+  .op-btn.op-cue-reset-scene { background: #a35a1f; border-color: #a35a1f; }
+  .op-cue-jump { margin-left: auto; font-size: 11.5px; color: var(--desk-dim); }
+  /* the cue-list box fits about 3 rows (header + prev/current/next); the other
+     8 rows exist in the DOM but scroll inside this box only, never the page. */
+  .op-cuesheet-scroll { max-height: 118px; overflow-y: auto; }
+  .op-cuesheet-scroll table { width: 100%; }
+  .op-cuesheet-scroll thead th { position: sticky; top: 0; }
+
+  .op-bar { flex: none; height: 6px; border-radius: 3px; background: var(--tint, #22262c);
+           overflow: hidden; }
+  .op-bar i { display: block; height: 100%; background: #2b6cd6; }
+
+  /* Body: room map · STT live · messages/speaker queue -- the one row that fills whatever
+     height the head/bar/cue-list above leave, three columns, each scrolling on its own. */
+  .op-body { flex: 1; min-height: 0; display: grid;
+            grid-template-columns: minmax(0, 1fr) 300px 320px; gap: 10px; }
+  .op-map { min-height: 0; display: flex; flex-direction: column; position: relative;
+           border: 1px dashed #3a414a; border-radius: 10px; padding: 10px 14px 14px; overflow: hidden; }
+  .op-map .wl { font-size: 10.5px; color: var(--desk-dim); letter-spacing: .04em; text-transform: uppercase; }
+  .op-map .wl.far { text-align: center; }
+  .op-map .wl.near { text-align: center; color: #cfd3d8; font-weight: 700; margin-top: 4px; }
+  .op-map .wl.side { position: absolute; top: 50%; writing-mode: vertical-rl; }
+  .op-map .wl.side.l { left: 2px; transform: translateY(-50%) rotate(180deg); }
+  .op-map .wl.side.r { right: 2px; transform: translateY(-50%); }
+  .op-map-source { display: none; } /* landscape hides it */
+  .op-tiles { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+             grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 4px; }
+  .op-tiles .op-card { min-height: 0; overflow: auto; padding: 6px 8px; gap: 3px; cursor: pointer; }
+  .op-tiles .op-card header { gap: 6px; }
+  .op-tile-g { font: 800 13px system-ui, sans-serif; color: #fff; margin-right: 2px; }
+  .pill { margin-left: auto; font-size: 10px; font-weight: 700; border-radius: 8px; padding: 1px 7px;
+         white-space: nowrap; }
+  .pill-ok { background: #2e8a55; color: #fff; }
+  .pill-amber { background: #f2b84b; color: #24211e; }
+  .pill-red { background: #ff3b30; color: #fff; }
+  .pill-idle { background: #3a414a; color: var(--desk-dim); }
+  .op-tile-idle { align-items: center; justify-content: center; text-align: center; opacity: .7; }
+
+  .op-stt-live { min-height: 0; overflow: hidden; display: flex; flex-direction: column;
+                border: 1px solid var(--desk-line); border-radius: 10px; padding: 10px;
+                background: #0f1114; }
+  .op-stt-head { display: flex; justify-content: space-between; align-items: center; gap: 8px;
+                font-size: 12px; font-weight: 700; color: #cfd3d8; margin-bottom: 6px; flex-shrink: 0; }
+  /* the lines scroll on their own, inside the panel's fixed
+     height -- header/action-bar above stay visible while a full per-table history
+      runs past it. */
+  .op-stt-lines { flex: 1; min-height: 0; overflow-y: auto; }
+  /* one
+     block per table, built once (gp-desk.js's _buildSttLive()), each wrapping its OWN
+     createStrip() instance -- same component/markup .op-stt-strip below mounts for the
+     narrowed drill-in, just reversed: column-reverse + justify-content:flex-end puts
+     the newest line (last appended by createStrip(), DOM-last) at the TOP, and clips
+     overflow off the BOTTOM (oldest first to go) instead of the drill-in's bottom-
+     aligned/clip-at-top. ~5 lines tall (same line-height/font-size as .op-stt-strip's
+     86px, so "~5 Zeilen" holds for both); transcript-strip.js itself is untouched. */
+  /* all eight tables readable at once, no scrolling --
+     the table label is a coloured chip set INTO the first line (no own line), the
+     block shows exactly the newest 2 text lines, tight spacing, a thin divider between
+     tables. 8 x ~38 px fits the panel at 1080p. */
+  .op-stt-room-table { position: relative; padding: 3px 0 4px; border-top: 1px solid var(--desk-line); }
+  .op-stt-room-table:first-child { border-top: 0; padding-top: 0; }
+  .op-stt-room-label { position: absolute; left: 0; top: 4px; z-index: 1;
+                       font: 800 10.5px/1 system-ui, sans-serif; letter-spacing: .02em;
+                       color: #0f1114; background: #A99BF5; border-radius: 4px; padding: 2px 5px; }
+  .op-stt-room-table:first-child .op-stt-room-label { top: 1px; }
+  /* green = a mic is open and audio arrives, yellow = open but silent, red =
+     nobody holds the mic. The speaker's role symbol (white, role-colour disc) sits
+     behind the number -- skin/icon-object-N.svg as a mask, same recipe as the phones. */
+  .op-stt-room-label { display: inline-flex; align-items: center; gap: 3px; }
+  .op-stt-room-label.mic-live { background: #1a7f37; color: #fff; }
+  .op-stt-room-label.mic-held { background: #d4a72c; color: #0f1114; }
+  .op-stt-room-label.mic-idle { background: #b3261e; color: #fff; }
+  .op-stt-room-table:has(.op-stt-room-sym:not([hidden])) .op-stt-room-strip .transcript-line:last-child { text-indent: 42px; }
+  .op-stt-room-sym { width: 13px; height: 13px; border-radius: 50%; background: var(--sym-bg, #555);
+                     position: relative; flex-shrink: 0; margin: -2px -2px -2px 0; }
+  .op-stt-room-sym::after { content: ""; position: absolute; inset: 2px; background: #fff;
+                            -webkit-mask: var(--sym-icon) center / contain no-repeat;
+                            mask: var(--sym-icon) center / contain no-repeat; }
+  .op-stt-room-strip { max-height: 33px; overflow: hidden; display: flex;   /* exactly 2 lines (2 x 12.5 x 1.3) */
+                       flex-direction: column-reverse; justify-content: flex-end; }
+  .op-stt-room-strip .transcript-line { font-size: 12.5px; line-height: 1.3; color: #e8e6e3;
+                                        margin: 0; flex-shrink: 0; }
+  .op-stt-room-strip .transcript-line:last-child { text-indent: 26px; }   /* newest = top line, beside the chip */
+  .op-stt-room-strip .transcript-tentative { color: var(--desk-dim); font-weight: 400; opacity: .65; }
+  .op-stt-room-strip .transcript-confirmed { font-weight: 500; opacity: 1; }
+  /* the per-table drill-in -- transcript-strip.js's
+     createStrip() mounted here unchanged; same bottom-aligned, overflow:hidden column
+     the component's own CSS uses, in this page's
+     own class names since gp-desk.html carries no shared stylesheet. Newest line stays
+     visible at the bottom, older ones clip off the top -- there is nothing to scroll,
+     so there is no scrollbar and no scroll handler (createStrip() itself never attaches
+     one). */
+  .op-stt-speaker { font-size: 11px; font-weight: 700; color: var(--desk-dim); margin: 2px 0 0; }
+  .op-stt-strip { height: 86px; overflow: hidden; display: flex; flex-direction: column;
+                 justify-content: flex-end; margin-top: 4px; }
+  .op-stt-strip .transcript-line { font-size: 12.5px; line-height: 1.4; color: #e8e6e3;
+                                   margin-top: 4px; flex-shrink: 0; }
+  .op-stt-strip .transcript-tentative { color: var(--desk-dim); font-weight: 400; opacity: .65; }
+  .op-stt-strip .transcript-confirmed { font-weight: 500; opacity: 1; }
+  .op-right-col { min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+  .op-msgs, .op-queue { flex: 1; min-height: 0; overflow-y: auto; border: 1px solid var(--desk-line);
+                       border-radius: 10px; padding: 10px; background: #0f1114; }
+  .op-msg { font-size: 12.5px; line-height: 1.35; padding: 5px 8px; margin-top: 6px; border-radius: 6px; }
+  .op-msg-red { background: rgba(255, 59, 48, .14); } .op-msg-amber { background: rgba(242, 184, 75, .1); }
+  .op-queue-row { font-size: 12.5px; line-height: 1.4; margin-top: 4px; color: #cfd3d8; }
+
+  /* portrait monitor 1080x1920, full screen, no
+     inner scroll box -- same DOM as the landscape skeleton (GodDesk.render() sets
+     data-layout from resolveLayout(), never a second render path), layout/CSS only.
+     Pixel budget: margins 2x24 -- head 210 (phase 32/timer 72/
+     clock+drift 32/KPI 40) -- bar 12 -- cue list 300 (Go 28px/64px high, rows >=22,
+     current 28) -- 8 tiles 2x4 = 840 -- STT 190 -- messages|speaker queue 230. */
+  html[data-layout="tall"] body { padding: 24px; }
+  .op-screen.op-desk[data-layout="tall"] .op-phase { font-size: 32px; }
+  .op-screen.op-desk[data-layout="tall"] .op-left { font-size: 72px; }
+  .op-screen.op-desk[data-layout="tall"] .op-clock { font-size: 32px; }
+  .op-screen.op-desk[data-layout="tall"] .op-drift { font-size: 16px; padding: 4px 12px; }
+  .op-screen.op-desk[data-layout="tall"] .op-counts b { font-size: 40px; }
+  .op-screen.op-desk[data-layout="tall"] .op-bar { height: 12px; }
+  .op-screen.op-desk[data-layout="tall"] .op-btn.op-cue-go { height: 64px; font-size: 28px; padding: 0 22px; }
+  .op-screen.op-desk[data-layout="tall"] .op-cuesheet th,
+  .op-screen.op-desk[data-layout="tall"] .op-cuesheet td { padding: 8px 10px; font-size: 14px; }
+  .op-screen.op-desk[data-layout="tall"] tr.op-cue-current td { padding-top: 10px; padding-bottom: 10px; }
+  .op-screen.op-desk[data-layout="tall"] .op-cuesheet-scroll { max-height: 220px; }
+  /* Moderation clamps to one line in portrait (two in landscape -- room is taller, not wider). */
+  .op-screen.op-desk[data-layout="tall"] .op-cue-cell { -webkit-line-clamp: 1; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis; }
+  /* Body stacks vertically: tiles (2x4, fixed), then STT-live, then messages|speaker queue
+     side by side -- same three elements the landscape 3-column grid already holds,
+     just one column instead of three. */
+  .op-screen.op-desk[data-layout="tall"] .op-body { grid-template-columns: 1fr; grid-auto-rows: auto; gap: 10px; }
+  .op-screen.op-desk[data-layout="tall"] .op-map { flex: none; }
+  .op-screen.op-desk[data-layout="tall"] .op-tiles { flex: none; height: 840px; }
+  .op-screen.op-desk[data-layout="tall"] .op-stt-live { flex: none; height: 190px; }
+  .op-screen.op-desk[data-layout="tall"] .op-right-col { flex: none; height: 230px; flex-direction: row; }
+  .op-screen.op-desk[data-layout="tall"] .op-right-col .op-msgs,
+  .op-screen.op-desk[data-layout="tall"] .op-right-col .op-queue { flex: 1; }
+  /* per-table buttons appear ONLY after tapping the tile, as an action bar in
+     the STT strip -- gp-desk.js skips appending .op-controls to the tile itself in
+     this layout and renders it into [data-gm=stt-live] instead (see renderSttLive()). */
+  .op-tile-actionbar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;
+    padding-top: 8px; border-top: 1px solid var(--desk-line); }
+
+  /* phone (<=430px) -- same DOM, flattened into one
+     stacked column; a real page scroll replaces the "never scrolls" landscape/portrait
+     rule (html/body's own overflow:hidden above is scoped OUT for this layout only). */
+  html[data-layout="phone"], html[data-layout="phone"] body,
+  html[data-layout="phone"] #tables { height: auto; overflow: visible; }
+  html[data-layout="phone"] body { padding: 8px; }
+  html[data-layout="phone"] .op-screen.op-desk { height: auto; overflow: visible; }
+  html[data-layout="phone"] .op-tools { display: none; }
+  /* Sticky top bar: ONLY Go (big) + time (clock, remaining time, drift chip) --
+     gp-desk.js reparents those four existing nodes here, nothing is cloned. */
+  .op-phone-bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center;
+    gap: 10px; flex-wrap: wrap; background: #0d0d0f; padding: 8px 4px 10px; margin: -8px -4px 8px;
+    border-bottom: 1px solid var(--desk-line); }
+  .op-phone-bar .op-btn.op-cue-go { font-size: 16px; padding: 10px 16px; }
+  .op-phone-bar .op-clock { font-size: 18px; }
+  .op-phone-bar .op-left { font-size: 18px; }
+  .op-phone-bar .op-drift { font-size: 11px; }
+  html[data-layout="phone"] .op-cuesheet, html[data-layout="phone"] .op-map,
+  html[data-layout="phone"] details.op-collapsible { margin: 0 0 10px; }
+  details.op-collapsible > summary { cursor: pointer; padding: 8px 10px; font: 700 12.5px system-ui, sans-serif;
+    color: #cfd3d8; background: #171a1f; border: 1px solid var(--desk-line); border-radius: 8px; }
+</style>
+</head>
+<body>
+  <div id="tables"></div>
+  <script type="module" src="/desk/gp-desk.js"></script>
+</body>
+</html>
