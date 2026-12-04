@@ -147,6 +147,7 @@ surface:guest-view           surface — guest view (read-only released results)
 surface:inscribe-workshop    surface — InScribe Workshop (phones, per-seat links, room and tables)
 surface:inscribe-production  surface — InScribe Production group page (chat, phase bar, stream, per-group session host)
 surface:external-display    surface — External Display (wall, floor and room projection)
+surface:screens             surface — screens (fullscreen browsers the agent fills with sandboxed HTML on order)
 block:segment                block — utterance batching / turn boundaries
 block:topics                 block — topic change
 block:decisions-tasks-questions  block — decisions / tasks / open questions
@@ -174,6 +175,7 @@ block:call-window            block — call window (listen:room open/close by vo
 block:live-transcript        block — live transcript (side panel: last 10 finished lines + the in-progress partial)
 block:forms-styles           block — forms & styles catalogue (theatre/music forms, scene forms, writing styles)
 block:meeting-chat           block — meeting chat (typed tasks for the agent, the agent's answers, chat:room)
+block:screens                block — screens (free agent output on 2-4 fullscreen browsers, only on order)
 block:piece-model            block — piece model (one JSON piece per group, history, undo, read tools)
 block:translation            block — scene translation and the operator-view translation cache
 block:merge-terms            block — merge terms
@@ -226,6 +228,7 @@ blocks/call_window/__init__.py                                                  
 blocks/live_transcript/__init__.py                                                block:live-transcript
 blocks/live_transcript/transcript.py                                              block:live-transcript
 blocks/meeting_chat/__init__.py                                                   block:meeting-chat
+blocks/screens/__init__.py                                                        block:screens
 blocks/capture_terms/__init__.py                                                  block:capture-terms
 blocks/capture_terms/board.py                                                     block:capture-terms
 blocks/capture_terms/table.py                                                     block:capture-terms
@@ -364,6 +367,7 @@ blocks/decisions_tasks_questions/questions.py                                   
 gateway/segmenter.py                                                              block:segment
 gateway/smart_turn_worker.py                                                      stt:thought-end
 gateway/stage_image.py                                                            surface:stage
+gateway/screen_marker.py                                                          block:screens
 gateway/stage_state.py                                                            surface:stage
 gateway/stage_surface.py                                                          surface:stage
 gateway/stage_texts.py                                                            surface:stage
@@ -438,6 +442,8 @@ surfaces/operator/demo_backend.py                                               
 surfaces/operator/fixtures.py                                                    core:surface-api
 surfaces/operator/generate_spec.py                                               core:surface-api
 surfaces/operator/models.py                                                      core:surface-api
+surfaces/screens/__init__.py                                                      surface:screens
+surfaces/screens/sandbox.py                                                       surface:screens
 surfaces/guest_view/__init__.py                                                  surface:guest-view
 surfaces/guest_view/app.py                                                       surface:guest-view
 stt/fundusapps/__init__.py                                                       stt:server
