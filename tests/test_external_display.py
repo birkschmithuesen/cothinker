@@ -323,8 +323,11 @@ def test_start_posts_operator_action():
     assert geometry == default_layout().page_geometry()
     assert [w["name"] for w in geometry["walls"]] == ["front", "right", "back", "left"]
     assert geometry["physical"]["front"]["shift_m"] == 0.0 and geometry["goodbye_items"] == []
-    assert geometry["floor"] == {"width_m": 8.0, "depth_m": 8.0, "end_wall_width_m": 8.0,
-                                 "left_wall_width_m": 8.0, "table_positions_m": []}
+    # the generic room's floor is 11 x 11 m with a fixed spot for each of the eight tables
+    floor = geometry["floor"]
+    assert (floor["width_m"], floor["depth_m"]) == (11.0, 11.0)
+    assert floor["end_wall_width_m"] == 8.0 and floor["left_wall_width_m"] == 8.0
+    assert [p["table"] for p in floor["table_positions_m"]] == [1, 2, 3, 4, 5, 6, 7, 8]
 
 
 MEETING = textwrap.dedent("""

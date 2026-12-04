@@ -22,13 +22,13 @@ note = "wall and floor view models computed from view intents instead of run-dir
 
 [[file]]
 path = "surfaces/external_display/static/floor-config.js"
-sha256 = "462d3b65ca27bb1b6d1e057a773b54b61523e1ae04c07ae9e66af305c92c4825"
+sha256 = "9c469654ed9bca07dbec6d84a7b017ffbf38bf5613b85afd6d628821950ce72b"
 reviewed = true
 note = "ported; comments with internal references dropped, instance wording moved to content"
 
 [[file]]
 path = "surfaces/external_display/static/floor-layout.js"
-sha256 = "dedf4af0a86939e30985dec2e88245e95f694e0b3906ea970c510f26c88208e2"
+sha256 = "ba9ee2e580776cec59baed7232fd15c56a2fa409c211e07ba88768da860c9c54"
 reviewed = true
 note = "ported; comments with internal references dropped, instance wording moved to content"
 
@@ -100,13 +100,13 @@ note = "ported; comments with internal references dropped, instance wording move
 
 [[file]]
 path = "surfaces/external_display/static/projection.html"
-sha256 = "df67bbbf4b1452792567f894666a3e6e98a82b12b4a623ac52cd8c2376cb6426"
+sha256 = "437adcfdfb4fd2f923573dcfb71d19dae876dfb5d2b7c55fc0973c6abe0a2328"
 reviewed = true
 note = "new page for a meeting's timer or graph projection"
 
 [[file]]
 path = "surfaces/external_display/static/projection.js"
-sha256 = "968e8638a05a146fa3921c9deccb73b7988fd7d0a475daf33d8395e722b40f89"
+sha256 = "b4f5a719848144cc899d6b5e95643fac6bbc31b870811e988e145da3137eb1bb"
 reviewed = true
 note = "new page for a meeting's timer or graph projection"
 
@@ -154,7 +154,7 @@ note = "ported; comments with internal references dropped, instance wording move
 
 [[file]]
 path = "surfaces/external_display/static/wall-hint-fit.js"
-sha256 = "733d888b4c2acc38cf49b908c53cad5c40a1aa5b668959dc2c8649bc70cfc2e2"
+sha256 = "a70b1f2e4c2b6a4e4a1b51f6bee3833d1f8080ebfffa968c0501f655e20c460f"
 reviewed = true
 note = "ported; comments with internal references dropped, instance wording moved to content"
 
@@ -214,7 +214,7 @@ note = "ported; comments with internal references dropped, instance wording move
 
 [[file]]
 path = "surfaces/external_display/static/wall.js"
-sha256 = "913b8d62a08fcbd78c74f88fc91d8ba754d630b5ed9869a71a8cbed905dfcec4"
+sha256 = "6dacbb4c86b448b5171f9210700d3e9fc2d51a6ef7e4cc10d8a5363138080ea8"
 reviewed = true
 note = "ported; comments with internal references dropped, instance wording moved to content"
 
