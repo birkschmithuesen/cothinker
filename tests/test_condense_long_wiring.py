@@ -50,3 +50,21 @@ def test_condense_wire_prefix_covers_both_long_modes():
             ViewIntent(id=intent_id, block="condense", kind="artefact", audience="room",
                        payload=payload))
         assert out == [("condense", payload)], intent_id
+
+
+def _active_in_each_phase(tmp_path) -> dict:
+    template = load_template(TEMPLATE_PATH, format="production")
+    rt = SessionRuntime(RuntimeConfig(template=template, session_dir=tmp_path / "session",
+                                      group_dir=tmp_path / "group", language="en",
+                                      log=lambda m: None))
+    rt.start()
+    seen = {}
+    for phase in template.phases:
+        assert rt.advance(phase.id, "test") or rt.phases.current().id == phase.id
+        seen[phase.id] = "condense-phase-summary" in rt.host._active
+    return seen
+
+
+def test_phase_summary_instance_is_active_in_interviews_and_frame_only(tmp_path):
+    seen = _active_in_each_phase(tmp_path)
+    assert {p for p, on in seen.items() if on} == {"interviews", "frame"}

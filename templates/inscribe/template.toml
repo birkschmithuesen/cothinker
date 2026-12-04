@@ -264,13 +264,16 @@ format = "production"
 state_scope = "group"
 mode = "interview"
 # One package, a second template entry (ADR 0029): the summary of the
-# interviews phase, shown when the group enters the next phase.
+# interviews phase, written when the group leaves it. The entry is listed in
+# `interviews` (it collects the turns) and in `frame` (it sees the phase
+# event that ends the interviews).
 [[blocks]]
 id = "condense-phase-summary"
 block = "condense"
 format = "production"
 state_scope = "group"
 mode = "phase-summary"
+summary_of = "interviews"
 [[blocks]]
 id = "interview-round"
 format = "production"
@@ -308,7 +311,7 @@ id = "interviews"
 format = "production"
 titles = { en = "Interviews", de = "Interviews" }
 goal = { en = "Conduct the interviews, summarise the material." }
-blocks = ["interview-round", "condense", "quote-anchoring", "conversation-agent", "status-line"]
+blocks = ["interview-round", "condense", "condense-phase-summary", "quote-anchoring", "conversation-agent", "status-line"]
 surfaces = ["inscribe-production"]
 enter_when = ["group"]
 

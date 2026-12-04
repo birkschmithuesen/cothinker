@@ -190,6 +190,8 @@ class CondenseBlock:
         self._phase_segments: list = []
         self._phase_summary_kind: str = "phase"
         self._phase_heading: str = "Summary:"
+        self._summary_of: Optional[str] = None
+        self._in_summary_phase: bool = True
 
     def start(self, ctx: BlockContext, config: Mapping[str, object]) -> None:
         """`config["prompt"]` (template.toml) is the prompt path with a `{lang}`
@@ -227,6 +229,9 @@ class CondenseBlock:
                             if self._phase_summary_kind == "discussion"
                             else ps.load_phase_prompt(ctx.language))
             self._phase_segments = []
+            summary_of = config.get("summary_of")
+            self._summary_of = str(summary_of) if summary_of else None
+            self._in_summary_phase = True
             self._sweep_every_s = float(config.get("sweep_every_s", DEFAULT_SWEEP_EVERY_S))
             self._last_sweep_at = ctx.clock()
         else:
@@ -355,9 +360,15 @@ class CondenseBlock:
             "mode": "interview", "summary": res.summary, "findings": findings}}),)
 
     def _on_phase_summary_event(self, ev: CoreEvent) -> Sequence[CoreEvent]:
+        if ev.kind == "phase" and self._summary_of is not None:
+            leaving = ev.payload.get("from") == self._summary_of
+            self._in_summary_phase = ev.payload.get("to") == self._summary_of
+            if leaving and self._phase_segments:
+                return self._evaluate_phase_summary(self._ctx.clock())
+            return ()
         if ev.kind == "segment":
             text = str(ev.payload.get("text", "")).strip()
-            if text:
+            if text and self._in_summary_phase:
                 self._phase_segments.append({"id": ev.payload.get("id"), "text": text})
             return ()
         if ev.kind == "tick" and self._phase_segments and self._due(ev.payload.get("at", self._ctx.clock())):
