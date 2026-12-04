@@ -26,4 +26,4 @@ jobs:
         run: cd stt && python -m pytest -q -rf --junitxml=junit-stt.xml
       - name: annotate stt failures
         if: failure() && steps.pytest_stt.outcome == 'failure'
-        run: python tools/ci/junit_annotations.py stt/junit-stt.xml
+        run: python tools/ci/junit_annotations.py --prefix stt/ stt/junit-stt.xml

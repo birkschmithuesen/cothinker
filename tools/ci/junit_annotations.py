@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Print failed/errored junit.xml test cases as GitHub ``::error`` annotations.
 
-Usage: junit_annotations.py <junit.xml>
+Usage: junit_annotations.py [--prefix <dir>/] <junit.xml>
+
+--prefix is prepended to the ``file=`` property only (for pytest runs started in
+a subdirectory, whose junit paths are relative to it); the title stays the node id.
 
 CI job logs are not always downloadable; annotations are readable through the
 check-runs API. Stdlib only. Never fails the step: a missing or unparseable
@@ -35,7 +38,7 @@ def _split_classname(classname: str):
     return ("/".join(module) + ".py" if module else ""), classes
 
 
-def _annotation(case: ET.Element, problem: ET.Element) -> str:
+def _annotation(case: ET.Element, problem: ET.Element, prefix: str = "") -> str:
     name = case.get("name", "")
     path = case.get("file") or ""
     classes = []
@@ -46,13 +49,13 @@ def _annotation(case: ET.Element, problem: ET.Element) -> str:
     msg = msg[:MAX_MESSAGE]
     props = []
     if path:
-        props.append(f"file={_esc_prop(path)}")
+        props.append(f"file={_esc_prop(prefix + path)}")
         props.append(f"line={_esc_prop(case.get('line') or '1')}")
     props.append(f"title={_esc_prop(nodeid)}")
     return f"::error {','.join(props)}::{_esc_data(msg)}"
 
 
-def annotations(path: str) -> list:
+def annotations(path: str, prefix: str = "") -> list:
     root = ET.parse(path).getroot()
     found = []
     for case in root.iter("testcase"):
@@ -61,20 +64,24 @@ def annotations(path: str) -> list:
             problem = case.find("error")
         if problem is not None:
             found.append((case, problem))
-    lines = [_annotation(c, p) for c, p in found[:MAX_ANNOTATIONS]]
+    lines = [_annotation(c, p, prefix) for c, p in found[:MAX_ANNOTATIONS]]
     if len(found) > MAX_ANNOTATIONS:
         lines.append(f"::warning::{len(found) - MAX_ANNOTATIONS} more failures not shown")
     return lines
 
 
 def main(argv) -> int:
-    if len(argv) != 2:
-        print("::warning::junit_annotations: usage: junit_annotations.py <junit.xml>")
+    args = list(argv[1:])
+    prefix = ""
+    if len(args) == 3 and args[0] == "--prefix":
+        prefix, args = args[1], args[2:]
+    if len(args) != 1:
+        print("::warning::junit_annotations: usage: junit_annotations.py [--prefix <dir>/] <junit.xml>")
         return 0
     try:
-        lines = annotations(argv[1])
+        lines = annotations(args[0], prefix)
     except (OSError, ET.ParseError) as exc:
-        print(f"::warning::junit_annotations: cannot read {_esc_data(argv[1])}: {_esc_data(str(exc))}")
+        print(f"::warning::junit_annotations: cannot read {_esc_data(args[0])}: {_esc_data(str(exc))}")
         return 0
     for line in lines:
         print(line)
