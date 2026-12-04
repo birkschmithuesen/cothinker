@@ -1,0 +1,201 @@
+"""Level 3 (ADR 0022) of issue #314: two headless browsers on two screen
+names, one order each, a screenshot of each.
+
+Real: the contract app with its content route, the actions spool and
+reader, the block host with the real `screens` block, the call lane, the
+real page in two separate Chromium instances (separate browsers, separate
+cookies, different viewports). Fake: the agent, which answers with a fixed
+text per order (`tests/screens_harness.py`).
+
+Screenshots go to `$COTHINKER_SCREENSHOT_DIR` when set, else to the test's
+temp folder.
+
+    python3 -m pytest -q surfaces/screens/tests/test_screens_browsers.py
+"""
+from __future__ import annotations
+
+import os
+import threading
+import time
+from pathlib import Path
+
+import pytest
+from playwright.sync_api import sync_playwright
+
+from surfaces.contract.check import _ServerThread, _StaticServerThread
+from tests.screens_harness import Session, fence
+
+SURFACE_DIR = Path(__file__).resolve().parents[1]
+SETTLE_S = 10.0
+
+BIG_TEXT = """<!doctype html><title>Big sentence</title>
+<style>html,body{margin:0;height:100%;display:flex;align-items:center;justify-content:center;
+background:#102a43;color:#fff;font:700 9vw/1.1 sans-serif;text-align:center}</style>
+<body><p>Friday we ship.</p></body>"""
+
+DIAGRAM = """<!doctype html><title>Flow</title>
+<style>html,body{margin:0;height:100%;background:#fff;font:600 4vw sans-serif}svg{width:100%;height:100%}</style>
+<svg viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg">
+<rect x="100" y="40" width="200" height="80" rx="12" fill="#2f6f4f"/>
+<text x="200" y="90" fill="#fff" text-anchor="middle" font-size="28">Listen</text>
+<path d="M200 120v100" stroke="#333" stroke-width="6"/>
+<rect x="100" y="220" width="200" height="80" rx="12" fill="#a8541f"/>
+<text x="200" y="270" fill="#fff" text-anchor="middle" font-size="28">Decide</text>
+<path d="M200 300v100" stroke="#333" stroke-width="6"/>
+<rect x="100" y="400" width="200" height="80" rx="12" fill="#1f4f8f"/>
+<text x="200" y="450" fill="#fff" text-anchor="middle" font-size="28">Show</text></svg>"""
+
+# Everything an agent page could try; it reports through postMessage to its
+# parent (the one channel the sandbox leaves open).
+PROBE = """<!doctype html><title>probe</title><body><script>
+const r = {violations: []};
+document.addEventListener("securitypolicyviolation", e => r.violations.push(e.violatedDirective));
+try { r.cookie = "read:" + document.cookie; } catch (e) { r.cookie = "blocked:" + e.name; }
+try { r.parent = "read:" + parent.document.title; } catch (e) { r.parent = "blocked:" + e.name; }
+try { r.storage = "read:" + localStorage.length; } catch (e) { r.storage = "blocked:" + e.name; }
+const img = new Image(); img.src = "http://127.0.0.1:9/pixel.png";
+fetch("/snapshot").then(() => { r.fetch = "reached"; }).catch(() => { r.fetch = "blocked"; })
+  .finally(() => setTimeout(() => parent.postMessage(r, "*"), 300));
+</script></body>"""
+
+
+@pytest.fixture
+def running(tmp_path):
+    session = Session(tmp_path)
+    stop = threading.Event()
+
+    def pump():
+        while not stop.is_set():
+            session.reader.poll()
+            time.sleep(0.15)
+
+    thread = threading.Thread(target=pump, daemon=True)
+    thread.start()
+    api = _ServerThread(session.app(cors_origins=["*"]))
+    static = _StaticServerThread(SURFACE_DIR)
+    api_base, static_base = api.start(), static.start()
+    yield session, f"{static_base}/index.html?api={api_base}/&name="
+    stop.set()
+    thread.join(timeout=2)
+    api.stop()
+    static.stop()
+
+
+def _open(playwright, url, width, height):
+    browser = playwright.chromium.launch(headless=True)
+    context = browser.new_context(viewport={"width": width, "height": height})
+    page = context.new_page()
+    page.route("**/fonts/*.woff2", lambda r: r.fulfill(status=200, content_type="font/woff2", body=b""))
+    page.console_log = []
+    page.on("console", lambda m: page.console_log.append(f"{m.type}: {m.text}"))
+    page.on("pageerror", lambda e: page.console_log.append(f"pageerror: {e}"))
+    page.goto(url)
+    return browser, page
+
+
+def _wait_connected(session, names):
+    deadline = time.monotonic() + SETTLE_S
+    while time.monotonic() < deadline:
+        if {s["name"] for s in session.blocks.get("screens").connected()} >= set(names):
+            return
+        time.sleep(0.1)
+    raise AssertionError(f"screens not connected: {session.blocks.get('screens').connected()}")
+
+
+def _content_text(page):
+    """The text the agent's page shows; None while the screen shows none."""
+    if page.get_attribute("#content", "src") is None:
+        return None
+    try:
+        return page.frame_locator("#content").locator("body").inner_text(timeout=1000)
+    except Exception:       # noqa: BLE001 -- still loading
+        return ""
+
+
+def _wait_text(page, expected, session=None):
+    deadline = time.monotonic() + SETTLE_S
+    while time.monotonic() < deadline:
+        if expected in (_content_text(page) or ""):
+            return
+        time.sleep(0.1)
+    raise AssertionError(
+        f"{expected!r} not shown; got {_content_text(page)!r}; frames "
+        f"{[f.url for f in page.frames]}; console {page.console_log}; "
+        f"dom {page.evaluate('document.body.innerHTML')[:600]}; "
+        f"shown {session.blocks.get('screens')._shown if session else None}; "
+        f"logs {session.logs[-8:] if session else None}")
+
+
+def test_two_browsers_two_screens_one_order_each(running, tmp_path):
+    session, url = running
+    shots = Path(os.environ.get("COTHINKER_SCREENSHOT_DIR") or tmp_path / "shots")
+    shots.mkdir(parents=True, exist_ok=True)
+    with sync_playwright() as pw:
+        left_browser, left = _open(pw, url + "wall-left", 1920, 1080)
+        right_browser, right = _open(pw, url + "wall-right", 1080, 1920)
+        try:
+            _wait_connected(session, ["wall-left", "wall-right"])
+            lines = session.blocks.get("screens").screen_lines()
+            assert lines == [
+                "wall-left: 1920x1080 landscape, showing nothing",
+                "wall-right: 1080x1920 portrait, showing nothing"]
+
+            session.order("Left wall is yours.\n" + fence("wall-left", BIG_TEXT))
+            _wait_text(left, "Friday we ship.", session)
+            assert _content_text(right) is None          # the other screen did not move
+            left.screenshot(path=str(shots / "wall-left.png"))
+
+            session.order("Portrait wall.\n" + fence("wall-right", DIAGRAM))
+            _wait_text(right, "Listen")
+            assert "Friday we ship." in _content_text(left)    # untouched by the second order
+            right.screenshot(path=str(shots / "wall-right.png"))
+        finally:
+            left_browser.close()
+            right_browser.close()
+    assert session.blocks.get("screens")._shown["wall-left"]["revision"] == 1
+    assert session.blocks.get("screens")._shown["wall-right"]["revision"] == 1
+    assert (shots / "wall-left.png").stat().st_size > 1000
+    assert (shots / "wall-right.png").stat().st_size > 1000
+
+
+def test_all_reaches_both_browsers_with_one_start_time(running):
+    session, url = running
+    with sync_playwright() as pw:
+        left_browser, left = _open(pw, url + "wall-left", 1280, 720)
+        right_browser, right = _open(pw, url + "wall-right", 720, 1280)
+        try:
+            _wait_connected(session, ["wall-left", "wall-right"])
+            session.order(fence("all", BIG_TEXT))
+            _wait_text(left, "Friday we ship.", session)
+            _wait_text(right, "Friday we ship.")
+            starts = {p.get_attribute("#content", "src").split("#start=")[1]
+                      for p in (left, right)}
+            assert len(starts) == 1, starts
+        finally:
+            left_browser.close()
+            right_browser.close()
+
+
+def test_agent_html_cannot_read_cookies_the_parent_the_api_or_call_out(running):
+    session, url = running
+    with sync_playwright() as pw:
+        browser, page = _open(pw, url + "floor", 1024, 768)
+        try:
+            page.evaluate("""() => { window.__probe = null;
+              window.addEventListener('message', e => { window.__probe = e.data; }); }""")
+            _wait_connected(session, ["floor"])
+            session.order(fence("floor", PROBE))
+            deadline = time.monotonic() + SETTLE_S
+            probe = None
+            while time.monotonic() < deadline and probe is None:
+                probe = page.evaluate("() => window.__probe")
+                time.sleep(0.1)
+        finally:
+            browser.close()
+    assert probe is not None, "the probe page never reported"
+    assert probe["cookie"].startswith("blocked:"), probe
+    assert probe["parent"].startswith("blocked:"), probe
+    assert probe["storage"].startswith("blocked:"), probe
+    assert probe["fetch"] == "blocked", probe
+    assert "connect-src" in probe["violations"], probe
+    assert "img-src" in probe["violations"], probe

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<!--
+  CoThinker screens (issue #314; ADR 0019 surface contract): one fullscreen
+  browser the agent fills with HTML, on order only. Open /screens/<name>/
+  (e.g. wall-left, wall-right, floor). Uses only GET /snapshot, GET /events
+  (SSE) and POST /actions from the `?api=` base, plus the sandboxed content
+  route /screens/<name>/content.
+
+  The agent's HTML runs in the iframe below. Its sandbox is `allow-scripts`
+  and NEVER `allow-same-origin`: the content gets an opaque origin, so it
+  cannot read this page's cookies or call the API as the page. The content
+  route adds a CSP without network access (surfaces/screens/sandbox.py).
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CoThinker – Screen</title>
+  <link rel="icon" href="favicon.ico">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <iframe id="content" sandbox="allow-scripts" referrerpolicy="no-referrer" title="" hidden></iframe>
+  <main id="waiting">
+    <p id="screen-name"></p>
+    <p id="screen-size"></p>
+    <p id="screen-hint"></p>
+    <button type="button" id="fullscreen-button"></button>
+  </main>
+</body>
+</html>
