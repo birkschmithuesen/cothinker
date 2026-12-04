@@ -1,0 +1,8 @@
+{
+  "transcripts": [
+    {"id": "iv-1", "name": "Morning chat",
+     "text": "# Interview: Morning chat\n\n**Ada:** Tell me about the hall.\n**Ben:** It used to be a school.\n"},
+    {"id": "iv-2", "name": "Evening notes",
+     "text": "# Interview: Evening notes\n\n**Cleo:** I remember the bells.\n"}
+  ]
+}

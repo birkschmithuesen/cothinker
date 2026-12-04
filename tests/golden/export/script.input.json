@@ -1,0 +1,12 @@
+{
+  "piece": {
+    "title": "The Quiet Hour",
+    "frame": {"place": "a community hall", "time": "dusk"},
+    "cast": [{"id": "c1", "name": "Ada"}, {"id": "c2", "name": "Ben"}],
+    "scenes": [
+      {"order": 1, "title": "Arrival", "text": {"en": "ADA: We made it.\nBEN: Just in time."}},
+      {"order": 2, "title": "The Letter", "text": {}}
+    ]
+  },
+  "language": "en"
+}
