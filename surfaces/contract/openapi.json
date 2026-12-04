@@ -1891,6 +1891,40 @@
             "title": "Speaker",
             "type": "string"
           },
+          "speaker_confidence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Embedding cosine of this line's audio against the best-matching enrolled voice, exactly as measured (ADR 0030); `None` when no cosine was measured for it.",
+            "examples": [
+              0.4137
+            ],
+            "title": "Speaker Confidence"
+          },
+          "speaker_source": {
+            "anyOf": [
+              {
+                "enum": [
+                  "embedding",
+                  "label"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where the speaker name came from: `embedding` (voice similarity), `label` (diarization or LLM attribution, no number); `None` when not attributed.",
+            "examples": [
+              "embedding"
+            ],
+            "title": "Speaker Source"
+          },
           "started_at": {
             "description": "Wall-clock label of when the line started.",
             "examples": [
@@ -1925,6 +1959,40 @@
             ],
             "title": "Speaker",
             "type": "string"
+          },
+          "speaker_confidence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Embedding cosine of this line's audio against the best-matching enrolled voice, exactly as measured (ADR 0030); `None` when no cosine was measured for it.",
+            "examples": [
+              0.4137
+            ],
+            "title": "Speaker Confidence"
+          },
+          "speaker_source": {
+            "anyOf": [
+              {
+                "enum": [
+                  "embedding",
+                  "label"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where the speaker name came from: `embedding` (voice similarity), `label` (diarization or LLM attribution, no number); `None` when not attributed.",
+            "examples": [
+              "embedding"
+            ],
+            "title": "Speaker Source"
           },
           "started_at": {
             "default": "",

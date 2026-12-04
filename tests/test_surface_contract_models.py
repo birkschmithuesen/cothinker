@@ -240,3 +240,33 @@ def test_view_intent_union_accepts_listen_kind():
         "opened_by": None, "closes_in_s": None, "last_close": None,
     })
     assert isinstance(listen_intent, ListenIntent)
+
+
+def test_speaker_attribution_fields_are_optional_and_default_to_none():
+    """issue #313, ADR 0030: additive -- a line or partial built without them
+    still validates, and the value is None, never a guessed default."""
+    from surfaces.contract.models import TranscriptPartialIntent, TranscriptPartialSnapshot
+
+    line = TranscriptLine(started_at="2026-11-23T09:00:00+01:00", text="hi")
+    assert line.speaker_confidence is None and line.speaker_source is None
+    snap = TranscriptPartialSnapshot()
+    assert snap.speaker_confidence is None and snap.speaker_source is None
+    intent = TranscriptPartialIntent(id="transcript:partial", turn_id="t", text="x", started_at="")
+    assert intent.speaker_confidence is None and intent.speaker_source is None
+
+
+def test_speaker_attribution_fields_keep_a_measured_value_exactly():
+    from surfaces.contract.models import TranscriptPartialSnapshot
+
+    line = TranscriptLine(started_at="x", text="hi", speaker_confidence=0.4137, speaker_source="embedding")
+    assert line.speaker_confidence == 0.4137 and line.speaker_source == "embedding"
+    assert TranscriptLine(started_at="x", text="hi", speaker_confidence=0.0).speaker_confidence == 0.0
+    assert TranscriptPartialSnapshot(speaker_confidence=0.2, speaker_source="embedding").speaker_confidence == 0.2
+
+
+def test_speaker_source_rejects_an_unknown_value():
+    import pytest as _pytest
+    from pydantic import ValidationError
+
+    with _pytest.raises(ValidationError):
+        TranscriptLine(started_at="x", text="hi", speaker_source="guess")

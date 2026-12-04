@@ -238,6 +238,16 @@ class TranscriptPartialSnapshot(BaseModel):
     speaker: str = Field(default="", examples=["Tamar"])
     text: str = Field(default="", examples=["Let's park the vendor q"])
     started_at: str = Field(default="", examples=["2026-11-23T09:14:02+01:00"])
+    speaker_confidence: float | None = Field(
+        default=None,
+        description="Embedding cosine of this line's audio against the best-matching enrolled voice, exactly as"
+        " measured (ADR 0030); `None` when no cosine was measured for it.",
+        examples=[0.4137])
+    speaker_source: Literal["embedding", "label"] | None = Field(
+        default=None,
+        description="Where the speaker name came from: `embedding` (voice similarity), `label` (diarization or"
+        " LLM attribution, no number); `None` when not attributed.",
+        examples=["embedding"])
 
 
 class ListenSnapshot(BaseModel):
@@ -342,6 +352,16 @@ class TranscriptLine(BaseModel):
     speaker: str = Field(default="", description="Who said it; empty when attribution is unsure.", examples=["Tamar"])
     started_at: str = Field(description="Wall-clock label of when the line started.", examples=["2026-11-23T09:14:02+01:00"])
     text: str = Field(description="The transcribed text.", examples=["Let's park the vendor question for now."])
+    speaker_confidence: float | None = Field(
+        default=None,
+        description="Embedding cosine of this line's audio against the best-matching enrolled voice, exactly as"
+        " measured (ADR 0030); `None` when no cosine was measured for it.",
+        examples=[0.4137])
+    speaker_source: Literal["embedding", "label"] | None = Field(
+        default=None,
+        description="Where the speaker name came from: `embedding` (voice similarity), `label` (diarization or"
+        " LLM attribution, no number); `None` when not attributed.",
+        examples=["embedding"])
 
 
 class Task(BaseModel):
@@ -656,6 +676,16 @@ class TranscriptPartialIntent(BaseModel):
     speaker: str = Field(default="", description="Who is talking; empty when attribution is unsure.", examples=["Tamar"])
     text: str = Field(description="The tentative text so far; empty once the final for this turn_id has landed.", examples=["Let's park the vendor q"])
     started_at: str = Field(description="Wall-clock label of when this turn started.", examples=["2026-11-23T09:14:02+01:00"])
+    speaker_confidence: float | None = Field(
+        default=None,
+        description="Embedding cosine of this line's audio against the best-matching enrolled voice, exactly as"
+        " measured (ADR 0030); `None` when no cosine was measured for it.",
+        examples=[0.4137])
+    speaker_source: Literal["embedding", "label"] | None = Field(
+        default=None,
+        description="Where the speaker name came from: `embedding` (voice similarity), `label` (diarization or"
+        " LLM attribution, no number); `None` when not attributed.",
+        examples=["embedding"])
 
 
 class TasksIntent(BaseModel):
