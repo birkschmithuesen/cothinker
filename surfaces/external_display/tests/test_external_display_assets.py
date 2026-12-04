@@ -61,6 +61,18 @@ def test_font_route_rejects_traversal_and_missing(prefix, tmp_path):
     assert client.get(base + "OK.woff2").status_code == 404
 
 
+@pytest.mark.parametrize("prefix", ["wall", "floor", "room"])
+@pytest.mark.parametrize("name", ["secret.txt", "ok.woff2.txt", "UP.WOFF2", "up.woff2.bak"])
+def test_font_route_refuses_existing_files_that_fail_the_name_rule(prefix, name, tmp_path):
+    # Every name here EXISTS in font_dir, so only the FONT_ASSET check can refuse it.
+    (tmp_path / name).write_bytes(b"SECRET")
+    (tmp_path / "ok.woff2").write_bytes(b"wOF2")
+    client = TestClient(create_app(ExternalDisplay(None, default_layout()),
+                                   token=TOKEN, font_dir=tmp_path))
+    assert (tmp_path / name).is_file()
+    assert client.get(f"/{prefix}/static/fonts/{name}").status_code == 404
+
+
 def _demo_module():
     spec = importlib.util.spec_from_file_location(
         "build_floor_demo", REPO / "scripts" / "build-floor-demo.py")
