@@ -214,7 +214,7 @@ note = "ported; comments with internal references dropped, instance wording move
 
 [[file]]
 path = "surfaces/external_display/static/wall.js"
-sha256 = "1e6e24ec173ad1228d00d1a52c5ce038f4a1bff4818b2b9f71917e63b9237809"
+sha256 = "913b8d62a08fcbd78c74f88fc91d8ba754d630b5ed9869a71a8cbed905dfcec4"
 reviewed = true
 note = "ported; comments with internal references dropped, instance wording moved to content"
 

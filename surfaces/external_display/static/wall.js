@@ -330,9 +330,10 @@ function hintObstacleBox() {
   const w = Math.min(measureHintWidth(currentHint, fontPx), W);
   return { cx: W / 2, cy: hintCentrePx(), halfW: w / 2, halfH: fontPx * 0.6 };
 }
-// Measured in the hint's OWN font (the heading font at 800 + its tracking, wall-theme.css
-// .wall-hint), never measureWidth()'s quote font -- Unbounded runs much wider than
-// the quote face, so fitting with the quote font let long hints overflow the wall.
+// Measured in the hint's OWN computed font (the heading font at weight 800 plus its
+// tracking, wall-theme.css .wall-hint), never measureWidth()'s default quote font -- the
+// two faces differ in width, so fitting with the quote font could let long hints overflow
+// the wall.
 function measureHintWidth(text, fontPx) {
   const cs = getComputedStyle(hintEl);
   return measureWidth(text, fontPx, { fontFamily: cs.fontFamily, fontWeight: cs.fontWeight,
