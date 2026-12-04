@@ -72,7 +72,7 @@ class _SilentImageGeneration:
 
 def _room(tmp_path: Path, load=load_block) -> Room:
     room = Room(template=load_template(TEMPLATE, "workshop"), run_dir=tmp_path, tables=("01",),
-                secret="test-secret", base_url="https://example.invalid",
+                secret="test-secret", base_url="https://example.invalid",  # pragma: allowlist secret
                 log=lambda line: None, load=load)
     room.start()
     return room

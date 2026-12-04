@@ -147,7 +147,7 @@ def test_poster_waits_for_image(tmp_path):
 
 
 def test_poster_route_serves_artefact(tmp_path):
-    secret = "test-secret"
+    secret = "test-secret"  # pragma: allowlist secret
     room = Room(template=load_template(TEMPLATE, "workshop"), run_dir=tmp_path, tables=("01",),
                secret=secret, base_url="https://example.invalid", log=lambda line: None)
     client = TestClient(create_app(room))
