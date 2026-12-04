@@ -1,0 +1,11 @@
+{
+  "order": ["P1", "P2"],
+  "current": null,
+  "speaking": null,
+  "started_at": null,
+  "per_person_s": 60.0,
+  "done": ["P1", "P2"],
+  "skipped": [],
+  "stt": {"P1": "STT ok (2 words)", "P2": "no text"},
+  "stt_tick": {"P1": "✓", "P2": "·"}
+}
