@@ -25,7 +25,8 @@ from lanes import LaneQueue  # noqa: E402
 from stage_state import StageState  # noqa: E402
 
 ENV = ("COTHINKER_AGENT", "COTHINKER_AGENT_CALL", "COTHINKER_AGENT_URL",
-       "COTHINKER_AGENT_KEY_ENV", "API_SERVER_KEY", "COTHINKER_EXTRA_DIRS")
+       "COTHINKER_AGENT_KEY_ENV", "API_SERVER_KEY", "COTHINKER_EXTRA_DIRS",
+       "COTHINKER_CALL_LANE_CONTINUOUS")
 
 
 @pytest.fixture(autouse=True)
@@ -75,3 +76,35 @@ def test_the_call_lane_follows_the_seam_when_asked(monkeypatch, tmp_path):
     lane = _build(tmp_path, seam).call_lane
     assert not isinstance(lane, LaneQueue)
     assert type(lane).__module__ == agent_lane.__name__
+
+
+def test_the_continuous_setting_is_off_by_default(tmp_path):
+    lane = _build(tmp_path, None)
+    assert lane.continuous is False
+
+
+def test_the_continuous_setting_turns_the_mode_on_and_keeps_worker_history(
+        monkeypatch, tmp_path):
+    monkeypatch.setenv("COTHINKER_CALL_LANE_CONTINUOUS", "1")
+    args = SimpleNamespace()
+    lane = consumer.build_lanes(
+        args, lambda *a, **k: None,
+        call_command=["w", "--no-history", "--x"], session_id="s",
+        project_agenda="P", state=StageState(), writer=SimpleNamespace(),
+        folder=tmp_path, path=tmp_path / "p.md", seam=None)
+    assert lane.continuous is True
+    # One worker session for the whole meeting: its history must be read.
+    assert lane.call_lane.worker.command == ["w", "--x"]
+
+
+def test_the_continuous_mode_reads_the_protocols_raw_transcript(
+        monkeypatch, tmp_path):
+    monkeypatch.setenv("COTHINKER_CALL_LANE_CONTINUOUS", "1")
+    protocol = tmp_path / "p.md"
+    protocol.write_text("# T\n\n## Rohtranskript\n- **10:00** *Ana:* hello\n",
+                        encoding="utf-8")
+    lane = consumer.build_lanes(
+        SimpleNamespace(), lambda *a, **k: None, call_command=["w"],
+        session_id="s", project_agenda="P", state=StageState(),
+        writer=SimpleNamespace(), folder=tmp_path, path=protocol, seam=None)
+    assert lane._transcript_lines() == ["- **10:00** *Ana:* hello"]

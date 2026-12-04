@@ -108,7 +108,7 @@ from gateway.block_host_wiring import (build_session_blocks,  # noqa: E402
                                        wire_call_window, wire_meeting_chat)
 from shared.block_registry import load_from  # noqa: E402
 from shared.session_runtime import SessionRuntime  # noqa: E402
-from gateway.raw_transcript import MinutesFile  # noqa: E402
+from gateway.raw_transcript import MinutesFile, read_raw_lines  # noqa: E402
 from blocks.minutes_document import MinutesDocumentBlock  # noqa: E402
 from blocks.minutes_document import minutes as minutes_block  # noqa: E402
 from gateway.stage_surface import StageSurface       # noqa: E402
@@ -2194,6 +2194,14 @@ def build_lanes(a, log: Callable[..., None], *, call_command: list,
         call_lane_factory = seam[0]
     extra_dirs = call_lane_mod.extra_dirs_from_env(
         os.environ.get("COTHINKER_EXTRA_DIRS", ""))
+    # Continuous mode (issue #312, COTHINKER_CALL_LANE_CONTINUOUS): one
+    # agent session for the whole meeting. A worker must then read its own
+    # session history back, so `--no-history` goes; the default (unset)
+    # keeps the rolling window exactly as before.
+    continuous = call_lane_mod.continuous_from_env(
+        os.environ.get(call_lane_mod.CONTINUOUS_ENV, ""))
+    if continuous:
+        call_command = [p for p in call_command if p != "--no-history"]
     return call_lane_mod.CallLane(
         call_command=call_command,
         call_session_id=f"{session_id}-call",
@@ -2201,6 +2209,8 @@ def build_lanes(a, log: Callable[..., None], *, call_command: list,
         call_paths=call_lane_mod.call_paths_text(folder, path, extra_dirs),
         image_dirs=stage_image_mod.allowed_dirs(folder, extra_dirs),
         call_lane_factory=call_lane_factory,
+        continuous=continuous,
+        transcript_lines=lambda: read_raw_lines(path),
         log=log)
 
 
