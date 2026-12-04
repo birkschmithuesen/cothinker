@@ -26,6 +26,7 @@ from pathlib import Path
 from fastapi import FastAPI, Request, WebSocket
 from fastapi.responses import PlainTextResponse, RedirectResponse, Response
 
+from surfaces.external_display.app import create_router as create_display_router
 from surfaces.inscribe_workshop.links import seat_url
 from surfaces.inscribe_workshop.room import TABLE_SIZE, Connection, Room
 from surfaces.inscribe_workshop.strings import render_strings_bytes
@@ -117,6 +118,10 @@ async def _writer(ws: WebSocket, sink: _Sink) -> None:
 
 def create_app(room: Room, *, static_dir: Path = STATIC_DIR, skin_dir: Path = SKIN_DIR) -> FastAPI:
     app = FastAPI(redirect_slashes=False, docs_url=None, redoc_url=None, openapi_url=None)
+
+    if room.display is not None:          # wall, floor and room, next to the phone app
+        app.include_router(create_display_router(
+            room.display, token=room.token or room.secret, instance=room.instance))
 
     @app.get("/s/{code}/{tok8}")
     def short_link(code: str, tok8: str) -> Response:
