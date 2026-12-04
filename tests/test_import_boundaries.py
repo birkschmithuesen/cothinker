@@ -35,9 +35,7 @@ REPO = Path(__file__).resolve().parents[1]
 # newly introduced, unlisted import is a violation.
 WORKSHOP_IMPORT_ALLOWLIST = frozenset({
     "shared/speechmatics.py",
-    "scripts/build-wall-demo.py",
     "scripts/measure-echo-rolling.py",
-    "scripts/render-floor-spot-png.py",
 })
 
 

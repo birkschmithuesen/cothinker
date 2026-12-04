@@ -1,0 +1,19 @@
+<!doctype html>
+<!-- CoThinker — surfaces/external_display. Copyright (C) 2026 Birk Schmithuesen — AGPL-3.0-only. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Floor</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #000; overflow: hidden; }
+  #floor-grid { position: absolute; left: 0; top: 0; }
+  #floor { position: absolute; left: 0; top: 0; }
+</style>
+<link rel="stylesheet" href="/floor/static/wall-theme.css">
+</head>
+<body>
+<canvas id="floor-grid"></canvas>
+<canvas id="floor"></canvas>
+<script type="module" src="/floor/static/floor.js"></script>
+</body>
+</html>
