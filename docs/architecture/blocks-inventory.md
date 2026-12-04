@@ -78,6 +78,7 @@ tables below are built from.
 | poster | Show + share | `blocks/poster/__init__.py`, `agent.py`, `poster.py` | core | 1× |
 | interview round (seats mode, recording) | Show + share | `blocks/interview_round/__init__.py` 228, `flow.py` 607, `seats.py` 144, `turns.py` 564, `recording.py` 95 — 1638 | one-day format | 1× |
 | intro round (mic check, role finding, introductions) | Workshop flow | `blocks/intro_round/__init__.py` 269, `intro.py` 177, `mic_check.py` 64, `roles.py` 89 — 599 | inscribe | 1× |
+| export (script, needs list, interview transcripts) | Show + share | `blocks/export/__init__.py`, `script.py`, `needs.py`, `transcripts.py`, `pdf.py` | core | 1× |
 
 **Reflect check:** all 12 of the blocks Birk confirmed for Reflect now have
 code in this repository — topic change, capture bullets, condense,
@@ -185,6 +186,7 @@ block:dramaturgy-checks      block — deterministic dramaturgy checks (mechanic
 block:interview-round        block — interview round, seats mode (turns, seat ring, question deck, start lock)
 block:capture-terms          block — capture terms (table mode: words, history, confirmations; board mode: long-format term board)
 block:intro-round            block — intro round (mic check, role finding, introductions)
+block:export                 block — export (stage script, needs list, interview transcripts)
 retire                       dropped by the target (decision 25 engines)
 ```
 
@@ -332,6 +334,11 @@ blocks/intro_round/__init__.py                                                  
 blocks/intro_round/intro.py                                                       block:intro-round
 blocks/intro_round/mic_check.py                                                   block:intro-round
 blocks/intro_round/roles.py                                                       block:intro-round
+blocks/export/__init__.py                                                         block:export
+blocks/export/script.py                                                          block:export
+blocks/export/needs.py                                                           block:export
+blocks/export/transcripts.py                                                     block:export
+blocks/export/pdf.py                                                             block:export
 gateway/agent_lane.py                                                             core:agent
 gateway/api_worker.py                                                             core:agent
 gateway/block_host_wiring.py                                                      core:session
