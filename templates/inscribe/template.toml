@@ -262,6 +262,15 @@ state_scope = "group"
 id = "condense"
 format = "production"
 state_scope = "group"
+mode = "interview"
+# One package, a second template entry (ADR 0029): the summary of the
+# interviews phase, shown when the group enters the next phase.
+[[blocks]]
+id = "condense-phase-summary"
+block = "condense"
+format = "production"
+state_scope = "group"
+mode = "phase-summary"
 [[blocks]]
 id = "interview-round"
 format = "production"
@@ -308,7 +317,7 @@ id = "frame"
 format = "production"
 titles = { en = "Frame", de = "Rahmen" }
 goal = { en = "Invent freely: where it is set, who is in it, what happens." }
-blocks = ["piece-model", "characters", "forms-styles", "write-text", "choice-list", "conversation-agent", "status-line"]
+blocks = ["piece-model", "characters", "forms-styles", "write-text", "choice-list", "condense-phase-summary", "conversation-agent", "status-line"]
 surfaces = ["inscribe-production"]
 enter_when = ["group"]
 
