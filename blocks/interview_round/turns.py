@@ -95,8 +95,6 @@ def valid_pick(msg: Mapping, round_id: str, option_ids: Sequence[str]) -> Option
 
 class Turns:
     def __init__(self, cfg: TableConfig, now: Callable[[], float], block_id: str) -> None:
-        if cfg.questions is None:
-            raise ValueError("interview round needs question data")
         self.cfg = cfg
         self.now = now
         self.block_id = block_id
@@ -135,8 +133,12 @@ class Turns:
 
     # --- helpers -------------------------------------------------------------
     def _new_flow(self) -> Flow:
-        deck = QuestionDeck.from_data(self.cfg.questions, language=self.cfg.language,
-                                      known_role_ids=self._role_ids or None)
+        if self.cfg.questions is None:
+            # no question data: turns and seats run, the deck is simply empty
+            deck = QuestionDeck.from_data({"roles": {}, "generic": []})
+        else:
+            deck = QuestionDeck.from_data(self.cfg.questions, language=self.cfg.language,
+                                          known_role_ids=self._role_ids or None)
         flow = Flow(deck, self.now, laps=self.cfg.laps, max_s=self.cfg.max_s,
                     ring_order=self._ring_order, persons=self.persons)
         self._clock_sent = False
@@ -281,6 +283,8 @@ class Turns:
         self._push("seats", self._seats_payload())
 
     def _emit_questions(self) -> None:
+        if self.cfg.questions is None:
+            return                      # no question data: no question round to show
         self._push("questions", self.flow.round.payload())
 
     def _record_holder(self) -> None:
