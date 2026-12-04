@@ -1,0 +1,10 @@
+{
+  "cases": [
+    {"name": "sets_deck", "deck": "sets", "config": {"start_seat": 1},
+     "steps": [["hello", 1], ["hello", 2], ["hello", 3], ["hello", 4], ["hello", 5], ["enter"],
+               ["pick", 1], ["done"], ["done"], ["done"], ["done"], ["done"], ["done"], ["swipe"], ["done"], ["pick", 0], ["swipe"]]},
+    {"name": "roles_deck", "deck": "roles", "config": {"start_seat": 1},
+     "steps": [["hello", 1], ["hello", 2], ["hello", 3], ["hello", 4], ["hello", 5], ["enter"],
+               ["pick", 0], ["done"], ["done"], ["done"], ["done"], ["done"], ["done"], ["done"]]}
+  ]
+}

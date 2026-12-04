@@ -154,6 +154,13 @@ WIRE: list[WireRule] = [
     WireRule("setting:hint", "setting_hint", _setting_hint_rule),
     WireRule("setting:check", "setting_check", _setting_check_rule),
     WireRule("condense:", "condense", _condense_rule),
+    # interview-round: payload passthrough. Its `seats` and `start_lock` intents
+    # get no rule: the surface owns those message types (SURFACE_TYPES). The
+    # block's rotated start seat (the `start_seat` of its `seats` intent) is
+    # therefore not forwarded to the phones yet; follow-up.
+    WireRule("turn", "turn", lambda intent, wire: dict(intent.payload)),
+    WireRule("questions", "questions", lambda intent, wire: dict(intent.payload)),
+    WireRule("picked", "picked", lambda intent, wire: dict(intent.payload)),
 ]
 
 

@@ -75,6 +75,7 @@ tables below are built from.
 | choice list (generic tap list) | Show + share | `blocks/choice_list/__init__.py`, `views.py` | core | 1× |
 | setting round (block round, model answer, setting check, hint) | Agent behaviour | `blocks/setting_round/round.py`, `answer.py`, `check.py`, `__init__.py` | InScribe Workshop | 1× |
 | feedback round (one-day format's Feedback cue) | Capture | `blocks/feedback_round/__init__.py` 188 | InScribe | 1× |
+| interview round (seats mode) | Show + share | `blocks/interview_round/__init__.py` 179, `flow.py` 607, `seats.py` 144, `turns.py` 564 — 1494 | one-day format | 1× |
 
 **Reflect check:** all 12 of the blocks Birk confirmed for Reflect now have
 code in this repository — topic change, capture bullets, condense,
@@ -175,6 +176,7 @@ block:setting-round          block — setting round (block round, model answer,
 block:feedback-round         block — feedback round (one-day format's Feedback cue)
 block:dramaturgy-checks      block — deterministic dramaturgy checks (mechanics, card fidelity, quote evidence)
 block:capture-terms          block — capture terms (table mode: words, history, confirmations)
+block:interview-round        block — interview round, seats mode (turns, seat ring, question deck, start lock)
 retire                       dropped by the target (decision 25 engines)
 ```
 
@@ -298,6 +300,10 @@ blocks/setting_round/round.py                                                   
 blocks/condense/discussion.py                                                     block:condense
 blocks/condense/feedback.py                                                       block:condense
 blocks/feedback_round/__init__.py                                                 block:feedback-round
+blocks/interview_round/__init__.py                                                block:interview-round
+blocks/interview_round/flow.py                                                    block:interview-round
+blocks/interview_round/seats.py                                                   block:interview-round
+blocks/interview_round/turns.py                                                   block:interview-round
 gateway/agent_lane.py                                                             core:agent
 gateway/api_worker.py                                                             core:agent
 gateway/block_host_wiring.py                                                      core:session

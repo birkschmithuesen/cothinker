@@ -1,0 +1,352 @@
+{
+ "cases": {
+  "done_flushes_open_utterance": {
+   "steps": [
+    {
+     "op": [
+      "hello",
+      1
+     ],
+     "emitted": []
+    },
+    {
+     "op": [
+      "hello",
+      2
+     ],
+     "emitted": []
+    },
+    {
+     "op": [
+      "hello",
+      3
+     ],
+     "emitted": []
+    },
+    {
+     "op": [
+      "enter"
+     ],
+     "emitted": [
+      {
+       "type": "questions",
+       "payload": {
+        "question_id": "q-0",
+        "options": [
+         {
+          "id": "m1",
+          "text": "What starts your day?"
+         },
+         {
+          "id": "m2",
+          "text": "What do you check first?"
+         },
+         {
+          "id": "m3",
+          "text": "Who do you greet first?"
+         }
+        ],
+        "asker": null,
+        "interviewee": null,
+        "theme": "morning",
+        "last": false,
+        "role_id": null
+       }
+      },
+      {
+       "type": "questions",
+       "payload": {
+        "question_id": "q-1",
+        "options": [
+         {
+          "id": "m1",
+          "text": "What starts your day?"
+         },
+         {
+          "id": "m2",
+          "text": "What do you check first?"
+         },
+         {
+          "id": "m3",
+          "text": "Who do you greet first?"
+         }
+        ],
+        "asker": "P3",
+        "interviewee": "P1",
+        "theme": "morning",
+        "last": false,
+        "role_id": "R1"
+       }
+      },
+      {
+       "type": "turn",
+       "payload": {
+        "state": "answering",
+        "lap": 2,
+        "first": true,
+        "mic_open": false,
+        "person": "P1",
+        "expected_label": "Ada · Weaver",
+        "card": null,
+        "object": "a brass key",
+        "next_object": "a folded map",
+        "start_role": "Ada · Weaver",
+        "past_role_finding": true
+       }
+      },
+      {
+       "type": "turn",
+       "payload": {
+        "state": "answering",
+        "lap": 2,
+        "first": true,
+        "mic_open": false,
+        "person": "P1",
+        "expected_label": "Ada · Weaver",
+        "card": null,
+        "object": "a brass key",
+        "next_object": "a folded map",
+        "start_role": "Ada · Weaver",
+        "past_role_finding": true
+       }
+      }
+     ]
+    },
+    {
+     "op": [
+      "stt",
+      "final",
+      "I tell about my role",
+      "P1",
+      0.0,
+      2.0
+     ],
+     "emitted": []
+    },
+    {
+     "op": [
+      "stt",
+      "final",
+      "and what it means to me",
+      "P1",
+      2.0,
+      5.0
+     ],
+     "emitted": []
+    },
+    {
+     "op": [
+      "rows"
+     ],
+     "emitted": [],
+     "result": {
+      "rows": [],
+      "answer_ends": []
+     }
+    },
+    {
+     "op": [
+      "done"
+     ],
+     "emitted": [
+      {
+       "type": "turn",
+       "payload": {
+        "state": "pass_on",
+        "lap": 2,
+        "first": true,
+        "mic_open": false,
+        "person": "P1",
+        "expected_label": "Ada · Weaver",
+        "card": null,
+        "object": "a folded map",
+        "next_object": "a clay cup",
+        "start_role": "Ada · Weaver",
+        "past_role_finding": true
+       }
+      },
+      {
+       "type": "questions",
+       "payload": {
+        "question_id": "q-2",
+        "options": [
+         {
+          "id": "m4",
+          "text": "What do you carry along?"
+         },
+         {
+          "id": "m1",
+          "text": "What starts your day?"
+         },
+         {
+          "id": "m2",
+          "text": "What do you check first?"
+         }
+        ],
+        "asker": "P1",
+        "interviewee": "P2",
+        "theme": "morning",
+        "last": false,
+        "role_id": "R2"
+       }
+      },
+      {
+       "type": "turn",
+       "payload": {
+        "state": "answering",
+        "lap": 2,
+        "first": false,
+        "mic_open": false,
+        "person": "P2",
+        "expected_label": "Ben · Courier",
+        "card": null,
+        "object": "a folded map",
+        "next_object": "a clay cup",
+        "start_role": "Ada · Weaver",
+        "past_role_finding": true
+       }
+      }
+     ]
+    },
+    {
+     "op": [
+      "rows"
+     ],
+     "emitted": [],
+     "result": {
+      "rows": [
+       {
+        "person": "P1",
+        "text": "I tell about my role and what it means to me",
+        "between_turns": false
+       }
+      ],
+      "answer_ends": [
+       {
+        "question_id": "q-1",
+        "asker": "P3",
+        "interviewee": "P1",
+        "reason": "turn_done",
+        "n_finals": 1,
+        "n_words": 11
+       }
+      ]
+     }
+    },
+    {
+     "op": [
+      "stt",
+      "final",
+      "thanks for sharing",
+      "P2",
+      6.0,
+      8.0
+     ],
+     "emitted": []
+    },
+    {
+     "op": [
+      "done"
+     ],
+     "emitted": [
+      {
+       "type": "turn",
+       "payload": {
+        "state": "pass_on",
+        "lap": 2,
+        "first": false,
+        "mic_open": false,
+        "person": "P2",
+        "expected_label": "Ben · Courier",
+        "card": null,
+        "object": "a clay cup",
+        "next_object": "a brass key",
+        "start_role": "Ada · Weaver",
+        "past_role_finding": true
+       }
+      },
+      {
+       "type": "questions",
+       "payload": {
+        "question_id": "q-3",
+        "options": [
+         {
+          "id": "m3",
+          "text": "Who do you greet first?"
+         },
+         {
+          "id": "m4",
+          "text": "What do you carry along?"
+         },
+         {
+          "id": "m1",
+          "text": "What starts your day?"
+         }
+        ],
+        "asker": "P2",
+        "interviewee": "P3",
+        "theme": "morning",
+        "last": false,
+        "role_id": "R3"
+       }
+      },
+      {
+       "type": "turn",
+       "payload": {
+        "state": "answering",
+        "lap": 2,
+        "first": false,
+        "mic_open": false,
+        "person": "P3",
+        "expected_label": "Cleo · Gardener",
+        "card": null,
+        "object": "a clay cup",
+        "next_object": "a brass key",
+        "start_role": "Ada · Weaver",
+        "past_role_finding": true
+       }
+      }
+     ]
+    },
+    {
+     "op": [
+      "rows"
+     ],
+     "emitted": [],
+     "result": {
+      "rows": [
+       {
+        "person": "P1",
+        "text": "I tell about my role and what it means to me",
+        "between_turns": false
+       },
+       {
+        "person": "P2",
+        "text": "thanks for sharing",
+        "between_turns": false
+       }
+      ],
+      "answer_ends": [
+       {
+        "question_id": "q-1",
+        "asker": "P3",
+        "interviewee": "P1",
+        "reason": "turn_done",
+        "n_finals": 1,
+        "n_words": 11
+       },
+       {
+        "question_id": "q-2",
+        "asker": "P1",
+        "interviewee": "P2",
+        "reason": "turn_done",
+        "n_finals": 1,
+        "n_words": 3
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

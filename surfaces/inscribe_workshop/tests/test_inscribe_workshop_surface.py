@@ -183,7 +183,7 @@ def test_room_advance_moves_every_table(tmp_path):
 
     _play(room, golden, lines, check)
     assert seen and all(r == c and p == {r} for r, p, c in seen)
-    assert lines == golden["expected"]
+    assert lines == golden["expected_room"]
     runs = [tmp_path / "room"] + [tmp_path / "tables" / nn for nn in golden["config"]["tables"]]
     for run in runs:
         history = _history(run)
@@ -195,7 +195,7 @@ def test_room_back_returns_every_table(tmp_path):
     golden = _golden("phase_back")
     room, lines = _room(tmp_path, golden)
     _play(room, golden, lines)
-    assert lines == golden["expected"]
+    assert lines == golden["expected_room"]
     assert room.current_phase() == "5"
     assert room.table("01").runtime.phases.current().id == "5"
     assert room.room_runtime.phases.current().id == "5"
@@ -567,3 +567,15 @@ def test_states_toml_declares_every_cue_phone_state():
         assert 1 <= setup["seat"] <= 5
     assert not (REPO / "surfaces" / "inscribe_workshop" / "reference").exists()
     assert not [p for p in surface.rglob("*") if p.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp", ".gif"}]
+
+
+def test_interview_round_turn_intent_reaches_table_wire():
+    phases = _phase_ids()
+    table = TableWire("01", phases, start_from_desk=False)
+    payload = {"person": "P2", "at": 12.5}
+    intent = ViewIntent(id="turn", block="interview-round", kind="status",
+                        audience="room", payload=payload)
+    assert table.on_intent(intent) == [("turn", payload)]
+    seats = ViewIntent(id="seats", block="interview-round", kind="status",
+                       audience="room", payload={"connected": []})
+    assert table.on_intent(seats) == []
