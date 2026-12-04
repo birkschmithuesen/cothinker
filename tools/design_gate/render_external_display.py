@@ -69,7 +69,7 @@ def render_states(out_dir: Path, instance_dir: Path | None, states: list[str] | 
                 try:
                     view = row.get("view")
                     query = f"?t={launcher.TOKEN}" + (f"&view={view}" if view else "") + extra_query
-                    width, height = page_viewport(row["page"], layout)
+                    width, height = page_viewport(row["page"], layout, view)
                     page = browser.new_page(viewport={"width": width, "height": height})
                     page.goto(f"http://127.0.0.1:{port}/{row['page']}{query}")
                     page.wait_for_timeout(wait_ms)
