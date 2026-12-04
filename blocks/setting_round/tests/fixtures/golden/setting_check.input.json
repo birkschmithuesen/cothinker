@@ -1,0 +1,16 @@
+{
+  "description": "Four background check cycles against the same two questions: a successful answer, a failed call (first give-up fires), a second consecutive failure (no repeat give-up), then a successful revoke.",
+  "questions": [
+    {"id": "where", "text": "Where does the story take place?"},
+    {"id": "who", "text": "Who is in it?"}
+  ],
+  "params": {"check_s": 5.0, "min_new_words": 3, "answer_max_chars": 40},
+  "cycles": [
+    {"at": 0.0, "word_count": 5, "ok": true,
+     "reply": "{\"items\": [{\"id\": \"where\", \"answer\": \"Cleo's old theatre\"}], \"revoke\": []}"},
+    {"at": 6.0, "word_count": 20, "ok": false, "reply": null},
+    {"at": 12.0, "word_count": 25, "ok": false, "reply": null},
+    {"at": 18.0, "word_count": 30, "ok": true,
+     "reply": "{\"items\": [], \"revoke\": [\"where\"]}"}
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "events": [
+    {
+      "type": "setting_check",
+      "items": [
+        {
+          "id": "where",
+          "state": "answered",
+          "answer": "Cleo's old theatre"
+        },
+        {
+          "id": "who",
+          "state": "open",
+          "answer": null
+        }
+      ],
+      "at": 0.0,
+      "source": "model"
+    },
+    {
+      "type": "setting_check",
+      "items": [
+        {
+          "id": "where",
+          "state": "answered",
+          "answer": "Cleo's old theatre"
+        },
+        {
+          "id": "who",
+          "state": "open",
+          "answer": null
+        }
+      ],
+      "at": 6.0,
+      "source": "none"
+    },
+    null,
+    {
+      "type": "setting_check",
+      "items": [
+        {
+          "id": "where",
+          "state": "open",
+          "answer": null
+        },
+        {
+          "id": "who",
+          "state": "open",
+          "answer": null
+        }
+      ],
+      "at": 18.0,
+      "source": "model"
+    }
+  ]
+}

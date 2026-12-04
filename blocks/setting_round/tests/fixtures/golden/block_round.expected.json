@@ -1,0 +1,219 @@
+{
+  "enter_effects": [
+    {
+      "type": "Show",
+      "payload": {
+        "phase": "discuss",
+        "at": "setting:discuss",
+        "current": null,
+        "n": null,
+        "total": 2,
+        "deadline": 12.0,
+        "questions": [
+          {
+            "id": "where",
+            "text": "Where does the story take place?",
+            "status": "pending",
+            "answer": null,
+            "revised": false,
+            "previous": []
+          },
+          {
+            "id": "who",
+            "text": "Who is in it?",
+            "status": "pending",
+            "answer": null,
+            "revised": false,
+            "previous": []
+          }
+        ]
+      }
+    }
+  ],
+  "ticks": [
+    {
+      "at": 10.0,
+      "effects": [
+        {
+          "type": "Hint",
+          "level": 1,
+          "open": null,
+          "text": "Think about your setting."
+        }
+      ]
+    },
+    {
+      "at": 12.0,
+      "effects": [
+        {
+          "type": "Show",
+          "payload": {
+            "phase": "query",
+            "at": "setting:q1",
+            "current": "where",
+            "n": 1,
+            "total": 2,
+            "deadline": 16.0,
+            "questions": [
+              {
+                "id": "where",
+                "text": "Where does the story take place?",
+                "status": "asking",
+                "answer": null,
+                "revised": false,
+                "previous": []
+              },
+              {
+                "id": "who",
+                "text": "Who is in it?",
+                "status": "pending",
+                "answer": null,
+                "revised": false,
+                "previous": []
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "at": 16.0,
+      "effects": [
+        {
+          "type": "Show",
+          "payload": {
+            "phase": "query",
+            "at": "setting:q2",
+            "current": "who",
+            "n": 2,
+            "total": 2,
+            "deadline": 20.0,
+            "questions": [
+              {
+                "id": "where",
+                "text": "Where does the story take place?",
+                "status": "noting",
+                "answer": null,
+                "revised": false,
+                "previous": []
+              },
+              {
+                "id": "who",
+                "text": "Who is in it?",
+                "status": "asking",
+                "answer": null,
+                "revised": false,
+                "previous": []
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "at": 17.0,
+      "effects": [
+        {
+          "type": "Show",
+          "payload": {
+            "phase": "query",
+            "at": "setting:q2",
+            "current": "who",
+            "n": 2,
+            "total": 2,
+            "deadline": 20.0,
+            "questions": [
+              {
+                "id": "where",
+                "text": "Where does the story take place?",
+                "status": "open",
+                "answer": null,
+                "revised": false,
+                "previous": []
+              },
+              {
+                "id": "who",
+                "text": "Who is in it?",
+                "status": "asking",
+                "answer": null,
+                "revised": false,
+                "previous": []
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "at": 20.0,
+      "effects": [
+        {
+          "type": "Show",
+          "payload": {
+            "phase": "done",
+            "at": "setting:done",
+            "current": null,
+            "n": null,
+            "total": 2,
+            "deadline": null,
+            "questions": [
+              {
+                "id": "where",
+                "text": "Where does the story take place?",
+                "status": "open",
+                "answer": null,
+                "revised": false,
+                "previous": []
+              },
+              {
+                "id": "who",
+                "text": "Who is in it?",
+                "status": "noting",
+                "answer": null,
+                "revised": false,
+                "previous": []
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "at": 21.0,
+      "effects": [
+        {
+          "type": "Show",
+          "payload": {
+            "phase": "done",
+            "at": "setting:done",
+            "current": null,
+            "n": null,
+            "total": 2,
+            "deadline": null,
+            "questions": [
+              {
+                "id": "where",
+                "text": "Where does the story take place?",
+                "status": "open",
+                "answer": null,
+                "revised": false,
+                "previous": []
+              },
+              {
+                "id": "who",
+                "text": "Who is in it?",
+                "status": "open",
+                "answer": null,
+                "revised": false,
+                "previous": []
+              }
+            ]
+          }
+        },
+        {
+          "type": "RoundDone"
+        }
+      ]
+    }
+  ]
+}

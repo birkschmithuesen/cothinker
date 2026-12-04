@@ -1,0 +1,15 @@
+# Provenance of the prompt files under blocks/setting_round/prompts/.
+# Each entry: path (repo-relative), sha256 (hex), reviewed (bool), note.
+# tests/test_public_text_hygiene.py enforces this file.
+
+[[file]]
+path = "blocks/setting_round/prompts/answer_system.md"
+sha256 = "a5f0d31cff778a993795c352007eca1b01dfef0a5082780cde8b72ff8184e8b7"
+reviewed = true
+note = "newly authored for this block, no real names or internal references"
+
+[[file]]
+path = "blocks/setting_round/prompts/check_briefing.md"
+sha256 = "5d135bd01e9365a1183af857e35134951a5b39a127b19aece3a8fefdbcc2c8cb"
+reviewed = true
+note = "newly authored for this block, no real names or internal references"
