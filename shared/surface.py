@@ -35,6 +35,7 @@ INTENT_KINDS = frozenset(
         "transcript_partial",
         "tasks",
         "chat",
+        "screen",
     }
 )
 
