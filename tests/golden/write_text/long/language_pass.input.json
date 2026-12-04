@@ -1,0 +1,6 @@
+{
+  "language": "en",
+  "limits": {"dashes": 2.0, "not_but": 1.0, "adj_triple": 1.0, "conclusion": 1},
+  "under": "Ada walked to the window. Ben was already there.",
+  "over": "Ada walked to the window -- Ben was waiting there -- quiet in the half light. It was not warm in the room, but comforting anyway. The hall felt cold, empty, and silent -- nobody had swept it in days. Everyone should remember what the house used to sound like."
+}

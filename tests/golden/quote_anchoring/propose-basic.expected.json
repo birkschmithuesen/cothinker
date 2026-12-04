@@ -1,0 +1,33 @@
+{
+  "ok": true,
+  "data": {
+    "scene": 1,
+    "passages": [
+      {
+        "id": "s1-p1",
+        "segment_id": "i1-2",
+        "quote": "baking bread with my grandmother every Sunday morning",
+        "why": "a warm childhood memory",
+        "status": "proposed"
+      },
+      {
+        "id": "s1-p2",
+        "segment_id": "i1-4",
+        "quote": "taking care of the public park near the river",
+        "why": "his work today",
+        "status": "proposed"
+      }
+    ],
+    "dropped": {
+      "unknown_number": 1,
+      "empty_quote": 0,
+      "not_verbatim": 2,
+      "rejected": 0,
+      "already_offered": 1
+    },
+    "searched_segments": 6
+  },
+  "warnings": [],
+  "rev": 3,
+  "error": null
+}

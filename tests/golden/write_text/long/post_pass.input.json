@@ -1,0 +1,18 @@
+{
+  "config": {
+    "length_frame": {"active": true, "min": 10, "max": 30},
+    "language_pass": {"active": true}
+  },
+  "card_quote": "I kept it in the drawer for years.",
+  "before_text": "Ada said, \"I kept it in the drawer for years.\" Ada walked to the window -- Ben was waiting there -- quiet in the half light. It was not warm in the room, but comforting anyway. The hall felt cold, empty, and silent -- nobody had swept it in days. Everyone should remember what the house used to sound like.",
+  "cases": {
+    "ok": {
+      "scene_number": 1,
+      "llm_reply": "Ada said, \"I kept it in the drawer for years.\" She looked out at the yard. It was calm now."
+    },
+    "discarded": {
+      "scene_number": 4,
+      "llm_reply": "Ada folded the letter and set it aside. She looked out at the yard, calm now."
+    }
+  }
+}

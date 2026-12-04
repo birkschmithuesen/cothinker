@@ -1,0 +1,10 @@
+{
+  "terms": [
+    {"id": "t:b1ade53105", "label": "garden", "weight": 3, "persons": ["Ada", "Ben"]},
+    {"id": "t:d630282013", "label": "Community Garden", "weight": 2, "persons": ["Ada"]},
+    {"id": "t:fa097d41a1", "label": "compost bin", "weight": 1, "persons": ["Cleo"]},
+    {"id": "t:5df4315cea", "label": "funding timeline proposal review committee annua",
+     "weight": 1, "persons": []}
+  ],
+  "themes": []
+}

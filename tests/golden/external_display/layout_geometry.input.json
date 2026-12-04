@@ -1,0 +1,353 @@
+{
+ "layout": {
+  "px_per_m": 100.0,
+  "reference_h_px": 400,
+  "walls_px": [
+   [
+    "strip",
+    100
+   ],
+   [
+    "front",
+    700
+   ],
+   [
+    "right",
+    1500
+   ],
+   [
+    "back",
+    800
+   ],
+   [
+    "left",
+    1400
+   ]
+  ],
+  "physical_wall_segments": {
+   "front": [
+    "strip",
+    "front"
+   ],
+   "right": [
+    "right"
+   ],
+   "back": [
+    "back"
+   ],
+   "left": [
+    "left"
+   ]
+  },
+  "walls_m": {
+   "front": {
+    "width": 8.0,
+    "height": 4.0,
+    "usable": [
+     [
+      0.0,
+      8.0
+     ]
+    ]
+   },
+   "right": {
+    "width": 15.0,
+    "height": 4.0,
+    "usable": [
+     [
+      0.0,
+      15.0
+     ]
+    ]
+   },
+   "back": {
+    "width": 8.0,
+    "height": 4.0,
+    "usable": [
+     [
+      0.0,
+      3.4
+     ],
+     [
+      4.6,
+      8.0
+     ]
+    ],
+    "door": {
+     "s0": 3.4,
+     "s1": 4.6
+    }
+   },
+   "left": {
+    "width": 14.0,
+    "height": 4.0,
+    "usable": [
+     [
+      0.0,
+      13.5
+     ]
+    ],
+    "stairs": {
+     "s0": 0.0,
+     "s1": 1.2
+    }
+   }
+  },
+  "groups": {
+   "1": [
+    "front",
+    5.0
+   ],
+   "2": [
+    "right",
+    4.0
+   ],
+   "3": [
+    "right",
+    8.0
+   ],
+   "4": [
+    "back",
+    6.0
+   ],
+   "5": [
+    "left",
+    5.0
+   ],
+   "6": [
+    "left",
+    9.0
+   ]
+  },
+  "hint_line": {
+   "t_m": 0.6
+  },
+  "group_circle": {
+   "radius_m": 0.5,
+   "person_disc_radius_m": 0.17,
+   "centre_t_m": 2.2,
+   "seat_angles_deg": [
+    -90.0,
+    -18.0,
+    54.0,
+    126.0,
+    198.0
+   ]
+  },
+  "timer": {
+   "only_on": [
+    "front",
+    "back"
+   ],
+   "positions": {
+    "front": {
+     "s": 1.5,
+     "t": 1.0
+    },
+    "back": {
+     "s": 1.0,
+     "t": 1.0
+    }
+   }
+  },
+  "cues": {
+   "0": {},
+   "0b": {
+    "hint": "login"
+   },
+   "1": {
+    "hint": "roleFinding",
+    "step": 0,
+    "master_timer": "role_finding"
+   },
+   "1b": {
+    "hint": "introduce",
+    "step": 0,
+    "master_timer": "vorstellen"
+   },
+   "2": {
+    "hint": "introduce",
+    "step": 0,
+    "room_mode": {
+     "label_key": "room.crossing"
+    }
+   },
+   "3": {
+    "hint": "interview",
+    "step": 0,
+    "master_timer": "interview"
+   },
+   "4": {
+    "hint": "interview",
+    "step": 0,
+    "room_mode": {
+     "label_key": "room.envision"
+    }
+   },
+   "5": {
+    "hint": "sort",
+    "step": 1,
+    "master_timer": "sort"
+   },
+   "6": {
+    "hint": "prologue",
+    "step": 2,
+    "room_mode": {
+     "label_key": "room.return"
+    }
+   },
+   "7": {
+    "hint": "prologue",
+    "step": 3
+   },
+   "8": {
+    "hint": "feedback",
+    "step": 3,
+    "master_timer": "feedback"
+   },
+   "9": {
+    "hint": "feedback",
+    "step": 3
+   }
+  },
+  "milestones": {
+   "grid_hidden": "2",
+   "feedback": "8",
+   "goodbye": "9"
+  }
+ },
+ "roles": [
+  {
+   "short": "Gardener",
+   "object": "watering can",
+   "given": "Ada",
+   "seat_order": 1
+  },
+  {
+   "short": "Pilot",
+   "object": "paper plane",
+   "given": "Ben",
+   "seat_order": 2
+  },
+  {
+   "short": "Weaver",
+   "object": "loom",
+   "given": "Cleo",
+   "seat_order": 3
+  },
+  {
+   "short": "Sailor",
+   "object": "compass",
+   "given": "Ben",
+   "seat_order": 4
+  }
+ ],
+ "object_icons": {
+  "watering can": "droplet",
+  "paper plane": "send",
+  "loom": "grid",
+  "compass": "compass"
+ },
+ "walls": [
+  "front",
+  "right",
+  "back",
+  "left"
+ ],
+ "tables": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "angle_probes": [
+  10.0,
+  120.5,
+  200.25,
+  359.0
+ ],
+ "u_probes": [
+  0.05,
+  0.31,
+  0.62,
+  0.9
+ ],
+ "repel_probes": [
+  [
+   "back",
+   3.0
+  ],
+  [
+   "back",
+   3.6
+  ],
+  [
+   "back",
+   4.4
+  ],
+  [
+   "back",
+   4.2
+  ],
+  [
+   "left",
+   0.5
+  ],
+  [
+   "left",
+   0.7
+  ],
+  [
+   "front",
+   4.0
+  ]
+ ],
+ "room_look_probes": [
+  [
+   "SKY_BRIGHTNESS",
+   0.5
+  ],
+  [
+   "SKY_BRIGHTNESS",
+   1.5
+  ],
+  [
+   "CHAIR_R_M",
+   0
+  ],
+  [
+   "CHAIR_R_M",
+   "0.8"
+  ],
+  [
+   "SKY_COLOR",
+   "#a1b2c3"
+  ],
+  [
+   "SKY_COLOR",
+   "red"
+  ],
+  [
+   "FB_GRID_ON",
+   1
+  ],
+  [
+   "FB_SKY_COLOR",
+   "rgb(1, 2, 3)"
+  ],
+  [
+   "FB_QR_CM",
+   20
+  ],
+  [
+   "NOT_A_FIELD",
+   1
+  ],
+  [
+   "QR_CM",
+   "wide"
+  ]
+ ]
+}

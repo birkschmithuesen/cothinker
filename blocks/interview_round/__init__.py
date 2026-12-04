@@ -4,20 +4,25 @@
 # This program is free software: you can redistribute it and/or modify it
 # under the terms of the GNU Affero General Public License, version 3.
 # It is provided WITHOUT ANY WARRANTY. See LICENSE.
-"""The `interview-round` block, seats mode: the interview cue of the one-day
-format. Who asks and who answers at one table, turn start and end, passing a
-turn, rewinding and resetting the round, the question deck and the start lock.
-Recording mode and audio are not part of this block.
+"""The `interview-round` block: who asks and who answers, in either of the
+rule of two's formats. Seats mode is the interview cue of the one-day format
+(who asks and who answers at one table, turn start and end, passing a turn,
+rewinding and resetting the round, the question deck and the start lock).
+Recording mode is the long format's recorded interview: the group starts and
+ends an interview, names it, and the utterances in between become that
+interview's material (see `recording.py`); audio capture (surface + STT API)
+is not part of this block.
 
-Config (`mode` must be `"seats"`): `ring_size` (seats, default 5), `start_seat`
-(default 1; or `table` plus `positions`, see `seats.spread_start_seats`), `laps`,
-`start_from_desk` (the start lock), `roles` (rows with `short`, `given`,
-`object`, `seat_order`, `id`), `icons` (object text -> icon id), `questions`
-(the parsed question file), `language`, `phases` (the ordered phase ids; the
-interview is phase `"3"`), `leave_phase` (the interview ends from this phase on,
-default `"5"`; phase `"4"` keeps it running).
+Config (`mode` must be `"seats"` or `"recording"`). Seats mode: `ring_size`
+(seats, default 5), `start_seat` (default 1; or `table` plus `positions`, see
+`seats.spread_start_seats`), `laps`, `start_from_desk` (the start lock),
+`roles` (rows with `short`, `given`, `object`, `seat_order`, `id`), `icons`
+(object text -> icon id), `questions` (the parsed question file), `language`,
+`phases` (the ordered phase ids; the interview is phase `"3"`), `leave_phase`
+(the interview ends from this phase on, default `"5"`; phase `"4"` keeps it
+running). Recording mode needs no further config.
 
-Consumes
+Consumes (seats mode)
 * `phase` (`{"to", "at"}`): `to == "3"` enters the interview (releases the start
   lock, shows the first round, opens the first turn; a step back into it from a
   later phase does not reopen it); `leave_phase` and later leave it; an earlier
@@ -31,11 +36,22 @@ Consumes
 * `block_output` with `intro_done` (the introduction ended: the ring freezes and
   the interview clock starts).
 
-Emits the view intents `turn`, `questions`, `start_lock`, `seats` and `picked`
-(audience `room`), and `block_output` events: `{"turn": {"person", "at"}}` when a
-turn starts (the holder) and when it ends (`"person": None`), plus `answer_end`,
-`final`, `interview_clock`, `interview_ended` and `pass_turn`, each with
-`"from": "interview-round"`.
+Consumes (recording mode)
+* `action`: `start_interview` (`{"name"}`, name optional), `end_interview`
+  (`{}`) and `name_interview` (`{"id", "name"}`).
+* `utterance` (`{"speaker", "text", "fragment"}`): speech between a start and
+  an end becomes that interview's material; outside an interview it is
+  dropped.
+
+Emits (seats mode) the view intents `turn`, `questions`, `start_lock`, `seats`
+and `picked` (audience `room`), and `block_output` events: `{"turn": {"person",
+"at"}}` when a turn starts (the holder) and when it ends (`"person": None`),
+plus `answer_end`, `final`, `interview_clock`, `interview_ended` and
+`pass_turn`, each with `"from": "interview-round"`.
+
+Emits (recording mode) the view intent `status` (`{"interview:recording"}`,
+audience `room`) and the `block_output` event `interview_ended`
+(`{"id", "name", "segments"}`), with `"from": "interview-round"`.
 """
 from __future__ import annotations
 
@@ -45,6 +61,7 @@ from shared.blocks import BLOCK_API_VERSION, BlockContext
 from shared.modules import CoreEvent
 from shared.surface import ViewIntent
 
+from .recording import Recording
 from .seats import spread_start_seats
 from .turns import TableConfig, Turns
 
@@ -54,8 +71,9 @@ BLOCK_ID = "interview-round"
 INTERVIEW_PHASE = "3"
 LEAVE_PHASE = "5"      # the first phase that gives the table a later step; "4" is only an overlay
 DEFAULT_PHASES = ("0", "0b", "1", "1b", "2", "3", "4", "5", "6", "7", "8", "9")
+MODES = ("seats", "recording")
 INTENT_KIND = {"turn": "status", "questions": "choice_list", "start_lock": "status",
-               "seats": "status", "picked": "choice_list"}
+               "seats": "status", "picked": "choice_list", "status": "status"}
 
 
 def _int_or(value: object, default: int) -> int:
@@ -68,7 +86,9 @@ class InterviewRoundBlock:
 
     def __init__(self) -> None:
         self._ctx: Optional[BlockContext] = None
+        self._mode = "seats"
         self._turns: Optional[Turns] = None
+        self._recording: Optional[Recording] = None
         self._phases: Sequence[str] = DEFAULT_PHASES
         self._leave_phase = LEAVE_PHASE
         self._last_index = -1
@@ -76,8 +96,12 @@ class InterviewRoundBlock:
     def start(self, ctx: BlockContext, config: Mapping[str, object]) -> None:
         self._ctx = ctx
         mode = config.get("mode", "seats")
-        if mode != "seats":
-            raise ValueError(f"interview-round: unsupported mode {mode!r} (only 'seats')")
+        if mode not in MODES:
+            raise ValueError(f"interview-round: unsupported mode {mode!r} (one of {MODES})")
+        self._mode = mode
+        if mode == "recording":
+            self._recording = Recording(ctx.clock, self.id)
+            return
         ring_size = _int_or(config.get("ring_size"), 5)
         start_seat = config.get("start_seat")
         table, positions = config.get("table"), config.get("positions")
@@ -101,6 +125,8 @@ class InterviewRoundBlock:
             pass
 
     def on_event(self, ev: CoreEvent) -> Sequence[CoreEvent]:
+        if self._mode == "recording":
+            return self._dispatch(self._on_event_recording(ev))
         results = ()
         if ev.kind == "phase":
             results = self._on_phase(ev.payload)
@@ -112,6 +138,27 @@ class InterviewRoundBlock:
         elif ev.kind == "block_output" and "intro_done" in ev.payload:
             results = self._turns.intro_done()
         return self._dispatch(results)
+
+    def _on_event_recording(self, ev: CoreEvent):
+        if ev.kind == "action":
+            return self._on_action_recording(ev.payload)
+        if ev.kind == "utterance":
+            return self._recording.utterance(ev.payload.get("speaker"), ev.payload.get("text"),
+                                              bool(ev.payload.get("fragment")))
+        return ()
+
+    def _on_action_recording(self, ev: Mapping[str, object]):
+        intent_id = ev.get("intent_id")
+        inner = ev.get("payload") or {}
+        if not isinstance(inner, Mapping):
+            return ()
+        if intent_id == "start_interview":
+            return self._recording.start_interview(inner.get("name"))
+        if intent_id == "end_interview":
+            return self._recording.end_interview()
+        if intent_id == "name_interview":
+            return self._recording.name_interview(inner.get("id"), inner.get("name"))
+        return ()
 
     def stop(self) -> None:
         pass

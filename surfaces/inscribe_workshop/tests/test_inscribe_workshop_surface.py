@@ -20,6 +20,7 @@ from pathlib import Path
 import pytest
 
 from blocks.contrast_pairs import SORT_PHASE
+from shared.instance import InstanceError
 from shared.block_registry import load_block
 from shared.modules import CoreEvent
 from shared.speechmatics import SttEvent
@@ -27,6 +28,7 @@ from shared.stt import SttConfig
 from shared.stt import open_stt as real_open_stt
 from shared.surface import ViewIntent
 from shared.templates import load_template
+from surfaces.external_display import display as display_mod
 from surfaces.inscribe_workshop import wire
 from surfaces.inscribe_workshop.room import Connection, Room
 from surfaces.inscribe_workshop.wire import TableWire, WireRule, envelope
@@ -283,6 +285,29 @@ def test_vad_message_reaches_only_the_seats_own_connection(tmp_path):
     assert other_sent == []
 
 
+def test_workshop_room_wires_external_display(tmp_path):
+    golden = _golden("phase_walk")
+    room, _ = _room(tmp_path, golden)
+    assert room.display is not None
+    assert display_mod.attach(room.room_runtime) is not None
+
+
+def test_room_seats_reach_the_external_display(tmp_path):
+    """A seat that says hello at a table shows on the floor and the wall: the
+    display reads the room's tables through its board source."""
+    golden = _golden("phase_walk")
+    room, _ = _room(tmp_path, golden)
+    assert room.display.floor_seats()["01"]["connected"] == []
+    table = room.table("01")
+    conn = Connection(lambda data: True)
+    table.connect(conn)
+    table.on_text(conn, json.dumps({"type": "hello", "seat": 2}))
+    assert room.display.floor_seats()["01"]["connected"] == [2]
+    group = next(g for g in room.display.wall_state()["groups"] if g["table"] == "01")
+    assert group["table"] == "01"
+    room.stop()
+
+
 class _Probe:
     id = "capture-bullets"
     api_version = 1
@@ -467,6 +492,74 @@ def test_sort_intent_reaches_phone_during_sort_step():
     assert table.on_intent(unknown) == []
 
 
+def test_intro_round_broadcasts_pass_through_unchanged():
+    """issue #90: `vorstellen:room`/`vorstellen_points`/`role_names` have no
+    per-table state to combine with, unlike `phase:bar`/`queue:room` --
+    every table's phones get the same payload the block emitted."""
+    phases = _phase_ids()
+    table = TableWire("01", phases, start_from_desk=True)
+    table.on_intent(_bar("0", phases))
+    vorstellen = ViewIntent(id="vorstellen:room", block="intro-round", kind="queue", audience="room",
+                            payload={"order": ["P1"], "current": "P1"})
+    assert table.on_intent(vorstellen) == [("vorstellen", {"order": ["P1"], "current": "P1"})]
+    names = ViewIntent(id="role_names", block="intro-round", kind="status", audience="room",
+                       payload={"names": {"P1": "scout"}})
+    assert table.on_intent(names) == [("role_names", {"names": {"P1": "scout"}})]
+
+
+def _lines_of_type(sent: list[str], typ: str) -> list[dict]:
+    return [line for raw in sent if (line := json.loads(raw)).get("type") == typ]
+
+
+def test_vorstellen_phone_taps_drive_intro_round(tmp_path):
+    """The phone's Speak/Done tap (table.js `pressVorstellen`) must reach the
+    intro-round block through the table runtime -- the only route this
+    control has, since intro-round `runs_in = "table"`."""
+
+    class _Instance:
+        def block_config(self, block_id: str) -> dict:
+            return {"persons": ["P1", "P2"]} if block_id == "intro-round" else {}
+
+        def content(self, rel: str) -> Path:
+            raise InstanceError(f"content {rel} missing")
+
+    room = Room(template=load_template(TEMPLATE, "workshop"), run_dir=tmp_path,
+                tables=["01"], instance=_Instance(), secret="s",
+                base_url="https://phone.example.org", passive_view="combined",
+                small_tables=True, start_from_desk=True, clock=lambda: 1700000000.0,
+                log=lambda line: None)
+    room.start()
+    room.advance("1b", "operator")
+    table = room.table("01")
+    sent: list[str] = []
+    conn1 = Connection(lambda data: sent.append(data) or True)
+    conn2 = Connection(lambda data: sent.append(data) or True)
+    table.connect(conn1)
+    table.connect(conn2)
+    conn1.seat, conn2.seat = 1, 2
+    sent.clear()
+
+    # P2 taps out of turn -- P1 is still `current`, nobody is speaking yet;
+    # the fixed order must reject this, never let a later seat jump ahead.
+    table.on_text(conn2, json.dumps({"type": "vorstellen_speak", "person": "P2",
+                                    "t": 1700000000.5, "id": "v0"}))
+    rounds = _lines_of_type(sent, "vorstellen")
+    assert not rounds or rounds[-1]["speaking"] is None
+
+    sent.clear()
+    table.on_text(conn1, json.dumps({"type": "vorstellen_speak", "person": "P1",
+                                    "t": 1700000001.0, "id": "v1"}))
+    rounds = _lines_of_type(sent, "vorstellen")
+    assert rounds and rounds[-1]["speaking"] == "P1"
+
+    sent.clear()
+    table.on_text(conn1, json.dumps({"type": "vorstellen_done", "person": "P1",
+                                    "t": 1700000002.0, "id": "v2"}))
+    rounds = _lines_of_type(sent, "vorstellen")
+    assert rounds and rounds[-1]["speaking"] is None
+    assert rounds[-1]["current"] == "P2"
+
+
 # --- static phone page ---------------------------------------------------------
 
 STATIC = REPO / "surfaces" / "inscribe_workshop" / "static"
@@ -524,6 +617,18 @@ def _app_room(tmp_path: Path) -> Room:
     return Room(template=load_template(TEMPLATE, "workshop"), run_dir=tmp_path,
                 tables=("01", "02"), table_languages={"01": "de", "02": "en"},
                 secret=SECRET, base_url=BASE_URL, log=lambda line: None)
+
+
+def test_external_display_mounted_in_app(tmp_path):
+    room = _app_room(tmp_path)
+    assert room.display is not None
+    client = TestClient(create_app(room))
+    tok = room.token or room.secret
+    assert client.get(f"/wall/state.json?t={tok}").status_code == 200
+    assert client.get(f"/floor/seats.json?t={tok}").status_code == 200
+    assert client.get(f"/room?t={tok}").status_code == 200
+    assert client.get("/wall/state.json?t=wrong").status_code == 404
+    assert client.get("/wall/state.json").status_code == 404
 
 
 def test_table_page_served_with_seat_token(tmp_path):

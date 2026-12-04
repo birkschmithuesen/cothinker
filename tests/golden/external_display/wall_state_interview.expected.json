@@ -1,0 +1,1062 @@
+{
+ "grid_hidden_for_time_travel": true,
+ "groups": [
+  {
+   "angle_deg": 40.0,
+   "home_deg": 40.0,
+   "login_line": false,
+   "over_cap": 0,
+   "persons": [
+    {
+     "fading": false,
+     "given": "Ada",
+     "icon": "droplet",
+     "login_at": 1700000000100,
+     "mic_allowed": true,
+     "object": "watering can",
+     "person": "P1",
+     "pos": {
+      "u": 0.111111,
+      "v": 0.425
+     },
+     "role": "Gardener",
+     "wall_anchor": {
+      "s_m": 4.999995,
+      "wall": "front"
+     }
+    },
+    {
+     "fading": false,
+     "given": "Ben",
+     "icon": "send",
+     "login_at": 1700000000200,
+     "mic_allowed": false,
+     "object": "paper plane",
+     "person": "P2",
+     "pos": {
+      "u": 0.121678,
+      "v": 0.511373
+     },
+     "role": "Pilot",
+     "wall_anchor": {
+      "s_m": 5.47551,
+      "wall": "front"
+     }
+    },
+    {
+     "fading": false,
+     "given": "",
+     "icon": "bread",
+     "login_at": 1700000000300,
+     "mic_allowed": false,
+     "object": "",
+     "person": "P3",
+     "pos": {
+      "u": 0.117642,
+      "v": 0.651127
+     },
+     "role": null,
+     "wall_anchor": {
+      "s_m": 5.29389,
+      "wall": "front"
+     }
+    }
+   ],
+   "pos": {
+    "u": 0.111111,
+    "v": 0.5
+   },
+   "poster": null,
+   "quote": false,
+   "seats": [
+    {
+     "u": 0.111111,
+     "v": 0.425
+    },
+    {
+     "u": 0.121678,
+     "v": 0.511373
+    },
+    {
+     "u": 0.117642,
+     "v": 0.651127
+    },
+    {
+     "u": 0.10458,
+     "v": 0.651127
+    },
+    {
+     "u": 0.100544,
+     "v": 0.511373
+    }
+   ],
+   "speaking_person": "P2",
+   "table": "01",
+   "term_ids": [
+    "w0001",
+    "w0002",
+    "w0003"
+   ],
+   "terms": [
+    "Lantern",
+    "River",
+    "Bridge"
+   ]
+  },
+  {
+   "angle_deg": 96.0,
+   "home_deg": 96.0,
+   "login_line": false,
+   "over_cap": 0,
+   "persons": [
+    {
+     "fading": false,
+     "given": "Cleo",
+     "icon": "grid",
+     "login_at": 1700000000150,
+     "mic_allowed": true,
+     "object": "loom",
+     "person": "P1",
+     "pos": {
+      "u": 0.266667,
+      "v": 0.425
+     },
+     "role": "Weaver",
+     "wall_anchor": {
+      "s_m": 4.000015,
+      "wall": "right"
+     }
+    }
+   ],
+   "pos": {
+    "u": 0.266667,
+    "v": 0.5
+   },
+   "poster": null,
+   "quote": false,
+   "seats": [
+    {
+     "u": 0.266667,
+     "v": 0.425
+    },
+    {
+     "u": 0.277234,
+     "v": 0.511373
+    },
+    {
+     "u": 0.273198,
+     "v": 0.651127
+    },
+    {
+     "u": 0.260136,
+     "v": 0.651127
+    },
+    {
+     "u": 0.256099,
+     "v": 0.511373
+    }
+   ],
+   "speaking_person": null,
+   "table": "02",
+   "term_ids": [
+    "w0004",
+    "w0005"
+   ],
+   "terms": [
+    "Harbour",
+    "Lantern"
+   ]
+  },
+  {
+   "angle_deg": 128.0,
+   "home_deg": 128.0,
+   "login_line": false,
+   "over_cap": 2,
+   "persons": [
+    {
+     "fading": false,
+     "given": "",
+     "icon": null,
+     "login_at": null,
+     "mic_allowed": false,
+     "object": "",
+     "person": "P2",
+     "pos": {
+      "u": 0.366123,
+      "v": 0.511373
+     },
+     "role": null,
+     "wall_anchor": {
+      "s_m": 8.475535,
+      "wall": "right"
+     }
+    },
+    {
+     "fading": false,
+     "given": "",
+     "icon": "kite",
+     "login_at": null,
+     "mic_allowed": false,
+     "object": "",
+     "person": "P4",
+     "pos": {
+      "u": 0.349025,
+      "v": 0.651127
+     },
+     "role": null,
+     "wall_anchor": {
+      "s_m": 7.706125,
+      "wall": "right"
+     }
+    }
+   ],
+   "pos": {
+    "u": 0.355556,
+    "v": 0.5
+   },
+   "poster": null,
+   "quote": false,
+   "seats": [
+    {
+     "u": 0.355556,
+     "v": 0.425
+    },
+    {
+     "u": 0.366123,
+     "v": 0.511373
+    },
+    {
+     "u": 0.362087,
+     "v": 0.651127
+    },
+    {
+     "u": 0.349025,
+     "v": 0.651127
+    },
+    {
+     "u": 0.344988,
+     "v": 0.511373
+    }
+   ],
+   "speaking_person": null,
+   "table": "03",
+   "term_ids": [
+    "w0006",
+    "w0007",
+    "w0008",
+    "w0009",
+    "w0010",
+    "w0011",
+    "w0012",
+    "w0013",
+    "w0014",
+    "w0015",
+    "w0016",
+    "w0017",
+    "w0018",
+    "w0019",
+    "w0020",
+    "w0021",
+    "w0022",
+    "w0023"
+   ],
+   "terms": [
+    "Idea 01",
+    "Idea 02",
+    "Idea 03",
+    "Idea 04",
+    "Idea 05",
+    "Idea 06",
+    "Idea 07",
+    "Idea 08",
+    "Idea 09",
+    "Idea 10",
+    "Idea 11",
+    "Idea 12",
+    "Idea 13",
+    "Idea 14",
+    "Idea 15",
+    "Idea 16",
+    "Idea 17",
+    "Idea 18"
+   ]
+  },
+  {
+   "angle_deg": 232.0,
+   "home_deg": 232.0,
+   "login_line": false,
+   "over_cap": 0,
+   "persons": [
+    {
+     "fading": false,
+     "given": "Ben",
+     "icon": "compass",
+     "login_at": null,
+     "mic_allowed": false,
+     "object": "compass",
+     "person": "P5",
+     "pos": {
+      "u": 0.633877,
+      "v": 0.511373
+     },
+     "role": "Sailor",
+     "wall_anchor": {
+      "s_m": 5.524465,
+      "wall": "back"
+     }
+    }
+   ],
+   "pos": {
+    "u": 0.644444,
+    "v": 0.5
+   },
+   "poster": null,
+   "quote": false,
+   "seats": [
+    {
+     "u": 0.644444,
+     "v": 0.425
+    },
+    {
+     "u": 0.655012,
+     "v": 0.511373
+    },
+    {
+     "u": 0.650975,
+     "v": 0.651127
+    },
+    {
+     "u": 0.637913,
+     "v": 0.651127
+    },
+    {
+     "u": 0.633877,
+     "v": 0.511373
+    }
+   ],
+   "speaking_person": null,
+   "table": "04",
+   "term_ids": [
+    "w0024"
+   ],
+   "terms": [
+    "Compass"
+   ]
+  }
+ ],
+ "links": [],
+ "master_timer_phase_key": "interview",
+ "phase_key": "sort",
+ "phase_started_at_ms": 1700000100000,
+ "role_finding_started_at": 1700000000050,
+ "room_cue_index": 5,
+ "room_started_at": 1700000000000,
+ "room_state": "running",
+ "terms": [
+  {
+   "added_at": 1700000100000,
+   "hub_ids": {
+    "01": "a-01"
+   },
+   "id": "w0001",
+   "label": "Lantern",
+   "lane": null,
+   "person": "P1",
+   "persons": [
+    "P1",
+    "P2"
+   ],
+   "pos": {
+    "u": 0.140682,
+    "v": 0.5
+   },
+   "shared_at": null,
+   "slot": {
+    "i": 0,
+    "table": "01"
+   },
+   "surfaces": [
+    "Lantern"
+   ],
+   "tables": {
+    "01": 2
+   },
+   "weight": 2
+  },
+  {
+   "added_at": 1700000100000,
+   "hub_ids": {
+    "01": "a-02"
+   },
+   "id": "w0002",
+   "label": "River",
+   "lane": null,
+   "person": "P1",
+   "persons": [
+    "P1"
+   ],
+   "pos": {
+    "u": 0.141425,
+    "v": 0.5
+   },
+   "shared_at": null,
+   "slot": {
+    "i": 1,
+    "table": "01"
+   },
+   "surfaces": [
+    "River"
+   ],
+   "tables": {
+    "01": 1
+   },
+   "weight": 1
+  },
+  {
+   "added_at": 1700000100000,
+   "hub_ids": {
+    "01": "a-03"
+   },
+   "id": "w0003",
+   "label": "Bridge",
+   "lane": null,
+   "person": "P3",
+   "persons": [
+    "P3"
+   ],
+   "pos": {
+    "u": 0.096326,
+    "v": 0.300864
+   },
+   "shared_at": null,
+   "slot": {
+    "i": 2,
+    "table": "01"
+   },
+   "surfaces": [
+    "Bridge"
+   ],
+   "tables": {
+    "01": 1
+   },
+   "weight": 1
+  },
+  {
+   "added_at": 1700000100000,
+   "hub_ids": {
+    "02": "b-01"
+   },
+   "id": "w0004",
+   "label": "Harbour",
+   "lane": null,
+   "person": "P1",
+   "persons": [
+    "P1"
+   ],
+   "pos": {
+    "u": 0.304517,
+    "v": 0.5
+   },
+   "shared_at": null,
+   "slot": {
+    "i": 0,
+    "table": "02"
+   },
+   "surfaces": [
+    "Harbour"
+   ],
+   "tables": {
+    "02": 1
+   },
+   "weight": 1
+  },
+  {
+   "added_at": 1700000100000,
+   "hub_ids": {
+    "02": "b-02"
+   },
+   "id": "w0005",
+   "label": "Lantern",
+   "lane": null,
+   "person": "P1",
+   "persons": [
+    "P1"
+   ],
+   "pos": {
+    "u": 0.305468,
+    "v": 0.5
+   },
+   "shared_at": null,
+   "slot": {
+    "i": 1,
+    "table": "02"
+   },
+   "surfaces": [
+    "Lantern"
+   ],
+   "tables": {
+    "02": 1
+   },
+   "weight": 1
+  },
+  {
+   "added_at": 1700000100000,
+   "hub_ids": {
+    "03": "c-01"
+   },
+   "id": "w0006",
+   "label": "Idea 01",
+   "lane": null,
+   "person": "P1",
+   "persons": [
+    "P1"
+   ],
+   "pos": {
+    "u": 0.366667,
+    "v": 0.5
+   },
+   "shared_at": null,
+   "slot": {
+    "i": 0,
+    "table": "03"
+   },
+   "surfaces": [
+    "Idea 01"
+   ],
+   "tables": {
+    "03": 1
+   },
+   "weight": 1
+  },
+  {
+   "added_at": 1700000100000,
+   "hub_ids": {
+    "03": "c-02"
+   },
+   "id": "w0007",
+   "label": "Idea 02",
+   "lane": null,
+   "person": "P1",
+   "persons": [
+    "P1"
+   ],
+   "pos": {
+    "u": 0.341016,
+    "v": 0.580913
+   },
+   "shared_at": null,
+   "slot": {
+    "i": 1,
+    "table": "03"
+   },
+   "surfaces": [
+    "Idea 02"
+   ],
+   "tables": {
+    "03": 1
+   },
+   "weight": 1
+  },
+  {
+   "added_at": 1700000100000,
+   "hub_ids": {
+    "03": "c-03"
+   },
+   "id": "w0008",
+   "label": "Idea 03",
+   "lane": null,
+   "person": "P1",
+   "persons": [
+    "P1"
+   ],
+   "pos": {
+    "u": 0.357591,
+    "v": 0.359099
+   },
+   "shared_at": null,
+   "slot": {
+    "i": 2,
+    "table": "03"
+   },
+   "surfaces": [
+    "Idea 03"
+   ],
+   "tables": {
+    "03": 1
+   },
+   "weight": 1
+  },
+  {
+   "added_at": 1700000100000,
+   "hub_ids": {
+    "03": "c-04"
+   },
+   "id": "w0009",
+   "label": "Idea 04",
+   "lane": null,
+   "person": "P1",
+   "persons": [
+    "P1"
+   ],
+   "pos": {
+    "u": 0.371386,
+    "v": 0.625438
+   },
+   "shared_at": null,
+   "slot": {
+    "i": 3,
+    "table": "03"
+   },
+   "surfaces": [
+    "Idea 04"
+   ],
+   "tables": {
+    "03": 1
+   },
+   "weight": 1
+  },
+  {
+   "added_at": 1700000100000,
+   "hub_ids": {
+    "03": "c-05"
+   },
+   "id": "w0010",
+   "label": "Idea 05",
+   "lane": null,
+   "person": "P1",
+   "persons": [
+    "P1"
+   ],
+   "pos": {
+    "u": 0.327664,
+    "v": 0.470026
+   },
+   "shared_at": null,
+   "slot": {
+    "i": 4,
+    "table": "03"
+   },
+   "surfaces": [
+    "Idea 05"
+   ],
+   "tables": {
+    "03": 1
+   },
+   "weight": 1
+  },
+  {
+   "added_at": 1700000100000,
+   "hub_ids": {
+    "03": "c-06"
+   },
+   "id": "w0011",
+   "label": "Idea 06",
+   "lane": null,
+   "person": "P1",
+   "persons": [
+    "P1"
+   ],
+   "pos": {
+    "u": 0.381169,
+    "v": 0.401023
+   },
+   "shared_at": null,
+   "slot": {
+    "i": 5,
+    "table": "03"
+   },
+   "surfaces": [
+    "Idea 06"
+   ],
+   "tables": {
+    "03": 1
+   },
+   "weight": 1
+  },
+  {
+   "added_at": 1700000100000,
+   "hub_ids": {
+    "03": "c-07"
+   },
+   "id": "w0012",
+   "label": "Idea 07",
+   "lane": null,
+   "person": "P1",
+   "persons": [
+    "P1"
+   ],
+   "pos": {
+    "u": 0.347197,
+    "v": 0.688866
+   },
+   "shared_at": null,
+   "slot": {
+    "i": 6,
+    "table": "03"
+   },
+   "surfaces": [
+    "Idea 07"
+   ],
+   "tables": {
+    "03": 1
+   },
+   "weight": 1
+  },
+  {
+   "added_at": 1700000100000,
+   "hub_ids": {
+    "03": "c-08"
+   },
+   "id": "w0013",
+   "label": "Idea 08",
+   "lane": null,
+   "person": "P1",
+   "persons": [
+    "P1"
+   ],
+   "pos": {
+    "u": 0.33994,
+    "v": 0.31733
+   },
+   "shared_at": null,
+   "slot": {
+    "i": 7,
+    "table": "03"
+   },
+   "surfaces": [
+    "Idea 08"
+   ],
+   "tables": {
+    "03": 1
+   },
+   "weight": 1
+  },
+  {
+   "added_at": 1700000100000,
+   "hub_ids": {
+    "03": "c-09"
+   },
+   "id": "w0014",
+   "label": "Idea 09",
+   "lane": null,
+   "person": "P1",
+   "persons": [
+    "P1"
+   ],
+   "pos": {
+    "u": 0.388858,
+    "v": 0.573892
+   },
+   "shared_at": null,
+   "slot": {
+    "i": 8,
+    "table": "03"
+   },
+   "surfaces": [
+    "Idea 09"
+   ],
+   "tables": {
+    "03": 1
+   },
+   "weight": 1
+  },
+  {
+   "added_at": 1700000100000,
+   "hub_ids": {
+    "03": "c-10"
+   },
+   "id": "w0015",
+   "label": "Idea 10",
+   "lane": null,
+   "person": "P1",
+   "persons": [
+    "P1"
+   ],
+   "pos": {
+    "u": 0.321418,
+    "v": 0.585597
+   },
+   "shared_at": null,
+   "slot": {
+    "i": 9,
+    "table": "03"
+   },
+   "surfaces": [
+    "Idea 10"
+   ],
+   "tables": {
+    "03": 1
+   },
+   "weight": 1
+  },
+  {
+   "added_at": 1700000100000,
+   "hub_ids": {
+    "03": "c-11"
+   },
+   "id": "w0016",
+   "label": "Idea 11",
+   "lane": null,
+   "person": "P1",
+   "persons": [
+    "P1"
+   ],
+   "pos": {
+    "u": 0.371802,
+    "v": 0.289112
+   },
+   "shared_at": null,
+   "slot": {
+    "i": 10,
+    "table": "03"
+   },
+   "surfaces": [
+    "Idea 11"
+   ],
+   "tables": {
+    "03": 1
+   },
+   "weight": 1
+  },
+  {
+   "added_at": 1700000100000,
+   "hub_ids": {
+    "03": "c-12"
+   },
+   "id": "w0017",
+   "label": "Idea 12",
+   "lane": null,
+   "person": "P1",
+   "persons": [
+    "P1"
+   ],
+   "pos": {
+    "u": 0.367422,
+    "v": 0.729872
+   },
+   "shared_at": null,
+   "slot": {
+    "i": 11,
+    "table": "03"
+   },
+   "surfaces": [
+    "Idea 12"
+   ],
+   "tables": {
+    "03": 1
+   },
+   "weight": 1
+  },
+  {
+   "added_at": 1700000100000,
+   "hub_ids": {
+    "03": "c-13"
+   },
+   "id": "w0018",
+   "label": "Idea 13",
+   "lane": null,
+   "person": "P1",
+   "persons": [
+    "P1"
+   ],
+   "pos": {
+    "u": 0.320147,
+    "v": 0.375329
+   },
+   "shared_at": null,
+   "slot": {
+    "i": 12,
+    "table": "03"
+   },
+   "surfaces": [
+    "Idea 13"
+   ],
+   "tables": {
+    "03": 1
+   },
+   "weight": 1
+  },
+  {
+   "added_at": 1700000100000,
+   "hub_ids": {
+    "03": "c-14"
+   },
+   "id": "w0019",
+   "label": "Idea 14",
+   "lane": null,
+   "person": "P1",
+   "persons": [
+    "P1"
+   ],
+   "pos": {
+    "u": 0.396716,
+    "v": 0.445042
+   },
+   "shared_at": null,
+   "slot": {
+    "i": 13,
+    "table": "03"
+   },
+   "surfaces": [
+    "Idea 14"
+   ],
+   "tables": {
+    "03": 1
+   },
+   "weight": 1
+  },
+  {
+   "added_at": 1700000100000,
+   "hub_ids": {
+    "03": "c-15"
+   },
+   "id": "w0020",
+   "label": "Idea 15",
+   "lane": null,
+   "person": "P1",
+   "persons": [
+    "P1"
+   ],
+   "pos": {
+    "u": 0.330642,
+    "v": 0.715251
+   },
+   "shared_at": null,
+   "slot": {
+    "i": 14,
+    "table": "03"
+   },
+   "surfaces": [
+    "Idea 15"
+   ],
+   "tables": {
+    "03": 1
+   },
+   "weight": 1
+  },
+  {
+   "added_at": 1700000100000,
+   "hub_ids": {
+    "03": "c-16"
+   },
+   "id": "w0021",
+   "label": "Idea 16",
+   "lane": null,
+   "person": "P1",
+   "persons": [
+    "P1"
+   ],
+   "pos": {
+    "u": 0.349847,
+    "v": 0.232237
+   },
+   "shared_at": null,
+   "slot": {
+    "i": 15,
+    "table": "03"
+   },
+   "surfaces": [
+    "Idea 16"
+   ],
+   "tables": {
+    "03": 1
+   },
+   "weight": 1
+  },
+  {
+   "added_at": 1700000100000,
+   "hub_ids": {
+    "03": "c-17"
+   },
+   "id": "w0022",
+   "label": "Idea 17",
+   "lane": null,
+   "person": null,
+   "persons": [],
+   "pos": {
+    "u": 0.355556,
+    "v": 0.5
+   },
+   "shared_at": null,
+   "slot": null,
+   "surfaces": [
+    "Idea 17"
+   ],
+   "tables": {
+    "03": 1
+   },
+   "weight": 1
+  },
+  {
+   "added_at": 1700000100000,
+   "hub_ids": {
+    "03": "c-18"
+   },
+   "id": "w0023",
+   "label": "Idea 18",
+   "lane": null,
+   "person": null,
+   "persons": [],
+   "pos": {
+    "u": 0.355556,
+    "v": 0.5
+   },
+   "shared_at": null,
+   "slot": null,
+   "surfaces": [
+    "Idea 18"
+   ],
+   "tables": {
+    "03": 1
+   },
+   "weight": 1
+  },
+  {
+   "added_at": 1700000100000,
+   "hub_ids": {
+    "04": "d-01"
+   },
+   "id": "w0024",
+   "label": "Compass",
+   "lane": null,
+   "person": "P5",
+   "persons": [
+    "P5"
+   ],
+   "pos": {
+    "u": 0.674015,
+    "v": 0.5
+   },
+   "shared_at": null,
+   "slot": {
+    "i": 0,
+    "table": "04"
+   },
+   "surfaces": [
+    "Compass"
+   ],
+   "tables": {
+    "04": 1
+   },
+   "weight": 1
+  }
+ ],
+ "timer": [
+  {
+   "pos": {
+    "u": 0.033333,
+    "v": 0.25
+   },
+   "wall": "front"
+  },
+  {
+   "pos": {
+    "u": 0.533333,
+    "v": 0.25
+   },
+   "wall": "back"
+  }
+ ],
+ "wall_hint": "interview",
+ "workshop_step": 0
+}

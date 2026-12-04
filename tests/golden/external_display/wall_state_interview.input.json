@@ -1,0 +1,349 @@
+{
+ "layout_from": "layout_geometry",
+ "now_ms": 1700000100000,
+ "cue_index": 5,
+ "room_started_at": 1700000000000,
+ "tables": {
+  "01": {
+   "terms": [
+    {
+     "id": "a-01",
+     "term": "Lantern",
+     "persons": [
+      "P1",
+      "P2"
+     ],
+     "mentions": 3,
+     "rank": 0
+    },
+    {
+     "id": "a-02",
+     "term": "River",
+     "persons": [
+      "P1"
+     ],
+     "mentions": 1,
+     "rank": 1
+    },
+    {
+     "id": "a-03",
+     "term": "Bridge",
+     "persons": [
+      "P3"
+     ],
+     "mentions": 2,
+     "rank": 2
+    }
+   ],
+   "roles": {
+    "P1": "Gardener",
+    "P2": "Pilot"
+   },
+   "seats": {
+    "connected": [
+     1,
+     2,
+     3
+    ],
+    "icons": [
+     "leaf",
+     "plane",
+     "bread"
+    ],
+    "login_at": [
+     1700000000100,
+     1700000000200,
+     1700000000300
+    ]
+   },
+   "login": {
+    "roles": [
+     "Gardener",
+     "Pilot"
+    ],
+    "mic": [
+     "allowed",
+     "blocked"
+    ]
+   },
+   "speaking": "P2",
+   "sort": false,
+   "prologue": false,
+   "released": false,
+   "role_finding": null,
+   "logged_in": true
+  },
+  "02": {
+   "terms": [
+    {
+     "id": "b-01",
+     "term": "Harbour",
+     "persons": [
+      "P1"
+     ],
+     "mentions": 1,
+     "rank": 0
+    },
+    {
+     "id": "b-02",
+     "term": "Lantern",
+     "persons": [
+      "P1"
+     ],
+     "mentions": 1,
+     "rank": 1
+    }
+   ],
+   "roles": {
+    "P1": "Weaver"
+   },
+   "seats": {
+    "connected": [
+     1
+    ],
+    "icons": [
+     "loom"
+    ],
+    "login_at": [
+     1700000000150
+    ]
+   },
+   "login": {
+    "roles": [
+     "Weaver"
+    ],
+    "mic": [
+     "allowed"
+    ]
+   },
+   "speaking": null,
+   "sort": false,
+   "prologue": false,
+   "released": false,
+   "role_finding": null,
+   "logged_in": true
+  },
+  "03": {
+   "terms": [
+    {
+     "id": "c-01",
+     "term": "Idea 01",
+     "persons": [
+      "P1"
+     ],
+     "mentions": 18
+    },
+    {
+     "id": "c-02",
+     "term": "Idea 02",
+     "persons": [
+      "P1"
+     ],
+     "mentions": 17
+    },
+    {
+     "id": "c-03",
+     "term": "Idea 03",
+     "persons": [
+      "P1"
+     ],
+     "mentions": 16
+    },
+    {
+     "id": "c-04",
+     "term": "Idea 04",
+     "persons": [
+      "P1"
+     ],
+     "mentions": 15
+    },
+    {
+     "id": "c-05",
+     "term": "Idea 05",
+     "persons": [
+      "P1"
+     ],
+     "mentions": 14
+    },
+    {
+     "id": "c-06",
+     "term": "Idea 06",
+     "persons": [
+      "P1"
+     ],
+     "mentions": 13
+    },
+    {
+     "id": "c-07",
+     "term": "Idea 07",
+     "persons": [
+      "P1"
+     ],
+     "mentions": 12
+    },
+    {
+     "id": "c-08",
+     "term": "Idea 08",
+     "persons": [
+      "P1"
+     ],
+     "mentions": 11
+    },
+    {
+     "id": "c-09",
+     "term": "Idea 09",
+     "persons": [
+      "P1"
+     ],
+     "mentions": 10
+    },
+    {
+     "id": "c-10",
+     "term": "Idea 10",
+     "persons": [
+      "P1"
+     ],
+     "mentions": 9
+    },
+    {
+     "id": "c-11",
+     "term": "Idea 11",
+     "persons": [
+      "P1"
+     ],
+     "mentions": 8
+    },
+    {
+     "id": "c-12",
+     "term": "Idea 12",
+     "persons": [
+      "P1"
+     ],
+     "mentions": 7
+    },
+    {
+     "id": "c-13",
+     "term": "Idea 13",
+     "persons": [
+      "P1"
+     ],
+     "mentions": 6
+    },
+    {
+     "id": "c-14",
+     "term": "Idea 14",
+     "persons": [
+      "P1"
+     ],
+     "mentions": 5
+    },
+    {
+     "id": "c-15",
+     "term": "Idea 15",
+     "persons": [
+      "P1"
+     ],
+     "mentions": 4
+    },
+    {
+     "id": "c-16",
+     "term": "Idea 16",
+     "persons": [
+      "P1"
+     ],
+     "mentions": 3
+    },
+    {
+     "id": "c-17",
+     "term": "Idea 17",
+     "persons": [
+      "P1"
+     ],
+     "mentions": 2
+    },
+    {
+     "id": "c-18",
+     "term": "Idea 18",
+     "persons": [
+      "P1"
+     ],
+     "mentions": 1
+    }
+   ],
+   "roles": {},
+   "seats": {
+    "connected": [
+     2,
+     4
+    ],
+    "icons": [
+     "",
+     "",
+     "",
+     "kite"
+    ]
+   },
+   "login": {},
+   "speaking": null,
+   "sort": false,
+   "prologue": false,
+   "released": false,
+   "role_finding": null,
+   "logged_in": true
+  },
+  "04": {
+   "terms": [
+    {
+     "id": "d-01",
+     "term": "Compass",
+     "persons": [
+      "P5"
+     ],
+     "mentions": 1,
+     "rank": 0
+    }
+   ],
+   "roles": {
+    "P5": "Sailor"
+   },
+   "seats": {},
+   "login": {},
+   "speaking": null,
+   "sort": true,
+   "prologue": false,
+   "released": false,
+   "role_finding": {
+    "active": true,
+    "vorstellen": false,
+    "at": 1700000000050
+   },
+   "logged_in": false
+  },
+  "09": {
+   "terms": [
+    {
+     "id": "z-01",
+     "term": "Spare",
+     "persons": [
+      "P1"
+     ],
+     "mentions": 1,
+     "rank": 0
+    }
+   ],
+   "roles": {},
+   "seats": {
+    "connected": [
+     1
+    ]
+   },
+   "login": {},
+   "speaking": null,
+   "sort": false,
+   "prologue": false,
+   "released": false,
+   "role_finding": null,
+   "logged_in": false
+  }
+ }
+}

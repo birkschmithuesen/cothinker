@@ -1,0 +1,12 @@
+{
+  "heading": "Phase 2 summary:",
+  "segments": [
+    {"id": 1, "text": "Ada: Let's set the meeting time to 10am."},
+    {"id": 2, "text": "Ben: Agreed, 10am works for the team."},
+    {"id": 3, "text": "Cleo: I think we should skip the venue change, too risky."},
+    {"id": 4, "text": "Dax: What about catering, still open?"}
+  ],
+  "llm_replies": [
+    "{\"decisions\": [\"Meeting time set to 10am\"], \"discarded\": [\"Venue change\"], \"open_points\": [\"Catering\"]}"
+  ]
+}

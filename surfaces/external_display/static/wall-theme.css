@@ -1,0 +1,263 @@
+/* Copyright (C) 2026 Birk Schmithuesen — AGPL-3.0-only. */
+:root {
+  --bg: var(--ct-surface);
+  --ring-color: var(--ct-warn);
+  --ring-width: 3;
+
+  --label-color: var(--ct-ink);
+  --hint-feedback-color: var(--ct-ink);
+  --label-font: var(--ct-font-sans);
+  --heading-font: var(--ct-font-sans);
+  --label-outline-width: 3;
+  --label-outline-color: var(--ct-surface);
+
+  --edge-color: var(--ct-muted);
+  --edge-opacity: 0.75;
+
+  --separator-color: var(--ct-rule);
+
+  --timer-track-color: var(--ct-rule);
+  --timer-arc-color: var(--ct-accent);
+  --timer-ring-mask-color: var(--ct-surface);
+
+  --bauhaus-red: var(--ct-signal);
+  --bauhaus-yellow: var(--ct-warn);
+  --bauhaus-blue: var(--ct-accent);
+
+  --term-own-color: var(--label-color);
+  --term-shared-color: var(--bauhaus-red);
+  --edge-own-color: var(--edge-color);
+  --edge-shared-color: var(--bauhaus-blue);
+  --quote-color: var(--bauhaus-yellow);
+
+  --term-feedback-color: var(--ct-ok);
+  --edge-contrast-color: var(--ct-signal);
+
+  --theme-anchor-color: var(--ct-accent);
+  --edge-theme-member-color: var(--ct-accent);
+  --edge-theme-member-opacity: 0.6;
+  --edge-theme-member-width: 3;
+  --edge-theme-contrast-color: var(--edge-contrast-color);
+  --edge-theme-contrast-style: dashed;
+  --edge-theme-contrast-width: 3;
+
+  --theme-label-font: var(--heading-font);
+  --theme-label-font-weight: 800;
+
+  --person-color: var(--ct-muted);
+
+  --sky-color: var(--ct-accent);
+
+  --steps-color: var(--ct-muted);
+  --steps-current-color: var(--label-color);
+  --steps-opacity: 0.85;
+
+  /* The motto stays the plain label colour at both sizes -- only its size and
+     opacity change between quiet (normal operation) and arrival (spec §6.1's
+     10-minute arrival, before the first term/table/block exists). */
+  --motto-color: var(--label-color);
+  --motto-opacity: 0.6;
+  --motto-arrival-opacity: 1;
+
+  --muted: var(--ct-muted);
+}
+
+body {
+  background: var(--bg);
+}
+
+.wall-quote {
+  color: var(--quote-color);
+  font-family: var(--label-font);
+  font-style: italic;
+  white-space: nowrap;
+  /* A coloured text has no cytoscape text-outline to lean on; two opposed
+     offset shadows in --label-outline-color approximate the same outline
+     on a plain DOM element (the quote ticker is DOM, not cytoscape, §6.5). */
+  text-shadow: -1px -1px 0 var(--label-outline-color), 1px -1px 0 var(--label-outline-color),
+               -1px 1px 0 var(--label-outline-color), 1px 1px 0 var(--label-outline-color);
+}
+
+
+
+.wall-hint {
+  color: var(--label-color);
+  opacity: 1;
+  font-family: var(--heading-font);
+  font-weight: 800;
+  font-synthesis: none;
+  letter-spacing: -0.01em;
+}
+
+.wall-hint.wall-hint-feedback {
+  color: var(--hint-feedback-color);
+}
+
+.wall-wifi-ssid, .wall-wifi-password {
+  color: var(--label-color);
+  font-family: var(--label-font);
+}
+
+.wall-speak-queue {
+  color: var(--label-color);
+  font-family: var(--label-font);
+  white-space: nowrap;
+  opacity: var(--steps-opacity);
+}
+
+.wall-motto {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: var(--motto-color);
+  font-family: var(--label-font);
+  opacity: var(--motto-opacity);
+  pointer-events: none;
+}
+body[data-wall-empty="1"] .wall-motto {
+  opacity: var(--motto-arrival-opacity);
+}
+
+.wall-wifi-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+.wall-wifi-heading, .wall-wifi-ssid, .wall-wifi-pw {
+  color: var(--label-color);
+  font-family: var(--label-font);
+  text-align: center;
+  white-space: nowrap;
+}
+.wall-wifi-heading { font-weight: bold; }
+
+
+/* (a) large serif italic, oversized typographic quotation marks, a small-cap
+   table tag -- the quietest of the three, text and marks only, no animation. */
+body[data-quote-look="a"] .wall-quote-a {
+  position: relative;
+  font-size: 1.15em;
+  text-shadow: -1px -1px 0 var(--label-outline-color), 1px -1px 0 var(--label-outline-color),
+               -1px 1px 0 var(--label-outline-color), 1px 1px 0 var(--label-outline-color),
+               0 0 18px color-mix(in srgb, var(--ct-warn) 55%, transparent);
+}
+body[data-quote-look="a"] .wall-quote-a .wq-text::before,
+body[data-quote-look="a"] .wall-quote-a .wq-text::after {
+  font-size: 1.6em;
+  line-height: 0;
+  vertical-align: -0.1em;
+  opacity: 0.85;
+}
+body[data-quote-look="a"] .wall-quote-a .wq-text::before { content: "\201C"; margin-right: 0.08em; }
+body[data-quote-look="a"] .wall-quote-a .wq-text::after { content: "\201D"; margin-left: 0.08em; }
+body[data-quote-look="a"] .wall-quote-a .wq-tag {
+  position: absolute;
+  left: 0;
+  bottom: -1.3em;
+  font-style: normal;
+  font-variant: small-caps;
+  letter-spacing: 0.08em;
+  font-size: 0.55em;
+  color: var(--ring-color);
+  text-shadow: none;
+  white-space: nowrap;
+}
+
+/* (b) kinetic/karaoke: a bright band sweeps across the words as the line
+   travels, with a trailing afterglow baked into the gradient's own tail --
+   wall.js only ever writes this element's `transform` (translateX). */
+body[data-quote-look="b"] .wall-quote-b {
+  position: relative;
+  overflow: visible;
+}
+body[data-quote-look="b"] .wall-quote-b .wq-glow {
+  position: absolute;
+  top: -0.1em;
+  left: 0;
+  height: 1.2em;
+  width: 35%;
+  background: linear-gradient(to right, transparent 0%, color-mix(in srgb, var(--ct-ink) 85%, transparent) 70%,
+              color-mix(in srgb, var(--ct-ink) 95%, transparent) 88%, transparent 100%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* (c) the line is born at its table's point: a pulse ring (pure CSS keyframe,
+   self-removing) plus a thin light trail connecting it back to the table
+   while it travels -- wall.js only ever writes the trail's `transform`
+   (rotate + scaleX from a 1px base), never its position. */
+body[data-quote-look="c"] .wall-quote-pulse {
+  position: absolute;
+  width: 3em;
+  height: 3em;
+  margin-left: -1.5em;
+  margin-top: -1.5em;
+  border-radius: 50%;
+  border: 2px solid var(--quote-color);
+  opacity: 0.9;
+  transform: scale(0.3);
+  pointer-events: none;
+  animation: wall-quote-pulse-ring 1.4s ease-out forwards;
+}
+@keyframes wall-quote-pulse-ring {
+  from { transform: scale(0.3); opacity: 0.9; }
+  to { transform: scale(2.6); opacity: 0; }
+}
+body[data-quote-look="c"] .wall-quote-trail {
+  position: absolute;
+  width: 1px;
+  height: 2px;
+  background: linear-gradient(to right, transparent, var(--quote-color));
+  transform-origin: left center;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.wall-phase-timer-ring {
+  background: var(--timer-track-color);
+}
+.wall-phase-timer-digits {
+  color: var(--timer-arc-color);
+  font-family: var(--heading-font);
+  font-weight: 800;
+}
+
+.wall-legend-muted {
+  color: var(--muted);
+}
+.wall-legend-text {
+  color: var(--label-color);
+}
+.wall-legend-theme-word {
+  color: var(--theme-anchor-color);
+}
+/* "what you said"'s own dot (the term itself, white, same as node.term's
+   resting --term-own-color) -- the LINE next to it is the role colour
+   sample, set inline (ROLE_COLORS is a plain JS array, floor.js/wall.js's
+   own existing person-colour source, never a wall-theme.css token). Each
+   rule sets BOTH `background` (the plain HTML <span> dots, "weight"/"theme"/
+   "feedback") and `fill` (the SVG <circle> dots in the "said"/"contrast"
+   icons) -- the one a given element ignores costs nothing, and a dot built
+   either way picks up the right colour without two class names per row. */
+.wall-legend-dot-said {
+  background: var(--term-own-color);
+  fill: var(--term-own-color);
+}
+.wall-legend-dot-theme {
+  background: var(--theme-anchor-color);
+  fill: var(--theme-anchor-color);
+}
+.wall-legend-dot-feedback {
+  background: var(--term-feedback-color);
+  fill: var(--term-feedback-color);
+}
+.wall-legend-dot-speaker {
+  background: var(--label-color);
+  fill: var(--label-color);
+}
+.wall-legend-icon {
+  stroke: var(--muted);
+}

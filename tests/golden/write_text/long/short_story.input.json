@@ -1,0 +1,15 @@
+{
+  "config": {"short_story": {"active": true}},
+  "scenes": [
+    {"id": 1, "order": 1, "title": "", "card_type": "description", "card_about": "", "card_confirmed": true},
+    {"id": 2, "order": 2, "title": "", "card_type": "description", "card_about": "", "card_confirmed": true}
+  ],
+  "discussion": {
+    "ref": "d1",
+    "setting": "An old house by the sea, the day after a funeral.",
+    "figures": "Ada: short bursts, trails off mid-sentence. Ben: calm, long sentences, never interrupts.",
+    "story": "Ada and Ben clear out their late aunt's house and find a letter neither of them expected.",
+    "agreements": []
+  },
+  "llm_reply": "1. The letter\nSummary: Ada finds a letter she never opened.\n\nAda held the letter for a long time before she read it.\n\n2. The answer\nSummary: Ben helps Ada write a reply.\n\nThey sat at the kitchen table until the answer was done.\n"
+}
