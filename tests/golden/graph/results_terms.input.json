@@ -1,0 +1,10 @@
+[
+  {"word": "garden", "mentions": 3, "persons": ["Ben", "Ada"], "confirmed": false},
+  {"word": "Community Garden", "mentions": 2, "persons": ["Ada"], "confirmed": true},
+  {"word": "compost bin", "mentions": 1, "persons": ["Cleo"], "confirmed": false},
+  {"word": "  Garden  ", "mentions": 1, "persons": ["Cleo"], "confirmed": false},
+  "not-a-dict",
+  {"word": "", "mentions": 1, "persons": [], "confirmed": false},
+  {"word": "funding timeline proposal review committee annual budget spending plan details",
+   "mentions": 1, "persons": [], "confirmed": false}
+]
