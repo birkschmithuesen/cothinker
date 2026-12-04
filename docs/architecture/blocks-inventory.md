@@ -480,6 +480,7 @@ blocks/interview_questions/selection.py                                         
 surfaces/inscribe_production/__init__.py                                          surface:inscribe-production
 surfaces/inscribe_production/app.py                                               surface:inscribe-production
 surfaces/inscribe_production/dashboard.py                                         surface:inscribe-production
+surfaces/inscribe_production/audio.py                                             surface:inscribe-production
 surfaces/inscribe_production/extensions.py                                        surface:inscribe-production
 surfaces/inscribe_production/group_view.py                                        surface:inscribe-production
 surfaces/inscribe_production/limits.py                                            surface:inscribe-production
