@@ -58,7 +58,7 @@ tables below are built from.
 | mirroring / coach question | Agent behaviour | `blocks/mirroring_coach/context.py` 130, `coach.py` 588 (the call lane in `gateway/call_lane.py` and scheduling in `lanes.py`/`agent_lane.py` belong to the Agent API) — 718 | Reflect | 1× |
 | knowledge link (vault) | Agent behaviour | `blocks/knowledge_link/__init__.py` 123, `blocks/knowledge_link/wiki.py` 408, `shared/wiki_names.py` 49 (`graph/*.py`, the vault-note library, is a core library: `core:session`) | Reflect | 1× |
 | status line | Show + share | `blocks/status_line/__init__.py` 143, `group.py` 57, `line.py` 24 — 224 | Reflect | 1× |
-| graph (session / results / terms) | Show + share | `blocks/graph/__init__.py` 143, `session_graph.py` 386 — 529 | Reflect | 1× |
+| graph (session / results / terms) | Show + share | `blocks/graph/__init__.py` 192, `session_graph.py` 386, `results.py` 70 — 648 | Reflect | 1× |
 | speaking share (talk share + room talk time) | Show + share | `blocks/speaking_share/__init__.py` 86, `talk_share.py` 148, `room_talk_time.py` 108 — 342 | Reflect | 1× |
 | timer (planned items, drift, projected end) | Time | `blocks/timer/clock.py` 59, `blocks/timer/__init__.py` 164 — 223 | Reflect | 1× |
 | speaker queue | Show + share | `blocks/speaker_queue/__init__.py` 149, `queue.py` 82, `round.py` 56 — 287 | Reflect | 1× |
@@ -76,7 +76,7 @@ tables below are built from.
 | setting round (block round, model answer, setting check, hint) | Agent behaviour | `blocks/setting_round/round.py`, `answer.py`, `check.py`, `__init__.py` | InScribe Workshop | 1× |
 | feedback round (one-day format's Feedback cue) | Capture | `blocks/feedback_round/__init__.py` 188 | InScribe | 1× |
 | poster | Show + share | `blocks/poster/__init__.py`, `agent.py`, `poster.py` | core | 1× |
-| interview round (seats mode) | Show + share | `blocks/interview_round/__init__.py` 179, `flow.py` 607, `seats.py` 144, `turns.py` 564 — 1494 | one-day format | 1× |
+| interview round (seats mode, recording) | Show + share | `blocks/interview_round/__init__.py` 228, `flow.py` 607, `seats.py` 144, `turns.py` 564, `recording.py` 95 — 1638 | one-day format | 1× |
 
 **Reflect check:** all 12 of the blocks Birk confirmed for Reflect now have
 code in this repository — topic change, capture bullets, condense,
@@ -230,6 +230,7 @@ blocks/topics/title.py                                                          
 gateway/actions_reader.py                                                         core:session
 blocks/graph/__init__.py                                                          block:graph
 blocks/graph/session_graph.py                                                     block:graph
+blocks/graph/results.py                                                           block:graph
 blocks/release/__init__.py                                                       block:release
 blocks/release/logic.py                                                          block:release
 blocks/piece_model/__init__.py                                                   block:piece-model
@@ -313,6 +314,7 @@ blocks/interview_round/seats.py                                                 
 blocks/interview_round/turns.py                                                   block:interview-round
 blocks/condense/interview.py                                                      block:condense
 blocks/condense/phase_summary.py                                                  block:condense
+blocks/interview_round/recording.py                                               block:interview-round
 gateway/agent_lane.py                                                             core:agent
 gateway/api_worker.py                                                             core:agent
 gateway/block_host_wiring.py                                                      core:session
