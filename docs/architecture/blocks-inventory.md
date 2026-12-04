@@ -265,6 +265,7 @@ blocks/dramaturgy_checks/__init__.py                                            
 blocks/dramaturgy_checks/mechanics.py                                           block:dramaturgy-checks
 blocks/dramaturgy_checks/card_fidelity.py                                       block:dramaturgy-checks
 blocks/dramaturgy_checks/evidence.py                                            block:dramaturgy-checks
+blocks/dramaturgy_checks/prologue.py                                            block:dramaturgy-checks
 blocks/quote_anchoring/__init__.py                                               block:quote-anchoring
 blocks/quote_anchoring/core_quotes.py                                            block:quote-anchoring
 blocks/quote_anchoring/index.py                                                  block:quote-anchoring
