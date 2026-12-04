@@ -421,13 +421,15 @@ def _unit_pending_inputs(unit: str, sh: Callable) -> tuple:
     return need_reload, changed
 
 
-def _registry_for(template_path) -> dict:
-    """Blocks of the template that `shared.block_registry` can load."""
+def _registry_for(template_path, format=None) -> dict:
+    """Blocks of the template that `shared.block_registry` can load. An
+    instance entry that names its package (`block = ...`, ADR 0029) is
+    resolved through that package. `format` is for multi-format templates."""
     from shared.blocks import BlockError
     from shared.block_registry import load_block
     from shared.templates import load_template
     registry = {}
-    for b in load_template(Path(template_path)).blocks:
+    for b in load_template(Path(template_path), format=format).blocks:
         try:
             registry[b.id] = load_block(str(b.config.get("block", b.id)))
         except BlockError:
