@@ -189,6 +189,27 @@ def test_own_artefact_writer_writes_per_block_and_rejects_bad_names(tmp_path):
         made["a"].ctx.artefact("..", "x")
 
 
+def test_own_binary_artefact_writer_writes_atomically_and_rejects_bad_names(tmp_path):
+    rt, made = runtime(tmp_path)
+    made["a"].ctx.artefact_bytes("poster-01.png", b"\x89PNG\x00\xff")
+    out = tmp_path / "s1" / "artefacts"
+    assert (out / "poster-01.png").read_bytes() == b"\x89PNG\x00\xff"
+    assert [p.name for p in out.iterdir()] == ["poster-01.png"]    # no tmp file left behind
+    for bad in ("../escape.png", "..", ".hidden", ""):
+        with pytest.raises(ValueError):
+            made["a"].ctx.artefact_bytes(bad, b"x")
+    assert [p.name for p in out.iterdir()] == ["poster-01.png"]
+
+
+def test_host_supplied_binary_artefact_writer_wins(tmp_path):
+    written = []
+    rt, made = runtime(tmp_path,
+                       artefact_bytes_for=lambda bid: (lambda n, d: written.append((bid, n, d))))
+    made["a"].ctx.artefact_bytes("p.png", b"x")
+    assert written == [("a", "p.png", b"x")]
+    assert not (tmp_path / "s1" / "artefacts").exists()
+
+
 def test_on_output_sees_block_output_with_from(tmp_path):
     rt, _ = runtime(tmp_path)
     seen = []

@@ -15,8 +15,8 @@ listed under `[[blocks]]` and named in the current phase's `blocks` in
 way (`surfaces.inscribe_workshop.room.Room`) would never load an unregistered
 block -- `GET /table/{nn}/poster` would 404 forever. This test drives the
 real `Room`/`SessionRuntime` construction path and catches that gap. The
-last step -- writing the composed poster -- is a strict xfail until the
-runtime hands blocks an `artefact_bytes` writer."""
+last step -- writing the composed poster -- needs the runtime's
+`artefact_bytes` writer."""
 from __future__ import annotations
 
 import io
@@ -101,9 +101,6 @@ def test_poster_block_loads_and_requests_its_image_through_room(tmp_path):
     assert [a["ref"] for a in answers] == [ref]
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "SessionRuntime builds BlockContext without artefact_bytes, so the poster "
-    "cannot write poster-<nn>.png on the real Room path yet"))
 def test_poster_block_composes_through_room(tmp_path):
     def load(block_id: str):
         return _SilentImageGeneration() if block_id == "image-generation" else load_block(block_id)
