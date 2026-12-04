@@ -174,7 +174,7 @@ class Table:
 
     def handle_block_output(self, payload: Mapping) -> None:
         """A block's own `block_output` event (issue #65: capture-bullets'
-        `bullet`/`echo`), routed through `wire.block_output_message` the
+        `bullet`), routed through `wire.block_output_message` the
         same way `handle_intent` routes a `ViewIntent` through `wire.on_intent`."""
         got = block_output_message(payload)
         if got is None:

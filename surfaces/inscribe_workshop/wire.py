@@ -10,8 +10,9 @@ per-table state that turns `phase:bar` and `queue:room` intents into messages.
 
 `BLOCK_OUTPUT` is the analogous, stateless map for a block's own
 `block_output` events (not a `ViewIntent`): the one-day table format's
-capture-bullets block (issue #65) is the first user -- its `bullet` and
-`echo` kinds.
+capture-bullets block (issue #65) is the first user -- its `bullet` kind.
+Its `echo` kind has no row here: the contrast-pairs block keeps the sort
+step's echo list and sends it inside its `sort:pairs` intent (rule `sort:`).
 
 Pure: no sockets, no clock, no files. Phase ids come from the template (the
 `TableWire` constructor gets them); only the rule tables below name ids. The
@@ -187,17 +188,6 @@ def _bullet_rule(payload: Mapping) -> dict | None:
             "final": bool(payload.get("final", True))}
 
 
-def _echo_rule(payload: Mapping) -> dict | None:
-    """One accepted addition of the sort step's rolling echo (issue #65).
-    Left as a standalone "echo" wire message for now -- the phone client
-    has no handler for it (confirmed harmless/dead: `applyEvent`'s
-    `default` case drops it). Which channel echo should actually ride on
-    for this surface is a separate, still-open question for a follow-up
-    card, not this one's to solve."""
-    return {"text": payload.get("text"), "pair": payload.get("pair"),
-            "persons": list(payload.get("persons") or [])}
-
-
 # Append-only, like WIRE above, but for a block's `block_output` payload
 # (`{"from", "kind", ...}`, not a `ViewIntent`) -- later issues add their
 # block's own rule here, one rule per (from, kind) pair. The third column
@@ -206,7 +196,6 @@ def _echo_rule(payload: Mapping) -> dict | None:
 # wire message, the shape the client already renders).
 BLOCK_OUTPUT: list[tuple[str, str, str, Callable[[Mapping], dict | None]]] = [
     ("capture-bullets", "bullet", "bullets_live", _bullet_rule),
-    ("capture-bullets", "echo", "echo", _echo_rule),
 ]
 
 
