@@ -188,3 +188,54 @@ def test_pdf_export_through_the_real_host_writer(tmp_path, monkeypatch):
     written = tmp_path / "artefacts" / "export" / name
     assert written.exists()
     assert written.read_text(encoding="utf-8") == result["data"]["pdf_base64"]
+
+
+# --- 9: the live feed (issue #54 re-cut, finding D) -------------------------------------------------
+
+def _scene_cards() -> list[dict]:
+    return [
+        {"order": 2, "title": "Harbour", "text": {"en": "Gulls cry.", "de": "Moewen schreien."}},
+        {"order": 3, "title": "Cut scene", "text": {"en": "SHOULD NOT SHOW"}, "removed": True},
+        {"order": 1, "title": "Arrival", "text": {"en": "A ship docks.", "de": "Ein Schiff legt an."}},
+    ]
+
+
+def test_scene_cards_from_piece_model_reach_the_exported_script(tmp_path):
+    h = Harness(tmp_path)
+    h.feed(**{"from": "piece-model", "scene_cards": _scene_cards()})
+    en = h.call("export_script", language="en", format="md")["data"]["text"]
+    assert "A ship docks." in en and "Gulls cry." in en
+    assert en.index("Arrival") < en.index("Harbour")           # stage order, not feed order
+    assert "Cut scene" not in en and "SHOULD NOT SHOW" not in en
+    de = h.call("export_script", language="de", format="md")["data"]["text"]
+    assert "Ein Schiff legt an." in de and "Moewen schreien." in de
+    assert "SHOULD NOT SHOW" not in de
+    # events from any other block are ignored
+    h.feed(**{"from": "other", "scene_cards": [{"order": 9, "title": "Intruder", "text": {"en": "x"}}]})
+    assert "Intruder" not in h.call("export_script", language="en", format="md")["data"]["text"]
+
+
+def test_removed_scene_is_absent_from_render_and_from_the_stored_piece(tmp_path):
+    piece = {"title": "", "frame": {}, "cast": [],
+             "scenes": [{"order": 1, "title": "Kept", "text": {"en": "a"}},
+                        {"order": 2, "title": "Gone", "text": {"en": "b"}, "removed": True}]}
+    assert "Gone" not in script.render(piece, "en", "md")
+    h = Harness(tmp_path)
+    h.feed(**{"from": "piece-model", "scene_cards": _scene_cards()})
+    stored = h.block._ctx.state.read("piece_cache.json")
+    assert [s["title"] for s in stored["scenes"]] == ["Harbour", "Arrival"]
+
+
+def test_needs_edit_action_changes_the_needs_list(tmp_path):
+    h = Harness(tmp_path)
+    h.block.on_event(CoreEvent("action", {"intent_id": "export:needs", "kind": "edit",
+                                          "payload": {"section": "props", "items": ["rope", "lantern"]}}))
+    text = h.call("export_needs", language="en")["data"]["text"]
+    assert "rope" in text and "lantern" in text
+
+
+def test_action_for_another_intent_changes_nothing(tmp_path):
+    h = Harness(tmp_path)
+    h.block.on_event(CoreEvent("action", {"intent_id": "export:other", "kind": "edit",
+                                          "payload": {"section": "props", "items": ["rope"]}}))
+    assert "rope" not in h.call("export_needs", language="en")["data"]["text"]
