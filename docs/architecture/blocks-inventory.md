@@ -171,6 +171,7 @@ block:contrast-pairs         block — contrast pairs (sort step pairs, wall the
 block:characters             block — character sheets, speaking style, source, speaker detection
 block:interview-questions    block — interview questions (own-question card)
 block:feedback-round         block — feedback round (one-day format's Feedback cue)
+block:dramaturgy-checks      block — deterministic dramaturgy checks (mechanics, card fidelity, quote evidence)
 retire                       dropped by the target (decision 25 engines)
 ```
 
@@ -243,6 +244,10 @@ blocks/piece_model/questions.py                                                 
 blocks/piece_model/tools_decisions.py                                            block:piece-model
 blocks/piece_model/tools_pending.py                                              block:piece-model
 blocks/piece_model/tools_questions.py                                            block:piece-model
+blocks/dramaturgy_checks/__init__.py                                             block:dramaturgy-checks
+blocks/dramaturgy_checks/mechanics.py                                           block:dramaturgy-checks
+blocks/dramaturgy_checks/card_fidelity.py                                       block:dramaturgy-checks
+blocks/dramaturgy_checks/evidence.py                                            block:dramaturgy-checks
 blocks/mirroring_coach/__init__.py                                                block:mirroring-coach
 blocks/mirroring_coach/coach.py                                                   block:mirroring-coach
 blocks/mirroring_coach/context.py                                                 block:mirroring-coach
@@ -281,6 +286,8 @@ blocks/write_text/prologue/scene.py                                             
 blocks/write_text/prologue/table_files.py                                         block:write-text
 blocks/write_text/prologue/textfiles.py                                           block:write-text
 blocks/write_text/prologue/themes_file.py                                         block:write-text
+blocks/condense/discussion.py                                                     block:condense
+blocks/condense/feedback.py                                                       block:condense
 blocks/feedback_round/__init__.py                                                 block:feedback-round
 gateway/agent_lane.py                                                             core:agent
 gateway/api_worker.py                                                             core:agent

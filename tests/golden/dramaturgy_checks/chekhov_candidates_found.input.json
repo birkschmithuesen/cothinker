@@ -1,0 +1,30 @@
+{
+  "piece": {
+    "cast": [
+      {
+        "id": 1,
+        "name": "Nadia"
+      }
+    ],
+    "scenes": [
+      {
+        "id": 10,
+        "order": 1,
+        "form": "dialog",
+        "cast_ids": [],
+        "text": {
+          "de": "Am Abend findet sie einen Schluessel im Garten. Der Schluessel klemmt im Schloss, aber niemand bemerkt den Schluessel."
+        }
+      },
+      {
+        "id": 11,
+        "order": 2,
+        "form": "dialog",
+        "cast_ids": [],
+        "text": {
+          "de": "Am naechsten Morgen ist alles ruhig. Niemand spricht ueber die Nacht."
+        }
+      }
+    ]
+  }
+}

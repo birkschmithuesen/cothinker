@@ -127,6 +127,13 @@ def _scene_state_rule(intent: ViewIntent, wire: "TableWire") -> dict | None:
     return dict(intent.payload)
 
 
+def _condense_rule(intent: ViewIntent, wire: "TableWire") -> dict | None:
+    """The one-day format's `condense` block (modes "discussion"/"feedback",
+    `block:condense`): passes its artefact payload (`{"mode", "points"}`)
+    straight through, unchanged."""
+    return dict(intent.payload)
+
+
 def _seat_status_rule(intent: ViewIntent, wire: "TableWire") -> dict | None:
     return dict(intent.payload)
 
@@ -139,6 +146,7 @@ WIRE: list[WireRule] = [
     WireRule("sort:", "sort", _sort_rule),
     WireRule("write-text:scene_state", "scene_state", _scene_state_rule),
     WireRule("seat:status", "seat_status", _seat_status_rule),
+    WireRule("condense:", "condense", _condense_rule),
 ]
 
 

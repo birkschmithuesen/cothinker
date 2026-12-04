@@ -1,0 +1,15 @@
+# Provenance of imported prompt files under blocks/condense/prompts/.
+# Each entry: path (repo-relative), sha256 (hex), reviewed (bool), note (generic description of
+# anything removed into instance content). tests/test_public_text_hygiene.py enforces this file.
+
+[[file]]
+path = "blocks/condense/prompts/discussion_eval.en.md"
+sha256 = "a981b4c27899454d4ac2ad031c48f3f31860773c46b78f1f9257a209ffa3e48c"
+reviewed = true
+note = "ported unchanged from the one-day format's production discussion evaluator prompt"
+
+[[file]]
+path = "blocks/condense/prompts/feedback_eval.en.md"
+sha256 = "23c8d3b8a412f8ac1ea2f1d2b41430169abc8caa603f9485b060064b9d5b5a1f"
+reviewed = true
+note = "ported unchanged from the one-day format's production feedback evaluator prompt"

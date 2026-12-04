@@ -1,0 +1,39 @@
+{
+  "piece": {
+    "cast": [
+      {
+        "id": 1,
+        "name": "Nadia"
+      },
+      {
+        "id": 2,
+        "name": "Timo"
+      }
+    ],
+    "scenes": [
+      {
+        "id": 10,
+        "order": 1,
+        "form": "dialog",
+        "cast_ids": [
+          1
+        ],
+        "text": {
+          "de": "Jemand erwaehnt Timo kurz, aber er ist nicht da.\nNADIA: Ich warte auf Timo."
+        }
+      },
+      {
+        "id": 11,
+        "order": 2,
+        "form": "dialog",
+        "cast_ids": [
+          1,
+          2
+        ],
+        "text": {
+          "de": "NADIA: Da bist du ja.\nTIMO: Endlich."
+        }
+      }
+    ]
+  }
+}
