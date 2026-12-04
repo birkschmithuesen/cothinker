@@ -37,9 +37,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Mapping, Optional, Sequence
 
-from blocks.condense.quotes import verbatim_quotes
+from blocks.condense.quotes import CONDENSE_MIN_LEN, verbatim_quotes
 from shared.language_guard import matches_language
 from shared.llm import LlmPort
+from shared.text_match import is_verbatim
 
 MIN_QUOTE_WORDS = 4
 SHORT_MAX_WORDS = 8
@@ -119,7 +120,7 @@ def _score(findings: Sequence[Mapping], texts: Sequence[str]) -> tuple:
     passed = fragments = 0
     for f in findings:
         quote = f["quote"]
-        if quote and any(quote in t for t in texts):
+        if quote and any(is_verbatim(quote, t, CONDENSE_MIN_LEN) for t in texts):
             passed += 1
             if _is_fragment(quote):
                 fragments += 1

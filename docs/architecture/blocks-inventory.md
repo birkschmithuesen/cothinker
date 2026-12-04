@@ -162,6 +162,9 @@ block:image-generation       block — image generation (image request -> artefa
 block:choice-list            block — choice list (generic tap list: accept/reject/edit)
 block:poster                 block — poster (motif, text strip, layout -> one table's announcement poster)
 block:write-text             block — write text (prologue, scene, script)
+block:piece-model            block — piece model (one JSON piece per group, history, undo, read tools)
+block:quote-anchoring         block — quote anchoring (material index, search, passage selection, verbatim quotes)
+block:speaker-queue          block — speaker queue (tap to request/leave the floor)
 block:speaking-share         block — speaking share (talk share + room talk time)
 block:timer                  block — timer (planned items, drift, projected end)
 block:speaker-queue          block — speaker queue (tap to request/leave the floor)
@@ -262,6 +265,10 @@ blocks/dramaturgy_checks/__init__.py                                            
 blocks/dramaturgy_checks/mechanics.py                                           block:dramaturgy-checks
 blocks/dramaturgy_checks/card_fidelity.py                                       block:dramaturgy-checks
 blocks/dramaturgy_checks/evidence.py                                            block:dramaturgy-checks
+blocks/quote_anchoring/__init__.py                                               block:quote-anchoring
+blocks/quote_anchoring/core_quotes.py                                            block:quote-anchoring
+blocks/quote_anchoring/index.py                                                  block:quote-anchoring
+blocks/quote_anchoring/passages.py                                               block:quote-anchoring
 blocks/mirroring_coach/__init__.py                                                block:mirroring-coach
 blocks/mirroring_coach/coach.py                                                   block:mirroring-coach
 blocks/mirroring_coach/context.py                                                 block:mirroring-coach
@@ -393,6 +400,7 @@ shared/surface.py                                                               
 shared/text.py                                                                    surface:stage
 shared/stt.py                                                                     stt:api-client
 shared/stt_inprocess.py                                                           stt:engine-speechmatics
+shared/text_match.py                                                              block:condense
 shared/tool_api.py                                                                core:session
 shared/utterance.py                                                              stt:engine-speechmatics
 shared/wake_word.py                                                               block:segment
