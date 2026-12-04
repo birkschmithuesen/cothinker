@@ -67,6 +67,47 @@ def test_cap_at_30_with_warning(tmp_path):
     assert out[-1] == "::warning::5 more failures not shown"
 
 
+def _many(n):
+    return "".join(
+        f'<testcase classname="t.a" name="t{i}"><failure message="m"/></testcase>'
+        for i in range(n)
+    )
+
+
+def test_exactly_30_failures_no_warning(tmp_path):
+    out = _run(tmp_path, _many(30))
+    assert len(out) == 30
+    assert all(l.startswith("::error") for l in out)
+
+
+def test_31_failures_warn_about_one_hidden(tmp_path):
+    out = _run(tmp_path, _many(31))
+    assert sum(l.startswith("::error") for l in out) == 30
+    assert out[-1] == "::warning::1 more failures not shown"
+
+
+def test_prefix_applies_to_file_not_title(tmp_path):
+    p = tmp_path / "junit.xml"
+    p.write_text(_xml(
+        '<testcase classname="fundusapps.common.tests.test_turnid" name="test_x">'
+        '<failure message="m"/></testcase>'), encoding="utf-8")
+    out = _load().annotations(str(p), "stt/")
+    assert out == [
+        "::error file=stt/fundusapps/common/tests/test_turnid.py,line=1,"
+        "title=fundusapps/common/tests/test_turnid.py%3A%3Atest_x::m"
+    ]
+
+
+def test_prefix_cli_argument(tmp_path):
+    p = tmp_path / "junit.xml"
+    p.write_text(_xml(
+        '<testcase classname="a.test_b" name="t"><failure message="m"/></testcase>'),
+        encoding="utf-8")
+    r = subprocess.run([sys.executable, str(SCRIPT), "--prefix", "stt/", str(p)],
+                       capture_output=True, text=True)
+    assert r.stdout.startswith("::error file=stt/a/test_b.py,")
+
+
 def test_message_truncated_to_300(tmp_path):
     out = _run(
         tmp_path,
