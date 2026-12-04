@@ -20,6 +20,7 @@ from pathlib import Path
 import pytest
 
 from blocks.contrast_pairs import SORT_PHASE
+from shared.instance import InstanceError
 from shared.block_registry import load_block
 from shared.modules import CoreEvent
 from shared.speechmatics import SttEvent
@@ -520,7 +521,7 @@ def test_vorstellen_phone_taps_drive_intro_round(tmp_path):
             return {"persons": ["P1", "P2"]} if block_id == "intro-round" else {}
 
         def content(self, rel: str) -> Path:
-            raise OSError(rel)
+            raise InstanceError(f"content {rel} missing")
 
     room = Room(template=load_template(TEMPLATE, "workshop"), run_dir=tmp_path,
                 tables=["01"], instance=_Instance(), secret="s",
