@@ -211,6 +211,10 @@ class SeatState:
     def seat_of(self, conn) -> Optional[int]:
         return next((s for s, c in self._sockets.items() if c is conn), None)
 
+    def conn_for_seat(self, seat: int):
+        """The connected socket holding `seat`, or None if nobody is."""
+        return self._sockets.get(seat)
+
     def hello(self, conn, seat: int, device: Optional[str], now_ms: float):
         """("granted" | "busy", demoted socket | None). The same device takes its
         seat over from another socket (that one is returned); another device is busy."""

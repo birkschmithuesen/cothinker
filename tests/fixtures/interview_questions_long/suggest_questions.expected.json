@@ -1,0 +1,21 @@
+{
+  "cases": [
+    {
+      "name": "two_terms_fixed_per_term",
+      "questions": [
+        {"term": "Travel", "question": "What is the farthest you have ever traveled?"},
+        {"term": "Travel", "question": "What trip changed how you see the world?"},
+        {"term": "Cooking", "question": "What is a dish you learned from someone close to you?"},
+        {"term": "Cooking", "question": "What meal do you cook when you want to feel at home?"}
+      ]
+    },
+    {
+      "name": "per_term_from_term_count",
+      "questions": [
+        {"term": "Music", "question": "What song takes you back to a specific moment?"}
+      ]
+    },
+    {"name": "transport_error_yields_no_suggestions", "questions": []},
+    {"name": "format_error_yields_no_suggestions", "questions": []}
+  ]
+}

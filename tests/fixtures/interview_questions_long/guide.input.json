@@ -1,0 +1,25 @@
+{
+  "cases": [
+    {
+      "name": "opening_and_closing",
+      "questions": [
+        {"text": "What brought you here today?"},
+        {"text": "What do you hope changes next year?"}
+      ],
+      "opening": "Hi, we are talking with people here about the future of this neighbourhood.",
+      "closing": "Thank you so much for your time."
+    },
+    {
+      "name": "no_opening_or_closing",
+      "questions": [{"text": "What is your favourite memory of this place?"}],
+      "opening": "",
+      "closing": ""
+    },
+    {
+      "name": "empty_question_list",
+      "questions": [],
+      "opening": "Hi there.",
+      "closing": "Thanks."
+    }
+  ]
+}

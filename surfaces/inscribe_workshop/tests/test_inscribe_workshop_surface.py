@@ -7,11 +7,13 @@
 """python3 -m pytest -q surfaces/inscribe_workshop/tests/test_inscribe_workshop_surface.py"""
 from __future__ import annotations
 
+import asyncio
 import dataclasses
 import hashlib
 import json
 import re
 import sys
+import time
 import tomllib
 from pathlib import Path
 
@@ -20,11 +22,56 @@ import pytest
 from blocks.contrast_pairs import SORT_PHASE
 from shared.block_registry import load_block
 from shared.modules import CoreEvent
+from shared.speechmatics import SttEvent
+from shared.stt import SttConfig
+from shared.stt import open_stt as real_open_stt
 from shared.surface import ViewIntent
 from shared.templates import load_template
 from surfaces.inscribe_workshop import wire
 from surfaces.inscribe_workshop.room import Connection, Room
 from surfaces.inscribe_workshop.wire import TableWire, WireRule, envelope
+
+CHUNK = bytes(1280)  # 40 ms of s16le mono 16 kHz
+
+
+def _until(pred, timeout=3.0):
+    end = time.monotonic() + timeout
+    while time.monotonic() < end:
+        if pred():
+            return True
+        time.sleep(0.005)
+    return False
+
+
+class _FakeEngine:
+    """In-memory stand-in for a Speechmatics stream (the surface
+    `shared.stt_inprocess.InprocessSession` expects): no network."""
+
+    def __init__(self) -> None:
+        self.sent: list = []
+        self.closed = 0
+        self._q: asyncio.Queue = asyncio.Queue()
+        self._loop = None
+
+    async def start(self) -> None:
+        self._loop = asyncio.get_running_loop()
+
+    async def send_pcm(self, chunk: bytes) -> None:
+        self.sent.append(chunk)
+
+    async def events(self):
+        while True:
+            ev = await self._q.get()
+            if ev is None:
+                return
+            yield ev
+
+    async def close(self) -> None:
+        self.closed += 1
+        await self._q.put(None)
+
+    def push(self, ev) -> None:
+        self._loop.call_soon_threadsafe(self._q.put_nowait, ev)
 
 REPO = Path(__file__).resolve().parents[3]
 if str(REPO) not in sys.path:
@@ -183,7 +230,7 @@ def test_room_advance_moves_every_table(tmp_path):
 
     _play(room, golden, lines, check)
     assert seen and all(r == c and p == {r} for r, p, c in seen)
-    assert lines == golden["expected"]
+    assert lines == golden["expected_room"]
     runs = [tmp_path / "room"] + [tmp_path / "tables" / nn for nn in golden["config"]["tables"]]
     for run in runs:
         history = _history(run)
@@ -195,7 +242,7 @@ def test_room_back_returns_every_table(tmp_path):
     golden = _golden("phase_back")
     room, lines = _room(tmp_path, golden)
     _play(room, golden, lines)
-    assert lines == golden["expected"]
+    assert lines == golden["expected_room"]
     assert room.current_phase() == "5"
     assert room.table("01").runtime.phases.current().id == "5"
     assert room.room_runtime.phases.current().id == "5"
@@ -209,6 +256,31 @@ def test_room_back_returns_every_table(tmp_path):
     room.advance("0", "operator")
     assert room.back("first") is False
     assert room.current_phase() == "0"
+
+
+def test_vad_message_reaches_only_the_seats_own_connection(tmp_path):
+    """Table.on_text's "vad" branch builds a seat_status_intent (audio.py) and hands it
+    to Table.handle_intent, which used to reach TableWire.on_intent and get dropped
+    (no rule for "seat:status") -- the regression is the whole path, not the intent
+    alone: it must reach the seat's own connection, and nobody else's."""
+    golden = _golden("phase_walk")
+    room, _ = _room(tmp_path, golden)
+    table = room.table("01")
+    seat_sent: list[dict] = []
+    other_sent: list[dict] = []
+    seat_conn = Connection(lambda data: seat_sent.append(json.loads(data)) or True)
+    other_conn = Connection(lambda data: other_sent.append(json.loads(data)) or True)
+    table.connect(seat_conn)
+    table.connect(other_conn)
+    table.on_text(seat_conn, json.dumps({"type": "hello", "seat": 3}))
+    table.on_text(other_conn, json.dumps({"type": "hello", "seat": 1}))
+    seat_sent.clear()
+    other_sent.clear()
+    table.on_text(seat_conn, json.dumps({"type": "vad", "speaking": True, "t": 1.0, "id": "vad-1"}))
+    assert [m["type"] for m in seat_sent] == ["seat_status"]
+    assert seat_sent[0]["seat"] == 3
+    assert seat_sent[0]["speaking"] is True
+    assert other_sent == []
 
 
 class _Probe:
@@ -314,6 +386,52 @@ def test_capture_bullets_block_output_reaches_the_phone(tmp_path):
     assert line["bullets"] == ["I want three-week rehearsals"]
     assert line["terms"] == []
     assert line["final"] is True
+
+
+def test_room_opens_one_stt_session_per_table_and_feeds_finals(tmp_path):
+    """Table/Room wiring of `surfaces.inscribe_workshop.audio` end to end: a
+    real `InprocessSession` per table (over an in-memory fake engine, no
+    network), PCM reaching only its own table's engine, and a recognised
+    final -- read on the audio reader's own worker thread -- landing in that
+    table's raw transcript through `Room.feed_final`, labelled by the mic
+    holder."""
+    golden = _golden("phase_walk")
+    engines: list[_FakeEngine] = []
+
+    def stub_open_stt(cfg):
+        eng = _FakeEngine()
+        engines.append(eng)
+        return real_open_stt(cfg, engine_factory=lambda speakers, eng=eng: eng)
+
+    cfg = SttConfig(transport="inprocess", url="", engine="speechmatics-eu")
+    room, _ = _room(tmp_path, golden, stt_config=cfg, open_stt=stub_open_stt)
+    try:
+        nns = list(golden["config"]["tables"])
+        assert len(nns) >= 2
+        assert len(engines) == len(nns)                        # one session opened per table
+        sessions = [room.table(nn).audio_session for nn in nns]
+        assert all(s is not None for s in sessions)
+        assert len({id(s) for s in sessions}) == len(sessions)  # none shared across tables
+
+        nn0, eng0 = nns[0], engines[0]
+        assert _until(lambda: sessions[0].state == "ok")
+        room.table(nn0).on_pcm(CHUNK)                           # the websocket binary-frame branch
+        assert _until(lambda: eng0.sent == [CHUNK])
+        for eng in engines[1:]:
+            assert eng.sent == []                               # never another table's engine
+
+        room.table(nn0).audio_stage.set_holder("P2", at=0.0)    # the pipeline's own mic holder
+        eng0.push(SttEvent(kind="final", text="hi", speaker_label="SPK1",
+                           start_s=0.0, end_s=0.03, msg_id="m"))
+        eng0.push(SttEvent(kind="eou", text="", speaker_label=None,
+                           start_s=None, end_s=None, msg_id="e"))
+        raw_path = tmp_path / "tables" / nn0 / "raw.jsonl"
+        assert _until(lambda: raw_path.exists() and raw_path.read_text(encoding="utf-8").strip())
+        last = json.loads(raw_path.read_text(encoding="utf-8").splitlines()[-1])
+        assert last["text"] == "hi" and last["speaker"] == "P2"
+    finally:
+        room.stop()
+    assert all(eng.closed >= 1 for eng in engines)
 
 
 def test_queue_maps_to_speak_queue_matches_golden(tmp_path):
@@ -567,3 +685,15 @@ def test_states_toml_declares_every_cue_phone_state():
         assert 1 <= setup["seat"] <= 5
     assert not (REPO / "surfaces" / "inscribe_workshop" / "reference").exists()
     assert not [p for p in surface.rglob("*") if p.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp", ".gif"}]
+
+
+def test_interview_round_turn_intent_reaches_table_wire():
+    phases = _phase_ids()
+    table = TableWire("01", phases, start_from_desk=False)
+    payload = {"person": "P2", "at": 12.5}
+    intent = ViewIntent(id="turn", block="interview-round", kind="status",
+                        audience="room", payload=payload)
+    assert table.on_intent(intent) == [("turn", payload)]
+    seats = ViewIntent(id="seats", block="interview-round", kind="status",
+                       audience="room", payload={"connected": []})
+    assert table.on_intent(seats) == []

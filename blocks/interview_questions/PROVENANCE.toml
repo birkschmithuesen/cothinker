@@ -44,3 +44,9 @@ path = "blocks/interview_questions/prompts/own_question_sweep_v3.en.md"
 sha256 = "941c556c13014bd02dcecfbdbff6b1206e49d33041a94609b2776ee93dc59cfb"
 reviewed = true
 note = "ported verbatim from the archive's workshop/prompts/ (private repo); no instance/venue/person names or internal ids"
+
+[[file]]
+path = "blocks/interview_questions/prompts/suggest_questions.en.md"
+sha256 = "c9d3f47da573557870327aa880f22ab03001599d9fab7a3dd8f549a6c868f128"
+reviewed = true
+note = "new prompt for the long format's per-term suggestion call (plan task E.2.14, issue #82); no instance/venue/person names or internal ids"

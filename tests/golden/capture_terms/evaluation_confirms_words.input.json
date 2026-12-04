@@ -1,0 +1,12 @@
+{
+  "description": "Same two turns, followed by a discussion-evaluation confirmation and a later replace of that confirmed word's label.",
+  "language": "en",
+  "steps": [
+    {"kind": "utterance", "speaker": "Ada", "text": "The garden project needs more water today."},
+    {"kind": "utterance", "speaker": "Ben", "text": "Our garden committee will meet tomorrow."},
+    {"kind": "eval_terms", "person": "Ada", "phase": "sort",
+     "terms": [{"term": "Garden Project", "replaces": null}]},
+    {"kind": "eval_terms", "person": "Ben", "phase": "sort",
+     "terms": [{"term": "Community Garden", "replaces": "Garden Project"}]}
+  ]
+}

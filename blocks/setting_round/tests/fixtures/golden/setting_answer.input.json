@@ -1,0 +1,16 @@
+{
+  "description": "One slot's model answer: a well-formed reply and a malformed one, against a fixed overview and slot/context text.",
+  "qid": "where",
+  "question_text": "Where does the story take place?",
+  "overview": [
+    {"id": "where", "text": "Where does the story take place?", "answer": null},
+    {"id": "who", "text": "Who is in it?", "answer": "Ada and Ben"}
+  ],
+  "slot_text": "Ben says it happens in Cleo's old theatre.",
+  "context": "Earlier, Ada mentioned the group wanted a backstage setting.",
+  "answer_max_chars": 40,
+  "llm_replies": [
+    "{\"answer\": \"Cleo's old theatre, backstage\", \"revise\": []}",
+    "sorry, I cannot help with that"
+  ]
+}

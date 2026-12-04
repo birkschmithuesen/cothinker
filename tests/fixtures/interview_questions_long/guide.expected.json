@@ -1,0 +1,16 @@
+{
+  "cases": [
+    {
+      "name": "opening_and_closing",
+      "guide": "## How you start:\nHi, we are talking with people here about the future of this neighbourhood.\n\n## Your questions:\n1. What brought you here today?\n2. What do you hope changes next year?\n\n## How you close:\nThank you so much for your time."
+    },
+    {
+      "name": "no_opening_or_closing",
+      "guide": "## Your questions:\n1. What is your favourite memory of this place?"
+    },
+    {
+      "name": "empty_question_list",
+      "guide": "No guide yet -- the question list is still empty."
+    }
+  ]
+}

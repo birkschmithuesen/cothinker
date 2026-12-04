@@ -125,6 +125,27 @@ def _sort_rule(intent: ViewIntent, wire: "TableWire") -> dict | None:
 
 def _scene_state_rule(intent: ViewIntent, wire: "TableWire") -> dict | None:
     return dict(intent.payload)
+def _setting_hint_rule(intent: ViewIntent, wire: "TableWire") -> dict | None:
+    return dict(intent.payload) if intent.id == "setting:hint" else None
+
+
+def _setting_check_rule(intent: ViewIntent, wire: "TableWire") -> dict | None:
+    if intent.id != "setting:check":
+        return None
+    payload = dict(intent.payload)
+    payload.pop("type", None)         # the rule's own `type` field supplies this
+    return payload
+
+
+def _condense_rule(intent: ViewIntent, wire: "TableWire") -> dict | None:
+    """The one-day format's `condense` block (modes "discussion"/"feedback",
+    `block:condense`): passes its artefact payload (`{"mode", "points"}`)
+    straight through, unchanged."""
+    return dict(intent.payload)
+
+
+def _seat_status_rule(intent: ViewIntent, wire: "TableWire") -> dict | None:
+    return dict(intent.payload)
 
 
 # Append-only: later issues add their rules here. One rule per message type.
@@ -134,6 +155,17 @@ WIRE: list[WireRule] = [
     WireRule("queue:room", "speak_queue", _speak_queue_rule),
     WireRule("sort:", "sort", _sort_rule),
     WireRule("write-text:scene_state", "scene_state", _scene_state_rule),
+    WireRule("seat:status", "seat_status", _seat_status_rule),
+    WireRule("setting:hint", "setting_hint", _setting_hint_rule),
+    WireRule("setting:check", "setting_check", _setting_check_rule),
+    WireRule("condense:", "condense", _condense_rule),
+    # interview-round: payload passthrough. Its `seats` and `start_lock` intents
+    # get no rule: the surface owns those message types (SURFACE_TYPES). The
+    # block's rotated start seat (the `start_seat` of its `seats` intent) is
+    # therefore not forwarded to the phones yet; follow-up.
+    WireRule("turn", "turn", lambda intent, wire: dict(intent.payload)),
+    WireRule("questions", "questions", lambda intent, wire: dict(intent.payload)),
+    WireRule("picked", "picked", lambda intent, wire: dict(intent.payload)),
 ]
 
 

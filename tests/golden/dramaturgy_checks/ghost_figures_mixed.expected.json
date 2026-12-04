@@ -1,0 +1,14 @@
+[
+  {
+    "check": "ghost_figures",
+    "severity": "hard",
+    "scene": 10,
+    "text": "In scene 10, \"BRUNO\" speaks -- this figure is not in your cast list."
+  },
+  {
+    "check": "ghost_figures",
+    "severity": "hint",
+    "scene": null,
+    "text": "\"Lotte\" is in the cast list but speaks in no scene and is mentioned in none."
+  }
+]

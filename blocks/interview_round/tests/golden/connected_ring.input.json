@@ -1,0 +1,17 @@
+{
+  "cases": [
+    {"name": "gaps", "deck": "sets", "config": {"start_seat": 1},
+     "steps": [["hello", 1], ["hello", 2], ["hello", 4], ["enter"],
+               ["done"], ["done"], ["done"], ["done"], ["done"], ["done"]]},
+    {"name": "far_asker", "deck": "sets", "config": {"start_seat": 1},
+     "steps": [["hello", 1], ["hello", 3], ["hello", 4], ["enter"]]},
+    {"name": "start_seat_among_connected", "deck": "sets", "config": {"start_seat": 3},
+     "steps": [["hello", 1], ["hello", 2], ["hello", 3], ["hello", 5], ["enter"], ["done"]]},
+    {"name": "start_seat_empty", "deck": "sets", "config": {"start_seat": 4},
+     "steps": [["hello", 1], ["hello", 2], ["hello", 5], ["enter"]]},
+    {"name": "asker_disconnects", "deck": "sets", "config": {"start_seat": 1},
+     "steps": [["hello", 1], ["hello", 2], ["hello", 3], ["hello", 4], ["hello", 5], ["enter"],
+               ["done"], ["done"], ["gone", 3], ["done"], ["gone", 2], ["done"],
+               ["hello", 3], ["done"], ["done"]]}
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "cases": [
+    {"name": "first_start_then_later_freeze", "deck": "sets", "config": {"start_seat": 1},
+     "steps": [["hello", 1], ["hello", 2], ["hello", 3], ["enter"], ["clock"], ["tick", 300], ["freeze"], ["clock"]]},
+    {"name": "freeze_then_first_start", "deck": "sets", "config": {"start_seat": 1},
+     "steps": [["hello", 1], ["hello", 2], ["hello", 3], ["freeze"], ["clock"], ["tick", 300], ["enter"], ["clock"]]}
+  ]
+}

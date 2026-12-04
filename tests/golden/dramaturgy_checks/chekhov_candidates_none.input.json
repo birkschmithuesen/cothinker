@@ -1,0 +1,30 @@
+{
+  "piece": {
+    "cast": [
+      {
+        "id": 1,
+        "name": "Nadia"
+      }
+    ],
+    "scenes": [
+      {
+        "id": 10,
+        "order": 1,
+        "form": "dialog",
+        "cast_ids": [],
+        "text": {
+          "de": "Jemand findet einen Hut. Der Hut ist schoen."
+        }
+      },
+      {
+        "id": 11,
+        "order": 2,
+        "form": "dialog",
+        "cast_ids": [],
+        "text": {
+          "de": "Am Ende traegt sie den Hut wieder."
+        }
+      }
+    ]
+  }
+}

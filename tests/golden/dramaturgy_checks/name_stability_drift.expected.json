@@ -1,0 +1,8 @@
+[
+  {
+    "check": "name_stability",
+    "severity": "hard",
+    "scene": 10,
+    "text": "In scene 10, \"NADJA\" speaks -- the cast list has \"Nadia\". One of the two names is misspelled."
+  }
+]

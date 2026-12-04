@@ -1,0 +1,14 @@
+{
+  "cases": [
+    {"name": "done_flushes_open_utterance", "deck": "sets", "config": {"start_seat": 1},
+     "steps": [["hello", 1], ["hello", 2], ["hello", 3], ["enter"],
+               ["stt", "final", "I tell about my role", "P1", 0.0, 2.0],
+               ["stt", "final", "and what it means to me", "P1", 2.0, 5.0],
+               ["rows"],
+               ["done"],
+               ["rows"],
+               ["stt", "final", "thanks for sharing", "P2", 6.0, 8.0],
+               ["done"],
+               ["rows"]]}
+  ]
+}

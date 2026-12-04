@@ -1,0 +1,8 @@
+[
+  {
+    "check": "card_fidelity_contradiction",
+    "severity": "hard",
+    "scene": 10,
+    "text": "The letter doesn't say that Priya was already warned. -- yet in the text: \"Priya was already warned\""
+  }
+]

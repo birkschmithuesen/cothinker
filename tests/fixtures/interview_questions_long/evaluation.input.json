@@ -1,0 +1,18 @@
+{
+  "cases": [
+    {
+      "name": "mixed_origin_with_terms",
+      "questions": [
+        {"term": "Travel", "text": "q1", "origin": "own"},
+        {"term": "Travel", "text": "q2", "origin": "ai"},
+        {"term": "Cooking", "text": "q3", "origin": "own"},
+        {"term": null, "text": "q4", "origin": "own"},
+        {"term": "Music", "text": "q5", "origin": "unknown"}
+      ]
+    },
+    {
+      "name": "empty",
+      "questions": []
+    }
+  ]
+}
