@@ -1,0 +1,14 @@
+[
+  {
+    "check": "cast_vs_speakers",
+    "severity": "suspicion",
+    "scene": 10,
+    "text": "Timo is in the planned cast of scene 10 but speaks no line there."
+  },
+  {
+    "check": "cast_vs_speakers",
+    "severity": "suspicion",
+    "scene": 10,
+    "text": "PRIYA speaks in scene 10 but is not in its planned cast."
+  }
+]
