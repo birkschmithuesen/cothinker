@@ -91,8 +91,12 @@ class SessionRuntime:
                 raise BlockError(f"block {ref.id!r}: state_scope 'group' needs a group_dir")
         blocks, missing = [], []
         for ref in refs:
+            package = str(ref.config.get("block", ref.id))
             try:
-                blocks.append(load(ref.id))
+                block = load(package)
+                if package != ref.id:        # ADR 0029: one package, several instances
+                    block.id = ref.id
+                blocks.append(block)
             except BlockError:
                 cfg.log(f"block host: no block registered for '{ref.id}'")
                 missing.append(ref.id)

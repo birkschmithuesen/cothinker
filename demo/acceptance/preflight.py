@@ -429,7 +429,7 @@ def _registry_for(template_path) -> dict:
     registry = {}
     for b in load_template(Path(template_path)).blocks:
         try:
-            registry[b.id] = load_block(b.id)
+            registry[b.id] = load_block(str(b.config.get("block", b.id)))
         except BlockError:
             pass
     return registry
