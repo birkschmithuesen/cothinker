@@ -35,6 +35,8 @@ from shared.templates import Template
 from stt.pipeline.speaker_labels.mic_holder import MicHolderStage
 from surfaces.inscribe_workshop.audio import (flush_table, open_table_session, seat_status_intent,
                                               start_reader, wire_mic_holder)
+from surfaces.external_display import display as display_mod
+from surfaces.external_display import room_source
 from surfaces.inscribe_workshop.links import short_link_token, table_token
 from surfaces.inscribe_workshop.seats import (SEAT, SeatState, load_object_icons,
                                               load_seat_roles, parse_hello)
@@ -338,6 +340,8 @@ class Room:
         self._desk_rows = self._read_desk_rows()
         for nn in tables:
             self.tables[nn] = Table(self, nn, table_languages.get(nn, language))
+        self.display = display_mod.attach(
+            self.room_runtime, instance, board_source=lambda: room_source.room_intents(self))
 
     # --- access --------------------------------------------------------------
     def table(self, nn: str) -> Table:

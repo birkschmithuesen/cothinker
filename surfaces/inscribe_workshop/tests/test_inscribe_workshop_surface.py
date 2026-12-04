@@ -27,6 +27,7 @@ from shared.stt import SttConfig
 from shared.stt import open_stt as real_open_stt
 from shared.surface import ViewIntent
 from shared.templates import load_template
+from surfaces.external_display import display as display_mod
 from surfaces.inscribe_workshop import wire
 from surfaces.inscribe_workshop.room import Connection, Room
 from surfaces.inscribe_workshop.wire import TableWire, WireRule, envelope
@@ -281,6 +282,13 @@ def test_vad_message_reaches_only_the_seats_own_connection(tmp_path):
     assert seat_sent[0]["seat"] == 3
     assert seat_sent[0]["speaking"] is True
     assert other_sent == []
+
+
+def test_workshop_room_wires_external_display(tmp_path):
+    golden = _golden("phase_walk")
+    room, _ = _room(tmp_path, golden)
+    assert room.display is not None
+    assert display_mod.attach(room.room_runtime) is not None
 
 
 class _Probe:
