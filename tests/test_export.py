@@ -24,7 +24,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from blocks.export import make_block, needs, script, transcripts
+from blocks.export import make_block, needs, pdf, script, transcripts
+from gateway.block_host_wiring import _make_artefact
 from shared.blocks import BlockContext
 from shared.modules import CoreEvent, StateStore
 from shared.surface import ViewIntent
@@ -160,3 +161,30 @@ def test_transcript_per_interview_matches_golden(tmp_path):
     import inspect
     assert "ctx.llm" not in inspect.getsource(transcripts)
     assert "llm" not in {name for name, _ in inspect.getmembers(transcripts) if not name.startswith("_")}
+
+
+# --- 8 -----------------------------------------------------------------------------------------
+
+def test_pdf_export_through_the_real_host_writer(tmp_path, monkeypatch):
+    """`export_script(format="pdf")` through the real artefact writer wired
+    in production (`gateway/block_host_wiring.py`'s `_make_artefact`),
+    not the test harness's fake -- its `_ARTEFACT_NAME_RE` is what rejected
+    the old hand-rolled name (issue #85 follow-up). `pdf.render_pdf` is
+    stubbed so the test does not depend on a headless-Chromium install;
+    only the artefact-name + real-writer path is under test here."""
+    monkeypatch.setattr(pdf, "render_pdf", lambda title, text, **kw: b"%PDF-fake")
+
+    ctx = BlockContext(instance=None, session_dir=tmp_path, state=StateStore(tmp_path / ".blocks"),
+                       agent=None, llm=None, language="en", clock=lambda: 0.0, emit=lambda intent: None,
+                       artefact=_make_artefact(tmp_path, "export"))
+    block = make_block()
+    block.start(ctx, {"pdf": True})
+    tools = {t.name: t.fn for t in block.tools()}
+
+    result = tools["export_script"](language="en", format="pdf")
+    assert result["ok"] is True, result
+    name = result["data"]["artefact"]
+    assert name == "script-en-pdf.md"
+    written = tmp_path / "artefacts" / "export" / name
+    assert written.exists()
+    assert written.read_text(encoding="utf-8") == result["data"]["pdf_base64"]

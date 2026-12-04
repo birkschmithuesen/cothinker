@@ -160,7 +160,7 @@ class ExportBlock:
             return {"ok": False, "data": {}, "rev": None, "error": "pdf_failed",
                     "warnings": [f"pdf_failed: {e}"]}
         encoded = base64.b64encode(pdf_bytes).decode("ascii")
-        name = f"script-{language}-pdf.b64.md"
+        name = script.artefact_name(language, "pdf")
         self._ctx.artefact(name, encoded)
         self._emit_artefact(f"export:script:{language}:pdf", "script", name, language=language, format="pdf")
         return self._ok({"language": language, "format": "pdf", "artefact": name, "pdf_base64": encoded})
