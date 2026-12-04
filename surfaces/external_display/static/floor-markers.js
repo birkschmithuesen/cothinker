@@ -257,7 +257,7 @@ export function drawMarkers(ctx, positions, orientationDeg, seatsByTable, getIco
         const br = Math.max(6, r * 0.32);
         ctx.beginPath();
         ctx.arc(badge.x, badge.y, br, 0, Math.PI * 2);
-        ctx.fillStyle = token("ink");
+        ctx.fillStyle = token("surface");
         ctx.fill();
         const micImg = getIcon("mic", token("ok"));
         if (micImg.complete && micImg.naturalWidth > 0) {
