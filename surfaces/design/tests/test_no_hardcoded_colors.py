@@ -38,8 +38,10 @@ from surfaces.design.build import GENERATED_MARKER, REPO_ROOT, build, render_css
 REPO = Path(__file__).resolve().parents[3]
 HEX_COLOR = re.compile(r"#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})\b")
 
-# Stylesheets taken over unchanged; token conversion is issue #256.
-EXEMPT_PREFIXES = ("surfaces/inscribe_production/static/",)
+# Stylesheets taken over unchanged; token conversion is issue #256. The External Display
+# wall theme (issue #74) is likewise a taken-over look: its colours are instance-skinnable
+# custom properties on :root, and a look change is a separate decision.
+EXEMPT_PREFIXES = ("surfaces/inscribe_production/static/", "surfaces/external_display/static/")
 
 # Every surface that carries its own generated copy of tokens.css (ADR 0023,
 # issue #172): `python -m surfaces.design.build --out-dir surfaces/<name>`.
