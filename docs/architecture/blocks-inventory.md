@@ -178,7 +178,7 @@ block:characters             block — character sheets, speaking style, source,
 block:interview-questions    block — interview questions (own-question card + long format)
 block:setting-round          block — setting round (block round, model answer, setting check, hint)
 block:feedback-round         block — feedback round (one-day format's Feedback cue)
-block:dramaturgy-checks      block — deterministic dramaturgy checks (mechanics, card fidelity, quote evidence)
+block:dramaturgy-checks      block — dramaturgy checks: deterministic (mechanics, card fidelity, quote evidence), judge-model, whole-piece
 block:interview-round        block — interview round, seats mode (turns, seat ring, question deck, start lock)
 block:capture-terms          block — capture terms (table mode: words, history, confirmations; board mode: long-format term board)
 block:intro-round            block — intro round (mic check, role finding, introductions)
@@ -262,6 +262,8 @@ blocks/dramaturgy_checks/__init__.py                                            
 blocks/dramaturgy_checks/mechanics.py                                           block:dramaturgy-checks
 blocks/dramaturgy_checks/card_fidelity.py                                       block:dramaturgy-checks
 blocks/dramaturgy_checks/evidence.py                                            block:dramaturgy-checks
+blocks/dramaturgy_checks/judge.py                                               block:dramaturgy-checks
+blocks/dramaturgy_checks/piece_check.py                                         block:dramaturgy-checks
 blocks/mirroring_coach/__init__.py                                                block:mirroring-coach
 blocks/mirroring_coach/coach.py                                                   block:mirroring-coach
 blocks/mirroring_coach/context.py                                                 block:mirroring-coach

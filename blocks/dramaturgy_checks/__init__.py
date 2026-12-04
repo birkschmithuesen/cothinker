@@ -5,15 +5,20 @@
 # This program is free software: you can redistribute it and/or modify it
 # under the terms of the GNU Affero General Public License, version 3.
 # It is provided WITHOUT ANY WARRANTY. See LICENSE.
-"""The deterministic dramaturgy checks of the long format (issue #74): name
-stability, figures that speak without existing in the cast (or never
-appear), planned cast vs speakers, first appearance, Chekhov candidates,
-form distribution, speaking share, focus on the main conflict, card
-fidelity, and quote evidence -- all without a model call, so they catch
-mechanical problems before a judge model is ever asked.
+"""The dramaturgy checks of the long format: the deterministic checks
+(issue #74) -- name stability, figures that speak without existing in the
+cast (or never appear), planned cast vs speakers, first appearance,
+Chekhov candidates, form distribution, speaking share, focus on the main
+conflict, card fidelity, and quote evidence -- all without a model call,
+so they catch mechanical problems before a judge model is ever asked; and
+the judge-model and whole-piece checks (issue #75, `judge.py`,
+`piece_check.py`) on top of them.
 
-Three read-only tools for the agent: `check_mechanics(scene?)`,
-`check_card_fidelity(scene)`, `check_quote(scene, quote)`. Each returns
+Read-only tools for the agent: `check_mechanics(scene?)`,
+`check_card_fidelity(scene)`, `check_quote(scene, quote)` always; plus
+`run_judge_checks(scene?)` and `check_piece()` once `start`'s config names
+a `judge_model` and `ctx.llm` is set (`judge.py`'s module docstring has the
+guards this adds). Each check tool returns
 `data.findings = [{"check", "severity", "scene", "text"}]`.
 
 This block never imports `blocks.piece_model` (the import-boundary rule,
@@ -43,7 +48,10 @@ from shared.surface import ViewIntent
 
 from .card_fidelity import card_fidelity_findings
 from .evidence import check_quote as _check_quote
+from .judge import DEFAULT_MAX_ROUNDS, JudgeConfig, JudgeRunner
+from .judge import make_tools as make_judge_tools
 from .mechanics import all_findings, from_piece
+from .piece_check import make_tools as make_piece_check_tools
 
 
 class PieceReader(Protocol):
@@ -126,15 +134,38 @@ class DramaturgyChecksBlock:
     def __init__(self) -> None:
         self._ctx: BlockContext | None = None
         self._reader: PieceReader | None = None
+        self._judge_runner: JudgeRunner | None = None
+        self._judge_config: JudgeConfig | None = None
 
     def start(self, ctx: BlockContext, config: Mapping[str, object]) -> None:
         self._ctx = ctx
         self._reader = config.get("piece_reader")
+        self._judge_runner = None
+        self._judge_config = None
+        judge_model = config.get("judge_model")
+        if self._reader is not None and judge_model and ctx.llm is not None:
+            # `writer_model` lives under [blocks.write-text] in the instance
+            # config, this block's own config only under [blocks.dramaturgy-
+            # checks] -- `config.get` is the test-only fallback for a bare
+            # dict with no `InstanceConfig` behind it.
+            writer_model = config.get("writer_model")
+            if not writer_model and ctx.instance is not None:
+                writer_model = ctx.instance.block_config("write-text").get("writer_model")
+            self._judge_config = JudgeConfig(
+                judge_model=str(judge_model), writer_model=str(writer_model or ""),
+                max_rounds=int(config.get("max_rounds", DEFAULT_MAX_ROUNDS)),
+                judge_requires_consent=bool(config.get("judge_requires_consent", False)),
+                language=ctx.language)
+            self._judge_runner = JudgeRunner(self._reader, ctx.llm, self._judge_config)
 
     def tools(self) -> list[ToolSpec]:
         if self._reader is None:
             return []
-        return make_tools(self._reader)
+        tools = make_tools(self._reader)
+        if self._judge_runner is not None:
+            tools += make_judge_tools(self._judge_runner)
+            tools += make_piece_check_tools(self._reader, self._ctx.llm, self._judge_config)
+        return tools
 
     def on_event(self, ev: CoreEvent) -> Sequence[CoreEvent]:
         if self._reader is None or ev.kind != "block_output":

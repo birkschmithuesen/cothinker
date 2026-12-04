@@ -1,0 +1,12 @@
+{
+  "piece": {
+    "rev": 5,
+    "frame": {"main_conflict": ""},
+    "cast": [],
+    "scenes": [
+      {"id": 1, "title": "Opening", "removed": false, "text": {"en": "A calm morning begins."}},
+      {"id": 2, "title": "Closing", "removed": false, "text": {"en": "The morning ends quietly."}}
+    ]
+  },
+  "reply": "{\"findings\": [{\"severity\": \"suspicion\", \"scene\": null, \"text\": \"The ending does not follow from anything set up in the opening.\"}]}"
+}

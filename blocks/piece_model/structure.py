@@ -22,6 +22,7 @@ from .store import live, next_id
 FRAME_FIELDS = {
     "title", "setting", "format", "form_slug", "story", "core_theme",
     "main_conflict", "scene_count", "performers_as_themselves", "figures_fixed",
+    "model_consent",
 }
 STALE_ON_FRAME_CHANGE = {"title", "setting", "story", "core_theme", "main_conflict"}
 NEAR_DUPLICATE_RATIO = 0.85

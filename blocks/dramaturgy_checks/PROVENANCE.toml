@@ -1,0 +1,101 @@
+# CoThinker — blocks/dramaturgy_checks/PROVENANCE.toml: imported prompt
+# provenance (issue #75)
+# Copyright (C) 2026 Birk Schmithuesen
+#
+# This program is free software: you can redistribute it and/or modify it
+# under the terms of the GNU Affero General Public License, version 3.
+# It is provided WITHOUT ANY WARRANTY. See LICENSE.
+#
+# Every judge-model prompt this block ships, with its sha256 and whether a
+# human has reviewed it. `reviewed = true` means: read end to end, no
+# instance-specific or dated text, no real names.
+
+[[file]]
+path = "blocks/dramaturgy_checks/prompts/judge.en.md"
+sha256 = "6ce44434d6aa2006e2c5bf46379da726c2ec45e85c12773f38e088774cf4c561"
+reviewed = true
+
+[[file]]
+path = "blocks/dramaturgy_checks/prompts/judge.de.md"
+sha256 = "47c3ea2560e2f48a61bf68f940f8edd91d0142890383abc5d2e7a4ae5df58a5c"
+reviewed = true
+
+[[file]]
+path = "blocks/dramaturgy_checks/prompts/a2_causal_chain.en.md"
+sha256 = "02bcca3c378a6faca88ef3546376f3b6fef59dcb106f2271a12bba1323ceddca"
+reviewed = true
+
+[[file]]
+path = "blocks/dramaturgy_checks/prompts/a2_causal_chain.de.md"
+sha256 = "638c6a944d03975e2f660eeeca8ee39b393b94e62993424c9bcb833fa7a79edc"
+reviewed = true
+
+[[file]]
+path = "blocks/dramaturgy_checks/prompts/a6_chekhov.en.md"
+sha256 = "a0a2b7924e7ce32de910de95e6f9387a8cd12f9f35ab9053b1251a52569a8bce"
+reviewed = true
+
+[[file]]
+path = "blocks/dramaturgy_checks/prompts/a6_chekhov.de.md"
+sha256 = "ab7a64bc2435575c44d66d50e39c6dc3b86cfe72892fb63d28bcdff2557197eb"
+reviewed = true
+
+[[file]]
+path = "blocks/dramaturgy_checks/prompts/a9_focus.en.md"
+sha256 = "90d47becef4bcb308e4c8f729f826cdd7c5ccc761de650e69912a43bfa3019fd"
+reviewed = true
+
+[[file]]
+path = "blocks/dramaturgy_checks/prompts/a9_focus.de.md"
+sha256 = "a349ee6eb040b3b6184e70e0fa23b02a7a3341eab094339799aa024b2ee55716"
+reviewed = true
+
+[[file]]
+path = "blocks/dramaturgy_checks/prompts/a10_material_fidelity.en.md"
+sha256 = "847fda958255cb0987ec3f22d5257bffea374a1f09fa7b1833a6d876eccca9f0"
+reviewed = true
+
+[[file]]
+path = "blocks/dramaturgy_checks/prompts/a10_material_fidelity.de.md"
+sha256 = "d7b6dbbd6dd52325fbb92d5f06f963a568bf057d91718fa9c1bb732a36a4b8cf"
+reviewed = true
+
+[[file]]
+path = "blocks/dramaturgy_checks/prompts/a11_piece_requirements.en.md"
+sha256 = "0fc28e56e32d499678453395dd62dce481630da441a62f5090abbe42591d6819"
+reviewed = true
+
+[[file]]
+path = "blocks/dramaturgy_checks/prompts/a11_piece_requirements.de.md"
+sha256 = "6760769415d7219f0808e99abf173aca02c6cd86a4ebb0a83d0cc69c6aa2249e"
+reviewed = true
+
+[[file]]
+path = "blocks/dramaturgy_checks/prompts/b1_turn.en.md"
+sha256 = "bfc34f91add54162578ac4c1eb66fd4823cbd56b9e9f15a47e28333bdc3726f0"
+reviewed = true
+
+[[file]]
+path = "blocks/dramaturgy_checks/prompts/b1_turn.de.md"
+sha256 = "5254ae7ee489cd0210fc92a044641fa2547dd4017aa3e7e59a65bc262e4d878e"
+reviewed = true
+
+[[file]]
+path = "blocks/dramaturgy_checks/prompts/c1_voice.en.md"
+sha256 = "4ba30e52d416f75c48955bd1713fafa3877d283fddbd6a600ef658e9c7415c39"
+reviewed = true
+
+[[file]]
+path = "blocks/dramaturgy_checks/prompts/c1_voice.de.md"
+sha256 = "d6fe843a6359b7e219dc8084e64745419681f4cd96633609f00643a05cf95fce"
+reviewed = true
+
+[[file]]
+path = "blocks/dramaturgy_checks/prompts/piece_check.en.md"
+sha256 = "0ecbd268486acde10f4e7a8239e09016e3ff73aeaef27ff53e032c2cce381730"
+reviewed = true
+
+[[file]]
+path = "blocks/dramaturgy_checks/prompts/piece_check.de.md"
+sha256 = "390c6b80a88ca0e30da29b9c51a14bb8130dbb734c518594cce07b9ae5cad15e"
+reviewed = true
