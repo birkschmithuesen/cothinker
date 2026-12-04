@@ -5,17 +5,21 @@
 # under the terms of the GNU Affero General Public License, version 3.
 # It is provided WITHOUT ANY WARRANTY. See LICENSE.
 """Golden-file tests for the `setting-round` block (issue #92). Every
-fixture under `tests/fixtures/setting_round/golden/` is synthetic (no real
+fixture under `blocks/setting_round/tests/fixtures/golden/` is synthetic (no real
 group material); each `<case>.expected.json` was recorded once from this
 same code (see the task's golden recording procedure) and is pinned here.
 
-python3 -m pytest -q tests/test_setting_round.py
+python3 -m pytest -q blocks/setting_round/tests
 """
 from __future__ import annotations
 
 import json
+import sys
 import tempfile
 from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(REPO))
 
 from blocks.setting_round import answer, check, make_block
 from blocks.setting_round.round import (
@@ -24,7 +28,7 @@ from blocks.setting_round.round import (
 from shared.blocks import BlockContext
 from shared.modules import CoreEvent, StateStore
 
-GOLDEN = Path(__file__).parent / "fixtures" / "setting_round" / "golden"
+GOLDEN = Path(__file__).parent / "fixtures" / "golden"
 
 
 def _load(case: str) -> tuple[dict, dict]:
