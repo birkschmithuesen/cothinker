@@ -19,11 +19,11 @@ jobs:
         id: pytest_root
         run: python -m pytest -q -rf --junitxml=junit.xml
       - name: annotate root failures
-        if: failure()
+        if: failure() && steps.pytest_root.outcome == 'failure'
         run: python tools/ci/junit_annotations.py junit.xml
       - name: pytest (stt)
         id: pytest_stt
         run: cd stt && python -m pytest -q -rf --junitxml=junit-stt.xml
       - name: annotate stt failures
-        if: failure()
+        if: failure() && steps.pytest_stt.outcome == 'failure'
         run: python tools/ci/junit_annotations.py stt/junit-stt.xml
