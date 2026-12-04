@@ -1,0 +1,17 @@
+{
+  "step_s": 15.0,
+  "window_s": 45.0,
+  "pause_s": 3.0,
+  "min_words": 8,
+  "events": [
+    {"at": 0.0, "kind": "add", "person": "P1", "text": "We could use mycelium panels for the whole set."},
+    {"at": 1.0, "kind": "check"},
+    {"at": 2.0, "kind": "add", "person": "P2", "text": "That would cut a lot of foam waste too."},
+    {"at": 5.5, "kind": "check"},
+    {"at": 6.0, "kind": "add", "person": "P1", "text": "We could use mycelium panels for the whole set."},
+    {"at": 20.0, "kind": "check"}
+  ],
+  "llm_replies": [
+    "{\"new\": true, \"bullet\": \"The group proposes mycelium set panels.\", \"pair\": null}"
+  ]
+}

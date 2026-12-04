@@ -1,0 +1,285 @@
+# CoThinker -- `docker compose up` runs the zero-key demo: an invented
+# meeting replayed through the real pipeline onto the stage. No accounts,
+# no keys. The start log prints the link to open.
+#
+# Optional parts, each one profile plus a few lines in .env
+# (copy .env.example; docs/self-hosting.md walks through each):
+#   --profile hermes    the Hermes agent with a language model of your choice
+#   --profile whisper   download the local Whisper model before the stt service starts
+#   --profile jitsi     a self-hosted video call, the meeting page and the listen-only tap
+#
+# Every image is pinned by digest (tests/test_compose_file.py, CI job `digests`).
+# Every variable comes from .env and is listed in .env.example.
+
+name: cothinker
+
+x-cothinker: &cothinker
+  image: cothinker:local
+  build:
+    context: .
+    dockerfile: deploy/Dockerfile
+  volumes:
+    - cothinker-data:/data
+
+x-stt-build: &stt-build
+  context: .
+  dockerfile: deploy/Dockerfile
+  args:
+    STT_ENGINE: ${STT_ENGINE:-replay}
+
+services:
+  stt:
+    image: cothinker-stt:${STT_ENGINE:-replay}
+    build: *stt-build
+    command: ["python", "-m", "deploy.stt_engine"]
+    environment:
+      STT_ENGINE: ${STT_ENGINE:-replay}
+      STT_LANGUAGE: ${STT_LANGUAGE:-en}
+      SPEECHMATICS_API_KEY: ${SPEECHMATICS_API_KEY:-}
+      WHISPER_MODEL: ${WHISPER_MODEL:-small}
+      HF_HOME: /models
+    volumes:
+      - stt-models:/models
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5051/status', timeout=3)"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+      start_period: 600s
+    depends_on:
+      whisper-models:
+        condition: service_completed_successfully
+        required: false
+
+  consumer:
+    <<: *cothinker
+    command: ["python", "-m", "deploy.launch", "consumer"]
+    environment:
+      COTHINKER_AGENT: ${COTHINKER_AGENT:-fake}
+      COTHINKER_AGENT_URL: ${COTHINKER_AGENT_URL:-http://hermes:8642}
+      API_SERVER_KEY: ${API_SERVER_KEY:-}
+    depends_on:
+      stt:
+        condition: service_healthy
+      hermes:
+        condition: service_healthy
+        required: false
+
+  stage:
+    <<: *cothinker
+    command: ["python", "-m", "deploy.launch", "stage"]
+    environment:
+      STAGE_TOKEN: ${STAGE_TOKEN:-}
+      STAGE_PORT: ${STAGE_PORT:-8020}
+    ports:
+      - "127.0.0.1:${STAGE_PORT:-8020}:8020"
+
+  contract:
+    <<: *cothinker
+    command: ["python", "-m", "deploy.launch", "contract"]
+    environment:
+      CONTRACT_PORT: ${CONTRACT_PORT:-8092}
+    ports:
+      - "127.0.0.1:${CONTRACT_PORT:-8092}:8092"
+
+  operator:
+    <<: *cothinker
+    command: ["python", "-m", "deploy.launch", "operator"]
+    # Every variable of .env, so the console can report per group whether it
+    # is configured. The console shows states and variable names, never a value.
+    environment:
+      COTHINKER_AGENT: ${COTHINKER_AGENT:-fake}
+      COTHINKER_AGENT_URL: ${COTHINKER_AGENT_URL:-http://hermes:8642}
+      API_SERVER_KEY: ${API_SERVER_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      STT_ENGINE: ${STT_ENGINE:-replay}
+      STT_LANGUAGE: ${STT_LANGUAGE:-en}
+      SPEECHMATICS_API_KEY: ${SPEECHMATICS_API_KEY:-}
+      WHISPER_MODEL: ${WHISPER_MODEL:-small}
+      JITSI_PUBLIC_URL: ${JITSI_PUBLIC_URL:-https://meet.example.org}
+      JITSI_HTTP_PORT: ${JITSI_HTTP_PORT:-8000}
+      JITSI_HTTPS_PORT: ${JITSI_HTTPS_PORT:-8443}
+      JVB_ADVERTISE_IPS: ${JVB_ADVERTISE_IPS:-}
+      JITSI_JWT_SECRET: ${JITSI_JWT_SECRET:-}
+      JICOFO_AUTH_PASSWORD: ${JICOFO_AUTH_PASSWORD:-}
+      JVB_AUTH_PASSWORD: ${JVB_AUTH_PASSWORD:-}
+      MEETING_ROOM: ${MEETING_ROOM:-demo-room}
+      MEETING_TOKEN: ${MEETING_TOKEN:-}
+      STAGE_TOKEN: ${STAGE_TOKEN:-}
+      OPERATOR_TOKEN: ${OPERATOR_TOKEN:-}
+      STAGE_PORT: ${STAGE_PORT:-8020}
+      CONTRACT_PORT: ${CONTRACT_PORT:-8092}
+      OPERATOR_PORT: ${OPERATOR_PORT:-8093}
+      MEETING_PORT: ${MEETING_PORT:-8094}
+    ports:
+      - "127.0.0.1:${OPERATOR_PORT:-8093}:8093"
+
+  # ---- profile hermes: the agent with a model of your choice (ADR 0005) ----
+  # Its API port is reachable inside the compose network only; never add `ports:`.
+  # Hermes rewrites its config.yaml at start, so the template is mounted
+  # elsewhere read-only and copied into the writable data volume first.
+  hermes-config:
+    profiles: ["hermes"]
+    image: nousresearch/hermes-agent:v0.23.6@sha256:0baca7f8fc79c3cac0b06d3537e8d2e98b5ee1283f2d7d73a763d42cabfa579b
+    entrypoint: ["sh", "-c", "cp /opt/cothinker/config.yaml /opt/data/config.yaml"]
+    restart: "no"
+    volumes:
+      - hermes-data:/opt/data
+      - ./deploy/hermes/config.yaml:/opt/cothinker/config.yaml:ro
+
+  hermes:
+    profiles: ["hermes"]
+    image: nousresearch/hermes-agent:v0.23.6@sha256:0baca7f8fc79c3cac0b06d3537e8d2e98b5ee1283f2d7d73a763d42cabfa579b
+    command: ["gateway", "run"]
+    depends_on:
+      hermes-config:
+        condition: service_completed_successfully
+    environment:
+      API_SERVER_ENABLED: "true"
+      API_SERVER_HOST: 0.0.0.0
+      API_SERVER_PORT: "8642"
+      API_SERVER_KEY: ${API_SERVER_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+    volumes:
+      - hermes-data:/opt/data
+    expose:
+      - "8642"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import socket; socket.create_connection(('127.0.0.1', 8642), 3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+
+  # ---- profile whisper: fetch the local model once, before stt starts ----
+  whisper-models:
+    profiles: ["whisper"]
+    image: cothinker-stt:${STT_ENGINE:-replay}
+    build: *stt-build
+    command: ["python", "-m", "deploy.stt_engine", "--prefetch"]
+    environment:
+      STT_ENGINE: ${STT_ENGINE:-replay}
+      WHISPER_MODEL: ${WHISPER_MODEL:-small}
+      HF_HOME: /models
+    volumes:
+      - stt-models:/models
+
+  # ---- profile jitsi: self-hosted video call (images of jitsi/docker-jitsi-meet) ----
+  jitsi-web:
+    profiles: ["jitsi"]
+    image: ghcr.io/jitsi/web:stable-11509-1@sha256:3afa84799775efcffd497234a3e3a88dea7ad71508a9a0b34dd92156c29ab997
+    ports:
+      - "${JITSI_HTTP_PORT:-8000}:8000"
+      - "${JITSI_HTTPS_PORT:-8443}:8443"
+    environment:
+      PUBLIC_URL: ${JITSI_PUBLIC_URL:-https://meet.example.org}
+      ENABLE_AUTH: "1"
+      ENABLE_GUESTS: "0"
+      TZ: UTC
+    volumes:
+      - jitsi-web:/config
+    depends_on:
+      - jitsi-jvb
+
+  jitsi-prosody:
+    profiles: ["jitsi"]
+    image: ghcr.io/jitsi/prosody:stable-11509-1@sha256:78a39b0c19dffd1d4d735b2ed51718120c605fd3154d38b710f9962977e74b97
+    expose:
+      - "5222"
+      - "5347"
+      - "5280"
+    environment:
+      PUBLIC_URL: ${JITSI_PUBLIC_URL:-https://meet.example.org}
+      ENABLE_AUTH: "1"
+      ENABLE_GUESTS: "0"
+      AUTH_TYPE: jwt
+      JWT_APP_ID: cothinker
+      JWT_APP_SECRET: ${JITSI_JWT_SECRET:-}
+      JWT_ACCEPTED_ISSUERS: cothinker
+      JWT_ACCEPTED_AUDIENCES: jitsi
+      JICOFO_AUTH_PASSWORD: ${JICOFO_AUTH_PASSWORD:-}
+      JVB_AUTH_PASSWORD: ${JVB_AUTH_PASSWORD:-}
+      TZ: UTC
+    volumes:
+      - jitsi-prosody:/config
+    networks:
+      default:
+        aliases:
+          - xmpp.meet.jitsi
+
+  jitsi-jicofo:
+    profiles: ["jitsi"]
+    image: ghcr.io/jitsi/jicofo:stable-11509-1@sha256:e622573578f030dd5c1857a54e201b4626dfe09f740559e0b71a54271c45b09e
+    environment:
+      ENABLE_AUTH: "1"
+      AUTH_TYPE: jwt
+      JICOFO_AUTH_PASSWORD: ${JICOFO_AUTH_PASSWORD:-}
+      TZ: UTC
+    volumes:
+      - jitsi-jicofo:/config
+    depends_on:
+      - jitsi-prosody
+
+  jitsi-jvb:
+    profiles: ["jitsi"]
+    image: ghcr.io/jitsi/jvb:stable-11509-1@sha256:79c74d79b9cacdf52399492da792fe3ee2b736525db5d2b03625be6a3dc9e964
+    ports:
+      - "10000:10000/udp"
+    environment:
+      JVB_ADVERTISE_IPS: ${JVB_ADVERTISE_IPS:-}
+      JVB_AUTH_PASSWORD: ${JVB_AUTH_PASSWORD:-}
+      TZ: UTC
+    volumes:
+      - jitsi-jvb:/config
+    depends_on:
+      - jitsi-prosody
+
+  meeting:
+    <<: *cothinker
+    profiles: ["jitsi"]
+    command: ["python", "-m", "deploy.launch", "meeting"]
+    environment:
+      JITSI_PUBLIC_URL: ${JITSI_PUBLIC_URL:-https://meet.example.org}
+      JITSI_JWT_SECRET: ${JITSI_JWT_SECRET:-}
+      MEETING_ROOM: ${MEETING_ROOM:-demo-room}
+      MEETING_TOKEN: ${MEETING_TOKEN:-}
+      MEETING_PORT: ${MEETING_PORT:-8094}
+      STAGE_TOKEN: ${STAGE_TOKEN:-}
+    ports:
+      - "127.0.0.1:${MEETING_PORT:-8094}:8094"
+
+  # The listen-only tap shares the stt service's network namespace: the
+  # STT server takes PCM on loopback only (stt/fundusapps/stt_server/pcm_source.py).
+  tap:
+    profiles: ["jitsi"]
+    image: cothinker-tap:local
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+      args:
+        TAP: "1"
+    command: ["python", "-m", "deploy.launch", "tap"]
+    network_mode: "service:stt"
+    shm_size: "512m"
+    environment:
+      STT_ENGINE: ${STT_ENGINE:-replay}
+      JITSI_PUBLIC_URL: ${JITSI_PUBLIC_URL:-https://meet.example.org}
+      JITSI_JWT_SECRET: ${JITSI_JWT_SECRET:-}
+      MEETING_ROOM: ${MEETING_ROOM:-demo-room}
+    depends_on:
+      stt:
+        condition: service_healthy
+
+volumes:
+  cothinker-data:
+  stt-models:
+  hermes-data:
+  jitsi-web:
+  jitsi-prosody:
+  jitsi-jicofo:
+  jitsi-jvb:

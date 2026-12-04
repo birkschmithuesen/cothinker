@@ -1,0 +1,92 @@
+{
+  "cases": [
+    {
+      "name": "exact_card_text",
+      "card_match": 0,
+      "canonicalize": {
+        "kind": "card",
+        "card_index": 0,
+        "text": "",
+        "malformed": false
+      }
+    },
+    {
+      "name": "paraphrased_card",
+      "card_match": null,
+      "canonicalize": {
+        "kind": "own",
+        "card_index": null,
+        "text": "Why did you move here",
+        "malformed": false
+      }
+    },
+    {
+      "name": "own_question_no_card_overlap",
+      "card_match": null,
+      "canonicalize": {
+        "kind": "own",
+        "card_index": null,
+        "text": "Do you prefer tea or coffee in the morning",
+        "malformed": false
+      }
+    },
+    {
+      "name": "tie_between_two_cards",
+      "card_match": null
+    },
+    {
+      "name": "no_question_low_confidence",
+      "card_match": null,
+      "canonicalize": {
+        "kind": "none",
+        "card_index": null,
+        "text": "",
+        "malformed": false
+      }
+    },
+    {
+      "name": "none_choice",
+      "card_match": null,
+      "canonicalize": {
+        "kind": "none",
+        "card_index": null,
+        "text": "",
+        "malformed": false
+      }
+    },
+    {
+      "name": "malformed_reply_not_a_dict",
+      "card_match": null,
+      "canonicalize": {
+        "kind": "none",
+        "card_index": null,
+        "text": "",
+        "malformed": true
+      }
+    },
+    {
+      "name": "own_choice_but_empty_question",
+      "card_match": null,
+      "canonicalize": {
+        "kind": "none",
+        "card_index": null,
+        "text": "",
+        "malformed": true
+      }
+    },
+    {
+      "name": "numbered_choice_out_of_range",
+      "card_match": null,
+      "canonicalize": {
+        "kind": "none",
+        "card_index": null,
+        "text": "",
+        "malformed": true
+      }
+    },
+    {
+      "name": "empty_cards_list",
+      "card_match": null
+    }
+  ]
+}

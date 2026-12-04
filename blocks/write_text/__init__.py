@@ -4,7 +4,7 @@
 # This program is free software: you can redistribute it and/or modify it
 # under the terms of the GNU Affero General Public License, version 3.
 # It is provided WITHOUT ANY WARRANTY. See LICENSE.
-"""The `write-text` block (ADR 0008). `mode = "prologue"` is the prologue of the one-day
+"""The `write-text` block (ADR 0008). `mode = "prologue"` (config `mode`, the default) is the prologue of the one-day
 format: from the table's setting, terms and condensed bullets it has the writer agent write one
 short scene, runs the editor round, and keeps the phones informed while it waits.
 
@@ -24,6 +24,11 @@ block only reads them and writes its own snapshots and `prolog.json`.
 Tools (read-only, `tools.py`): `pick_questions(genre)` and `collect_answers(scene_filename, answers)`,
 exposed to the writer agent over the session's MCP server.
 
+`mode = "long"` is the long format (`long/`): scene text and stage script from the confirmed
+scene cards, revision, shortening, acceptance per language, script notes and the stage card;
+see `long/__init__.py` for its tools, events and config (`chat_text_is_script`, `change_in_chat`,
+`bilingual`, `writer_model`, ...). The prologue's behaviour is unchanged.
+
 Config: `table` (two digits, default the session folder's own name, else `01`), `language` (default the session's), `params`
 (`PrologueParams` overrides), `phase`, `previous_phase`.
 """
@@ -38,6 +43,7 @@ from shared.blocks import BLOCK_API_VERSION, BlockContext
 from shared.modules import CoreEvent, ToolSpec
 from shared.surface import ViewIntent
 
+from .long import LongFormat
 from .prologue.prologue_seam import PrologueParams
 from .prologue.scene import SceneHook
 from .prologue.table_files import TableFiles
@@ -48,7 +54,7 @@ __all__ = ["WriteTextBlock", "make_block", "mode"]
 mode = "prologue"
 
 SCENE_INTENT = "write-text:scene_state"
-SUPPORTED_MODES = ("prologue",)
+SUPPORTED_MODES = ("prologue", "long")
 
 
 class _Later:
@@ -110,12 +116,18 @@ class WriteTextBlock:
         self._resumed = False
         self._in_phase = False          # the table is in the prologue phase right now
         self._material = False          # setting, terms or condensed bullets have arrived
+        self.long: Optional[LongFormat] = None      # set in `mode = "long"`
 
     def start(self, ctx: BlockContext, config: Mapping[str, object]) -> None:
         wanted = str(config.get("mode", mode))
         if wanted not in SUPPORTED_MODES:
             raise ValueError(f"write-text: unsupported mode {wanted!r}")
         self._ctx = ctx
+        self.mode = wanted
+        if wanted == "long":
+            self.long = LongFormat()
+            self.long.start(ctx, config)
+            return
         self._phase = str(config.get("phase", "6"))
         self._previous_phase = str(config.get("previous_phase", "5"))
         folder = Path(ctx.session_dir).name
@@ -131,6 +143,8 @@ class WriteTextBlock:
             post=self._post, log=(lambda m: trace("log", {"message": m})) if trace else (lambda m: None))
 
     def on_event(self, ev: CoreEvent) -> Sequence[CoreEvent]:
+        if self.long is not None:
+            return self.long.on_event(ev)
         if self._hook is None:
             return ()
         if ev.kind == "phase":
@@ -142,10 +156,15 @@ class WriteTextBlock:
         return ()
 
     def tools(self) -> Sequence[ToolSpec]:
-        """The two read-only editor tools, reached over the session's MCP server."""
+        """The prologue's two read-only editor tools, or the long format's six writing tools,
+        reached over the session's MCP server."""
+        if self.long is not None:
+            return self.long.tools()
         return tool_specs(self._table.files.dir) if self._table is not None else ()
 
     def stop(self) -> None:
+        if self.long is not None:
+            return
         if self._hook is not None:
             with self._lock:
                 self._hook.close()

@@ -1,0 +1,58 @@
+# CoThinker — blocks/piece_model/events.py: the piece's side of the event bus
+# Copyright (C) 2026 Birk Schmithuesen
+#
+# This program is free software: you can redistribute it and/or modify it
+# under the terms of the GNU Affero General Public License, version 3.
+# It is provided WITHOUT ANY WARRANTY. See LICENSE.
+"""The piece stays the only writer of the piece: blocks hand it text over the event bus.
+
+`PieceEvents.on_event` consumes `block_output {"from": "write-text", "text": {"scene", "language",
+"text", "source"[, "final"]}}` and stores it with `save_scene_text` (a `final: true` payload marks
+the existing version final). It answers with `block_output {"from": "piece-model", "scene_cards":
+[...]}`, the piece's live scenes as the piece holds them (`id`, `order`, `title`, `card_type`,
+`card_about`, `points`, `card_quotes`, `card_confirmed`, `text`, `final`, `text_versions`), which
+is what write-text reads its cards from. A refused save is reported as `block_output {"from":
+"piece-model", "text_refused": {"scene", "language", "error"}}`.
+
+The class is a handler on a `PieceStore`; registering it as a block in a session is the later
+wiring issue."""
+from __future__ import annotations
+
+from typing import Mapping, Sequence
+
+from shared.modules import CoreEvent
+
+from .store import PieceStore, live
+from .texts import save_scene_text
+
+BLOCK_ID = "piece-model"
+TEXT_SOURCES = ("write-text",)
+CARD_FIELDS = ("id", "order", "title", "card_type", "card_about", "points", "card_quotes",
+               "card_confirmed", "text", "final", "text_versions")
+
+
+def scene_cards_event(store: PieceStore) -> CoreEvent:
+    rows = [{k: s[k] for k in CARD_FIELDS if k in s} for s in live(store.read())]
+    return CoreEvent("block_output", {"from": BLOCK_ID, "scene_cards": rows})
+
+
+class PieceEvents:
+    def __init__(self, store: PieceStore) -> None:
+        self.store = store
+
+    def on_event(self, ev: CoreEvent) -> Sequence[CoreEvent]:
+        payload = ev.payload
+        if ev.kind != "block_output" or payload.get("from") not in TEXT_SOURCES:
+            return ()
+        body = payload.get("text")
+        if not isinstance(body, Mapping):
+            return ()
+        scene, language, text, source = (body.get(k) for k in ("scene", "language", "text", "source"))
+        if (not isinstance(scene, int) or isinstance(scene, bool) or not isinstance(language, str)
+                or not isinstance(text, str) or not isinstance(source, str)):
+            return ()
+        result = save_scene_text(self.store, scene, language, text, source, final=body.get("final") is True)
+        if not result["ok"]:
+            return [CoreEvent("block_output", {"from": BLOCK_ID, "text_refused": {
+                "scene": scene, "language": language, "error": result["error"]}})]
+        return [scene_cards_event(self.store)]

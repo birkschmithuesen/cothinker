@@ -1,0 +1,9 @@
+# What every CoThinker service of compose.yaml imports (the contract and
+# operator apps, the stage, the consumer, the launchers). The browser-based
+# checks of surfaces/contract/requirements.txt (playwright) are not needed
+# at runtime.
+fastapi>=0.110
+uvicorn>=0.29
+httpx>=0.27
+pydantic
+PyYAML

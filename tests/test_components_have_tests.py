@@ -36,6 +36,14 @@ ALLOWLIST = frozenset({
                             # names the repo-level tests/test_write_text_prologue.py
                             # path; its tests live there, same pattern as
                             # surfaces/operator above.
+    "blocks/interview_questions",  # issue #153 -- issue #70's own acceptance
+                            # criterion names the repo-level
+                            # tests/test_interview_questions_own.py path; its
+                            # tests live there, same pattern as write_text.
+    "blocks/feedback_round",  # issue #153 -- issue #62's own acceptance
+                            # criterion names the repo-level
+                            # tests/test_feedback_round.py path; its tests
+                            # live there, same pattern as write_text.
 })
 
 

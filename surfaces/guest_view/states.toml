@@ -9,14 +9,29 @@
 #   python3 -m tools.design_gate.render \
 #       "file://$(pwd)/surfaces/guest_view/static/states/empty.html" out.png
 
-states = ["empty", "released"]
+states = ["empty", "index", "story-01", "story-02", "story-03"]
 
 [[state]]
 id = "empty"
 url = "surfaces/guest_view/static/states/empty.html"
-note = "nothing released yet, or the release has been withdrawn"
+note = "nothing released yet, or every table has been withdrawn"
 
 [[state]]
-id = "released"
-url = "surfaces/guest_view/static/states/released.html"
-note = "an operator-released artefact: version, quote, prologue"
+id = "index"
+url = "surfaces/guest_view/static/states/index.html"
+note = "poster grid carousel across every currently published table"
+
+[[state]]
+id = "story-01"
+url = "surfaces/guest_view/static/states/story-01.html"
+note = "table 01's story open, the overlay a tap on its poster card shows"
+
+[[state]]
+id = "story-02"
+url = "surfaces/guest_view/static/states/story-02.html"
+note = "table 02's story open, the overlay a tap on its poster card shows"
+
+[[state]]
+id = "story-03"
+url = "surfaces/guest_view/static/states/story-03.html"
+note = "table 03's story open, the overlay a tap on its poster card shows"

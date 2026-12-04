@@ -99,6 +99,24 @@ class Disk(BaseModel):
     )
 
 
+ConfigGroupName = Literal["agent", "stt", "call", "tokens"]
+ConfigState = Literal["demo", "off", "configured", "incomplete", "generated"]
+
+
+class ConfigGroup(BaseModel):
+    """One group of the deployment's `.env` (shared/stack_config.py): whether
+    it is configured, and the NAMES of what is missing -- never a value."""
+
+    name: ConfigGroupName = Field(description="Which configuration group this entry reports on.", examples=["stt"])
+    title: str = Field(description="Display title of the group.", examples=["Speech-to-text"])
+    state: ConfigState = Field(
+        description="`demo`: the zero-key demo default; `off`: not used; `configured`: complete;"
+        " `incomplete`: a required variable is missing; `generated`: tokens are generated per start.",
+        examples=["configured"])
+    missing: list[str] = Field(default_factory=list, description="Names of the variables still missing; never a value.",
+                               examples=[["SPEECHMATICS_API_KEY"]])
+
+
 class OperatorStatus(BaseModel):
     """The full snapshot `GET /operator/status` returns and `GET
     /operator/events` pushes (event `operator-status`) on change, at most
@@ -113,6 +131,9 @@ class OperatorStatus(BaseModel):
     disk: Disk
     running: bool = Field(description="Whether a meeting is currently running.", examples=[True])
     can_switch_project: bool = Field(description="Whether `POST /operator/project` would be accepted right now.", examples=[False])
+    config: list[ConfigGroup] = Field(
+        default_factory=list,
+        description="Per configuration group whether it is configured; empty when the backend does not report it.")
 
 
 class ProjectsResponse(BaseModel):

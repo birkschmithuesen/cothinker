@@ -3,5 +3,7 @@
   "withdrawn_at": 1700000500000,
   "version": "v1",
   "quote": null,
-  "prologue": null
+  "prologue": null,
+  "table": "01",
+  "poster": {"artefact": "poster-01.png", "title": "The Lake Keeps Its Names"}
 }

@@ -17,6 +17,131 @@ body {
   text-align: center;
 }
 
+/* -------------------------------------------------------- closing header -- */
+
+.app-header {
+  max-width: 40rem;
+  margin: 0 auto 1rem;
+}
+
+.app-title {
+  margin: 0 0 0.3rem;
+}
+
+.app-task {
+  margin: 0;
+  color: var(--ct-muted);
+}
+
+/* -------------------------------------------------------- carousel (index) -- */
+/* Ported from the previous one-day application's static/app.css (the
+   closing screen's poster carousel), var(--token) colours replaced by
+   this surface's own literal palette -- app-theme.css is out of scope
+   here. */
+
+#entries[data-mode="list"] {
+  display: flex;
+  gap: 0.85rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  margin: 0 -1rem;
+  padding: 0.1rem 1rem 0.4rem;
+}
+
+#entries[data-mode="list"]::-webkit-scrollbar {
+  display: none;
+}
+
+#entries[data-mode="list"] .app-entry {
+  flex: none;
+  width: 42vw;
+  min-width: 150px;
+  max-width: 220px;
+  scroll-snap-align: start;
+  cursor: pointer;
+}
+
+@media (min-width: 600px) {
+  #entries[data-mode="list"] .app-entry {
+    width: 220px;
+  }
+}
+
+.app-poster {
+  margin: 0;
+}
+
+.app-poster-img,
+.app-poster-placeholder {
+  display: block;
+  width: 100%;
+  aspect-ratio: 600 / 862;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid var(--ct-rule);
+  background: var(--ct-sheet);
+}
+
+.app-poster-placeholder {
+  background: linear-gradient(135deg, var(--ct-rule) 0%, var(--ct-surface) 100%);
+}
+
+.app-card-cap {
+  margin-top: 0.45rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.app-card-table {
+  font-size: 0.72em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ct-muted);
+  font-weight: 600;
+}
+
+.app-card-title {
+  font-size: 0.95em;
+  color: var(--ct-ink);
+}
+
+/* ----------------------------------------------------- story (closed by default) -- */
+
+#entries[data-mode="list"] .app-story {
+  display: none;
+}
+
+/* tap a card -> in-page overlay, full screen, with Back (guest_view.js toggles .app-open) */
+#entries[data-mode="list"] .app-entry.app-open {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  overflow-y: auto;
+  background: var(--ct-surface);
+  padding: 1.5rem 1.25rem 2.5rem;
+  cursor: auto;
+  scroll-snap-align: none;
+}
+
+#entries[data-mode="list"] .app-entry.app-open .app-card-cap {
+  display: none;
+}
+
+#entries[data-mode="list"] .app-entry.app-open .app-poster-img,
+#entries[data-mode="list"] .app-entry.app-open .app-poster-placeholder {
+  max-width: 320px;
+  margin: 0 auto 1.1rem;
+}
+
+#entries[data-mode="list"] .app-entry.app-open .app-story {
+  display: block;
+}
+
 .guest-view-quote {
   font-size: 1.4rem;
   font-style: italic;

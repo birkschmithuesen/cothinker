@@ -1,0 +1,10 @@
+# Hermes agent configuration for the compose profile `hermes`, mounted
+# read-only as /opt/data/config.yaml. Hermes expands the dollar-brace
+# references below from the container's environment when it loads this
+# file; compose.yaml passes the three values from .env. Any
+# OpenAI-compatible endpoint works (provider "custom").
+model:
+  provider: custom
+  base_url: ${LLM_BASE_URL}
+  api_key: ${LLM_API_KEY}
+  default: ${LLM_MODEL}

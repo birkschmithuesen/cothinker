@@ -37,6 +37,8 @@ function num(value, digits) {
 
 // Error level: always the word, the colour only in addition (#176 `ErrorEntry.level`).
 const LEVEL_CLASS = { info: "", warning: "warn", error: "danger" };
+// Configuration state: always the word, the colour only in addition.
+const CONFIG_CLASS = { demo: "ok", configured: "ok", off: "", generated: "", incomplete: "danger" };
 
 export function applyLabels() {
   document.querySelector(".brand").textContent = TEXT.brand;
@@ -94,6 +96,14 @@ export function renderStatus(status) {
       last.answered ? "ok" : "warn"],
     [TEXT.call.latency, `${last.latency_s.toFixed(1)} ${TEXT.seconds}`],
   ]) : []);
+
+  // Configuration groups (shared/stack_config.py): the state word and the
+  // names of missing variables -- the status never carries a value.
+  fill(panel("config").querySelector(".content"), "config", (status.config || []).map((g) => {
+    const missing = g.missing.length ? ` · ${TEXT.config.missing}: ${g.missing.join(", ")}` : "";
+    return el("li", `${g.title}: ${TEXT.config[g.state]}${missing}`,
+      { class: CONFIG_CLASS[g.state], "data-group": g.name, "data-state": g.state });
+  }));
 
   fill(panel("errors").querySelector(".content"), "errors",
     [...status.errors].reverse().map((e) => el("li",

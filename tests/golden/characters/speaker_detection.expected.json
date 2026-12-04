@@ -1,0 +1,18 @@
+{
+  "Ada": {
+    "turns": 2,
+    "words": 13
+  },
+  "Ben": {
+    "turns": 1,
+    "words": 4
+  },
+  "CLEO": {
+    "turns": 1,
+    "words": 16
+  },
+  "STRANGER": {
+    "turns": 1,
+    "words": 3
+  }
+}

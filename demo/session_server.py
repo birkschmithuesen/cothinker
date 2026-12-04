@@ -8,6 +8,10 @@ Stdlib only. Binds 127.0.0.1:${DEMO_SESSION_PORT:-8091}.
 
 Environment: JITSI_JWT_SECRET, DEMO_TOKEN, STAGE_TOKEN, DEMO_DOMAIN,
 DEMO_ROOM, JWT_ISS (default "cothinker"), DEMO_SESSION_PORT.
+Optional, for the compose profile jitsi (deploy/launch.py `meeting`):
+DEMO_SESSION_HOST (default 127.0.0.1) and DEMO_PAGE_FILE -- when set, that
+page is served at /meeting/ and the endpoint also answers at
+/meeting/api/session, the path the page asks relative to itself.
 
 CLI: `session_server.py --mint-robo <outfile>` writes the listen-only
 bot's join URL as `ROBO_JOIN_URL='...'` (mode 0600) and exits. It needs
@@ -122,7 +126,11 @@ def make_handler(env: dict):
 
         def do_GET(self):
             parts = urllib.parse.urlsplit(self.path)
-            if parts.path != "/api/session":
+            page = env.get("DEMO_PAGE_FILE")
+            if page and parts.path == "/meeting/":
+                with open(page, "rb") as fh:
+                    return self._send(200, fh.read(), "text/html; charset=utf-8")
+            if parts.path not in ("/api/session", "/meeting/api/session"):
                 return self._send(404)
             q = urllib.parse.parse_qs(parts.query)
             if not check_token((q.get("t") or [None])[0], env["DEMO_TOKEN"]):
@@ -154,7 +162,8 @@ def main(argv: list[str]) -> int:
         write_robo_env(env, argv[1])
         return 0
     port = int(env.get("DEMO_SESSION_PORT", "8091"))
-    srv = ThreadingHTTPServer(("127.0.0.1", port), make_handler(env))
+    host = env.get("DEMO_SESSION_HOST", "127.0.0.1")
+    srv = ThreadingHTTPServer((host, port), make_handler(env))
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

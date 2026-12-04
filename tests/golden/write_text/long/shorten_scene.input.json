@@ -1,0 +1,27 @@
+{
+  "flags": {"bilingual": false, "chat_text_is_script": false, "change_in_chat": false, "omit_quotes": false},
+  "scenes": [
+    {
+      "number": 1,
+      "title": "The letter",
+      "card": {"typ": "spoken", "worum": "Ada reads the letter.", "ort": "kitchen", "wer": "Ada, Ben",
+               "punkte": ["Ada reads"], "zitate": [], "fragen": []},
+      "text": "ADA: I don't know where to start.\nBEN: Start with the letter.\nADA: It is a long letter.\nBEN: Then read the long letter.\nADA: All of it?\nBEN: All of it."
+    },
+    {
+      "number": 2,
+      "title": "The empty one",
+      "card": {"typ": "spoken", "worum": "Nothing written yet.", "ort": "hall", "wer": "Cleo",
+               "punkte": [], "zitate": [], "fragen": []}
+    }
+  ],
+  "llm_replies": {
+    "stagescript": [
+      {"text": "ADA: I don't know where to start.\nBEN: Start with the letter.\nADA: All of it?\nBEN: All of it.", "kopf": ""}
+    ]
+  },
+  "shorten_scene": 1,
+  "shorten_empty_scene": 2,
+  "shorten_missing_scene": 9,
+  "number_values": ["3", "Scene 3", "scene   12", "Szene 7", "Scene three", "Scene 3 and 4", "", null]
+}

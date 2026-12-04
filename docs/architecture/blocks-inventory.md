@@ -50,11 +50,11 @@ tables below are built from.
 | segment (utterance batching) | Capture | `gateway/segmenter.py` 356, `shared/wake_word.py` 67 — 423 | core | 1× |
 | topic change | Capture | `blocks/topics/detect.py` 571, `hysteresis.py` 95, `laya_worker.py` 138, `title.py` 202 — 1006 | Reflect | 1× |
 | decisions / tasks / open questions | Capture | `blocks/decisions_tasks_questions/{decide,decider,openrouter_jev,policy,policy_runner,questions}.py` — 2688 (`gateway/proposals.py` 68 stays in the session host) | Reflect | 1× |
-| capture bullets | Condense + write | `blocks/capture_bullets/__init__.py` 67, `parse.py` 108 | Reflect | 1× |
+| capture bullets | Condense + write | `blocks/capture_bullets/__init__.py` 204, `parse.py` 111, `live_notes.py` 228, `mishear.py` 43, `pairing.py` 61, `echo.py` 138 | Reflect | 2× (InScribe Workshop) |
 | minutes document | Condense + write | `shared/minutes_format.py` 454, `blocks/minutes_document/__init__.py` 130, `blocks/minutes_document/minutes.py` 235 (the session host's `gateway/raw_transcript.py` writes the file) | Reflect | 1× |
 | write text | Condense + write | `shared/profiles/skel/main/skills/prolog/scripts/collect_answers.py` 84, `pick_questions.py` 37 — 121 | core | 1× |
 | minutes document | Condense + write | `shared/minutes_format.py` 441 | Reflect | 1× |
-| write text | Condense + write | `blocks/write_text/__init__.py` 229, `blocks/write_text/tools.py` 103 (the two read-only editor tools `pick_questions`, `collect_answers`), `blocks/write_text/prologue/*.py` 5846 (the one-day prologue incl. the editor round, `prologue_editor.py`; the form check `prologue_check.py` it depends on is carried here until the dramaturgy-checks block takes it over) | core | 1× |
+| write text | Condense + write | `blocks/write_text/__init__.py` 248, `blocks/write_text/long/*.py` 1268 (the long format: scene text and stage script from the confirmed cards, revision, shortening, acceptance per language, script notes, stage card, work lines), `blocks/write_text/tools.py` 103 (the two read-only editor tools `pick_questions`, `collect_answers`), `blocks/write_text/prologue/*.py` 5846 (the one-day prologue incl. the editor round, `prologue_editor.py`; the form check `prologue_check.py` it depends on is carried here until the dramaturgy-checks block takes it over) | core | 1× |
 | mirroring / coach question | Agent behaviour | `blocks/mirroring_coach/context.py` 130, `coach.py` 588 (the call lane in `gateway/call_lane.py` and scheduling in `lanes.py`/`agent_lane.py` belong to the Agent API) — 718 | Reflect | 1× |
 | knowledge link (vault) | Agent behaviour | `blocks/knowledge_link/__init__.py` 123, `blocks/knowledge_link/wiki.py` 408, `shared/wiki_names.py` 49 (`graph/*.py`, the vault-note library, is a core library: `core:session`) | Reflect | 1× |
 | status line | Show + share | `blocks/status_line/__init__.py` 143, `group.py` 57, `line.py` 24 — 224 | Reflect | 1× |
@@ -73,6 +73,7 @@ tables below are built from.
 | scene / operator-view translation | Localization | `blocks/translation/__init__.py` 106, `scene.py` 98, `ui.py` 36 — 240 | — | 1× |
 | forms & styles (theatre/music form catalogue, scene forms, writing styles) | Agent behaviour | `blocks/forms_styles/__init__.py` 169, `catalogue.py` 175 — 344 | core | 1× |
 | choice list (generic tap list) | Show + share | `blocks/choice_list/__init__.py`, `views.py` | core | 1× |
+| feedback round (one-day format's Feedback cue) | Capture | `blocks/feedback_round/__init__.py` 188 | InScribe | 1× |
 
 **Reflect check:** all 12 of the blocks Birk confirmed for Reflect now have
 code in this repository — topic change, capture bullets, condense,
@@ -167,6 +168,9 @@ block:piece-model            block — piece model (one JSON piece per group, hi
 block:translation            block — scene translation and the operator-view translation cache
 block:merge-terms            block — merge terms
 block:contrast-pairs         block — contrast pairs (sort step pairs, wall themes, dossier)
+block:characters             block — character sheets, speaking style, source, speaker detection
+block:interview-questions    block — interview questions (own-question card)
+block:feedback-round         block — feedback round (one-day format's Feedback cue)
 retire                       dropped by the target (decision 25 engines)
 ```
 
@@ -182,6 +186,10 @@ blocks/condense/coverage.py                                                     
 blocks/condense/quotes.py                                                         block:condense
 blocks/capture_bullets/__init__.py                                                block:capture-bullets
 blocks/capture_bullets/parse.py                                                   block:capture-bullets
+blocks/capture_bullets/live_notes.py                                              block:capture-bullets
+blocks/capture_bullets/mishear.py                                                 block:capture-bullets
+blocks/capture_bullets/pairing.py                                                 block:capture-bullets
+blocks/capture_bullets/echo.py                                                    block:capture-bullets
 blocks/minutes_document/__init__.py                                               block:minutes-document
 blocks/minutes_document/minutes.py                                                block:minutes-document
 blocks/speaking_share/__init__.py                                                 block:speaking-share
@@ -213,12 +221,28 @@ blocks/graph/session_graph.py                                                   
 blocks/release/__init__.py                                                       block:release
 blocks/release/logic.py                                                          block:release
 blocks/piece_model/__init__.py                                                   block:piece-model
+blocks/piece_model/cards.py                                                      block:piece-model
+blocks/piece_model/events.py                                                     block:piece-model
+blocks/piece_model/follow.py                                                     block:piece-model
 blocks/piece_model/gaps.py                                                       block:piece-model
 blocks/piece_model/store.py                                                      block:piece-model
+blocks/piece_model/texts.py                                                      block:piece-model
 blocks/piece_model/tools_read.py                                                 block:piece-model
 blocks/piece_model/tools_structure.py                                            block:piece-model
 blocks/piece_model/structure.py                                                   block:piece-model
 blocks/piece_model/views.py                                                       block:piece-model
+blocks/characters/__init__.py                                                    block:characters
+blocks/characters/figures.py                                                     block:characters
+blocks/characters/manner.py                                                      block:characters
+blocks/characters/profile.py                                                     block:characters
+blocks/characters/speakers.py                                                    block:characters
+blocks/characters/store.py                                                       block:characters
+blocks/piece_model/decisions.py                                                   block:piece-model
+blocks/piece_model/pending.py                                                     block:piece-model
+blocks/piece_model/questions.py                                                   block:piece-model
+blocks/piece_model/tools_decisions.py                                            block:piece-model
+blocks/piece_model/tools_pending.py                                              block:piece-model
+blocks/piece_model/tools_questions.py                                            block:piece-model
 blocks/mirroring_coach/__init__.py                                                block:mirroring-coach
 blocks/mirroring_coach/coach.py                                                   block:mirroring-coach
 blocks/mirroring_coach/context.py                                                 block:mirroring-coach
@@ -231,6 +255,12 @@ blocks/merge_terms/term_merge.py                                                
 blocks/choice_list/__init__.py                                                    block:choice-list
 blocks/choice_list/views.py                                                       block:choice-list
 blocks/write_text/__init__.py                                                     block:write-text
+blocks/write_text/long/__init__.py                                               block:write-text
+blocks/write_text/long/revise.py                                                 block:write-text
+blocks/write_text/long/scene.py                                                  block:write-text
+blocks/write_text/long/script.py                                                 block:write-text
+blocks/write_text/long/stage_card.py                                             block:write-text
+blocks/write_text/long/work_lines.py                                             block:write-text
 blocks/write_text/tools.py                                                        block:write-text
 blocks/write_text/prologue/__init__.py                                            block:write-text
 blocks/write_text/prologue/chat.py                                                block:write-text
@@ -251,7 +281,9 @@ blocks/write_text/prologue/scene.py                                             
 blocks/write_text/prologue/table_files.py                                         block:write-text
 blocks/write_text/prologue/textfiles.py                                           block:write-text
 blocks/write_text/prologue/themes_file.py                                         block:write-text
+blocks/feedback_round/__init__.py                                                 block:feedback-round
 gateway/agent_lane.py                                                             core:agent
+gateway/api_worker.py                                                             core:agent
 gateway/block_host_wiring.py                                                      core:session
 gateway/conflict_triage.py                                                        core:session
 gateway/consumer.py                                                               core:session
@@ -313,6 +345,7 @@ shared/phases.py                                                                
 shared/session_runtime.py                                                         core:session
 shared/profiles.py                                                                core:instance
 shared/templates.py                                                               core:instance
+shared/stack_config.py                                                            core:instance
 shared/speechmatics.py                                                            stt:engine-speechmatics
 shared/surface.py                                                                  core:surface-api
 shared/text.py                                                                    surface:stage
@@ -342,6 +375,7 @@ surfaces/operator/app.py                                                        
 surfaces/operator/auth.py                                                        core:surface-api
 surfaces/operator/backend.py                                                     core:surface-api
 surfaces/operator/check.py                                                       core:surface-api
+surfaces/operator/config_backend.py                                               core:surface-api
 surfaces/operator/demo_backend.py                                                core:surface-api
 surfaces/operator/fixtures.py                                                    core:surface-api
 surfaces/operator/generate_spec.py                                               core:surface-api
@@ -404,12 +438,20 @@ blocks/contrast_pairs/sort.py                                                   
 blocks/contrast_pairs/sort_themes.py                                             block:contrast-pairs
 blocks/contrast_pairs/dossier.py                                                 block:contrast-pairs
 blocks/contrast_pairs/wall_themes.py                                             block:contrast-pairs
+blocks/interview_questions/__init__.py                                            block:interview-questions
+blocks/interview_questions/_llm.py                                                block:interview-questions
+blocks/interview_questions/own_question.py                                       block:interview-questions
+blocks/interview_questions/own_question_match.py                                 block:interview-questions
+blocks/interview_questions/own_question_sweep.py                                 block:interview-questions
+blocks/interview_questions/own_question_sweep2.py                                block:interview-questions
 surfaces/inscribe_production/__init__.py                                          surface:inscribe-production
 surfaces/inscribe_production/app.py                                               surface:inscribe-production
 surfaces/inscribe_production/audio.py                                             surface:inscribe-production
+surfaces/inscribe_production/dashboard.py                                         surface:inscribe-production
 surfaces/inscribe_production/extensions.py                                        surface:inscribe-production
 surfaces/inscribe_production/group_view.py                                        surface:inscribe-production
 surfaces/inscribe_production/limits.py                                            surface:inscribe-production
 surfaces/inscribe_production/page.py                                              surface:inscribe-production
 surfaces/inscribe_production/session_host.py                                      surface:inscribe-production
+surfaces/inscribe_workshop/desk.py                                               surface:inscribe-workshop
 ```

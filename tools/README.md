@@ -1,0 +1,23 @@
+# tools
+
+## What it does
+
+Repository maintenance tooling: the publish gate that scans history and tree for forbidden patterns, the merge-time gate, the inventory classifier, and the design-reference guard.
+
+## API / entry points
+
+`publish_check.py` (publish gate, run in CI), `merge_guard.py`, `inventory/` (classifier and history scans), `design_gate/` (design-reference checks), `pegeltest/` (level-test page).
+
+## Governing ADR
+
+[0015](../docs/adr/0015-public-repo-fresh-export-private-instances.md) (public repo fresh export private instances), [0016](../docs/adr/0016-public-repo-issues-and-prs.md) (public repo issues and prs), [0023](../docs/adr/0023-design-tokens.md) (design tokens)
+
+## Run its tests
+
+```bash
+python3 -m pytest -q tests/test_publish_check.py tests/test_merge_guard.py tests/test_reference_diff.py
+```
+
+## Start here
+
+`tools/publish_check.py`

@@ -34,7 +34,8 @@ def test_build_release_matches_golden():
     case = _load("release.input.json")
     expected = _load("release.expected.json")
     released = build_release(version=case["version"], quote=case["quote"],
-                              prologue=case["prologue"], at_ms=case["at_ms"])
+                              prologue=case["prologue"], table=case["table"],
+                              poster=case["poster"], at_ms=case["at_ms"])
     assert released == expected
 
 
@@ -58,13 +59,19 @@ def make_block(tmp_path, target):
     return block, emitted
 
 
-def operator_release_action():
+def operator_release_action(table: str = "01"):
     case = _load("release.input.json")
     return CoreEvent("action", {
         "intent_id": RELEASE_INTENT_ID, "kind": "accept", "person": "operator",
         "payload": {"version": case["version"], "quote": case["quote"],
-                     "prologue": case["prologue"]},
+                     "prologue": case["prologue"], "table": table, "poster": case["poster"]},
         "at": 1700000000.0})
+
+
+def operator_reject_action(table: str = "01"):
+    return CoreEvent("action", {
+        "intent_id": RELEASE_INTENT_ID, "kind": "reject", "person": "operator",
+        "payload": {"table": table}, "at": 1700000500.0})
 
 
 def test_nothing_is_released_without_an_operator_action(tmp_path):
@@ -89,4 +96,35 @@ def test_nothing_is_released_without_an_operator_action(tmp_path):
     assert out[0].payload == {"from": "release", "released": expected}
     assert len(emitted) == 1
     assert emitted[0].kind == "artefact"
+    assert emitted[0].id == "release:01"
     assert emitted[0].payload == {"target": "lobby-screen", "released": expected}
+
+
+def test_withdrawing_one_table_leaves_other_tables_untouched(tmp_path):
+    block, emitted = make_block(tmp_path, target="lobby-screen")
+
+    block.on_event(operator_release_action(table="01"))
+    second = CoreEvent("action", {
+        "intent_id": RELEASE_INTENT_ID, "kind": "accept", "person": "operator",
+        "payload": {"version": "v1", "quote": "Ben says the ring remembers every hand.",
+                     "prologue": "Two sisters argue over an heirloom ring.",
+                     "table": "02", "poster": {"artefact": "poster-02.png", "title": "Nine Rings of Copper"}},
+        "at": 1700000100.0})
+    block.on_event(second)
+    emitted.clear()
+
+    out = block.on_event(operator_reject_action(table="01"))
+
+    assert len(out) == 1
+    withdrawn = out[0].payload["released"]
+    assert withdrawn["table"] == "01"
+    assert withdrawn["withdrawn_at"] is not None
+    assert len(emitted) == 1
+    assert emitted[0].id == "release:01"
+    assert emitted[0].payload["released"]["table"] == "01"
+
+    # Rejecting a table that was never released is a no-op.
+    emitted.clear()
+    out = block.on_event(operator_reject_action(table="03"))
+    assert out == ()
+    assert emitted == []

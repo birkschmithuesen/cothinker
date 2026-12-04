@@ -1,0 +1,23 @@
+# meeting-chat
+
+## What it does
+
+The meeting chat thread: participants type a task for the agent and the agent's answer comes back into the same thread.
+
+## API / entry points
+
+Block class exported from `__init__.py`, following the block contract in `shared/blocks.py`; consumes `action` events `chat:room` (message) and `participant:name` (edit).
+
+## Governing ADR
+
+[0008](../../docs/adr/0008-everything-that-works-is-a-block.md) (everything that works is a block), [0027](../../docs/adr/0027-meeting-chat.md) (meeting chat), [0019](../../docs/adr/0019-surface-contract-for-external-designers.md) (surface contract for external designers)
+
+## Run its tests
+
+```bash
+python3 -m pytest -q blocks/meeting_chat/tests
+```
+
+## Start here
+
+`blocks/meeting_chat/__init__.py`

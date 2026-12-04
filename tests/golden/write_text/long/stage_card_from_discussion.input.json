@@ -1,0 +1,47 @@
+{
+  "setup": {
+    "terms": "kitchen, letter, silence",
+    "questions": "What was never said?",
+    "setting": "A kitchen at night.",
+    "story": "Ada finds a letter and reads it to Ben."
+  },
+  "cases": [
+    {
+      "name": "card_returned",
+      "transcript": "Ada: What if the letter is never opened?\n\nBen: Then the kitchen stays quiet.",
+      "reply": "  Stage card: a kitchen table, one lamp, a letter in the middle.  "
+    },
+    {
+      "name": "english_nothing_word_is_kept_as_card",
+      "transcript": "Ada: We are still collecting ideas.",
+      "reply": "nothing"
+    },
+    {
+      "name": "model_returns_sentinel",
+      "transcript": "Ada: We are still collecting ideas.",
+      "reply": "NICHTS"
+    },
+    {
+      "name": "model_returns_empty",
+      "transcript": "Ada: We are still collecting ideas.",
+      "reply": "   "
+    },
+    {
+      "name": "model_fails",
+      "transcript": "Ada: We are still collecting ideas.",
+      "reply": {"raise": "backend down"}
+    },
+    {
+      "name": "transcript_over_default_budget",
+      "transcript_repeat": {"unit": "Ben: and the kitchen stays quiet.\n\n", "count": 6000, "prefix": "START-OF-TRANSCRIPT "},
+      "reply": "A stage card."
+    },
+    {
+      "name": "transcript_over_env_budget",
+      "env_budget": "40",
+      "transcript": "Ada: This is the beginning and it is cut away. Ben: this is the end that stays.",
+      "reply": "A stage card."
+    }
+  ],
+  "default_budget_probe": {"env_unset": true, "env_value": "12345", "env_bad": "abc", "env_zero": "0"}
+}

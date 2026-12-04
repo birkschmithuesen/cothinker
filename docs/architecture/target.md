@@ -67,7 +67,7 @@ graph across two days) belongs to the instance's project, not to the session.
 | Module API | load, version, describe | modules | core loader |
 | Instance API | read configuration and content | core | everything |
 
-### 2.1 STT API (ADR 0003, ADR 0004)
+### 2.1 STT API (ADR 0028, ADR 0004)
 
 One event type that *is* today's SSE wire (`stt/fundusapps/stt_server/events.py`,
 additive only — a field is never renamed or removed), and two transports.
@@ -99,9 +99,11 @@ def open_stt(cfg: "SttConfig") -> SttSource: ...
 # cfg.transport == "inprocess": engine runs in the caller's process (per-table browser audio)
 ```
 
-Engines (ADR 0003): **Speechmatics EU** (realtime, diarization) and,
-optionally, **local Whisper** (offline). No other engine. No automatic
-fallback between engines; switching is a deliberate operator action.
+Engines (ADR 0028): the seam is open and the operator picks one engine by
+configuration (`STT_ENGINE`): **replay** (default, an invented meeting),
+**Speechmatics EU** (realtime, diarization) or **local Whisper** (offline).
+An unknown or incomplete choice stops; there is no automatic fallback between
+engines.
 
 ### 2.2 Agent API (ADR 0005)
 
@@ -215,7 +217,7 @@ additively:
 `InstanceConfig.block_config(id) -> Mapping` and
 `InstanceConfig.module_config(name) -> Mapping` read the tables above.
 
-## 3. STT module internals (ADR 0003, ADR 0004)
+## 3. STT module internals (ADR 0028, ADR 0004)
 
 Diagram: [stt-module-en.png](stt-module-en.png).
 
@@ -408,7 +410,7 @@ Telegram is not a target surface (ADR 0013).
 |---|---|---|
 | [0001](../adr/0001-instance-core-module-layering.md) | Instance, core and module layering | §1, §2.5 |
 | [0002](../adr/0002-five-core-apis.md) | Five core APIs | §2 |
-| [0003](../adr/0003-stt-engines-speechmatics-eu-and-local-whisper.md) | STT module with Speechmatics EU and optional local Whisper only | §2.1, §3 |
+| [0028](../adr/0028-open-stt-engine-seam.md) | Open STT engine seam, chosen by configuration, never by fallback (supersedes 0003) | §2.1, §3 |
 | [0004](../adr/0004-transcript-pipeline-inside-stt-module.md) | Transcript processing inside the STT module | §3 |
 | [0005](../adr/0005-agent-api-hermes-api-server.md) | Agent API via the Hermes API server, no in-process import | §2.2 |
 | [0006](../adr/0006-surface-api-view-intents-user-actions.md) | Surface API: view intents out, user actions in | §2.3, §7 |

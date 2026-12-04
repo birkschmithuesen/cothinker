@@ -733,6 +733,8 @@ export const STRINGS = {
     roomLookSpeakerDot: "Sprecher-Punkt Größe (px)",
     roomLookSpeakerLineWidth: "Sprecher-Linie Breite (px)",
     roomLookSpeakerLineOpacity: "Sprecher-Linie Opazität",
+    roomLookFeedbackGridOn: "Raster an (1) / aus (0)",
+    roomLookFeedbackLightFactor: "Boden-Licht Faktor",
     // the wall GRAPH's own 11 relative factors.
     roomLookTermFont: "Begriffs-Schrift (Faktor)",
     roomLookThemeFont: "Themen-Schrift (Faktor)",

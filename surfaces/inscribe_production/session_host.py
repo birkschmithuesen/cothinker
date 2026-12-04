@@ -18,6 +18,11 @@ root. The app mounts `host.router()` and looks groups up with
 record first (the evidence), then the `utterance` event for the blocks.
 Nothing here depends on speech recognition. Conversation text never goes
 into an event trace.
+
+`operator_token` (issue #110) is one token for the whole host, distinct
+from a group's own `link_token`: it is what lets the operator dashboard
+(`dashboard.py`) reach every group's data instead of one group's page.
+`groups()` is the registry snapshot that read-only consumer needs.
 """
 from __future__ import annotations
 
@@ -84,7 +89,8 @@ class SessionHost:
                  trace: Callable[[str, Mapping], None] | None = None,
                  clock: Callable[[], float] = time.time,
                  log: Callable[[str], None] = print,
-                 load: Callable[[str], Block] = load_block) -> None:
+                 load: Callable[[str], Block] = load_block,
+                 operator_token: str | None = None) -> None:
         self.data_root = Path(data_root)
         self.instance = instance
         self.tool_url = tool_url
@@ -96,6 +102,7 @@ class SessionHost:
         self._clock = clock
         self._log = log
         self._load = load
+        self._operator_token = operator_token
         self.registry = ScopeRegistry()
         self._groups: dict[str, Group] = {}
         self._starting: set[str] = set()
@@ -117,6 +124,21 @@ class SessionHost:
     def group(self, group_id: str) -> Group | None:
         with self._lock:
             return self._groups.get(group_id)
+
+    def groups(self) -> list[Group]:
+        """A snapshot of every started group, for the operator dashboard
+        (issue #110), which looks across all of them rather than one."""
+        with self._lock:
+            return list(self._groups.values())
+
+    def verify_operator_token(self, token: str) -> bool:
+        """Constant-time compare against the configured operator token.
+        False for any input when none is configured, the same as for a
+        wrong one -- callers turn both into the same 404, never a
+        different status for "wrong token" vs "no dashboard configured"."""
+        if not isinstance(token, str) or not token or not self._operator_token:
+            return False
+        return hmac.compare_digest(token.encode("utf-8"), self._operator_token.encode("utf-8"))
 
     def router(self):
         """The tool router (ADR 0018) for the app to include."""

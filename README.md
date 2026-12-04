@@ -7,6 +7,8 @@
 > share a screen, and nobody has to operate the tool: you just keep
 > talking.
 
+**Project site: <https://cothinker.eu>** — what CoThinker is, how to try it, and the developer docs.
+
 The name: a **co-thinker**. It does not just take notes, it thinks *with*
 the group. It keeps track of what holds, points out contradictions it
 notices, and feeds the current state back into the conversation, so the
@@ -17,6 +19,23 @@ Design principle behind every choice in this project: reduce to the
 essentials, keep it clear, and leave room to think. Empty space on the
 page is not unused space — a full page takes the thinking away from the
 group by filling it with reading.
+
+## Architecture at a glance
+
+![CoThinker architecture: foundation, headless core with the five APIs, blocks, method templates, surfaces, instances](docs/architecture/arch-en-v3.png)
+
+**How to read it.** Read from the bottom up: each layer only depends on the
+layers below it. The *foundation* is the agent runtime. The *headless core*
+(`shared/`, `gateway/`, `stt/`) runs a session and exposes five APIs (STT,
+Agent, Surface, Module, Instance). *Blocks* (`blocks/`) are the small units
+that do the actual work; a *method template* (`templates/`) is just a TOML
+list of blocks, phases and rules; *surfaces* (`surfaces/`, `stage/`) show the
+result to people; an *instance* (a private repository) picks a template and
+surfaces and adds its own content. Solid boxes are built on `main`; dashed,
+hatched boxes marked TARGET are planned and not built yet. The HTML source
+is [`arch-en-v3.html`](docs/architecture/arch-en-v3.html); regenerate the PNG
+with `python3 docs/architecture/render_png.py`. More detail:
+[`docs/architecture/target.md`](docs/architecture/target.md).
 
 ## The idea in three sentences
 
@@ -60,7 +79,32 @@ in [`docs/architecture.md`](docs/architecture.md).
 
 ## Quickstart
 
-Clone the repository, then run the instance loader's format check against
+With only Docker installed:
+
+```bash
+git clone https://github.com/birkschmithuesen/cothinker.git
+cd cothinker
+docker compose up
+```
+
+No accounts, no keys. The first start builds one image; then an invented
+meeting is replayed through the real pipeline (speech-to-text API,
+minutes, stage) with recorded agent answers. The start log prints the
+link to open, for example
+`CoThinker is running. Open the stage: http://localhost:8020/?t=...`.
+The surface contract API is at <http://localhost:8092/docs>, and the
+operator console's link is in the log as well. Everything listens on
+`127.0.0.1` only. `docker compose down -v` stops it and removes the demo
+data.
+
+A language model of your choice, a speech-to-text engine of your choice
+and a self-hosted video call are each one optional profile plus a few
+lines in `.env` (copy `.env.example`). See
+[`docs/self-hosting.md`](docs/self-hosting.md).
+
+### Without Docker
+
+Run the instance loader's format check against
 `instances/example/` — a fully invented instance that exists for exactly
 this purpose, with no real deployment's content in it:
 
@@ -91,6 +135,7 @@ example instance contains and why.
 
 | You want to… | Read |
 |---|---|
+| run CoThinker with your own model, speech-to-text engine or video call | [`docs/self-hosting.md`](docs/self-hosting.md) |
 | understand how CoThinker talks to its agent and to speech-to-text | [`docs/architecture.md`](docs/architecture.md) |
 | understand the instance directory format (configuration and content for one deployment) | [`docs/instance-format.md`](docs/instance-format.md) |
 | understand the module format (optional, pluggable session behaviour) | [`docs/module-format.md`](docs/module-format.md) |
@@ -98,19 +143,55 @@ example instance contains and why.
 | build a surface (screen, room display, phone view) | [`docs/contributing-surfaces.md`](docs/contributing-surfaces.md) |
 | follow what is being built, in plain words | [progress reports](https://cothinker.eu/dev/) |
 
+## API docs
+
+The surface APIs are generated from code and committed
+(`surfaces/contract/openapi.json` + `asyncapi.yaml`, and
+`surfaces/operator/openapi.json` + `asyncapi.yaml`). A GitHub Pages workflow
+renders them on every push to `main` as static, browsable pages, so you can
+read them without starting anything:
+
+- Surface contract (participant / room): [REST](https://birkschmithuesen.github.io/cothinker/contract/openapi.html) · [events](https://birkschmithuesen.github.io/cothinker/contract/asyncapi.html)
+- Operator contract: [REST](https://birkschmithuesen.github.io/cothinker/operator/openapi.html) · [events](https://birkschmithuesen.github.io/cothinker/operator/asyncapi.html)
+
+For the interactive `/docs` (Swagger UI) on your own machine, start the
+fixture server:
+
+```bash
+python -m surfaces.contract --fixtures meeting
+```
+
+and open <http://127.0.0.1:8000/docs>. See
+[`docs/surface-contract.md`](docs/surface-contract.md) for the contract itself.
+
 ## Repo map
 
 ```
+blocks/      building blocks: small units with a fixed API, one folder each
+templates/   method templates (reflect, inscribe): blocks + phases + rules, TOML only
+surfaces/    surfaces (screens, phones, room display), the surface contract, design tokens
 gateway/     speech-block building, agent orchestration, the stage's state rules
 stage/       the website: server + HTML/CSS/JS
 graph/       builds a note graph from a project's markdown notes
-stt/         the bundled speech-to-text server
-shared/      the instance and module seams, and other shared building blocks
+stt/         the bundled speech-to-text server (own test suite)
+shared/      the core's seams (block, module, template, surface, instance) and runtime
 modules/     optional, pluggable units of session behaviour
 instances/   one directory per deployment: configuration and content, no code
+demo/        a runnable demo session and its acceptance material
+docs/        architecture, ADRs (docs/adr), format and contract documents
+scripts/     operator and CI scripts: ADR/DCO checks, acceptance runners, probes
+publish/     publish-gate configuration: denylist, allowlist, export paths
 tools/       repo maintenance tooling (inventory classifier, publish checks)
-tests/       python3 tests/all.py -- standard library only
+deploy/      the Docker Compose stack's entry points (compose.yaml, .env.example)
+tests/       the root test suite: python3 -m pytest -q
 ```
+
+Every module folder (blocks, surfaces, templates, modules, `stt/`,
+`gateway/`, `stage/`, `graph/`, `shared/`, `tools/`, `scripts/`) has its own
+`README.md` with the same five headings; the template is
+[`docs/module-readme-template.md`](docs/module-readme-template.md). A test
+fails when a top-level folder is missing from this map or a module README
+misses a heading.
 
 ## License and contributing
 

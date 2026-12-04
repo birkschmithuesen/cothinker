@@ -17,12 +17,15 @@ import json
 import os
 import sys
 from pathlib import Path
+from typing import Mapping
 
 import uvicorn
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 
 from surfaces.operator.app import create_app
 from surfaces.operator.auth import load_token
+from surfaces.operator.config_backend import ConfigReportingBackend
 from surfaces.operator.demo_backend import DemoKitOperatorBackend
 from surfaces.operator.fixtures import FixtureOperatorBackend
 from surfaces.operator.models import Project
@@ -30,9 +33,21 @@ from surfaces.operator.models import Project
 TOKEN_FILE_ENV_VAR = "OPERATOR_TOKEN_FILE"
 
 
-def build_fixture_app(token: str, cors_origins: list[str] | None = None) -> FastAPI:
+def build_fixture_app(token: str, cors_origins: list[str] | None = None,
+                      environ: Mapping[str, str] | None = None) -> FastAPI:
+    """`environ` given: the status also reports the deployment's
+    configuration groups (`--config-from-env`)."""
     backend = FixtureOperatorBackend()
+    if environ is not None:
+        backend = ConfigReportingBackend(backend, environ)
     return create_app(backend, token, cors_origins=cors_origins)
+
+
+def mount_console(app: FastAPI, console_dir: str | Path) -> FastAPI:
+    """Serve the operator console's static files under `/console/`, same
+    origin as `/operator/` (the console's default `?api=`)."""
+    app.mount("/console", StaticFiles(directory=str(console_dir), html=True), name="console")
+    return app
 
 
 def load_projects(path: str | Path) -> list[Project]:
@@ -67,6 +82,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--cors-origin", action="append", dest="cors_origins", metavar="ORIGIN",
                          help="allow this origin via CORS (repeatable); default: same-origin only")
+    parser.add_argument("--config-from-env", action="store_true",
+                         help="with --fixtures: report the deployment's configuration groups"
+                              " (shared/stack_config.py) from this process's environment")
+    parser.add_argument("--console-dir", metavar="DIR",
+                         help="serve the operator console's static files under /console/")
     args = parser.parse_args(argv)
 
     token = _resolve_token(args)
@@ -80,8 +100,12 @@ def main(argv: list[str] | None = None) -> int:
             print("surfaces.operator: --demo-kit requires --projects-file", file=sys.stderr)
             return 2
         app = build_demo_kit_app(args.demo_kit, args.projects_file, token, cors_origins=args.cors_origins)
+    elif args.config_from_env:
+        app = build_fixture_app(token, cors_origins=args.cors_origins, environ=os.environ)
     else:
         app = build_fixture_app(token, cors_origins=args.cors_origins)
+    if args.console_dir:
+        mount_console(app, args.console_dir)
 
     uvicorn.run(app, host=args.host, port=args.port)
     return 0

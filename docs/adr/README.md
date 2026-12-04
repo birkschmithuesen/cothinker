@@ -13,7 +13,7 @@ an entry number of the 2026-11-20 concept-round decision log, or a decision (D1,
 |---|---|---|
 | [0001](0001-instance-core-module-layering.md) | Instance, core and module layering | accepted |
 | [0002](0002-five-core-apis.md) | Five core APIs | accepted |
-| [0003](0003-stt-engines-speechmatics-eu-and-local-whisper.md) | STT module with Speechmatics EU and optional local Whisper only | accepted |
+| [0003](0003-stt-engines-speechmatics-eu-and-local-whisper.md) | STT module with Speechmatics EU and optional local Whisper only | superseded by ADR 0028 |
 | [0004](0004-transcript-pipeline-inside-stt-module.md) | Transcript processing inside the STT module | accepted |
 | [0005](0005-agent-api-hermes-api-server.md) | Agent API via the Hermes API server, no in-process import | accepted |
 | [0006](0006-surface-api-view-intents-user-actions.md) | Surface API: view intents out, user actions in | accepted |
@@ -38,3 +38,4 @@ an entry number of the 2026-11-20 concept-round decision log, or a decision (D1,
 | [0025](0025-level-4-tests-what-a-real-participant-hits.md) | Level-4 acceptance tests what a real participant hits | proposed |
 | [0026](0026-level-2-orders-under-lanes.md) | Level-2 orders under `--lanes` run as orders turns on the serial worker | proposed |
 | [0027](0027-meeting-chat.md) | Meeting chat — typed tasks for the agent through the surface contract | accepted |
+| [0028](0028-open-stt-engine-seam.md) | Open STT engine seam, chosen by configuration, never by fallback | accepted |
