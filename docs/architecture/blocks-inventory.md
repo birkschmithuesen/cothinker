@@ -76,7 +76,7 @@ tables below are built from.
 | setting round (block round, model answer, setting check, hint) | Agent behaviour | `blocks/setting_round/round.py`, `answer.py`, `check.py`, `__init__.py` | InScribe Workshop | 1× |
 | feedback round (one-day format's Feedback cue) | Capture | `blocks/feedback_round/__init__.py` 188 | InScribe | 1× |
 | poster | Show + share | `blocks/poster/__init__.py`, `agent.py`, `poster.py` | core | 1× |
-| interview round (seats mode) | Show + share | `blocks/interview_round/__init__.py` 179, `flow.py` 607, `seats.py` 144, `turns.py` 564 — 1494 | one-day format | 1× |
+| interview round (seats mode, recording) | Show + share | `blocks/interview_round/__init__.py` 228, `flow.py` 607, `seats.py` 144, `turns.py` 564, `recording.py` 95 — 1638 | one-day format | 1× |
 
 **Reflect check:** all 12 of the blocks Birk confirmed for Reflect now have
 code in this repository — topic change, capture bullets, condense,
@@ -310,6 +310,7 @@ blocks/interview_round/__init__.py                                              
 blocks/interview_round/flow.py                                                    block:interview-round
 blocks/interview_round/seats.py                                                   block:interview-round
 blocks/interview_round/turns.py                                                   block:interview-round
+blocks/interview_round/recording.py                                               block:interview-round
 gateway/agent_lane.py                                                             core:agent
 gateway/api_worker.py                                                             core:agent
 gateway/block_host_wiring.py                                                      core:session
