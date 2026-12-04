@@ -99,6 +99,22 @@ def create_router(display: ExternalDisplay, *, token: str, instance=None,
         m = ICON_ASSET.match(name)
         return icon(name) if m is not None and name.startswith("icon-") else asset(name)
 
+    def font(name: str) -> Response:
+        # tokens.css names `fonts/<flat-name>.woff2`; same flat-name rule as `asset`.
+        return _file(font_dir / name, "woff2") if FONT_ASSET.match(name) else _not_found()
+
+    @router.get("/wall/static/fonts/{name}")
+    def wall_font(name: str) -> Response:
+        return font(name)
+
+    @router.get("/floor/static/fonts/{name}")
+    def floor_font(name: str) -> Response:
+        return font(name)
+
+    @router.get("/room/static/fonts/{name}")
+    def room_font(name: str) -> Response:
+        return font(name)
+
     @router.get("/floor/static/icons/{name}")
     def floor_icon(name: str) -> Response:
         return icon(name)
