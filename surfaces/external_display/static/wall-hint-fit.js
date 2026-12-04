@@ -12,3 +12,10 @@ export function fitHintFontPx(measuredWidthAtNominal, nominalPx, minPx, maxWidth
   const scaled = nominalPx * (maxWidthPx / measuredWidthAtNominal);
   return Math.max(minPx, scaled);
 }
+
+// True when the hint, at the font `fontPx` it was fitted to, is still wider than `maxWidthPx`
+// (the minimum font was reached): then it wraps onto a second line instead of being clipped.
+export function hintNeedsWrap(measuredWidthAtNominal, nominalPx, fontPx, maxWidthPx) {
+  if (!(measuredWidthAtNominal > 0) || !(nominalPx > 0)) return false;
+  return measuredWidthAtNominal * (fontPx / nominalPx) > maxWidthPx;
+}
