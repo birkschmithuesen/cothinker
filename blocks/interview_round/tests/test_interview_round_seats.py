@@ -5,12 +5,12 @@
 # under the terms of the GNU Affero General Public License, version 3.
 # It is provided WITHOUT ANY WARRANTY. See LICENSE.
 """The interview round in seats mode, pinned by golden files: each case under
-`tests/golden/interview_round/` has an `.input.json` (a table's config and the
+`tests/golden/` has an `.input.json` (a table's config and the
 steps people took) and an `.expected.json` (what the previous one-day
 application sent to the phones for those steps). The block gets the same steps
 as core events and must emit the same payloads as view intents.
 
-    python3 -m pytest -q tests/test_interview_round_seats.py
+    python3 -m pytest -q blocks/interview_round/tests
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ from blocks.interview_round.seats import best_pairs, describe, spread_start_seat
 from shared.blocks import BlockContext
 from shared.modules import CoreEvent, StateStore
 
-GOLDEN = Path(__file__).resolve().parent / "golden" / "interview_round"
+GOLDEN = Path(__file__).resolve().parent / "golden"
 INTENT_TYPES = ("turn", "questions", "seats", "start_lock", "picked")
 
 
