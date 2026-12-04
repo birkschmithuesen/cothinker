@@ -183,7 +183,7 @@ def test_room_advance_moves_every_table(tmp_path):
 
     _play(room, golden, lines, check)
     assert seen and all(r == c and p == {r} for r, p, c in seen)
-    assert lines == golden["expected"]
+    assert lines == golden["expected_room"]
     runs = [tmp_path / "room"] + [tmp_path / "tables" / nn for nn in golden["config"]["tables"]]
     for run in runs:
         history = _history(run)
@@ -195,7 +195,7 @@ def test_room_back_returns_every_table(tmp_path):
     golden = _golden("phase_back")
     room, lines = _room(tmp_path, golden)
     _play(room, golden, lines)
-    assert lines == golden["expected"]
+    assert lines == golden["expected_room"]
     assert room.current_phase() == "5"
     assert room.table("01").runtime.phases.current().id == "5"
     assert room.room_runtime.phases.current().id == "5"
