@@ -280,3 +280,44 @@ def test_render_hands_each_surface_only_its_kinds(tmp_path):
     rt.tick()
     rt.render()
     assert s.got == ["phase:bar", "s:a"]
+
+
+ALIASED = HEAD + """
+[[blocks]]
+id = "first"
+block = "a"
+mode = "m1"
+[[blocks]]
+id = "second"
+block = "a"
+mode = "m2"
+[[phases]]
+id = "session"
+blocks = ["first", "second"]
+"""
+
+
+def test_block_entry_with_alias_loads_the_package_under_its_own_instance_id(tmp_path):
+    """ADR 0029: `block = "a"` loads package `a`; the entry's `id` is the
+    instance id that the host, the context, the config and the events use."""
+    (tmp_path / "template.toml").write_text(ALIASED, encoding="utf-8")
+    loaded, configs = [], {}
+
+    class Probe(Rec):
+        def start(self, ctx, config):
+            super().start(ctx, config)
+            configs[self.id] = dict(config)
+
+    def load(block_id):
+        loaded.append(block_id)
+        return Probe(block_id)
+    rt = SessionRuntime(RuntimeConfig(template=load_template(tmp_path / "template.toml"),
+                                      session_dir=tmp_path / "s", language="en",
+                                      clock=lambda: 5.0, log=lambda m: None), load=load)
+    rt.start()
+    rt.tick()
+    assert loaded == ["a", "a"]
+    assert rt.get("first").id == "first" and rt.get("second").id == "second"
+    assert rt.get("a") is None
+    assert configs["first"]["mode"] == "m1" and configs["second"]["mode"] == "m2"
+    assert sorted(i.id for i in rt.intents.current()) == ["s:first", "s:second"]

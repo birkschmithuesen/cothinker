@@ -284,3 +284,20 @@ def test_default_llm_for_only_condense_with_key(monkeypatch):
     assert bhw.default_llm_for("capture-bullets") is None
     monkeypatch.delenv("INFOMANIAK_API_KEY")
     assert bhw.default_llm_for("condense") is None
+
+
+def test_llm_reaches_every_instance_of_the_condense_package(tmp_path, monkeypatch):
+    """ADR 0029: `llm_for` is asked with the package id, so the alias
+    `condense-phase-summary` gets the same LLM as `condense`."""
+    from pathlib import Path
+    from shared.session_runtime import RuntimeConfig, SessionRuntime
+    from shared.templates import load_template
+    monkeypatch.setenv("INFOMANIAK_API_KEY", "k")
+    path = Path(__file__).resolve().parents[1] / "templates" / "inscribe" / "template.toml"
+    template = load_template(path, format="production")
+    rt = SessionRuntime(RuntimeConfig(
+        template=template, session_dir=tmp_path / "s", group_dir=tmp_path / "g",
+        language="en", llm_for=bhw.default_llm_for, log=lambda m: None))
+    assert isinstance(rt._ctx_for("condense").llm, bhw.InfomaniakLlm)
+    assert isinstance(rt._ctx_for("condense-phase-summary").llm, bhw.InfomaniakLlm)
+    assert rt._ctx_for("interview-round").llm is None

@@ -314,6 +314,8 @@ blocks/interview_round/__init__.py                                              
 blocks/interview_round/flow.py                                                    block:interview-round
 blocks/interview_round/seats.py                                                   block:interview-round
 blocks/interview_round/turns.py                                                   block:interview-round
+blocks/condense/interview.py                                                      block:condense
+blocks/condense/phase_summary.py                                                  block:condense
 blocks/interview_round/recording.py                                               block:interview-round
 blocks/intro_round/__init__.py                                                    block:intro-round
 blocks/intro_round/intro.py                                                       block:intro-round
