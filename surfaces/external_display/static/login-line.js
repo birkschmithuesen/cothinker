@@ -1,4 +1,5 @@
 // CoThinker — surfaces/external_display. Copyright (C) 2026 Birk Schmithuesen — AGPL-3.0-only.
+import { token } from "./token-colors.js";
 import { PX_PER_M } from "./floor-config.js";
 
 /** Each segment of the two-part draw-in (floor, then wall), in ms -- MUST 2:
@@ -11,7 +12,7 @@ export const LOGIN_LINE_SEGMENT_MS = 1500;
  * floor-config.js/floor-layout.js import chain just for 5 strings.
  * floor-markers.js re-exports this constant rather than redefining it, so
  * every existing import of `ROLE_COLORS` from there keeps working. */
-export const ROLE_COLORS = ["#c0623b", "#7d8f99", "#8a5a7c", "#5f7d5a", "#b5793f"];
+export const ROLE_COLORS = ["signal", "muted", "accent", "ok", "warn"].map(token);
 
 /** Standard cubic ease-in-out, clamped to [0, 1] -- slow at both ends, fast
  * through the middle, symmetric (0.5 -> 0.5). */

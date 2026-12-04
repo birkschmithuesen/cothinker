@@ -1,6 +1,8 @@
 // CoThinker — surfaces/external_display. Copyright (C) 2026 Birk Schmithuesen — AGPL-3.0-only.
 import { MARKER_DIAMETER_PX, PX_PER_M } from "./floor-config.js";
 import { ROLE_COLORS } from "./login-line.js";
+import { token } from "./token-colors.js";
+import { colorWithAlpha } from "./wall-sky.js";
 import { symbolColors, symbolSvg, SYMBOL_BOX_RATIO, SYMBOL_RIM_RATIO, SYMBOL_RIM_MIN_PX } from "./person-symbol.js";
 export { ROLE_COLORS };
 
@@ -159,8 +161,8 @@ export function createTableCompleteTracker(nowFn = Date.now) {
 }
 
 export function recolorIconSvg(svgText, color) {
-  return svgText.replace(/stroke="#000"/g, `stroke="${color}"`)
-                .replace(/fill="#000"/g, `fill="${color}"`);
+  return svgText.replace(/stroke="#0+"/g, `stroke="${color}"`)
+                .replace(/fill="#0+"/g, `fill="${color}"`);
 }
 
 // --- browser-only rendering --------------------------------------------
@@ -255,9 +257,9 @@ export function drawMarkers(ctx, positions, orientationDeg, seatsByTable, getIco
         const br = Math.max(6, r * 0.32);
         ctx.beginPath();
         ctx.arc(badge.x, badge.y, br, 0, Math.PI * 2);
-        ctx.fillStyle = "#ffffff";
+        ctx.fillStyle = token("ink");
         ctx.fill();
-        const micImg = getIcon("mic", "#1a7f37");
+        const micImg = getIcon("mic", token("ok"));
         if (micImg.complete && micImg.naturalWidth > 0) {
           const size = br * 1.5;
           ctx.save();
@@ -278,7 +280,7 @@ export function drawSeatQr(ctx, qr, x, y, angleDeg, plateSizePx, roleColor, seat
   ctx.rotate(markerRotationRad(angleDeg));
   const half = plateSizePx / 2;
 
-  ctx.fillStyle = "#ffffff";
+  ctx.fillStyle = token("ink");
   ctx.fillRect(-half, -half, plateSizePx, plateSizePx);
   const frame = Math.max(2, plateSizePx * 0.04);
   ctx.lineWidth = frame;
@@ -288,7 +290,7 @@ export function drawSeatQr(ctx, qr, x, y, angleDeg, plateSizePx, roleColor, seat
   const quiet = plateSizePx * 0.12;
   const inner = plateSizePx - 2 * quiet;
   const moduleSize = inner / qr.size;
-  ctx.fillStyle = "#000000";
+  ctx.fillStyle = token("surface");
   for (let row = 0; row < qr.size; row++) {
     for (let col = 0; col < qr.size; col++) {
       if (qr.modules[row][col]) {
@@ -314,8 +316,9 @@ export function drawSeatQr(ctx, qr, x, y, angleDeg, plateSizePx, roleColor, seat
 export function drawLightPool(ctx, x, y, radiusPx, brighten, baseIntensity = 0.45) {
   const intensity = Math.min(1, baseIntensity + brighten);
   const g = ctx.createRadialGradient(x, y, 0, x, y, radiusPx);
-  g.addColorStop(0, `rgba(255, 214, 160, ${intensity})`);
-  g.addColorStop(1, "rgba(255, 214, 160, 0)");
+  const light = token("warn");
+  g.addColorStop(0, colorWithAlpha(light, intensity));
+  g.addColorStop(1, colorWithAlpha(light, 0));
   ctx.fillStyle = g;
   ctx.beginPath();
   ctx.arc(x, y, radiusPx, 0, Math.PI * 2);
@@ -325,7 +328,7 @@ export function drawLightPool(ctx, x, y, radiusPx, brighten, baseIntensity = 0.4
 export function drawChairRingLine(ctx, x, y, radiusPx, alpha, widthPx) {
   if (!(alpha > 0)) return;
   ctx.save();
-  ctx.strokeStyle = `rgba(255, 255, 255, ${alpha})`;
+  ctx.strokeStyle = colorWithAlpha(token("ink"), alpha);
   ctx.lineWidth = widthPx;
   ctx.beginPath();
   ctx.arc(x, y, radiusPx, 0, Math.PI * 2);
@@ -350,8 +353,7 @@ function chairMarkSprite(widthPx, heightPx, featherPx, color, brightness) {
   canvas.height = Math.ceil(heightPx + 2 * pad);
   const c = canvas.getContext("2d");
   c.filter = featherPx > 0 ? `blur(${featherPx / 2}px)` : "none";
-  const rgb = color.replace(/^rgb\(|\)$/g, "");
-  c.fillStyle = `rgba(${rgb}, ${brightness})`;
+  c.fillStyle = colorWithAlpha(color, brightness);
   c.fillRect(canvas.width / 2 - widthPx / 2, canvas.height / 2 - heightPx / 2, widthPx, heightPx);
   sprite = canvas;
   if (chairMarkSprites.size > 32) chairMarkSprites.clear();
@@ -365,8 +367,7 @@ export function drawChairMark(ctx, x, y, angleDeg, widthPx, heightPx, featherPx,
   ctx.rotate(chairMarkRotationRad(angleDeg));
   if (typeof document === "undefined") {
     // node harnesses (no DOM): the plain, un-feathered rectangle
-    const rgb = color.replace(/^rgb\(|\)$/g, "");
-    ctx.fillStyle = `rgba(${rgb}, ${brightness})`;
+    ctx.fillStyle = colorWithAlpha(color, brightness);
     ctx.fillRect(-widthPx / 2, -heightPx / 2, widthPx, heightPx);
   } else {
     const sprite = chairMarkSprite(widthPx, heightPx, featherPx, color, brightness);

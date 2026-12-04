@@ -1,50 +1,28 @@
 /* Copyright (C) 2026 Birk Schmithuesen — AGPL-3.0-only. */
-@font-face { font-family: "Unbounded"; font-style: normal; font-weight: 800; font-display: swap;
-  src: url(unbounded-800-latin.woff2) format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
-    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Unbounded"; font-style: normal; font-weight: 800; font-display: swap;
-  src: url(unbounded-800-latin-ext.woff2) format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
-    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113,
-    U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: "Archivo"; font-style: normal; font-weight: 400; font-display: swap;
-  src: url(archivo-400-latin.woff2) format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
-    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Archivo"; font-style: normal; font-weight: 400; font-display: swap;
-  src: url(archivo-400-latin-ext.woff2) format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
-    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113,
-    U+2C60-2C7F, U+A720-A7FF; }
-
-
 :root {
-  --bg: #000000;
-  --ring-color: #C9A227;
+  --bg: var(--ct-surface);
+  --ring-color: var(--ct-warn);
   --ring-width: 3;
 
-  --label-color: #FFFFFF;
-  --hint-feedback-color: #F1EEFA;
-  --label-font: "Archivo", sans-serif;
-  --heading-font: "Unbounded", sans-serif;
+  --label-color: var(--ct-ink);
+  --hint-feedback-color: var(--ct-ink);
+  --label-font: var(--ct-font-sans);
+  --heading-font: var(--ct-font-sans);
   --label-outline-width: 3;
-  --label-outline-color: #000000;
+  --label-outline-color: var(--ct-surface);
 
-  --heading-font: "Unbounded", sans-serif;
-
-  --edge-color: #858585;
+  --edge-color: var(--ct-muted);
   --edge-opacity: 0.75;
 
-  --separator-color: #333333;
+  --separator-color: var(--ct-rule);
 
-  --timer-track-color: #3A3350;
-  --timer-arc-color: #A99BF5;
-  --timer-ring-mask-color: #000;
+  --timer-track-color: var(--ct-rule);
+  --timer-arc-color: var(--ct-accent);
+  --timer-ring-mask-color: var(--ct-surface);
 
-  --bauhaus-red: #D62828;
-  --bauhaus-yellow: #F4C300;
-  --bauhaus-blue: #1D4E9C;
+  --bauhaus-red: var(--ct-signal);
+  --bauhaus-yellow: var(--ct-warn);
+  --bauhaus-blue: var(--ct-accent);
 
   --term-own-color: var(--label-color);
   --term-shared-color: var(--bauhaus-red);
@@ -52,11 +30,11 @@
   --edge-shared-color: var(--bauhaus-blue);
   --quote-color: var(--bauhaus-yellow);
 
-  --term-feedback-color: #E0A050;
-  --edge-contrast-color: #FF6B35;
+  --term-feedback-color: var(--ct-ok);
+  --edge-contrast-color: var(--ct-signal);
 
-  --theme-anchor-color: #A99BF5;
-  --edge-theme-member-color: #A99BF5;
+  --theme-anchor-color: var(--ct-accent);
+  --edge-theme-member-color: var(--ct-accent);
   --edge-theme-member-opacity: 0.6;
   --edge-theme-member-width: 3;
   --edge-theme-contrast-color: var(--edge-contrast-color);
@@ -66,11 +44,11 @@
   --theme-label-font: var(--heading-font);
   --theme-label-font-weight: 800;
 
-  --person-color: #999999;
+  --person-color: var(--ct-muted);
 
-  --sky-color: #6fa8ff;
+  --sky-color: var(--ct-accent);
 
-  --steps-color: #666666;
+  --steps-color: var(--ct-muted);
   --steps-current-color: var(--label-color);
   --steps-opacity: 0.85;
 
@@ -81,8 +59,7 @@
   --motto-opacity: 0.6;
   --motto-arrival-opacity: 1;
 
-  --muted: #A39CBB;
-  --theme-anchor-color: #A99BF5;
+  --muted: var(--ct-muted);
 }
 
 body {
@@ -164,7 +141,7 @@ body[data-quote-look="a"] .wall-quote-a {
   font-size: 1.15em;
   text-shadow: -1px -1px 0 var(--label-outline-color), 1px -1px 0 var(--label-outline-color),
                -1px 1px 0 var(--label-outline-color), 1px 1px 0 var(--label-outline-color),
-               0 0 18px rgba(244, 195, 0, 0.55);
+               0 0 18px color-mix(in srgb, var(--ct-warn) 55%, transparent);
 }
 body[data-quote-look="a"] .wall-quote-a .wq-text::before,
 body[data-quote-look="a"] .wall-quote-a .wq-text::after {
@@ -201,8 +178,8 @@ body[data-quote-look="b"] .wall-quote-b .wq-glow {
   left: 0;
   height: 1.2em;
   width: 35%;
-  background: linear-gradient(to right, transparent 0%, rgba(255, 255, 255, 0.85) 70%,
-              rgba(255, 255, 255, 0.95) 88%, transparent 100%);
+  background: linear-gradient(to right, transparent 0%, color-mix(in srgb, var(--ct-ink) 85%, transparent) 70%,
+              color-mix(in srgb, var(--ct-ink) 95%, transparent) 88%, transparent 100%);
   mix-blend-mode: screen;
   pointer-events: none;
   will-change: transform;

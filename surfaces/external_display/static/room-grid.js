@@ -1,11 +1,13 @@
 // CoThinker — surfaces/external_display. Copyright (C) 2026 Birk Schmithuesen — AGPL-3.0-only.
+import { token } from "./token-colors.js";
+import { colorWithAlpha } from "./wall-sky.js";
 import { PX_PER_M, FLOOR } from "./page-layout.js";
 
 export const PX_PER_METRE = PX_PER_M;
 
 export const DEFAULT_GRID_M = 0.75;
 export const DEFAULT_GRID_BRIGHTNESS = 1;
-export const DEFAULT_GRID_COLOR = `rgba(255, 255, 255, ${DEFAULT_GRID_BRIGHTNESS})`;
+export const DEFAULT_GRID_COLOR = colorWithAlpha(token("ink"), DEFAULT_GRID_BRIGHTNESS);
 export const DEFAULT_GRID_WIDTH_PX = 4;
 
 export const DEFAULT_GRID_TRANSITION_ENABLED = 0;
