@@ -1,0 +1,8 @@
+[
+  {
+    "check": "form_distribution",
+    "severity": "hint",
+    "scene": 4,
+    "text": "scene 4, scene 5, scene 6 are consecutive non-dialog scenes. Three non-dialog scenes in a row stall the plot."
+  }
+]
