@@ -88,7 +88,14 @@ class SettingRoundBlock:
         self._ctx = ctx
         self._agent = ctx.agent
         self._enter_phase = config.get("enter_phase")
-        questions = make_questions(list(config.get("questions", ())))
+        raw_questions = list(config.get("questions", ()))
+        if not raw_questions:
+            # The template declares the block, the instance supplies the
+            # questions. Without them stay inert instead of failing the start.
+            self._round = None
+            self._check = None
+            return
+        questions = make_questions(raw_questions)
         params = _block_params(config)
         language = str(config.get("language", "en"))
         self._context_max_chars = params.context_max_chars
@@ -102,6 +109,8 @@ class SettingRoundBlock:
         self._check = check.SettingCheck(questions, ctx.clock)
 
     def on_event(self, ev: CoreEvent) -> Sequence[CoreEvent]:
+        if self._round is None:
+            return ()
         if ev.kind == "phase":
             self._on_phase(ev.payload)
         elif ev.kind == "utterance":
