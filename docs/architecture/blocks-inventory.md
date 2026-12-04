@@ -310,6 +310,8 @@ blocks/interview_round/__init__.py                                              
 blocks/interview_round/flow.py                                                    block:interview-round
 blocks/interview_round/seats.py                                                   block:interview-round
 blocks/interview_round/turns.py                                                   block:interview-round
+blocks/condense/interview.py                                                      block:condense
+blocks/condense/phase_summary.py                                                  block:condense
 gateway/agent_lane.py                                                             core:agent
 gateway/api_worker.py                                                             core:agent
 gateway/block_host_wiring.py                                                      core:session
