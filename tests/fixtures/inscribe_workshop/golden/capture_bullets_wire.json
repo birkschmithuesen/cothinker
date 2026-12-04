@@ -1,5 +1,5 @@
 {
-  "description": "wire.block_output_message: capture-bullets' table-mode block_output payloads (bullet -> bullets_live, echo), a meeting-mode bullet (no answer_id, dropped) and another block's payload (dropped) -- issue #65.",
+  "description": "wire.block_output_message: capture-bullets' table-mode block_output payloads (bullet -> bullets_live; echo -> no message, it reaches the phone inside the contrast-pairs block's sort message), a meeting-mode bullet (no answer_id, dropped) and another block's payload (dropped) -- issue #65.",
   "cases": [
     {
       "payload": {"from": "capture-bullets", "kind": "bullet", "answer_id": "answer-1",
@@ -20,8 +20,7 @@
       "payload": {"from": "capture-bullets", "kind": "echo",
                   "text": "The group proposes mycelium set panels.", "pair": null,
                   "persons": ["P1", "P2"]},
-      "expected": ["echo", {"text": "The group proposes mycelium set panels.", "pair": null,
-                            "persons": ["P1", "P2"]}]
+      "expected": null
     },
     {
       "payload": {"from": "capture-bullets", "kind": "bullet", "section": "verlauf",

@@ -28,8 +28,12 @@ never imports `gateway`.
 `mode = "table"` (the one-day format): input `utterance` (one STT final of
 the interview or the sort step), `segment` (a boundary -- the just-closed
 answer during the interview, a pause-triggered check during the sort
-step) and `phase` (`{"to": ...}`, gates the sort step's rolling echo). The
-model call itself goes through `client`, a plain duck-typed object with
+step) and `phase` (`{"to": ...}`, gates the sort step's rolling echo
+against the config key `sort_phase`, default `"5"`, the template's real
+sort phase id). Also consumes contrast-pairs' `pairs` `block_output`
+(issue #96), the contrast pairs currently shown, so the echo model sees
+them and a returned pair index outside that list is dropped. The model
+call itself goes through `client`, a plain duck-typed object with
 `chat(model_id, system, user, schema, *, max_tokens=None) -> reply`
 (`reply.text` is the raw JSON string) -- the same way
 `blocks/decisions_tasks_questions`'s decider gets its own client; this
@@ -45,7 +49,9 @@ Emits, additionally in table mode:
   `{"label", "note", "evidence"}` entries (`note` indexes `bullets`).
 - `{"kind": "echo", "text", "pair", "persons"}`, one per genuinely new
   thought the sort step's rolling echo accepts (`echo.RollingEcho`,
-  `echo.call_echo`).
+  `echo.call_echo`); `pair` is validated against the last pairs list seen,
+  `None` when out of range. This reaches the phone only inside the
+  contrast-pairs block's `sort` message, not a wire message of its own.
 """
 from __future__ import annotations
 
@@ -63,6 +69,9 @@ from .parse import MINUTES_SECTIONS, CapturedTurn, ParseFailure, parse_reply
 
 BLOCK_ID = "capture-bullets"
 MODES = ("meeting", "table")
+DEFAULT_SORT_PHASE = "5"         # the template's sort phase id, same as contrast-pairs' SORT_PHASE
+PAIRS_FROM = "contrast-pairs"
+_PAIR_KEYS = ("a", "b", "question")
 _PROMPTS_DIR = Path(__file__).resolve().parent / "prompts"
 
 __all__ = ["BLOCK_ID", "CaptureBulletsBlock", "CapturedTurn", "ParseFailure",
@@ -96,10 +105,13 @@ class CaptureBulletsBlock:
         self._prev_terms: dict = {}
         self._phase: Optional[str] = None
         self._echo = RollingEcho()
+        self._sort_phase = DEFAULT_SORT_PHASE
+        self._pairs: list = []                # contrast-pairs' latest list, index-stable
 
     def start(self, ctx: Optional[BlockContext], config: Mapping[str, object]) -> None:
         if ctx is not None:
             self._language = getattr(ctx, "language", "en") or "en"
+        self._sort_phase = str(config.get("sort_phase") or DEFAULT_SORT_PHASE)
 
     def stop(self) -> None:
         pass
@@ -138,13 +150,26 @@ class CaptureBulletsBlock:
             return self._on_utterance(ev.payload)
         if ev.kind == "segment" and isinstance(ev.payload, Mapping):
             return self._on_segment(ev.payload)
+        if ev.kind == "block_output" and isinstance(ev.payload, Mapping):
+            self._on_block_output(ev.payload)
+            return []
         return []
+
+    def _on_block_output(self, payload: Mapping) -> None:
+        """contrast-pairs' `{"from": "contrast-pairs", "pairs": [...]}`: the
+        pairs the echo may assign an addition to. Every entry keeps its
+        position, so an index means the same pair on both sides."""
+        pairs = payload.get("pairs")
+        if payload.get("from") != PAIRS_FROM or not isinstance(pairs, list):
+            return
+        self._pairs = [{k: str(p.get(k) or "") for k in _PAIR_KEYS} if isinstance(p, Mapping)
+                       else dict.fromkeys(_PAIR_KEYS, "") for p in pairs]
 
     def _on_utterance(self, payload: Mapping) -> Sequence[CoreEvent]:
         text = str(payload.get("text") or "").strip()
         if not text:
             return []
-        if self._phase == "sort":
+        if self._phase == self._sort_phase:
             self._echo.add_final(payload.get("at", 0.0), payload.get("speaker"), text)
             return []
         answer_id = payload.get("answer_id")
@@ -163,7 +188,7 @@ class CaptureBulletsBlock:
         return []
 
     def _on_segment(self, payload: Mapping) -> Sequence[CoreEvent]:
-        if self._phase == "sort":
+        if self._phase == self._sort_phase:
             return self._on_echo_check(payload)
         return self._on_answer_closed(payload)
 
@@ -171,11 +196,14 @@ class CaptureBulletsBlock:
         fire = self._echo.maybe_check(payload.get("at", 0.0))
         if fire is None or self._client is None:
             return []
-        user = _echo_user_text(fire["existing"], fire["text"], self._language)
+        pairs = list(self._pairs)
+        user = _echo_user_text(fire["existing"], fire["text"], self._language, pairs)
         bullet, pair, outcome = call_echo(self._client, self._model_id, user,
                                           system=_echo_prompt(self._language))
         if outcome != "ok" or bullet is None:
             return []
+        if pair is not None and not 0 <= pair < len(pairs):   # never a pair the model invented
+            pair = None
         self._echo.note_emitted(bullet)
         return [_out(kind="echo", text=bullet, pair=pair, persons=fire["persons"])]
 
