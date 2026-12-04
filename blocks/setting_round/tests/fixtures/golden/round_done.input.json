@@ -1,0 +1,15 @@
+{
+  "description": "The full block, driven through CoreEvents with no agent and no speech: the single question falls silent in its slot, the round reaches done on the next tick and the block_output is queued and flushed on that same next on_event call.",
+  "enter_phase": "5",
+  "questions": [
+    {"id": "where", "text": "Where does the story take place?"}
+  ],
+  "params": {"block_s": 10.0, "tail_s": 4.0, "slot_s": 2.0, "stt_lag_s": 0.5},
+  "start_at": 1000.0,
+  "events": [
+    {"kind": "phase", "at": 1000.0, "payload": {"to": "5"}},
+    {"kind": "tick", "at": 1006.1, "payload": {}},
+    {"kind": "tick", "at": 1008.7, "payload": {}},
+    {"kind": "tick", "at": 1009.3, "payload": {}}
+  ]
+}

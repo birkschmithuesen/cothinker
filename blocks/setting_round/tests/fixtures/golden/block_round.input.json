@@ -1,0 +1,11 @@
+{
+  "description": "Two questions, no speech during either slot: discuss ends, one hint fires before the deadline (the other two fall after it and are skipped, not late-fired), both slots fall silent in turn, the round reaches done.",
+  "questions": [
+    {"id": "where", "text": "Where does the story take place?"},
+    {"id": "who", "text": "Who is in it?"}
+  ],
+  "params": {"block_s": 20.0, "tail_s": 8.0, "slot_s": 4.0, "stt_lag_s": 1.0},
+  "language": "en",
+  "enter_at": 0.0,
+  "ticks": [10.0, 12.0, 16.0, 17.0, 20.0, 21.0]
+}
