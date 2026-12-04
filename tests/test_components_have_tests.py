@@ -44,6 +44,10 @@ ALLOWLIST = frozenset({
                             # criterion names the repo-level
                             # tests/test_feedback_round.py path; its tests
                             # live there, same pattern as write_text.
+    "blocks/capture_terms",  # issue #153 -- issue #63's own acceptance
+                            # criterion names the repo-level
+                            # tests/test_capture_terms_table.py path; its
+                            # tests live there, same pattern as write_text.
 })
 
 
