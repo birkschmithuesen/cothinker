@@ -219,6 +219,22 @@ def test_workshop_room_wires_external_display(tmp_path):
     assert display_mod.attach(room.room_runtime) is not None
 
 
+def test_room_seats_reach_the_external_display(tmp_path):
+    """A seat that says hello at a table shows on the floor and the wall: the
+    display reads the room's tables through its board source."""
+    golden = _golden("phase_walk")
+    room, _ = _room(tmp_path, golden)
+    assert room.display.floor_seats()["01"]["connected"] == []
+    table = room.table("01")
+    conn = Connection(lambda data: True)
+    table.connect(conn)
+    table.on_text(conn, json.dumps({"type": "hello", "seat": 2}))
+    assert room.display.floor_seats()["01"]["connected"] == [2]
+    group = next(g for g in room.display.wall_state()["groups"] if g["table"] == "01")
+    assert group["table"] == "01"
+    room.stop()
+
+
 class _Probe:
     id = "capture-bullets"
     api_version = 1
