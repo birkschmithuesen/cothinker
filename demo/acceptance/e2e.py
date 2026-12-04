@@ -57,6 +57,7 @@ DEFAULT_ROUTES = {
     "split page": "/meeting-split/",
     "stage": "/stage/",
     "monitor": "/monitor/",
+    "meet-dev": "/meet-dev/",
     "contract snapshot": "/api/snapshot",
     "contract events": "/api/events",
     "fixtures": "/api-fixtures/",

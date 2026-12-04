@@ -6,7 +6,7 @@ The chat page of the meeting: participants type a task for the agent and read it
 
 ## API / entry points
 
-`index.html` (page), `app.js`, `texts.js` (strings), `tokens.css` (generated); talks to the participant contract's `GET /snapshot`, `GET /events` and `POST /actions` only.
+`index.html` (page), `app.js` (page wiring), `chat.js` (the chat logic, also used by `surfaces/meet_dev/` through a byte copy), `texts.js` (strings), `tokens.css` (generated); talks to the participant contract's `GET /snapshot`, `GET /events` and `POST /actions` only.
 
 ## Governing ADR
 
