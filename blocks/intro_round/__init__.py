@@ -23,6 +23,10 @@ Consumes `action` CoreEvents with `intent_id == "vorstellen:room"`:
 "Next person"; `payload {"op": "force_end"}` is the same forced end a
 phase change triggers, as its own explicit control.
 
+Also consumes `action` with `intent_id == "desk:vorstellen_skip"` (the desk's
+"Next person"), handled as `op: "skip"`; `desk:skip_roles` is ignored (role
+finding keeps no running state to skip).
+
 Consumes `utterance` CoreEvents (payload `{"speaker", "text"}`) while that
 speaker holds the floor, to feed the mic check once their turn ends.
 
@@ -166,7 +170,11 @@ class IntroRoundBlock:
 
     # --- action ------------------------------------------------------------
     def _on_action(self, payload: Mapping[str, object]) -> Sequence[CoreEvent]:
-        if payload.get("intent_id") != "vorstellen:room" or self._round is None:
+        if self._round is None:
+            return ()
+        if payload.get("intent_id") == "desk:vorstellen_skip":
+            return self._call(self._round.skip)     # the desk's "Next person"
+        if payload.get("intent_id") != "vorstellen:room":
             return ()
         op = (payload.get("payload") or {}).get("op")
         person = payload.get("person")
