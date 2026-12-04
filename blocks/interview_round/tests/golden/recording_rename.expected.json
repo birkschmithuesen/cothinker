@@ -1,0 +1,19 @@
+{
+  "cases": {
+    "rename": {
+      "steps": [
+        {"op": ["start", "Draft"],
+         "emitted": [{"kind": "intent", "id": "status", "payload": {"interview:recording": true}}]},
+        {"op": ["name", "iv-1", "Final Name"], "emitted": []},
+        {"op": ["end"],
+         "emitted": [
+           {"kind": "intent", "id": "status", "payload": {"interview:recording": false}},
+           {"kind": "event", "payload": {"from": "interview-round", "interview_ended": {
+              "id": "iv-1", "name": "Final Name", "segments": []}}}
+         ]},
+        {"op": ["name", "iv-1", "Final Name"], "emitted": []},
+        {"op": ["name", "unknown-id", "X"], "emitted": []}
+      ]
+    }
+  }
+}

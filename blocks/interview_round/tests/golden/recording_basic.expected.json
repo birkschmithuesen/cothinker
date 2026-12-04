@@ -1,0 +1,53 @@
+{
+  "cases": {
+    "basic": {
+      "steps": [
+        {"op": ["start", null],
+         "emitted": [{"kind": "intent", "id": "status", "payload": {"interview:recording": true}}]},
+        {"op": ["utter", "Ada", "fragment of a sentence", true], "emitted": []},
+        {"op": ["utter", "Ada", "Hello, this is Ada speaking.", false], "emitted": []},
+        {"op": ["utter", "Ben", "Nice to meet you too.", false], "emitted": []},
+        {"op": ["end"],
+         "emitted": [
+           {"kind": "intent", "id": "status", "payload": {"interview:recording": false}},
+           {"kind": "event", "payload": {"from": "interview-round", "interview_ended": {
+              "id": "iv-1", "name": "Interview 1",
+              "segments": [
+                {"speaker": "Ada", "text": "Hello, this is Ada speaking."},
+                {"speaker": "Ben", "text": "Nice to meet you too."}
+              ]}}}
+         ]}
+      ]
+    },
+    "outside": {
+      "steps": [
+        {"op": ["utter", "Ada", "talking before start", false], "emitted": []},
+        {"op": ["start", "Kickoff"],
+         "emitted": [{"kind": "intent", "id": "status", "payload": {"interview:recording": true}}]},
+        {"op": ["utter", "Ada", "now recorded", false], "emitted": []},
+        {"op": ["end"],
+         "emitted": [
+           {"kind": "intent", "id": "status", "payload": {"interview:recording": false}},
+           {"kind": "event", "payload": {"from": "interview-round", "interview_ended": {
+              "id": "iv-1", "name": "Kickoff",
+              "segments": [{"speaker": "Ada", "text": "now recorded"}]}}}
+         ]},
+        {"op": ["utter", "Ada", "after end", false], "emitted": []}
+      ]
+    },
+    "idempotent_start_end": {
+      "steps": [
+        {"op": ["start", "First"],
+         "emitted": [{"kind": "intent", "id": "status", "payload": {"interview:recording": true}}]},
+        {"op": ["start", "Second"], "emitted": []},
+        {"op": ["end"],
+         "emitted": [
+           {"kind": "intent", "id": "status", "payload": {"interview:recording": false}},
+           {"kind": "event", "payload": {"from": "interview-round", "interview_ended": {
+              "id": "iv-1", "name": "First", "segments": []}}}
+         ]},
+        {"op": ["end"], "emitted": []}
+      ]
+    }
+  }
+}
