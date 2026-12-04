@@ -50,7 +50,7 @@ tables below are built from.
 | segment (utterance batching) | Capture | `gateway/segmenter.py` 356, `shared/wake_word.py` 67 — 423 | core | 1× |
 | topic change | Capture | `blocks/topics/detect.py` 571, `hysteresis.py` 95, `laya_worker.py` 138, `title.py` 202 — 1006 | Reflect | 1× |
 | decisions / tasks / open questions | Capture | `blocks/decisions_tasks_questions/{decide,decider,openrouter_jev,policy,policy_runner,questions}.py` — 2688 (`gateway/proposals.py` 68 stays in the session host) | Reflect | 1× |
-| capture bullets | Condense + write | `blocks/capture_bullets/__init__.py` 67, `parse.py` 108 | Reflect | 1× |
+| capture bullets | Condense + write | `blocks/capture_bullets/__init__.py` 204, `parse.py` 111, `live_notes.py` 228, `mishear.py` 43, `pairing.py` 61, `echo.py` 138 | Reflect | 2× (InScribe Workshop) |
 | minutes document | Condense + write | `shared/minutes_format.py` 454, `blocks/minutes_document/__init__.py` 130, `blocks/minutes_document/minutes.py` 235 (the session host's `gateway/raw_transcript.py` writes the file) | Reflect | 1× |
 | write text | Condense + write | `shared/profiles/skel/main/skills/prolog/scripts/collect_answers.py` 84, `pick_questions.py` 37 — 121 | core | 1× |
 | minutes document | Condense + write | `shared/minutes_format.py` 441 | Reflect | 1× |
@@ -184,6 +184,10 @@ blocks/condense/coverage.py                                                     
 blocks/condense/quotes.py                                                         block:condense
 blocks/capture_bullets/__init__.py                                                block:capture-bullets
 blocks/capture_bullets/parse.py                                                   block:capture-bullets
+blocks/capture_bullets/live_notes.py                                              block:capture-bullets
+blocks/capture_bullets/mishear.py                                                 block:capture-bullets
+blocks/capture_bullets/pairing.py                                                 block:capture-bullets
+blocks/capture_bullets/echo.py                                                    block:capture-bullets
 blocks/minutes_document/__init__.py                                               block:minutes-document
 blocks/minutes_document/minutes.py                                                block:minutes-document
 blocks/speaking_share/__init__.py                                                 block:speaking-share

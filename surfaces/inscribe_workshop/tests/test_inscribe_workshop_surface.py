@@ -120,6 +120,14 @@ def test_wire_rule_unique_per_message_type():
     assert isinstance(rule, WireRule)
 
 
+def test_block_output_message_matches_golden_fixture():
+    golden = _golden("capture_bullets_wire")
+    for case in golden["cases"]:
+        got = wire.block_output_message(case["payload"])
+        expected = tuple(case["expected"]) if case["expected"] is not None else None
+        assert got == expected, case["payload"]
+
+
 def _room(tmp_path: Path, golden: dict, **kw) -> tuple[Room, dict[str, list[str]]]:
     cfg = golden["config"]
     room = Room(template=load_template(TEMPLATE, cfg["format"]), run_dir=tmp_path,
@@ -259,6 +267,53 @@ def test_final_reaches_raw_transcript_before_blocks(tmp_path):
     raw = (tmp_path / "failing" / "tables" / "01" / "raw.jsonl").read_text(encoding="utf-8")
     assert raw == json.dumps({"text": "kept"}, ensure_ascii=False) + "\n"
     assert probes["01"].seen
+
+
+class _BulletProbe:
+    """A fake capture-bullets block (issue #65): one "utterance" turns into
+    one "bullet" `block_output` event -- the block's own real shape is one
+    event per CLOSED answer, carrying the whole answer's `bullets`/`terms`
+    arrays (`blocks/capture_bullets/__init__.py`), not one event per note --
+    so the test can check it reaches the phone through
+    `Table.handle_block_output` without a real model call."""
+    id = "capture-bullets"
+    api_version = 1
+
+    def start(self, ctx, config) -> None:
+        pass
+
+    def stop(self) -> None:
+        pass
+
+    def on_event(self, ev: CoreEvent):
+        if ev.kind != "utterance":
+            return ()
+        return (CoreEvent("block_output", {
+            "from": "capture-bullets", "kind": "bullet", "answer_id": "answer-1",
+            "person": ev.payload.get("speaker"), "bullets": [ev.payload.get("text")],
+            "terms": [], "final": True}),)
+
+
+def test_capture_bullets_block_output_reaches_the_phone(tmp_path):
+    golden = _golden("phase_walk")
+
+    def load(block_id: str):
+        return _BulletProbe() if block_id == "capture-bullets" else load_block(block_id)
+
+    room, _ = _room(tmp_path, golden, load=load)
+    for to in ("0b", "1", "1b", "2", "3"):
+        room.advance(to, "operator")
+    sent: list[str] = []
+    room.table("01").connect(Connection(lambda data: sent.append(data) or True))
+    room.feed_final("01", {"text": "I want three-week rehearsals", "speaker": "P1"})
+    assert len(sent) == 1
+    line = json.loads(sent[0])
+    assert line["type"] == "bullets_live"
+    assert line["answer_id"] == "answer-1"
+    assert line["person"] == "P1"
+    assert line["bullets"] == ["I want three-week rehearsals"]
+    assert line["terms"] == []
+    assert line["final"] is True
 
 
 def test_queue_maps_to_speak_queue_matches_golden(tmp_path):

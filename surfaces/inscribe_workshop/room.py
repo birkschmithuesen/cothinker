@@ -33,7 +33,8 @@ from shared.templates import Template
 from surfaces.inscribe_workshop.links import short_link_token, table_token
 from surfaces.inscribe_workshop.seats import (SEAT, SeatState, load_object_icons,
                                               load_seat_roles, parse_hello)
-from surfaces.inscribe_workshop.wire import (ROOM_MODE_WORK, TableWire, envelope,
+from surfaces.inscribe_workshop.wire import (ROOM_MODE_WORK, TableWire,
+                                             block_output_message, envelope,
                                              step_payload)
 
 DESK_LOG = "desk-log.jsonl"    # the operator's room mode, Q0 start and reset marks
@@ -77,6 +78,7 @@ class Table:
                           language=language, sink=self.handle_intent, clock=room.clock,
                           log=room.log),
             load=room.load, select=lambda r: r.config.get("runs_in") == "table")
+        self.runtime.on_output(self.handle_block_output)
 
     # --- sockets -------------------------------------------------------------
     def connect(self, conn: Connection) -> None:
@@ -148,6 +150,16 @@ class Table:
                 self.phase_t0_ms = self.room.wall_ms()
                 if self.room.desk is not None:
                     self.room.desk.send_states([self])
+
+    def handle_block_output(self, payload: Mapping) -> None:
+        """A block's own `block_output` event (issue #65: capture-bullets'
+        `bullet`/`echo`), routed through `wire.block_output_message` the
+        same way `handle_intent` routes a `ViewIntent` through `wire.on_intent`."""
+        got = block_output_message(payload)
+        if got is None:
+            return
+        typ, out = got
+        self.emit(typ, out, cause=self.room.current_cause())
 
     def step(self) -> str:
         with self._lock:
