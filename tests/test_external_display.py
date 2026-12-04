@@ -21,7 +21,7 @@ from surfaces.external_display import layout as layout_mod
 from surfaces.external_display.layout import (FeedbackLayout, Layout, LayoutError,
                                               default_layout, load_layout)
 from surfaces.external_display.render import (WallState, cue_state, floor_seats,
-                                              room_mode)
+                                              mic_allowed_for_role, room_mode)
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -124,6 +124,13 @@ def test_wall_state_from_intents_matches_golden():
     again = fresh.update([bare("ledger")], now_ms=2)["terms"]
     assert [t["id"] for t in first] == [t["id"] for t in again] and len(again) == 1
     assert again[0]["hub_ids"] == {"01": "ledger"}
+
+
+def test_mic_allowed_for_role_false_when_roles_outlast_mic():
+    # one more role than mic entries: the role's seat index falls past the end of mic,
+    # which must read as "not allowed", not raise IndexError
+    login = {"roles": ["Keeper", "Technician"], "mic": ["allowed"]}
+    assert mic_allowed_for_role(login, "Technician") is False
 
 
 def test_floor_seats_from_intents_matches_golden():
