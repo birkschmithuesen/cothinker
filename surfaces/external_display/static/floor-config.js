@@ -345,5 +345,6 @@ export function floorPositions(cfg) {
     maxX: cfg.CANVAS_W - wallMarginPx - chairRadius,
     minY: wallMarginPx + chairRadius,
     maxY: cfg.CANVAS_H - wallMarginPx - chairRadius,
+    ringRadiusPx: px(cfg.MARKER_R_M + MARKER_DIAMETER_M / 2),   // outer edge of the seat ring
   });
 }

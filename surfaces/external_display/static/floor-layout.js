@@ -140,7 +140,27 @@ export function maxMinLayout(n, bounds, opts = {}) {
  * (reading-order) sequence it returns -- the floor's optimizer-driven
  * default layout, `floor-config.js`'s `floorPositions()` dispatch for
  * `LAYOUT === "optimized"`. */
-export function optimizedPositions(order, { minX, maxX, minY, maxY, seed }) {
+export function optimizedPositions(order, { minX, maxX, minY, maxY, seed, ringRadiusPx }) {
   const { positions } = maxMinLayout(order.length, { minX, maxX, minY, maxY }, { seed });
-  return order.map((table, i) => ({ table, x: positions[i].x, y: positions[i].y }));
+  const placed = order.map((table, i) => ({ table, x: positions[i].x, y: positions[i].y }));
+  const clashes = overlappingRings(placed, ringRadiusPx);
+  if (clashes.length) {
+    console.warn(`floor layout: seat rings overlap for tables ${clashes.map((c) => c.join("/")).join(", ")}; `
+      + "give the layout fixed table spots (floor.table_positions_m) or a larger floor");
+  }
+  return placed;
+}
+
+/** The table pairs whose seat rings (radius `ringRadiusPx` each) overlap. */
+export function overlappingRings(placed, ringRadiusPx) {
+  const out = [];
+  if (!(ringRadiusPx > 0)) return out;
+  for (let i = 0; i < placed.length; i += 1) {
+    for (let j = i + 1; j < placed.length; j += 1) {
+      if (Math.hypot(placed[i].x - placed[j].x, placed[i].y - placed[j].y) < 2 * ringRadiusPx) {
+        out.push([placed[i].table, placed[j].table]);
+      }
+    }
+  }
+  return out;
 }

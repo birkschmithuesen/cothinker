@@ -445,6 +445,11 @@ class Layout:
 
 
 # The generic room: four equal walls of 8 m, two groups on each, a timer on the two end walls.
+# The floor is 11 x 11 m, the smallest square in which eight seat rings (1.6 m outer radius)
+# stand apart on a 3.6 m raster: every table has a fixed spot on the edge its wall unfolds to
+# (front: left, right: top, back: right, left: bottom), as the example instance does.
+_DEFAULT_FLOOR_SPOTS_M = {1: (1.9, 9.1), 2: (1.9, 5.5), 3: (1.9, 1.9), 4: (5.5, 1.9),
+                          5: (9.1, 1.9), 6: (9.1, 5.5), 7: (9.1, 9.1), 8: (5.5, 9.1)}
 _DEFAULT = {
     "px_per_m": 100.0,
     "reference_h_px": 400,
@@ -455,6 +460,9 @@ _DEFAULT = {
     "groups": {"1": ["front", 2.0], "2": ["front", 6.0], "3": ["right", 2.0], "4": ["right", 6.0],
                "5": ["back", 2.0], "6": ["back", 6.0], "7": ["left", 2.0], "8": ["left", 6.0]},
     "hint_line": {"t_m": 0.6},
+    "floor": {"width_m": 11.0, "depth_m": 11.0,
+              "table_positions_m": [{"table": t, "x_m": x, "y_m": y}
+                                    for t, (x, y) in _DEFAULT_FLOOR_SPOTS_M.items()]},
     "group_circle": {"radius_m": 0.5, "person_disc_radius_m": 0.17, "centre_t_m": 2.2},
     "timer": {"only_on": ["front", "back"],
               "positions": {"front": {"s": 4.0, "t": 1.0}, "back": {"s": 4.0, "t": 1.0}}},
