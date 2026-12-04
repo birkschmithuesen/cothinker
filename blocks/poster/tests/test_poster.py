@@ -5,7 +5,7 @@
 # This program is free software: you can redistribute it and/or modify it
 # under the terms of the GNU Affero General Public License, version 3.
 # It is provided WITHOUT ANY WARRANTY. See LICENSE.
-"""python3 -m pytest -q tests/test_poster.py
+"""python3 -m pytest -q blocks/poster/tests
 
 No title/motif/image backend is called over the network anywhere here: the
 text turns are faked (a fixed JSON reply per prompt kind) and the image is a
@@ -30,9 +30,9 @@ from surfaces.inscribe_workshop import links
 from surfaces.inscribe_workshop.app import create_app
 from surfaces.inscribe_workshop.room import Room
 
-REPO = Path(__file__).resolve().parents[1]
+REPO = Path(__file__).resolve().parents[3]
 TEMPLATE = REPO / "templates" / "inscribe" / "template.toml"
-GOLDEN = Path(__file__).parent / "golden" / "poster"
+GOLDEN = REPO / "tests" / "golden" / "poster"
 
 TITLE_PROMPT = (
     "## system\nGive a title.\n\n## user\n{narration}\n\n{lines}\n")
