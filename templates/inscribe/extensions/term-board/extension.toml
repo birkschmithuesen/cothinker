@@ -1,0 +1,14 @@
+# CoThinker — InScribe template: term-board extension manifest (ADR 0007)
+# Copyright (C) 2026 the CoThinker contributors
+#
+# This program is free software: you can redistribute it and/or modify it
+# under the terms of the GNU Affero General Public License, version 3.
+# It is provided WITHOUT ANY WARRANTY. See LICENSE.
+#
+# Claims every `terms:*` choice_list intent (capture-terms' board mode,
+# blocks/capture_terms/__init__.py / board.py) and renders it with
+# term-board.js/.css. Loaded by surfaces/inscribe_production/extensions.py;
+# see that module for the manifest schema.
+id = "term-board"
+intent_prefix = "terms:"
+kind = "choice_list"
