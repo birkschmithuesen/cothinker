@@ -1,0 +1,9 @@
+{
+  "text": "---\nquote: the sea stretches wide and calm under a pale sky\nlink: short|she finally decided to leave the city on her own terms\n---\nMorning light spreads slowly across the quiet harbor as the first boats leave the dock. A lone gull circles above the water watching for scraps near the fishermen nets. Down by the market vendors arrange baskets of bread and fresh fruit before the crowds arrive. Somewhere behind the old warehouse a dog barks twice and then falls silent again. Children run along the stone path chasing a paper kite that dips and rises with the wind. An old sailor leans against the railing remembering a voyage he never finished. The clock tower strikes the hour and the whole town seems to pause for a breath. A baker opens her shutters and the smell of warm bread drifts across the square. Two neighbors trade news about the harvest while their children chase each other around a cart. Far out past the lighthouse the sea stretches wide and calm under a pale sky.\nALEX: I never thought we would make it back here together.\nJUNO: Neither did I, but the tide brought us anyway.\nALEX: Maybe the tide knows more than we do.\nJUNO: Or maybe we just stopped fighting it for once.\n…",
+  "inp": {
+    "language": "en",
+    "quote_mode": "paraphrase",
+    "block_talk": "Mira: she finally decided to leave the city on her own terms."
+  },
+  "names": []
+}

@@ -258,6 +258,7 @@ blocks/dramaturgy_checks/__init__.py                                            
 blocks/dramaturgy_checks/mechanics.py                                           block:dramaturgy-checks
 blocks/dramaturgy_checks/card_fidelity.py                                       block:dramaturgy-checks
 blocks/dramaturgy_checks/evidence.py                                            block:dramaturgy-checks
+blocks/dramaturgy_checks/prologue.py                                            block:dramaturgy-checks
 blocks/mirroring_coach/__init__.py                                                block:mirroring-coach
 blocks/mirroring_coach/coach.py                                                   block:mirroring-coach
 blocks/mirroring_coach/context.py                                                 block:mirroring-coach

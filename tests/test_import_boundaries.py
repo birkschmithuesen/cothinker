@@ -43,6 +43,16 @@ WORKSHOP_IMPORT_ALLOWLIST = frozenset({
     "scripts/render-floor-spot-png.py",
 })
 
+# (file, imported block) pairs that are an intended, narrow exception to the
+# "a block imports only its own package" rule, not a violation of it: issue
+# #100's dramaturgy-checks prologue wrapper reuses write-text's pure, no-I/O
+# `prologue_check` module (parse/check/render) rather than duplicating its
+# logic, the same way this repo already reuses a pure module across package
+# boundaries elsewhere.
+CROSS_BLOCK_IMPORT_ALLOWLIST = frozenset({
+    ("blocks/dramaturgy_checks/prologue.py", "write_text"),
+})
+
 
 def git_grep_import(module: str, path: str) -> str:
     """Empty string means no match (`git grep` exits 1 on no match, which
@@ -105,6 +115,9 @@ def test_no_cross_block_imports_under_blocks_templates_surfaces():
         for line in git_grep_import(r"blocks\.[A-Za-z0-9_]+", path).splitlines():
             file_path, _, content = line.split(":", 2)
             imported = re.search(r"blocks\.([A-Za-z0-9_]+)", content).group(1)
-            if imported != _owning_block(file_path):
-                violations.append(line)
+            if imported == _owning_block(file_path):
+                continue
+            if (file_path, imported) in CROSS_BLOCK_IMPORT_ALLOWLIST:
+                continue
+            violations.append(line)
     assert not violations, "\n".join(violations)
