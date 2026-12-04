@@ -34,7 +34,7 @@ note = "ported; comments with internal references dropped, instance wording move
 
 [[file]]
 path = "surfaces/external_display/static/floor-markers.js"
-sha256 = "e18781529e6dc2f1be674e836f75179633abcbccec9a8272193026c976b1caa5"
+sha256 = "3dcd1d1a7a9a09e173ab4d0f35cd3cb49ba2ad07d9a14a490fccb0b2b383df11"
 reviewed = true
 note = "ported; comments with internal references dropped, instance wording moved to content"
 
