@@ -31,3 +31,7 @@ def test_floor_viewport_follows_the_instance_floor():
 
 def test_wall_viewport_is_the_whole_panorama():
     assert page_viewport("wall", default_layout()) == (3200, 400)
+
+
+def test_projection_views_get_a_screen_not_the_panorama():
+    assert page_viewport("wall", default_layout(), "graph") == (1280, 800)

@@ -26,6 +26,16 @@ stack. `scripts/build-floor-demo.py` copies them into the demo bundle only if th
 python3 -m pytest -q surfaces/external_display/tests tests/test_external_display.py
 ```
 
+## Sign-off renders
+
+The 26 states of `states.toml` are rendered for a Design-Signoff against the example instance
+(its layout gives every table a fixed spot with a clean 5-seat ring), each page in a viewport of
+its own canvas size, plus a contact sheet:
+
+```bash
+python3 -m tools.design_gate.render_external_display OUT_DIR   # default: --instance instances/example-workshop
+```
+
 ## Start here
 
 `surfaces/external_display/render.py`

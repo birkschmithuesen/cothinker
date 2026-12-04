@@ -11,8 +11,14 @@ from __future__ import annotations
 from surfaces.external_display.layout import Layout
 
 
-def page_viewport(page: str, layout: Layout) -> tuple[int, int]:
-    """(width, height) in px of the `wall` or `floor` page for this layout."""
+PROJECTION_VIEWPORT = (1280, 800)   # a meeting's timer or graph: a plain screen, not the panorama
+
+
+def page_viewport(page: str, layout: Layout, view: str | None = None) -> tuple[int, int]:
+    """(width, height) in px of the `wall` or `floor` page for this layout; `view` is the
+    projection view (`graph`, `timer`) of the `wall` page, which is a screen of its own."""
+    if view:
+        return PROJECTION_VIEWPORT
     if page == "floor":
         floor = layout.page_geometry()["floor"]
         return round(floor["width_m"] * layout.px_per_m), round(floor["depth_m"] * layout.px_per_m)
