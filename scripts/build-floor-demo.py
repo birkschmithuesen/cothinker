@@ -15,6 +15,10 @@ surface's static files (`surfaces/external_display/static/`) with the `/floor/st
 pages lay themselves out in, written from the generic default layout (a server answers it
 from the instance's layout instead). Nothing is fetched afterwards.
 
+The bundle also carries `tokens.css` (the design tokens, ADR 0023) and, when present in
+`stage/static/workshop/`, the fonts it names under `fonts/`. Font binaries are not in the
+repository, so a missing font is skipped silently.
+
 The demo defaults to `?look=ring` (table ring, chair ring and group number) unless the URL
 sets `look`. That default is baked into the generated `index.html` as a small inline script,
 run before `floor.js` loads, that fills in `look` ONLY when the URL does not already set it,
@@ -79,11 +83,16 @@ def write_demo(out: Path) -> None:
         shutil.rmtree(out)
     out.mkdir(parents=True)
 
-    for name in sorted(module_graph("floor.js") | {"wall-theme.css", "motion-tokens.css"}):
+    for name in sorted(module_graph("floor.js") | {"tokens.css", "wall-theme.css", "motion-tokens.css"}):
         shutil.copy(STATIC / name, out / name)
-    # The fonts the theme names are served from the stage's static files.
-    for font in re.findall(r"url\(([a-z0-9-]+\.woff2)\)", (STATIC / "wall-theme.css").read_text(encoding="utf-8")):
-        shutil.copy(FONTS / font, out / font)
+    # The fonts tokens.css names (`fonts/<name>.woff2`) are copied only when they exist in
+    # FONTS; font binaries are not in the repository (ADR 0023), so otherwise skip silently
+    # and the page falls back to its generic font stack.
+    for font in re.findall(r"""url\(["']?fonts/([a-z0-9-]+\.woff2)["']?\)""",
+                           (STATIC / "tokens.css").read_text(encoding="utf-8")):
+        if (FONTS / font).is_file():
+            (out / "fonts").mkdir(exist_ok=True)
+            shutil.copy(FONTS / font, out / "fonts" / font)
     (out / "wall").mkdir()
     (out / "wall" / "layout.json").write_text(
         json.dumps(default_layout().page_geometry()), encoding="utf-8")
