@@ -111,6 +111,9 @@ def test_states_toml_declares_every_phase_state():
     assert phases, "template declares no production phases"
 
     expected = {f"group-{phase}-{tab}" for phase in phases for tab in TABS}
+    # the operator dashboard's two pages (issue #110): declared in the same
+    # file, outside the per-phase group-page pattern this test otherwise checks
+    expected |= {"dashboard", "dashboard-ticker"}
     declared = reference_diff.load_states(SURFACE / "states.toml")
     assert declared == expected
 

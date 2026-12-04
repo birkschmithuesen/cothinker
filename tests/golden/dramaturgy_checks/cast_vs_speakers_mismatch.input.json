@@ -1,0 +1,32 @@
+{
+  "piece": {
+    "cast": [
+      {
+        "id": 1,
+        "name": "Nadia"
+      },
+      {
+        "id": 2,
+        "name": "Timo"
+      },
+      {
+        "id": 3,
+        "name": "Priya"
+      }
+    ],
+    "scenes": [
+      {
+        "id": 10,
+        "order": 1,
+        "form": "dialog",
+        "cast_ids": [
+          1,
+          2
+        ],
+        "text": {
+          "de": "NADIA: Hallo.\nPRIYA: Ich bin auch da."
+        }
+      }
+    ]
+  }
+}

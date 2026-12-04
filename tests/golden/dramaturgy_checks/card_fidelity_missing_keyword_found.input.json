@@ -1,0 +1,17 @@
+{
+  "piece": {
+    "scenes": [
+      {
+        "id": 10,
+        "order": 1,
+        "points": [
+          "REQUIRED (group's wish): the lighthouse, the broken watch and the letter."
+        ],
+        "text": {
+          "en": "They found the lighthouse at dawn. The broken watch was in her pocket."
+        }
+      }
+    ]
+  },
+  "scene": 10
+}

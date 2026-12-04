@@ -1,0 +1,17 @@
+{
+  "piece": {
+    "scenes": [
+      {
+        "id": 10,
+        "order": 1,
+        "points": [
+          "The letter doesn't say that Priya was already warned."
+        ],
+        "text": {
+          "en": "Priya was already warned, but nobody listened."
+        }
+      }
+    ]
+  },
+  "scene": 10
+}

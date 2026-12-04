@@ -1,0 +1,8 @@
+[
+  {
+    "check": "card_fidelity_missing_keyword",
+    "severity": "hard",
+    "scene": 10,
+    "text": "The card requires the keyword \"the letter\", but it is missing from the scene text."
+  }
+]

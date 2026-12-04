@@ -16,6 +16,11 @@
 # reference entry names one of them). No reference images are committed
 # yet, so every state is design debt until a Design-Signoff commit adds
 # them.
+#
+# `dashboard` and `dashboard-ticker` (issue #110) are the operator
+# dashboard's two pages, declared the same way but outside the per-phase
+# group-page pattern above: the dashboard shows every group at once, not
+# one phase of one group.
 states = [
   "group-terms-chat",
   "group-terms-cothinker",
@@ -31,6 +36,8 @@ states = [
   "group-cards-cothinker",
   "group-script-chat",
   "group-script-cothinker",
+  "dashboard",
+  "dashboard-ticker",
 ]
 
 [viewports.mobile]
