@@ -32,6 +32,7 @@ from pathlib import Path
 from fastapi import FastAPI, Request, WebSocket
 from fastapi.responses import PlainTextResponse, RedirectResponse, Response
 
+from surfaces.external_display.app import create_router as create_display_router
 from surfaces.inscribe_workshop.desk import Desk
 from surfaces.inscribe_workshop.links import seat_url
 from surfaces.inscribe_workshop.room import TABLE_SIZE, Connection, Room
@@ -160,6 +161,10 @@ def create_app(room: Room, *, static_dir: Path = STATIC_DIR, skin_dir: Path = SK
     @app.get("/table/{nn}/desk")
     def table_desk_page(nn: str, request: Request) -> Response:
         return desk_page(nn, request)
+
+    if room.display is not None:          # wall, floor and room, next to the phone app
+        app.include_router(create_display_router(
+            room.display, token=room.token or room.secret, instance=room.instance))
 
     @app.get("/s/{code}/{tok8}")
     def short_link(code: str, tok8: str) -> Response:

@@ -1,0 +1,13 @@
+{
+  "room": {
+    "crossing": "Crossing",
+    "crossingSentence": "We cross over into another room of the story.",
+    "crossingIcon": "motion",
+    "envision": "Envision",
+    "envisionSentence": "Your visions are the material for what comes next.",
+    "envisionIcon": "all",
+    "return": "Back to the present",
+    "returnSentence": "Feedback round.",
+    "returnIcon": "reset"
+  }
+}

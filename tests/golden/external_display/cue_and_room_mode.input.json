@@ -1,0 +1,43 @@
+{
+ "layout_from": "layout_geometry",
+ "phases": [
+  "0",
+  "0b",
+  "1",
+  "1b",
+  "2",
+  "3",
+  "4",
+  "5",
+  "6",
+  "7",
+  "8",
+  "9"
+ ],
+ "tables": [
+  "01",
+  "02"
+ ],
+ "explicit_room_modes": [
+  {
+   "mode": "transition",
+   "label_key": "room.crossing"
+  },
+  {
+   "mode": "transition",
+   "label_key": ""
+  },
+  {
+   "mode": "transition"
+  },
+  {
+   "mode": "work",
+   "label_key": null
+  },
+  {
+   "mode": "transition",
+   "label_key": 7
+  },
+  "not-an-object"
+ ]
+}

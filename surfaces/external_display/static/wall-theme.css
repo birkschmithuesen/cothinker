@@ -1,0 +1,286 @@
+/* Copyright (C) 2026 Birk Schmithuesen — AGPL-3.0-only. */
+@font-face { font-family: "Unbounded"; font-style: normal; font-weight: 800; font-display: swap;
+  src: url(unbounded-800-latin.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Unbounded"; font-style: normal; font-weight: 800; font-display: swap;
+  src: url(unbounded-800-latin-ext.woff2) format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113,
+    U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Archivo"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url(archivo-400-latin.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Archivo"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url(archivo-400-latin-ext.woff2) format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113,
+    U+2C60-2C7F, U+A720-A7FF; }
+
+
+:root {
+  --bg: #000000;
+  --ring-color: #C9A227;
+  --ring-width: 3;
+
+  --label-color: #FFFFFF;
+  --hint-feedback-color: #F1EEFA;
+  --label-font: "Archivo", sans-serif;
+  --heading-font: "Unbounded", sans-serif;
+  --label-outline-width: 3;
+  --label-outline-color: #000000;
+
+  --heading-font: "Unbounded", sans-serif;
+
+  --edge-color: #858585;
+  --edge-opacity: 0.75;
+
+  --separator-color: #333333;
+
+  --timer-track-color: #3A3350;
+  --timer-arc-color: #A99BF5;
+  --timer-ring-mask-color: #000;
+
+  --bauhaus-red: #D62828;
+  --bauhaus-yellow: #F4C300;
+  --bauhaus-blue: #1D4E9C;
+
+  --term-own-color: var(--label-color);
+  --term-shared-color: var(--bauhaus-red);
+  --edge-own-color: var(--edge-color);
+  --edge-shared-color: var(--bauhaus-blue);
+  --quote-color: var(--bauhaus-yellow);
+
+  --term-feedback-color: #E0A050;
+  --edge-contrast-color: #FF6B35;
+
+  --theme-anchor-color: #A99BF5;
+  --edge-theme-member-color: #A99BF5;
+  --edge-theme-member-opacity: 0.6;
+  --edge-theme-member-width: 3;
+  --edge-theme-contrast-color: var(--edge-contrast-color);
+  --edge-theme-contrast-style: dashed;
+  --edge-theme-contrast-width: 3;
+
+  --theme-label-font: var(--heading-font);
+  --theme-label-font-weight: 800;
+
+  --person-color: #999999;
+
+  --sky-color: #6fa8ff;
+
+  --steps-color: #666666;
+  --steps-current-color: var(--label-color);
+  --steps-opacity: 0.85;
+
+  /* The motto stays the plain label colour at both sizes -- only its size and
+     opacity change between quiet (normal operation) and arrival (spec §6.1's
+     10-minute arrival, before the first term/table/block exists). */
+  --motto-color: var(--label-color);
+  --motto-opacity: 0.6;
+  --motto-arrival-opacity: 1;
+
+  --muted: #A39CBB;
+  --theme-anchor-color: #A99BF5;
+}
+
+body {
+  background: var(--bg);
+}
+
+.wall-quote {
+  color: var(--quote-color);
+  font-family: var(--label-font);
+  font-style: italic;
+  white-space: nowrap;
+  /* A coloured text has no cytoscape text-outline to lean on; two opposed
+     offset shadows in --label-outline-color approximate the same outline
+     on a plain DOM element (the quote ticker is DOM, not cytoscape, §6.5). */
+  text-shadow: -1px -1px 0 var(--label-outline-color), 1px -1px 0 var(--label-outline-color),
+               -1px 1px 0 var(--label-outline-color), 1px 1px 0 var(--label-outline-color);
+}
+
+
+
+.wall-hint {
+  color: var(--label-color);
+  opacity: 1;
+  font-family: var(--heading-font);
+  font-weight: 800;
+  font-synthesis: none;
+  letter-spacing: -0.01em;
+}
+
+.wall-hint.wall-hint-feedback {
+  color: var(--hint-feedback-color);
+}
+
+.wall-wifi-ssid, .wall-wifi-password {
+  color: var(--label-color);
+  font-family: var(--label-font);
+}
+
+.wall-speak-queue {
+  color: var(--label-color);
+  font-family: var(--label-font);
+  white-space: nowrap;
+  opacity: var(--steps-opacity);
+}
+
+.wall-motto {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: var(--motto-color);
+  font-family: var(--label-font);
+  opacity: var(--motto-opacity);
+  pointer-events: none;
+}
+body[data-wall-empty="1"] .wall-motto {
+  opacity: var(--motto-arrival-opacity);
+}
+
+.wall-wifi-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+.wall-wifi-heading, .wall-wifi-ssid, .wall-wifi-pw {
+  color: var(--label-color);
+  font-family: var(--label-font);
+  text-align: center;
+  white-space: nowrap;
+}
+.wall-wifi-heading { font-weight: bold; }
+
+
+/* (a) large serif italic, oversized typographic quotation marks, a small-cap
+   table tag -- the quietest of the three, text and marks only, no animation. */
+body[data-quote-look="a"] .wall-quote-a {
+  position: relative;
+  font-size: 1.15em;
+  text-shadow: -1px -1px 0 var(--label-outline-color), 1px -1px 0 var(--label-outline-color),
+               -1px 1px 0 var(--label-outline-color), 1px 1px 0 var(--label-outline-color),
+               0 0 18px rgba(244, 195, 0, 0.55);
+}
+body[data-quote-look="a"] .wall-quote-a .wq-text::before,
+body[data-quote-look="a"] .wall-quote-a .wq-text::after {
+  font-size: 1.6em;
+  line-height: 0;
+  vertical-align: -0.1em;
+  opacity: 0.85;
+}
+body[data-quote-look="a"] .wall-quote-a .wq-text::before { content: "\201C"; margin-right: 0.08em; }
+body[data-quote-look="a"] .wall-quote-a .wq-text::after { content: "\201D"; margin-left: 0.08em; }
+body[data-quote-look="a"] .wall-quote-a .wq-tag {
+  position: absolute;
+  left: 0;
+  bottom: -1.3em;
+  font-style: normal;
+  font-variant: small-caps;
+  letter-spacing: 0.08em;
+  font-size: 0.55em;
+  color: var(--ring-color);
+  text-shadow: none;
+  white-space: nowrap;
+}
+
+/* (b) kinetic/karaoke: a bright band sweeps across the words as the line
+   travels, with a trailing afterglow baked into the gradient's own tail --
+   wall.js only ever writes this element's `transform` (translateX). */
+body[data-quote-look="b"] .wall-quote-b {
+  position: relative;
+  overflow: visible;
+}
+body[data-quote-look="b"] .wall-quote-b .wq-glow {
+  position: absolute;
+  top: -0.1em;
+  left: 0;
+  height: 1.2em;
+  width: 35%;
+  background: linear-gradient(to right, transparent 0%, rgba(255, 255, 255, 0.85) 70%,
+              rgba(255, 255, 255, 0.95) 88%, transparent 100%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* (c) the line is born at its table's point: a pulse ring (pure CSS keyframe,
+   self-removing) plus a thin light trail connecting it back to the table
+   while it travels -- wall.js only ever writes the trail's `transform`
+   (rotate + scaleX from a 1px base), never its position. */
+body[data-quote-look="c"] .wall-quote-pulse {
+  position: absolute;
+  width: 3em;
+  height: 3em;
+  margin-left: -1.5em;
+  margin-top: -1.5em;
+  border-radius: 50%;
+  border: 2px solid var(--quote-color);
+  opacity: 0.9;
+  transform: scale(0.3);
+  pointer-events: none;
+  animation: wall-quote-pulse-ring 1.4s ease-out forwards;
+}
+@keyframes wall-quote-pulse-ring {
+  from { transform: scale(0.3); opacity: 0.9; }
+  to { transform: scale(2.6); opacity: 0; }
+}
+body[data-quote-look="c"] .wall-quote-trail {
+  position: absolute;
+  width: 1px;
+  height: 2px;
+  background: linear-gradient(to right, transparent, var(--quote-color));
+  transform-origin: left center;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.wall-phase-timer-ring {
+  background: var(--timer-track-color);
+}
+.wall-phase-timer-digits {
+  color: var(--timer-arc-color);
+  font-family: var(--heading-font);
+  font-weight: 800;
+}
+
+.wall-legend-muted {
+  color: var(--muted);
+}
+.wall-legend-text {
+  color: var(--label-color);
+}
+.wall-legend-theme-word {
+  color: var(--theme-anchor-color);
+}
+/* "what you said"'s own dot (the term itself, white, same as node.term's
+   resting --term-own-color) -- the LINE next to it is the role colour
+   sample, set inline (ROLE_COLORS is a plain JS array, floor.js/wall.js's
+   own existing person-colour source, never a wall-theme.css token). Each
+   rule sets BOTH `background` (the plain HTML <span> dots, "weight"/"theme"/
+   "feedback") and `fill` (the SVG <circle> dots in the "said"/"contrast"
+   icons) -- the one a given element ignores costs nothing, and a dot built
+   either way picks up the right colour without two class names per row. */
+.wall-legend-dot-said {
+  background: var(--term-own-color);
+  fill: var(--term-own-color);
+}
+.wall-legend-dot-theme {
+  background: var(--theme-anchor-color);
+  fill: var(--theme-anchor-color);
+}
+.wall-legend-dot-feedback {
+  background: var(--term-feedback-color);
+  fill: var(--term-feedback-color);
+}
+.wall-legend-dot-speaker {
+  background: var(--label-color);
+  fill: var(--label-color);
+}
+.wall-legend-icon {
+  stroke: var(--muted);
+}

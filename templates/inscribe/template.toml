@@ -17,7 +17,7 @@ api_version = 1
 rules = ["grounding", "add-dont-restructure"]
 
 [formats.workshop]
-surfaces = ["wall", "floor", "phone", "desk"]
+surfaces = ["wall", "floor", "phone", "desk", "external-display"]
 
 # --- blocks: workshop format -------------------------------------------
 # runs_in = "room": one instance for the whole event (operator-facing cue

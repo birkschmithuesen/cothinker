@@ -1,0 +1,44 @@
+{
+ "layout_from": "layout_geometry",
+ "now_ms": 1700000100000,
+ "cue_index": null,
+ "room_started_at": null,
+ "tables": {
+  "01": {
+   "terms": [],
+   "roles": {},
+   "seats": {},
+   "login": {},
+   "speaking": null,
+   "sort": false,
+   "prologue": false,
+   "released": false,
+   "role_finding": null,
+   "logged_in": false
+  },
+  "02": {
+   "terms": [],
+   "roles": {},
+   "seats": {},
+   "login": {},
+   "speaking": null,
+   "sort": false,
+   "prologue": false,
+   "released": false,
+   "role_finding": null,
+   "logged_in": false
+  },
+  "03": {
+   "terms": [],
+   "roles": {},
+   "seats": {},
+   "login": {},
+   "speaking": null,
+   "sort": false,
+   "prologue": false,
+   "released": false,
+   "role_finding": null,
+   "logged_in": false
+  }
+ }
+}
