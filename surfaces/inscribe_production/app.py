@@ -35,7 +35,7 @@ from shared.session_runtime import ARTEFACT_NAME, PHASE_BAR
 from shared.surface import UserAction
 
 from . import limits, page
-from .extensions import ExtensionSet, load_extensions
+from .extensions import Extension, ExtensionSet, load_extensions
 from .group_view import GroupView
 from .session_host import Group, SessionHost
 
@@ -182,10 +182,12 @@ def create_app(host: SessionHost, *, template_dir: Path | str | None = None,
         text = texts_of(group)
         artefact_dir = Path(group.runtime.cfg.session_dir) / "artefacts"
         cards, lists, statuses, files, fragments = [], [], [], [], []
+        used_extensions: dict[str, Extension] = {}
         for intent in view.visible_intents():
             claimed = extensions.claiming(intent)
             if claimed is not None:
                 fragments.append(claimed.render(intent))
+                used_extensions.setdefault(claimed.id, claimed)
             elif intent.id == PHASE_BAR:
                 continue
             elif intent.kind == "status":
@@ -197,7 +199,9 @@ def create_app(host: SessionHost, *, template_dir: Path | str | None = None,
                 cards.append(intent)
             elif page.is_cothinker(intent) and intent.kind == "choice_list":
                 lists.append(intent)
-        return page.cothinker_panel(cards, lists, statuses, files, fragments,
+        asset_tags = "".join(page.extension_asset_tags(e.id, e.asset_names)
+                             for e in used_extensions.values())
+        return page.cothinker_panel(cards, lists, statuses, files, fragments, asset_tags,
                                     text["cothinker"], text["cothinker_state"])
 
     def phase_entries(group: Group) -> list[page.PhaseEntry]:
@@ -234,6 +238,21 @@ def create_app(host: SessionHost, *, template_dir: Path | str | None = None,
         if name == "buehne":
             return html_response(cothinker_html(group, view_of(group)))
         raise HTTPException(status_code=404, detail="not found")
+
+    @group_pages.get("/extensions/{ext_id}/{filename}")
+    def extension_asset(ext_id: str, filename: str, _group: Group = Depends(group_of)):
+        """`<id>.css`/`<id>.js` of a loaded extension (`extensions.py`'s
+        `Extension.asset_names`), referenced by `page.extension_asset_tags`.
+        Only a name the extension actually ships is ever served."""
+        extension = extensions.get(ext_id)
+        if extension is None or filename not in extension.asset_names:
+            raise HTTPException(status_code=404, detail="not found")
+        target = (extension.path / filename).resolve()
+        if target.parent != extension.path.resolve() or not target.is_file():
+            raise HTTPException(status_code=404, detail="not found")
+        media = ("text/css; charset=utf-8" if filename.endswith(".css")
+                 else "application/javascript; charset=utf-8")
+        return FileResponse(target, media_type=media, headers={"Cache-Control": "no-store"})
 
     # -- the handlers (each registered once, see ROUTES) --------------------------------
     def send(group: Group = Depends(guard(limits.BUCKET_MESSAGE)), data: dict = Depends(json_body)):

@@ -593,3 +593,31 @@ def test_extension_point_claims_by_prefix_and_kind(tmp_path):
     assert "timer text" not in page
     texts = [m["text"] for m in client.get("/g/link-token-a/chat/state").json()["nachrichten"]]
     assert texts == ["Plain bubble", "Pick one"]
+
+
+def test_extension_js_and_css_are_referenced_and_served(tmp_path):
+    """The workbench extension (`templates/inscribe/extensions/workbench/`)
+    ships `workbench.js`/`workbench.css` next to its fragment; the group
+    page must reference them and the referenced path must actually serve
+    the file, not 404."""
+    client, group, _ = _client(tmp_path)
+    _put(group, "piece:workbench", "artefact", {"text": "A piece"})
+
+    page = client.get("/g/link-token-a/").text
+    script_match = re.search(r'<script [^>]*src="([^"]*workbench\.js)"', page)
+    assert script_match, "no <script src=...workbench.js> reference in the group page"
+    link_match = re.search(r'<link [^>]*href="([^"]*workbench\.css)"', page)
+    assert link_match, "no <link href=...workbench.css> reference in the group page"
+
+    for relative_url in (script_match.group(1), link_match.group(1)):
+        asset = client.get("/g/link-token-a/" + relative_url)
+        assert asset.status_code == 200, relative_url
+
+    js_source = REPO / "templates" / "inscribe" / "extensions" / "workbench" / "workbench.js"
+    served = client.get("/g/link-token-a/" + script_match.group(1))
+    assert served.text == js_source.read_text(encoding="utf-8")
+
+    # an unrelated file name inside the same extension directory, or an
+    # unknown extension id, is never served
+    assert client.get("/g/link-token-a/extensions/workbench/extension.toml").status_code == 404
+    assert client.get("/g/link-token-a/extensions/no-such-extension/x.js").status_code == 404
