@@ -31,4 +31,4 @@ python3 -m pytest -q blocks/screens/tests surfaces/screens/tests tests/test_scre
 
 ## Details
 
-Screens report name, viewport size and orientation (and a heartbeat every ~15 s) as a `tap` user action on `screens:register`; a screen is connected while its last report is under 45 s old. HTML larger than 256 KiB is refused. The agent skill that tells the agent how to write the HTML is `profile/skills/screens/SKILL.md` of the module (copied to an instance profile).
+Screens report name, viewport size and orientation (and a heartbeat every ~15 s) as a `tap` user action on `screens:register`; a screen is connected while its last report is under 45 s old. HTML larger than 256 KiB is refused. The agent skill that tells the agent how to write the HTML is `blocks/screens/profile/skills/screens/SKILL.md` (an instance copies it into its agent profile).

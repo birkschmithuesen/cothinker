@@ -144,11 +144,13 @@ def test_two_browsers_two_screens_one_order_each(running, tmp_path):
             _wait_text(left, "Friday we ship.", session)
             assert _content_text(right) is None          # the other screen did not move
             left.screenshot(path=str(shots / "wall-left.png"))
+            (shots / "wall-left.html").write_text(BIG_TEXT, encoding="utf-8")  # the picture's source
 
             session.order("Portrait wall.\n" + fence("wall-right", DIAGRAM))
             _wait_text(right, "Listen")
             assert "Friday we ship." in _content_text(left)    # untouched by the second order
             right.screenshot(path=str(shots / "wall-right.png"))
+            (shots / "wall-right.html").write_text(DIAGRAM, encoding="utf-8")
         finally:
             left_browser.close()
             right_browser.close()
