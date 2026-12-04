@@ -1,0 +1,23 @@
+{
+  "seed": 42,
+  "config": {
+    "length_frame": {
+      "active": true,
+      "min": 200,
+      "max": 450,
+      "frames": {"chorus": [80, 160]},
+      "patterns": [["short", "long", "short"], ["beat", "long", "short"]],
+      "over_threshold": 1.3
+    }
+  },
+  "scenes": [
+    {"number": 1, "form": "chorus"},
+    {"number": 2, "form": "dialog"},
+    {"number": 3, "form": "dialog"},
+    {"number": 4, "form": null}
+  ],
+  "too_long_cases": [
+    {"words": 200, "budget": 150},
+    {"words": 100, "budget": 150}
+  ]
+}

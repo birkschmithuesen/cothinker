@@ -19,6 +19,12 @@ condition is a warning, never a refusal):
   `source = "group"` is added; `"agent_proposal"` is held as a proposal until `confirmed_by`
   names who in the group confirmed it.
 * `write_stage_card(discussion_ref)`: one model call; the card, or nothing.
+* `write_short_story(discussion_ref, direction?)`: one model call, only when config `short_story`
+  turns it on; the frame-phase short story, split into sections (`lengths.py`/`short_story.py`).
+
+`run_post_pass` (`passes.py`) is not a tool: it is the length frame's own rewrite, called after a
+scene already has text, with config `length_frame` active -- the one further writing run that
+shortens or de-machine-speaks a scene that is over its word budget or a language-pass limit.
 
 The block never writes the piece. Every text leaves as
 `block_output {"from": "write-text", "text": {"scene", "language", "text", "source"[, "final"]}}`
@@ -41,7 +47,9 @@ Config: `chat_text_is_script`, `change_in_chat`, `bilingual` (with `second_langu
 port does not, so the host builds the block's `llm` with that model, the block warns
 `writer_model_ignored` and a version records `model` only when one was passed),
 `text_kind` (`script`, default, or `prose`), `omit_quotes`, `frame` (the group's frame text for the
-scene prompts), `transcript_chars`, `prompt_language` (default the session's, `de` or `en`).
+scene prompts), `transcript_chars`, `prompt_language` (default the session's, `de` or `en`),
+`length_frame` and `language_pass` (read by `lengths.py`/`passes.py`, both off by default), and
+`short_story` (`{"active"}`, gates the `write_short_story` tool).
 """
 from __future__ import annotations
 
@@ -53,7 +61,7 @@ from shared.blocks import BlockContext
 from shared.modules import CoreEvent, ToolSpec
 from shared.surface import ViewIntent
 
-from . import revise, script, stage_card
+from . import revise, script, short_story, stage_card
 from . import scene as scene_mod
 
 NOTE_INTENT = "write-text:script_note"
@@ -86,6 +94,8 @@ class LongFormat:
         self.transcript_chars = int(cfg.get("transcript_chars") or stage_card.DEFAULT_TRANSCRIPT_CHARS)
         wanted = str(cfg.get("prompt_language") or ctx.language)
         self.prompt_language = wanted if wanted in ("de", "en") else "en"
+        self.config = cfg                  # the length frame, the language pass and the short story read from here
+        self.short_story_active = bool((cfg.get("short_story") or {}).get("active", False))
         self.book = script.ScriptBook(ctx.state)
         self.discussions: dict[str, Mapping] = {}
         self.calls: list[str] = []         # the kind of every model call, in order
@@ -256,12 +266,15 @@ class LongFormat:
     def write_stage_card(self, discussion_ref: str) -> dict:
         return stage_card.write_stage_card(self, discussion_ref)
 
+    def write_short_story(self, discussion_ref: str, direction: Optional[str] = None) -> dict:
+        return short_story.write_short_story(self, discussion_ref, direction)
+
     def tools(self) -> list[ToolSpec]:
         num = {"type": "integer"}
         return [_fresh_outbox(self, spec) for spec in self._tools(num)]
 
     def _tools(self, num: dict) -> list[ToolSpec]:
-        return [
+        tools = [
             ToolSpec("write_scene_text", "Write the text of a scene from its confirmed card (one model call); "
                      "stored as a new version, handed to piece-model.",
                      {"type": "object", "properties": {"scene": num, "language": {"type": "string"}},
@@ -288,6 +301,14 @@ class LongFormat:
                      {"type": "object", "properties": {"discussion_ref": {"type": "string"}},
                       "required": ["discussion_ref"]}, self.write_stage_card),
         ]
+        if self.short_story_active:
+            tools.append(ToolSpec(
+                "write_short_story", "Draft the whole piece as one short story (one model call); its sections "
+                "become the scenes' texts. Needs a planned scene sequence for the section count to bind.",
+                {"type": "object", "properties": {"discussion_ref": {"type": "string"},
+                                                   "direction": {"type": "string"}},
+                 "required": ["discussion_ref"]}, self.write_short_story))
+        return tools
 
 
 def _takes_model(fn) -> bool:

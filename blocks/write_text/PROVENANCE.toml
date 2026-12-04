@@ -60,3 +60,15 @@ path = "blocks/write_text/prompts/long/stage_card.en.md"
 sha256 = "c564e954c569447f12ba1dba1fa4334dff156e6840fb890c5a4bd1a39a35bab4"
 reviewed = true
 note = "person name and date removed from the language rule; product-specific tab name replaced by 'the stage'"
+
+[[file]]
+path = "blocks/write_text/prompts/long/short_story.de.md"
+sha256 = "5ac3c6f13a77eeaaeaa6939358db2f72d722641b8d29910c98376c973bb63f43"
+reviewed = true
+note = "dated measurement remarks removed; adapted to a continuous piece without the previous application's threading/streaming notes"
+
+[[file]]
+path = "blocks/write_text/prompts/long/short_story.en.md"
+sha256 = "f1678fa1cdc17a4c403c7a6f0c33667104d98c5ca8cfd5a5f33e86202802bb58"
+reviewed = true
+note = "dated measurement remarks removed; adapted to a continuous piece without the previous application's threading/streaming notes"

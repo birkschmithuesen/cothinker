@@ -54,7 +54,7 @@ tables below are built from.
 | minutes document | Condense + write | `shared/minutes_format.py` 454, `blocks/minutes_document/__init__.py` 130, `blocks/minutes_document/minutes.py` 235 (the session host's `gateway/raw_transcript.py` writes the file) | Reflect | 1× |
 | write text | Condense + write | `shared/profiles/skel/main/skills/prolog/scripts/collect_answers.py` 84, `pick_questions.py` 37 — 121 | core | 1× |
 | minutes document | Condense + write | `shared/minutes_format.py` 441 | Reflect | 1× |
-| write text | Condense + write | `blocks/write_text/__init__.py` 248, `blocks/write_text/long/*.py` 1268 (the long format: scene text and stage script from the confirmed cards, revision, shortening, acceptance per language, script notes, stage card, work lines), `blocks/write_text/tools.py` 103 (the two read-only editor tools `pick_questions`, `collect_answers`), `blocks/write_text/prologue/*.py` 5846 (the one-day prologue incl. the editor round, `prologue_editor.py`; the form check `prologue_check.py` it depends on is carried here until the dramaturgy-checks block takes it over) | core | 1× |
+| write text | Condense + write | `blocks/write_text/__init__.py` 248, `blocks/write_text/long/*.py` 2030 (the long format: scene text and stage script from the confirmed cards, revision, shortening, acceptance per language, script notes, stage card, work lines, the length frame and its quarter-factor plan, the post pass and language pass, the frame phase's short-story draft), `blocks/write_text/tools.py` 103 (the two read-only editor tools `pick_questions`, `collect_answers`), `blocks/write_text/prologue/*.py` 5846 (the one-day prologue incl. the editor round, `prologue_editor.py`; the form check `prologue_check.py` it depends on is carried here until the dramaturgy-checks block takes it over) | core | 1× |
 | mirroring / coach question | Agent behaviour | `blocks/mirroring_coach/context.py` 130, `coach.py` 588 (the call lane in `gateway/call_lane.py` and scheduling in `lanes.py`/`agent_lane.py` belong to the Agent API) — 718 | Reflect | 1× |
 | knowledge link (vault) | Agent behaviour | `blocks/knowledge_link/__init__.py` 123, `blocks/knowledge_link/wiki.py` 408, `shared/wiki_names.py` 49 (`graph/*.py`, the vault-note library, is a core library: `core:session`) | Reflect | 1× |
 | status line | Show + share | `blocks/status_line/__init__.py` 143, `group.py` 57, `line.py` 24 — 224 | Reflect | 1× |
@@ -289,6 +289,9 @@ blocks/write_text/long/script.py                                                
 blocks/write_text/long/stage_card.py                                             block:write-text
 blocks/write_text/long/work_lines.py                                             block:write-text
 blocks/write_text/tools.py                                                        block:write-text
+blocks/write_text/long/lengths.py                                                 block:write-text
+blocks/write_text/long/passes.py                                                  block:write-text
+blocks/write_text/long/short_story.py                                             block:write-text
 blocks/write_text/prologue/__init__.py                                            block:write-text
 blocks/write_text/prologue/chat.py                                                block:write-text
 blocks/write_text/prologue/label_filter.py                                        block:write-text

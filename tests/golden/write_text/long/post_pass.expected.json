@@ -1,0 +1,19 @@
+{
+  "ok": {
+    "budget": 20,
+    "words_before": 57,
+    "words_after": 20,
+    "overflows": ["dashes", "not_but", "adj_triple", "conclusion"],
+    "still_too_long": false,
+    "discarded": false
+  },
+  "discarded": {
+    "budget": 20,
+    "words_before": 57,
+    "words_after": 57,
+    "overflows": ["dashes", "not_but", "adj_triple", "conclusion"],
+    "still_too_long": true,
+    "discarded": true
+  },
+  "note": "Shorten this scene by about 25 percent. Same events, same order, same characters, same ending -- just tighter: less repetition, shorter lines, nothing new added.\n\nRevise the text's language. Same events, same order, same characters, same ending -- only how it is written changes:\n- Fewer dashes. Where one stands, a period, a comma, or no mark at all usually fits instead.\n- No sentences of the form \"not X, but Y\". Just say Y.\n- No adjective triples. One is enough, or an image instead of all three.\n- No conclusion and no moral at the end. The last sentence does not say what it was all about.\nLiteral quotes from the interviews stay word for word -- including their breaks, repetitions and filler words. They are the information, not the mistake."
+}
