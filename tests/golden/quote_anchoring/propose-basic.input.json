@@ -1,0 +1,44 @@
+{
+  "scene": 1,
+  "interviews": [
+    {
+      "id": "iv-1",
+      "name": "Interview 1",
+      "segments": [
+        {
+          "speaker": "Ada",
+          "text": "What is your favorite memory from childhood?"
+        },
+        {
+          "speaker": "Ben",
+          "text": "I remember baking bread with my grandmother every Sunday morning in her small kitchen."
+        },
+        {
+          "speaker": "Ada",
+          "text": "What do you do for work now?"
+        },
+        {
+          "speaker": "Ben",
+          "text": "I work as a gardener taking care of the public park near the river."
+        }
+      ]
+    },
+    {
+      "id": "iv-1",
+      "name": "Interview 2",
+      "segments": [
+        {
+          "speaker": "Ada",
+          "text": "Tell me about the market."
+        },
+        {
+          "speaker": "Cleo",
+          "text": "On Saturdays the market was loud, and I loved the smell of fresh fish and oranges."
+        }
+      ]
+    }
+  ],
+  "llm_replies": [
+    "{\"quotes\": [{\"number\": 2, \"quote\": \"baking bread with my grandmother every Sunday morning\", \"why\": \"a warm childhood memory\"}, {\"number\": 4, \"quote\": \"taking care of the public park near the river\", \"why\": \"his work today\"}, {\"number\": 6, \"quote\": \"the market was loud fresh fish and oranges\", \"why\": \"two fragments of one segment glued together\"}, {\"number\": 5, \"quote\": \"Cleo painted the whole harbour green\", \"why\": \"invented, not in the text\"}, {\"number\": 2, \"quote\": \"BAKING BREAD WITH MY GRANDMOTHER every Sunday morning\", \"why\": \"offered twice\"}, {\"number\": 99, \"quote\": \"a segment that does not exist in the list\", \"why\": \"unknown number\"}]}"
+  ]
+}
