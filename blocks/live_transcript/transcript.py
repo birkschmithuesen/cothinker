@@ -31,15 +31,22 @@ MIN_PARTIAL_EMIT_GAP_S = 0.25  # <=4 emits/s per turn
 class LiveTranscript:
     def __init__(self) -> None:
         self.recent: List[Tuple[str, float, str]] = []  # (speaker, at, text)
+        # Parallel to `recent`, same cap: (speaker_confidence, speaker_source)
+        # per line; (None, None) when nothing was measured (ADR 0030).
+        self.recent_attribution: List[Tuple[Optional[float], Optional[str]]] = []
         self.partial_turn_id: Optional[str] = None
         self.partial_speaker: str = ""
         self.partial_text: str = ""
         self.partial_started_at: Optional[float] = None
+        self.partial_confidence: Optional[float] = None
+        self.partial_source: Optional[str] = None
         self._last_partial_emit: Dict[str, float] = {}
 
     def on_final(
         self, speaker: Optional[str], text: Optional[str],
         turn_id: Optional[str], at: float,
+        speaker_confidence: Optional[float] = None,
+        speaker_source: Optional[str] = None,
     ) -> Tuple[bool, Optional[dict]]:
         """One finished segment (an STT final). Returns
         `(recent_changed, cleared_partial)`: `cleared_partial` is
@@ -49,7 +56,9 @@ class LiveTranscript:
         changed = False
         if text:
             self.recent.append((speaker or "", at, text))
+            self.recent_attribution.append((speaker_confidence, speaker_source))
             del self.recent[: -MAX_RECENT]
+            del self.recent_attribution[: -MAX_RECENT]
             changed = True
         cleared = None
         if turn_id is not None and turn_id == self.partial_turn_id:
@@ -62,12 +71,16 @@ class LiveTranscript:
             self.partial_speaker = ""
             self.partial_text = ""
             self.partial_started_at = None
+            self.partial_confidence = None
+            self.partial_source = None
             self._last_partial_emit.pop(turn_id, None)
         return changed, cleared
 
     def on_partial(
         self, turn_id: Optional[str], speaker: Optional[str],
         text: Optional[str], at: float, now: float,
+        speaker_confidence: Optional[float] = None,
+        speaker_source: Optional[str] = None,
     ) -> bool:
         """One partial update. Returns True if the in-progress view should
         be re-emitted now (the caller reads the updated state back off
@@ -79,6 +92,8 @@ class LiveTranscript:
         self.partial_turn_id = turn_id
         self.partial_speaker = speaker or ""
         self.partial_text = (text or "").strip()
+        self.partial_confidence = speaker_confidence
+        self.partial_source = speaker_source
         if is_new_turn:
             self.partial_started_at = at
         last = self._last_partial_emit.get(turn_id)
