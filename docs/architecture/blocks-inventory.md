@@ -73,6 +73,7 @@ tables below are built from.
 | scene / operator-view translation | Localization | `blocks/translation/__init__.py` 106, `scene.py` 98, `ui.py` 36 — 240 | — | 1× |
 | forms & styles (theatre/music form catalogue, scene forms, writing styles) | Agent behaviour | `blocks/forms_styles/__init__.py` 169, `catalogue.py` 175 — 344 | core | 1× |
 | choice list (generic tap list) | Show + share | `blocks/choice_list/__init__.py`, `views.py` | core | 1× |
+| setting round (block round, model answer, setting check, hint) | Agent behaviour | `blocks/setting_round/round.py`, `answer.py`, `check.py`, `__init__.py` | InScribe Workshop | 1× |
 | feedback round (one-day format's Feedback cue) | Capture | `blocks/feedback_round/__init__.py` 188 | InScribe | 1× |
 
 **Reflect check:** all 12 of the blocks Birk confirmed for Reflect now have
@@ -170,8 +171,10 @@ block:merge-terms            block — merge terms
 block:contrast-pairs         block — contrast pairs (sort step pairs, wall themes, dossier)
 block:characters             block — character sheets, speaking style, source, speaker detection
 block:interview-questions    block — interview questions (own-question card)
+block:setting-round          block — setting round (block round, model answer, setting check, hint)
 block:feedback-round         block — feedback round (one-day format's Feedback cue)
 block:dramaturgy-checks      block — deterministic dramaturgy checks (mechanics, card fidelity, quote evidence)
+block:capture-terms          block — capture terms (table mode: words, history, confirmations)
 retire                       dropped by the target (decision 25 engines)
 ```
 
@@ -211,6 +214,8 @@ blocks/call_window/__init__.py                                                  
 blocks/live_transcript/__init__.py                                                block:live-transcript
 blocks/live_transcript/transcript.py                                              block:live-transcript
 blocks/meeting_chat/__init__.py                                                   block:meeting-chat
+blocks/capture_terms/__init__.py                                                  block:capture-terms
+blocks/capture_terms/table.py                                                     block:capture-terms
 blocks/topics/__init__.py                                                         block:topics
 blocks/topics/detect.py                                                           block:topics
 blocks/topics/hysteresis.py                                                       block:topics
@@ -286,6 +291,10 @@ blocks/write_text/prologue/scene.py                                             
 blocks/write_text/prologue/table_files.py                                         block:write-text
 blocks/write_text/prologue/textfiles.py                                           block:write-text
 blocks/write_text/prologue/themes_file.py                                         block:write-text
+blocks/setting_round/__init__.py                                                 block:setting-round
+blocks/setting_round/answer.py                                                   block:setting-round
+blocks/setting_round/check.py                                                    block:setting-round
+blocks/setting_round/round.py                                                    block:setting-round
 blocks/condense/discussion.py                                                     block:condense
 blocks/condense/feedback.py                                                       block:condense
 blocks/feedback_round/__init__.py                                                 block:feedback-round
