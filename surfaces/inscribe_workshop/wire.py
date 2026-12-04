@@ -144,6 +144,10 @@ def _condense_rule(intent: ViewIntent, wire: "TableWire") -> dict | None:
     return dict(intent.payload)
 
 
+def _seat_status_rule(intent: ViewIntent, wire: "TableWire") -> dict | None:
+    return dict(intent.payload)
+
+
 # Append-only: later issues add their rules here. One rule per message type.
 WIRE: list[WireRule] = [
     WireRule("phase:bar", "step", _step_rule),
@@ -151,6 +155,7 @@ WIRE: list[WireRule] = [
     WireRule("queue:room", "speak_queue", _speak_queue_rule),
     WireRule("sort:", "sort", _sort_rule),
     WireRule("write-text:scene_state", "scene_state", _scene_state_rule),
+    WireRule("seat:status", "seat_status", _seat_status_rule),
     WireRule("setting:hint", "setting_hint", _setting_hint_rule),
     WireRule("setting:check", "setting_check", _setting_check_rule),
     WireRule("condense:", "condense", _condense_rule),

@@ -216,7 +216,10 @@ def create_app(room: Room, *, static_dir: Path = STATIC_DIR, skin_dir: Path = SK
                 if event["type"] == "websocket.disconnect":
                     break
                 text = event.get("text")
-                if text is None:                     # binary frames: audio is a later issue
+                if text is None:
+                    data = event.get("bytes")
+                    if data:                          # s16le mono 16 kHz PCM (static/table.js sendPcm)
+                        await asyncio.to_thread(table.on_pcm, data)
                     continue
                 if len(text.encode()) > MAX_FRAME:
                     sink.close(CLOSE_TOO_BIG)

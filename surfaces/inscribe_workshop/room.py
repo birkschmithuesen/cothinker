@@ -28,8 +28,13 @@ from typing import Callable, Mapping, Sequence
 from shared.block_registry import load_block
 from shared.blocks import Block
 from shared.session_runtime import PHASE_BAR, RuntimeConfig, SessionRuntime
+from shared.stt import SttAudioSession, SttConfig
+from shared.stt import open_stt as _open_stt
 from shared.surface import UserAction, ViewIntent
 from shared.templates import Template
+from stt.pipeline.speaker_labels.mic_holder import MicHolderStage
+from surfaces.inscribe_workshop.audio import (flush_table, open_table_session, seat_status_intent,
+                                              start_reader, wire_mic_holder)
 from surfaces.inscribe_workshop.links import short_link_token, table_token
 from surfaces.inscribe_workshop.seats import (SEAT, SeatState, load_object_icons,
                                               load_seat_roles, parse_hello)
@@ -79,6 +84,16 @@ class Table:
                           log=room.log),
             load=room.load, select=lambda r: r.config.get("runs_in") == "table")
         self.runtime.on_output(self.handle_block_output)
+        # the one in-process STT session for this table (`surfaces.inscribe_workshop.audio`,
+        # ADR 0003/0004); None unless `room.stt_config` configures an engine to open it with
+        # (engine/api_key choice is instance configuration, made by whoever builds the `Room`).
+        self.audio_session: SttAudioSession | None = None
+        self.audio_stage = MicHolderStage()
+        wire_mic_holder(nn, self.audio_stage, room_runtime=room.room_runtime, table_runtime=self.runtime)
+        if room.stt_config is not None:
+            self.audio_session = open_table_session(nn, room.stt_config, self.audio_stage,
+                                                     open_stt=room.open_stt)
+            start_reader(self.audio_session, nn, room.feed_final)
 
     # --- sockets -------------------------------------------------------------
     def connect(self, conn: Connection) -> None:
@@ -142,8 +157,12 @@ class Table:
         cause = self.room.current_cause()
         with self._lock:      # two runtime sinks reach one wire; emit re-enters
             before = self.wire.step
+            conn = self._conn_for_audience(intent.audience)
             for typ, payload in self.wire.on_intent(intent):
-                self.emit(typ, payload, cause=cause)
+                if conn is not None:          # a per-seat intent: the one socket, never a broadcast
+                    self.emit_to(conn, typ, payload, cause=cause)
+                elif intent.audience == "room":
+                    self.emit(typ, payload, cause=cause)
                 if typ == "speak_queue":      # after any speak_queue: send the changed seat panels
                     self._send_panels(cause)
             if self.wire.step != before:
@@ -160,6 +179,18 @@ class Table:
             return
         typ, out = got
         self.emit(typ, out, cause=self.room.current_cause())
+
+    def _conn_for_audience(self, audience: str) -> Connection | None:
+        """The seat's own connection for a `person:P<seat>` audience; None for
+        anything else (`room`, `operator`, or a seat nobody holds)."""
+        prefix = "person:P"
+        if not audience.startswith(prefix):
+            return None
+        try:
+            seat = int(audience[len(prefix):])
+        except ValueError:
+            return None
+        return self.seats.conn_for_seat(seat)
 
     def step(self) -> str:
         with self._lock:
@@ -186,12 +217,25 @@ class Table:
                     self.emit_to(conn, "desk_control_result", {"ok": False, "error": "not_desk"})
             elif kind == "mic_permission":
                 self._on_mic_permission(conn, msg)
+            elif kind == "vad":
+                self._on_vad(conn, msg)
             elif kind in SPEAK_KINDS and conn.seat is not None:
                 cid = msg.get("id")
                 self.room.speak_tap(self.nn, conn.seat, kind,
                                     cause=cid if isinstance(cid, str) else None)
         except Exception as e:  # noqa: BLE001 -- the socket stays open
             self.room.log(f"table {self.nn}: message failed: {type(e).__name__}")
+
+    # --- audio -----------------------------------------------------------------
+    def on_pcm(self, data: bytes) -> None:
+        """One binary frame from any phone: forwarded to this table's single
+        STT session (`self.audio_session`), a no-op while none is open."""
+        if self.audio_session is not None:
+            self.audio_session.send_pcm(data)
+
+    def _on_vad(self, conn: Connection, msg: dict) -> None:
+        if conn.seat is not None:
+            self.handle_intent(seat_status_intent(conn.seat, msg))
 
     # --- seats ---------------------------------------------------------------
     def _send_panels(self, cause: str | None) -> None:
@@ -260,7 +304,9 @@ class Room:
                  small_tables: bool = True, start_from_desk: bool = True,
                  clock: Callable[[], float] = time.time,
                  log: Callable[[str], None] = print,
-                 load: Callable[[str], Block] = load_block) -> None:
+                 load: Callable[[str], Block] = load_block,
+                 stt_config: SttConfig | None = None,
+                 open_stt: Callable[[SttConfig], SttAudioSession] = _open_stt) -> None:
         self.template = template
         self.run_dir = Path(run_dir)
         self.instance = instance
@@ -274,6 +320,10 @@ class Room:
         self.clock = clock
         self.log = log
         self.load = load
+        # audio (`surfaces.inscribe_workshop.audio`): None means no table opens a session,
+        # today's behaviour; `open_stt` is a test seam (`shared.stt.open_stt`'s own signature).
+        self.stt_config = stt_config
+        self.open_stt = open_stt
         self.object_icons = load_object_icons(instance)
         self._local = threading.local()
         self._op_lock = threading.RLock()   # operator calls; taken outside the runtime locks
@@ -374,6 +424,8 @@ class Room:
     def stop(self) -> None:
         for table in self.tables.values():
             table.runtime.stop()
+            if table.audio_session is not None:
+                table.audio_session.close()
         self.room_runtime.stop()
 
     def advance(self, to: str, cause: str) -> bool:
@@ -457,6 +509,9 @@ class Room:
             if op is None:
                 self.log(f"table {nn}: speak tap dropped ({kind})")
                 return
+            if op == "done" and table.audio_session is not None:
+                # the turn's own open utterance is final now, before the holder changes
+                flush_table(table.audio_session, nn, self.feed_final)
             person = f"{nn}:P{seat}"
             previous = self.current_cause()
             self._local.cause = cause
