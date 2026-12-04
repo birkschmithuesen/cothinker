@@ -100,13 +100,13 @@ note = "ported; comments with internal references dropped, instance wording move
 
 [[file]]
 path = "surfaces/external_display/static/projection.html"
-sha256 = "437adcfdfb4fd2f923573dcfb71d19dae876dfb5d2b7c55fc0973c6abe0a2328"
+sha256 = "c26c5eb9b6c7d96d45bdf028ad97bf7766d772683bd11a6b0b3304a4cd5ad250"
 reviewed = true
 note = "new page for a meeting's timer or graph projection"
 
 [[file]]
 path = "surfaces/external_display/static/projection.js"
-sha256 = "b4f5a719848144cc899d6b5e95643fac6bbc31b870811e988e145da3137eb1bb"
+sha256 = "12cf6a2790749553c4397a0f489e0d6bc4ab3ca0a8edbed836d542e7eef10109"
 reviewed = true
 note = "new page for a meeting's timer or graph projection"
 

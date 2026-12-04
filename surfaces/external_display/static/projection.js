@@ -45,7 +45,7 @@ function node(tag, attrs, text) {
   return el;
 }
 
-const NODE_R = 14, LABEL_FONT = 26, LABEL_GAP = 10, CENTRE_Y = 300;
+const NODE_R = 14, LABEL_FONT = 20.8, LABEL_GAP = 10, CENTRE_Y = 300;
 
 /** Node positions on an ellipse in the 1000x600 viewBox, each with its label baseline: the label
  *  sits outside the node circle (above a node in the upper half, below one in the lower half). */
