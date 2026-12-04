@@ -408,6 +408,18 @@ def _app_room(tmp_path: Path) -> Room:
                 secret=SECRET, base_url=BASE_URL, log=lambda line: None)
 
 
+def test_external_display_mounted_in_app(tmp_path):
+    room = _app_room(tmp_path)
+    assert room.display is not None
+    client = TestClient(create_app(room))
+    tok = room.token or room.secret
+    assert client.get(f"/wall/state.json?t={tok}").status_code == 200
+    assert client.get(f"/floor/seats.json?t={tok}").status_code == 200
+    assert client.get(f"/room?t={tok}").status_code == 200
+    assert client.get("/wall/state.json?t=wrong").status_code == 404
+    assert client.get("/wall/state.json").status_code == 404
+
+
 def test_table_page_served_with_seat_token(tmp_path):
     client = TestClient(create_app(_app_room(tmp_path)))
     tok = links.table_token(SECRET, "01")
