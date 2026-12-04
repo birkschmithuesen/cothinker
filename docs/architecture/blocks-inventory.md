@@ -143,6 +143,7 @@ surface:stage                surface — meeting web view (stage)
 surface:guest-view           surface — guest view (read-only released results)
 surface:inscribe-workshop    surface — InScribe Workshop (phones, per-seat links, room and tables)
 surface:inscribe-production  surface — InScribe Production group page (chat, phase bar, stream, per-group session host)
+surface:external-display    surface — External Display (wall, floor and room projection)
 block:segment                block — utterance batching / turn boundaries
 block:topics                 block — topic change
 block:decisions-tasks-questions  block — decisions / tasks / open questions
@@ -479,4 +480,12 @@ surfaces/inscribe_production/page.py                                            
 surfaces/inscribe_production/session_host.py                                      surface:inscribe-production
 surfaces/inscribe_workshop/desk.py                                               surface:inscribe-workshop
 surfaces/inscribe_workshop/audio.py                                              surface:inscribe-workshop
+surfaces/external_display/__init__.py                                            surface:external-display
+surfaces/external_display/__main__.py                                            surface:external-display
+surfaces/external_display/app.py                                                 surface:external-display
+surfaces/external_display/display.py                                             surface:external-display
+surfaces/external_display/layout.py                                              surface:external-display
+surfaces/external_display/render.py                                              surface:external-display
+surfaces/external_display/room_source.py                                         surface:external-display
+surfaces/external_display/strings.py                                             surface:external-display
 ```

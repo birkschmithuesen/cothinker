@@ -1,0 +1,77 @@
+{
+ "layout_from": "layout_geometry",
+ "now_ms": 1700000100000,
+ "cue_index": 10,
+ "room_started_at": 1700000000000,
+ "tables": {
+  "01": {
+   "terms": [
+    {
+     "id": "a-01",
+     "term": "Lantern",
+     "persons": [
+      "P1"
+     ],
+     "mentions": 1,
+     "rank": 0
+    },
+    {
+     "id": "a-02",
+     "term": "River",
+     "persons": [
+      "P1"
+     ],
+     "mentions": 1,
+     "rank": 1
+    }
+   ],
+   "roles": {
+    "P1": "Gardener"
+   },
+   "seats": {
+    "connected": [
+     1
+    ],
+    "icons": [
+     "leaf"
+    ],
+    "login_at": [
+     1700000000100
+    ]
+   },
+   "login": {},
+   "speaking": "P1",
+   "sort": false,
+   "prologue": true,
+   "released": true,
+   "role_finding": {
+    "active": false
+   },
+   "logged_in": true
+  },
+  "02": {
+   "terms": [
+    {
+     "id": "b-01",
+     "term": "Harbour",
+     "persons": [
+      "P1"
+     ],
+     "mentions": 1,
+     "rank": 0
+    }
+   ],
+   "roles": {},
+   "seats": {},
+   "login": {},
+   "speaking": null,
+   "sort": false,
+   "prologue": true,
+   "released": true,
+   "role_finding": {
+    "active": false
+   },
+   "logged_in": false
+  }
+ }
+}
