@@ -1,4 +1,5 @@
 // CoThinker — surfaces/external_display. Copyright (C) 2026 Birk Schmithuesen — AGPL-3.0-only.
+import { token } from "./token-colors.js";
 import { gridPositions, optimizedPositions } from "./floor-layout.js";
 import { REFERENCE_W } from "./wall-config.js";
 import { LAYOUT, FLOOR, PX_PER_M as LAYOUT_PX_PER_M } from "./page-layout.js";
@@ -121,7 +122,7 @@ export const CHAIR_MARK_HEIGHT_PX = px(CHAIR_MARK_HEIGHT_CM / 100);
 export const CHAIR_MARK_BRIGHTNESS = 0.6;
 export const CHAIR_MARK_FEATHER_CM = 6;
 export const CHAIR_MARK_FEATHER_PX = px(CHAIR_MARK_FEATHER_CM / 100);
-export const CHAIR_MARK_COLOR = "rgb(255, 236, 210)";
+export const CHAIR_MARK_COLOR = token("ink");
 
 export const BIG_RING_A_M = 4.9;
 export const BIG_RING_B_M = 3.3;
@@ -131,12 +132,12 @@ export const BIG_RING_BRIGHTNESS = 1.0;
 export const BIG_RING_INNER_FILL_FACTOR = 0.14;
 export const BIG_RING_INNER_FILL_FACTOR_Q8 = 0.38;
 export const BIG_RING_FADE_IN_S = 2.0;
-export const BIG_RING_CORE_COLOR = "#FFD9A0";
-export const BIG_RING_EDGE_COLOR = "#E0A050";
+export const BIG_RING_CORE_COLOR = token("ink");
+export const BIG_RING_EDGE_COLOR = token("warn");
 
 export const FLOOR_GRID_ALPHA = 1.0;
 export const FLOOR_GRID_WIDTH_PX = 4;
-export const FLOOR_GRID_COLOR = "rgba(255, 255, 255, 1)";
+export const FLOOR_GRID_COLOR = token("ink");
 
 export const GRID_BRIGHTNESS = null;
 export const GRID_LINE_WIDTH_PX = null;

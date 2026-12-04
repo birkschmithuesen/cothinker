@@ -1,4 +1,6 @@
 // CoThinker — surfaces/external_display. Copyright (C) 2026 Birk Schmithuesen — AGPL-3.0-only.
+import { token } from "./token-colors.js";
+import { colorWithAlpha } from "./wall-sky.js";
 import { CANVAS_W, CANVAS_H } from "./floor-config.js";
 
 const params = new URLSearchParams(location.search);
@@ -8,8 +10,8 @@ const num = (name, fallback) => {
 };
 const GRID_PX = num("grid_px", 100);
 const MARKER_PX = num("marker_px", 60);
-const GRID_COLOR = "rgba(255, 255, 255, 0.5)";
-const MARKER_COLOR = "#00ff00";
+const GRID_COLOR = colorWithAlpha(token("ink"), 0.5);
+const MARKER_COLOR = token("ok");
 
 function drawCalibration() {
   const canvas = document.createElement("canvas");
