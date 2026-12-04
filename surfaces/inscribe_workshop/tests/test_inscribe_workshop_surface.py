@@ -27,6 +27,7 @@ from shared.stt import SttConfig
 from shared.stt import open_stt as real_open_stt
 from shared.surface import ViewIntent
 from shared.templates import load_template
+from surfaces.external_display import display as display_mod
 from surfaces.inscribe_workshop import wire
 from surfaces.inscribe_workshop.room import Connection, Room
 from surfaces.inscribe_workshop.wire import TableWire, WireRule, envelope
@@ -283,6 +284,29 @@ def test_vad_message_reaches_only_the_seats_own_connection(tmp_path):
     assert other_sent == []
 
 
+def test_workshop_room_wires_external_display(tmp_path):
+    golden = _golden("phase_walk")
+    room, _ = _room(tmp_path, golden)
+    assert room.display is not None
+    assert display_mod.attach(room.room_runtime) is not None
+
+
+def test_room_seats_reach_the_external_display(tmp_path):
+    """A seat that says hello at a table shows on the floor and the wall: the
+    display reads the room's tables through its board source."""
+    golden = _golden("phase_walk")
+    room, _ = _room(tmp_path, golden)
+    assert room.display.floor_seats()["01"]["connected"] == []
+    table = room.table("01")
+    conn = Connection(lambda data: True)
+    table.connect(conn)
+    table.on_text(conn, json.dumps({"type": "hello", "seat": 2}))
+    assert room.display.floor_seats()["01"]["connected"] == [2]
+    group = next(g for g in room.display.wall_state()["groups"] if g["table"] == "01")
+    assert group["table"] == "01"
+    room.stop()
+
+
 class _Probe:
     id = "capture-bullets"
     api_version = 1
@@ -524,6 +548,18 @@ def _app_room(tmp_path: Path) -> Room:
     return Room(template=load_template(TEMPLATE, "workshop"), run_dir=tmp_path,
                 tables=("01", "02"), table_languages={"01": "de", "02": "en"},
                 secret=SECRET, base_url=BASE_URL, log=lambda line: None)
+
+
+def test_external_display_mounted_in_app(tmp_path):
+    room = _app_room(tmp_path)
+    assert room.display is not None
+    client = TestClient(create_app(room))
+    tok = room.token or room.secret
+    assert client.get(f"/wall/state.json?t={tok}").status_code == 200
+    assert client.get(f"/floor/seats.json?t={tok}").status_code == 200
+    assert client.get(f"/room?t={tok}").status_code == 200
+    assert client.get("/wall/state.json?t=wrong").status_code == 404
+    assert client.get("/wall/state.json").status_code == 404
 
 
 def test_table_page_served_with_seat_token(tmp_path):

@@ -10,7 +10,7 @@ Design-Signoff. Run by the reviewer, never by the test suite -- Chromium
 automation is not a requirement/requirements-dev.txt dependency of
 tests/test_reference_diff.py or tests/test_design_reference_guard.py.
 
-    python3 -m tools.design_gate.render <url> <out.png> [--width W] [--height H]
+    python3 -m tools.design_gate.render <url> <out.png> [--width W] [--height H] [--wait-ms N]
 """
 from __future__ import annotations
 
@@ -18,7 +18,8 @@ import argparse
 from pathlib import Path
 
 
-def render_state(url: str, out_path: Path, *, width: int = 1280, height: int = 800) -> Path:
+def render_state(url: str, out_path: Path, *, width: int = 1280, height: int = 800,
+                 wait_ms: int = 0) -> Path:
     from playwright.sync_api import sync_playwright  # lazy: a reviewer-only dependency
 
     out_path = Path(out_path)
@@ -27,6 +28,8 @@ def render_state(url: str, out_path: Path, *, width: int = 1280, height: int = 8
         browser = p.chromium.launch()
         page = browser.new_page(viewport={"width": width, "height": height})
         page.goto(url)
+        if wait_ms > 0:   # a page that polls its state needs a moment to draw it
+            page.wait_for_timeout(wait_ms)
         page.screenshot(path=str(out_path))
         browser.close()
     return out_path
@@ -38,8 +41,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("out", type=Path, help="PNG path to write")
     parser.add_argument("--width", type=int, default=1280)
     parser.add_argument("--height", type=int, default=800)
+    parser.add_argument("--wait-ms", type=int, default=0,
+                        help="wait this long after load, for pages that poll their state")
     args = parser.parse_args(argv)
-    render_state(args.url, args.out, width=args.width, height=args.height)
+    render_state(args.url, args.out, width=args.width, height=args.height, wait_ms=args.wait_ms)
     print(f"wrote {args.out}")
     return 0
 
