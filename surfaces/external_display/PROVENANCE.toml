@@ -154,7 +154,7 @@ note = "ported; comments with internal references dropped, instance wording move
 
 [[file]]
 path = "surfaces/external_display/static/wall-hint-fit.js"
-sha256 = "a70b1f2e4c2b6a4e4a1b51f6bee3833d1f8080ebfffa968c0501f655e20c460f"
+sha256 = "1ad6e4606cf5cd88442517f036afe59ecf2af8ec7475668125a35638a981086b"
 reviewed = true
 note = "ported; comments with internal references dropped, instance wording moved to content"
 
@@ -214,7 +214,7 @@ note = "ported; comments with internal references dropped, instance wording move
 
 [[file]]
 path = "surfaces/external_display/static/wall.js"
-sha256 = "6dacbb4c86b448b5171f9210700d3e9fc2d51a6ef7e4cc10d8a5363138080ea8"
+sha256 = "38a3fd686519cd9e207dab27f8299eb823c8ae6e2b61429b59d6b4e2cf34d82d"
 reviewed = true
 note = "ported; comments with internal references dropped, instance wording moved to content"
 
