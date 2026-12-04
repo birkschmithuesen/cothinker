@@ -855,3 +855,35 @@ def test_mirror_follows_a_real_session(tmp_path) -> None:
 
 def test_reference_model_constant() -> None:
     assert "wespeaker" in se.REFERENCE_EMBEDDING_MODEL
+
+
+# ------------------------------------------- resolve_scored (issue #313, ADR 0030)
+def test_store_resolve_scored_returns_the_exact_cosine() -> None:
+    s = se.SpeakerEnrollment()
+    s.enroll("Ada", [1.0, 0.0])
+    name, score = s.resolve_scored([1.0, 1.0])
+    assert name == "Ada"
+    assert score == se.cosine_similarity([1.0, 1.0], [1.0, 0.0])
+
+
+def test_store_resolve_scored_keeps_the_score_below_threshold() -> None:
+    s = se.SpeakerEnrollment()
+    s.enroll("Ada", [1.0, 0.0])
+    name, score = s.resolve_scored([0.1, 1.0])
+    assert name == se.UNKNOWN
+    assert score == se.cosine_similarity([0.1, 1.0], [1.0, 0.0])
+
+
+def test_store_resolve_scored_is_none_when_nothing_was_measured() -> None:
+    s = se.SpeakerEnrollment()
+    assert s.resolve_scored([1.0, 0.0]) is None
+    s.enroll("Ada", [1.0, 0.0])
+    assert s.resolve_scored([]) is None
+
+
+def test_session_resolve_scored_passes_the_score_and_none_without_a_span(tmp_path) -> None:
+    sess, store, client, _ = make_session(tmp_path, vec=[1.0, 1.0])
+    store.enroll("Ada", [1.0, 0.0])
+    name, score = sess.resolve_scored(0.0, 3.0)
+    assert (name, score) == ("Ada", se.cosine_similarity([1.0, 1.0], [1.0, 0.0]))
+    assert sess.resolve_scored(None, 3.0) is None

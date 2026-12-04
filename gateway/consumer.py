@@ -102,7 +102,7 @@ from graph.seed_note import find_or_create_seed      # noqa: E402
 from graph.vault_notes import DEFAULT_EXCLUDE        # noqa: E402
 from gateway.actions_reader import ActionsReader, dispatcher_for  # noqa: E402
 from blocks.knowledge_link import KnowledgeLinkBlock  # noqa: E402
-from gateway.block_host_wiring import (build_session_blocks,  # noqa: E402
+from gateway.block_host_wiring import (attribution_meta, build_session_blocks,  # noqa: E402
                                        coach_block_config, dispatch_call_window_state,
                                        feed_utterance, make_agent_for,
                                        wire_call_window, wire_meeting_chat)
@@ -4327,6 +4327,7 @@ def main() -> int:
                     control = None
                     split_future = None
                     resolved = None
+                    resolved_score = None
                     label_resolved = None
                     if enrollment is not None:
                         try:
@@ -4345,10 +4346,12 @@ def main() -> int:
                                     and t_start is not None):
                                 split_future = splitter.split_async(
                                     text, t_start, t_end, ev.extra.get("words"))
-                            resolved = enrollment.resolve(t_start, t_end)
+                            scored = enrollment.resolve_scored(t_start, t_end)
+                            resolved, resolved_score = (
+                                scored if scored else (None, None))
                         except Exception as e:     # noqa: BLE001
                             log("speaker resolution skipped:", repr(e))
-                            neu = resolved = None
+                            neu = resolved = resolved_score = None
                         if resolved:
                             spk = resolved
                             # Point 7 (2026-10-20): the lane window keeps
@@ -4448,12 +4451,18 @@ def main() -> int:
                                 feed_utterance(minutes_file, session_blocks, turn.text, turn.name,
                                               {"turn_id": ev.turn_id,
                                                "t_start": turn.t_start, "t_end": turn.t_end,
-                                               "at": time.time()})
+                                               "at": time.time(),
+                                               **attribution_meta(
+                                                   resolved=resolved, score=None,
+                                                   label_resolved=None, split=True)})
                         else:
                             feed_utterance(minutes_file, session_blocks, text, spk,
                                           {"turn_id": ev.turn_id,
                                            "t_start": t_start, "t_end": t_end,
-                                           "at": time.time()})
+                                           "at": time.time(),
+                                           **attribution_meta(
+                                               resolved=resolved, score=resolved_score,
+                                               label_resolved=label_resolved)})
                     except Exception as e:         # noqa: BLE001
                         log("raw line not written:", repr(e))
                     # RAW FIRST, always: the line above is the evidence,

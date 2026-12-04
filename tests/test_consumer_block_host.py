@@ -83,3 +83,42 @@ def test_feed_utterance_keeps_raw_when_dispatch_breaks(tmp_path):
     bhw.feed_utterance(minutes, blocks, "hallo", "max", {"at": 1.0})
     assert calls[0] == ("append_raw", "hallo", "max")
     assert any("dispatch failed" in line for line in blocks.log_lines)
+
+
+def test_feed_utterance_passes_the_attribution_measurement_on():
+    calls = []
+    bhw.feed_utterance(FakeMinutesFile(calls), FakeBlocks(calls), "hallo", "max",
+                       {"at": 1.0, "speaker_confidence": 0.41,
+                        "speaker_source": "embedding"})
+    payload = calls[1][2]
+    assert payload["speaker_confidence"] == 0.41
+    assert payload["speaker_source"] == "embedding"
+
+
+def test_feed_utterance_without_a_measurement_sends_none():
+    calls = []
+    bhw.feed_utterance(FakeMinutesFile(calls), FakeBlocks(calls), "hallo", "max",
+                       {"at": 1.0})
+    assert calls[1][2]["speaker_confidence"] is None
+    assert calls[1][2]["speaker_source"] is None
+
+
+def test_attribution_meta_embedding_hit_carries_the_cosine():
+    assert bhw.attribution_meta(resolved="Ada", score=0.41, label_resolved=None) == {
+        "speaker_confidence": 0.41, "speaker_source": "embedding"}
+
+
+def test_attribution_meta_unknown_keeps_its_measured_cosine():
+    assert bhw.attribution_meta(resolved="unbekannt", score=0.0, label_resolved=None) == {
+        "speaker_confidence": 0.0, "speaker_source": "embedding"}
+
+
+def test_attribution_meta_label_has_a_source_and_no_number():
+    assert bhw.attribution_meta(resolved=None, score=None, label_resolved="Mira") == {
+        "speaker_confidence": None, "speaker_source": "label"}
+
+
+def test_attribution_meta_split_turns_and_nothing_measured_are_none():
+    none = {"speaker_confidence": None, "speaker_source": None}
+    assert bhw.attribution_meta(resolved="Ada", score=0.4, label_resolved=None, split=True) == none
+    assert bhw.attribution_meta(resolved=None, score=None, label_resolved=None) == none
