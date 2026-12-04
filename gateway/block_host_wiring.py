@@ -240,6 +240,17 @@ def wire_meeting_chat(blocks: SessionRuntime, *,
     blocks.on_output(on_output)
 
 
+# ------------------------------------------------------------- screens
+def wire_screens(blocks: SessionRuntime, lane) -> None:
+    """Gives the call lane the `screens` block's overview (issue #314): one
+    line per connected screen in every turn. A no-op when the template does
+    not carry the block (the lane then plays nothing)."""
+    block = blocks.get("screens")
+    if block is None:
+        return
+    lane.screen_lines = block.screen_lines
+
+
 # ------------------------------------------------------------ agent lanes
 COACH_TURN_TIMEOUT_S = 60.0
 

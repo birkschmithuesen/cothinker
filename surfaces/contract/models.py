@@ -410,6 +410,34 @@ class ChatSnapshot(BaseModel):
     )
 
 
+class ScreenEntry(BaseModel):
+    """What one screen plays (`blocks/screens/`, issue #314): the newest
+    revision of the agent's HTML for `/screens/<name>/`."""
+
+    name: str = Field(description="The screen's name, as in `/screens/<name>/`.", examples=["wall-left"])
+    revision: int = Field(
+        description="Counts up with every order that plays on this screen; the"
+        " content is fetched from `/screens/<name>/content?rev=<revision>`.",
+        examples=[3],
+    )
+    label: str = Field(
+        default="", description="What the content is, for the agent's overview: its title or first words.",
+        examples=["Roadmap"],
+    )
+    start_at: float = Field(
+        description="Epoch seconds the content is meant to start; the same on"
+        " every screen of one order, so animations can begin together.",
+        examples=[1732352402.0],
+    )
+
+
+class ScreensSnapshot(BaseModel):
+    """`content()["screens"]`: the `screens` block's `screen:<name>` view
+    intents, one entry per screen that has been played on, by name."""
+
+    screens: list[ScreenEntry] = Field(default_factory=list)
+
+
 class StageStateSnapshot(BaseModel):
     """The content fields of `buehne.json`; the consumer adds `status`."""
 
@@ -502,6 +530,12 @@ class StageStateSnapshot(BaseModel):
         description="The meeting chat thread, from the `meeting-chat` block"
         " (issue #208); `None` until the block has emitted one"
         " (key-absent-means-hidden, `StageState._content()`).",
+    )
+    screens: ScreensSnapshot | None = Field(
+        default=None,
+        description="What the agent has put on the room's screens, from the"
+        " `screens` block (issue #314); `None` until an order played on a"
+        " screen (key-absent-means-hidden, `StageState._content()`).",
     )
 
 
@@ -707,6 +741,15 @@ class ChatIntent(ChatSnapshot):
     id: str = Field(description="Identity a user action refers back to.", examples=["chat:room"])
 
 
+class ScreenIntent(ScreenEntry):
+    """`screen:<name>`: the screens block's view intent (kind `screen`, issue
+    #314); the same fields as one `ScreenEntry`, plus the envelope's
+    `kind`/`id`. Emitted only for an order, never on its own."""
+
+    kind: Literal["screen"] = "screen"
+    id: str = Field(description="Identity a user action refers back to.", examples=["screen:wall-left"])
+
+
 ViewIntent = Annotated[
     Union[
         PromptIntent,
@@ -724,6 +767,7 @@ ViewIntent = Annotated[
         TasksIntent,
         ListenIntent,
         ChatIntent,
+        ScreenIntent,
     ],
     Field(discriminator="kind"),
 ]
