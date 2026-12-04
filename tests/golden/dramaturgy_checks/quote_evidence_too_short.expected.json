@@ -1,0 +1,8 @@
+[
+  {
+    "check": "quote_evidence",
+    "severity": "hard",
+    "scene": 10,
+    "text": "The quote is shorter than 15 characters after normalization -- too short to check."
+  }
+]

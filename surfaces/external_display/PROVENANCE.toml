@@ -1,0 +1,237 @@
+# Provenance of the files in surfaces/external_display/ that were ported from the previous
+# wall implementation. Each entry: path (repo-relative), sha256 (hex), reviewed (bool), note
+# (generic description of what moved into instance content or was left out). The golden files
+# under tests/golden/external_display/ pin the behaviour of the port.
+
+[[file]]
+path = "surfaces/external_display/layout.py"
+sha256 = "39507c3dcc15954c50515b938618e0804cc8c4a3733da1cad3805750c5261257"
+reviewed = true
+note = "room geometry, cue table and Room Look limits read from instance content or a generic default; feedback term layout as a class over that geometry; file stores and ring drift left out"
+
+[[file]]
+path = "surfaces/external_display/render.py"
+sha256 = "29bc96acac225de354b411749c52ef41be4a30f0865b1dcdabe5e74b7f013c24"
+reviewed = true
+note = "wall and floor view models computed from view intents instead of run-directory files; no HTTP server, no embedding merge, no themes round; a term without an id is identified by its lowercased, trimmed words where the previous implementation used a hash of them, which only changes the internal key, never what is drawn"
+
+# Static pages and scripts: ported from the previous wall, floor and room pages. Comments that
+# named internal references or the venue were dropped; the venue's words and goodbye links moved
+# into instance content (strings.json) or example values; the graph library's extra layout
+# scripts and the demo-frame loader were left out. projection.* is new (a meeting's timer and graph).
+
+[[file]]
+path = "surfaces/external_display/static/floor-config.js"
+sha256 = "462d3b65ca27bb1b6d1e057a773b54b61523e1ae04c07ae9e66af305c92c4825"
+reviewed = true
+note = "ported; comments with internal references dropped, instance wording moved to content"
+
+[[file]]
+path = "surfaces/external_display/static/floor-layout.js"
+sha256 = "dedf4af0a86939e30985dec2e88245e95f694e0b3906ea970c510f26c88208e2"
+reviewed = true
+note = "ported; comments with internal references dropped, instance wording moved to content"
+
+[[file]]
+path = "surfaces/external_display/static/floor-markers.js"
+sha256 = "3dcd1d1a7a9a09e173ab4d0f35cd3cb49ba2ad07d9a14a490fccb0b2b383df11"
+reviewed = true
+note = "ported; comments with internal references dropped, instance wording moved to content"
+
+[[file]]
+path = "surfaces/external_display/static/floor-qrcode.js"
+sha256 = "dc0f00cae916f1e51be51af159fe4ba72e67e7b0d306e89a9d0f9b44add00546"
+reviewed = true
+note = "ported; comments with internal references dropped, instance wording moved to content"
+
+[[file]]
+path = "surfaces/external_display/static/floor-testgrid.js"
+sha256 = "4957b02b9c8062f47cbccf47609ec43a4f04710f9ca17b626323dd28767f851b"
+reviewed = true
+note = "ported; comments with internal references dropped, instance wording moved to content"
+
+[[file]]
+path = "surfaces/external_display/static/floor.html"
+sha256 = "a2179bd9164e5339c5a1e0fa57390b4db63237ed0fb94f8471e8d0663f01518b"
+reviewed = true
+note = "ported; comments with internal references dropped, instance wording moved to content"
+
+[[file]]
+path = "surfaces/external_display/static/floor.js"
+sha256 = "ad32dd44f00f9594df017bf37fa241e19bd40180e0668206b9e471bc60e8b01a"
+reviewed = true
+note = "ported; comments with internal references dropped, instance wording moved to content"
+
+[[file]]
+path = "surfaces/external_display/static/login-line.js"
+sha256 = "e30fb8702dbc8d21a4f8d45dd7a9a1b3877291e596db442f0b1d69c8ef48fb1c"
+reviewed = true
+note = "ported; comments with internal references dropped, instance wording moved to content"
+
+[[file]]
+path = "surfaces/external_display/static/motion-patterns.js"
+sha256 = "96bbd4056ff0e528f6f430b90b0335cee7cbca74124762188636caf2a3f97df9"
+reviewed = true
+note = "ported; comments with internal references dropped, instance wording moved to content"
+
+[[file]]
+path = "surfaces/external_display/static/motion-tokens.css"
+sha256 = "00962e12d30b2e0ba3814f8ed5f8430dde20c16782f9cd769618f99b2703421d"
+reviewed = true
+note = "ported; comments with internal references dropped, instance wording moved to content"
+
+[[file]]
+path = "surfaces/external_display/static/motion-tokens.js"
+sha256 = "ba2d5f8a75257c6cf89e12aca9e535394f55e8bbfeab06538f9f08723b3b2807"
+reviewed = true
+note = "ported; comments with internal references dropped, instance wording moved to content"
+
+[[file]]
+path = "surfaces/external_display/static/motion-values.js"
+sha256 = "d97bd5c17da9b4d1d470b1b1cb2b2fad848da2b8e729d6a399188c7cea33d395"
+reviewed = true
+note = "ported; comments with internal references dropped, instance wording moved to content"
+
+[[file]]
+path = "surfaces/external_display/static/person-symbol.js"
+sha256 = "9778d097488a78f25285b13bc236886d85e96c6d2ecbfb3d9fb8cbf6fbb9d1a9"
+reviewed = true
+note = "ported; comments with internal references dropped, instance wording moved to content"
+
+[[file]]
+path = "surfaces/external_display/static/projection.html"
+sha256 = "df67bbbf4b1452792567f894666a3e6e98a82b12b4a623ac52cd8c2376cb6426"
+reviewed = true
+note = "new page for a meeting's timer or graph projection"
+
+[[file]]
+path = "surfaces/external_display/static/projection.js"
+sha256 = "968e8638a05a146fa3921c9deccb73b7988fd7d0a475daf33d8395e722b40f89"
+reviewed = true
+note = "new page for a meeting's timer or graph projection"
+
+[[file]]
+path = "surfaces/external_display/static/room-config.js"
+sha256 = "a67fd845d8ddcff89b71ee2f8b67e6e04d15be9d8d526e04030500fa568e95c6"
+reviewed = true
+note = "ported; comments with internal references dropped, instance wording moved to content"
+
+[[file]]
+path = "surfaces/external_display/static/room-grid.js"
+sha256 = "17c6b7d4b16cf90eca15b2ccb68127a20e5c2d4f61eb012f55abfecd37c81916"
+reviewed = true
+note = "ported; comments with internal references dropped, instance wording moved to content"
+
+[[file]]
+path = "surfaces/external_display/static/room-look-apply.js"
+sha256 = "6f223da2e5be45487c70ed06bb13330107e4a0b39bbc9f1c69aeaf34386e568c"
+reviewed = true
+note = "ported; comments with internal references dropped, instance wording moved to content"
+
+[[file]]
+path = "surfaces/external_display/static/room.html"
+sha256 = "26d3d7a80f3e4c8ce6a94ac0d75f7f7251c04afe074e15736d6f0be89dbfffd4"
+reviewed = true
+note = "ported; comments with internal references dropped, instance wording moved to content"
+
+[[file]]
+path = "surfaces/external_display/static/room.js"
+sha256 = "bf2da47d5a62fae615fb3d79e70a8e09d7ea3fe8aac50db5056fc0eaba95e918"
+reviewed = true
+note = "ported; comments with internal references dropped, instance wording moved to content"
+
+[[file]]
+path = "surfaces/external_display/static/timer.js"
+sha256 = "10a804840398e797192597b8be1a833072ebc7893eee63e8c737fd42f8413c1e"
+reviewed = true
+note = "ported; comments with internal references dropped, instance wording moved to content"
+
+[[file]]
+path = "surfaces/external_display/static/wall-config.js"
+sha256 = "1fe5c6064560eb27f70464e3269b1b60757433390d53fce2a10f4ae49dfb45f5"
+reviewed = true
+note = "ported; comments with internal references dropped, instance wording moved to content"
+
+[[file]]
+path = "surfaces/external_display/static/wall-hint-fit.js"
+sha256 = "733d888b4c2acc38cf49b908c53cad5c40a1aa5b668959dc2c8649bc70cfc2e2"
+reviewed = true
+note = "ported; comments with internal references dropped, instance wording moved to content"
+
+[[file]]
+path = "surfaces/external_display/static/wall-hint-timer.js"
+sha256 = "753155db95807c414059fcf29dbf163d8e6fdb7ed830002ce0b52c1fc623d247"
+reviewed = true
+note = "ported; comments with internal references dropped, instance wording moved to content"
+
+[[file]]
+path = "surfaces/external_display/static/wall-legend.js"
+sha256 = "94a0c2cbc34c17250579d65ef37f344e05a95bf91cd94383b00b4bf112e02fbe"
+reviewed = true
+note = "ported; comments with internal references dropped, instance wording moved to content"
+
+[[file]]
+path = "surfaces/external_display/static/wall-repel.js"
+sha256 = "7a1cda422adfdca4d87e0f4af6f491b9cc00ce3d32bdcfd73762a1b3883ad470"
+reviewed = true
+note = "ported; comments with internal references dropped, instance wording moved to content"
+
+[[file]]
+path = "surfaces/external_display/static/wall-separators.js"
+sha256 = "37d6846c550ac01e003e45da49697c1709139b110461efcb55f29b6c52c3b029"
+reviewed = true
+note = "ported; comments with internal references dropped, instance wording moved to content"
+
+[[file]]
+path = "surfaces/external_display/static/wall-sky.js"
+sha256 = "e9a1236a3c62a98fdda630009bb76cc84255cb97ae2da3516eed092ec4c42960"
+reviewed = true
+note = "ported; comments with internal references dropped, instance wording moved to content"
+
+[[file]]
+path = "surfaces/external_display/static/wall-theme.css"
+sha256 = "63d62e04259ccbc194a3bd2bca4e37ce74c76292100b4df6707b28119638c333"
+reviewed = true
+note = "ported; comments with internal references dropped, instance wording moved to content"
+
+[[file]]
+path = "surfaces/external_display/static/wall-theme.js"
+sha256 = "743c2af65031b814a52e81f1f420fb11767c0a8730478b7456b4ac6906b30082"
+reviewed = true
+note = "ported; comments with internal references dropped, instance wording moved to content"
+
+[[file]]
+path = "surfaces/external_display/static/wall-wifi.js"
+sha256 = "6e456b0371b033ce60da98f7b1a54ce5632208037799a04e28de34bc1c4b2890"
+reviewed = true
+note = "ported; comments with internal references dropped, instance wording moved to content"
+
+[[file]]
+path = "surfaces/external_display/static/wall.html"
+sha256 = "51787a96b5ab93fc9c28a6c172d96c2b5aecc9baa05e5fbd370af1ec617522d2"
+reviewed = true
+note = "ported; comments with internal references dropped, instance wording moved to content"
+
+[[file]]
+path = "surfaces/external_display/static/wall.js"
+sha256 = "913b8d62a08fcbd78c74f88fc91d8ba754d630b5ed9869a71a8cbed905dfcec4"
+reviewed = true
+note = "ported; comments with internal references dropped, instance wording moved to content"
+
+[[file]]
+path = "surfaces/external_display/static/page-layout.js"
+sha256 = "d8c2f84c30d29736096cdd161d766d9980f75887385f6336af28d488bc6658f0"
+reviewed = true
+note = "new, not ported: fetches the room's layout from /wall/layout.json once so no page keeps room geometry of its own"
+
+[[file]]
+path = "surfaces/external_display/static/token-colors.js"
+sha256 = "02963ae2157fd7aa67ceb1fa9f4ea49ecc25de0797d27b6de80eb6276c4c2b4d"
+reviewed = true
+note = "new; resolves design tokens for canvas and SVG code"
+
+[[file]]
+path = "surfaces/external_display/static/tokens.css"
+sha256 = "a9228ae4365fb915841e5049aeb885d82ab6f8246bdca2704e32b77f257b4f50"
+reviewed = true
+note = "generated by python -m surfaces.design.build --out-dir surfaces/external_display/static"

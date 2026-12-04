@@ -1,0 +1,26 @@
+{
+  "description": "Three background-discussion speakers; the board's raw model reply keeps two terms the transcript supports and drops one that is not literally said.",
+  "language": "en",
+  "steps": [
+    {"kind": "utterance", "speaker": "Ada", "text": "I think the garden should be our main term because it connects to where we grew up."},
+    {"kind": "utterance", "speaker": "Ben", "text": "Also home matters a lot, we keep returning to it."},
+    {"kind": "utterance", "speaker": "Cleo", "text": "the water keeps coming up too, but nobody really explains why."}
+  ],
+  "llm_replies": [
+    [
+      {"term": "garden", "mentions": 2, "agreement": 2,
+       "reason": "it connects to where they grew up",
+       "quote": "it connects to where we grew up",
+       "double_meaning": "", "status": "favorite", "replaces": ""},
+      {"term": "home", "mentions": 1, "agreement": 1,
+       "reason": "", "quote": "", "double_meaning": "", "status": "candidate", "replaces": ""},
+      {"term": "water", "mentions": 1, "agreement": 0,
+       "reason": "it was mentioned by the group",
+       "quote": "the water keeps coming up",
+       "double_meaning": "", "status": "candidate", "replaces": ""},
+      {"term": "robot", "mentions": 3, "agreement": 2,
+       "reason": "it was suggested as a theme",
+       "quote": "", "double_meaning": "", "status": "favorite", "replaces": ""}
+    ]
+  ]
+}

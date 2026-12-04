@@ -1,0 +1,122 @@
+{
+ "cases": [
+  {
+   "name": "reset_keeps_turn",
+   "deck": "sets",
+   "config": {
+    "start_seat": 1
+   },
+   "steps": [
+    [
+     "hello",
+     1
+    ],
+    [
+     "hello",
+     2
+    ],
+    [
+     "hello",
+     3
+    ],
+    [
+     "hello",
+     4
+    ],
+    [
+     "hello",
+     5
+    ],
+    [
+     "enter"
+    ],
+    [
+     "done"
+    ],
+    [
+     "done"
+    ],
+    [
+     "reset"
+    ],
+    [
+     "done"
+    ],
+    [
+     "done"
+    ]
+   ]
+  },
+  {
+   "name": "rewind_to_interview_start",
+   "deck": "sets",
+   "config": {
+    "start_seat": 1
+   },
+   "steps": [
+    [
+     "hello",
+     1
+    ],
+    [
+     "hello",
+     2
+    ],
+    [
+     "hello",
+     3
+    ],
+    [
+     "enter"
+    ],
+    [
+     "done"
+    ],
+    [
+     "done"
+    ],
+    [
+     "rewind",
+     false
+    ],
+    [
+     "start"
+    ],
+    [
+     "done"
+    ]
+   ]
+  },
+  {
+   "name": "rewind_into_role_finding",
+   "deck": "sets",
+   "config": {
+    "start_seat": 1
+   },
+   "steps": [
+    [
+     "hello",
+     1
+    ],
+    [
+     "hello",
+     2
+    ],
+    [
+     "hello",
+     3
+    ],
+    [
+     "enter"
+    ],
+    [
+     "done"
+    ],
+    [
+     "rewind",
+     true
+    ]
+   ]
+  }
+ ]
+}

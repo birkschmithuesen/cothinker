@@ -1,0 +1,132 @@
+{
+ "cases": [
+  {
+   "name": "mid_turn",
+   "deck": "sets",
+   "config": {
+    "start_seat": 1
+   },
+   "steps": [
+    [
+     "hello",
+     1
+    ],
+    [
+     "hello",
+     2
+    ],
+    [
+     "hello",
+     3
+    ],
+    [
+     "hello",
+     4
+    ],
+    [
+     "hello",
+     5
+    ],
+    [
+     "enter"
+    ],
+    [
+     "pass"
+    ],
+    [
+     "pass"
+    ],
+    [
+     "done"
+    ],
+    [
+     "pass"
+    ]
+   ]
+  },
+  {
+   "name": "with_gaps",
+   "deck": "sets",
+   "config": {
+    "start_seat": 1
+   },
+   "steps": [
+    [
+     "hello",
+     2
+    ],
+    [
+     "hello",
+     4
+    ],
+    [
+     "hello",
+     5
+    ],
+    [
+     "enter"
+    ],
+    [
+     "pass"
+    ],
+    [
+     "pass"
+    ],
+    [
+     "pass"
+    ],
+    [
+     "pass"
+    ]
+   ]
+  },
+  {
+   "name": "interview_ends_on_last_pass",
+   "deck": "sets",
+   "config": {
+    "start_seat": 1,
+    "laps": 1
+   },
+   "steps": [
+    [
+     "hello",
+     1
+    ],
+    [
+     "hello",
+     2
+    ],
+    [
+     "hello",
+     3
+    ],
+    [
+     "hello",
+     4
+    ],
+    [
+     "hello",
+     5
+    ],
+    [
+     "enter"
+    ],
+    [
+     "pass"
+    ],
+    [
+     "pass"
+    ],
+    [
+     "pass"
+    ],
+    [
+     "pass"
+    ],
+    [
+     "pass"
+    ]
+   ]
+  }
+ ]
+}

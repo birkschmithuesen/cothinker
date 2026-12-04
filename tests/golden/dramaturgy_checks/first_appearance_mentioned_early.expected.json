@@ -1,0 +1,8 @@
+[
+  {
+    "check": "first_appearance",
+    "severity": "suspicion",
+    "scene": 10,
+    "text": "Timo is already named in scene 10, but only speaks for the first time in scene 11 -- check whether it's explained there how we already know them."
+  }
+]

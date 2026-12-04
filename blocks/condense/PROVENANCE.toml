@@ -1,0 +1,51 @@
+# Provenance of imported prompt files under blocks/condense/prompts/.
+# Each entry: path (repo-relative), sha256 (hex), reviewed (bool), note (generic description of
+# anything removed into instance content). tests/test_public_text_hygiene.py enforces this file.
+
+[[file]]
+path = "blocks/condense/prompts/discussion_eval.en.md"
+sha256 = "a981b4c27899454d4ac2ad031c48f3f31860773c46b78f1f9257a209ffa3e48c"
+reviewed = true
+note = "ported unchanged from the one-day format's production discussion evaluator prompt"
+
+[[file]]
+path = "blocks/condense/prompts/feedback_eval.en.md"
+sha256 = "23c8d3b8a412f8ac1ea2f1d2b41430169abc8caa603f9485b060064b9d5b5a1f"
+reviewed = true
+note = "ported unchanged from the one-day format's production feedback evaluator prompt"
+
+[[file]]
+path = "blocks/condense/prompts/interview.en.md"
+sha256 = "5bb8763dc43bad7515a3ebe0b2d71c0789891f83410c4ab1a896fc71441a9447"
+reviewed = true
+note = "adapted from the previous long-format application's interview condenser prompt to this repo's schema"
+
+[[file]]
+path = "blocks/condense/prompts/interview.de.md"
+sha256 = "c71c39e44df6be17df24f27d8f42f48bf31ed5a53ca03f060b340da41f3cf916"
+reviewed = true
+note = "adapted from the previous long-format application's interview condenser prompt to this repo's schema"
+
+[[file]]
+path = "blocks/condense/prompts/phase_summary.en.md"
+sha256 = "f7cc32ff3a67a210496929c0bd23cd86e1e0cd97f21dddcc15658e36a55c15cc"
+reviewed = true
+note = "adapted from the previous long-format application's end-of-phase summary prompt to this repo's schema"
+
+[[file]]
+path = "blocks/condense/prompts/phase_summary.de.md"
+sha256 = "e96fb98250186f58e3563cf1e94f5f46ff68c86682689818e74371885df10fc4"
+reviewed = true
+note = "adapted from the previous long-format application's end-of-phase summary prompt to this repo's schema"
+
+[[file]]
+path = "blocks/condense/prompts/discussion_summary.en.md"
+sha256 = "11c8669b1e11c50b923531e205058b57786c8387fff9902461d041ad94f1bd4d"
+reviewed = true
+note = "adapted from the previous long-format application's end-of-discussion summary prompt to this repo's schema"
+
+[[file]]
+path = "blocks/condense/prompts/discussion_summary.de.md"
+sha256 = "e685dcde891491249122c916fce867c5d0bb3795f42ea2481884b895f9009c2c"
+reviewed = true
+note = "adapted from the previous long-format application's end-of-discussion summary prompt to this repo's schema"

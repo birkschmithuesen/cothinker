@@ -1,0 +1,509 @@
+{
+ "cases": {
+  "locked_until_go": {
+   "steps": [
+    {
+     "op": [
+      "hello",
+      1
+     ],
+     "emitted": [
+      {
+       "type": "start_lock",
+       "payload": {
+        "locked": true
+       }
+      },
+      {
+       "type": "seats",
+       "payload": {
+        "connected": [
+         1
+        ],
+        "ring_size": 5,
+        "objects": [
+         "a brass key",
+         "a folded map",
+         "a clay cup",
+         "a red thread",
+         "a small bell"
+        ],
+        "icons": [
+         "object-0",
+         "object-1",
+         "object-2",
+         "object-3",
+         "object-4"
+        ],
+        "start_seat": 1,
+        "names": [
+         "Ada",
+         "Ben",
+         "Cleo",
+         "Dev",
+         "Eli"
+        ],
+        "ever_logged_in": [
+         true,
+         false,
+         false,
+         false,
+         false
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "op": [
+      "hello",
+      2
+     ],
+     "emitted": [
+      {
+       "type": "start_lock",
+       "payload": {
+        "locked": true
+       }
+      },
+      {
+       "type": "seats",
+       "payload": {
+        "connected": [
+         1,
+         2
+        ],
+        "ring_size": 5,
+        "objects": [
+         "a brass key",
+         "a folded map",
+         "a clay cup",
+         "a red thread",
+         "a small bell"
+        ],
+        "icons": [
+         "object-0",
+         "object-1",
+         "object-2",
+         "object-3",
+         "object-4"
+        ],
+        "start_seat": 1,
+        "names": [
+         "Ada",
+         "Ben",
+         "Cleo",
+         "Dev",
+         "Eli"
+        ],
+        "ever_logged_in": [
+         true,
+         true,
+         false,
+         false,
+         false
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "op": [
+      "hello",
+      3
+     ],
+     "emitted": [
+      {
+       "type": "start_lock",
+       "payload": {
+        "locked": true
+       }
+      },
+      {
+       "type": "seats",
+       "payload": {
+        "connected": [
+         1,
+         2,
+         3
+        ],
+        "ring_size": 5,
+        "objects": [
+         "a brass key",
+         "a folded map",
+         "a clay cup",
+         "a red thread",
+         "a small bell"
+        ],
+        "icons": [
+         "object-0",
+         "object-1",
+         "object-2",
+         "object-3",
+         "object-4"
+        ],
+        "start_seat": 1,
+        "names": [
+         "Ada",
+         "Ben",
+         "Cleo",
+         "Dev",
+         "Eli"
+        ],
+        "ever_logged_in": [
+         true,
+         true,
+         true,
+         false,
+         false
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "op": [
+      "enter"
+     ],
+     "emitted": [
+      {
+       "type": "start_lock",
+       "payload": {
+        "locked": false
+       }
+      }
+     ]
+    },
+    {
+     "op": [
+      "gone",
+      2
+     ],
+     "emitted": [
+      {
+       "type": "seats",
+       "payload": {
+        "connected": [
+         1,
+         3
+        ],
+        "ring_size": 5,
+        "objects": [
+         "a brass key",
+         "a folded map",
+         "a clay cup",
+         "a red thread",
+         "a small bell"
+        ],
+        "icons": [
+         "object-0",
+         "object-1",
+         "object-2",
+         "object-3",
+         "object-4"
+        ],
+        "start_seat": null,
+        "names": [
+         "Ada",
+         "Ben",
+         "Cleo",
+         "Dev",
+         "Eli"
+        ],
+        "ever_logged_in": [
+         true,
+         true,
+         true,
+         false,
+         false
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "op": [
+      "hello",
+      2
+     ],
+     "emitted": [
+      {
+       "type": "start_lock",
+       "payload": {
+        "locked": false
+       }
+      },
+      {
+       "type": "seats",
+       "payload": {
+        "connected": [
+         1,
+         2,
+         3
+        ],
+        "ring_size": 5,
+        "objects": [
+         "a brass key",
+         "a folded map",
+         "a clay cup",
+         "a red thread",
+         "a small bell"
+        ],
+        "icons": [
+         "object-0",
+         "object-1",
+         "object-2",
+         "object-3",
+         "object-4"
+        ],
+        "start_seat": null,
+        "names": [
+         "Ada",
+         "Ben",
+         "Cleo",
+         "Dev",
+         "Eli"
+        ],
+        "ever_logged_in": [
+         true,
+         true,
+         true,
+         false,
+         false
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "op": [
+      "hello",
+      4
+     ],
+     "emitted": [
+      {
+       "type": "start_lock",
+       "payload": {
+        "locked": false
+       }
+      },
+      {
+       "type": "seats",
+       "payload": {
+        "connected": [
+         1,
+         2,
+         3,
+         4
+        ],
+        "ring_size": 5,
+        "objects": [
+         "a brass key",
+         "a folded map",
+         "a clay cup",
+         "a red thread",
+         "a small bell"
+        ],
+        "icons": [
+         "object-0",
+         "object-1",
+         "object-2",
+         "object-3",
+         "object-4"
+        ],
+        "start_seat": null,
+        "names": [
+         "Ada",
+         "Ben",
+         "Cleo",
+         "Dev",
+         "Eli"
+        ],
+        "ever_logged_in": [
+         true,
+         true,
+         true,
+         true,
+         false
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "open_from_start": {
+   "steps": [
+    {
+     "op": [
+      "hello",
+      5
+     ],
+     "emitted": [
+      {
+       "type": "start_lock",
+       "payload": {
+        "locked": false
+       }
+      },
+      {
+       "type": "seats",
+       "payload": {
+        "connected": [
+         5
+        ],
+        "ring_size": 5,
+        "objects": [
+         "a brass key",
+         "a folded map",
+         "a clay cup",
+         "a red thread",
+         "a small bell"
+        ],
+        "icons": [
+         "object-0",
+         "object-1",
+         "object-2",
+         "object-3",
+         "object-4"
+        ],
+        "start_seat": 5,
+        "names": [
+         "Ada",
+         "Ben",
+         "Cleo",
+         "Dev",
+         "Eli"
+        ],
+        "ever_logged_in": [
+         false,
+         false,
+         false,
+         false,
+         true
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "op": [
+      "hello",
+      3
+     ],
+     "emitted": [
+      {
+       "type": "start_lock",
+       "payload": {
+        "locked": false
+       }
+      },
+      {
+       "type": "seats",
+       "payload": {
+        "connected": [
+         3,
+         5
+        ],
+        "ring_size": 5,
+        "objects": [
+         "a brass key",
+         "a folded map",
+         "a clay cup",
+         "a red thread",
+         "a small bell"
+        ],
+        "icons": [
+         "object-0",
+         "object-1",
+         "object-2",
+         "object-3",
+         "object-4"
+        ],
+        "start_seat": 3,
+        "names": [
+         "Ada",
+         "Ben",
+         "Cleo",
+         "Dev",
+         "Eli"
+        ],
+        "ever_logged_in": [
+         false,
+         false,
+         true,
+         false,
+         true
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "op": [
+      "enter"
+     ],
+     "emitted": []
+    },
+    {
+     "op": [
+      "done"
+     ],
+     "emitted": []
+    },
+    {
+     "op": [
+      "gone",
+      5
+     ],
+     "emitted": [
+      {
+       "type": "seats",
+       "payload": {
+        "connected": [
+         3
+        ],
+        "ring_size": 5,
+        "objects": [
+         "a brass key",
+         "a folded map",
+         "a clay cup",
+         "a red thread",
+         "a small bell"
+        ],
+        "icons": [
+         "object-0",
+         "object-1",
+         "object-2",
+         "object-3",
+         "object-4"
+        ],
+        "start_seat": null,
+        "names": [
+         "Ada",
+         "Ben",
+         "Cleo",
+         "Dev",
+         "Eli"
+        ],
+        "ever_logged_in": [
+         false,
+         false,
+         true,
+         false,
+         true
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "op": [
+      "done"
+     ],
+     "emitted": []
+    }
+   ]
+  }
+ }
+}

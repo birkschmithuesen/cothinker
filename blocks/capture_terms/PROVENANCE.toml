@@ -1,0 +1,9 @@
+# Provenance of imported prompt files under blocks/capture_terms/prompts/.
+# Each entry: path (repo-relative), sha256 (hex), reviewed (bool), note (generic description of
+# anything removed or renamed). tests/test_public_text_hygiene.py enforces this file.
+
+[[file]]
+path = "blocks/capture_terms/prompts/board.en.md"
+sha256 = "4bce49ccb48a713f13ccb785be017afd8d722bc913b5e1424e19755770a3fa16"
+reviewed = true
+note = "field names updated to match this port's schema (term, mentions, agreement, reason, quote, double_meaning, status, replaces); otherwise unchanged from the previous long-format application's English board prompt"

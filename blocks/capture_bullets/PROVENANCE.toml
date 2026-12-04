@@ -1,0 +1,45 @@
+# Provenance of imported prompt files under blocks/capture_bullets/prompts/.
+# Each entry: path (repo-relative), sha256 (hex), reviewed (bool), note (generic description of
+# anything removed into instance content). tests/test_public_text_hygiene.py enforces this file.
+
+[[file]]
+path = "blocks/capture_bullets/prompts/notes_live.md"
+sha256 = "e343620fb03ed0b3fac27200927340096cab4508123f89d5484152ef2b0df16c"
+reviewed = true
+note = "example answers are invented theatre-workshop text, not real interview material"
+
+[[file]]
+path = "blocks/capture_bullets/prompts/notes_live.en.md"
+sha256 = "b1768e29cd9fac23b09f18f8d7609e1dac0e0a3132ec9c175f114ef28957463b"
+reviewed = true
+note = "example answers are invented theatre-workshop text, not real interview material"
+
+[[file]]
+path = "blocks/capture_bullets/prompts/notes_final.md"
+sha256 = "7940349c00043fcfff8b7217a745cd90742f46ab9f1b877a8b99c42ee6ea9307"
+reviewed = true
+note = "example answers are invented theatre-workshop text, not real interview material"
+
+[[file]]
+path = "blocks/capture_bullets/prompts/notes_final.en.md"
+sha256 = "e9cae62c0506521e38531e47a17c463e6019c20748e86050c0b091ce765e552f"
+reviewed = true
+note = "example answers are invented theatre-workshop text, not real interview material"
+
+[[file]]
+path = "blocks/capture_bullets/prompts/echo.md"
+sha256 = "14d2e2f347ddb06383bc828f801cfc1b1381435a347f367ffbbbe5208a6738d0"
+reviewed = true
+note = "generic instruction text, no example transcript"
+
+[[file]]
+path = "blocks/capture_bullets/prompts/echo.en.md"
+sha256 = "449c05198df729d3e628a021843cd3d09e6e36c91d64ed28b09aa97fd1ebf7c8"
+reviewed = true
+note = "generic instruction text, no example transcript"
+
+[[file]]
+path = "blocks/capture_bullets/prompts/mishear_rule.en.md"
+sha256 = "2843a80afb8379346fd8e01b3daaaa9f197315eb0361214f74983bd0bdc5f526"
+reviewed = true
+note = "generic instruction text, no example transcript"

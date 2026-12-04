@@ -1,0 +1,50 @@
+{
+  "user_message": "Current question: where: Where does the story take place?\n\nStatus of all questions:\n- where: Where does the story take place? -> open\n- who: Who is in it? -> Ada and Ben\n\nWhat the group said during this slot:\nBen says it happens in Cleo's old theatre.\n\nContext of the discussion before (for understanding references only):\nEarlier, Ada mentioned the group wanted a backstage setting.",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "answer": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "revise": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "answer": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "answer"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "answer",
+      "revise"
+    ],
+    "additionalProperties": false
+  },
+  "results": [
+    {
+      "ok": true,
+      "answer": "Cleo's old theatre, backstage",
+      "revise": []
+    },
+    {
+      "ok": false,
+      "answer": null,
+      "revise": []
+    }
+  ]
+}

@@ -20,7 +20,45 @@ The checks run in code, not in the prompt:
 The block sees the model only as `shared.llm.LlmPort` (`ctx.llm`) and the
 session language as `ctx.language`.
 
-Events consumed:
+`config["mode"]` picks one of three modes (default `"minutes"`, the
+original behaviour below, used by the meeting template):
+
+  * `"minutes"`: per-topic condensation, as described below. Unchanged.
+  * `"discussion"` (the one-day format): tracks the seven W-words
+    (who/what/where/when/why/what_for/how) of a table's spoken discussion
+    across live turns (`blocks.condense.discussion`'s confirm/reject/new/
+    replace state machine). Consumes `segment` turns (buffered), `tick`
+    (a sweep every `config["sweep_every_s"]` seconds, default 30, while
+    turns are buffered) and `action` with `intent_id == "desk:evaluate"`
+    (an immediate sweep, bypassing the schedule). Each sweep sends the
+    buffered turns plus the current W-state to the model, applies the ops
+    it returns, and emits the W-rows (`blocks.condense.discussion.
+    rows_for_display`) as a `condense:discussion` artefact and a
+    `block_output` `{"condensed": {"mode": "discussion", "points": [...]}}`.
+    The wall term board (naming/merging/renaming wall terms) is out of
+    scope here and is not tracked.
+  * `"feedback"` (the one-day format's feedback round): the same `segment`/
+    `tick`/`desk:evaluate` triggers, but extracts feedback points from the
+    buffered turns with `blocks.condense.feedback.extract_points` (rules
+    only: deterministic, no model call) and emits a `condense:feedback`
+    artefact and a `block_output` `{"condensed": {"mode": "feedback",
+    "points": [...]}}`.
+  * `"interview"` (the long format): the same `segment`/`tick`/
+    `desk:evaluate` triggers, buffering the interview's turns and running
+    `blocks.condense.interview.condense_interview` on them, emitting a
+    `condense:interview` artefact and a `block_output` `{"condensed":
+    {"mode": "interview", "summary": str, "findings": [{"topic", "short",
+    "quote"}]}}`.
+  * `"phase-summary"` (the long format): the same triggers, buffering
+    turns since the phase or discussion started and running
+    `blocks.condense.phase_summary.summarize_phase` (default) or
+    `summarize_discussion` (`config["phase_summary_kind"] == "discussion"`)
+    on them, emitting a `condense:phase-summary` artefact and a
+    `block_output` `{"condensed": {"mode": "phase-summary", "text": str}}`.
+    `config["heading"]` (default `"Summary:"`) is the phase heading passed
+    to `summarize_phase`; unused for the discussion kind.
+
+Events consumed (mode `"minutes"`):
   * `segment`      payload {"id", "text", ...}: buffered for the open topic.
   * `block_output` payload {"topic": {"id": str, "title": str, "closed"?: bool}}:
     a topic event opens that topic; the previously open topic (or, with
@@ -44,6 +82,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Mapping, Optional, Sequence
 
+from blocks.condense import discussion as disc
+from blocks.condense import feedback as fb
+from blocks.condense import interview as interview_mod
+from blocks.condense import phase_summary as ps
 from blocks.condense.coverage import missing_topics, parse_reply
 from blocks.condense.quotes import verbatim_quotes
 from shared.blocks import BLOCK_API_VERSION, BlockContext
@@ -54,6 +96,8 @@ from shared.surface import ViewIntent
 
 DEFAULT_PROMPT = "prompts/condense.{lang}.md"
 _TEMPLATE_DIR = Path(__file__).resolve().parents[2] / "templates" / "reflect"
+_MODE_PROMPTS_DIR = Path(__file__).resolve().parent / "prompts"
+DEFAULT_SWEEP_EVERY_S = 30.0
 
 
 @dataclass(frozen=True)
@@ -136,21 +180,77 @@ class CondenseBlock:
         self._system: Optional[str] = None
         self._open: Optional[dict] = None
         self._segments: list = []
+        self._mode: str = "minutes"
+        self._disc_state: Optional[dict] = None
+        self._buffered_turns: list = []
+        self._feedback_rows: list = []
+        self._sweep_every_s: float = DEFAULT_SWEEP_EVERY_S
+        self._last_sweep_at: float = 0.0
+        self._interview_segments: list = []
+        self._phase_segments: list = []
+        self._phase_summary_kind: str = "phase"
+        self._phase_heading: str = "Summary:"
+        self._summary_of: Optional[str] = None
+        self._in_summary_phase: bool = True
 
     def start(self, ctx: BlockContext, config: Mapping[str, object]) -> None:
         """`config["prompt"]` (template.toml) is the prompt path with a `{lang}`
         placeholder, relative to `config["template_dir"]` (default: the
-        repository's templates/reflect)."""
+        repository's templates/reflect). `config["mode"]`: see module
+        docstring; `config["sweep_every_s"]` applies to `"discussion"`/
+        `"feedback"` only."""
         self._ctx = ctx
-        template_dir = config.get("template_dir")
-        self._system = load_prompt(
-            ctx.language, str(config.get("prompt", DEFAULT_PROMPT)),
-            Path(template_dir) if template_dir else None)
-        self._open, self._segments = None, []
+        self._mode = str(config.get("mode", "minutes"))
+        if self._mode == "minutes":
+            template_dir = config.get("template_dir")
+            self._system = load_prompt(
+                ctx.language, str(config.get("prompt", DEFAULT_PROMPT)),
+                Path(template_dir) if template_dir else None)
+            self._open, self._segments = None, []
+        elif self._mode == "discussion":
+            self._system = (_MODE_PROMPTS_DIR / "discussion_eval.en.md").read_text(encoding="utf-8")
+            self._disc_state = disc.new_state()
+            self._buffered_turns = []
+            self._sweep_every_s = float(config.get("sweep_every_s", DEFAULT_SWEEP_EVERY_S))
+            self._last_sweep_at = ctx.clock()
+        elif self._mode == "feedback":
+            self._feedback_rows = []
+            self._sweep_every_s = float(config.get("sweep_every_s", DEFAULT_SWEEP_EVERY_S))
+            self._last_sweep_at = ctx.clock()
+        elif self._mode == "interview":
+            self._system = interview_mod.load_prompt(ctx.language)
+            self._interview_segments = []
+            self._sweep_every_s = float(config.get("sweep_every_s", DEFAULT_SWEEP_EVERY_S))
+            self._last_sweep_at = ctx.clock()
+        elif self._mode == "phase-summary":
+            self._phase_summary_kind = str(config.get("phase_summary_kind", "phase"))
+            self._phase_heading = str(config.get("heading", "Summary:"))
+            self._system = (ps.load_discussion_prompt(ctx.language)
+                            if self._phase_summary_kind == "discussion"
+                            else ps.load_phase_prompt(ctx.language))
+            self._phase_segments = []
+            summary_of = config.get("summary_of")
+            self._summary_of = str(summary_of) if summary_of else None
+            self._in_summary_phase = True
+            self._sweep_every_s = float(config.get("sweep_every_s", DEFAULT_SWEEP_EVERY_S))
+            self._last_sweep_at = ctx.clock()
+        else:
+            raise ValueError(f"condense: unknown mode {self._mode!r}")
         if ctx.llm is None:                    # e.g. no API key: make it visible
             self._trace("condense_no_llm", {})
 
     def on_event(self, ev: CoreEvent) -> Sequence[CoreEvent]:
+        if self._mode == "discussion":
+            return self._on_discussion_event(ev)
+        if self._mode == "feedback":
+            return self._on_feedback_event(ev)
+        if self._mode == "interview":
+            return self._on_interview_event(ev)
+        if self._mode == "phase-summary":
+            return self._on_phase_summary_event(ev)
+        return self._on_minutes_event(ev)
+
+    def _on_minutes_event(self, ev: CoreEvent) -> Sequence[CoreEvent]:
         if ev.kind == "segment":
             if self._open is not None and str(ev.payload.get("text", "")).strip():
                 self._segments.append({"id": ev.payload.get("id"), "text": str(ev.payload["text"])})
@@ -171,6 +271,131 @@ class CondenseBlock:
             return ()
         segments, self._segments = self._segments, []
         return self._condense_topic(done, segments)
+
+    def _due(self, now: float) -> bool:
+        return now - self._last_sweep_at >= self._sweep_every_s
+
+    def _on_discussion_event(self, ev: CoreEvent) -> Sequence[CoreEvent]:
+        if ev.kind == "segment":
+            text = str(ev.payload.get("text", "")).strip()
+            if text:
+                speaker = ev.payload.get("speaker")
+                self._buffered_turns.append(f"{speaker}: {text}" if speaker else text)
+            return ()
+        if ev.kind == "tick" and self._buffered_turns and self._due(ev.payload.get("at", self._ctx.clock())):
+            return self._evaluate_discussion(ev.payload.get("at", self._ctx.clock()))
+        if (ev.kind == "action" and ev.payload.get("intent_id") == "desk:evaluate"
+                and self._buffered_turns):
+            return self._evaluate_discussion(self._ctx.clock())
+        return ()
+
+    def _evaluate_discussion(self, now: float) -> Sequence[CoreEvent]:
+        ctx = self._ctx
+        turns, self._buffered_turns = self._buffered_turns, []
+        self._last_sweep_at = now
+        user = disc.build_user("turn", self._disc_state, turn_texts=turns)
+        try:
+            raw = ctx.llm.complete(self._system, user)
+        except Exception as e:  # noqa: BLE001 -- LLM failure: emit nothing
+            self._trace("condense_llm_failed", {"mode": "discussion", "kind": type(e).__name__})
+            return ()
+        for op in disc.parse_ops(raw):
+            disc.apply_op(self._disc_state, op["w"], op["op"], op["answer"], replaces=op.get("replaces"))
+        points = [disc.row_to_payload(r) for r in disc.rows_for_display(self._disc_state)]
+        ctx.emit(ViewIntent(id="condense:discussion", block=self.id, kind="artefact",
+                            audience="room", payload={"mode": "discussion", "points": points}))
+        return (CoreEvent("block_output", {"from": self.id, "condensed": {
+            "mode": "discussion", "points": points}}),)
+
+    def _on_feedback_event(self, ev: CoreEvent) -> Sequence[CoreEvent]:
+        if ev.kind == "segment":
+            text = str(ev.payload.get("text", "")).strip()
+            if text:
+                self._feedback_rows.append({"text": text, "person": ev.payload.get("speaker")})
+            return ()
+        if ev.kind == "tick" and self._feedback_rows and self._due(ev.payload.get("at", self._ctx.clock())):
+            return self._evaluate_feedback(ev.payload.get("at", self._ctx.clock()))
+        if (ev.kind == "action" and ev.payload.get("intent_id") == "desk:evaluate"
+                and self._feedback_rows):
+            return self._evaluate_feedback(self._ctx.clock())
+        return ()
+
+    def _evaluate_feedback(self, now: float) -> Sequence[CoreEvent]:
+        ctx = self._ctx
+        rows, self._feedback_rows = self._feedback_rows, []
+        self._last_sweep_at = now
+        points = fb.extract_points(rows)
+        ctx.emit(ViewIntent(id="condense:feedback", block=self.id, kind="artefact",
+                            audience="room", payload={"mode": "feedback", "points": points}))
+        return (CoreEvent("block_output", {"from": self.id, "condensed": {
+            "mode": "feedback", "points": points}}),)
+
+    def _on_interview_event(self, ev: CoreEvent) -> Sequence[CoreEvent]:
+        if ev.kind == "segment":
+            text = str(ev.payload.get("text", "")).strip()
+            if text:
+                self._interview_segments.append({"id": ev.payload.get("id"), "text": text})
+            return ()
+        if ev.kind == "tick" and self._interview_segments and self._due(ev.payload.get("at", self._ctx.clock())):
+            return self._evaluate_interview(ev.payload.get("at", self._ctx.clock()))
+        if (ev.kind == "action" and ev.payload.get("intent_id") == "desk:evaluate"
+                and self._interview_segments):
+            return self._evaluate_interview(self._ctx.clock())
+        return ()
+
+    def _evaluate_interview(self, now: float) -> Sequence[CoreEvent]:
+        ctx = self._ctx
+        segments, self._interview_segments = self._interview_segments, []
+        self._last_sweep_at = now
+        try:
+            res = interview_mod.condense_interview(segments, ctx.language, ctx.llm, system=self._system,
+                                                   log=lambda event: self._trace(event, {}))
+        except Exception as e:  # noqa: BLE001 -- LLM failure: emit nothing
+            self._trace("condense_llm_failed", {"mode": "interview", "kind": type(e).__name__})
+            return ()
+        findings = [{"topic": f.topic, "short": f.short, "quote": f.quote} for f in res.findings]
+        ctx.emit(ViewIntent(id="condense:interview", block=self.id, kind="artefact", audience="room",
+                            payload={"mode": "interview", "summary": res.summary, "findings": findings}))
+        return (CoreEvent("block_output", {"from": self.id, "condensed": {
+            "mode": "interview", "summary": res.summary, "findings": findings}}),)
+
+    def _on_phase_summary_event(self, ev: CoreEvent) -> Sequence[CoreEvent]:
+        if ev.kind == "phase" and self._summary_of is not None:
+            leaving = ev.payload.get("from") == self._summary_of
+            self._in_summary_phase = ev.payload.get("to") == self._summary_of
+            if leaving and self._phase_segments:
+                return self._evaluate_phase_summary(self._ctx.clock())
+            return ()
+        if ev.kind == "segment":
+            text = str(ev.payload.get("text", "")).strip()
+            if text and self._in_summary_phase:
+                self._phase_segments.append({"id": ev.payload.get("id"), "text": text})
+            return ()
+        if ev.kind == "tick" and self._phase_segments and self._due(ev.payload.get("at", self._ctx.clock())):
+            return self._evaluate_phase_summary(ev.payload.get("at", self._ctx.clock()))
+        if (ev.kind == "action" and ev.payload.get("intent_id") == "desk:evaluate"
+                and self._phase_segments):
+            return self._evaluate_phase_summary(self._ctx.clock())
+        return ()
+
+    def _evaluate_phase_summary(self, now: float) -> Sequence[CoreEvent]:
+        ctx = self._ctx
+        segments, self._phase_segments = self._phase_segments, []
+        self._last_sweep_at = now
+        try:
+            if self._phase_summary_kind == "discussion":
+                text = ps.summarize_discussion(segments, ctx.language, ctx.llm, system=self._system,
+                                               log=lambda event: self._trace(event, {}))
+            else:
+                text = ps.summarize_phase(segments, ctx.language, ctx.llm, self._phase_heading,
+                                          system=self._system, log=lambda event: self._trace(event, {}))
+        except Exception as e:  # noqa: BLE001 -- LLM failure: emit nothing
+            self._trace("condense_llm_failed", {"mode": "phase-summary", "kind": type(e).__name__})
+            return ()
+        ctx.emit(ViewIntent(id="condense:phase-summary", block=self.id, kind="artefact", audience="room",
+                            payload={"mode": "phase-summary", "text": text}))
+        return (CoreEvent("block_output", {"from": self.id, "condensed": {
+            "mode": "phase-summary", "text": text}}),)
 
     def stop(self) -> None:
         self._ctx = None

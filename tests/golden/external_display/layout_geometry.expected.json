@@ -1,0 +1,525 @@
+{
+ "author_term_pos": [
+  [
+   0.2795708256232442,
+   0.5
+  ],
+  [
+   0.28031353035882023,
+   0.5
+  ],
+  [
+   0.2352145871883779,
+   0.30086374570406244
+  ],
+  [
+   0.23484323482058989,
+   0.29586221341765206
+  ]
+ ],
+ "circle_seats": {
+  "10.0": [
+   {
+    "u": 0.027778,
+    "v": 0.425
+   },
+   {
+    "u": 0.038345,
+    "v": 0.511373
+   },
+   {
+    "u": 0.034309,
+    "v": 0.651127
+   },
+   {
+    "u": 0.021247,
+    "v": 0.651127
+   },
+   {
+    "u": 0.01721,
+    "v": 0.511373
+   }
+  ],
+  "120.5": [
+   {
+    "u": 0.334722,
+    "v": 0.425
+   },
+   {
+    "u": 0.34529,
+    "v": 0.511373
+   },
+   {
+    "u": 0.341253,
+    "v": 0.651127
+   },
+   {
+    "u": 0.328191,
+    "v": 0.651127
+   },
+   {
+    "u": 0.324155,
+    "v": 0.511373
+   }
+  ],
+  "200.25": [
+   {
+    "u": 0.55625,
+    "v": 0.425
+   },
+   {
+    "u": 0.566817,
+    "v": 0.511373
+   },
+   {
+    "u": 0.562781,
+    "v": 0.651127
+   },
+   {
+    "u": 0.549719,
+    "v": 0.651127
+   },
+   {
+    "u": 0.545683,
+    "v": 0.511373
+   }
+  ],
+  "359.0": [
+   {
+    "u": 0.997222,
+    "v": 0.425
+   },
+   {
+    "u": 0.00779,
+    "v": 0.511373
+   },
+   {
+    "u": 0.003753,
+    "v": 0.651127
+   },
+   {
+    "u": 0.990691,
+    "v": 0.651127
+   },
+   {
+    "u": 0.986655,
+    "v": 0.511373
+   }
+  ]
+ },
+ "exclusion_zones_m": {
+  "back": [
+   [
+    3.4,
+    4.6
+   ]
+  ],
+  "front": [],
+  "left": [
+   [
+    0.0,
+    1.2
+   ]
+  ],
+  "right": []
+ },
+ "fixed_min_gap_deg": {
+  "1": 25.0,
+  "2": 32.0,
+  "3": 32.0,
+  "4": 25.0,
+  "5": 32.0,
+  "6": 32.0
+ },
+ "group_anchor_deg": {
+  "1": 40.0,
+  "2": 96.0,
+  "3": 128.0,
+  "4": 232.00000000000003,
+  "5": 288.0,
+  "6": 320.0
+ },
+ "group_anchor_m": {
+  "1": [
+   "front",
+   5.0
+  ],
+  "2": [
+   "right",
+   4.0
+  ],
+  "3": [
+   "right",
+   8.0
+  ],
+  "4": [
+   "back",
+   6.0
+  ],
+  "5": [
+   "left",
+   5.0
+  ],
+  "6": [
+   "left",
+   9.0
+  ]
+ },
+ "hint_line_pos": {
+  "back": {
+   "u": 0.613556,
+   "v": 0.15
+  },
+  "front": {
+   "u": 0.088889,
+   "v": 0.15
+  },
+  "left": {
+   "u": 0.844444,
+   "v": 0.15
+  },
+  "right": {
+   "u": 0.344444,
+   "v": 0.15
+  }
+ },
+ "home_angles": {
+  "01": 40.0,
+  "02": 96.0,
+  "03": 128.0,
+  "04": 232.00000000000003,
+  "05": 288.0,
+  "06": 320.0
+ },
+ "repel": [
+  [
+   "back",
+   3.0,
+   3.0
+  ],
+  [
+   "back",
+   3.6,
+   3.39
+  ],
+  [
+   "back",
+   4.4,
+   4.609999999999999
+  ],
+  [
+   "back",
+   4.2,
+   4.609999999999999
+  ],
+  [
+   "left",
+   0.5,
+   -0.01
+  ],
+  [
+   "left",
+   0.7,
+   1.21
+  ],
+  [
+   "front",
+   4.0,
+   4.0
+  ]
+ ],
+ "ring_homes_even": {
+  "01": 0.0,
+  "02": 90.0,
+  "03": 180.0,
+  "04": 270.0
+ },
+ "room_look_default": {
+  "BIG_RING_A_M": null,
+  "BIG_RING_BAND_WIDTH_M": null,
+  "BIG_RING_BRIGHTNESS": null,
+  "BIG_RING_B_M": null,
+  "BIG_RING_CORE_COLOR": null,
+  "BIG_RING_EDGE_COLOR": null,
+  "BIG_RING_FADE_IN_S": null,
+  "BIG_RING_FEATHER_M": null,
+  "BIG_RING_INNER_FILL_FACTOR": null,
+  "BIG_RING_INNER_FILL_FACTOR_Q8": null,
+  "CHAIR_MARK_BRIGHTNESS": null,
+  "CHAIR_MARK_FEATHER_CM": null,
+  "CHAIR_MARK_HEIGHT_CM": null,
+  "CHAIR_MARK_WIDTH_CM": null,
+  "CHAIR_R_M": null,
+  "CLOUD_WIDTH_FACTOR": null,
+  "EDGE_PERSON_OPACITY_FACTOR": null,
+  "EDGE_PERSON_WIDTH_FACTOR": null,
+  "EDGE_THEME_OPACITY_FACTOR": null,
+  "EDGE_THEME_WIDTH_FACTOR": null,
+  "FB_BIG_RING_BRIGHTNESS": null,
+  "FB_BIG_RING_INNER_FILL_FACTOR": null,
+  "FB_GRID_BRIGHTNESS": null,
+  "FB_GRID_ON": null,
+  "FB_LIGHT_BRIGHTNESS": null,
+  "FB_LIGHT_FACTOR": null,
+  "FB_LIGHT_RADIUS_M": null,
+  "FB_RING_ALPHA": null,
+  "FB_RING_WIDTH_PX": null,
+  "FB_SKY_BRIGHTNESS": null,
+  "FB_SKY_COLOR": null,
+  "FB_SKY_FADE_HEIGHT_M": null,
+  "FB_SKY_FULL_HEIGHT_M": null,
+  "FEEDBACK_SPEAKER_DOT_PX": null,
+  "FEEDBACK_SPEAKER_LINE_OPACITY": null,
+  "FEEDBACK_SPEAKER_LINE_WIDTH_PX": null,
+  "GOODBYE_QR_START_S_M": null,
+  "GRID_BRIGHTNESS": null,
+  "GRID_LINE_WIDTH_PX": null,
+  "GRID_PITCH_M": null,
+  "GRID_TRANSITION_BRIGHTNESS": null,
+  "GRID_TRANSITION_DIRECTION_DEG": null,
+  "GRID_TRANSITION_DURATION_S": null,
+  "GRID_TRANSITION_EASING": null,
+  "GRID_TRANSITION_ENABLED": null,
+  "GRID_TRANSITION_FADE_IN_S": null,
+  "GRID_TRANSITION_FADE_OUT_S": null,
+  "GRID_TRANSITION_SPEED": null,
+  "HINT_SIZE_FACTOR": null,
+  "HINT_T_M": null,
+  "LABEL_GAP_FACTOR": null,
+  "LEGEND_FRONT_S_M": null,
+  "LIGHT_BRIGHTNESS": null,
+  "LIGHT_RADIUS_M": null,
+  "MARKER_R_M": null,
+  "PERSON_SYMBOL_FACTOR": null,
+  "POSTER_SIZE_FACTOR": null,
+  "POSTER_TITLE_STROKE_EM": null,
+  "QR_CM": null,
+  "RING_ALPHA": null,
+  "RING_MARGIN_FACTOR": null,
+  "RING_WIDTH_PX": null,
+  "SKY_BRIGHTNESS": null,
+  "SKY_COLOR": null,
+  "SKY_FADE_HEIGHT_M": null,
+  "SKY_FULL_HEIGHT_M": null,
+  "TERM_FONT_FACTOR": null,
+  "TERM_GROWTH_FACTOR": null,
+  "THEME_FONT_FACTOR": null
+ },
+ "room_look_probes": [
+  {
+   "field": "SKY_BRIGHTNESS",
+   "ok": 0.5
+  },
+  {
+   "error": "SKY_BRIGHTNESS: value must be within 0.0..1.0, got 1.5",
+   "field": "SKY_BRIGHTNESS"
+  },
+  {
+   "error": "CHAIR_R_M: value must be within 0.3..2.0 (exclusive of 0.3), got 0.0",
+   "field": "CHAIR_R_M"
+  },
+  {
+   "field": "CHAIR_R_M",
+   "ok": 0.8
+  },
+  {
+   "field": "SKY_COLOR",
+   "ok": "#a1b2c3"
+  },
+  {
+   "error": "SKY_COLOR: value must be a #hex or rgb()/rgba() colour, got 'red'",
+   "field": "SKY_COLOR"
+  },
+  {
+   "field": "FB_GRID_ON",
+   "ok": 1.0
+  },
+  {
+   "field": "FB_SKY_COLOR",
+   "ok": "rgb(1, 2, 3)"
+  },
+  {
+   "error": "unknown feedback room-look field 'FB_QR_CM'",
+   "field": "FB_QR_CM"
+  },
+  {
+   "error": "unknown room-look field 'NOT_A_FIELD'",
+   "field": "NOT_A_FIELD"
+  },
+  {
+   "error": "QR_CM: value must be a number, got 'wide'",
+   "field": "QR_CM"
+  }
+ ],
+ "shared_term_u": 1.0,
+ "slot_pos": [
+  [
+   0.2586805555555556,
+   0.5
+  ],
+  [
+   0.26086805555555553,
+   0.5
+  ],
+  [
+   0.23864116934467067,
+   0.5809134270393055
+  ],
+  [
+   0.2357787440195277,
+   0.5809134270393055
+  ],
+  [
+   0.23780028357720875,
+   0.3173303514184783
+  ],
+  [
+   0.23472595503866536,
+   0.3173303514184783
+  ],
+  [
+   0.24553995034026738,
+   0.2322366637701479
+  ],
+  [
+   0.24441601782601474,
+   0.2322366637701479
+  ]
+ ],
+ "timer_anchor_deg": {
+  "back": 192.0,
+  "front": 12.0
+ },
+ "timer_pos": {
+  "back": {
+   "u": 0.533333,
+   "v": 0.25
+  },
+  "front": {
+   "u": 0.033333,
+   "v": 0.25
+  }
+ },
+ "usable_width_m": {
+  "back": 6.800000000000001,
+  "front": 8.0,
+  "left": 13.5,
+  "right": 15.0
+ },
+ "wall_anchor_from_u": {
+  "1": [
+   [
+    "front",
+    2.25
+   ],
+   [
+    "front",
+    13.95
+   ],
+   [
+    "front",
+    27.9
+   ],
+   [
+    "front",
+    40.5
+   ]
+  ],
+  "2": [
+   [
+    "right",
+    -5.75
+   ],
+   [
+    "right",
+    5.95
+   ],
+   [
+    "right",
+    19.9
+   ],
+   [
+    "right",
+    32.5
+   ]
+  ],
+  "3": [
+   [
+    "right",
+    -5.75
+   ],
+   [
+    "right",
+    5.95
+   ],
+   [
+    "right",
+    19.9
+   ],
+   [
+    "right",
+    32.5
+   ]
+  ],
+  "4": [
+   [
+    "back",
+    -20.75
+   ],
+   [
+    "back",
+    -9.05
+   ],
+   [
+    "back",
+    4.9
+   ],
+   [
+    "back",
+    17.5
+   ]
+  ],
+  "5": [
+   [
+    "left",
+    -28.75
+   ],
+   [
+    "left",
+    -17.05
+   ],
+   [
+    "left",
+    -3.1
+   ],
+   [
+    "left",
+    9.5
+   ]
+  ],
+  "6": [
+   [
+    "left",
+    -28.75
+   ],
+   [
+    "left",
+    -17.05
+   ],
+   [
+    "left",
+    -3.1
+   ],
+   [
+    "left",
+    9.5
+   ]
+  ]
+ },
+ "wall_t_to_v": [
+  0.0,
+  0.15,
+  0.25,
+  0.55
+ ]
+}

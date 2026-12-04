@@ -1,0 +1,138 @@
+{
+  "intents": [
+    {
+      "id": "setting:round",
+      "kind": "artefact",
+      "audience": "room",
+      "payload": {
+        "phase": "discuss",
+        "at": "setting:discuss",
+        "current": null,
+        "n": null,
+        "total": 1,
+        "deadline": 1006.0,
+        "questions": [
+          {
+            "id": "where",
+            "text": "Where does the story take place?",
+            "status": "pending",
+            "answer": null,
+            "revised": false,
+            "previous": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "setting:hint",
+      "kind": "status",
+      "audience": "room",
+      "payload": {
+        "level": 1,
+        "open": null,
+        "text": "Think about your setting."
+      }
+    },
+    {
+      "id": "setting:round",
+      "kind": "artefact",
+      "audience": "room",
+      "payload": {
+        "phase": "query",
+        "at": "setting:q1",
+        "current": "where",
+        "n": 1,
+        "total": 1,
+        "deadline": 1008.1,
+        "questions": [
+          {
+            "id": "where",
+            "text": "Where does the story take place?",
+            "status": "asking",
+            "answer": null,
+            "revised": false,
+            "previous": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "setting:round",
+      "kind": "artefact",
+      "audience": "room",
+      "payload": {
+        "phase": "done",
+        "at": "setting:done",
+        "current": null,
+        "n": null,
+        "total": 1,
+        "deadline": null,
+        "questions": [
+          {
+            "id": "where",
+            "text": "Where does the story take place?",
+            "status": "noting",
+            "answer": null,
+            "revised": false,
+            "previous": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "setting:round",
+      "kind": "artefact",
+      "audience": "room",
+      "payload": {
+        "phase": "done",
+        "at": "setting:done",
+        "current": null,
+        "n": null,
+        "total": 1,
+        "deadline": null,
+        "questions": [
+          {
+            "id": "where",
+            "text": "Where does the story take place?",
+            "status": "open",
+            "answer": null,
+            "revised": false,
+            "previous": []
+          }
+        ]
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "kind": "phase",
+      "at": 1000.0,
+      "block_output": []
+    },
+    {
+      "kind": "tick",
+      "at": 1006.1,
+      "block_output": []
+    },
+    {
+      "kind": "tick",
+      "at": 1008.7,
+      "block_output": []
+    },
+    {
+      "kind": "tick",
+      "at": 1009.3,
+      "block_output": [
+        {
+          "kind": "block_output",
+          "payload": {
+            "from": "setting-round",
+            "setting": {
+              "where": null
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

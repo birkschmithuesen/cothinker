@@ -1,0 +1,7 @@
+{
+  "persons": {
+    "P1": {"given": "Ada", "icon": "icon-compass", "points": ["finds paths", "reports back"]},
+    "P2": {"given": "Ben", "icon": "icon-lantern", "points": ["lights the way"]},
+    "P3": {"given": "", "icon": "", "points": ["keeps the record", "reads it back"]}
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "cases": [
+    {"name": "full_table", "deck": "sets", "config": {"start_seat": 1},
+     "steps": [["hello", 1], ["hello", 2], ["hello", 3], ["hello", 4], ["hello", 5], ["enter"],
+               ["done"], ["done"], ["done"], ["done"], ["done"], ["done"], ["done"]]},
+    {"name": "start_seat_3", "deck": "sets", "config": {"start_seat": 3},
+     "steps": [["hello", 1], ["hello", 2], ["hello", 3], ["hello", 4], ["hello", 5], ["enter"],
+               ["done"], ["done"], ["done"], ["done"], ["done"]]},
+    {"name": "speak_opens_mic", "deck": "sets", "config": {"start_seat": 1},
+     "steps": [["hello", 1], ["hello", 2], ["enter"], ["speak", 2], ["speak", 1], ["done"], ["speak", 2]]},
+    {"name": "last_turn", "deck": "sets", "config": {"start_seat": 1, "laps": 1},
+     "steps": [["hello", 1], ["hello", 2], ["hello", 3], ["hello", 4], ["hello", 5], ["enter"],
+               ["done"], ["done"], ["done"], ["done"], ["done"]]}
+  ]
+}

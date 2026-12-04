@@ -1,0 +1,70 @@
+{
+  "piece": {
+    "cast": [],
+    "scenes": [
+      {
+        "id": 1,
+        "order": 1,
+        "form": "dialog",
+        "cast_ids": [],
+        "text": {}
+      },
+      {
+        "id": 2,
+        "order": 2,
+        "form": "dialog",
+        "cast_ids": [],
+        "text": {}
+      },
+      {
+        "id": 3,
+        "order": 3,
+        "form": "dialog",
+        "cast_ids": [],
+        "text": {}
+      },
+      {
+        "id": 4,
+        "order": 4,
+        "form": "choir",
+        "cast_ids": [],
+        "text": {}
+      },
+      {
+        "id": 5,
+        "order": 5,
+        "form": "song",
+        "cast_ids": [],
+        "text": {}
+      },
+      {
+        "id": 6,
+        "order": 6,
+        "form": "rap",
+        "cast_ids": [],
+        "text": {}
+      },
+      {
+        "id": 7,
+        "order": 7,
+        "form": "dialog",
+        "cast_ids": [],
+        "text": {}
+      },
+      {
+        "id": 8,
+        "order": 8,
+        "form": "dialog",
+        "cast_ids": [],
+        "text": {}
+      },
+      {
+        "id": 9,
+        "order": 9,
+        "form": "dialog",
+        "cast_ids": [],
+        "text": {}
+      }
+    ]
+  }
+}

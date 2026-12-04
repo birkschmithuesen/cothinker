@@ -8,6 +8,12 @@
 rule tables that tie phase ids to the phone's step, and `TableWire`, the
 per-table state that turns `phase:bar` and `queue:room` intents into messages.
 
+`BLOCK_OUTPUT` is the analogous, stateless map for a block's own
+`block_output` events (not a `ViewIntent`): the one-day table format's
+capture-bullets block (issue #65) is the first user -- its `bullet` kind.
+Its `echo` kind has no row here: the contrast-pairs block keeps the sort
+step's echo list and sends it inside its `sort:pairs` intent (rule `sort:`).
+
 Pure: no sockets, no clock, no files. Phase ids come from the template (the
 `TableWire` constructor gets them); only the rule tables below name ids. The
 bytes of every message are pinned by the golden files under
@@ -120,6 +126,27 @@ def _sort_rule(intent: ViewIntent, wire: "TableWire") -> dict | None:
 
 def _scene_state_rule(intent: ViewIntent, wire: "TableWire") -> dict | None:
     return dict(intent.payload)
+def _setting_hint_rule(intent: ViewIntent, wire: "TableWire") -> dict | None:
+    return dict(intent.payload) if intent.id == "setting:hint" else None
+
+
+def _setting_check_rule(intent: ViewIntent, wire: "TableWire") -> dict | None:
+    if intent.id != "setting:check":
+        return None
+    payload = dict(intent.payload)
+    payload.pop("type", None)         # the rule's own `type` field supplies this
+    return payload
+
+
+def _condense_rule(intent: ViewIntent, wire: "TableWire") -> dict | None:
+    """The one-day format's `condense` block (modes "discussion"/"feedback",
+    `block:condense`): passes its artefact payload (`{"mode", "points"}`)
+    straight through, unchanged."""
+    return dict(intent.payload)
+
+
+def _seat_status_rule(intent: ViewIntent, wire: "TableWire") -> dict | None:
+    return dict(intent.payload)
 
 
 # Append-only: later issues add their rules here. One rule per message type.
@@ -129,7 +156,70 @@ WIRE: list[WireRule] = [
     WireRule("queue:room", "speak_queue", _speak_queue_rule),
     WireRule("sort:", "sort", _sort_rule),
     WireRule("write-text:scene_state", "scene_state", _scene_state_rule),
+    WireRule("seat:status", "seat_status", _seat_status_rule),
+    WireRule("setting:hint", "setting_hint", _setting_hint_rule),
+    WireRule("setting:check", "setting_check", _setting_check_rule),
+    WireRule("condense:", "condense", _condense_rule),
+    # interview-round: payload passthrough. Its `seats` and `start_lock` intents
+    # get no rule: the surface owns those message types (SURFACE_TYPES). The
+    # block's rotated start seat (the `start_seat` of its `seats` intent) is
+    # therefore not forwarded to the phones yet; follow-up.
+    WireRule("turn", "turn", lambda intent, wire: dict(intent.payload)),
+    WireRule("questions", "questions", lambda intent, wire: dict(intent.payload)),
+    WireRule("picked", "picked", lambda intent, wire: dict(intent.payload)),
 ]
+
+# intro-round (issue #90): this block's own room-wide broadcasts -- straight
+# passthrough, no per-table state, so they need no WireRule of their own.
+# `role_finding_card`/`role_prompt` are NOT here: their audience is one
+# seat's own phone, not every phone at the table, and routing a message to
+# one seat's socket (rather than broadcasting it) is rendering, out of this
+# issue's scope.
+ROOM_BROADCAST_TYPES: dict[str, str] = {
+    "vorstellen:room": "vorstellen",
+    "vorstellen_points": "vorstellen_points",
+    "role_names": "role_names",
+}
+
+
+def _bullet_rule(payload: Mapping) -> dict | None:
+    """One closed interview answer's shown notes (issue #65), batched by
+    `blocks/capture_bullets/__init__.py` into one `block_output` per
+    answer -- the same `{bullets, terms}` array shape the phone's own
+    `"bullets_live"` handler (`table-state.js`) already reads for the
+    meeting-mode block, so no client change was needed, only this rule's
+    output shape. `answer_id` is this format's own key, absent from a
+    meeting-mode "bullet" (which carries `section`/`topic_id`/`turn`
+    instead) -- that shape is not this surface's and is left for `None`
+    here, same as an unknown prefix above."""
+    if "answer_id" not in payload:
+        return None
+    return {"answer_id": payload.get("answer_id"), "person": payload.get("person"),
+            "bullets": list(payload.get("bullets") or []),
+            "terms": list(payload.get("terms") or []),
+            "final": bool(payload.get("final", True))}
+
+
+# Append-only, like WIRE above, but for a block's `block_output` payload
+# (`{"from", "kind", ...}`, not a `ViewIntent`) -- later issues add their
+# block's own rule here, one rule per (from, kind) pair. The third column
+# is the WIRE message type sent to the phone, which need not match the
+# block's own `kind` (a "bullet" block_output becomes a "bullets_live"
+# wire message, the shape the client already renders).
+BLOCK_OUTPUT: list[tuple[str, str, str, Callable[[Mapping], dict | None]]] = [
+    ("capture-bullets", "bullet", "bullets_live", _bullet_rule),
+]
+
+
+def block_output_message(payload: Mapping) -> tuple[str, dict] | None:
+    """One phone message for one `block_output` payload, or `None` for a
+    `block_output` this surface does not render (another block's, or a kind
+    the owning block above does not map here)."""
+    for from_id, kind, wire_type, to_payload in BLOCK_OUTPUT:
+        if payload.get("from") == from_id and payload.get("kind") == kind:
+            out = to_payload(payload)
+            return None if out is None else (wire_type, out)
+    return None
 
 
 class TableWire:
@@ -217,6 +307,10 @@ class TableWire:
             return self._on_phase_bar(intent)
         if intent.id == "queue:room":
             self._block_payload = intent.payload
+        elif intent.id in ROOM_BROADCAST_TYPES:
+            # intro-round (issue #90): no per-table state to combine with --
+            # every table's phones get the same payload, unchanged.
+            return [(ROOM_BROADCAST_TYPES[intent.id], dict(intent.payload))]
         elif not any(intent.id.startswith(rule.prefix) for rule in WIRE):
             return []
         return self._run_rules(intent, [])
@@ -272,3 +366,150 @@ class TableWire:
         elif current in STEP_ON_BACK:
             self._set_step(STEP_ON_BACK[current])
         return self._run_rules(intent, out)
+
+
+# --- the desk (appended): operator and room overview ---------------------------------
+# The desk's messages are built by the surface from the room's state; they reach
+# desk sockets only, never a phone. Their bytes (field set, order, number formats,
+# envelope) are pinned by `tests/golden/inscribe_workshop/`.
+ROOM_MODE_TRANSITIONS = {
+    "welcome": {"label_key": "room.welcome", "colour": "#444444"},
+    "time_travel": {"label_key": "room.timeTravel", "colour": "#4A3ABF"},
+    "envision": {"label_key": "room.envision", "colour": "#8A2F4F"},
+    "feedback": {"label_key": "room.backPresent", "colour": "#C98A3E"},
+}
+# The room look's keys, in the order the desk message lists them (every value unset).
+DESK_ROOM_LOOK_KEYS = (
+    "CHAIR_R_M", "MARKER_R_M", "QR_CM", "LIGHT_RADIUS_M", "LIGHT_BRIGHTNESS", "RING_ALPHA",
+    "RING_WIDTH_PX", "CHAIR_MARK_WIDTH_CM", "CHAIR_MARK_HEIGHT_CM", "CHAIR_MARK_BRIGHTNESS",
+    "CHAIR_MARK_FEATHER_CM", "SKY_BRIGHTNESS", "SKY_FULL_HEIGHT_M", "SKY_FADE_HEIGHT_M",
+    "GRID_BRIGHTNESS", "GRID_LINE_WIDTH_PX", "GRID_PITCH_M", "TERM_FONT_FACTOR",
+    "THEME_FONT_FACTOR", "TERM_GROWTH_FACTOR", "EDGE_PERSON_WIDTH_FACTOR",
+    "EDGE_PERSON_OPACITY_FACTOR", "EDGE_THEME_WIDTH_FACTOR", "EDGE_THEME_OPACITY_FACTOR",
+    "RING_MARGIN_FACTOR", "LABEL_GAP_FACTOR", "CLOUD_WIDTH_FACTOR", "PERSON_SYMBOL_FACTOR",
+    "GRID_TRANSITION_ENABLED", "GRID_TRANSITION_DURATION_S", "GRID_TRANSITION_SPEED",
+    "GRID_TRANSITION_DIRECTION_DEG", "GRID_TRANSITION_FADE_IN_S", "GRID_TRANSITION_FADE_OUT_S",
+    "GRID_TRANSITION_BRIGHTNESS", "GRID_TRANSITION_EASING", "BIG_RING_A_M", "BIG_RING_B_M",
+    "BIG_RING_BAND_WIDTH_M", "BIG_RING_FEATHER_M", "BIG_RING_BRIGHTNESS",
+    "BIG_RING_INNER_FILL_FACTOR", "BIG_RING_INNER_FILL_FACTOR_Q8", "BIG_RING_FADE_IN_S",
+    "POSTER_SIZE_FACTOR", "HINT_SIZE_FACTOR", "HINT_T_M", "GOODBYE_QR_START_S_M",
+    "LEGEND_FRONT_S_M", "FEEDBACK_SPEAKER_DOT_PX", "FEEDBACK_SPEAKER_LINE_WIDTH_PX",
+    "FEEDBACK_SPEAKER_LINE_OPACITY", "POSTER_TITLE_STROKE_EM", "SKY_COLOR",
+    "BIG_RING_EDGE_COLOR", "BIG_RING_CORE_COLOR", "FB_SKY_BRIGHTNESS", "FB_SKY_FULL_HEIGHT_M",
+    "FB_SKY_FADE_HEIGHT_M", "FB_SKY_COLOR", "FB_GRID_ON", "FB_GRID_BRIGHTNESS",
+    "FB_LIGHT_FACTOR", "FB_LIGHT_BRIGHTNESS", "FB_LIGHT_RADIUS_M", "FB_RING_ALPHA",
+    "FB_RING_WIDTH_PX", "FB_BIG_RING_BRIGHTNESS", "FB_BIG_RING_INNER_FILL_FACTOR",
+)
+
+
+def room_mode_live_payload(mode: Mapping) -> dict:
+    """The room mode as broadcast live: the mode, then the room look (all unset here)."""
+    return {**mode, "room_look": dict.fromkeys(DESK_ROOM_LOOK_KEYS)}
+
+
+def _planned_cumulative_ms(cumulative: Sequence[float], index: int) -> float:
+    if not cumulative:
+        return 0.0
+    return cumulative[min(max(index, 0), len(cumulative) - 1)] * 60_000.0
+
+
+def drift_s(cue_index: int, anchor_ms: float | None, actual: Mapping[int, float],
+            cumulative: Sequence[float], now_ms: float) -> float | None:
+    """Seconds behind (+) or ahead (-) of the plan: the current cue's actual start
+    minus the anchor minus its planned start, plus the live overrun inside the cue.
+    None before the anchor exists."""
+    if anchor_ms is None:
+        return None
+    start = actual.get(cue_index, anchor_ms)
+    planned_start_ms = _planned_cumulative_ms(cumulative, cue_index - 1) if cue_index > 0 else 0.0
+    cue_len_ms = _planned_cumulative_ms(cumulative, cue_index) - planned_start_ms
+    overrun_ms = max(0.0, (now_ms - start) - cue_len_ms)
+    return (start - anchor_ms - planned_start_ms + overrun_ms) / 1000.0
+
+
+def projected_end_ms(cue_index: int, anchor_ms: float | None, actual: Mapping[int, float],
+                     cumulative: Sequence[float], now_ms: float) -> float | None:
+    """The plan's end (anchor plus the planned minutes) moved by the drift."""
+    drift = drift_s(cue_index, anchor_ms, actual, cumulative, now_ms)
+    if drift is None:
+        return None
+    total_ms = cumulative[-1] * 60_000.0 if cumulative else 0.0
+    return anchor_ms + total_ms + drift * 1000.0
+
+
+def ops_snapshot(connected: int, ring_size: int, recognized: int = 0) -> dict:
+    """The operator's health indicators of one table with nothing recorded:
+    every level idle, every threshold at its fixed value, only `people` live."""
+    return {
+        "audio_doubled": {"level": "n/a", "ratio": None, "green_max": 1.1, "red_min": 1.2},
+        "speech_discarded": {"level": "n/a", "rate": None, "amber_min": 0.3, "red_min": 0.5},
+        "stt_lag": {"level": "n/a", "median_s": None, "amber_s": 5.0, "red_s": 10.0},
+        "turn_stuck": {"level": "green", "stuck_s": None, "seat": None, "red_s": 180.0},
+        "turn_no_ack": {"level": "green", "stuck_s": None, "seat": None, "amber_s": 20.0},
+        "reconnects": {"level": "green", "per_seat": {}, "amber_min": 3},
+        "seat_conflict": {"level": "green", "seats": []},
+        "tap_bursts": {"level": "green", "per_person": {}, "amber_min": 3},
+        "voiceprint_short": {"level": "green", "short_clips": {}, "min_s": 5.0},
+        "nonmic_pcm": {"level": "green", "count": 0, "amber_min": 100},
+        "model_calls": {"level": "green", "module": None, "duration_s": None,
+                        "outcome": None, "amber_s": 10.0},
+        "people": {"connected": connected, "ring_size": ring_size, "recognized": recognized,
+                   "empty": connected == 0},
+        "discussion_filter": {"level": "n/a", "kept": None, "discarded": None,
+                              "latency_ms": None},
+        "loop_lag": {"level": "green", "lag_ms": None, "jobs": [], "ago_s": None},
+    }
+
+
+def desk_state_payload(*, manual: bool, pending: str | None, step: str | None,
+                       phase_t0: float, interview_t0: float | None, block_s: float,
+                       interview_max_s: float, room_started: bool, cue_index: int,
+                       reset_at: float | None, anchor_ms: float | None,
+                       actual_start_ms: Mapping[str, float], planned_minutes: Mapping,
+                       drift_s: float | None, projected_end_ms: float | None,
+                       probe_mode: bool, demo_active: bool, seat_qr_gate_open: bool,
+                       room_look: Mapping, reading_s: float, vorstellen: Mapping | None,
+                       ops: Mapping, mic_gate: Mapping, speaking_seat: int | None,
+                       mic_live: bool, asker_without_phone: bool,
+                       textfile_errors: Sequence[str], poster: Mapping) -> dict:
+    """The desk's state of one table, the fields in the order the desk reads them."""
+    return {
+        "manual": manual, "pending": pending, "step": step, "phase_t0": phase_t0,
+        "interview_t0": interview_t0, "block_s": block_s, "interview_max_s": interview_max_s,
+        "room_started": room_started, "cue_index": cue_index, "reset_at": reset_at,
+        "anchor_ms": anchor_ms, "actual_start_ms": dict(actual_start_ms),
+        "planned_minutes": dict(planned_minutes), "drift_s": drift_s,
+        "projected_end_ms": projected_end_ms, "probe_mode": probe_mode,
+        "demo_active": demo_active, "seat_qr_gate_open": seat_qr_gate_open,
+        "room_look": dict(room_look), "reading_s": reading_s, "vorstellen": vorstellen,
+        "ops": dict(ops), "mic_gate": dict(mic_gate), "speaking_seat": speaking_seat,
+        "mic_live": mic_live, "asker_without_phone": asker_without_phone,
+        "textfile_errors": list(textfile_errors), "poster": dict(poster),
+    }
+
+
+def desk_result_payload(action: object, target: object, result: Mapping) -> dict:
+    """The answer to one desk tap: the action and target echoed, then the result."""
+    return {"action": action, "target": target, **result}
+
+
+def _desk_payload(intent: ViewIntent, wire: "TableWire | None") -> dict | None:
+    return dict(intent.payload)
+
+
+# One rule per message type; the desk intents never match a phone's `WIRE`.
+DESK_WIRE: list[WireRule] = [
+    WireRule("desk:state", "desk_state", _desk_payload),
+    WireRule("desk:result", "desk_control_result", _desk_payload),
+]
+
+
+def desk_messages(intent: ViewIntent) -> list[tuple[str, dict]]:
+    """Ordered (type, payload) messages for one desk intent; [] if nothing."""
+    out: list[tuple[str, dict]] = []
+    for rule in DESK_WIRE:
+        if intent.id.startswith(rule.prefix):
+            payload = rule.to_payload(intent, None)
+            if payload is not None:
+                out.append((rule.type, payload))
+    return out

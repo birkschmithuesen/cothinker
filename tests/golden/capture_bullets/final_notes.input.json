@@ -1,0 +1,7 @@
+{
+  "questions_shown": ["What will rehearsals be like in ten years?"],
+  "transcript_so_far": "Shorter, I hope. I'd rather have three weeks.",
+  "llm_replies": [
+    "{\"bullets\": [\"I want three-week rehearsals instead of six\", \"What will rehearsals be like in ten years?\", \"  \", \"I want the real set from the first day\"], \"terms\": [{\"label\": \"shorter rehearsals\", \"note\": 0, \"evidence\": \"I'd rather have three weeks\"}, {\"label\": \"real set\", \"note\": 3, \"evidence\": \"with the real set from day one\"}]}"
+  ]
+}

@@ -1,10 +1,13 @@
-# CoThinker — blocks/graph/: the session graph block (ADR 0010, issue #48)
+# CoThinker — blocks/graph/: the session and results graph blocks (ADR 0010,
+# issues #48 and #66)
 # Copyright (C) 2026 Birk Schmithuesen
 #
 # This program is free software: you can redistribute it and/or modify it
 # under the terms of the GNU Affero General Public License, version 3.
 # It is provided WITHOUT ANY WARRANTY. See LICENSE.
-"""`graph`: the session graph the stage tab draws (ADR 0010, issue #48).
+"""`graph`: the session graph the stage tab draws (ADR 0010, issue #48),
+and -- `mode = "results"` (issue #66, ADR 0018: one block, no dual
+structure) -- the one-day format's results graph of a table's terms.
 
 Until this block existed, `stage/stage.py` rebuilt the graph itself, once
 per HTTP request. Now it is built here, from the block host's own
@@ -28,6 +31,15 @@ of its own.
 THE HYSTERESIS MOVES HERE WITH THE BLOCK (issue #48 scope): one
 `Hysteresis` instance for the block's whole lifetime, exactly the grace
 window `stage/stage.py` used to keep in a module global.
+
+`mode = "results"` (issue #66) is a sibling, not a variant of the above:
+it consumes `block_output` events from `capture-terms`
+(`{"from": "capture-terms", "terms": {"words": ..., ...}}`) and emits a
+`graph:results` intent, same kind `graph`, built by
+`blocks.graph.results.build_results_graph`. The two modes share the
+block only because the stage and the results page draw from the same
+intent kind (rule of two) -- `mode = "session"`'s own behaviour and
+payload are unchanged by this.
 """
 from __future__ import annotations
 
@@ -36,6 +48,7 @@ import json
 from pathlib import Path
 from typing import Mapping, Sequence
 
+from blocks.graph.results import build_results_graph
 from blocks.graph.session_graph import build_session_graph, protocol_head, topics_from_stage
 from graph.neighbours import HardEdges
 from graph.ring_select import Hysteresis
@@ -60,12 +73,16 @@ def _vault_index(root: Path | None, exclude: Sequence[str]):
 
 
 class GraphBlock:
-    """Reflect's `graph` block: the session graph (ADR 0010).
+    """Reflect's `graph` block: the session graph (ADR 0010) and, as a
+    sibling mode, the one-day format's results graph (issue #66).
 
-    Owns the ring-selection hysteresis across the whole session -- moved
-    here from `stage/stage.py`'s module globals (issue #48) -- and the
-    session's topic history, since the block no longer reads it back out
-    of `buehne.json`: it is told about every topic through `block_output`.
+    `mode = "session"` (default) owns the ring-selection hysteresis across
+    the whole session -- moved here from `stage/stage.py`'s module
+    globals (issue #48) -- and the session's topic history, since the
+    block no longer reads it back out of `buehne.json`: it is told about
+    every topic through `block_output`. `mode = "results"` carries no
+    vault/topic state of its own; it only tracks its own last-emitted
+    digest, the same change-detection rule `mode = "session"` uses.
     """
 
     id = "graph"
@@ -73,14 +90,22 @@ class GraphBlock:
 
     def __init__(self) -> None:
         self._ctx: BlockContext | None = None
+        self._mode = "session"
         self._hysteresis = Hysteresis()
         self._vault_root: Path | None = None
         self._vault_exclude: Sequence[str] = DEFAULT_EXCLUDE
         self._history: list[dict] = []
         self._last_digest: str | None = None
+        self._last_results_digest: str | None = None
 
     def start(self, ctx: BlockContext, config: Mapping[str, object]) -> None:
         self._ctx = ctx
+        mode = config.get("mode", "session") if config else "session"
+        if mode not in ("session", "results"):
+            raise ValueError(f"graph: unsupported mode {mode!r}")
+        self._mode = mode
+        if mode != "session":
+            return
         root = config.get("vault_root")
         self._vault_root = Path(root) if root else None
         exclude = config.get("vault_exclude")
@@ -89,6 +114,11 @@ class GraphBlock:
         self._history = list(ctx.state.read(TOPICS_STATE_FILE).get("history") or [])
 
     def on_event(self, ev: CoreEvent) -> Sequence[CoreEvent]:
+        if self._mode == "results":
+            return self._on_event_results(ev)
+        return self._on_event_session(ev)
+
+    def _on_event_session(self, ev: CoreEvent) -> Sequence[CoreEvent]:
         if ev.kind != "block_output":
             return ()
         payload = ev.payload if isinstance(ev.payload, Mapping) else {}
@@ -109,6 +139,25 @@ class GraphBlock:
             return ()
         self._last_digest = digest
         self._ctx.emit(ViewIntent(id="graph:session", block=self.id, kind="graph",
+                                  audience="room", payload=graph))
+        return ()
+
+    def _on_event_results(self, ev: CoreEvent) -> Sequence[CoreEvent]:
+        if ev.kind != "block_output":
+            return ()
+        payload = ev.payload if isinstance(ev.payload, Mapping) else {}
+        if payload.get("from") != "capture-terms":
+            return ()
+        terms = payload.get("terms")
+        words = terms.get("words") if isinstance(terms, Mapping) else None
+        graph = build_results_graph(words if isinstance(words, list) else [])
+        digest = hashlib.sha256(
+            json.dumps(graph, sort_keys=True, ensure_ascii=False).encode()
+        ).hexdigest()
+        if digest == self._last_results_digest:
+            return ()
+        self._last_results_digest = digest
+        self._ctx.emit(ViewIntent(id="graph:results", block=self.id, kind="graph",
                                   audience="room", payload=graph))
         return ()
 

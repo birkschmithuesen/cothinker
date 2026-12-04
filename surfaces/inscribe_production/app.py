@@ -13,15 +13,19 @@ and returns the app; tests inject a host built on temporary directories.
 Every group route is `/g/{token}/...` with the group's link token; an
 unknown token is 404 on every one of them.
 
-Text-only: the audio routes (`audio`, `kalibrierung`, `puffer`) and the need
-list (`bedarf`) of the previous application are not served, and the field-edit
-POST is not ported. The listen and interview buttons of the static page stay in
-the markup but are hidden and inert.
+The audio routes (`audio`, `calibration`, `buffer`) connect the group's
+browser audio to the in-process STT session `audio.AudioHub` keeps per
+group (recognised finals reach `SessionHost.feed_final`); see `audio.py`.
+The need list (`bedarf`) of the previous application is not served, and
+the field-edit POST is not ported. The listen and interview buttons of the
+static page are still hidden and inert pending the listen-button redesign
+that will enable them from the client side.
 """
 from __future__ import annotations
 
 import asyncio
 import json
+import os
 import re
 import time
 from pathlib import Path
@@ -35,6 +39,7 @@ from shared.session_runtime import ARTEFACT_NAME, PHASE_BAR
 from shared.surface import UserAction
 
 from . import limits, page
+from .audio import AudioHub
 from .extensions import ExtensionSet, load_extensions
 from .group_view import GroupView
 from .session_host import Group, SessionHost
@@ -77,6 +82,9 @@ ROUTES: tuple[tuple[str, str, str | None, str], ...] = (
     ("POST", "chat/selection-done", "chat/auswahl_fertig", "selection_done"),
     ("POST", "chat/card", "chat/karte", "card"),
     ("POST", "chat/start", None, "start"),
+    ("POST", "chat/audio", None, "audio"),
+    ("POST", "chat/calibration", "chat/kalibrierung", "calibration"),
+    ("POST", "chat/buffer", "chat/puffer", "buffer"),
     ("GET", "chat/state", "chat/zustand", "state"),
     ("GET", "chat/stream", None, "stream"),
     ("GET", "files/{artefact}", "chat/datei/{artefact}", "files"),
@@ -86,17 +94,23 @@ ROUTES: tuple[tuple[str, str, str | None, str], ...] = (
 def create_app(host: SessionHost, *, template_dir: Path | str | None = None,
                extensions: ExtensionSet | None = None,
                limiter: limits.RateLimiter | None = None,
+               audio_hub: AudioHub | None = None,
                clock: Callable[[], float] = time.time,
                stream_idle_s: float = 20.0, stream_tick_s: float = 0.15,
                stream_max_s: float = 300.0, keepalive_s: float = 15.0) -> FastAPI:
     """`extensions` default to those of the host's template directory.
     The stream of a request ends after `stream_idle_s` without a new intent
     update (a client reconnects), at the latest after `stream_max_s`, and as
-    soon as the client is gone; `stream_tick_s` is its polling interval."""
+    soon as the client is gone; `stream_tick_s` is its polling interval.
+    `audio_hub` defaults to one reading its Speechmatics key from
+    `SPEECHMATICS_API_KEY`; a test passes its own, built with an
+    `engine_factory`, so it never needs a real key."""
     if extensions is None:
         extensions = load_extensions(template_dir if template_dir is not None
                                      else host.template_path.parent)
     limiter = limiter or limits.RateLimiter()
+    audio_hub = audio_hub or AudioHub(host, api_key=os.environ.get("SPEECHMATICS_API_KEY"),
+                                      clock=clock)
     app = FastAPI(title="InScribe production surface", docs_url=None, redoc_url=None)
     app.include_router(host.router())
     views: dict[str, GroupView] = {}
@@ -151,6 +165,17 @@ def create_app(host: SessionHost, *, template_dir: Path | str | None = None,
         if not isinstance(data, dict):
             raise Refusal(400, page.page_text(None)["chat"]["error_request"])
         return data
+
+    async def raw_audio(request: Request) -> bytes:
+        declared = request.headers.get("content-length")
+        if declared and declared.isdigit() and int(declared) > limits.MAX_AUDIO_BYTES:
+            raise Refusal(413, "request too large")
+        raw = await request.body()
+        if len(raw) > limits.MAX_AUDIO_BYTES:
+            raise Refusal(413, "request too large")
+        if not raw:
+            raise Refusal(400, page.page_text(None)["chat"]["error_request"])
+        return raw
 
     def person_of(data: dict) -> str:
         person = data.get("person")
@@ -289,6 +314,19 @@ def create_app(host: SessionHost, *, template_dir: Path | str | None = None,
             raise Refusal(409, str(result.get("error") or "interview tool failed"))
         return accepted({"ok": True, "data": result.get("data", {})})
 
+    def audio(group: Group = Depends(guard(limits.BUCKET_UPLOAD)), pcm: bytes = Depends(raw_audio)):
+        return accepted(audio_hub.handle_audio(group, pcm))
+
+    def calibration(group: Group = Depends(guard(limits.BUCKET_MESSAGE)), data: dict = Depends(json_body)):
+        try:
+            result = audio_hub.handle_calibration(group, data)
+        except ValueError:
+            raise Refusal(400, texts_of(group)["chat"]["error_request"])
+        return JSONResponse(result)
+
+    def buffer(group: Group = Depends(guard(limits.BUCKET_MESSAGE)), data: dict = Depends(json_body)):
+        return accepted(audio_hub.handle_buffer_report(group, data))
+
     def selection(group: Group = Depends(guard(limits.BUCKET_SELECTION)), data: dict = Depends(json_body)):
         listing, number, value = data.get("liste", data.get("list")), int_field(data, "nummer"), data.get("wert", data.get("value"))
         invalid = texts_of(group)["page"]["invalid_selection"]
@@ -392,6 +430,7 @@ def create_app(host: SessionHost, *, template_dir: Path | str | None = None,
         return FileResponse(target, media_type=media, filename=artefact)
 
     handlers = {"send": send, "phase": phase, "button": button, "interview": interview,
+                "audio": audio, "calibration": calibration, "buffer": buffer,
                 "selection": selection, "selection_done": selection_done, "card": card,
                 "start": start, "state": state, "stream": stream, "files": files}
     for method, canonical, static_script_path, name in ROUTES:

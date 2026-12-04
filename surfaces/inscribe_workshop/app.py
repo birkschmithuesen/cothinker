@@ -6,10 +6,16 @@
 # It is provided WITHOUT ANY WARRANTY. See LICENSE.
 """FastAPI app of the InScribe Workshop surface.
 
+The desk pages: `/table/<NN>/desk` (one table) and `/desk` (the room overview),
+behind a table token. A desk talks over the table's socket (`/table/<NN>/ws`), its
+hello naming `client: "desk"`; the room's `Desk` answers its `desk_control`.
+
 Per table: the phone page (`/table/<NN>/?t=<token>&seat=<k>`), its assets, the
-shared phone skin and one web socket (`/table/<NN>/ws?t=<token>`). The short
-link `/s/<NN><k>/<TOKEN8>` redirects to the seat URL. Every refusal is the same
-plain-text 404, so nothing tells which part was wrong.
+shared phone skin, one web socket (`/table/<NN>/ws?t=<token>`) and its poster
+image once composed (`/table/<NN>/poster?t=<token>`, `blocks/poster`'s
+`poster-<NN>.png` artefact). The short link `/s/<NN><k>/<TOKEN8>` redirects to
+the seat URL. Every refusal is the same plain-text 404, so nothing tells which
+part was wrong.
 
 Threading: sockets live on the event loop, the `Room` and its blocks on
 threads. A socket's `Connection.send` is called from any thread; it only
@@ -26,6 +32,8 @@ from pathlib import Path
 from fastapi import FastAPI, Request, WebSocket
 from fastapi.responses import PlainTextResponse, RedirectResponse, Response
 
+from surfaces.external_display.app import create_router as create_display_router
+from surfaces.inscribe_workshop.desk import Desk
 from surfaces.inscribe_workshop.links import seat_url
 from surfaces.inscribe_workshop.room import TABLE_SIZE, Connection, Room
 from surfaces.inscribe_workshop.strings import render_strings_bytes
@@ -117,6 +125,46 @@ async def _writer(ws: WebSocket, sink: _Sink) -> None:
 
 def create_app(room: Room, *, static_dir: Path = STATIC_DIR, skin_dir: Path = SKIN_DIR) -> FastAPI:
     app = FastAPI(redirect_slashes=False, docs_url=None, redoc_url=None, openapi_url=None)
+    room.desk or Desk(room)     # the table sockets route desk messages to the room's desk
+
+    def desk_scope(nn: str | None, token: str) -> bool:
+        """A table's desk needs that table's token; the room overview any table's."""
+        if nn is None:
+            return any(room.token_ok(n, token) for n in room.tables)
+        return NN.match(nn) is not None and nn in room.tables and room.token_ok(nn, token)
+
+    def desk_page(nn: str | None, request: Request) -> Response:
+        if not desk_scope(nn, request.query_params.get("t", "")):
+            return _not_found()
+        page = static_dir / ("desk.html" if nn is not None else "gp-desk.html")
+        return _file_response(page, CTYPE["html"]) if page.is_file() else _not_found()
+
+    @app.get("/desk")
+    def overview_page(request: Request) -> Response:
+        return desk_page(None, request)
+
+    @app.get("/desk/{name}")
+    def overview_file(name: str, request: Request) -> Response:
+        m = ASSET.match(name)
+        if m is None:
+            return _not_found()
+        if name == "strings.js":
+            try:
+                body = render_strings_bytes(room.language, static_dir, room.instance, room.log)
+            except (OSError, ValueError) as e:
+                room.log(f"desk: strings failed: {type(e).__name__}")
+                return _not_found()
+            return _bytes_response(body, CTYPE["js"])
+        f = static_dir / name
+        return _file_response(f, CTYPE[m.group(1)]) if f.is_file() else _not_found()
+
+    @app.get("/table/{nn}/desk")
+    def table_desk_page(nn: str, request: Request) -> Response:
+        return desk_page(nn, request)
+
+    if room.display is not None:          # wall, floor and room, next to the phone app
+        app.include_router(create_display_router(
+            room.display, token=room.token or room.secret, instance=room.instance))
 
     @app.get("/s/{code}/{tok8}")
     def short_link(code: str, tok8: str) -> Response:
@@ -130,6 +178,16 @@ def create_app(room: Room, *, static_dir: Path = STATIC_DIR, skin_dir: Path = SK
             return _not_found()
         return RedirectResponse(seat_url(room.base_url, nn, room.token_for(nn), seat),
                                 status_code=302, headers={"Cache-Control": "no-store"})
+
+    @app.get("/table/{nn}/poster")
+    def table_poster(nn: str, request: Request) -> Response:
+        if NN.match(nn) is None or nn not in room.tables:
+            return _not_found()
+        token = request.query_params.get("t", "")
+        if not room.token_ok(nn, token):
+            return _not_found()
+        data = room.table(nn).poster_bytes()
+        return _bytes_response(data, "image/png") if data is not None else _not_found()
 
     @app.get("/table/{nn}/{rest:path}")
     def table_file(nn: str, rest: str, request: Request) -> Response:
@@ -175,7 +233,10 @@ def create_app(room: Room, *, static_dir: Path = STATIC_DIR, skin_dir: Path = SK
                 if event["type"] == "websocket.disconnect":
                     break
                 text = event.get("text")
-                if text is None:                     # binary frames: audio is a later issue
+                if text is None:
+                    data = event.get("bytes")
+                    if data:                          # s16le mono 16 kHz PCM (static/table.js sendPcm)
+                        await asyncio.to_thread(table.on_pcm, data)
                     continue
                 if len(text.encode()) > MAX_FRAME:
                     sink.close(CLOSE_TOO_BIG)

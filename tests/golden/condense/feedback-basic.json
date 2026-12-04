@@ -1,0 +1,13 @@
+{
+  "sweep_every_s": 30,
+  "steps": [
+    {"kind": "segment", "at": 1, "speaker": "Ada",
+     "text": "The pacing felt slow in the middle. I liked the ending a lot."},
+    {"kind": "segment", "at": 3, "speaker": "Ben", "text": "Yeah."},
+    {"kind": "tick", "at": 35}
+  ],
+  "expected_points": [
+    {"text": "The pacing felt slow in the middle", "person": "Ada"},
+    {"text": "I liked the ending a lot", "person": "Ada"}
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "description": "A setting-check event replayed twice (idempotent: the second call changes nothing), then a conflicting event naming the same already-logged id with a different answer (also a no-op), then a fresh event answering the remaining question.",
+  "questions": [
+    {"id": "where", "text": "Where does the story take place?"},
+    {"id": "who", "text": "Who is in it?"}
+  ],
+  "params": {"block_s": 20.0, "tail_s": 8.0, "slot_s": 4.0, "stt_lag_s": 1.0},
+  "language": "en",
+  "events": [
+    {"items": [{"id": "where", "state": "answered", "answer": "Cleo's old theatre"}]},
+    {"items": [{"id": "where", "state": "answered", "answer": "Cleo's old theatre"}]},
+    {"items": [{"id": "where", "state": "answered", "answer": "a different place entirely"}]},
+    {"items": [{"id": "who", "state": "answered", "answer": "Ada and Ben"}]}
+  ]
+}

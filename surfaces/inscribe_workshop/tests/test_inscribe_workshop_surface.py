@@ -7,24 +7,73 @@
 """python3 -m pytest -q surfaces/inscribe_workshop/tests/test_inscribe_workshop_surface.py"""
 from __future__ import annotations
 
+import asyncio
 import dataclasses
 import hashlib
 import json
 import re
 import sys
+import time
 import tomllib
 from pathlib import Path
 
 import pytest
 
 from blocks.contrast_pairs import SORT_PHASE
+from shared.instance import InstanceError
 from shared.block_registry import load_block
 from shared.modules import CoreEvent
+from shared.speechmatics import SttEvent
+from shared.stt import SttConfig
+from shared.stt import open_stt as real_open_stt
 from shared.surface import ViewIntent
 from shared.templates import load_template
+from surfaces.external_display import display as display_mod
 from surfaces.inscribe_workshop import wire
 from surfaces.inscribe_workshop.room import Connection, Room
 from surfaces.inscribe_workshop.wire import TableWire, WireRule, envelope
+
+CHUNK = bytes(1280)  # 40 ms of s16le mono 16 kHz
+
+
+def _until(pred, timeout=3.0):
+    end = time.monotonic() + timeout
+    while time.monotonic() < end:
+        if pred():
+            return True
+        time.sleep(0.005)
+    return False
+
+
+class _FakeEngine:
+    """In-memory stand-in for a Speechmatics stream (the surface
+    `shared.stt_inprocess.InprocessSession` expects): no network."""
+
+    def __init__(self) -> None:
+        self.sent: list = []
+        self.closed = 0
+        self._q: asyncio.Queue = asyncio.Queue()
+        self._loop = None
+
+    async def start(self) -> None:
+        self._loop = asyncio.get_running_loop()
+
+    async def send_pcm(self, chunk: bytes) -> None:
+        self.sent.append(chunk)
+
+    async def events(self):
+        while True:
+            ev = await self._q.get()
+            if ev is None:
+                return
+            yield ev
+
+    async def close(self) -> None:
+        self.closed += 1
+        await self._q.put(None)
+
+    def push(self, ev) -> None:
+        self._loop.call_soon_threadsafe(self._q.put_nowait, ev)
 
 REPO = Path(__file__).resolve().parents[3]
 if str(REPO) not in sys.path:
@@ -120,6 +169,14 @@ def test_wire_rule_unique_per_message_type():
     assert isinstance(rule, WireRule)
 
 
+def test_block_output_message_matches_golden_fixture():
+    golden = _golden("capture_bullets_wire")
+    for case in golden["cases"]:
+        got = wire.block_output_message(case["payload"])
+        expected = tuple(case["expected"]) if case["expected"] is not None else None
+        assert got == expected, case["payload"]
+
+
 def _room(tmp_path: Path, golden: dict, **kw) -> tuple[Room, dict[str, list[str]]]:
     cfg = golden["config"]
     room = Room(template=load_template(TEMPLATE, cfg["format"]), run_dir=tmp_path,
@@ -175,7 +232,7 @@ def test_room_advance_moves_every_table(tmp_path):
 
     _play(room, golden, lines, check)
     assert seen and all(r == c and p == {r} for r, p, c in seen)
-    assert lines == golden["expected"]
+    assert lines == golden["expected_room"]
     runs = [tmp_path / "room"] + [tmp_path / "tables" / nn for nn in golden["config"]["tables"]]
     for run in runs:
         history = _history(run)
@@ -187,7 +244,7 @@ def test_room_back_returns_every_table(tmp_path):
     golden = _golden("phase_back")
     room, lines = _room(tmp_path, golden)
     _play(room, golden, lines)
-    assert lines == golden["expected"]
+    assert lines == golden["expected_room"]
     assert room.current_phase() == "5"
     assert room.table("01").runtime.phases.current().id == "5"
     assert room.room_runtime.phases.current().id == "5"
@@ -201,6 +258,54 @@ def test_room_back_returns_every_table(tmp_path):
     room.advance("0", "operator")
     assert room.back("first") is False
     assert room.current_phase() == "0"
+
+
+def test_vad_message_reaches_only_the_seats_own_connection(tmp_path):
+    """Table.on_text's "vad" branch builds a seat_status_intent (audio.py) and hands it
+    to Table.handle_intent, which used to reach TableWire.on_intent and get dropped
+    (no rule for "seat:status") -- the regression is the whole path, not the intent
+    alone: it must reach the seat's own connection, and nobody else's."""
+    golden = _golden("phase_walk")
+    room, _ = _room(tmp_path, golden)
+    table = room.table("01")
+    seat_sent: list[dict] = []
+    other_sent: list[dict] = []
+    seat_conn = Connection(lambda data: seat_sent.append(json.loads(data)) or True)
+    other_conn = Connection(lambda data: other_sent.append(json.loads(data)) or True)
+    table.connect(seat_conn)
+    table.connect(other_conn)
+    table.on_text(seat_conn, json.dumps({"type": "hello", "seat": 3}))
+    table.on_text(other_conn, json.dumps({"type": "hello", "seat": 1}))
+    seat_sent.clear()
+    other_sent.clear()
+    table.on_text(seat_conn, json.dumps({"type": "vad", "speaking": True, "t": 1.0, "id": "vad-1"}))
+    assert [m["type"] for m in seat_sent] == ["seat_status"]
+    assert seat_sent[0]["seat"] == 3
+    assert seat_sent[0]["speaking"] is True
+    assert other_sent == []
+
+
+def test_workshop_room_wires_external_display(tmp_path):
+    golden = _golden("phase_walk")
+    room, _ = _room(tmp_path, golden)
+    assert room.display is not None
+    assert display_mod.attach(room.room_runtime) is not None
+
+
+def test_room_seats_reach_the_external_display(tmp_path):
+    """A seat that says hello at a table shows on the floor and the wall: the
+    display reads the room's tables through its board source."""
+    golden = _golden("phase_walk")
+    room, _ = _room(tmp_path, golden)
+    assert room.display.floor_seats()["01"]["connected"] == []
+    table = room.table("01")
+    conn = Connection(lambda data: True)
+    table.connect(conn)
+    table.on_text(conn, json.dumps({"type": "hello", "seat": 2}))
+    assert room.display.floor_seats()["01"]["connected"] == [2]
+    group = next(g for g in room.display.wall_state()["groups"] if g["table"] == "01")
+    assert group["table"] == "01"
+    room.stop()
 
 
 class _Probe:
@@ -261,6 +366,99 @@ def test_final_reaches_raw_transcript_before_blocks(tmp_path):
     assert probes["01"].seen
 
 
+class _BulletProbe:
+    """A fake capture-bullets block (issue #65): one "utterance" turns into
+    one "bullet" `block_output` event -- the block's own real shape is one
+    event per CLOSED answer, carrying the whole answer's `bullets`/`terms`
+    arrays (`blocks/capture_bullets/__init__.py`), not one event per note --
+    so the test can check it reaches the phone through
+    `Table.handle_block_output` without a real model call."""
+    id = "capture-bullets"
+    api_version = 1
+
+    def start(self, ctx, config) -> None:
+        pass
+
+    def stop(self) -> None:
+        pass
+
+    def on_event(self, ev: CoreEvent):
+        if ev.kind != "utterance":
+            return ()
+        return (CoreEvent("block_output", {
+            "from": "capture-bullets", "kind": "bullet", "answer_id": "answer-1",
+            "person": ev.payload.get("speaker"), "bullets": [ev.payload.get("text")],
+            "terms": [], "final": True}),)
+
+
+def test_capture_bullets_block_output_reaches_the_phone(tmp_path):
+    golden = _golden("phase_walk")
+
+    def load(block_id: str):
+        return _BulletProbe() if block_id == "capture-bullets" else load_block(block_id)
+
+    room, _ = _room(tmp_path, golden, load=load)
+    for to in ("0b", "1", "1b", "2", "3"):
+        room.advance(to, "operator")
+    sent: list[str] = []
+    room.table("01").connect(Connection(lambda data: sent.append(data) or True))
+    room.feed_final("01", {"text": "I want three-week rehearsals", "speaker": "P1"})
+    assert len(sent) == 1
+    line = json.loads(sent[0])
+    assert line["type"] == "bullets_live"
+    assert line["answer_id"] == "answer-1"
+    assert line["person"] == "P1"
+    assert line["bullets"] == ["I want three-week rehearsals"]
+    assert line["terms"] == []
+    assert line["final"] is True
+
+
+def test_room_opens_one_stt_session_per_table_and_feeds_finals(tmp_path):
+    """Table/Room wiring of `surfaces.inscribe_workshop.audio` end to end: a
+    real `InprocessSession` per table (over an in-memory fake engine, no
+    network), PCM reaching only its own table's engine, and a recognised
+    final -- read on the audio reader's own worker thread -- landing in that
+    table's raw transcript through `Room.feed_final`, labelled by the mic
+    holder."""
+    golden = _golden("phase_walk")
+    engines: list[_FakeEngine] = []
+
+    def stub_open_stt(cfg):
+        eng = _FakeEngine()
+        engines.append(eng)
+        return real_open_stt(cfg, engine_factory=lambda speakers, eng=eng: eng)
+
+    cfg = SttConfig(transport="inprocess", url="", engine="speechmatics-eu")
+    room, _ = _room(tmp_path, golden, stt_config=cfg, open_stt=stub_open_stt)
+    try:
+        nns = list(golden["config"]["tables"])
+        assert len(nns) >= 2
+        assert len(engines) == len(nns)                        # one session opened per table
+        sessions = [room.table(nn).audio_session for nn in nns]
+        assert all(s is not None for s in sessions)
+        assert len({id(s) for s in sessions}) == len(sessions)  # none shared across tables
+
+        nn0, eng0 = nns[0], engines[0]
+        assert _until(lambda: sessions[0].state == "ok")
+        room.table(nn0).on_pcm(CHUNK)                           # the websocket binary-frame branch
+        assert _until(lambda: eng0.sent == [CHUNK])
+        for eng in engines[1:]:
+            assert eng.sent == []                               # never another table's engine
+
+        room.table(nn0).audio_stage.set_holder("P2", at=0.0)    # the pipeline's own mic holder
+        eng0.push(SttEvent(kind="final", text="hi", speaker_label="SPK1",
+                           start_s=0.0, end_s=0.03, msg_id="m"))
+        eng0.push(SttEvent(kind="eou", text="", speaker_label=None,
+                           start_s=None, end_s=None, msg_id="e"))
+        raw_path = tmp_path / "tables" / nn0 / "raw.jsonl"
+        assert _until(lambda: raw_path.exists() and raw_path.read_text(encoding="utf-8").strip())
+        last = json.loads(raw_path.read_text(encoding="utf-8").splitlines()[-1])
+        assert last["text"] == "hi" and last["speaker"] == "P2"
+    finally:
+        room.stop()
+    assert all(eng.closed >= 1 for eng in engines)
+
+
 def test_queue_maps_to_speak_queue_matches_golden(tmp_path):
     golden = _golden("speak_queue")
     room, lines = _room(tmp_path, golden)
@@ -294,6 +492,74 @@ def test_sort_intent_reaches_phone_during_sort_step():
     assert table.on_intent(unknown) == []
 
 
+def test_intro_round_broadcasts_pass_through_unchanged():
+    """issue #90: `vorstellen:room`/`vorstellen_points`/`role_names` have no
+    per-table state to combine with, unlike `phase:bar`/`queue:room` --
+    every table's phones get the same payload the block emitted."""
+    phases = _phase_ids()
+    table = TableWire("01", phases, start_from_desk=True)
+    table.on_intent(_bar("0", phases))
+    vorstellen = ViewIntent(id="vorstellen:room", block="intro-round", kind="queue", audience="room",
+                            payload={"order": ["P1"], "current": "P1"})
+    assert table.on_intent(vorstellen) == [("vorstellen", {"order": ["P1"], "current": "P1"})]
+    names = ViewIntent(id="role_names", block="intro-round", kind="status", audience="room",
+                       payload={"names": {"P1": "scout"}})
+    assert table.on_intent(names) == [("role_names", {"names": {"P1": "scout"}})]
+
+
+def _lines_of_type(sent: list[str], typ: str) -> list[dict]:
+    return [line for raw in sent if (line := json.loads(raw)).get("type") == typ]
+
+
+def test_vorstellen_phone_taps_drive_intro_round(tmp_path):
+    """The phone's Speak/Done tap (table.js `pressVorstellen`) must reach the
+    intro-round block through the table runtime -- the only route this
+    control has, since intro-round `runs_in = "table"`."""
+
+    class _Instance:
+        def block_config(self, block_id: str) -> dict:
+            return {"persons": ["P1", "P2"]} if block_id == "intro-round" else {}
+
+        def content(self, rel: str) -> Path:
+            raise InstanceError(f"content {rel} missing")
+
+    room = Room(template=load_template(TEMPLATE, "workshop"), run_dir=tmp_path,
+                tables=["01"], instance=_Instance(), secret="s",
+                base_url="https://phone.example.org", passive_view="combined",
+                small_tables=True, start_from_desk=True, clock=lambda: 1700000000.0,
+                log=lambda line: None)
+    room.start()
+    room.advance("1b", "operator")
+    table = room.table("01")
+    sent: list[str] = []
+    conn1 = Connection(lambda data: sent.append(data) or True)
+    conn2 = Connection(lambda data: sent.append(data) or True)
+    table.connect(conn1)
+    table.connect(conn2)
+    conn1.seat, conn2.seat = 1, 2
+    sent.clear()
+
+    # P2 taps out of turn -- P1 is still `current`, nobody is speaking yet;
+    # the fixed order must reject this, never let a later seat jump ahead.
+    table.on_text(conn2, json.dumps({"type": "vorstellen_speak", "person": "P2",
+                                    "t": 1700000000.5, "id": "v0"}))
+    rounds = _lines_of_type(sent, "vorstellen")
+    assert not rounds or rounds[-1]["speaking"] is None
+
+    sent.clear()
+    table.on_text(conn1, json.dumps({"type": "vorstellen_speak", "person": "P1",
+                                    "t": 1700000001.0, "id": "v1"}))
+    rounds = _lines_of_type(sent, "vorstellen")
+    assert rounds and rounds[-1]["speaking"] == "P1"
+
+    sent.clear()
+    table.on_text(conn1, json.dumps({"type": "vorstellen_done", "person": "P1",
+                                    "t": 1700000002.0, "id": "v2"}))
+    rounds = _lines_of_type(sent, "vorstellen")
+    assert rounds and rounds[-1]["speaking"] is None
+    assert rounds[-1]["current"] == "P2"
+
+
 # --- static phone page ---------------------------------------------------------
 
 STATIC = REPO / "surfaces" / "inscribe_workshop" / "static"
@@ -305,7 +571,7 @@ def _static_closure() -> set[str]:
     """Files reachable from table.html (plus the strings.en.js variant served
     as strings.js); ./skin/... is served from stage/static/workshop instead."""
     seen: set[str] = set()
-    todo = ["table.html", "strings.en.js"]
+    todo = ["table.html", "strings.en.js", "desk.html", "gp-desk.html", "desk.js", "gp-desk.js"]
     while todo:
         name = todo.pop()
         if name in seen or name.startswith("skin/"):
@@ -353,6 +619,18 @@ def _app_room(tmp_path: Path) -> Room:
                 secret=SECRET, base_url=BASE_URL, log=lambda line: None)
 
 
+def test_external_display_mounted_in_app(tmp_path):
+    room = _app_room(tmp_path)
+    assert room.display is not None
+    client = TestClient(create_app(room))
+    tok = room.token or room.secret
+    assert client.get(f"/wall/state.json?t={tok}").status_code == 200
+    assert client.get(f"/floor/seats.json?t={tok}").status_code == 200
+    assert client.get(f"/room?t={tok}").status_code == 200
+    assert client.get("/wall/state.json?t=wrong").status_code == 404
+    assert client.get("/wall/state.json").status_code == 404
+
+
 def test_table_page_served_with_seat_token(tmp_path):
     client = TestClient(create_app(_app_room(tmp_path)))
     tok = links.table_token(SECRET, "01")
@@ -373,6 +651,21 @@ def test_table_page_served_with_seat_token(tmp_path):
     skin = client.get("/table/01/skin/workshop.css")
     assert skin.headers["content-type"] == "text/css; charset=utf-8"
     assert skin.content == (REPO / "stage" / "static" / "workshop" / "workshop.css").read_bytes()
+
+
+def test_desk_pages_served_from_real_static_files(tmp_path):
+    client = TestClient(create_app(_app_room(tmp_path)))
+    tok = links.table_token(SECRET, "01")
+    static = SURFACE / "static"
+    table = client.get(f"/table/01/desk?t={tok}")
+    assert (table.status_code, table.content) == (200, (static / "desk.html").read_bytes())
+    room = client.get(f"/desk?t={tok}")
+    assert (room.status_code, room.content) == (200, (static / "gp-desk.html").read_bytes())
+    for url, name in ((f"/table/01/desk.js", "desk.js"), ("/desk/gp-desk.js", "gp-desk.js"),
+                      ("/desk/cue-sheet-data.js", "cue-sheet-data.js")):
+        asset = client.get(url)
+        assert (asset.status_code, asset.content) == (200, (static / name).read_bytes()), url
+    assert client.get("/desk/strings.js").status_code == 200
 
 
 def test_short_link_redirects_to_seat(tmp_path):
@@ -404,7 +697,8 @@ def test_bad_token_refused(tmp_path):
             pass
     for path in ("/table/01/Table.js", "/table/01/table.css", "/table/01/missing.js",
                  "/table/99/table.js", "/table/01/skin/missing.css", "/table/01/skin/a.js",
-                 f"/table/01/desk?t={tok}", f"/table/01/poster?t={tok}", f"/table/01/ws?t={tok}"):
+                 f"/table/01/poster?t={tok}", f"/table/01/ws?t={tok}",
+                 "/table/01/desk", "/table/01/desk?t=wrong", "/desk", f"/table/02/desk?t={tok}"):
         assert client.get(path).status_code == 404, path
     with client.websocket_connect(f"/table/01/ws?t={tok}"):    # the right token is let in
         pass
@@ -486,11 +780,25 @@ def test_states_toml_declares_every_cue_phone_state():
     doc = tomllib.loads((surface / "states.toml").read_text(encoding="utf-8"))
     assert load_states(surface / "states.toml") == frozenset(doc["states"])
     phases = _phase_ids()
-    assert doc["states"] == [f"phone-{p}" for p in phases]
+    assert doc["states"] == [f"{kind}-{p}" for kind in ("phone", "desk", "god") for p in phases]
     assert set(doc["setup"]) == set(doc["states"])
     for state, setup in doc["setup"].items():
-        assert setup["phase"] == state.removeprefix("phone-")
+        kind, _, phase = state.partition("-")
+        assert setup["phase"] == phase
+        assert setup.get("page") == {"phone": None, "desk": "desk", "god": "god"}[kind]
         assert setup["phase"] in phases
         assert 1 <= setup["seat"] <= 5
     assert not (REPO / "surfaces" / "inscribe_workshop" / "reference").exists()
     assert not [p for p in surface.rglob("*") if p.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp", ".gif"}]
+
+
+def test_interview_round_turn_intent_reaches_table_wire():
+    phases = _phase_ids()
+    table = TableWire("01", phases, start_from_desk=False)
+    payload = {"person": "P2", "at": 12.5}
+    intent = ViewIntent(id="turn", block="interview-round", kind="status",
+                        audience="room", payload=payload)
+    assert table.on_intent(intent) == [("turn", payload)]
+    seats = ViewIntent(id="seats", block="interview-round", kind="status",
+                       audience="room", payload={"connected": []})
+    assert table.on_intent(seats) == []
