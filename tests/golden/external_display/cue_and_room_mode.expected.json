@@ -1,0 +1,176 @@
+{
+ "explicit_room_modes": [
+  {
+   "content": {
+    "label_key": "room.crossing",
+    "mode": "transition"
+   },
+   "label": "room.crossing"
+  },
+  {
+   "content": {
+    "label_key": "",
+    "mode": "transition"
+   },
+   "label": null
+  },
+  {
+   "content": {
+    "mode": "transition"
+   },
+   "label": null
+  },
+  {
+   "content": {
+    "label_key": null,
+    "mode": "work"
+   },
+   "label": null
+  },
+  {
+   "content": {
+    "label_key": 7,
+    "mode": "transition"
+   },
+   "label": null
+  },
+  {
+   "content": "not-an-object",
+   "label": null
+  }
+ ],
+ "per_cue": [
+  {
+   "cue_index": 0,
+   "feedback_round": false,
+   "goodbye": false,
+   "grid_hidden_for_time_travel": false,
+   "master_timer_phase_key": null,
+   "phase": "0",
+   "room_mode_label": null,
+   "wall_hint": "",
+   "workshop_step": 0
+  },
+  {
+   "cue_index": 1,
+   "feedback_round": false,
+   "goodbye": false,
+   "grid_hidden_for_time_travel": false,
+   "master_timer_phase_key": null,
+   "phase": "0b",
+   "room_mode_label": null,
+   "wall_hint": "login",
+   "workshop_step": 0
+  },
+  {
+   "cue_index": 2,
+   "feedback_round": false,
+   "goodbye": false,
+   "grid_hidden_for_time_travel": false,
+   "master_timer_phase_key": "role_finding",
+   "phase": "1",
+   "room_mode_label": null,
+   "wall_hint": "roleFinding",
+   "workshop_step": 0
+  },
+  {
+   "cue_index": 3,
+   "feedback_round": false,
+   "goodbye": false,
+   "grid_hidden_for_time_travel": false,
+   "master_timer_phase_key": "vorstellen",
+   "phase": "1b",
+   "room_mode_label": null,
+   "wall_hint": "introduce",
+   "workshop_step": 0
+  },
+  {
+   "cue_index": 4,
+   "feedback_round": false,
+   "goodbye": false,
+   "grid_hidden_for_time_travel": true,
+   "master_timer_phase_key": null,
+   "phase": "2",
+   "room_mode_label": "room.crossing",
+   "wall_hint": "introduce",
+   "workshop_step": 0
+  },
+  {
+   "cue_index": 5,
+   "feedback_round": false,
+   "goodbye": false,
+   "grid_hidden_for_time_travel": true,
+   "master_timer_phase_key": "interview",
+   "phase": "3",
+   "room_mode_label": null,
+   "wall_hint": "interview",
+   "workshop_step": 0
+  },
+  {
+   "cue_index": 6,
+   "feedback_round": false,
+   "goodbye": false,
+   "grid_hidden_for_time_travel": true,
+   "master_timer_phase_key": null,
+   "phase": "4",
+   "room_mode_label": "room.envision",
+   "wall_hint": "interview",
+   "workshop_step": 0
+  },
+  {
+   "cue_index": 7,
+   "feedback_round": false,
+   "goodbye": false,
+   "grid_hidden_for_time_travel": true,
+   "master_timer_phase_key": "sort",
+   "phase": "5",
+   "room_mode_label": null,
+   "wall_hint": "sort",
+   "workshop_step": 1
+  },
+  {
+   "cue_index": 8,
+   "feedback_round": false,
+   "goodbye": false,
+   "grid_hidden_for_time_travel": true,
+   "master_timer_phase_key": null,
+   "phase": "6",
+   "room_mode_label": "room.return",
+   "wall_hint": "prologue",
+   "workshop_step": 2
+  },
+  {
+   "cue_index": 9,
+   "feedback_round": false,
+   "goodbye": false,
+   "grid_hidden_for_time_travel": true,
+   "master_timer_phase_key": null,
+   "phase": "7",
+   "room_mode_label": null,
+   "wall_hint": "prologue",
+   "workshop_step": 3
+  },
+  {
+   "cue_index": 10,
+   "feedback_round": true,
+   "goodbye": false,
+   "grid_hidden_for_time_travel": true,
+   "master_timer_phase_key": "feedback",
+   "phase": "8",
+   "room_mode_label": null,
+   "wall_hint": "feedback",
+   "workshop_step": 3
+  },
+  {
+   "cue_index": 11,
+   "feedback_round": true,
+   "goodbye": true,
+   "grid_hidden_for_time_travel": true,
+   "master_timer_phase_key": null,
+   "phase": "9",
+   "room_mode_label": null,
+   "wall_hint": "feedback",
+   "workshop_step": 3
+  }
+ ]
+}
