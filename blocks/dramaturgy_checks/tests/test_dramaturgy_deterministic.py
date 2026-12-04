@@ -1,4 +1,4 @@
-# CoThinker — tests/test_dramaturgy_deterministic.py: deterministic
+# CoThinker — blocks/dramaturgy_checks/tests/test_dramaturgy_deterministic.py: deterministic
 # dramaturgy checks (issue #74)
 # Copyright (C) 2026 Birk Schmithuesen
 #
@@ -12,7 +12,7 @@ the archive's frozen `dramaturgie/mechanik.py`/`kartentreue.py`/`beleg.py`
 at its frozen final tag, with the generated finding text translated to
 English except the Chekhov check, which stays German on purpose).
 
-python3 -m pytest -q tests/test_dramaturgy_deterministic.py
+python3 -m pytest -q blocks/dramaturgy_checks/tests
 """
 from __future__ import annotations
 
@@ -21,7 +21,8 @@ from pathlib import Path
 
 from blocks.dramaturgy_checks import card_fidelity, evidence, mechanics
 
-GOLDEN = Path(__file__).parent / "golden" / "dramaturgy_checks"
+# The golden fixtures stay in the shared tree under tests/golden/.
+GOLDEN = Path(__file__).resolve().parents[3] / "tests" / "golden" / "dramaturgy_checks"
 
 
 def _cases(prefix: str) -> list[tuple[str, dict, list]]:
