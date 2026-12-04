@@ -1,0 +1,14 @@
+[
+  {
+    "check": "a2_causal_chain",
+    "severity": "hard",
+    "scene": 3,
+    "text": "The character already knows a secret before anyone in the piece tells it to them."
+  },
+  {
+    "check": "a2_causal_chain",
+    "severity": "hint",
+    "scene": null,
+    "text": "A minor foreshadowing choice worth a second look."
+  }
+]

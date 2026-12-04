@@ -1,0 +1,17 @@
+{
+  "ok": true,
+  "data": {
+    "findings": [
+      {
+        "check": "piece_check",
+        "severity": "suspicion",
+        "scene": null,
+        "text": "The ending does not follow from anything set up in the opening."
+      }
+    ],
+    "counts": {"hard": 0, "suspicion": 1, "hint": 0}
+  },
+  "warnings": [],
+  "rev": 5,
+  "error": null
+}

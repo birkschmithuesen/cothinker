@@ -179,6 +179,7 @@ block:feedback-round         block — feedback round (one-day format's Feedback
 block:dramaturgy-checks      block — deterministic dramaturgy checks (mechanics, card fidelity, quote evidence)
 block:interview-round        block — interview round, seats mode (turns, seat ring, question deck, start lock)
 block:capture-terms          block — capture terms (table mode: words, history, confirmations; board mode: long-format term board)
+block:dramaturgy-checks      block — dramaturgy checks: deterministic (mechanics, card fidelity, quote evidence), judge-model, whole-piece
 retire                       dropped by the target (decision 25 engines)
 ```
 
@@ -258,6 +259,8 @@ blocks/dramaturgy_checks/__init__.py                                            
 blocks/dramaturgy_checks/mechanics.py                                           block:dramaturgy-checks
 blocks/dramaturgy_checks/card_fidelity.py                                       block:dramaturgy-checks
 blocks/dramaturgy_checks/evidence.py                                            block:dramaturgy-checks
+blocks/dramaturgy_checks/judge.py                                               block:dramaturgy-checks
+blocks/dramaturgy_checks/piece_check.py                                         block:dramaturgy-checks
 blocks/mirroring_coach/__init__.py                                                block:mirroring-coach
 blocks/mirroring_coach/coach.py                                                   block:mirroring-coach
 blocks/mirroring_coach/context.py                                                 block:mirroring-coach
