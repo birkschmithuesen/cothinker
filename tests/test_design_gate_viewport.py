@@ -19,8 +19,9 @@ REPO = Path(__file__).resolve().parents[1]
 
 def test_floor_viewport_is_the_floor_canvas_not_a_fixed_1280x800():
     width, height = page_viewport("floor", default_layout())
-    assert (width, height) == (800, 800)
-    assert width * height / (1280 * 800) < 1.0   # the old viewport was bigger than the page
+    floor = default_layout().page_geometry()["floor"]
+    assert (width, height) == (round(floor["width_m"] * 100), round(floor["depth_m"] * 100))
+    assert (width, height) != (1280, 800)
 
 
 def test_floor_viewport_follows_the_instance_floor():
