@@ -22,6 +22,7 @@ import socket
 import tempfile
 import threading
 import time
+from contextlib import contextmanager
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -34,10 +35,22 @@ def _free_port() -> int:
         return s.getsockname()[1]
 
 
+@contextmanager
+def _chromium():
+    from playwright.sync_api import sync_playwright   # lazy: reviewer-only dependency
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        try:
+            yield browser
+        finally:
+            browser.close()
+
+
 def render_states(out_dir: Path, instance_dir: Path | None, states: list[str] | None = None,
-                  wait_ms: int = 2500, extra_query: str = "") -> list[Path]:
+                  wait_ms: int = 2500, extra_query: str = "", browser_factory=_chromium) -> list[Path]:
+    """`browser_factory` is a context manager yielding an object with `new_page(viewport=...)`;
+    tests pass a fake that records the viewports."""
     import uvicorn
-    from playwright.sync_api import sync_playwright   # lazy: reviewer-only dependencies
 
     from shared import instance as instance_mod
     from surfaces.external_display import __main__ as launcher
@@ -52,8 +65,7 @@ def render_states(out_dir: Path, instance_dir: Path | None, states: list[str] | 
     out_dir.mkdir(parents=True, exist_ok=True)
     icons = instance.root / "content" / "external-display" / "icons" if instance else None
     written = []
-    with sync_playwright() as p:
-        browser = p.chromium.launch()
+    with browser_factory() as browser:
         for state in wanted:
             row = launcher._read_states()["setup"][state]
             with tempfile.TemporaryDirectory(prefix="design-gate-") as session_dir:
@@ -82,7 +94,6 @@ def render_states(out_dir: Path, instance_dir: Path | None, states: list[str] | 
                     server.should_exit = True
                     thread.join(timeout=10)
                     runtime.stop()
-        browser.close()
     return written
 
 
