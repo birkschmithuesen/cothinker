@@ -74,6 +74,7 @@ tables below are built from.
 | forms & styles (theatre/music form catalogue, scene forms, writing styles) | Agent behaviour | `blocks/forms_styles/__init__.py` 169, `catalogue.py` 175 — 344 | core | 1× |
 | choice list (generic tap list) | Show + share | `blocks/choice_list/__init__.py`, `views.py` | core | 1× |
 | setting round (block round, model answer, setting check, hint) | Agent behaviour | `blocks/setting_round/round.py`, `answer.py`, `check.py`, `__init__.py` | InScribe Workshop | 1× |
+| feedback round (one-day format's Feedback cue) | Capture | `blocks/feedback_round/__init__.py` 188 | InScribe | 1× |
 
 **Reflect check:** all 12 of the blocks Birk confirmed for Reflect now have
 code in this repository — topic change, capture bullets, condense,
@@ -171,6 +172,8 @@ block:contrast-pairs         block — contrast pairs (sort step pairs, wall the
 block:characters             block — character sheets, speaking style, source, speaker detection
 block:interview-questions    block — interview questions (own-question card)
 block:setting-round          block — setting round (block round, model answer, setting check, hint)
+block:feedback-round         block — feedback round (one-day format's Feedback cue)
+block:dramaturgy-checks      block — deterministic dramaturgy checks (mechanics, card fidelity, quote evidence)
 retire                       dropped by the target (decision 25 engines)
 ```
 
@@ -243,6 +246,10 @@ blocks/piece_model/questions.py                                                 
 blocks/piece_model/tools_decisions.py                                            block:piece-model
 blocks/piece_model/tools_pending.py                                              block:piece-model
 blocks/piece_model/tools_questions.py                                            block:piece-model
+blocks/dramaturgy_checks/__init__.py                                             block:dramaturgy-checks
+blocks/dramaturgy_checks/mechanics.py                                           block:dramaturgy-checks
+blocks/dramaturgy_checks/card_fidelity.py                                       block:dramaturgy-checks
+blocks/dramaturgy_checks/evidence.py                                            block:dramaturgy-checks
 blocks/mirroring_coach/__init__.py                                                block:mirroring-coach
 blocks/mirroring_coach/coach.py                                                   block:mirroring-coach
 blocks/mirroring_coach/context.py                                                 block:mirroring-coach
@@ -285,6 +292,9 @@ blocks/setting_round/__init__.py                                                
 blocks/setting_round/answer.py                                                   block:setting-round
 blocks/setting_round/check.py                                                    block:setting-round
 blocks/setting_round/round.py                                                    block:setting-round
+blocks/condense/discussion.py                                                     block:condense
+blocks/condense/feedback.py                                                       block:condense
+blocks/feedback_round/__init__.py                                                 block:feedback-round
 gateway/agent_lane.py                                                             core:agent
 gateway/api_worker.py                                                             core:agent
 gateway/block_host_wiring.py                                                      core:session
@@ -449,9 +459,11 @@ blocks/interview_questions/own_question_sweep.py                                
 blocks/interview_questions/own_question_sweep2.py                                block:interview-questions
 surfaces/inscribe_production/__init__.py                                          surface:inscribe-production
 surfaces/inscribe_production/app.py                                               surface:inscribe-production
+surfaces/inscribe_production/dashboard.py                                         surface:inscribe-production
 surfaces/inscribe_production/extensions.py                                        surface:inscribe-production
 surfaces/inscribe_production/group_view.py                                        surface:inscribe-production
 surfaces/inscribe_production/limits.py                                            surface:inscribe-production
 surfaces/inscribe_production/page.py                                              surface:inscribe-production
 surfaces/inscribe_production/session_host.py                                      surface:inscribe-production
+surfaces/inscribe_workshop/desk.py                                               surface:inscribe-workshop
 ```

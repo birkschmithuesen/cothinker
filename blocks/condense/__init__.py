@@ -20,7 +20,31 @@ The checks run in code, not in the prompt:
 The block sees the model only as `shared.llm.LlmPort` (`ctx.llm`) and the
 session language as `ctx.language`.
 
-Events consumed:
+`config["mode"]` picks one of three modes (default `"minutes"`, the
+original behaviour below, used by the meeting template):
+
+  * `"minutes"`: per-topic condensation, as described below. Unchanged.
+  * `"discussion"` (the one-day format): tracks the seven W-words
+    (who/what/where/when/why/what_for/how) of a table's spoken discussion
+    across live turns (`blocks.condense.discussion`'s confirm/reject/new/
+    replace state machine). Consumes `segment` turns (buffered), `tick`
+    (a sweep every `config["sweep_every_s"]` seconds, default 30, while
+    turns are buffered) and `action` with `intent_id == "desk:evaluate"`
+    (an immediate sweep, bypassing the schedule). Each sweep sends the
+    buffered turns plus the current W-state to the model, applies the ops
+    it returns, and emits the W-rows (`blocks.condense.discussion.
+    rows_for_display`) as a `condense:discussion` artefact and a
+    `block_output` `{"condensed": {"mode": "discussion", "points": [...]}}`.
+    The wall term board (naming/merging/renaming wall terms) is out of
+    scope here and is not tracked.
+  * `"feedback"` (the one-day format's feedback round): the same `segment`/
+    `tick`/`desk:evaluate` triggers, but extracts feedback points from the
+    buffered turns with `blocks.condense.feedback.extract_points` (rules
+    only: deterministic, no model call) and emits a `condense:feedback`
+    artefact and a `block_output` `{"condensed": {"mode": "feedback",
+    "points": [...]}}`.
+
+Events consumed (mode `"minutes"`):
   * `segment`      payload {"id", "text", ...}: buffered for the open topic.
   * `block_output` payload {"topic": {"id": str, "title": str, "closed"?: bool}}:
     a topic event opens that topic; the previously open topic (or, with
@@ -44,6 +68,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Mapping, Optional, Sequence
 
+from blocks.condense import discussion as disc
+from blocks.condense import feedback as fb
 from blocks.condense.coverage import missing_topics, parse_reply
 from blocks.condense.quotes import verbatim_quotes
 from shared.blocks import BLOCK_API_VERSION, BlockContext
@@ -54,6 +80,8 @@ from shared.surface import ViewIntent
 
 DEFAULT_PROMPT = "prompts/condense.{lang}.md"
 _TEMPLATE_DIR = Path(__file__).resolve().parents[2] / "templates" / "reflect"
+_MODE_PROMPTS_DIR = Path(__file__).resolve().parent / "prompts"
+DEFAULT_SWEEP_EVERY_S = 30.0
 
 
 @dataclass(frozen=True)
@@ -136,21 +164,50 @@ class CondenseBlock:
         self._system: Optional[str] = None
         self._open: Optional[dict] = None
         self._segments: list = []
+        self._mode: str = "minutes"
+        self._disc_state: Optional[dict] = None
+        self._buffered_turns: list = []
+        self._feedback_rows: list = []
+        self._sweep_every_s: float = DEFAULT_SWEEP_EVERY_S
+        self._last_sweep_at: float = 0.0
 
     def start(self, ctx: BlockContext, config: Mapping[str, object]) -> None:
         """`config["prompt"]` (template.toml) is the prompt path with a `{lang}`
         placeholder, relative to `config["template_dir"]` (default: the
-        repository's templates/reflect)."""
+        repository's templates/reflect). `config["mode"]`: see module
+        docstring; `config["sweep_every_s"]` applies to `"discussion"`/
+        `"feedback"` only."""
         self._ctx = ctx
-        template_dir = config.get("template_dir")
-        self._system = load_prompt(
-            ctx.language, str(config.get("prompt", DEFAULT_PROMPT)),
-            Path(template_dir) if template_dir else None)
-        self._open, self._segments = None, []
+        self._mode = str(config.get("mode", "minutes"))
+        if self._mode == "minutes":
+            template_dir = config.get("template_dir")
+            self._system = load_prompt(
+                ctx.language, str(config.get("prompt", DEFAULT_PROMPT)),
+                Path(template_dir) if template_dir else None)
+            self._open, self._segments = None, []
+        elif self._mode == "discussion":
+            self._system = (_MODE_PROMPTS_DIR / "discussion_eval.en.md").read_text(encoding="utf-8")
+            self._disc_state = disc.new_state()
+            self._buffered_turns = []
+            self._sweep_every_s = float(config.get("sweep_every_s", DEFAULT_SWEEP_EVERY_S))
+            self._last_sweep_at = ctx.clock()
+        elif self._mode == "feedback":
+            self._feedback_rows = []
+            self._sweep_every_s = float(config.get("sweep_every_s", DEFAULT_SWEEP_EVERY_S))
+            self._last_sweep_at = ctx.clock()
+        else:
+            raise ValueError(f"condense: unknown mode {self._mode!r}")
         if ctx.llm is None:                    # e.g. no API key: make it visible
             self._trace("condense_no_llm", {})
 
     def on_event(self, ev: CoreEvent) -> Sequence[CoreEvent]:
+        if self._mode == "discussion":
+            return self._on_discussion_event(ev)
+        if self._mode == "feedback":
+            return self._on_feedback_event(ev)
+        return self._on_minutes_event(ev)
+
+    def _on_minutes_event(self, ev: CoreEvent) -> Sequence[CoreEvent]:
         if ev.kind == "segment":
             if self._open is not None and str(ev.payload.get("text", "")).strip():
                 self._segments.append({"id": ev.payload.get("id"), "text": str(ev.payload["text"])})
@@ -171,6 +228,64 @@ class CondenseBlock:
             return ()
         segments, self._segments = self._segments, []
         return self._condense_topic(done, segments)
+
+    def _due(self, now: float) -> bool:
+        return now - self._last_sweep_at >= self._sweep_every_s
+
+    def _on_discussion_event(self, ev: CoreEvent) -> Sequence[CoreEvent]:
+        if ev.kind == "segment":
+            text = str(ev.payload.get("text", "")).strip()
+            if text:
+                speaker = ev.payload.get("speaker")
+                self._buffered_turns.append(f"{speaker}: {text}" if speaker else text)
+            return ()
+        if ev.kind == "tick" and self._buffered_turns and self._due(ev.payload.get("at", self._ctx.clock())):
+            return self._evaluate_discussion(ev.payload.get("at", self._ctx.clock()))
+        if (ev.kind == "action" and ev.payload.get("intent_id") == "desk:evaluate"
+                and self._buffered_turns):
+            return self._evaluate_discussion(self._ctx.clock())
+        return ()
+
+    def _evaluate_discussion(self, now: float) -> Sequence[CoreEvent]:
+        ctx = self._ctx
+        turns, self._buffered_turns = self._buffered_turns, []
+        self._last_sweep_at = now
+        user = disc.build_user("turn", self._disc_state, turn_texts=turns)
+        try:
+            raw = ctx.llm.complete(self._system, user)
+        except Exception as e:  # noqa: BLE001 -- LLM failure: emit nothing
+            self._trace("condense_llm_failed", {"mode": "discussion", "kind": type(e).__name__})
+            return ()
+        for op in disc.parse_ops(raw):
+            disc.apply_op(self._disc_state, op["w"], op["op"], op["answer"], replaces=op.get("replaces"))
+        points = [disc.row_to_payload(r) for r in disc.rows_for_display(self._disc_state)]
+        ctx.emit(ViewIntent(id="condense:discussion", block=self.id, kind="artefact",
+                            audience="room", payload={"mode": "discussion", "points": points}))
+        return (CoreEvent("block_output", {"from": self.id, "condensed": {
+            "mode": "discussion", "points": points}}),)
+
+    def _on_feedback_event(self, ev: CoreEvent) -> Sequence[CoreEvent]:
+        if ev.kind == "segment":
+            text = str(ev.payload.get("text", "")).strip()
+            if text:
+                self._feedback_rows.append({"text": text, "person": ev.payload.get("speaker")})
+            return ()
+        if ev.kind == "tick" and self._feedback_rows and self._due(ev.payload.get("at", self._ctx.clock())):
+            return self._evaluate_feedback(ev.payload.get("at", self._ctx.clock()))
+        if (ev.kind == "action" and ev.payload.get("intent_id") == "desk:evaluate"
+                and self._feedback_rows):
+            return self._evaluate_feedback(self._ctx.clock())
+        return ()
+
+    def _evaluate_feedback(self, now: float) -> Sequence[CoreEvent]:
+        ctx = self._ctx
+        rows, self._feedback_rows = self._feedback_rows, []
+        self._last_sweep_at = now
+        points = fb.extract_points(rows)
+        ctx.emit(ViewIntent(id="condense:feedback", block=self.id, kind="artefact",
+                            audience="room", payload={"mode": "feedback", "points": points}))
+        return (CoreEvent("block_output", {"from": self.id, "condensed": {
+            "mode": "feedback", "points": points}}),)
 
     def stop(self) -> None:
         self._ctx = None

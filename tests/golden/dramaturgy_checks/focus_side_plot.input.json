@@ -1,0 +1,36 @@
+{
+  "piece": {
+    "cast": [
+      {
+        "id": 1,
+        "name": "Nadia"
+      },
+      {
+        "id": 2,
+        "name": "Timo"
+      },
+      {
+        "id": 3,
+        "name": "Priya"
+      }
+    ],
+    "frame": {
+      "main_conflict": "Nadia and Timo argue about the old house."
+    },
+    "scenes": [
+      {
+        "id": 10,
+        "order": 1,
+        "form": "dialog",
+        "cast_ids": [
+          1,
+          2,
+          3
+        ],
+        "text": {
+          "de": "Nadia and Timo and Priya stand in the hallway arguing quietly.\n\nPriya remembers the attic where she used to hide as a child, dusty boxes everywhere and old photographs nobody has touched in years.\n\nPriya thinks about the garden behind the house, the broken fence and the smell of rain on the old stones.\n\nPriya walks slowly past the kitchen, remembering the smell of bread and the sound of her grandmother's radio playing softly."
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "piece": {
+    "cast": [
+      {
+        "id": 1,
+        "name": "Nadia"
+      },
+      {
+        "id": 2,
+        "name": "Timo"
+      },
+      {
+        "id": 3,
+        "name": "Priya"
+      }
+    ],
+    "frame": {
+      "main_conflict": "Nadia and Timo argue about the old house."
+    },
+    "scenes": [
+      {
+        "id": 10,
+        "order": 1,
+        "form": "dialog",
+        "cast_ids": [
+          1,
+          2
+        ],
+        "text": {
+          "de": "Nadia and Timo talk quietly in the hallway, both exhausted from the argument that has lasted all evening long tonight.\n\nTimo tells Nadia that he no longer wants to fight about the house, his voice flat and tired after everything that happened between them this year."
+        }
+      }
+    ]
+  }
+}

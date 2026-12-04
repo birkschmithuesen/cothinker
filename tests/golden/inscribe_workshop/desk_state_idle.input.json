@@ -1,0 +1,8 @@
+{
+ "tables": ["01", "02"],
+ "clock_s": 1700000000.0,
+ "steps": [
+  {"op": "attach_desk", "table": "01"},
+  {"op": "emit_desk_state", "table": "01"}
+ ]
+}

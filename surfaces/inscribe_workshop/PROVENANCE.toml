@@ -119,13 +119,13 @@ note = "comments scrubbed of internal references"
 
 [[file]]
 path = "surfaces/inscribe_workshop/static/strings.en.js"
-sha256 = "a2468039835eb59ae637cc4611bb69bdb3fcb67fd67bb3fb3ec2a3e8812d2858"
+sha256 = "edd828be5338bd9026302cc556bc0794f3e6408ee052f8acbc0d345556ddc02f"
 reviewed = true
 note = "comments scrubbed of internal references; event-specific wording (organiser name, domain, person names) replaced by generic defaults; every key kept"
 
 [[file]]
 path = "surfaces/inscribe_workshop/static/strings.js"
-sha256 = "c9e56b4cbe652e042378dda4c36fda8c97fe0c0edd985923f355f72452bf84ab"
+sha256 = "48d2ac43468167c61dc203ab6a122f72cd06e23432074a8b1d6a863e62c824df"
 reviewed = true
 note = "comments scrubbed and German comments translated; event-specific wording (organiser name, domain, person names) replaced by generic defaults; every key kept"
 
@@ -186,5 +186,41 @@ note = "comments scrubbed of internal references"
 [[file]]
 path = "surfaces/inscribe_workshop/static/your-turn.js"
 sha256 = "b24b97121324d3b6f95f812807efaab4911b325ff78afc096648e11de08f09dd"
+reviewed = true
+note = "comments scrubbed of internal references"
+
+[[file]]
+path = "surfaces/inscribe_workshop/static/cue-sheet-data.js"
+sha256 = "36d01c6077d190a4c4d9cab7f2497ef877a44c3d9b8016b8e06cb1f07c5b86ca"
+reviewed = true
+note = "replaced by the invented example cue sheet; instance cue data removed"
+
+[[file]]
+path = "surfaces/inscribe_workshop/static/desk.html"
+sha256 = "fed28be611ae4f46ef1485249fc7e198aa9ab2d24cabd0f77924af280456fb1a"
+reviewed = true
+note = "comments scrubbed of internal references; instance name removed"
+
+[[file]]
+path = "surfaces/inscribe_workshop/static/desk.js"
+sha256 = "b00a7d46c4ff2c6c85cc3888d643f8543cb319b11ea289d7b022152c8f67df21"
+reviewed = true
+note = "comments scrubbed of internal references"
+
+[[file]]
+path = "surfaces/inscribe_workshop/static/gp-desk.html"
+sha256 = "568aa951babd348d39b316f832a6bccb80b86a93e167959dd1b9707c98d7e127"
+reviewed = true
+note = "comments scrubbed of internal references; instance name removed; asset path made absolute"
+
+[[file]]
+path = "surfaces/inscribe_workshop/static/gp-desk.js"
+sha256 = "13fbf3a5da864e0fe1fe7ccaa6df916f01c1b073979710d1ec78381c2cab6ba3"
+reviewed = true
+note = "comments scrubbed of internal references; owner labels made generic; cue sheet import renamed"
+
+[[file]]
+path = "surfaces/inscribe_workshop/static/transcript-strip.js"
+sha256 = "35bfc7f4d7050819b69b7ecf43833d4d21187c9685622e139bba86f4ece6a2c4"
 reviewed = true
 note = "comments scrubbed of internal references"

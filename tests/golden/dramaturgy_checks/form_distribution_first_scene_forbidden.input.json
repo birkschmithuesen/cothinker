@@ -1,0 +1,42 @@
+{
+  "piece": {
+    "cast": [],
+    "scenes": [
+      {
+        "id": 1,
+        "order": 1,
+        "form": "monologue",
+        "cast_ids": [],
+        "text": {}
+      },
+      {
+        "id": 2,
+        "order": 2,
+        "form": "dialog",
+        "cast_ids": [],
+        "text": {}
+      },
+      {
+        "id": 3,
+        "order": 3,
+        "form": "choir",
+        "cast_ids": [],
+        "text": {}
+      },
+      {
+        "id": 4,
+        "order": 4,
+        "form": "song",
+        "cast_ids": [],
+        "text": {}
+      },
+      {
+        "id": 5,
+        "order": 5,
+        "form": "dialog",
+        "cast_ids": [],
+        "text": {}
+      }
+    ]
+  }
+}

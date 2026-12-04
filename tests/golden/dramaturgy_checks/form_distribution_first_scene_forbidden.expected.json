@@ -1,0 +1,14 @@
+[
+  {
+    "check": "form_distribution",
+    "severity": "hard",
+    "scene": 1,
+    "text": "Scene 1 is a monologue. The first scene should never be a monologue or a song -- it has to show who's there and what it's about."
+  },
+  {
+    "check": "form_distribution",
+    "severity": "hint",
+    "scene": null,
+    "text": "Of 5 scenes with a chosen form, 3 are not dialog scenes (scene 1, scene 3, scene 4). The rule is at most one non-dialog scene per three."
+  }
+]
