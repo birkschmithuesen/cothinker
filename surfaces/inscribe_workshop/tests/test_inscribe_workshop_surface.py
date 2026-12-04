@@ -22,6 +22,7 @@ from shared.block_registry import load_block
 from shared.modules import CoreEvent
 from shared.surface import ViewIntent
 from shared.templates import load_template
+from surfaces.external_display import display as display_mod
 from surfaces.inscribe_workshop import wire
 from surfaces.inscribe_workshop.room import Connection, Room
 from surfaces.inscribe_workshop.wire import TableWire, WireRule, envelope
@@ -209,6 +210,13 @@ def test_room_back_returns_every_table(tmp_path):
     room.advance("0", "operator")
     assert room.back("first") is False
     assert room.current_phase() == "0"
+
+
+def test_workshop_room_wires_external_display(tmp_path):
+    golden = _golden("phase_walk")
+    room, _ = _room(tmp_path, golden)
+    assert room.display is not None
+    assert display_mod.attach(room.room_runtime) is not None
 
 
 class _Probe:

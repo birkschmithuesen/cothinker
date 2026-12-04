@@ -187,14 +187,22 @@ class ExternalDisplay:
                 "now_ms": now_ms}
 
 
-def attach(runtime, instance: InstanceConfig | None = None, **kw) -> ExternalDisplay | None:
+def attach(runtime, instance: InstanceConfig | None = None, *, board_source=None,
+          **kw) -> ExternalDisplay | None:
     """Attach an External Display to a session runtime whose template lists it under
-    `surfaces` or `optional_surfaces`; None when the template does not. The display draws
-    what `runtime.render()` pushes to it: the page polls run on other threads and must not
-    read the runtime's intent board, which the runtime mutates under its own lock."""
+    `surfaces` or `optional_surfaces`; None when the template does not.
+
+    Without `board_source`, the display draws what `runtime.render()` pushes to it and is
+    registered on `runtime.surfaces`: the page polls run on other threads and must not read
+    the runtime's intent board, which the runtime mutates under its own lock. With a
+    `board_source` (e.g. `room_source.room_intents`), the display pulls intents from it
+    instead and is not registered on `runtime.surfaces` — registering it too would let a
+    poll (holding the display's lock, then taking the source's) and `runtime.render()`
+    (holding the runtime's lock, then taking the display's) invert the lock order."""
     template = runtime.cfg.template
     if NAME not in tuple(template.surfaces) + tuple(template.optional_surfaces):
         return None
-    display = ExternalDisplay(None, load_layout(instance), **kw)
-    runtime.surfaces.append(display)
+    display = ExternalDisplay(board_source, load_layout(instance), **kw)
+    if board_source is None:
+        runtime.surfaces.append(display)
     return display
