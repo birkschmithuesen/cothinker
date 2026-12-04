@@ -425,6 +425,8 @@ surfaces/contract/models.py                                                     
 surfaces/contract/player.py                                                      core:surface-api
 surfaces/design/__init__.py                                                      core:surface-api
 surfaces/design/build.py                                                         core:surface-api
+surfaces/meet_dev/sample_states.py                                               core:surface-api
+surfaces/meet_dev/screenshots.py                                                 core:surface-api
 surfaces/operator/__init__.py                                                    core:surface-api
 surfaces/operator/__main__.py                                                    core:surface-api
 surfaces/operator/app.py                                                         core:surface-api
