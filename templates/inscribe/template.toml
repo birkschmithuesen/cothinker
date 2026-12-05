@@ -17,7 +17,7 @@ api_version = 1
 rules = ["grounding", "add-dont-restructure"]
 
 [formats.workshop]
-surfaces = ["wall", "floor", "phone", "desk"]
+surfaces = ["wall", "floor", "phone", "desk", "external-display"]
 
 # --- blocks: workshop format -------------------------------------------
 # runs_in = "room": one instance for the whole event (operator-facing cue
@@ -262,6 +262,18 @@ state_scope = "group"
 id = "condense"
 format = "production"
 state_scope = "group"
+mode = "interview"
+# One package, a second template entry (ADR 0029): the summary of the
+# interviews phase, written when the group leaves it. The entry is listed in
+# `interviews` (it collects the turns) and in `frame` (it sees the phase
+# event that ends the interviews).
+[[blocks]]
+id = "condense-phase-summary"
+block = "condense"
+format = "production"
+state_scope = "group"
+mode = "phase-summary"
+summary_of = "interviews"
 [[blocks]]
 id = "interview-round"
 format = "production"
@@ -299,7 +311,7 @@ id = "interviews"
 format = "production"
 titles = { en = "Interviews", de = "Interviews" }
 goal = { en = "Conduct the interviews, summarise the material." }
-blocks = ["interview-round", "condense", "quote-anchoring", "conversation-agent", "status-line"]
+blocks = ["interview-round", "condense", "condense-phase-summary", "quote-anchoring", "conversation-agent", "status-line"]
 surfaces = ["inscribe-production"]
 enter_when = ["group"]
 
@@ -308,7 +320,7 @@ id = "frame"
 format = "production"
 titles = { en = "Frame", de = "Rahmen" }
 goal = { en = "Invent freely: where it is set, who is in it, what happens." }
-blocks = ["piece-model", "characters", "forms-styles", "write-text", "choice-list", "conversation-agent", "status-line"]
+blocks = ["piece-model", "characters", "forms-styles", "write-text", "choice-list", "condense-phase-summary", "conversation-agent", "status-line"]
 surfaces = ["inscribe-production"]
 enter_when = ["group"]
 

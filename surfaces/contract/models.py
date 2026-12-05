@@ -238,6 +238,16 @@ class TranscriptPartialSnapshot(BaseModel):
     speaker: str = Field(default="", examples=["Tamar"])
     text: str = Field(default="", examples=["Let's park the vendor q"])
     started_at: str = Field(default="", examples=["2026-11-23T09:14:02+01:00"])
+    speaker_confidence: float | None = Field(
+        default=None,
+        description="Embedding cosine of this line's audio against the best-matching enrolled voice, exactly as"
+        " measured (ADR 0030); `None` when no cosine was measured for it.",
+        examples=[0.4137])
+    speaker_source: Literal["embedding", "label"] | None = Field(
+        default=None,
+        description="Where the speaker name came from: `embedding` (voice similarity), `label` (diarization or"
+        " LLM attribution, no number); `None` when not attributed.",
+        examples=["embedding"])
 
 
 class ListenSnapshot(BaseModel):
@@ -342,6 +352,16 @@ class TranscriptLine(BaseModel):
     speaker: str = Field(default="", description="Who said it; empty when attribution is unsure.", examples=["Tamar"])
     started_at: str = Field(description="Wall-clock label of when the line started.", examples=["2026-11-23T09:14:02+01:00"])
     text: str = Field(description="The transcribed text.", examples=["Let's park the vendor question for now."])
+    speaker_confidence: float | None = Field(
+        default=None,
+        description="Embedding cosine of this line's audio against the best-matching enrolled voice, exactly as"
+        " measured (ADR 0030); `None` when no cosine was measured for it.",
+        examples=[0.4137])
+    speaker_source: Literal["embedding", "label"] | None = Field(
+        default=None,
+        description="Where the speaker name came from: `embedding` (voice similarity), `label` (diarization or"
+        " LLM attribution, no number); `None` when not attributed.",
+        examples=["embedding"])
 
 
 class Task(BaseModel):
@@ -388,6 +408,40 @@ class ChatSnapshot(BaseModel):
         default_factory=list,
         description=f"The last {CHAT_THREAD_MAX} messages, oldest first.",
     )
+
+
+class ScreenEntry(BaseModel):
+    """What one screen plays (`blocks/screens/`, issue #314): the newest
+    revision of the agent's HTML for `/screens/<name>/`."""
+
+    name: str = Field(description="The screen's name, as in `/screens/<name>/`.", examples=["wall-left"])
+    revision: int = Field(
+        description="Counts up with every order that plays on this screen; the"
+        " content is fetched from `/screens/<name>/content?rev=<revision>`.",
+        examples=[3],
+    )
+    label: str = Field(
+        default="", description="What the content is, for the agent's overview: its title or first words.",
+        examples=["Roadmap"],
+    )
+    start_at: float = Field(
+        description="Epoch seconds the content is meant to start; the same on"
+        " every screen of one order, so animations can begin together.",
+        examples=[1732352402.0],
+    )
+    session: str = Field(
+        default="", description="Name of the session folder the revision belongs to."
+        " Revisions count per session, so a page tells a new session's revision 1"
+        " from an older revision by this, not by the number alone.",
+        examples=["2026-12-05-workshop"],
+    )
+
+
+class ScreensSnapshot(BaseModel):
+    """`content()["screens"]`: the `screens` block's `screen:<name>` view
+    intents, one entry per screen that has been played on, by name."""
+
+    screens: list[ScreenEntry] = Field(default_factory=list)
 
 
 class StageStateSnapshot(BaseModel):
@@ -482,6 +536,12 @@ class StageStateSnapshot(BaseModel):
         description="The meeting chat thread, from the `meeting-chat` block"
         " (issue #208); `None` until the block has emitted one"
         " (key-absent-means-hidden, `StageState._content()`).",
+    )
+    screens: ScreensSnapshot | None = Field(
+        default=None,
+        description="What the agent has put on the room's screens, from the"
+        " `screens` block (issue #314); `None` until an order played on a"
+        " screen (key-absent-means-hidden, `StageState._content()`).",
     )
 
 
@@ -656,6 +716,16 @@ class TranscriptPartialIntent(BaseModel):
     speaker: str = Field(default="", description="Who is talking; empty when attribution is unsure.", examples=["Tamar"])
     text: str = Field(description="The tentative text so far; empty once the final for this turn_id has landed.", examples=["Let's park the vendor q"])
     started_at: str = Field(description="Wall-clock label of when this turn started.", examples=["2026-11-23T09:14:02+01:00"])
+    speaker_confidence: float | None = Field(
+        default=None,
+        description="Embedding cosine of this line's audio against the best-matching enrolled voice, exactly as"
+        " measured (ADR 0030); `None` when no cosine was measured for it.",
+        examples=[0.4137])
+    speaker_source: Literal["embedding", "label"] | None = Field(
+        default=None,
+        description="Where the speaker name came from: `embedding` (voice similarity), `label` (diarization or"
+        " LLM attribution, no number); `None` when not attributed.",
+        examples=["embedding"])
 
 
 class TasksIntent(BaseModel):
@@ -677,6 +747,15 @@ class ChatIntent(ChatSnapshot):
     id: str = Field(description="Identity a user action refers back to.", examples=["chat:room"])
 
 
+class ScreenIntent(ScreenEntry):
+    """`screen:<name>`: the screens block's view intent (kind `screen`, issue
+    #314); the same fields as one `ScreenEntry`, plus the envelope's
+    `kind`/`id`. Emitted only for an order, never on its own."""
+
+    kind: Literal["screen"] = "screen"
+    id: str = Field(description="Identity a user action refers back to.", examples=["screen:wall-left"])
+
+
 ViewIntent = Annotated[
     Union[
         PromptIntent,
@@ -694,6 +773,7 @@ ViewIntent = Annotated[
         TasksIntent,
         ListenIntent,
         ChatIntent,
+        ScreenIntent,
     ],
     Field(discriminator="kind"),
 ]

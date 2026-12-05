@@ -1,0 +1,34 @@
+/* Copyright (C) 2026 Birk Schmithuesen — AGPL-3.0-only. */
+:root {
+  --motion-tap: 120ms;
+  --motion-state: 200ms;
+  --motion-appear: 450ms;
+  --motion-reveal: 1100ms;
+  --motion-glide: 2500ms;
+  --motion-room: 8000ms;
+
+  --motion-tap-meter: 150ms;
+  --motion-breathe: 1600ms;
+  --motion-pulse: 1000ms;
+  --motion-poster: 2000ms;
+  --motion-term-appear: 1200ms;
+  --motion-cluster-transition: 12000ms;
+  --motion-reorder: 600ms;
+
+  --motion-w-shimmer: 2400ms;
+  --motion-w-arrive: 2000ms;
+  --motion-w-settle: 1800ms;
+  --motion-w-close: 1600ms;
+
+  --motion-ask-arrive: 2000ms;
+
+  --motion-toast: 700ms;
+
+  --ease-out: ease-out;
+  /* Cytoscape's own named easing (its node.animate()'s easing option), not a
+     standard CSS transition-timing-function keyword -- see motion-values.js's
+     EASE_INOUT_SINE comment; this property exists for JS consumers to read via
+     cssVar(), not for direct use as a CSS transition-timing-function value. */
+  --ease-inout-sine: ease-in-out-sine;
+}
+

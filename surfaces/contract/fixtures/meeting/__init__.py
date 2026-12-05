@@ -186,14 +186,18 @@ def build_frames(now: float | None = None) -> list[Frame]:
         return StageStateSnapshot(**base)
 
     transcript_after_mira = [
-        TranscriptLine(speaker="Mira", started_at=t1, text="I'd like us to leave with one clear owner per open risk."),
+        TranscriptLine(speaker="Mira", started_at=t1, text="I'd like us to leave with one clear owner per open risk.",
+                       speaker_confidence=0.62, speaker_source="embedding"),
     ]
     transcript_after_jonas = transcript_after_mira + [
-        TranscriptLine(speaker="Jonas", started_at=t2, text="Let's lock the vendor timeline now and park the rest."),
+        TranscriptLine(speaker="Jonas", started_at=t2, text="Let's lock the vendor timeline now and park the rest.",
+                       speaker_confidence=0.31, speaker_source="embedding"),
     ]
     transcript_after_tamar = [
-        TranscriptLine(speaker="Jonas", started_at=t2, text="Let's lock the vendor timeline now and park the rest."),
-        TranscriptLine(speaker="Tamar", started_at=t3, text="I can take the migration runbook, but need a week."),
+        TranscriptLine(speaker="Jonas", started_at=t2, text="Let's lock the vendor timeline now and park the rest.",
+                       speaker_confidence=0.31, speaker_source="embedding"),
+        TranscriptLine(speaker="Tamar", started_at=t3, text="I can take the migration runbook, but need a week.",
+                       speaker_confidence=0.58, speaker_source="embedding"),
     ]
     # The meeting chat (issue #208): during the pause Tamar types a task for
     # the agent (pending); by the closing round its answer is there.

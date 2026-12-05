@@ -1,0 +1,18 @@
+<!doctype html>
+<!-- CoThinker — surfaces/external_display. Copyright (C) 2026 Birk Schmithuesen — AGPL-3.0-only. -->
+<html lang="en" data-theme="display">
+<head>
+<meta charset="utf-8">
+<title>Room</title>
+<style>
+  html, body { margin: 0; padding: 0; background: var(--ct-surface); overflow: hidden; }
+  #room { position: absolute; left: 0; top: 0; background: var(--ct-surface); }
+  #room iframe { position: absolute; left: 0; top: 0; border: 0; }
+</style>
+<link rel="stylesheet" href="/room/static/tokens.css">
+</head>
+<body>
+<div id="room"></div>
+<script type="module" src="/room/static/room.js"></script>
+</body>
+</html>

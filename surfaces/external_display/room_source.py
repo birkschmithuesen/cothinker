@@ -1,0 +1,82 @@
+# CoThinker — surfaces/external_display: intents from a running workshop room
+# Copyright (C) 2026 Birk Schmithuesen
+#
+# This program is free software: you can redistribute it and/or modify it
+# under the terms of the GNU Affero General Public License, version 3.
+# It is provided WITHOUT ANY WARRANTY. See LICENSE.
+"""The room runtime's board holds the room-level intents (`phase:bar`, `queue:room`, timers).
+What the floor and the wall also draw per table (who sits where, which step the table is in)
+lives in the room's tables, not on the board. `room_intents(room)` reads it from a running
+`surfaces.inscribe_workshop.room.Room` (duck-typed, nothing imported from there) and adds
+it as the intents render.py reads: `seats:<nn>` and `table:<nn>`. The table payload carries
+the step flags, the role finding state, who is logged in with which role (`roles`) and each
+seat's microphone state (`login`).
+
+Not produced, because the room does not expose them: per-table terms (`terms:<nn>`; the wall
+shows groups and persons but no term clouds), the speaking seat (`speaking`; no speaker
+highlight) and the explicit `released` flag (the feedback step stands for it).
+
+Use it as the board source: `ExternalDisplay(lambda: room_intents(room), layout)`.
+
+A display fed this way must not also be registered in `room.room_runtime.surfaces`. Reading
+the room's tables takes the display's lock and then the runtime's, while
+`SessionRuntime.render()` takes the runtime's lock and then each registered surface's; with
+both, the lock order inverts and the two can deadlock."""
+from __future__ import annotations
+
+import contextlib
+from typing import Callable
+
+from shared.surface import ViewIntent
+
+SORT_STEPS = ("sort", "prologue", "feedback")
+PROLOGUE_STEPS = ("prologue", "feedback")
+
+
+def _intent(intent_id: str, payload: dict) -> ViewIntent:
+    return ViewIntent(id=intent_id, block="external-display", kind="status", audience="room",
+                      payload=payload)
+
+
+def table_state(step, past_role_finding: bool, logged_in: bool,
+                roles: dict | None = None, login: dict | None = None) -> dict:
+    """The `table:<nn>` payload a table's wire step stands for."""
+    state: dict = {"sort": step in SORT_STEPS, "prologue": step in PROLOGUE_STEPS,
+                   "feedback": step == "feedback", "logged_in": logged_in}
+    if roles:
+        state["roles"] = roles
+    if login:
+        state["login"] = login
+    if step == "role_finding" or past_role_finding:
+        state["role_finding"] = {"active": step == "role_finding", "introduce": False}
+    return state
+
+
+def room_intents(room, log: Callable[[str], None] = lambda line: None) -> list[ViewIntent]:
+    runtime = room.room_runtime
+    with getattr(runtime, "_lock", None) or contextlib.nullcontext():
+        intents = list(runtime.intents.current())   # prunes expired ones: the runtime's lock
+    for nn, table in sorted(room.tables.items()):
+        lock = getattr(table, "_lock", None) or contextlib.nullcontext()
+        try:
+            with lock:
+                step = table.wire.step
+                seats = table.seats.seats_payload(
+                    token=room.token_for(nn), base_url=room.base_url,
+                    short_token=room.short_token(nn), step=step,
+                    small_tables=room.small_tables)
+                past = table.wire.past_role_finding
+                shorts = [str(table.seats.roles.get(n, {}).get("short") or "")
+                          for n in range(1, len(seats.get("mic") or []) + 1)]
+        except Exception as e:  # noqa: BLE001 -- one broken table never blanks the wall
+            log(f"external display: table {nn} skipped: {type(e).__name__}")
+            continue
+        connected = seats.get("connected")
+        connected = connected if isinstance(connected, list) else []
+        roles = {f"P{n}": shorts[n - 1] for n in connected
+                 if isinstance(n, int) and 1 <= n <= len(shorts) and shorts[n - 1]}
+        login = {"roles": shorts, "mic": list(seats.get("mic") or [])} if any(shorts) else None
+        intents.append(_intent(f"seats:{nn}", seats))
+        intents.append(_intent(f"table:{nn}", table_state(
+            step, past, bool(connected), roles, login)))
+    return intents

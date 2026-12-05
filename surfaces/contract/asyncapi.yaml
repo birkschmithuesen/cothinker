@@ -565,6 +565,69 @@ components:
       - name
       title: QueueSeat
       type: object
+    ScreenIntent:
+      description: '`screen:<name>`: the screens block''s view intent (kind `screen`,
+        issue
+
+        #314); the same fields as one `ScreenEntry`, plus the envelope''s
+
+        `kind`/`id`. Emitted only for an order, never on its own.'
+      properties:
+        name:
+          description: The screen's name, as in `/screens/<name>/`.
+          examples:
+          - wall-left
+          title: Name
+          type: string
+        revision:
+          description: Counts up with every order that plays on this screen; the content
+            is fetched from `/screens/<name>/content?rev=<revision>`.
+          examples:
+          - 3
+          title: Revision
+          type: integer
+        label:
+          default: ''
+          description: 'What the content is, for the agent''s overview: its title
+            or first words.'
+          examples:
+          - Roadmap
+          title: Label
+          type: string
+        start_at:
+          description: Epoch seconds the content is meant to start; the same on every
+            screen of one order, so animations can begin together.
+          examples:
+          - 1732352402.0
+          title: Start At
+          type: number
+        session:
+          default: ''
+          description: Name of the session folder the revision belongs to. Revisions
+            count per session, so a page tells a new session's revision 1 from an
+            older revision by this, not by the number alone.
+          examples:
+          - 2026-12-05-workshop
+          title: Session
+          type: string
+        kind:
+          const: screen
+          default: screen
+          title: Kind
+          type: string
+        id:
+          description: Identity a user action refers back to.
+          examples:
+          - screen:wall-left
+          title: Id
+          type: string
+      required:
+      - name
+      - revision
+      - start_at
+      - id
+      title: ScreenIntent
+      type: object
     SessionGraphEdge:
       description: One edge of `blocks/graph/session_graph.py::build_session_graph()`.
       properties:
@@ -931,6 +994,30 @@ components:
           - Let's park the vendor question for now.
           title: Text
           type: string
+        speaker_confidence:
+          anyOf:
+          - type: number
+          - type: 'null'
+          default: null
+          description: Embedding cosine of this line's audio against the best-matching
+            enrolled voice, exactly as measured (ADR 0030); `None` when no cosine
+            was measured for it.
+          examples:
+          - 0.4137
+          title: Speaker Confidence
+        speaker_source:
+          anyOf:
+          - enum:
+            - embedding
+            - label
+            type: string
+          - type: 'null'
+          default: null
+          description: 'Where the speaker name came from: `embedding` (voice similarity),
+            `label` (diarization or LLM attribution, no number); `None` when not attributed.'
+          examples:
+          - embedding
+          title: Speaker Source
       required:
       - started_at
       - text
@@ -987,6 +1074,30 @@ components:
           - '2026-11-23T09:14:02+01:00'
           title: Started At
           type: string
+        speaker_confidence:
+          anyOf:
+          - type: number
+          - type: 'null'
+          default: null
+          description: Embedding cosine of this line's audio against the best-matching
+            enrolled voice, exactly as measured (ADR 0030); `None` when no cosine
+            was measured for it.
+          examples:
+          - 0.4137
+          title: Speaker Confidence
+        speaker_source:
+          anyOf:
+          - enum:
+            - embedding
+            - label
+            type: string
+          - type: 'null'
+          default: null
+          description: 'Where the speaker name came from: `embedding` (voice similarity),
+            `label` (diarization or LLM attribution, no number); `None` when not attributed.'
+          examples:
+          - embedding
+          title: Speaker Source
       required:
       - id
       - turn_id
@@ -1105,6 +1216,7 @@ components:
           listen: '#/components/schemas/ListenIntent'
           prompt: '#/components/schemas/PromptIntent'
           queue: '#/components/schemas/QueueIntent'
+          screen: '#/components/schemas/ScreenIntent'
           share: '#/components/schemas/ShareIntent'
           status: '#/components/schemas/StatusIntent'
           tasks: '#/components/schemas/TasksIntent'
@@ -1129,3 +1241,4 @@ components:
       - $ref: '#/components/schemas/TasksIntent'
       - $ref: '#/components/schemas/ListenIntent'
       - $ref: '#/components/schemas/ChatIntent'
+      - $ref: '#/components/schemas/ScreenIntent'

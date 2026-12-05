@@ -59,7 +59,8 @@ def test_a_final_emits_transcript_recent_with_the_new_line(tmp_path):
     assert len(recent) == 1
     assert recent[-1].kind == "transcript" and recent[-1].audience == "room"
     assert recent[-1].payload == [
-        {"speaker": "Mira", "started_at": _wall_clock_label(10.0), "text": "hallo"},
+        {"speaker": "Mira", "started_at": _wall_clock_label(10.0), "text": "hallo",
+         "speaker_confidence": None, "speaker_source": None},
     ]
 
 
@@ -87,6 +88,7 @@ def test_partials_build_up_the_in_progress_line(tmp_path):
     assert intent.payload == {
         "turn_id": "T1", "speaker": "Mira", "text": "hal",
         "started_at": _wall_clock_label(5.0),
+        "speaker_confidence": None, "speaker_source": None,
     }
 
 
@@ -113,6 +115,7 @@ def test_final_clears_the_matching_open_partial(tmp_path):
     assert cleared.payload == {
         "turn_id": "T1", "speaker": "Mira", "text": "",
         "started_at": _wall_clock_label(5.0),
+        "speaker_confidence": None, "speaker_source": None,
     }
 
 
@@ -129,3 +132,74 @@ def test_block_is_registered_in_the_block_host_registry():
     from shared.block_registry import load_block
 
     assert type(load_block("live-transcript")) is LiveTranscriptBlock
+
+
+# ---- speaker-attribution confidence (issue #313, ADR 0030) ----
+
+
+def _measured(speaker, text, turn_id, at, cosine, source="embedding"):
+    return CoreEvent("utterance", {
+        "text": text, "speaker": speaker, "turn_id": turn_id, "at": at,
+        "speaker_confidence": cosine, "speaker_source": source})
+
+
+def test_a_line_attributed_with_a_known_cosine_carries_exactly_that_value(tmp_path):
+    block, emitted = _new_block(tmp_path)
+    block.on_event(_measured("Mira", "hallo", "T1", 10.0, 0.4137))
+    line = _recent_intents(emitted)[-1].payload[0]
+    assert line["speaker_confidence"] == 0.4137
+    assert line["speaker_source"] == "embedding"
+
+
+def test_a_below_threshold_line_keeps_its_measured_cosine(tmp_path):
+    block, emitted = _new_block(tmp_path)
+    block.on_event(_measured("unbekannt", "hallo", "T1", 10.0, 0.12))
+    line = _recent_intents(emitted)[-1].payload[0]
+    assert (line["speaker"], line["speaker_confidence"]) == ("unbekannt", 0.12)
+
+
+def test_a_zero_cosine_is_a_measurement_not_a_missing_value(tmp_path):
+    block, emitted = _new_block(tmp_path)
+    block.on_event(_measured("unbekannt", "hallo", "T1", 10.0, 0.0))
+    assert _recent_intents(emitted)[-1].payload[0]["speaker_confidence"] == 0.0
+
+
+def test_a_line_without_measurement_carries_none(tmp_path):
+    block, emitted = _new_block(tmp_path)
+    block.on_event(_utterance("Mira", "hallo", "T1", at=10.0))
+    line = _recent_intents(emitted)[-1].payload[0]
+    assert line["speaker_confidence"] is None
+    assert line["speaker_source"] is None
+
+
+def test_a_label_line_names_its_source_and_has_no_number(tmp_path):
+    block, emitted = _new_block(tmp_path)
+    block.on_event(_measured("Mira", "hallo", "T1", 10.0, None, source="label"))
+    line = _recent_intents(emitted)[-1].payload[0]
+    assert (line["speaker_confidence"], line["speaker_source"]) == (None, "label")
+
+
+def test_each_line_keeps_its_own_value_through_the_cap(tmp_path):
+    block, emitted = _new_block(tmp_path)
+    for i in range(12):
+        block.on_event(_measured("Mira", f"l{i}", f"T{i}", float(i), i / 100))
+    payload = _recent_intents(emitted)[-1].payload
+    assert [(p["text"], p["speaker_confidence"]) for p in payload] == [
+        (f"l{i}", i / 100) for i in range(2, 12)]
+
+
+def test_a_partial_carries_what_its_event_carries_and_none_otherwise(tmp_path):
+    block, emitted = _new_block(tmp_path)
+    block.on_event(_partial("T1", "Mira", "hal", at=5.0))
+    p = _partial_intents(emitted)[-1].payload
+    assert p["speaker_confidence"] is None and p["speaker_source"] is None
+
+
+def test_a_partial_event_with_attribution_passes_it_through(tmp_path):
+    block, emitted = _new_block(tmp_path)
+    block.on_event(CoreEvent("partial", {
+        "turn_id": "T1", "speaker": "Mira", "text": "hal", "at": 5.0,
+        "speaker_confidence": 0.61, "speaker_source": "embedding"}))
+    p = _partial_intents(emitted)[-1].payload
+    assert p["speaker_confidence"] == 0.61
+    assert p["speaker_source"] == "embedding"

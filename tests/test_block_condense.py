@@ -143,3 +143,12 @@ def test_llm_failure_emits_nothing(tmp_path):
     rows = [json.loads(line) for line in (tmp_path / "trace.jsonl").read_text().splitlines()]
     assert [(r["event"], r["id"], r["kind"]) for r in rows] == [
         ("condense_llm_failed", "t1", "RuntimeError")]
+
+
+def test_verbatim_quotes_lenient_case_and_whitespace():
+    # Semantics of issue #42: shared normalisation, not a raw `q in t`.
+    from blocks.condense.quotes import verbatim_quotes
+    kept = verbatim_quotes(["WE SHOULD PLAN the budget", "we  should plan",
+                            "we should “plan” the budget"],
+                           ["We should plan the budget early."])
+    assert kept == ["WE SHOULD PLAN the budget", "we  should plan"]

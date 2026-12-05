@@ -90,9 +90,14 @@ class SessionRuntime:
             if scope == "group" and cfg.group_dir is None:
                 raise BlockError(f"block {ref.id!r}: state_scope 'group' needs a group_dir")
         blocks, missing = [], []
+        self._package_of = {r.id: str(r.config.get("block", r.id)) for r in refs}
         for ref in refs:
+            package = self._package_of[ref.id]
             try:
-                blocks.append(load(ref.id))
+                block = load(package)
+                if package != ref.id:        # ADR 0029: one package, several instances
+                    block.id = ref.id
+                blocks.append(block)
             except BlockError:
                 cfg.log(f"block host: no block registered for '{ref.id}'")
                 missing.append(ref.id)
@@ -144,6 +149,9 @@ class SessionRuntime:
         return artefact_bytes
 
     def _ctx_for(self, block_id: str) -> BlockContext:
+        """Per-instance lookups (`agent_for`, artefacts, state) use the
+        instance id; `llm_for` is the exception and gets the package id,
+        because an LLM is a capability of the package (ADR 0029)."""
         c = self.cfg
         writer = c.artefact_for(block_id) if c.artefact_for is not None else self._artefact_writer(block_id)
         bytes_writer = (c.artefact_bytes_for(block_id) if c.artefact_bytes_for is not None
@@ -151,7 +159,8 @@ class SessionRuntime:
         return BlockContext(instance=c.instance, session_dir=Path(c.session_dir),
                             state=StateStore(self._state_root(block_id)),
                             agent=c.agent_for(block_id) if c.agent_for is not None else None,
-                            llm=c.llm_for(block_id) if c.llm_for is not None else None,
+                            llm=(c.llm_for(self._package_of.get(block_id, block_id))
+                                 if c.llm_for is not None else None),
                             language=c.language, clock=c.clock, emit=self._emit,
                             artefact=writer, artefact_bytes=bytes_writer, trace=c.trace)
 

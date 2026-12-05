@@ -1132,6 +1132,74 @@
         "title": "RejectAction",
         "type": "object"
       },
+      "ScreenEntry": {
+        "description": "What one screen plays (`blocks/screens/`, issue #314): the newest\nrevision of the agent's HTML for `/screens/<name>/`.",
+        "properties": {
+          "label": {
+            "default": "",
+            "description": "What the content is, for the agent's overview: its title or first words.",
+            "examples": [
+              "Roadmap"
+            ],
+            "title": "Label",
+            "type": "string"
+          },
+          "name": {
+            "description": "The screen's name, as in `/screens/<name>/`.",
+            "examples": [
+              "wall-left"
+            ],
+            "title": "Name",
+            "type": "string"
+          },
+          "revision": {
+            "description": "Counts up with every order that plays on this screen; the content is fetched from `/screens/<name>/content?rev=<revision>`.",
+            "examples": [
+              3
+            ],
+            "title": "Revision",
+            "type": "integer"
+          },
+          "session": {
+            "default": "",
+            "description": "Name of the session folder the revision belongs to. Revisions count per session, so a page tells a new session's revision 1 from an older revision by this, not by the number alone.",
+            "examples": [
+              "2026-12-05-workshop"
+            ],
+            "title": "Session",
+            "type": "string"
+          },
+          "start_at": {
+            "description": "Epoch seconds the content is meant to start; the same on every screen of one order, so animations can begin together.",
+            "examples": [
+              1732352402.0
+            ],
+            "title": "Start At",
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "revision",
+          "start_at"
+        ],
+        "title": "ScreenEntry",
+        "type": "object"
+      },
+      "ScreensSnapshot": {
+        "description": "`content()[\"screens\"]`: the `screens` block's `screen:<name>` view\nintents, one entry per screen that has been played on, by name.",
+        "properties": {
+          "screens": {
+            "items": {
+              "$ref": "#/components/schemas/ScreenEntry"
+            },
+            "title": "Screens",
+            "type": "array"
+          }
+        },
+        "title": "ScreensSnapshot",
+        "type": "object"
+      },
       "SessionGraph": {
         "description": "`content()[\"session_graph\"]`: the `graph` block's `graph:session` view-intent\npayload, filled by `blocks/graph/__init__.py::GraphBlock._build()`.",
         "properties": {
@@ -1688,6 +1756,17 @@
             ],
             "description": "The speaker queue, from the `speaker-queue` block; `None` when that block is absent from the session, not merely empty of seats (key-absent-means-hidden, `StageState._content()`)."
           },
+          "screens": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScreensSnapshot"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the agent has put on the room's screens, from the `screens` block (issue #314); `None` until an order played on a screen (key-absent-means-hidden, `StageState._content()`)."
+          },
           "session_graph": {
             "anyOf": [
               {
@@ -1891,6 +1970,40 @@
             "title": "Speaker",
             "type": "string"
           },
+          "speaker_confidence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Embedding cosine of this line's audio against the best-matching enrolled voice, exactly as measured (ADR 0030); `None` when no cosine was measured for it.",
+            "examples": [
+              0.4137
+            ],
+            "title": "Speaker Confidence"
+          },
+          "speaker_source": {
+            "anyOf": [
+              {
+                "enum": [
+                  "embedding",
+                  "label"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where the speaker name came from: `embedding` (voice similarity), `label` (diarization or LLM attribution, no number); `None` when not attributed.",
+            "examples": [
+              "embedding"
+            ],
+            "title": "Speaker Source"
+          },
           "started_at": {
             "description": "Wall-clock label of when the line started.",
             "examples": [
@@ -1925,6 +2038,40 @@
             ],
             "title": "Speaker",
             "type": "string"
+          },
+          "speaker_confidence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Embedding cosine of this line's audio against the best-matching enrolled voice, exactly as measured (ADR 0030); `None` when no cosine was measured for it.",
+            "examples": [
+              0.4137
+            ],
+            "title": "Speaker Confidence"
+          },
+          "speaker_source": {
+            "anyOf": [
+              {
+                "enum": [
+                  "embedding",
+                  "label"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where the speaker name came from: `embedding` (voice similarity), `label` (diarization or LLM attribution, no number); `None` when not attributed.",
+            "examples": [
+              "embedding"
+            ],
+            "title": "Speaker Source"
           },
           "started_at": {
             "default": "",

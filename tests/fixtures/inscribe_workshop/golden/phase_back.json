@@ -122,7 +122,7 @@
       "{\"type\": \"step\", \"step\": \"sort\", \"seq\": 15, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
       "{\"type\": \"speak_queue\", \"speaking\": null, \"queue\": [], \"seq\": 16, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
       "{\"type\": \"goodbye\", \"active\": false, \"seq\": 17, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
-      "{\"type\": \"sort\", \"pairs\": [], \"state\": \"none\", \"reason\": \"format\", \"seq\": 18, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
+      "{\"type\": \"sort\", \"pairs\": [], \"state\": \"none\", \"reason\": \"format\", \"echo\": [], \"seq\": 18, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
       "{\"type\": \"step\", \"step\": \"prologue\", \"seq\": 19, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
       "{\"type\": \"speak_queue\", \"speaking\": null, \"queue\": [], \"seq\": 20, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",
       "{\"type\": \"goodbye\", \"active\": false, \"seq\": 21, \"t_emit\": 1700000000000.0, \"cause\": null, \"t_audio_end\": null}",

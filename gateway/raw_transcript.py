@@ -37,6 +37,20 @@ def _flock(f) -> bool:
         return False
 
 
+def read_raw_lines(path: Path) -> list[str]:
+    """The utterance lines of the file's `## Rohtranskript` section, oldest
+    first, without the trailing newline. `[]` when the file or the heading
+    is missing. Read-only: the writer stays `MinutesFile`."""
+    try:
+        text = Path(path).read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return []
+    m = _ROH_LINE_RE.search(text)
+    if not m:
+        return []
+    return [z for z in text[m.end():].splitlines() if z.startswith("- **")]
+
+
 class MinutesFile:
     """The one writer of a session's minutes file."""
 

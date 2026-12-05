@@ -249,6 +249,25 @@ without the voice path: no wake phrase, no speech recognition.
 `surfaces/meeting_chat/` is the reference chat surface; the operator console embeds it with
 `?chat=<same-origin URL of the chat page>`.
 
+## Screens
+
+Free agent output on two to four fullscreen browsers, only on an order (issue #314; the ADR is its own pull
+request).
+
+- **Register:** each screen sends `{"kind": "tap", "intent_id": "screens:register", "target": "<name>", "payload":
+  {"op": "register", "name": "<name>", "width": 1920, "height": 1080, "orientation": "landscape"}}` when it opens,
+  on resize and about every 15 s. `name` is `[a-z0-9][a-z0-9-]{0,31}` and not `all`; width and height are whole
+  pixels (1 to 16384); `orientation` is `landscape` or `portrait`. Anything else answers `422`. A screen counts as
+  connected while its last report is under 45 s old.
+- **Read:** `StageStateSnapshot.screens` (`None` until an order played) and the `screen:<name>` view intent (kind
+  `screen`) carry `name`, `revision` (counts up per order and screen), `label` and `start_at` (epoch seconds, the
+  same on every screen of one order).
+- **Content:** `GET /screens/<name>/content` (not in the OpenAPI document, it serves HTML) answers with a
+  `Content-Security-Policy` without network access and its own `sandbox allow-scripts`. Load it only into an
+  iframe with `sandbox="allow-scripts"` -- never `allow-same-origin`.
+
+`surfaces/screens/` is the reference screens page.
+
 ## Missing data
 
 If your surface needs a field the contract does not have, open an issue

@@ -1,0 +1,14 @@
+# CoThinker — InScribe template: workbench extension manifest (ADR 0007)
+# Copyright (C) 2026 the CoThinker contributors
+#
+# This program is free software: you can redistribute it and/or modify it
+# under the terms of the GNU Affero General Public License, version 3.
+# It is provided WITHOUT ANY WARRANTY. See LICENSE.
+#
+# Claims every `piece:*` artefact intent (piece-model's view of the piece,
+# blocks/piece_model/views.py) and renders it with workbench.js/.css. Loaded
+# by surfaces/inscribe_production/extensions.py; see that module for the
+# manifest schema.
+id = "workbench"
+intent_prefix = "piece:"
+kind = "artefact"

@@ -47,6 +47,7 @@ from shared.wake_word import call_ack, call_intent, strip_wake  # noqa: E402
 from correction_prefilter import prefilter  # noqa: E402
 from blocks.mirroring_coach.context import ROLL_EVERY, WINDOW_SIZE, LaneContext  # noqa: E402
 from lanes import TIMEOUT_MARKER, Job, LaneQueue  # noqa: E402
+import screen_marker  # noqa: E402
 import stage_image  # noqa: E402
 from worker import WorkerClient  # noqa: E402
 
@@ -144,6 +145,19 @@ CALL_IMAGE_RULE = ("Soll ein Bild gezeigt werden, schreib eine eigene Zeile "
 CALL_EXTRA_IMAGES_LINE = ("  Bilder (mit BILD: zeigen, nicht lesen oder suchen, "
                           "der Pfad genügt): {paths}")
 CALL_IMAGE_REFUSED = "(Bild nicht zeigbar: nur png/jpg/svg/webp aus dem Projektordner oder den Zusatzquellen)"
+
+# Screens (issue #314): one line per connected screen goes into every turn;
+# the marker is a fenced block tagged with the screen name, parsed by
+# `gateway/screen_marker.py`. Playing is on an order only.
+CALL_SCREENS_HEADER = (
+    "Bildschirme im Raum (nur auf ausdruecklichen Auftrag bespielen, als "
+    "Block ```screen:<name> ... ``` oder ```screen:all ... ```, siehe Skill "
+    "screens):")
+CALL_SCREEN_SHOWN = "Auf dem Bildschirm: {names}."
+CALL_SCREEN_NOT_CONNECTED = "Nicht gezeigt (nicht verbunden): {names}."
+CALL_SCREEN_TOO_LARGE = "Nicht gezeigt (zu gross, höchstens 256 KiB): {names}."
+CALL_SCREEN_UNFINISHED = "Nicht gezeigt (Bildschirm-Block unvollständig)."
+CALL_SCREEN_NO_ORDER = "Nicht gezeigt (kein Auftrag): {names}."
 
 TIMEOUT_ABORT_TEXT = "Robo: dauert zu lange, abgebrochen — bitte wiederholen"
 
@@ -294,6 +308,25 @@ def extra_dirs_from_env(value: str) -> list:
     return [p.strip() for p in (value or "").split(":") if p.strip()]
 
 
+# Continuous mode (issue #312): ONE agent session for the whole meeting,
+# every turn carries only the raw-transcript lines newer than the previous
+# turn. Selected by this environment setting; unset/0 keeps the rolling
+# window (the default, so existing deployments do not change).
+CONTINUOUS_ENV = "COTHINKER_CALL_LANE_CONTINUOUS"
+
+
+def continuous_from_env(value: str) -> bool:
+    """COTHINKER_CALL_LANE_CONTINUOUS: `1`/`true`/`yes`/`on` turns it on."""
+    return (value or "").strip().lower() in ("1", "true", "yes", "on")
+
+
+# The serial turn's delta wording (`DELTA_PROMPT` in gateway/consumer.py),
+# for the call lane's continuous turns. Same mechanism: the session already
+# holds everything older, so only what is new goes out.
+CALL_DELTA_PROMPT = (
+    "Neu gesprochen seit deiner letzten Runde:\n---\n{block}\n---")
+CALL_DELTA_EMPTY = "(nichts Neues)"
+
 
 class CallLane:
     """One instance per meeting, only constructed when `--lanes` is set.
@@ -312,9 +345,18 @@ class CallLane:
                  call_lane_factory: Optional[Callable] = None,
                  dispatch: Optional[Callable[[str, Mapping], int]] = None,
                  window_size: int = WINDOW_SIZE, roll_every: int = ROLL_EVERY,
+                 continuous: bool = False,
+                 transcript_lines: Optional[Callable[[], list]] = None,
                  now: Callable[[], float] = time.monotonic,
                  log: Callable[..., None] = print) -> None:
         self.log = log
+        # Continuous mode (issue #312): `transcript_lines()` returns every
+        # raw-transcript line so far (oldest first); the lane sends the
+        # ones after the last it already sent.
+        self.continuous = bool(continuous)
+        self._transcript_lines = transcript_lines or (lambda: [])
+        self._sent_upto = 0
+        self._prefix_sent = False
         self.now = now
         self.state = state
         self.writer = writer
@@ -328,6 +370,10 @@ class CallLane:
             window_size=window_size, roll_every=roll_every)
         self._project_agenda = project_agenda
         self._dispatch = dispatch
+        # The `screens` block's overview (`wire_screens`); None = no screens.
+        self.screen_lines: Optional[Callable[[], list]] = None
+        # What the newest order did (`blocks.screens`): wired with the lines.
+        self.screen_order_result: Optional[Callable[[], dict]] = None
         self._lock = threading.Lock()
         self._current_topic_id = ""
         # The block text of the decider result being processed; the
@@ -357,6 +403,11 @@ class CallLane:
                 on_result=self._on_call_result,
                 on_dropped=self._on_call_dropped,
                 merge=self._merge_calls, log=log)
+        runner = getattr(self.call_lane, "runner", None)
+        if self.continuous and runner is not None:
+            # The seam keeps a session for `turns_per_session` turns; the
+            # whole meeting is one session.
+            runner.turns_per_session = sys.maxsize
 
     # ---------------------------------------------------------- lifecycle
     def attach(self, dispatch: Callable[[str, Mapping], int]) -> None:
@@ -438,11 +489,7 @@ class CallLane:
         # own, not the address (issue #150).
         calls = [{"text": strip_wake(filtered), "intent": call_intent(text),
                   "ack": ack, "at": self.now()}]
-        self.call_lane.submit(Job(id=self._next_job_id("call"),
-                                  prompt=self._call_prompt(calls),
-                                  timeout=self.call_turn_timeout_s,
-                                  meta={"intent": calls[0]["intent"],
-                                        "calls": calls}))
+        self.call_lane.submit(self._make_job("call", calls))
         return ack
 
     def handle_chat(self, chat_id: str, name: str, text: str) -> None:
@@ -460,11 +507,22 @@ class CallLane:
             self._rolled(self.call_lane)
         calls = [{"text": text, "intent": call_intent(text), "ack": "",
                   "at": self.now(), "chat_id": chat_id}]
-        self.call_lane.submit(Job(id=self._next_job_id("chat"),
-                                  prompt=self._call_prompt(calls),
-                                  timeout=self.call_turn_timeout_s,
-                                  meta={"intent": calls[0]["intent"],
-                                        "calls": calls}))
+        self.call_lane.submit(self._make_job("chat", calls))
+
+    def _make_job(self, prefix: str, calls: list) -> Job:
+        meta: dict = {"intent": calls[0]["intent"], "calls": calls}
+        if self.continuous:
+            return Job(id=self._next_job_id(prefix), prompt="",
+                       timeout=self.call_turn_timeout_s, meta=meta,
+                       build_prompt=self._continuous_builder(meta))
+        return Job(id=self._next_job_id(prefix),
+                   prompt=self._call_prompt(calls),
+                   timeout=self.call_turn_timeout_s, meta=meta)
+
+    def _continuous_builder(self, meta: dict) -> Callable[[], str]:
+        """The continuous prompt is built when the job RUNS: a queued job
+        must see whether the turn before it dropped the session."""
+        return lambda: self._continuous_prompt(meta["calls"], meta)
 
     def _chat_answer(self, job: Job, *, ok: bool, text: str = "") -> None:
         """The job's chat messages, if it carries any, get their answer
@@ -577,15 +635,17 @@ class CallLane:
             self._rolled(self.call_lane)
         self._publish({"robo_line": {"speaker": label, "text": text}})
 
-    @staticmethod
-    def _rolled(lane) -> None:
+    def _rolled(self, lane) -> None:
         """A window roll: a seam lane opens a fresh agent session next;
-        a worker lane has nothing to do (--no-history)."""
+        a worker lane has nothing to do (--no-history). The continuous
+        mode never resets: its one session outlives every roll."""
+        if self.continuous:
+            return
         on_roll = getattr(lane, "on_roll", None)
         if on_roll is not None:
             on_roll()
 
-    def _call_prompt(self, calls: list) -> str:
+    def _request_text(self, calls: list) -> str:
         if len(calls) == 1:
             request = calls[0]["text"]
         else:
@@ -595,9 +655,52 @@ class CallLane:
         if len(calls) == 1:
             shape = CALL_INTENT_SHAPES.get(calls[0].get("intent") or "", "")
         rules = CALL_ANSWER_RULE + (f"\n{shape}" if shape else "")
-        return self.call_ctx.build_prompt(
-            f"{self._topic_header()}\n{CALL_TOOL_BUDGET_NOTE}\n{rules}\n"
-            f"{request}")
+        return (f"{self._topic_header()}\n{CALL_TOOL_BUDGET_NOTE}\n{rules}\n"
+                f"{self._screens_text()}{request}")
+
+    def _call_prompt(self, calls: list) -> str:
+        return self.call_ctx.build_prompt(self._request_text(calls))
+
+    def _continuous_prompt(self, calls: list, meta: dict) -> str:
+        """One continuous turn: the stable prefix (first turn of a session
+        only), the transcript lines after the last one already sent, then
+        the order. Called when the job runs, so a merge needs no delta
+        bookkeeping and a reset (a dropped session) is always seen.
+
+        Nothing is trimmed here: the agent framework's own context
+        compression keeps a long session within its window."""
+        lines = list(self._transcript_lines())
+        with self._lock:
+            since = min(self._sent_upto, len(lines))
+            first = not self._prefix_sent
+            self._sent_upto = max(self._sent_upto, len(lines))
+            self._prefix_sent = True
+        meta["delta_from"], meta["first_turn"] = since, first
+        delta = "\n".join(lines[since:]) or CALL_DELTA_EMPTY
+        parts = [self.call_ctx.project_agenda] if first else []
+        parts.append(CALL_DELTA_PROMPT.format(block=delta))
+        parts.append("## Auftrag\n" + self._request_text(calls))
+        return "\n\n".join(parts)
+
+    def _reset_continuous(self) -> None:
+        """A failed or timed-out turn drops the agent session (the seam
+        opens a fresh one): the next turn starts over with the prefix and
+        the whole transcript, so the new session is not blind."""
+        with self._lock:
+            self._sent_upto = 0
+            self._prefix_sent = False
+
+    def _screens_text(self) -> str:
+        """One line per connected screen (name, size, what it shows); empty
+        without screens, so a session without the block is unchanged."""
+        try:
+            lines = self.screen_lines() if self.screen_lines else []
+        except Exception as e:                # noqa: BLE001 -- never cost a turn
+            self.log("call lane: screen overview failed:", type(e).__name__)
+            return ""
+        if not lines:
+            return ""
+        return CALL_SCREENS_HEADER + "\n" + "\n".join(f"- {ln}" for ln in lines) + "\n"
 
     def _merge_calls(self, waiting: Job, new: Job) -> Job:
         """LaneQueue's `merge`: the waiting call job absorbs the new one.
@@ -607,10 +710,14 @@ class CallLane:
             new.meta.get("calls") or [])
         self.log(f"call lane: {new.id} merged into waiting job "
                  f"({len(calls)} calls)")
+        meta = {"intent": waiting.meta.get("intent", "generic"),
+                "calls": calls}
+        if self.continuous:
+            return Job(id=f"{waiting.id}+{new.id}", prompt="",
+                       timeout=max(waiting.timeout, new.timeout), meta=meta,
+                       build_prompt=self._continuous_builder(meta))
         return Job(id=f"{waiting.id}+{new.id}", prompt=self._call_prompt(calls),
-                   timeout=max(waiting.timeout, new.timeout),
-                   meta={"intent": waiting.meta.get("intent", "generic"),
-                         "calls": calls})
+                   timeout=max(waiting.timeout, new.timeout), meta=meta)
 
     def _log_call_outcome(self, job: Job, outcome: str) -> None:
         now = self.now()
@@ -628,6 +735,8 @@ class CallLane:
         self._chat_answer(job, ok=False)
 
     def _on_call_result(self, job: Job, result: dict, duration: float) -> None:
+        if self.continuous and not result.get("ok"):
+            self._reset_continuous()
         if _is_timeout(result):
             self._log_call_outcome(job, "timed out")
             self._write(TIMEOUT_ABORT_TEXT)
@@ -650,7 +759,13 @@ class CallLane:
             self._chat_answer(job, ok=False)
             return
         self._log_call_outcome(job, "answered")
+        # Screen blocks FIRST: an image line (or its refusal note) must never
+        # touch a fence line or sit inside a page.
+        text, shown_note, refused_note = self._take_screens(job, text)
         text, image = self._take_image(text)
+        text = text or shown_note
+        if refused_note:
+            text = f"{text} {refused_note}".strip()
         reply = f"Robo: {text}"
         if self.call_lane.waiting_count():
             # The mirror holds one line: this answer just replaced a later
@@ -681,6 +796,38 @@ class CallLane:
             self.writer.write()
         except Exception as e:                # noqa: BLE001
             self.log("lane: call result history push not written:", repr(e))
+
+    def _take_screens(self, job: Job, text: str):
+        """Cut the ```screen:<name>``` blocks out of an answer to an ORDER
+        and hand them to the `screens` block (issue #314). The blocks never
+        stay in the text the room reads. A job without a call behind it is
+        no order: its blocks are dropped and nothing is played.
+
+        Returns `(text without the blocks, note for what played, note for
+        what was refused)`. Both notes come from what the block reported it
+        did, never from the parse: an order that did not play must not say
+        it is on the screen."""
+        rest, blocks = screen_marker.extract_blocks(text)
+        if not blocks:
+            # An unterminated block was cut from `rest`; say so.
+            return rest, "", (CALL_SCREEN_UNFINISHED if rest != text else "")
+        targets = [t for t, _ in blocks]
+        if not job.meta.get("calls"):
+            return rest, "", CALL_SCREEN_NO_ORDER.format(names=", ".join(targets))
+        self._publish({"screen_order": {"blocks": [list(b) for b in blocks]}})
+        result = self.screen_order_result() if self.screen_order_result else {}
+        played = list(result.get("played") or [])
+        too_large = list(result.get("too_large") or [])
+        not_connected = list(result.get("not_connected") or [])
+        if not (played or too_large or not_connected):
+            not_connected = targets       # nobody answered: nothing played
+        refused = []
+        if not_connected:
+            refused.append(CALL_SCREEN_NOT_CONNECTED.format(names=", ".join(not_connected)))
+        if too_large:
+            refused.append(CALL_SCREEN_TOO_LARGE.format(names=", ".join(too_large)))
+        shown = CALL_SCREEN_SHOWN.format(names=", ".join(played)) if played else ""
+        return rest, shown, " ".join(refused)
 
     def _take_image(self, text: str):
         """Split a `BILD:` line off a call answer. Returns the text to show

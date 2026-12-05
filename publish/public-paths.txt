@@ -96,7 +96,6 @@ tools/publish_check.py
 scripts/acceptance-control.py
 scripts/acceptance-run.py
 scripts/build-floor-demo.py
-scripts/build-wall-demo.py
 scripts/demo-stage.py
 scripts/einrichten-aufnahmerechner.ps1
 scripts/extract-session-fixture.py
@@ -124,7 +123,6 @@ scripts/own_question_synthetic_turns.json
 scripts/own_question_turns_lib.py
 scripts/pegeltest-replay.py
 scripts/pre-commit-leak-guard.sh
-scripts/render-floor-spot-png.py
 scripts/speaker-split-probe.py
 scripts/stt-vserver-probe.py
 scripts/wiki-lint.py

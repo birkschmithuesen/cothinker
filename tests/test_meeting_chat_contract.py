@@ -40,7 +40,7 @@ from lanes import TIMEOUT_MARKER  # noqa: E402
 
 from gateway.actions_reader import ActionsReader, dispatcher_for  # noqa: E402
 from gateway.block_host_wiring import build_session_blocks, wire_meeting_chat  # noqa: E402
-from gateway.raw_transcript import MinutesFile  # noqa: E402
+from gateway.raw_transcript import MinutesFile, read_raw_lines  # noqa: E402
 from gateway.stage_state import StageState  # noqa: E402
 from gateway.stage_surface import StageSurface  # noqa: E402
 from gateway.sync_safe import atomic_write_text  # noqa: E402
@@ -119,7 +119,8 @@ class HoldingLane(AnsweringLane):
 class Session:
     """One consumer-shaped session over temp dirs, without STT or segmenter."""
 
-    def __init__(self, root: Path, *, lane: AnsweringLane | None) -> None:
+    def __init__(self, root: Path, *, lane: AnsweringLane | None,
+                 continuous: bool = False) -> None:
         self.session_dir = root / "2026-11-27-chat"
         self.session_dir.mkdir(exist_ok=True)
         self.spool_dir = root / "spool"
@@ -149,6 +150,8 @@ class Session:
             self.call_lane = call_lane_mod.CallLane(
                 call_command=[], call_session_id="chat-test", project_agenda="PROJECT",
                 state=self.state, writer=self.writer, call_lane_factory=lane,
+                continuous=continuous,
+                transcript_lines=lambda: read_raw_lines(self.protocol),
                 log=lambda *a: self.logs.append(" ".join(map(str, a))))
             self.call_lane.attach(self.blocks.dispatch)
             ask = self.call_lane.handle_chat
@@ -331,3 +334,26 @@ def test_a_failed_agent_turn_marks_the_message_failed(tmp_path):
     session.reader.poll()
 
     assert [m["status"] for m in session.state.chat["messages"]] == ["failed"]
+
+
+def test_with_the_continuous_mode_on_the_answer_reaches_the_chat_snapshot(tmp_path):
+    """Issue #312: chat message -> /actions -> answer in the `chat` snapshot,
+    the agent being asked through the continuous call lane (the order
+    follows the transcript delta, which already holds the chat line)."""
+    session = Session(tmp_path, lane=AnsweringLane(), continuous=True)
+    with TestClient(session.app()) as client:
+        _post_name_then_message(client)
+        with client.stream("GET", "/events") as stream:
+            assert session.reader.poll() == 2
+            for intent in _chat_events(stream, time.monotonic() + 5.0):
+                if any(m["role"] == "agent" for m in intent["messages"]):
+                    break
+        snapshot = client.get("/snapshot").json()
+
+    assert session.call_lane.continuous is True
+    chat = StageStateSnapshot.model_validate(snapshot).chat
+    assert [m.text for m in chat.messages] == [MESSAGE, ANSWER]
+    job = session.lane.jobs[0]
+    prompt = job.build_prompt()   # the continuous prompt is built when the job runs
+    assert f"*Person A (Chat):* {MESSAGE}" in prompt
+    assert "PROJECT" in prompt

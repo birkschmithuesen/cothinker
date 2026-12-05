@@ -1,0 +1,18 @@
+{
+  "seed": 42,
+  "config": {
+    "length_frame": {
+      "active": true,
+      "min": 200,
+      "max": 450,
+      "frames": {"chorus": [80, 160]},
+      "patterns": [["short", "long", "short"], ["beat", "long", "short"]]
+    }
+  },
+  "scenes": [
+    {"number": 1, "form": "chorus"},
+    {"number": 2, "form": "dialog"},
+    {"number": 3, "form": "dialog"},
+    {"number": 4, "form": null}
+  ]
+}

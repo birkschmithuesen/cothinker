@@ -610,13 +610,30 @@ def artefact_links(intent: ViewIntent, exists) -> list[str]:
     return [n for n in names if isinstance(n, str) and ARTEFACT_NAME.match(n) and exists(n)]
 
 
+def extension_asset_tags(extension_id: str, asset_names: Sequence[str]) -> str:
+    """A `<link>`/`<script>` per asset of a loaded extension, pointing at
+    the route that serves `templates/<template>/extensions/<id>/<name>`
+    (`surfaces/inscribe_production/app.py`). The href/src is relative to the
+    group page (`/g/<token>/...`), so it resolves the same whether the
+    markup came from the full page or from the `buehne` fragment reload."""
+    e = html.escape
+    tags = []
+    for name in asset_names:
+        href = f"extensions/{e(extension_id, quote=True)}/{e(name, quote=True)}"
+        if name.endswith(".css"):
+            tags.append(f'<link rel="stylesheet" href="{href}">')
+        elif name.endswith(".js"):
+            tags.append(f'<script src="{href}"></script>')
+    return "".join(tags)
+
+
 def cothinker_panel(cards: Sequence[ViewIntent], lists: Sequence[ViewIntent],
                     statuses: Sequence[ViewIntent], artefacts: Sequence[str],
-                    extension_fragments: Sequence[str], cothinker: Mapping[str, str],
-                    states: Mapping[str, str]) -> str:
+                    extension_fragments: Sequence[str], extension_assets: str,
+                    cothinker: Mapping[str, str], states: Mapping[str, str]) -> str:
     """The co-thinker board: status line, then a selection list if there is
     one, else the newest card with history navigation; downloads and
-    extension fragments below."""
+    extension fragments (plus their `<link>`/`<script>` assets) below."""
     e = html.escape
     status_html = "".join(status_line_html(s, states) for s in statuses)
     if lists:
@@ -644,7 +661,8 @@ def cothinker_panel(cards: Sequence[ViewIntent], lists: Sequence[ViewIntent],
                         for n in artefacts)
         body += f'<ul class="buehne-downloads" id="buehne-downloads">{links}</ul>'
     if extension_fragments:
-        body += '<div class="buehne-extensions">' + "".join(extension_fragments) + "</div>"
+        body += ('<div class="buehne-extensions">' + "".join(extension_fragments)
+                 + extension_assets + "</div>")
     return f"{status_html}{body}"
 
 

@@ -1,0 +1,288 @@
+{
+ "layout": {
+  "px_per_m": 100.0,
+  "reference_h_px": 400,
+  "walls_px": [
+   [
+    "strip",
+    100
+   ],
+   [
+    "front",
+    700
+   ],
+   [
+    "right",
+    1500
+   ],
+   [
+    "back",
+    800
+   ],
+   [
+    "left",
+    1400
+   ]
+  ],
+  "physical_wall_segments": {
+   "front": [
+    "strip",
+    "front"
+   ],
+   "right": [
+    "right"
+   ],
+   "back": [
+    "back"
+   ],
+   "left": [
+    "left"
+   ]
+  },
+  "walls_m": {
+   "front": {
+    "width": 8.0,
+    "height": 4.0,
+    "usable": [
+     [
+      0.0,
+      8.0
+     ]
+    ]
+   },
+   "right": {
+    "width": 15.0,
+    "height": 4.0,
+    "usable": [
+     [
+      0.0,
+      15.0
+     ]
+    ]
+   },
+   "back": {
+    "width": 8.0,
+    "height": 4.0,
+    "usable": [
+     [
+      0.0,
+      3.4
+     ],
+     [
+      4.6,
+      8.0
+     ]
+    ],
+    "door": {
+     "s0": 3.4,
+     "s1": 4.6
+    }
+   },
+   "left": {
+    "width": 14.0,
+    "height": 4.0,
+    "usable": [
+     [
+      0.0,
+      13.5
+     ]
+    ],
+    "stairs": {
+     "s0": 0.0,
+     "s1": 1.2
+    }
+   }
+  },
+  "groups": {
+   "1": [
+    "front",
+    5.0
+   ],
+   "2": [
+    "right",
+    4.0
+   ],
+   "3": [
+    "right",
+    8.0
+   ],
+   "4": [
+    "back",
+    6.0
+   ],
+   "5": [
+    "left",
+    5.0
+   ],
+   "6": [
+    "left",
+    9.0
+   ]
+  },
+  "hint_line": {
+   "t_m": 0.6
+  },
+  "group_circle": {
+   "radius_m": 0.5,
+   "person_disc_radius_m": 0.17,
+   "centre_t_m": 2.2,
+   "seat_angles_deg": [
+    -90.0,
+    -18.0,
+    54.0,
+    126.0,
+    198.0
+   ]
+  },
+  "timer": {
+   "only_on": [
+    "front",
+    "back"
+   ],
+   "positions": {
+    "front": {
+     "s": 1.5,
+     "t": 1.0
+    },
+    "back": {
+     "s": 1.0,
+     "t": 1.0
+    }
+   }
+  },
+  "cues": {
+   "0": {},
+   "0b": {
+    "hint": "login"
+   },
+   "1": {
+    "hint": "roleFinding",
+    "step": 0,
+    "master_timer": "role_finding"
+   },
+   "1b": {
+    "hint": "introduce",
+    "step": 0,
+    "master_timer": "vorstellen"
+   },
+   "2": {
+    "hint": "introduce",
+    "step": 0,
+    "room_mode": {
+     "label_key": "room.crossing"
+    }
+   },
+   "3": {
+    "hint": "interview",
+    "step": 0,
+    "master_timer": "interview"
+   },
+   "4": {
+    "hint": "interview",
+    "step": 0,
+    "room_mode": {
+     "label_key": "room.envision"
+    }
+   },
+   "5": {
+    "hint": "sort",
+    "step": 1,
+    "master_timer": "sort"
+   },
+   "6": {
+    "hint": "prologue",
+    "step": 2,
+    "room_mode": {
+     "label_key": "room.return"
+    }
+   },
+   "7": {
+    "hint": "prologue",
+    "step": 3
+   },
+   "8": {
+    "hint": "feedback",
+    "step": 3,
+    "master_timer": "feedback"
+   },
+   "9": {
+    "hint": "feedback",
+    "step": 3
+   }
+  },
+  "milestones": {
+   "grid_hidden": "2",
+   "feedback": "8",
+   "goodbye": "9"
+  }
+ },
+ "group_us": [
+  0.1,
+  0.35,
+  0.6,
+  0.8
+ ],
+ "terms": [
+  {
+   "id": "a1",
+   "label": "Lantern",
+   "weight": 3
+  },
+  {
+   "id": "a2",
+   "label": "River",
+   "weight": 1
+  },
+  {
+   "id": "a3",
+   "label": "Bridge",
+   "weight": 2
+  },
+  {
+   "id": "a4",
+   "label": "Harbour",
+   "weight": 1
+  },
+  {
+   "id": "a5",
+   "label": "Orchard",
+   "weight": 4
+  },
+  {
+   "id": "a6",
+   "label": "Garden path",
+   "weight": 1
+  },
+  {
+   "id": "a7",
+   "label": "Market",
+   "weight": 2
+  },
+  {
+   "id": "a8",
+   "label": "Tower",
+   "weight": 1
+  }
+ ],
+ "themes": [
+  {
+   "id": "th1",
+   "name": "Water",
+   "term_ids": [
+    "a2",
+    "a3",
+    "a4"
+   ]
+  },
+  {
+   "id": "th2",
+   "name": "Growing",
+   "term_ids": [
+    "a1",
+    "a5",
+    "a6",
+    "a7"
+   ]
+  }
+ ]
+}

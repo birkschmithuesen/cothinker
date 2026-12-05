@@ -169,12 +169,12 @@ def test_turn_order_matches_golden(tmp_path):
     last = runs["last_turn"]
     assert any(e.get("interview_ended", {}).get("reason") == "turns" for e in last.events)
     assert last.turn_outputs[-1]["person"] is None
-    # only the seats mode exists
+    # only seats and recording modes exist
     bare = BlockContext(instance=None, session_dir=tmp_path, state=StateStore(tmp_path / "bare"), agent=None,
                         llm=None, language="en", clock=lambda: 0.0, emit=lambda i: None,
                         artefact=lambda n, t: None)
     with pytest.raises(ValueError):
-        make_block().start(bare, {"mode": "recording", "questions": TABLE["questions_sets"]})
+        make_block().start(bare, {"mode": "bogus", "questions": TABLE["questions_sets"]})
 
 
 def test_question_deck_matches_golden(tmp_path):

@@ -17,9 +17,15 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from blocks.contrast_pairs import dossier, sort, sort_themes, wall_themes
+from blocks.contrast_pairs import ContrastPairsBlock, dossier, sort, sort_themes, wall_themes
+from shared.blocks import BlockContext
+from shared.modules import CoreEvent, StateStore
 
 GOLDEN = Path(__file__).resolve().parents[3] / "tests" / "fixtures" / "contrast_pairs" / "golden"
+CLOCK_S = 1700000000.0
+ECHO = {"from": "capture-bullets", "kind": "echo",
+        "text": "Ada suggests sensor alerts for the volunteer rota.", "pair": 1,
+        "persons": ["P1", "P2"]}
 
 
 def _load(name: str, kind: str) -> dict:
@@ -88,3 +94,81 @@ def test_dossier_matches_golden(tmp_path):
     entries = dossier.load(tmp_path)
     matches = {q: dossier.match(q, entries) for q in data["queries"]}
     assert {"matches": matches} == expected
+
+
+def _sort_block(tmp_path: Path) -> tuple[ContrastPairsBlock, list, StateStore]:
+    """A started block that has the golden pairs case's material, not yet in
+    the sort step. `emitted` collects every ViewIntent it emits."""
+    data = _load("pairs_result", "input")
+    emitted: list = []
+    state = StateStore(tmp_path / ".blocks" / "contrast-pairs")
+    ctx = BlockContext(instance=None, session_dir=tmp_path, state=state, agent=None, llm=None,
+                       language="en", clock=lambda: CLOCK_S, emit=emitted.append,
+                       artefact=lambda name, text: None)
+    block = ContrastPairsBlock(pairs_call=lambda system, user: json.dumps(data["llm_reply"]))
+    block.start(ctx, {})
+    block.on_event(CoreEvent("block_output", {
+        "from": "merge-terms", "out": {"persons": data["persons"], "shared": data["shared"]}}))
+    return block, emitted, state
+
+
+def _enter(block: ContrastPairsBlock, to: str = "5") -> list:
+    return list(block.on_event(CoreEvent("phase", {"from": "4", "to": to, "cause": "operator"})))
+
+
+def test_sort_entry_payload_carries_an_empty_echo_list(tmp_path):
+    block, emitted, state = _sort_block(tmp_path)
+    out = _enter(block)
+    sort_intents = [i for i in emitted if i.id == "sort:pairs"]
+    assert len(sort_intents) == 1
+    payload = sort_intents[0].payload
+    assert set(payload) == {"pairs", "state", "reason", "echo"}
+    assert payload["echo"] == [] and payload["state"] == "shown" and len(payload["pairs"]) == 2
+    assert [o.payload for o in out] == [{"from": "contrast-pairs", "pairs": payload["pairs"]}]
+    assert state.read("sortieren.json")["echo"] == []
+
+
+def test_capture_bullets_echo_is_appended_written_and_re_emitted(tmp_path):
+    block, emitted, state = _sort_block(tmp_path)
+    _enter(block)
+    pairs = emitted[-1].payload["pairs"]
+    assert block.on_event(CoreEvent("block_output", dict(ECHO))) == ()
+    entry = {"text": ECHO["text"], "persons": ["P1", "P2"], "at": int(CLOCK_S * 1000), "pair": 1}
+    last = [i for i in emitted if i.id == "sort:pairs"][-1]
+    assert last.payload == {"pairs": pairs, "state": "shown", "reason": None, "echo": [entry]}
+    assert state.read("sortieren.json")["echo"] == [entry]
+
+
+def test_echo_outside_the_sort_step_is_dropped(tmp_path):
+    block, emitted, state = _sort_block(tmp_path)
+    block.on_event(CoreEvent("block_output", dict(ECHO)))       # before the sort step
+    assert emitted == []
+    _enter(block)
+    _enter(block, to="6")                                         # the sort step is left
+    before = len(emitted)
+    block.on_event(CoreEvent("block_output", dict(ECHO)))
+    assert len(emitted) == before
+    assert state.read("sortieren.json")["echo"] == []
+    _enter(block)                                                 # back into the sort step
+    block.on_event(CoreEvent("block_output", dict(ECHO)))
+    assert len(emitted[-1].payload["echo"]) == 1
+
+
+def test_a_capture_bullets_output_of_another_kind_is_no_echo(tmp_path):
+    block, emitted, state = _sort_block(tmp_path)
+    _enter(block)
+    before = len(emitted)
+    # the meeting-mode bullet shape: from capture-bullets, carries `text`, but is no echo
+    block.on_event(CoreEvent("block_output", {
+        "from": "capture-bullets", "kind": "bullet", "section": "verlauf",
+        "text": "The round starts with the budget.", "topic_id": "", "turn": 3}))
+    assert len(emitted) == before
+    assert state.read("sortieren.json")["echo"] == []
+
+
+def test_a_boolean_pair_is_stored_as_none(tmp_path):
+    block, emitted, state = _sort_block(tmp_path)
+    _enter(block)
+    block.on_event(CoreEvent("block_output", {**ECHO, "pair": True}))
+    assert emitted[-1].payload["echo"][0]["pair"] is None
+    assert state.read("sortieren.json")["echo"][0]["pair"] is None

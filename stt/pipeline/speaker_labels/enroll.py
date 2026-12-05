@@ -350,12 +350,12 @@ class SpeakerEnrollment:
         """Enrolled names in the order they were enrolled (stage text)."""
         return list(self._persons)
 
-    def resolve(self, embedding: list[float]) -> str | None:
-        """The best-matching name, UNKNOWN below the threshold.
+    def resolve_scored(self, embedding: list[float]) -> tuple[str, float] | None:
+        """`(name, best cosine)`, the name UNKNOWN below the threshold.
 
-        None when nobody is enrolled yet -- there is nothing to compare
-        against, and tagging every utterance "unbekannt" before the
-        first enrollment lands would be noise, not information.
+        The score is the measured cosine of the best match, kept even when
+        it fell below the threshold (ADR 0030). None when nothing was
+        measured: nobody enrolled yet, or no embedding.
         """
         if not self._persons or not embedding:
             return None
@@ -364,7 +364,18 @@ class SpeakerEnrollment:
             score = cosine_similarity(embedding, vector)
             if score > best_score:
                 best_name, best_score = name, score
-        return best_name if best_score >= self.threshold else UNKNOWN
+        name = best_name if best_score >= self.threshold else UNKNOWN
+        return name, best_score
+
+    def resolve(self, embedding: list[float]) -> str | None:
+        """The best-matching name, UNKNOWN below the threshold.
+
+        None when nobody is enrolled yet -- there is nothing to compare
+        against, and tagging every utterance "unbekannt" before the
+        first enrollment lands would be noise, not information.
+        """
+        scored = self.resolve_scored(embedding)
+        return None if scored is None else scored[0]
 
 
 def _safe_mtime(path) -> float:
@@ -544,6 +555,15 @@ class EnrollmentSession:
         if embedding is None:
             return None
         return self.store.resolve(embedding)
+
+    def resolve_scored(self, t_start, t_end) -> tuple[str, float] | None:
+        """`resolve`, with the measured cosine; None in the same cases."""
+        if t_start is None or t_end is None:
+            return None
+        embedding = self._embed_span(t_start, t_end)
+        if embedding is None:
+            return None
+        return self.store.resolve_scored(embedding)
 
     def _current_wav_path(self, t_start=None):
         """The wav clips are cut from right now -- follows a tap restart.

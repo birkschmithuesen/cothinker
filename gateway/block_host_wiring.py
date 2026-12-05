@@ -123,6 +123,23 @@ def build_session_blocks(
     return runtime
 
 
+def attribution_meta(*, resolved: Optional[str], score: Optional[float],
+                     label_resolved: Optional[str], split: bool = False) -> dict:
+    """The `speaker_confidence`/`speaker_source` keys of one line's meta
+    (ADR 0030). The cosine only when the line's name came from the voice
+    embedding and was measured; a diarization-label name says `label` and
+    carries no number; a line split into several speaker turns, or one with
+    nothing measured, carries neither."""
+    none = {"speaker_confidence": None, "speaker_source": None}
+    if split:
+        return none
+    if resolved and score is not None:
+        return {"speaker_confidence": score, "speaker_source": "embedding"}
+    if label_resolved and not resolved:
+        return {"speaker_confidence": None, "speaker_source": "label"}
+    return none
+
+
 def feed_utterance(minutes, blocks: SessionRuntime, text: str,
                    speaker: Optional[str], meta: Mapping[str, object]) -> None:
     """Feeds one STT final into the session: the raw transcript first,
@@ -143,6 +160,9 @@ def feed_utterance(minutes, blocks: SessionRuntime, text: str,
         "t_start": meta.get("t_start"),
         "t_end": meta.get("t_end"),
         "at": meta.get("at"),
+        # Measured attribution, None when nothing was measured (ADR 0030).
+        "speaker_confidence": meta.get("speaker_confidence"),
+        "speaker_source": meta.get("speaker_source"),
     }
     try:
         blocks.dispatch("utterance", payload)
@@ -218,6 +238,18 @@ def wire_meeting_chat(blocks: SessionRuntime, *,
                 "ids": [req.get("id")], "ok": False, "text": "", "reason": "failed"}})
 
     blocks.on_output(on_output)
+
+
+# ------------------------------------------------------------- screens
+def wire_screens(blocks: SessionRuntime, lane) -> None:
+    """Gives the call lane the `screens` block's overview (issue #314): one
+    line per connected screen in every turn. A no-op when the template does
+    not carry the block (the lane then plays nothing)."""
+    block = blocks.get("screens")
+    if block is None:
+        return
+    lane.screen_lines = block.screen_lines
+    lane.screen_order_result = block.take_order_result
 
 
 # ------------------------------------------------------------ agent lanes

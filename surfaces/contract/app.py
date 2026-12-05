@@ -19,7 +19,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse
+from fastapi.responses import HTMLResponse, StreamingResponse
 
 from shared.actions_spool import append_action as spool_append_action
 from surfaces.contract.live_player import LivePlayer
@@ -31,6 +31,7 @@ from surfaces.contract.models import (
     UserAction,
 )
 from surfaces.contract.player import ScenarioPlayer
+from surfaces.screens import sandbox as screens_sandbox
 
 SSE_PING_S = 15.0
 
@@ -42,7 +43,11 @@ DEFAULT_SPOOL_DIR = "~/.local/state/cothinker/spool"
 MIN_ACTION_GAP_S = 0.5
 QUEUE_OPS = ("request", "done")
 LISTEN_OPS = ("open", "close", "toggle")
-LIVE_ACTION_OPS = {"queue:room": QUEUE_OPS, "listen:room": LISTEN_OPS}
+# A screen reporting itself (issue #314): name, viewport size, orientation.
+SCREEN_REGISTER_INTENT_ID = "screens:register"
+SCREEN_ORIENTATIONS = ("landscape", "portrait")
+LIVE_ACTION_OPS = {"queue:room": QUEUE_OPS, "listen:room": LISTEN_OPS,
+                   SCREEN_REGISTER_INTENT_ID: ("register",)}
 # Meeting chat (issue #208): the one intent a `message` may answer, and the
 # display-name edit the chat surface sends (the stage's own `/join` writes
 # the same spool line, `stage/stage.py`).
@@ -73,7 +78,24 @@ def _is_allowed_live_action(action: UserAction) -> bool:
     if not isinstance(action, TapAction):
         return False
     ops = LIVE_ACTION_OPS.get(action.intent_id)
-    return ops is not None and (action.payload or {}).get("op") in ops
+    if ops is None or (action.payload or {}).get("op") not in ops:
+        return False
+    if action.intent_id == SCREEN_REGISTER_INTENT_ID:
+        return _is_screen_report(action.payload)
+    return True
+
+
+def _is_screen_report(payload: dict) -> bool:
+    """A screen's report: a plain screen name (not `all`), a size in whole
+    pixels and an orientation. The block checks again; this keeps junk out
+    of the spool."""
+    def pixels(v: object) -> bool:
+        return isinstance(v, int) and not isinstance(v, bool) and 1 <= v <= 16384
+    name = payload.get("name")
+    return (isinstance(name, str) and bool(screens_sandbox.NAME_RE.match(name))
+            and name != "all" and pixels(payload.get("width"))
+            and pixels(payload.get("height"))
+            and payload.get("orientation") in SCREEN_ORIENTATIONS)
 
 
 def _spool_payload(action: UserAction) -> dict:
@@ -168,6 +190,18 @@ def create_app(player: ScenarioPlayer | None = None, cors_origins: list[str] | N
         spool_append_action(spool_dir, session_dir.name, pid,
                             action.intent_id, action.kind, _spool_payload(action))
         return {"received": action.kind, "mode": "live"}
+
+    @app.get("/screens/{name}/content", response_class=HTMLResponse,
+             include_in_schema=False)
+    def get_screen_content(name: str) -> HTMLResponse:
+        """The agent's HTML for one screen (issue #314), under the sandbox
+        CSP (`surfaces/screens/sandbox.py`). Live mode only; never a path,
+        only a plain screen name."""
+        session_dir = getattr(player, "session_dir", None)
+        html = screens_sandbox.read_content(session_dir, name)
+        if html is None:
+            raise HTTPException(status_code=404, detail="no content")
+        return HTMLResponse(html, headers=screens_sandbox.CONTENT_HEADERS)
 
     @app.get("/events", tags=["events"])
     async def get_events() -> StreamingResponse:

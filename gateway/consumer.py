@@ -102,13 +102,14 @@ from graph.seed_note import find_or_create_seed      # noqa: E402
 from graph.vault_notes import DEFAULT_EXCLUDE        # noqa: E402
 from gateway.actions_reader import ActionsReader, dispatcher_for  # noqa: E402
 from blocks.knowledge_link import KnowledgeLinkBlock  # noqa: E402
-from gateway.block_host_wiring import (build_session_blocks,  # noqa: E402
+from gateway.block_host_wiring import (attribution_meta, build_session_blocks,  # noqa: E402
                                        coach_block_config, dispatch_call_window_state,
                                        feed_utterance, make_agent_for,
-                                       wire_call_window, wire_meeting_chat)
+                                       wire_call_window, wire_meeting_chat,
+                                       wire_screens)
 from shared.block_registry import load_from  # noqa: E402
 from shared.session_runtime import SessionRuntime  # noqa: E402
-from gateway.raw_transcript import MinutesFile  # noqa: E402
+from gateway.raw_transcript import MinutesFile, read_raw_lines  # noqa: E402
 from blocks.minutes_document import MinutesDocumentBlock  # noqa: E402
 from blocks.minutes_document import minutes as minutes_block  # noqa: E402
 from gateway.stage_surface import StageSurface       # noqa: E402
@@ -2194,6 +2195,14 @@ def build_lanes(a, log: Callable[..., None], *, call_command: list,
         call_lane_factory = seam[0]
     extra_dirs = call_lane_mod.extra_dirs_from_env(
         os.environ.get("COTHINKER_EXTRA_DIRS", ""))
+    # Continuous mode (issue #312, COTHINKER_CALL_LANE_CONTINUOUS): one
+    # agent session for the whole meeting. A worker must then read its own
+    # session history back, so `--no-history` goes; the default (unset)
+    # keeps the rolling window exactly as before.
+    continuous = call_lane_mod.continuous_from_env(
+        os.environ.get(call_lane_mod.CONTINUOUS_ENV, ""))
+    if continuous:
+        call_command = [p for p in call_command if p != "--no-history"]
     return call_lane_mod.CallLane(
         call_command=call_command,
         call_session_id=f"{session_id}-call",
@@ -2201,6 +2210,8 @@ def build_lanes(a, log: Callable[..., None], *, call_command: list,
         call_paths=call_lane_mod.call_paths_text(folder, path, extra_dirs),
         image_dirs=stage_image_mod.allowed_dirs(folder, extra_dirs),
         call_lane_factory=call_lane_factory,
+        continuous=continuous,
+        transcript_lines=lambda: read_raw_lines(path),
         log=log)
 
 
@@ -4001,6 +4012,9 @@ def main() -> int:
         ask=(lanes.handle_chat if lanes is not None and not a.no_agent else None),
         log=log)
 
+    if lanes is not None:
+        wire_screens(session_blocks, lanes)     # issue #314; no-op without the block
+
     queue = RunQueue(run=run_turn, max_chars=a.max_batch)
     if lanes is not None and decisions.policy_on:
         # ADR 0026: under --lanes level 2's orders get their own turns on
@@ -4317,6 +4331,7 @@ def main() -> int:
                     control = None
                     split_future = None
                     resolved = None
+                    resolved_score = None
                     label_resolved = None
                     if enrollment is not None:
                         try:
@@ -4335,10 +4350,12 @@ def main() -> int:
                                     and t_start is not None):
                                 split_future = splitter.split_async(
                                     text, t_start, t_end, ev.extra.get("words"))
-                            resolved = enrollment.resolve(t_start, t_end)
+                            scored = enrollment.resolve_scored(t_start, t_end)
+                            resolved, resolved_score = (
+                                scored if scored else (None, None))
                         except Exception as e:     # noqa: BLE001
                             log("speaker resolution skipped:", repr(e))
-                            neu = resolved = None
+                            neu = resolved = resolved_score = None
                         if resolved:
                             spk = resolved
                             # Point 7 (2026-10-20): the lane window keeps
@@ -4438,12 +4455,19 @@ def main() -> int:
                                 feed_utterance(minutes_file, session_blocks, turn.text, turn.name,
                                               {"turn_id": ev.turn_id,
                                                "t_start": turn.t_start, "t_end": turn.t_end,
-                                               "at": time.time()})
+                                               "at": time.time(),
+                                               **attribution_meta(
+                                                   resolved=resolved, score=resolved_score,
+                                                   label_resolved=label_resolved,
+                                                   split=True)})
                         else:
                             feed_utterance(minutes_file, session_blocks, text, spk,
                                           {"turn_id": ev.turn_id,
                                            "t_start": t_start, "t_end": t_end,
-                                           "at": time.time()})
+                                           "at": time.time(),
+                                           **attribution_meta(
+                                               resolved=resolved, score=resolved_score,
+                                               label_resolved=label_resolved)})
                     except Exception as e:         # noqa: BLE001
                         log("raw line not written:", repr(e))
                     # RAW FIRST, always: the line above is the evidence,

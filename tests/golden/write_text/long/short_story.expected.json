@@ -1,0 +1,11 @@
+{
+  "sections": [
+    {"title": "The letter", "summary": "Ada finds a letter she never opened.",
+     "text": "Ada held the letter for a long time before she read it."},
+    {"title": "The answer", "summary": "Ben helps Ada write a reply.",
+     "text": "They sat at the kitchen table until the answer was done."}
+  ],
+  "warnings": [],
+  "intent": {"id": "write-text:short_story", "kind": "status", "payload": {"sections": 2}},
+  "journal_suffix": "short story draft: 2 sections"
+}

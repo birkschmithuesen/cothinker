@@ -1,0 +1,32 @@
+[
+  {
+    "check": "prologue_check",
+    "severity": "hard",
+    "scene": null,
+    "text": "The prologue violates the \"length\" rule."
+  },
+  {
+    "check": "prologue_check",
+    "severity": "hard",
+    "scene": null,
+    "text": "The prologue violates the \"lines\" rule."
+  },
+  {
+    "check": "prologue_check",
+    "severity": "hard",
+    "scene": null,
+    "text": "The prologue violates the \"ending\" rule."
+  },
+  {
+    "check": "prologue_check",
+    "severity": "hard",
+    "scene": null,
+    "text": "The prologue violates the \"links\" rule."
+  },
+  {
+    "check": "prologue_check",
+    "severity": "hard",
+    "scene": null,
+    "text": "The prologue violates the \"quote\" rule."
+  }
+]

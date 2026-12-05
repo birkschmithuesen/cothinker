@@ -1,0 +1,113 @@
+[
+  {
+    "effects": [
+      {
+        "person": "Ada",
+        "type": "MicGranted"
+      }
+    ],
+    "label": "speak_ada",
+    "payload": {
+      "current": "Ada",
+      "done": [],
+      "order": [
+        "Ada",
+        "Ben",
+        "Cleo",
+        "Deb"
+      ],
+      "per_person_s": 60.0,
+      "skipped": [],
+      "speaking": "Ada",
+      "started_at": 0.0
+    },
+    "t": 0.0
+  },
+  {
+    "effects": [
+      {
+        "expired": false,
+        "person": "Ada",
+        "type": "MicReleased"
+      },
+      {
+        "person": "Ben",
+        "type": "AdvancedTo"
+      }
+    ],
+    "label": "done_ada",
+    "payload": {
+      "current": "Ben",
+      "done": [
+        "Ada"
+      ],
+      "order": [
+        "Ada",
+        "Ben",
+        "Cleo",
+        "Deb"
+      ],
+      "per_person_s": 60.0,
+      "skipped": [],
+      "speaking": null,
+      "started_at": null
+    },
+    "t": 5.0
+  },
+  {
+    "effects": [
+      {
+        "person": "Cleo",
+        "type": "AdvancedTo"
+      }
+    ],
+    "label": "skip_ben_never_spoke",
+    "payload": {
+      "current": "Cleo",
+      "done": [
+        "Ada"
+      ],
+      "order": [
+        "Ada",
+        "Ben",
+        "Cleo",
+        "Deb"
+      ],
+      "per_person_s": 60.0,
+      "skipped": [
+        "Ben"
+      ],
+      "speaking": null,
+      "started_at": null
+    },
+    "t": 6.0
+  },
+  {
+    "effects": [
+      {
+        "person": "Cleo",
+        "type": "MicGranted"
+      }
+    ],
+    "label": "speak_cleo",
+    "payload": {
+      "current": "Cleo",
+      "done": [
+        "Ada"
+      ],
+      "order": [
+        "Ada",
+        "Ben",
+        "Cleo",
+        "Deb"
+      ],
+      "per_person_s": 60.0,
+      "skipped": [
+        "Ben"
+      ],
+      "speaking": "Cleo",
+      "started_at": 7.0
+    },
+    "t": 7.0
+  }
+]

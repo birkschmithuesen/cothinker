@@ -1,0 +1,14 @@
+{
+  "cases": [
+    {
+      "name": "rename",
+      "steps": [
+        ["start", "Draft"],
+        ["name", "iv-1", "Final Name"],
+        ["end"],
+        ["name", "iv-1", "Final Name"],
+        ["name", "unknown-id", "X"]
+      ]
+    }
+  ]
+}

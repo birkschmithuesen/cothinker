@@ -438,6 +438,11 @@ class StageState:
         # `chat:room` view intent (issue #208). None = no chat yet
         # (key-absent-means-hidden).
         self.chat: dict | None = None
+        # What the agent has put on the room's screens, from the `screens`
+        # block's `screen:<name>` view intents (issue #314):
+        # `{"screens": [{name, revision, label, start_at, session}, ...]}`. None until
+        # an order played on a screen (key-absent-means-hidden).
+        self.screens: dict | None = None
 
     # ------------------------------------------------------------ helpers
     @property
@@ -1159,7 +1164,8 @@ class StageState:
                            ("listen", self.listen),
                            ("transcript_partial", self.transcript_partial),
                            ("tasks", self.tasks),
-                           ("chat", self.chat)):
+                           ("chat", self.chat),
+                           ("screens", self.screens)):
             if value is not None:
                 content[key] = value
         return content

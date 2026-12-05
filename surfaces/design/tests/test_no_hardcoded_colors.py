@@ -43,7 +43,9 @@ EXEMPT_PREFIXES = ("surfaces/inscribe_production/static/",)
 
 # Every surface that carries its own generated copy of tokens.css (ADR 0023,
 # issue #172): `python -m surfaces.design.build --out-dir surfaces/<name>`.
-GENERATED_SURFACE_COPIES = ("room_display", "operator_console", "meeting_chat", "guest_view")
+# The External Display serves its folder as /wall/static/, so its copy lives there.
+GENERATED_SURFACE_COPIES = ("room_display", "operator_console", "meeting_chat", "meet_dev", "guest_view", "screens",
+                            "external_display/static")
 
 
 def _is_generated(css_text: str) -> bool:
