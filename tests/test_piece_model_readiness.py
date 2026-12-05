@@ -7,6 +7,8 @@
 """python3 -m pytest -q tests/test_piece_model_readiness.py"""
 from __future__ import annotations
 
+import pytest
+
 from blocks.piece_model import readiness
 from blocks.piece_model.store import empty_piece
 
@@ -96,3 +98,36 @@ def test_reentering_phase5_from_below_also_clears_a_stale_confirmation():
     assert outcome["ok"] is True
     assert outcome["data"]["phase5_confirmation_cleared"] is True
     assert piece["phase5_confirmed"] is False
+
+
+COUNT_GATES = [
+    ("questions", "terms_captured", "terms"),
+    ("interviews", "questions_drafted", "questions"),
+    ("frame", "interviews_condensed", "condensed"),
+    ("scene_cards", "material_adopted", "material"),
+]
+
+
+def _missing_ids(piece, phase):
+    return [m["condition"] for m in readiness.phase_readiness(piece, phase)["data"]["missing"]]
+
+
+@pytest.mark.parametrize("phase, condition, count_key", COUNT_GATES)
+@pytest.mark.parametrize("count, met", [(0, False), (1, True)])
+def test_count_based_gate_flips_between_zero_and_one(phase, condition, count_key, count, met):
+    piece = empty_piece()
+    piece["counts"] = {count_key: count}
+
+    assert (condition in _missing_ids(piece, phase)) is (not met)
+
+
+@pytest.mark.parametrize("count_key, phase", [("terms", "questions"), ("questions", "interviews"),
+                                              ("condensed", "frame")])
+@pytest.mark.parametrize("count, ready", [(0, False), (1, True)])
+def test_single_condition_phase_ready_follows_the_count(count_key, phase, count, ready):
+    piece = empty_piece()
+    piece["counts"] = {count_key: count}
+
+    data = readiness.phase_readiness(piece, phase)["data"]
+    assert data["ready"] is ready
+    assert bool(data["missing"]) is (not ready)
