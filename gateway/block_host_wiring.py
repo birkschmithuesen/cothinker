@@ -249,6 +249,7 @@ def wire_screens(blocks: SessionRuntime, lane) -> None:
     if block is None:
         return
     lane.screen_lines = block.screen_lines
+    lane.screen_order_result = block.take_order_result
 
 
 # ------------------------------------------------------------ agent lanes
