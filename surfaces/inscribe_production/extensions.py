@@ -30,6 +30,13 @@ The fragment is a `string.Template` text. Placeholders are substituted with
 HTML-escaped values: `${intent_id}`, `${block}`, `${audience}`, `${kind}`,
 `${text}` (the payload's `text` entry or empty) and `${payload_json}`
 (the payload as JSON). A fragment cannot run code.
+
+An extension folder may additionally ship `<id>.css` and/or `<id>.js` (e.g.
+`workbench.css`/`workbench.js` next to `workbench`'s `extension.toml`); no
+manifest key names them, they are found by the extension's own id. The
+surface serves each under `/g/{token}/extensions/{id}/{filename}`
+(`surfaces/inscribe_production/app.py`) and references it from the
+delivered page (`surfaces/inscribe_production/page.py`).
 """
 from __future__ import annotations
 
@@ -55,6 +62,12 @@ class ExtensionError(ValueError):
     """An `extension.toml` that does not follow the schema."""
 
 
+#: The two asset suffixes a template may ship next to its manifest, named
+#: after the extension's own id (e.g. `workbench.js`, `workbench.css`); no
+#: manifest key is needed, so the existing four-key schema stays untouched.
+ASSET_SUFFIXES = (".css", ".js")
+
+
 @dataclass(frozen=True)
 class Extension:
     id: str
@@ -65,6 +78,13 @@ class Extension:
 
     def claims(self, intent: ViewIntent) -> bool:
         return intent.kind == self.kind and intent.id.startswith(self.intent_prefix)
+
+    @property
+    def asset_names(self) -> tuple[str, ...]:
+        """The extension's own `<id>.css` / `<id>.js`, for each that exists
+        in `path`."""
+        return tuple(name for suffix in ASSET_SUFFIXES
+                     if (self.path / (name := f"{self.id}{suffix}")).is_file())
 
     def render(self, intent: ViewIntent) -> str:
         payload = intent.payload
@@ -96,6 +116,10 @@ class ExtensionSet:
             if extension.claims(intent):
                 return extension
         return None
+
+    def get(self, extension_id: str) -> Extension | None:
+        """The extension with this id, else None."""
+        return next((e for e in self._extensions if e.id == extension_id), None)
 
 
 def load_extensions(template_dir: Path | str | None) -> ExtensionSet:
