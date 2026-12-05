@@ -83,15 +83,16 @@ function show(entry) {
   if (!entry || entry.name !== name) return;
   // Revisions count per session: only within one session is a lower revision
   // stale. A different session (the consumer moved on) replaces what is shown
-  // whatever its number, and the old frame is cleared first.
+  // whatever its number. The session is part of the content URL: with equal
+  // revisions in both sessions the URL would otherwise be byte-identical and
+  // the frame would not navigate at all (an empty wall).
   const session = entry.session || "";
   const sameSession = session === shownSession;
   if (sameSession && entry.revision <= shownRevision) return;
-  if (!sameSession && shownSession !== null) frame.removeAttribute("src");
   shownSession = session;
   shownRevision = entry.revision;
   const start = Math.round(Number(entry.start_at) * 1000);
-  frame.src = `${api}screens/${encodeURIComponent(name)}/content?rev=${entry.revision}#start=${start}`;
+  frame.src = `${api}screens/${encodeURIComponent(name)}/content?rev=${entry.revision}&s=${encodeURIComponent(session)}#start=${start}`;
   frame.title = entry.label || name;
   frame.hidden = false;
   waiting.hidden = true;
