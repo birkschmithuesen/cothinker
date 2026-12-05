@@ -84,6 +84,28 @@ def test_header_and_grid_share_one_column():
     assert "margin: 0 auto" in _rule(".app-header") or "margin-inline: auto" in _rule(".app-header")
 
 
+@pytest.mark.parametrize("width,left", [(1280, 128), (390, 16)])
+def test_heading_and_first_card_share_a_left_edge_rendered(width, left):
+    sync_api = pytest.importorskip("playwright.sync_api")
+    page_path = CSS_PATH.parent / "states" / "index.html"
+    with sync_api.sync_playwright() as p:
+        try:
+            browser = p.chromium.launch()
+        except Exception as exc:  # browser binary not installed
+            pytest.skip(f"no chromium: {exc}")
+        try:
+            page = browser.new_page(viewport={"width": width, "height": 844})
+            page.goto(page_path.as_uri())
+            edges = page.evaluate(
+                "[document.querySelector('.app-title'),"
+                " document.querySelector('.app-entry')]"
+                ".map(e => e.getBoundingClientRect().left)"
+            )
+        finally:
+            browser.close()
+    assert edges == [left, left]
+
+
 def test_long_titles_wrap_instead_of_clipping():
     assert "overflow-wrap" in _rule(".app-card-title")
 
