@@ -29,6 +29,7 @@ const frame = document.getElementById("content");
 const waiting = document.getElementById("waiting");
 const fullscreenButton = document.getElementById("fullscreen-button");
 let shownRevision = 0;
+let shownSession = null;
 
 // /screens/<name>/ in a deployment; `?name=` for a plain static server.
 function screenName() {
@@ -79,7 +80,15 @@ async function register() {
 }
 
 function show(entry) {
-  if (!entry || entry.name !== name || entry.revision <= shownRevision) return;
+  if (!entry || entry.name !== name) return;
+  // Revisions count per session: only within one session is a lower revision
+  // stale. A different session (the consumer moved on) replaces what is shown
+  // whatever its number, and the old frame is cleared first.
+  const session = entry.session || "";
+  const sameSession = session === shownSession;
+  if (sameSession && entry.revision <= shownRevision) return;
+  if (!sameSession && shownSession !== null) frame.removeAttribute("src");
+  shownSession = session;
   shownRevision = entry.revision;
   const start = Math.round(Number(entry.start_at) * 1000);
   frame.src = `${api}screens/${encodeURIComponent(name)}/content?rev=${entry.revision}#start=${start}`;

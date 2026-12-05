@@ -261,8 +261,10 @@ def test_screen_rule_keeps_one_entry_per_screen_by_name():
     `content()["screens"]`; the key is absent until an order played."""
     surface, state, _, _ = make()
     assert "screens" not in state.content()
-    wall = {"name": "wall-right", "revision": 1, "label": "A", "start_at": 10.0}
-    floor = {"name": "floor", "revision": 1, "label": "B", "start_at": 10.0}
+    wall = {"name": "wall-right", "revision": 1, "label": "A", "start_at": 10.0,
+            "session": "s1"}
+    floor = {"name": "floor", "revision": 1, "label": "B", "start_at": 10.0,
+             "session": "s1"}
     surface.render([intent("screen:wall-right", "screen", wall)])
     surface.render([intent("screen:wall-right", "screen", wall),
                     intent("screen:floor", "screen", floor)])

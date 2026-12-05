@@ -29,9 +29,11 @@ def test_screen_is_a_view_intent_kind_of_both_sides():
 
 def test_the_snapshot_entry_and_the_intent_share_their_fields():
     snap = ScreensSnapshot.model_validate({"screens": [
-        {"name": "floor", "revision": 1, "label": "", "start_at": 1.0}]})
+        {"name": "floor", "revision": 1, "label": "", "start_at": 1.0,
+         "session": "2026-12-05-a"}]})
     assert snap.screens[0].model_dump() == {
-        "name": "floor", "revision": 1, "label": "", "start_at": 1.0}
+        "name": "floor", "revision": 1, "label": "", "start_at": 1.0,
+        "session": "2026-12-05-a"}
 
 
 def test_block_and_surface_agree_on_what_a_screen_name_is():

@@ -409,6 +409,12 @@ class ScreenEntry(BaseModel):
         " every screen of one order, so animations can begin together.",
         examples=[1732352402.0],
     )
+    session: str = Field(
+        default="", description="Name of the session folder the revision belongs to."
+        " Revisions count per session, so a page tells a new session's revision 1"
+        " from an older revision by this, not by the number alone.",
+        examples=["2026-12-05-workshop"],
+    )
 
 
 class ScreensSnapshot(BaseModel):

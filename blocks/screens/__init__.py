@@ -196,8 +196,11 @@ class ScreensBlock:
     def _emit(self, name: str, entry: Mapping) -> None:
         self._ctx.emit(ViewIntent(
             id=f"screen:{name}", block=self.id, kind="screen", audience="room",
+            # Revisions count per session: the session id lets a page tell a
+            # new session's revision 1 from a stale older revision.
             payload={"name": name, "revision": entry["revision"],
-                     "label": entry["label"], "start_at": entry["start_at"]}))
+                     "label": entry["label"], "start_at": entry["start_at"],
+                     "session": self._ctx.session_dir.name}))
 
 
 def make_block() -> ScreensBlock:

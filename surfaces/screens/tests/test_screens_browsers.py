@@ -24,6 +24,7 @@ import pytest
 from playwright.sync_api import sync_playwright
 
 from surfaces.contract.check import _ServerThread, _StaticServerThread
+from surfaces.contract.__main__ import build_live_app
 from tests.screens_harness import Session, fence
 
 SURFACE_DIR = Path(__file__).resolve().parents[1]
@@ -256,3 +257,49 @@ def test_agent_html_cannot_navigate_out_of_the_sandbox(running, probe):
     finally:
         outside.close()
     assert outside.seen == [], f"the sandboxed frame reached the outside: {outside.seen}"
+
+
+def test_a_session_switch_replaces_content_even_with_a_lower_revision(tmp_path):
+    """F2: revisions count per session. Session A reached revision 3; after
+    the pointer moves to session B, B's revision 1 must replace A's content."""
+    spool = tmp_path / "spool"
+    a = Session(tmp_path / "a", name="2026-12-05-a", spool_dir=spool)
+    b = Session(tmp_path / "b", name="2026-12-05-b", spool_dir=spool)
+    pointer = tmp_path / "pointer"
+    pointer.write_text(str(a.session_dir), encoding="utf-8")
+    stop = threading.Event()
+
+    def pump():
+        while not stop.is_set():
+            a.reader.poll()
+            b.reader.poll()
+            time.sleep(0.15)
+
+    thread = threading.Thread(target=pump, daemon=True)
+    thread.start()
+    api = _ServerThread(build_live_app(session_pointer=pointer, cors_origins=["*"],
+                                       spool_dir=spool))
+    static = _StaticServerThread(SURFACE_DIR)
+    api_base, static_base = api.start(), static.start()
+    try:
+        with sync_playwright() as pw:
+            browser, page = _open(pw, f"{static_base}/index.html?api={api_base}/&name=floor",
+                                  1024, 768)
+            try:
+                _wait_connected(a, ["floor"])
+                for n in (1, 2, 3):
+                    a.order(fence("floor", f"<p>A rev {n}</p>"))
+                    _wait_text(page, f"A rev {n}")
+                pointer.write_text(str(b.session_dir), encoding="utf-8")
+                time.sleep(1.0)                      # the player follows the pointer
+                page.set_viewport_size({"width": 1000, "height": 700})   # re-registers
+                _wait_connected(b, ["floor"])
+                b.order(fence("floor", "<p>B rev 1</p>"))
+                _wait_text(page, "B rev 1")
+            finally:
+                browser.close()
+    finally:
+        stop.set()
+        thread.join(timeout=2)
+        api.stop()
+        static.stop()
