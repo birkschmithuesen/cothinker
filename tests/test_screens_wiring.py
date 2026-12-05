@@ -37,6 +37,36 @@ def test_the_consumer_wires_the_screens_block_to_the_call_lane():
     assert args == ["session_blocks", "lanes"]
 
 
+def _is_lanes_is_not_none(test: ast.expr) -> bool:
+    return (isinstance(test, ast.Compare) and isinstance(test.left, ast.Name)
+            and test.left.id == "lanes" and len(test.ops) == 1
+            and isinstance(test.ops[0], ast.IsNot)
+            and isinstance(test.comparators[0], ast.Constant)
+            and test.comparators[0].value is None)
+
+
+def test_the_wire_call_is_live_code_under_the_real_lanes_guard():
+    """G2: presence is not enough; a dead branch (`if False:`) keeps the call
+    in the AST. The call must sit directly in the body of the real
+    `if lanes is not None:` -- no constant guard, no other condition.
+
+    Mutant: `if lanes is not None:` -> `if False:` (red).
+
+    Why not drive the real consumer: it runs as a subprocess
+    (tests/consumer_harness.py), whose lane objects a test cannot inspect, and
+    the default template carries no `screens` block.
+    """
+    tree = ast.parse(CONSUMER.read_text(encoding="utf-8"))
+    guarded = [
+        node for node in ast.walk(tree)
+        if isinstance(node, ast.If) and _is_lanes_is_not_none(node.test)
+        and any(isinstance(st, ast.Expr) and isinstance(st.value, ast.Call)
+                and isinstance(st.value.func, ast.Name) and st.value.func.id == "wire_screens"
+                for st in node.body)
+    ]
+    assert len(guarded) == 1, "wire_screens must be called directly under `if lanes is not None:`"
+
+
 def test_wire_screens_gives_the_lane_the_overview_and_the_order_report(tmp_path):
     template = tmp_path / "template.toml"
     template.write_text(TEMPLATE, encoding="utf-8")
