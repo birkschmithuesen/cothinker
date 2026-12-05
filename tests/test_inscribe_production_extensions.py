@@ -220,3 +220,110 @@ console.log(JSON.stringify({
     assert out["domOrder"] == golden["top_terms"]
     assert out["counters"] == "1/2/0"
     assert out["renderedOrder"] == golden["top_terms"]
+
+
+# ------------------------------------------------------------- bootstrap
+
+# The page-side wiring: the REAL rendered fragment (data-payload attribute as
+# the server writes it) is turned into stand-in elements, the REAL extension JS
+# runs against them, and the MutationObserver callback it registers is fired by
+# hand to stand in for the page script's `panel.innerHTML = ...` swap.
+_PAGE_STUB = r"""
+var roots = [];
+var observerCallbacks = [];
+function mkRoot(cls, payloadAttr, parts) {
+  var el = new El('div');
+  el.classList.add(cls);
+  el.setAttribute('data-payload', payloadAttr);
+  el._q = {};
+  parts.forEach(function (p) { el._q['.' + p] = new El('x'); });
+  return el;
+}
+El.prototype.querySelector = function (sel) { return (this._q || {})[sel] || null; };
+document.readyState = 'complete';
+document.addEventListener = function () {};
+document.documentElement = {};
+document.querySelectorAll = function (sel) {
+  var cls = sel.split('[')[0].slice(1);
+  return roots.filter(function (r) { return r.classList.contains(cls); });
+};
+window.MutationObserver = function (cb) {
+  this.observe = function () { observerCallbacks.push(cb); };
+};
+"""
+
+
+def _rendered_payload_attr(intent: ViewIntent) -> str:
+    import html
+    import re
+    extensions = load_extensions(TEMPLATE_DIR)
+    fragment = extensions.claiming(intent).render(intent)
+    return html.unescape(re.search(r'data-payload="([^"]*)"', fragment).group(1))
+
+
+def test_workbench_bootstrap_renders_fragment_once_and_after_a_swap():
+    attr = _rendered_payload_attr(_intent("piece:workbench", "artefact", {
+        "piece_summary": {"scenes": [
+            {"order": 1, "phase": "p1", "title": "Opening", "has_gap": False},
+            {"order": 2, "phase": "p1", "title": "Middle", "has_gap": True}]},
+        "stale": {"scenes": [2]}, "pending_count": 2}))
+    script = _DOM_STUB + _PAGE_STUB + WORKBENCH_JS.read_text(encoding="utf-8") + (
+        "\nvar attr = %s;\n" % json.dumps(attr)) + r"""
+var first = mkRoot('workbench', attr, ['workbench-scenes', 'workbench-pending']);
+roots = [first];
+var started = observerCallbacks.length;   // the script registered its observer at load
+var drawn1 = window.CoThinkerWorkbench.scan();
+var scenes1 = first._q['.workbench-scenes'].children.length;
+var drawn2 = window.CoThinkerWorkbench.scan();            // idempotent
+var scenes2 = first._q['.workbench-scenes'].children.length;
+var pending1 = first._q['.workbench-pending'].textContent;
+
+// the panel is swapped: a new element with the same payload, nothing drawn yet
+var second = mkRoot('workbench', attr, ['workbench-scenes', 'workbench-pending']);
+roots = [second];
+var before = second._q['.workbench-scenes'].children.length;
+observerCallbacks.forEach(function (cb) { cb([]); });
+console.log(JSON.stringify({
+  started: started, drawn1: drawn1, scenes1: scenes1, drawn2: drawn2, scenes2: scenes2,
+  pending1: pending1, before: before,
+  after: second._q['.workbench-scenes'].children.length,
+  pending2: second._q['.workbench-pending'].textContent,
+  stale: !!second._q['.workbench-scenes'].children[1]
+    && second._q['.workbench-scenes'].children[1].classList.contains('stale'),
+}));
+"""
+    out = _last_json(_run_node(script))
+    assert out["started"] == 1
+    assert out["drawn1"] == 1 and out["scenes1"] == 2 and out["pending1"] == "2"
+    assert out["drawn2"] == 0 and out["scenes2"] == 2        # no second render
+    assert out["before"] == 0                                 # the swapped-in element is empty
+    assert out["after"] == 2 and out["pending2"] == "2"       # the observer re-scanned it
+    assert out["stale"] is True
+
+
+def test_term_board_bootstrap_renders_fragment_once_and_after_a_swap():
+    golden = json.loads(GOLDEN.read_text(encoding="utf-8"))
+    attr = _rendered_payload_attr(_intent("terms:board", "choice_list",
+                                          {"terms": golden["entries"], "selectable": False}))
+    script = _DOM_STUB + _PAGE_STUB + TERM_BOARD_JS.read_text(encoding="utf-8") + (
+        "\nvar attr = %s;\n" % json.dumps(attr)) + r"""
+var parts = ['term-board-list', 'term-board-counts'];
+var first = mkRoot('term-board', attr, parts);
+roots = [first];
+var drawn1 = window.CoThinkerTermBoard.scan();
+var order1 = first._q['.term-board-list'].children.map(function (li) { return li.getAttribute('data-term'); });
+var drawn2 = window.CoThinkerTermBoard.scan();
+var second = mkRoot('term-board', attr, parts);
+roots = [second];
+observerCallbacks.forEach(function (cb) { cb([]); });
+console.log(JSON.stringify({
+  drawn1: drawn1, order1: order1, drawn2: drawn2,
+  counts1: first._q['.term-board-counts'].textContent,
+  order2: second._q['.term-board-list'].children.map(function (li) { return li.getAttribute('data-term'); }),
+  counts2: second._q['.term-board-counts'].textContent,
+}));
+"""
+    out = _last_json(_run_node(script))
+    assert out["drawn1"] == 1 and out["order1"] == golden["top_terms"]
+    assert out["counts1"] == "1/2/0" and out["drawn2"] == 0
+    assert out["order2"] == golden["top_terms"] and out["counts2"] == "1/2/0"

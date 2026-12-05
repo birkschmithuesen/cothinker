@@ -151,8 +151,45 @@
     return view;
   }
 
+  // Bootstrap: renders every `.term-board[data-payload]` the page holds, once
+  // per payload (`data-rendered`). The panel is replaced wholesale by the page
+  // script (`panel.innerHTML = ...`) and scripts inserted that way do not run
+  // again, so the observer below re-scans after every such swap.
+  function scan(root) {
+    var scope = root || global.document;
+    if (!scope || !scope.querySelectorAll) { return 0; }
+    var nodes = scope.querySelectorAll('.term-board[data-payload]');
+    var drawn = 0;
+    for (var i = 0; i < nodes.length; i += 1) {
+      var el = nodes[i];
+      var raw = el.getAttribute('data-payload');
+      if (el.getAttribute('data-rendered') === raw) { continue; }
+      var payload;
+      try { payload = JSON.parse(raw); } catch (err) { continue; }
+      var list = el.querySelector('.term-board-list');
+      if (!list) { continue; }
+      applyTermBoard(list, el.querySelector('.term-board-counts'), payload);
+      el.setAttribute('data-rendered', raw);
+      drawn += 1;
+    }
+    return drawn;
+  }
+
+  function start() {
+    scan();
+    var doc = global.document;
+    if (typeof global.MutationObserver === 'function' && doc && doc.documentElement) {
+      new global.MutationObserver(function () { scan(); })
+        .observe(doc.documentElement, { childList: true, subtree: true });
+    }
+  }
+
   global.CoThinkerTermBoard = {
     sortedEntries: sortedEntries, countStatuses: countStatuses,
-    buildBoardView: buildBoardView, applyTermBoard: applyTermBoard,
+    buildBoardView: buildBoardView, applyTermBoard: applyTermBoard, scan: scan,
   };
+  var d = global.document;
+  if (d && d.addEventListener) {
+    if (d.readyState === 'loading') { d.addEventListener('DOMContentLoaded', start); } else { start(); }
+  }
 })(typeof window !== 'undefined' ? window : globalThis);

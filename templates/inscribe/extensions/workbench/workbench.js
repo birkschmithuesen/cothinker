@@ -61,5 +61,50 @@
     return typeof n === 'number' && n > 0 ? n : 0;
   }
 
-  global.CoThinkerWorkbench = { applyWorkbench: applyWorkbench, pendingCount: pendingCount };
+  // Bootstrap: renders every `.workbench[data-payload]` the page holds. An
+  // element is drawn once per payload (`data-rendered` remembers which), so a
+  // second scan is a no-op. The panel is replaced wholesale by the page script
+  // (`panel.innerHTML = ...`), and scripts inserted that way do not run again;
+  // the observer below re-scans after every such swap.
+  function scan(root) {
+    var doc = global.document;
+    var scope = root || doc;
+    if (!scope || !scope.querySelectorAll) { return 0; }
+    var nodes = scope.querySelectorAll('.workbench[data-payload]');
+    var drawn = 0;
+    for (var i = 0; i < nodes.length; i += 1) {
+      var el = nodes[i];
+      var raw = el.getAttribute('data-payload');
+      if (el.getAttribute('data-rendered') === raw) { continue; }
+      var payload;
+      try { payload = JSON.parse(raw); } catch (err) { continue; }
+      var list = el.querySelector('.workbench-scenes');
+      if (!list) { continue; }
+      applyWorkbench(list, payload);
+      var pending = el.querySelector('.workbench-pending');
+      if (pending) {
+        var n = pendingCount(payload);
+        pending.textContent = n > 0 ? String(n) : '';
+      }
+      el.setAttribute('data-rendered', raw);
+      drawn += 1;
+    }
+    return drawn;
+  }
+
+  function start() {
+    scan();
+    var doc = global.document;
+    if (typeof global.MutationObserver === 'function' && doc && doc.documentElement) {
+      new global.MutationObserver(function () { scan(); })
+        .observe(doc.documentElement, { childList: true, subtree: true });
+    }
+  }
+
+  global.CoThinkerWorkbench = { applyWorkbench: applyWorkbench, pendingCount: pendingCount,
+                                scan: scan };
+  var d = global.document;
+  if (d && d.addEventListener) {
+    if (d.readyState === 'loading') { d.addEventListener('DOMContentLoaded', start); } else { start(); }
+  }
 })(typeof window !== 'undefined' ? window : globalThis);
