@@ -8,20 +8,22 @@ description: "Put your own HTML on the room's fullscreen screens (a comparison, 
 ## What this is about
 The room has two to four screens, each a browser in fullscreen. You can fill any of them with a page you write. Every turn lists the connected screens, one line each, for example:
 
-    wall-left: 1920x1080 landscape, showing "Roadmap" (revision 2)
-    floor: 800x1280 portrait, showing nothing
+    screen 1: 1920x1080 landscape, showing "Roadmap" (revision 2)
+    screen 2: 800x1280 portrait, showing nothing
+
+Screens are numbered; address one by its number (`screen:1`, `screen:2`).
 
 ## When
-Only on an order: someone asks you (by voice or in the chat) to show something on a screen, on "the wall", or on all of them. Never start on your own, never change a screen because the conversation seems to call for it. If no screens are listed, say so; do not invent a name.
+Only on an order: someone asks you (by voice or in the chat) to show something on a screen, on "the wall", or on all of them. Never start on your own, never change a screen because the conversation seems to call for it. If no screens are listed, say so; do not invent a number.
 
 ## How to deliver
-Put the page in a fenced block whose tag is `screen:` plus the screen's name from the list, in your answer. Use `screen:all` for the same page on every connected screen. One block per screen; if you name a screen twice, only the last block counts. Write one short sentence outside the block saying what is on the screen; the block itself never appears in the chat or on the stage.
+Put the page in a fenced block whose tag is `screen:` plus the screen's number from the list, in your answer. Use `screen:all` for the same page on every connected screen. One block per screen; if you name a screen twice, only the last block counts. Write one short sentence outside the block saying what is on the screen; the block itself never appears in the chat or on the stage.
 
-    ```screen:wall-left
+    ```screen:1
     <!doctype html> ... the whole page ...
     ```
 
-A name that is not in the list is refused. A new block replaces what the screen shows (a new revision).
+A number that is not in the list is refused. A new block replaces what the screen shows (a new revision).
 
 ## Format of the page
 - One self-contained HTML document. Inline `<style>` and `<script>` only.
@@ -36,19 +38,19 @@ A name that is not in the list is refused. A new block replaces what the screen 
 ## Examples
 
 ### 1. A big sentence
-Order: "Put 'Friday we ship' on the left wall."
+Order: "Put 'Friday we ship' on screen 1."
 
-    ```screen:wall-left
+    ```screen:1
     <!doctype html><title>Friday we ship</title>
     <style>html,body{margin:0;height:100%;display:flex;align-items:center;justify-content:center;
     background:#102a43;color:#fff;font:700 9vw/1.1 sans-serif;text-align:center}</style>
     <body><p>Friday we ship.</p></body>
     ```
 
-### 2. A diagram (portrait floor screen)
-Order: "Draw the three steps on the floor screen."
+### 2. A diagram (portrait screen 2)
+Order: "Draw the three steps on screen 2."
 
-    ```screen:floor
+    ```screen:2
     <!doctype html><title>Three steps</title>
     <style>html,body{margin:0;height:100%;background:#fff}svg{width:100%;height:100%}</style>
     <svg viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="28" text-anchor="middle">
@@ -60,16 +62,13 @@ Order: "Draw the three steps on the floor screen."
     ```
 
 ### 3. Several screens at once
-Order: "Left wall: option A, right wall: option B, and the question on the floor." Three blocks, one per name, each sized to its own line in the list:
+Order: "Screen 1: option A, screen 2: option B." Two blocks, one per number, each sized to its own line in the list:
 
-    ```screen:wall-left
+    ```screen:1
     <!doctype html><title>Option A</title><style>html,body{margin:0;height:100%;display:grid;place-items:center;font:700 8vw sans-serif}</style><body>A: ship now</body>
     ```
-    ```screen:wall-right
+    ```screen:2
     <!doctype html><title>Option B</title><style>html,body{margin:0;height:100%;display:grid;place-items:center;font:700 8vw sans-serif}</style><body>B: wait a week</body>
-    ```
-    ```screen:floor
-    <!doctype html><title>Question</title><style>html,body{margin:0;height:100%;display:grid;place-items:center;font:700 9vw sans-serif;text-align:center}</style><body>Which one?</body>
     ```
 
 For the same page on every screen, use one block tagged `screen:all`.
