@@ -13,6 +13,18 @@ const RESIZE_DEBOUNCE_MS = 700;
 const RETRY_MS = 1200;
 const NAME_RE = /^[a-z0-9][a-z0-9-]{0,31}$/;
 
+// Navigation is a way out of the sandbox: agent HTML could send itself (and
+// data in the query string) to a foreign URL with location.href or a meta
+// refresh. A CSP on this page limits what the content frame may ever load
+// to the API origin -- the content route is the only URL it needs. A
+// <meta> policy applies to the loads that start after it is inserted, so it
+// goes in before the first `frame.src`.
+const apiOrigin = new URL(api, location.href).origin;
+const guard = document.createElement("meta");
+guard.httpEquiv = "Content-Security-Policy";
+guard.content = `frame-src ${apiOrigin}`;
+document.head.append(guard);
+
 const frame = document.getElementById("content");
 const waiting = document.getElementById("waiting");
 const fullscreenButton = document.getElementById("fullscreen-button");
