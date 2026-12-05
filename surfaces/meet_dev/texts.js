@@ -7,6 +7,8 @@ export const TEXT = {
   transcriptTitle: "Live transcript",
   transcriptEmpty: "Nothing said yet.",
   unknownSpeaker: "Unknown",
+  speakerConfidence: "Speaker match: {value}",
+  speakerNotMeasured: "Speaker match: not measured",
   chatTitle: "Chat with Robo",
   nameLabel: "Your name",
   nameButton: "Save",
