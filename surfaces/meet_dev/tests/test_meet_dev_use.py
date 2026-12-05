@@ -9,7 +9,7 @@ import json
 from surfaces.contract.__main__ import build_live_app
 from surfaces.contract.check import _ServerThread
 from surfaces.contract.fixtures import Frame
-from surfaces.contract.models import TranscriptLine, TranscriptRecentIntent
+from surfaces.contract.models import TranscriptLine, TranscriptPartialIntent, TranscriptRecentIntent
 from surfaces.meet_dev.sample_states import LINES, frames as _frames, snapshot as _snapshot
 
 
@@ -87,3 +87,61 @@ def test_enter_posts_the_chat_message_action(page, contract, surface_url):
         page.press("#message", "Enter")
     assert json.loads(req.value.post_data) == {
         "kind": "message", "intent_id": "chat:room", "text": "What did Jonas say?"}
+
+
+# The tests below take their content ONLY from the SSE view intents: the
+# snapshot the page fetches once is empty (or old), so the live path of
+# `transcript.js` is the only way the pane can show anything. The player
+# starts with the server and does not replay, so the intents come late
+# enough for the page to have connected.
+_LATE_S = 1.5
+
+
+def _empty_snapshot():
+    return _snapshot(lines=[], partial=None, messages=())
+
+
+def _partial_intent(text):
+    return TranscriptPartialIntent(id="transcript:partial", turn_id="t-4", speaker="Tamar",
+                                   text=text, started_at="2026-12-05T10:00:12+01:00")
+
+
+def test_view_intents_alone_bring_the_finished_lines(page, contract, surface_url):
+    empty = _empty_snapshot()
+    api = contract([Frame(delay_s=_LATE_S, snapshot=empty,
+                          view_intents=[TranscriptRecentIntent(id="VI9", lines=LINES)])])
+    page.goto(f"{surface_url}?api={api}/")
+    assert page.locator("#transcript li").count() == 0, "the snapshot gave nothing"
+    page.wait_for_selector("#transcript li:nth-child(3)", timeout=8000)
+    assert page.locator("#transcript li").nth(0).locator(".text").inner_text() == "Let us start with the budget."
+    assert page.locator("#transcript-empty").is_hidden()
+
+
+def test_a_partial_intent_shows_grey_and_an_empty_one_clears_it(page, contract, surface_url):
+    empty = _empty_snapshot()
+    api = contract([
+        Frame(delay_s=_LATE_S, snapshot=empty, view_intents=[_partial_intent("And the catering is")]),
+        Frame(delay_s=_LATE_S, snapshot=empty, view_intents=[_partial_intent("")]),
+    ])
+    page.goto(f"{surface_url}?api={api}/")
+    page.wait_for_selector('#transcript li[data-partial="true"]', timeout=8000)
+    assert page.locator('#transcript li[data-partial="true"] .text').inner_text() == "And the catering is"
+    page.wait_for_selector('#transcript li[data-partial="true"]', state="detached", timeout=8000)
+    assert page.locator("#transcript li").count() == 0, "no empty grey line is left behind"
+    assert page.locator("#transcript-empty").is_visible()
+
+
+def test_a_reader_who_scrolled_up_is_not_pulled_down_by_a_new_line(page, contract, surface_url):
+    many = [TranscriptLine(speaker="Mira", started_at="2026-12-05T10:00:00+01:00",
+                           text=f"Line number {i} " + "word " * 12) for i in range(10)]
+    newer = many + [TranscriptLine(speaker="Jonas", started_at="2026-12-05T10:01:00+01:00", text="A brand new line.")]
+    first = _snapshot(lines=many, partial=None, messages=())
+    api = contract([Frame(delay_s=0.0, snapshot=first),
+                    Frame(delay_s=_LATE_S, snapshot=first,
+                          view_intents=[TranscriptRecentIntent(id="VI9", lines=newer)])])
+    page.set_viewport_size({"width": 1024, "height": 300})
+    page.goto(f"{surface_url}?api={api}/")
+    page.wait_for_selector("#transcript li:nth-child(10)")
+    page.evaluate("() => { document.getElementById('transcript').scrollTop = 0; }")
+    page.wait_for_selector("#transcript li:nth-child(11)", timeout=8000)
+    assert page.evaluate("() => document.getElementById('transcript').scrollTop") == 0

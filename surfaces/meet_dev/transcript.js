@@ -5,6 +5,11 @@
 // has scrolled up to look at something older.
 const STICK_PX = 24;
 
+// An utterance in progress, or null: an empty text means its final landed.
+function livePartial(candidate) {
+  return candidate && candidate.text ? candidate : null;
+}
+
 export function mountTranscript(root, { TEXT }) {
   const list = root.querySelector("#transcript");
   const empty = root.querySelector("#transcript-empty");
@@ -28,7 +33,7 @@ export function mountTranscript(root, { TEXT }) {
   function render() {
     const stuck = list.scrollHeight - list.scrollTop - list.clientHeight <= STICK_PX;
     const rows = lines.map((l) => row(l, false));
-    if (partial && partial.text) rows.push(row(partial, true));
+    if (partial) rows.push(row(partial, true));
     list.replaceChildren(...rows);
     empty.hidden = rows.length > 0;
     if (stuck) list.scrollTop = list.scrollHeight;
@@ -40,7 +45,7 @@ export function mountTranscript(root, { TEXT }) {
   return {
     applySnapshot(snapshot) {
       lines = snapshot.transcript_recent || [];
-      partial = snapshot.transcript_partial || null;
+      partial = livePartial(snapshot.transcript_partial);
       render();
     },
     // true when the intent was a transcript one.
@@ -51,7 +56,7 @@ export function mountTranscript(root, { TEXT }) {
         return true;
       }
       if (intent.kind === "transcript_partial") {
-        partial = intent.text ? intent : null;
+        partial = livePartial(intent);
         render();
         return true;
       }
