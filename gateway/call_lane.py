@@ -493,10 +493,18 @@ class CallLane:
 
     def _make_job(self, prefix: str, calls: list) -> Job:
         meta: dict = {"intent": calls[0]["intent"], "calls": calls}
-        prompt = (self._continuous_prompt(calls, meta) if self.continuous
-                  else self._call_prompt(calls))
-        return Job(id=self._next_job_id(prefix), prompt=prompt,
+        if self.continuous:
+            return Job(id=self._next_job_id(prefix), prompt="",
+                       timeout=self.call_turn_timeout_s, meta=meta,
+                       build_prompt=self._continuous_builder(meta))
+        return Job(id=self._next_job_id(prefix),
+                   prompt=self._call_prompt(calls),
                    timeout=self.call_turn_timeout_s, meta=meta)
+
+    def _continuous_builder(self, meta: dict) -> Callable[[], str]:
+        """The continuous prompt is built when the job RUNS: a queued job
+        must see whether the turn before it dropped the session."""
+        return lambda: self._continuous_prompt(meta["calls"], meta)
 
     def _chat_answer(self, job: Job, *, ok: bool, text: str = "") -> None:
         """The job's chat messages, if it carries any, get their answer
@@ -635,24 +643,21 @@ class CallLane:
     def _call_prompt(self, calls: list) -> str:
         return self.call_ctx.build_prompt(self._request_text(calls))
 
-    def _continuous_prompt(self, calls: list, meta: dict, *,
-                           since: Optional[int] = None,
-                           first: Optional[bool] = None) -> str:
-        """One continuous turn: the stable prefix (first turn only), the
-        transcript lines after the last one already sent, then the order.
-        Records on `meta` where this turn's delta starts, so a merge can
-        extend it instead of sending anything twice.
+    def _continuous_prompt(self, calls: list, meta: dict) -> str:
+        """One continuous turn: the stable prefix (first turn of a session
+        only), the transcript lines after the last one already sent, then
+        the order. Called when the job runs, so a merge needs no delta
+        bookkeeping and a reset (a dropped session) is always seen.
 
         Nothing is trimmed here: the agent framework's own context
         compression keeps a long session within its window."""
         lines = list(self._transcript_lines())
         with self._lock:
-            if since is None:
-                since = min(self._sent_upto, len(lines))
-                first = not self._prefix_sent
+            since = min(self._sent_upto, len(lines))
+            first = not self._prefix_sent
             self._sent_upto = max(self._sent_upto, len(lines))
             self._prefix_sent = True
-        meta["delta_from"], meta["first_turn"] = since, bool(first)
+        meta["delta_from"], meta["first_turn"] = since, first
         delta = "\n".join(lines[since:]) or CALL_DELTA_EMPTY
         parts = [self.call_ctx.project_agenda] if first else []
         parts.append(CALL_DELTA_PROMPT.format(block=delta))
@@ -678,12 +683,10 @@ class CallLane:
         meta = {"intent": waiting.meta.get("intent", "generic"),
                 "calls": calls}
         if self.continuous:
-            prompt = self._continuous_prompt(
-                calls, meta, since=waiting.meta.get("delta_from", 0),
-                first=waiting.meta.get("first_turn", False))
-        else:
-            prompt = self._call_prompt(calls)
-        return Job(id=f"{waiting.id}+{new.id}", prompt=prompt,
+            return Job(id=f"{waiting.id}+{new.id}", prompt="",
+                       timeout=max(waiting.timeout, new.timeout), meta=meta,
+                       build_prompt=self._continuous_builder(meta))
+        return Job(id=f"{waiting.id}+{new.id}", prompt=self._call_prompt(calls),
                    timeout=max(waiting.timeout, new.timeout), meta=meta)
 
     def _log_call_outcome(self, job: Job, outcome: str) -> None:
