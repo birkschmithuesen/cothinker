@@ -66,6 +66,7 @@ tables below are built from.
 | call window (listen:room open/close by voice, tap, or timeout) | Capture | `blocks/call_window/__init__.py` 108 | Reflect | 1× |
 | live transcript (side panel: last 10 finished lines + the in-progress partial) | Show + share | `blocks/live_transcript/__init__.py` 114, `transcript.py` 86 — 200 | Reflect | 1× |
 | conversation agent | Agent behaviour | `blocks/conversation_agent/__init__.py`, `threshold.py`, `turn.py` | InScribe | 1× |
+| conversation agent | Agent behaviour | `blocks/conversation_agent/__init__.py`, `grounding.py`, `threshold.py`, `turn.py` | InScribe | 1× |
 | status line | Show + share | `blocks/status_line/__init__.py` 86, `line.py` 24 — 110 | Reflect | 1× |
 | merge terms | Capture | `blocks/merge_terms/__init__.py` 120, `term_merge.py` 271 — 391 | core | 1× |
 | graph (session / results / terms) | Show + share | `stage/session_graph.py` 389 | Reflect | 1× |
@@ -381,6 +382,7 @@ blocks/knowledge_link/wiki.py                                                   
 blocks/forms_styles/__init__.py                                                   block:forms-styles
 blocks/forms_styles/catalogue.py                                                  block:forms-styles
 blocks/conversation_agent/__init__.py                                             block:conversation-agent
+blocks/conversation_agent/grounding.py                                            block:conversation-agent
 blocks/conversation_agent/threshold.py                                            block:conversation-agent
 blocks/conversation_agent/turn.py                                                 block:conversation-agent
 gateway/worker.py                                                                 core:agent
