@@ -40,3 +40,4 @@ an entry number of the 2026-11-20 concept-round decision log, or a decision (D1,
 | [0027](0027-meeting-chat.md) | Meeting chat — typed tasks for the agent through the surface contract | accepted |
 | [0028](0028-open-stt-engine-seam.md) | Open STT engine seam, chosen by configuration, never by fallback | accepted |
 | [0029](0029-block-instances-one-package-several-entries.md) | Block instances: one package, several template entries | proposed |
+| [0032](0032-screens-block-and-surface.md) | Screens — a free output channel into the room | proposed |
