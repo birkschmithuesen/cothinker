@@ -98,7 +98,7 @@ body {
   display: block;
   width: 100%;
   aspect-ratio: 600 / 862;
-  object-fit: cover;
+  object-fit: contain;
   border-radius: var(--ct-radius-8);
   border: 1px solid var(--ct-rule);
   background: var(--ct-sheet);

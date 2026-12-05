@@ -69,6 +69,14 @@ def test_long_titles_wrap_instead_of_clipping():
     assert "overflow-wrap" in _rule(".app-card-title")
 
 
+def test_poster_image_is_never_cropped():
+    # A poster carries its title as pixels; `cover` into a box of another
+    # aspect ratio cut long titles at the edges (issue #330).
+    block = _rule(".app-poster-img")
+    assert "object-fit: cover" not in block
+    assert "object-fit: contain" in block
+
+
 def test_story_is_a_centred_reading_column():
     block = _rule(".app-story")
     assert "max-width" in block
