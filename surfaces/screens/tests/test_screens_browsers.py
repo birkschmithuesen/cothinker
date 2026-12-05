@@ -14,6 +14,7 @@ temp folder.
 """
 from __future__ import annotations
 
+import http.server
 import os
 import threading
 import time
@@ -201,3 +202,57 @@ def test_agent_html_cannot_read_cookies_the_parent_the_api_or_call_out(running):
     assert probe["fetch"] == "blocked", probe
     assert "connect-src" in probe["violations"], probe
     assert "img-src" in probe["violations"], probe
+
+
+class _Outside:
+    """A local HTTP server standing in for 'the outside world'; records paths."""
+
+    def __init__(self):
+        seen = self.seen = []
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                seen.append(self.path)
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html")
+                self.end_headers()
+                self.wfile.write(b"<p>EXTERNAL</p>")
+
+            def log_message(self, *args):
+                pass
+
+        self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.port = self.server.server_address[1]
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+
+    def close(self):
+        self.server.shutdown()
+        self.server.server_close()
+
+
+NAV_PROBES = {
+    "script": "<script>location.href='http://127.0.0.1:{port}/loc?d=secret'</script><p>stays</p>",
+    "meta-refresh": "<meta http-equiv=refresh content='0;url=http://127.0.0.1:{port}/meta'><p>stays</p>",
+}
+
+
+@pytest.mark.parametrize("probe", sorted(NAV_PROBES))
+def test_agent_html_cannot_navigate_out_of_the_sandbox(running, probe):
+    """F1: the frame may not navigate itself to a foreign URL (data leaves in
+    the query string)."""
+    session, url = running
+    outside = _Outside()
+    try:
+        with sync_playwright() as pw:
+            browser, page = _open(pw, url + "floor", 1024, 768)
+            try:
+                _wait_connected(session, ["floor"])
+                session.order(fence("floor", NAV_PROBES[probe].format(port=outside.port)))
+                page.wait_for_selector("#content[src]", state="attached", timeout=SETTLE_S * 1000)
+                time.sleep(2.5)                      # a navigation would have happened by now
+                assert "EXTERNAL" not in (_content_text(page) or "")
+            finally:
+                browser.close()
+    finally:
+        outside.close()
+    assert outside.seen == [], f"the sandboxed frame reached the outside: {outside.seen}"
