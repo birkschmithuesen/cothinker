@@ -193,3 +193,13 @@ def test_a_partial_carries_what_its_event_carries_and_none_otherwise(tmp_path):
     block.on_event(_partial("T1", "Mira", "hal", at=5.0))
     p = _partial_intents(emitted)[-1].payload
     assert p["speaker_confidence"] is None and p["speaker_source"] is None
+
+
+def test_a_partial_event_with_attribution_passes_it_through(tmp_path):
+    block, emitted = _new_block(tmp_path)
+    block.on_event(CoreEvent("partial", {
+        "turn_id": "T1", "speaker": "Mira", "text": "hal", "at": 5.0,
+        "speaker_confidence": 0.61, "speaker_source": "embedding"}))
+    p = _partial_intents(emitted)[-1].payload
+    assert p["speaker_confidence"] == 0.61
+    assert p["speaker_source"] == "embedding"
