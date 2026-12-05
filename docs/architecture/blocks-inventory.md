@@ -272,6 +272,7 @@ blocks/dramaturgy_checks/evidence.py                                            
 blocks/dramaturgy_checks/judge.py                                               block:dramaturgy-checks
 blocks/dramaturgy_checks/piece_check.py                                         block:dramaturgy-checks
 blocks/dramaturgy_checks/prologue.py                                            block:dramaturgy-checks
+blocks/piece_model/readiness.py                                                  block:piece-model
 blocks/quote_anchoring/__init__.py                                               block:quote-anchoring
 blocks/quote_anchoring/core_quotes.py                                            block:quote-anchoring
 blocks/quote_anchoring/index.py                                                  block:quote-anchoring
