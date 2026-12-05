@@ -30,17 +30,26 @@ _FENCE = re.compile(
     re.MULTILINE | re.DOTALL)
 
 
+# An opening line with no closing fence (an answer cut off mid-block).
+_OPEN = re.compile(
+    r"^[ \t]*`{3,}[ \t]*screen:[a-z0-9][a-z0-9-]{0,31}[ \t]*$", re.MULTILINE)
+
+
 def extract_blocks(text: str) -> tuple[str, list[tuple[str, str]]]:
     """`(text without the screen blocks, [(target, html), ...])`.
 
     A target named twice keeps only its LAST block (one answer, one new
-    revision per screen)."""
+    revision per screen). An unterminated block is no block: it and the text
+    after it are cut from the text."""
     found: dict[str, str] = {}
     for m in _FENCE.finditer(text or ""):
         found.pop(m["name"], None)
         found[m["name"]] = m["body"]
-    if not found:
+    rest = _FENCE.sub("", text or "")
+    cut = _OPEN.search(rest)
+    if cut:     # never shown, never played: the open fence and all after it go
+        rest = rest[:cut.start()]
+    elif not found:
         return text, []
-    rest = _FENCE.sub("", text)
     rest = re.sub(r"\n{3,}", "\n\n", rest).strip()
     return rest, list(found.items())

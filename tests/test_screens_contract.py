@@ -197,3 +197,56 @@ def test_the_content_route_serves_the_stored_html_under_the_sandbox_csp(session)
         assert "allow-same-origin" not in csp
         assert client.get("/screens/wall-right/content").status_code == 404
         assert client.get("/screens/..%2Fbuehne/content").status_code in (404, 422)
+
+
+def test_an_empty_order_report_never_claims_the_screen_shows_it(session):
+    """G3(i): a lane whose block reports nothing must not say "Auf dem
+    Bildschirm"; the answer says the targets were not shown.
+
+    Mutant: delete the fallback `not_connected = targets` in
+    `CallLane._take_screens` (red: the answer says nothing about the refusal).
+    """
+    session.call_lane.screen_order_result = lambda: {}
+    session.order(fence("wall-left", "<p>a</p>"))
+    answer = session.state.call_answer
+    assert "Auf dem Bildschirm" not in answer
+    assert "wall-left" in answer and "nicht verbunden" in answer
+
+
+def test_a_screen_that_could_not_be_written_is_not_called_played(session, monkeypatch):
+    """G3(ii): `_play` returning False (the write fails) keeps the name out of
+    `played`, so the answer does not say it is on the screen.
+
+    Mutant: `if self._play(...) or True and ...` in `_on_order` (red).
+    """
+    import blocks.screens as screens_block
+
+    def broken(*args, **kwargs):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(screens_block.os, "replace", broken)
+    session.order(fence("wall-left", "<p>a</p>"))
+    assert session.revisions() == {}
+    assert "Auf dem Bildschirm" not in session.state.call_answer
+
+
+def test_an_unterminated_screen_fence_never_reaches_the_stage(session):
+    """An answer cut off inside a ```screen:<name>``` block: the open fence
+    and everything after it stay off the stage, and nothing is played.
+
+    Mutant: drop the unterminated-fence cut in `screen_marker.extract_blocks`
+    (red: the raw HTML is on the stage).
+    """
+    session.order("Here you go.\n```screen:wall-left\n<p>d</p>")
+    answer = session.state.call_answer
+    assert "<p>" not in answer and "```" not in answer
+    assert "Here you go." in answer
+    assert session.revisions() == {}
+    assert "unvollständig" in answer
+
+
+def test_a_complete_block_then_an_unterminated_one(session):
+    session.order(fence("wall-left", "<p>a</p>") + "\n```screen:wall-right\n<p>cut")
+    answer = session.state.call_answer
+    assert "<p>" not in answer and "```" not in answer
+    assert session.revisions() == {"wall-left": 1}

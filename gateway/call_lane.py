@@ -156,6 +156,7 @@ CALL_SCREENS_HEADER = (
 CALL_SCREEN_SHOWN = "Auf dem Bildschirm: {names}."
 CALL_SCREEN_NOT_CONNECTED = "Nicht gezeigt (nicht verbunden): {names}."
 CALL_SCREEN_TOO_LARGE = "Nicht gezeigt (zu gross, höchstens 256 KiB): {names}."
+CALL_SCREEN_UNFINISHED = "Nicht gezeigt (Bildschirm-Block unvollständig)."
 CALL_SCREEN_NO_ORDER = "Nicht gezeigt (kein Auftrag): {names}."
 
 TIMEOUT_ABORT_TEXT = "Robo: dauert zu lange, abgebrochen — bitte wiederholen"
@@ -808,7 +809,8 @@ class CallLane:
         it is on the screen."""
         rest, blocks = screen_marker.extract_blocks(text)
         if not blocks:
-            return text, "", ""
+            # An unterminated block was cut from `rest`; say so.
+            return rest, "", (CALL_SCREEN_UNFINISHED if rest != text else "")
         targets = [t for t, _ in blocks]
         if not job.meta.get("calls"):
             return rest, "", CALL_SCREEN_NO_ORDER.format(names=", ".join(targets))
