@@ -59,9 +59,28 @@ def test_index_is_a_responsive_grid_not_a_clipped_row():
     assert "scroll-snap" not in CODE
 
 
+def test_index_grid_caps_card_width_for_poster_resolution():
+    # Real posters are 768 px wide; at 3x a card may be at most 256 css px
+    # (16rem) wide, or the browser upscales the image (issue #330).
+    block = _rule('#entries[data-mode="list"]')
+    m = re.search(r"minmax\(\s*min\(\s*100%\s*,\s*([\d.]+)rem\s*\)\s*,\s*([^)]+)\)", block)
+    assert m, "track minimum must be min(100%, Xrem)"
+    assert float(m.group(1)) <= 16
+    upper = re.fullmatch(r"\s*([\d.]+)rem\s*", m.group(2))
+    assert upper, "track maximum must be a rem cap, not 1fr"
+    assert float(upper.group(1)) <= 16
+    assert "justify-content: start" in block
+
+
+def test_back_button_is_a_touch_target():
+    m = re.search(r"min-height\s*:\s*(\d+)px", _rule(".app-back"))
+    assert m and int(m.group(1)) >= 44
+
+
 def test_header_and_grid_share_one_column():
-    assert "--guest-view-width" in CODE or _rule(".app-header") == _rule(".guest-view")
-    assert "max-width" in _rule(".app-header")
+    assert re.search(r"--guest-view-width\s*:\s*[^;]+;", _rule(":root"))
+    for sel in (".app-header", ".guest-view"):
+        assert re.search(r"max-width\s*:\s*var\(--guest-view-width\)", _rule(sel)), sel
     assert "margin: 0 auto" in _rule(".app-header") or "margin-inline: auto" in _rule(".app-header")
 
 

@@ -73,7 +73,10 @@ body {
 
 #entries[data-mode="list"] {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 16rem));
+  /* Cards stop at 16rem (256 css px): a 768 px poster stays sharp at 3x.
+     Start alignment keeps the first card on the heading's left edge. */
+  justify-content: start;
   gap: var(--ct-space-24) var(--ct-space-16);
   align-items: start;
 }
