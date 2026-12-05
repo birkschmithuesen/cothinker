@@ -165,6 +165,8 @@ block:choice-list            block — choice list (generic tap list: accept/rej
 block:poster                 block — poster (motif, text strip, layout -> one table's announcement poster)
 block:write-text             block — write text (prologue, scene, script)
 block:quote-anchoring         block — quote anchoring (material index, search, passage selection, verbatim quotes)
+block:research                block — research (research questions, bounded web search, verbatim-checked material)
+block:speaker-queue          block — speaker queue (tap to request/leave the floor)
 block:speaking-share         block — speaking share (talk share + room talk time)
 block:timer                  block — timer (planned items, drift, projected end)
 block:speaker-queue          block — speaker queue (tap to request/leave the floor)
@@ -275,6 +277,12 @@ blocks/quote_anchoring/__init__.py                                              
 blocks/quote_anchoring/core_quotes.py                                            block:quote-anchoring
 blocks/quote_anchoring/index.py                                                  block:quote-anchoring
 blocks/quote_anchoring/passages.py                                               block:quote-anchoring
+blocks/research/__init__.py                                                      block:research
+blocks/research/broker.py                                                        block:research
+blocks/research/collect.py                                                       block:research
+blocks/research/core_claims.py                                                   block:research
+blocks/research/index.py                                                         block:research
+blocks/research/questions.py                                                     block:research
 blocks/mirroring_coach/__init__.py                                                block:mirroring-coach
 blocks/mirroring_coach/coach.py                                                   block:mirroring-coach
 blocks/mirroring_coach/context.py                                                 block:mirroring-coach
