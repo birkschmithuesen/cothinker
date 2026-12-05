@@ -145,3 +145,16 @@ def test_a_reader_who_scrolled_up_is_not_pulled_down_by_a_new_line(page, contrac
     page.evaluate("() => { document.getElementById('transcript').scrollTop = 0; }")
     page.wait_for_selector("#transcript li:nth-child(11)", timeout=8000)
     assert page.evaluate("() => document.getElementById('transcript').scrollTop") == 0
+
+
+def test_a_phone_width_stacks_the_panes_without_sideways_scroll(page, contract, surface_url):
+    api = contract(_frames())
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(f"{surface_url}?api={api}/")
+    _assert_both_panes(page)
+    widths = page.evaluate("() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]")
+    assert widths[0] <= widths[1], f"horizontal overflow: {widths}"
+    top = page.locator("#transcript-pane").bounding_box()
+    bottom = page.locator("#chat").bounding_box()
+    assert top["y"] + top["height"] <= bottom["y"] + 1, "transcript above chat, stacked"
+    assert bottom["x"] + bottom["width"] <= 390 + 1
