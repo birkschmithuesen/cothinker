@@ -259,9 +259,22 @@ def test_agent_html_cannot_navigate_out_of_the_sandbox(running, probe):
     assert outside.seen == [], f"the sandboxed frame reached the outside: {outside.seen}"
 
 
-def test_a_session_switch_replaces_content_even_with_a_lower_revision(tmp_path):
-    """F2: revisions count per session. Session A reached revision 3; after
-    the pointer moves to session B, B's revision 1 must replace A's content."""
+@pytest.mark.parametrize("a_orders", [3, 1])
+def test_a_session_switch_replaces_content_even_with_a_lower_revision(tmp_path, a_orders):
+    """F2/G1: revisions count per session. Session A reached revision 3 (or 1);
+    after the pointer moves to session B, B's revision 1 must replace A's
+    content, also when both revisions are equal (A=1/B=1: the content URL
+    would be byte-identical and no navigation would happen).
+
+    Mutant (G1): drop the per-session `&s=` from the content URL in app.js
+    `show()` -> the a_orders=1 case is red (empty wall).
+
+    F2c: the old `if (!sameSession && shownSession !== null)
+    frame.removeAttribute("src");` was removed, not pinned: it cleared and
+    re-set `src` in one task, which is unobservable (and the page learns of a
+    switch only when B plays, so "A cleared before B plays" cannot hold).
+    The observable guarantee is the one asserted here: B replaces A.
+    """
     spool = tmp_path / "spool"
     a = Session(tmp_path / "a", name="2026-12-05-a", spool_dir=spool)
     b = Session(tmp_path / "b", name="2026-12-05-b", spool_dir=spool)
@@ -287,7 +300,7 @@ def test_a_session_switch_replaces_content_even_with_a_lower_revision(tmp_path):
                                   1024, 768)
             try:
                 _wait_connected(a, ["floor"])
-                for n in (1, 2, 3):
+                for n in range(1, a_orders + 1):
                     a.order(fence("floor", f"<p>A rev {n}</p>"))
                     _wait_text(page, f"A rev {n}")
                 pointer.write_text(str(b.session_dir), encoding="utf-8")
