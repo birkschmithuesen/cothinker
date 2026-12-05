@@ -4453,8 +4453,9 @@ def main() -> int:
                                                "t_start": turn.t_start, "t_end": turn.t_end,
                                                "at": time.time(),
                                                **attribution_meta(
-                                                   resolved=resolved, score=None,
-                                                   label_resolved=None, split=True)})
+                                                   resolved=resolved, score=resolved_score,
+                                                   label_resolved=label_resolved,
+                                                   split=True)})
                         else:
                             feed_utterance(minutes_file, session_blocks, text, spk,
                                           {"turn_id": ev.turn_id,
