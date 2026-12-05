@@ -207,10 +207,10 @@ def phase_readiness(piece: dict, phase: str) -> dict:
 
 def set_current_phase(piece: dict, phase: str) -> dict:
     """The group's own act, never gated by `phase_readiness`: moving to
-    `phase` always succeeds. Moving to a phase below `P5_PHASE` clears an
-    existing phase-5 confirmation -- it no longer matches what the group
-    confirmed, so the next time they reach `P5_PHASE` the overview is shown
-    again."""
+    `phase` always succeeds. Moving to `P5_PHASE` or any phase below it
+    clears an existing phase-5 confirmation -- it no longer matches what the
+    group confirmed, so the next time they reach `P5_PHASE` the overview is
+    shown again."""
     if phase not in PHASES:
         return _refused(f"unknown_phase: {phase}")
     if piece.get("current_phase") == phase:
@@ -218,7 +218,7 @@ def set_current_phase(piece: dict, phase: str) -> dict:
 
     piece["current_phase"] = phase
     cleared = False
-    if PHASES.index(phase) < PHASES.index(P5_PHASE) and piece.get("phase5_confirmed"):
+    if PHASES.index(phase) <= PHASES.index(P5_PHASE) and piece.get("phase5_confirmed"):
         piece["phase5_confirmed"] = False
         cleared = True
     return _ok({"current_phase": phase, "phase5_confirmation_cleared": cleared}, changed=True)

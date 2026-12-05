@@ -85,3 +85,14 @@ def test_going_back_below_5_clears_the_phase5_confirmation():
     outcome = readiness.set_current_phase(piece, "frame")
     assert outcome["ok"] is True
     assert piece["phase5_confirmed"] is False
+
+
+def test_reentering_phase5_from_below_also_clears_a_stale_confirmation():
+    piece = empty_piece()
+    piece["current_phase"] = "frame"
+    piece["phase5_confirmed"] = True
+
+    outcome = readiness.set_current_phase(piece, "interview_selection")
+    assert outcome["ok"] is True
+    assert outcome["data"]["phase5_confirmation_cleared"] is True
+    assert piece["phase5_confirmed"] is False
