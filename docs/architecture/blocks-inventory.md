@@ -166,7 +166,6 @@ block:poster                 block — poster (motif, text strip, layout -> one 
 block:write-text             block — write text (prologue, scene, script)
 block:quote-anchoring         block — quote anchoring (material index, search, passage selection, verbatim quotes)
 block:research                block — research (research questions, bounded web search, verbatim-checked material)
-block:speaker-queue          block — speaker queue (tap to request/leave the floor)
 block:speaking-share         block — speaking share (talk share + room talk time)
 block:timer                  block — timer (planned items, drift, projected end)
 block:speaker-queue          block — speaker queue (tap to request/leave the floor)
