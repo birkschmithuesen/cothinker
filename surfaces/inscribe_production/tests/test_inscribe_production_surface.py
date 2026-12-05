@@ -595,6 +595,23 @@ def test_extension_point_claims_by_prefix_and_kind(tmp_path):
     assert texts == ["Plain bubble", "Pick one"]
 
 
+def test_page_references_only_the_assets_of_extensions_it_uses(tmp_path):
+    """A page tags the js/css of the extensions that drew something on it,
+    not of every loaded extension."""
+    client, group, _ = _client(tmp_path / "piece-only")
+    _put(group, "piece:workbench", "artefact", {"text": "A piece"})
+    page = client.get("/g/link-token-a/").text
+    assert "extensions/workbench/workbench.js" in page
+    assert "term-board" not in page
+
+    client, group, _ = _client(tmp_path / "terms-only")
+    _put(group, "terms:board", "choice_list", {"terms": [], "selectable": False})
+    page = client.get("/g/link-token-a/").text
+    assert "extensions/term-board/term-board.js" in page
+    assert "extensions/term-board/term-board.css" in page
+    assert "workbench" not in page
+
+
 def test_extension_js_and_css_are_referenced_and_served(tmp_path):
     """The workbench extension (`templates/inscribe/extensions/workbench/`)
     ships `workbench.js`/`workbench.css` next to its fragment; the group
@@ -609,9 +626,12 @@ def test_extension_js_and_css_are_referenced_and_served(tmp_path):
     link_match = re.search(r'<link [^>]*href="([^"]*workbench\.css)"', page)
     assert link_match, "no <link href=...workbench.css> reference in the group page"
 
-    for relative_url in (script_match.group(1), link_match.group(1)):
+    for relative_url, media in ((script_match.group(1), "application/javascript"),
+                                (link_match.group(1), "text/css")):
         asset = client.get("/g/link-token-a/" + relative_url)
         assert asset.status_code == 200, relative_url
+        assert asset.headers["content-type"].startswith(media), relative_url
+        assert asset.headers["cache-control"] == "no-store", relative_url
 
     js_source = REPO / "templates" / "inscribe" / "extensions" / "workbench" / "workbench.js"
     served = client.get("/g/link-token-a/" + script_match.group(1))
