@@ -164,8 +164,9 @@ def test_orders_merged_while_busy_carry_each_line_once(tmp_path):
     record.say("Ben", "SPOKEN-2")
     c2 = [{"text": "order two", "intent": "generic", "ack": "", "at": 0.0}]
     j2 = lane._make_job("chat", c2)
-    assert "SPOKEN-2" not in j1.prompt and "SPOKEN-2" in j2.prompt
+    assert j1.prompt == "" and j2.prompt == "", "built when the job runs"
     merged = lane._merge_calls(j1, j2)
+    merged.prompt = merged.build_prompt()
     lane.stop()
     assert call_lane_mod.CALL_MERGED_HEADER in merged.prompt
     assert merged.prompt.count("SPOKEN-1") == 1
@@ -185,6 +186,59 @@ def test_a_failed_turn_resends_prefix_and_transcript_to_the_fresh_session(tmp_pa
     assert len(port.opened) == 2, "the failure dropped the session"
     third = port.prompts[2]
     assert "PROJECT-PREFIX" in third and "EARLY" in third and "LOST" in third
+
+
+class GatedFailPort(RecordingPort):
+    """Turn 1 blocks on `gate` and then fails; later turns answer."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.gate = threading.Event()
+        self.turns = 0
+
+    def send_turn(self, session, text, attachments=None, model=None):
+        self.turns += 1
+        if self.turns == 1:
+            self.prompts.append(text)
+            self.gate.wait(5)
+            yield Event(kind="failed", reason="boom")
+            return
+        yield from super().send_turn(session, text, attachments, model)
+
+
+def test_a_queued_order_after_a_failed_turn_is_not_blind(tmp_path):
+    """Order 2 waits while order 1 runs; order 1 fails, the seam drops the
+    session. Order 2 runs in the FRESH session and must carry the prefix and
+    the whole transcript, not just the delta it was queued with."""
+    port = GatedFailPort()
+    lane, record, _ = make(tmp_path, port)
+    record.say("Ana", "EARLY-LINE")
+    record.say("Ana (Chat)", "order1")
+    lane.handle_chat("c1", "Ana", "order1")
+    assert wait_for(lambda: len(port.prompts) == 1)
+    record.say("Ben", "LATER-LINE")
+    record.say("Ben (Chat)", "order2")
+    lane.handle_chat("c2", "Ben", "order2")          # waits behind order 1
+    port.gate.set()                                   # order 1 fails
+    assert wait_for(lambda: len(port.prompts) == 2
+                    and not lane.call_lane.running())
+    lane.stop()
+    second = port.prompts[1]
+    assert len(port.opened) == 2, "the failure dropped the session"
+    assert "PROJECT-PREFIX" in second
+    assert "EARLY-LINE" in second and "LATER-LINE" in second
+
+
+def test_a_queued_order_after_a_good_turn_still_sends_only_the_delta(tmp_path):
+    port = GatedFailPort()
+    port.turns = 1                                    # every turn answers
+    lane, record, _ = make(tmp_path, port)
+    order(lane, record, port, "Ana (Chat)", "EARLY-LINE", "one")
+    record.say("Ben", "LATER-LINE")
+    order(lane, record, port, "Ben (Chat)", "ASK", "two")
+    lane.stop()
+    assert len(port.opened) == 1
+    assert "EARLY-LINE" not in port.prompts[1] and "LATER-LINE" in port.prompts[1]
 
 
 def test_default_mode_is_the_rolling_window(tmp_path):

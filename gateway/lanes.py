@@ -55,6 +55,10 @@ class Job:
     timeout: float = 900.0
     meta: dict = field(default_factory=dict)
     submitted_at: float = 0.0
+    # Optional: builds `prompt` when the job RUNS instead of when it is
+    # queued (`TaskSlot._run_job`), for a prompt that depends on state a
+    # running job can change (the call lane's continuous session).
+    build_prompt: Optional[Callable[[], str]] = None
 
 
 class TaskSlot:
@@ -217,6 +221,8 @@ class TaskSlot:
     def _run_job(self, job: Job) -> None:
         t0 = self.now()
         try:
+            if job.build_prompt is not None:
+                job.prompt = job.build_prompt()
             result = self.run(job)
         except Exception as e:                # noqa: BLE001 -- a slot must
             # never take the consumer down with it; it reports the failure
