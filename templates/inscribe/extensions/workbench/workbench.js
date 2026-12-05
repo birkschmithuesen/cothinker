@@ -93,12 +93,13 @@
   }
 
   function start() {
-    scan();
+    // Observer first: a failing first scan must not leave later swaps unseen.
     var doc = global.document;
     if (typeof global.MutationObserver === 'function' && doc && doc.documentElement) {
       new global.MutationObserver(function () { scan(); })
         .observe(doc.documentElement, { childList: true, subtree: true });
     }
+    scan();
   }
 
   global.CoThinkerWorkbench = { applyWorkbench: applyWorkbench, pendingCount: pendingCount,

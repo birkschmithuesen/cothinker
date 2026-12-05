@@ -83,12 +83,18 @@
     };
   }
 
+  // `children` is an HTMLCollection in a browser: indexable, but without the
+  // Array methods. Take an Array snapshot before iterating.
+  function rowsOf(listEl) {
+    return Array.prototype.slice.call((listEl && listEl.children) || []);
+  }
+
   // FLIP "Invert": each shown row's old screen position (by term key), so
   // a move can play from where the reader last saw it.
   function captureFlip(listEl) {
     if (!listEl) { return null; }
     var positions = {};
-    (listEl.children || []).forEach(function (li) {
+    rowsOf(listEl).forEach(function (li) {
       positions[normalizeKey(li.getAttribute('data-term'))] = li.getBoundingClientRect().top;
     });
     return positions;
@@ -98,7 +104,7 @@
     if (!before || !listEl) { return; }
     var mm = global.window && global.window.matchMedia;
     if (mm && mm('(prefers-reduced-motion: reduce)').matches) { return; }
-    var rows = listEl.children || [];
+    var rows = rowsOf(listEl);
     rows.forEach(function (li) {
       var was = before[normalizeKey(li.getAttribute('data-term'))];
       if (typeof was !== 'number') {
@@ -155,6 +161,7 @@
   // per payload (`data-rendered`). The panel is replaced wholesale by the page
   // script (`panel.innerHTML = ...`) and scripts inserted that way do not run
   // again, so the observer below re-scans after every such swap.
+  // Failure-isolated: one element that throws is skipped, the rest still draw.
   function scan(root) {
     var scope = root || global.document;
     if (!scope || !scope.querySelectorAll) { return 0; }
@@ -168,7 +175,9 @@
       try { payload = JSON.parse(raw); } catch (err) { continue; }
       var list = el.querySelector('.term-board-list');
       if (!list) { continue; }
-      applyTermBoard(list, el.querySelector('.term-board-counts'), payload);
+      try {
+        applyTermBoard(list, el.querySelector('.term-board-counts'), payload);
+      } catch (err) { continue; }
       el.setAttribute('data-rendered', raw);
       drawn += 1;
     }
@@ -176,12 +185,13 @@
   }
 
   function start() {
-    scan();
+    // Observer first: a failing first scan must not leave later swaps unseen.
     var doc = global.document;
     if (typeof global.MutationObserver === 'function' && doc && doc.documentElement) {
       new global.MutationObserver(function () { scan(); })
         .observe(doc.documentElement, { childList: true, subtree: true });
     }
+    scan();
   }
 
   global.CoThinkerTermBoard = {

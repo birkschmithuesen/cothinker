@@ -99,21 +99,31 @@ ClassList.prototype.toggle = function (c, on) { if (on) { this.add(c); } else { 
 ClassList.prototype.contains = function (c) { return !!this._set[c]; };
 
 function El(tag) {
-  this.tag = tag; this._attrs = {}; this._text = ''; this.children = [];
+  this.tag = tag; this._attrs = {}; this._text = ''; this._kids = [];
   this.classList = new ClassList(); this.style = {};
 }
 El.prototype.getAttribute = function (k) {
   return Object.prototype.hasOwnProperty.call(this._attrs, k) ? this._attrs[k] : null;
 };
 El.prototype.setAttribute = function (k, v) { this._attrs[k] = String(v); };
-El.prototype.appendChild = function (c) { this.children.push(c); return c; };
+El.prototype.appendChild = function (c) { this._kids.push(c); return c; };
 El.prototype.removeChild = function (c) {
-  var i = this.children.indexOf(c);
-  if (i >= 0) { this.children.splice(i, 1); }
+  var i = this._kids.indexOf(c);
+  if (i >= 0) { this._kids.splice(i, 1); }
   return c;
 };
 El.prototype.getBoundingClientRect = function () { return { top: 0 }; };
-Object.defineProperty(El.prototype, 'firstChild', { get: function () { return this.children[0] || null; } });
+Object.defineProperty(El.prototype, 'firstChild', { get: function () { return this._kids[0] || null; } });
+// A browser's `children` is an HTMLCollection: indexable, `length`, `item()`,
+// and NO Array methods (no forEach/map). Mirror that so code that calls an
+// Array method on it fails here as it does in a real browser.
+function Coll(items) {
+  for (var i = 0; i < items.length; i += 1) { this[i] = items[i]; }
+  this.length = items.length;
+}
+Coll.prototype.item = function (i) { return this[i] || null; };
+Object.defineProperty(El.prototype, 'children', { get: function () { return new Coll(this._kids); } });
+function arr(c) { return Array.prototype.slice.call(c); }
 Object.defineProperty(El.prototype, 'textContent', {
   get: function () { return this._text; },
   set: function (v) { this._text = String(v); },
@@ -155,7 +165,7 @@ var first = {
   stale: { scenes: [] }, pending_count: 0,
 };
 window.CoThinkerWorkbench.applyWorkbench(list, first);
-var afterFirst = list.children.map(function (li) { return li.getAttribute('data-scene-order'); });
+var afterFirst = arr(list.children).map(function (li) { return li.getAttribute('data-scene-order'); });
 
 // The second payload lists scene 2 BEFORE scene 1 and edits its title, plus
 // a brand-new scene 3 marked stale -- the rule under test is that the DOM
@@ -170,7 +180,7 @@ var second = {
   stale: { scenes: [3] }, pending_count: 2,
 };
 window.CoThinkerWorkbench.applyWorkbench(list, second);
-var afterSecond = list.children.map(function (li) {
+var afterSecond = arr(list.children).map(function (li) {
   return { order: li.getAttribute('data-scene-order'), text: li.textContent,
            stale: li.classList.contains('stale'), gap: li.classList.contains('gap') };
 });
@@ -202,7 +212,7 @@ var view = window.CoThinkerTermBoard.buildBoardView(payload);
 var list = document.createElement('ol');
 var counters = document.createElement('p');
 var rendered = window.CoThinkerTermBoard.applyTermBoard(list, counters, payload);
-var domOrder = list.children.map(function (li) { return li.getAttribute('data-term'); });
+var domOrder = arr(list.children).map(function (li) { return li.getAttribute('data-term'); });
 
 console.log(JSON.stringify({
   view: view, domOrder: domOrder, counters: counters.textContent,
@@ -311,7 +321,7 @@ var parts = ['term-board-list', 'term-board-counts'];
 var first = mkRoot('term-board', attr, parts);
 roots = [first];
 var drawn1 = window.CoThinkerTermBoard.scan();
-var order1 = first._q['.term-board-list'].children.map(function (li) { return li.getAttribute('data-term'); });
+var order1 = arr(first._q['.term-board-list'].children).map(function (li) { return li.getAttribute('data-term'); });
 var drawn2 = window.CoThinkerTermBoard.scan();
 var second = mkRoot('term-board', attr, parts);
 roots = [second];
@@ -319,7 +329,7 @@ observerCallbacks.forEach(function (cb) { cb([]); });
 console.log(JSON.stringify({
   drawn1: drawn1, order1: order1, drawn2: drawn2,
   counts1: first._q['.term-board-counts'].textContent,
-  order2: second._q['.term-board-list'].children.map(function (li) { return li.getAttribute('data-term'); }),
+  order2: arr(second._q['.term-board-list'].children).map(function (li) { return li.getAttribute('data-term'); }),
   counts2: second._q['.term-board-counts'].textContent,
 }));
 """
