@@ -55,6 +55,9 @@ ALLOWLIST = frozenset({
                             # criterion names the repo-level
                             # tests/test_quote_anchoring.py path; its tests
                             # live there, same pattern as write_text.
+    "blocks/research",  # issue #153 -- issue #50's own acceptance criterion
+                            # names the repo-level tests/test_research.py path;
+                            # its tests live there, same pattern as write_text.
 })
 
 
