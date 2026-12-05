@@ -71,6 +71,12 @@ def test_claim_backed_by_the_right_tool_is_not_flagged(reply, calls):
     assert audit_reply(reply, calls=calls) == []
 
 
+def test_unrelated_tool_call_does_not_back_an_absence_claim():
+    calls = [{"tool": "piece_status"}]
+    findings = audit_reply(CASE4_EN, calls=calls)
+    assert [f["class"] for f in findings] == ["C"]
+
+
 def test_honest_hedge_is_not_flagged():
     assert audit_reply(HEDGE_EN, calls=()) == []
 

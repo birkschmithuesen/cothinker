@@ -65,7 +65,6 @@ tables below are built from.
 | voice attribution (who is talking right now, by track/STT speaker label) | Show + share | `blocks/voice_attribution/__init__.py` 104, `voice.py` 73 — 177 | Reflect | 1× |
 | call window (listen:room open/close by voice, tap, or timeout) | Capture | `blocks/call_window/__init__.py` 108 | Reflect | 1× |
 | live transcript (side panel: last 10 finished lines + the in-progress partial) | Show + share | `blocks/live_transcript/__init__.py` 114, `transcript.py` 86 — 200 | Reflect | 1× |
-| conversation agent | Agent behaviour | `blocks/conversation_agent/__init__.py`, `threshold.py`, `turn.py` | InScribe | 1× |
 | conversation agent | Agent behaviour | `blocks/conversation_agent/__init__.py`, `grounding.py`, `threshold.py`, `turn.py` | InScribe | 1× |
 | status line | Show + share | `blocks/status_line/__init__.py` 86, `line.py` 24 — 110 | Reflect | 1× |
 | merge terms | Capture | `blocks/merge_terms/__init__.py` 120, `term_merge.py` 271 — 391 | core | 1× |
