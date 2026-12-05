@@ -2,7 +2,7 @@
 
 ## What it does
 
-One page for developers and operators: the live transcript with a speaker on every line on the left, the meeting chat on the right, side by side.
+One page for developers and operators: the live transcript with a speaker on every line on the left, the meeting chat on the right, side by side. Below 48rem wide (a phone) the two panes stack in one column, transcript above chat.
 
 ## API / entry points
 
