@@ -353,6 +353,7 @@ def test_with_the_continuous_mode_on_the_answer_reaches_the_chat_snapshot(tmp_pa
     assert session.call_lane.continuous is True
     chat = StageStateSnapshot.model_validate(snapshot).chat
     assert [m.text for m in chat.messages] == [MESSAGE, ANSWER]
-    prompt = session.lane.jobs[0].prompt
+    job = session.lane.jobs[0]
+    prompt = job.build_prompt()   # the continuous prompt is built when the job runs
     assert f"*Person A (Chat):* {MESSAGE}" in prompt
     assert "PROJECT" in prompt
