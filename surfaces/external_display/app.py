@@ -34,7 +34,7 @@ from surfaces.external_display.strings import render_strings_bytes
 REPO = Path(__file__).resolve().parents[2]
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 VENDOR_DIR = REPO / "stage" / "static" / "vendor"
-FONT_DIR = REPO / "stage" / "static" / "workshop"
+FONT_DIR = REPO / "surfaces" / "design" / "fonts"
 
 OWN_ASSET = re.compile(r"^[a-z0-9-]+\.(html|js|css)\Z")
 FONT_ASSET = re.compile(r"^[a-z0-9-]+\.woff2\Z")
