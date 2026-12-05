@@ -126,3 +126,31 @@ def test_output_language_is_group_language_with_mixed_speech():
     assert len(llm.calls) == 1          # accepted on the first attempt, no retry
     assert detect_language(res.summary) == "de"
     assert res.findings[0].quote == "we need more sugar in the dough"
+
+
+# --- lenient shared matching (issue #42): case / whitespace / typography ----
+# Condense keeps a quote that differs from the source only in case, spacing
+# or typographic quotes/dashes. One test per call site, so reverting any one
+# of them to a raw `q in t` turns exactly that test red.
+
+def test_interview_score_accepts_quote_differing_in_case_and_spacing():
+    segments = [{"id": 1, "text":
+                 "Ben: We should plan the budget early, before the summer."}]
+    reply = json.dumps({"summary": "Ben wants early budget planning.", "findings": [
+        {"topic": "budget", "short": "plan early",
+         "quote": "WE  SHOULD plan the budget early"}]})
+    llm = FakeLlm(reply)          # a second call would raise IndexError
+    res = condense_interview(segments, "en", llm)
+    assert len(llm.calls) == 1    # _score counted it as verbatim: no retry
+    assert [f.quote for f in res.findings] == ["WE  SHOULD plan the budget early"]
+
+
+def test_phase_summary_keeps_quote_differing_in_case_and_typography():
+    from blocks.condense.phase_summary import _filter_quotes
+    texts = ["Ben: It’s a big step, we should plan the budget early."]
+    line = 'Ben stresses planning: "IT\'S A BIG STEP, we should  plan the budget early".'
+    assert _filter_quotes(line, texts) == line
+    # typographic apostrophe/quotes on the quote side, plain in the source
+    texts2 = ["Ben: it's a big step, we should plan the budget early."]
+    line2 = 'Ben stresses planning: "It’s a big step, we should plan the budget early".'
+    assert _filter_quotes(line2, texts2) == line2

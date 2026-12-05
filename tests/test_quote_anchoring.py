@@ -152,6 +152,18 @@ def test_adopt_passage_links_scene(tmp_path):
     assert rig.call("adopt_passage", scene=1, passage_id="nope")["error"].startswith("unknown_passage: ")
 
 
+def test_adopt_refuses_passage_corrected_away_since_proposal(tmp_path):
+    rig = Rig(tmp_path, FakeLlm())
+    rig.interview_ended()
+    (passage,) = _proposed(rig, [{"number": 2, "quote": BREAD, "why": "childhood"}])
+    fixed = SEGMENTS[1]["text"].replace("bread", "cake")
+    assert rig.call("correct_material", segment_id="i1-2", text=fixed)["ok"]
+    res = rig.call("adopt_passage", scene=1, passage_id=passage["id"])
+    assert not res["ok"] and res["error"].startswith("quote_not_verbatim")
+    scene = rig.state.read("state.json")["scenes"]["1"]
+    assert scene["assigned"] == []
+
+
 def test_rejected_passages_are_never_reoffered(tmp_path):
     rig = Rig(tmp_path, FakeLlm())
     rig.interview_ended()
