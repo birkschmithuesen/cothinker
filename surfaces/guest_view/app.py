@@ -17,7 +17,7 @@ per table, `id=f"release:{table}"`), so this surface renders a poster
 grid across every currently published table -- `released_tables`
 collects the latest `artefact` intent payload for each table, drops any
 table whose latest record is withdrawn, and sorts the rest by table id.
-`render_index` is the carousel/grid page (ported from the previous
+`render_index` is the poster grid page (ported from the previous
 one-day application's `render_list_page`/`render_entry`, closing
 screen); `render_story` is one table's story, forced open, for
 design-review fixtures that show the overlay content directly rather
@@ -106,7 +106,7 @@ def render_entry(table: Mapping, *, open: bool = False) -> str:
 
 
 def render_index(tables: Sequence[Mapping]) -> str:
-    """The closing screen's poster carousel (ported from the previous
+    """The closing screen's poster grid (ported from the previous
     one-day application's `render_list_page`): a header, then one entry
     per currently published table. No published table at all -> the same
     empty placeholder as a withdrawn or never-released result."""
