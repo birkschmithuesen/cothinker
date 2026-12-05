@@ -19,7 +19,7 @@ note = "nothing released yet, or every table has been withdrawn"
 [[state]]
 id = "index"
 url = "surfaces/guest_view/static/states/index.html"
-note = "poster grid carousel across every currently published table"
+note = "responsive poster grid across every currently published table"
 
 [[state]]
 id = "story-01"
