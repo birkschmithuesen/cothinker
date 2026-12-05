@@ -103,7 +103,7 @@ def test_artefact_intent_offers_download(tmp_path):
     assert len(offers) == 1
     offer = offers[0]
     assert offer.id == "export:script:en:md" and offer.block == "export" and offer.audience == "room"
-    assert offer.payload == {"artefact": "script-en.md", "kind": "script", "language": "en", "format": "md"}
+    assert offer.payload == {"name": "script-en.md", "artefact": "script-en.md", "kind": "script", "language": "en", "format": "md"}
 
 
 # --- 6 -----------------------------------------------------------------------------------------
@@ -188,3 +188,85 @@ def test_pdf_export_through_the_real_host_writer(tmp_path, monkeypatch):
     written = tmp_path / "artefacts" / "export" / name
     assert written.exists()
     assert written.read_text(encoding="utf-8") == result["data"]["pdf_base64"]
+
+
+# --- 9: the live feed (issue #54 re-cut, finding D) -------------------------------------------------
+
+def _scene_cards() -> list[dict]:
+    return [
+        {"order": 2, "title": "Harbour", "text": {"en": "Gulls cry.", "de": "Moewen schreien."}},
+        {"order": 3, "title": "Cut scene", "text": {"en": "SHOULD NOT SHOW"}, "removed": True},
+        {"order": 1, "title": "Arrival", "text": {"en": "A ship docks.", "de": "Ein Schiff legt an."}},
+    ]
+
+
+def test_scene_cards_from_piece_model_reach_the_exported_script(tmp_path):
+    h = Harness(tmp_path)
+    h.feed(**{"from": "piece-model", "scene_cards": _scene_cards()})
+    en = h.call("export_script", language="en", format="md")["data"]["text"]
+    assert "A ship docks." in en and "Gulls cry." in en
+    assert en.index("Arrival") < en.index("Harbour")           # stage order, not feed order
+    assert "Cut scene" not in en and "SHOULD NOT SHOW" not in en
+    de = h.call("export_script", language="de", format="md")["data"]["text"]
+    assert "Ein Schiff legt an." in de and "Moewen schreien." in de
+    assert "SHOULD NOT SHOW" not in de
+    # events from any other block are ignored
+    h.feed(**{"from": "other", "scene_cards": [{"order": 9, "title": "Intruder", "text": {"en": "x"}}]})
+    assert "Intruder" not in h.call("export_script", language="en", format="md")["data"]["text"]
+
+
+def test_removed_scene_is_absent_from_render_and_from_the_stored_piece(tmp_path):
+    piece = {"title": "", "frame": {}, "cast": [],
+             "scenes": [{"order": 1, "title": "Kept", "text": {"en": "a"}},
+                        {"order": 2, "title": "Gone", "text": {"en": "b"}, "removed": True}]}
+    assert "Gone" not in script.render(piece, "en", "md")
+    h = Harness(tmp_path)
+    h.feed(**{"from": "piece-model", "scene_cards": _scene_cards()})
+    stored = h.block._ctx.state.read("piece_cache.json")
+    assert [s["title"] for s in stored["scenes"]] == ["Harbour", "Arrival"]
+
+
+def test_needs_edit_action_changes_the_needs_list(tmp_path):
+    h = Harness(tmp_path)
+    h.block.on_event(CoreEvent("action", {"intent_id": "export:needs", "kind": "edit",
+                                          "payload": {"section": "props", "items": ["rope", "lantern"]}}))
+    text = h.call("export_needs", language="en")["data"]["text"]
+    assert "rope" in text and "lantern" in text
+
+
+def test_action_for_another_intent_changes_nothing(tmp_path):
+    h = Harness(tmp_path)
+    h.block.on_event(CoreEvent("action", {"intent_id": "export:other", "kind": "edit",
+                                          "payload": {"section": "props", "items": ["rope"]}}))
+    assert "rope" not in h.call("export_needs", language="en")["data"]["text"]
+
+
+# --- 10: the download offer reaches the production surface (finding E) ------------------------------
+
+def test_export_offer_is_a_link_the_production_surface_can_serve(tmp_path):
+    """Through the real SessionRuntime writer and `page.artefact_links`: the
+    offer lists a name, and the file exists where the surface's `files`
+    route and `exists` check look (flat `artefacts/<name>`)."""
+    from shared.session_runtime import RuntimeConfig, SessionRuntime
+    from shared.templates import load_template
+    from surfaces.inscribe_production import page
+
+    template = load_template(Path(__file__).resolve().parents[1] / "templates" / "inscribe" / "template.toml",
+                             format="production")
+    seen: list[ViewIntent] = []
+    rt = SessionRuntime(RuntimeConfig(template=template, session_dir=tmp_path / "session",
+                                      group_dir=tmp_path / "group", language="en",
+                                      log=lambda m: None, sink=seen.append))
+    rt.start()
+    block = rt.get("export")
+    block.on_event(CoreEvent("block_output", {"from": "piece-model", "scene_cards": _scene_cards()}))
+    assert block.export_script("en", "md")["ok"] is True
+    assert block.export_needs("en")["ok"] is True
+
+    flat = tmp_path / "session" / "artefacts"
+    offers = [i for i in seen if i.kind == "artefact" and i.block == "export"]
+    assert {i.id for i in offers} == {"export:script:en:md", "export:needs:en"}
+    for offer in offers:
+        links = page.artefact_links(offer, lambda n: (flat / n).is_file())
+        assert links and (flat / links[0]).is_file(), offer
+    assert (flat / "script-en.md").read_text(encoding="utf-8").startswith("# Script")
