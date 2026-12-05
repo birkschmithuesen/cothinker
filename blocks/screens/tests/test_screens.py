@@ -11,7 +11,7 @@
 """
 from __future__ import annotations
 
-from blocks.screens import MAX_HTML_BYTES, ScreensBlock
+from blocks.screens import CONNECTED_TTL_S, MAX_HTML_BYTES, ScreensBlock
 from shared.blocks import BlockContext
 from shared.modules import CoreEvent, StateStore
 
@@ -147,6 +147,33 @@ def test_html_over_the_cap_is_refused(tmp_path):
     emitted.clear()
     block.on_event(_order(("floor", "x" * (MAX_HTML_BYTES + 1))))
     assert emitted == [] and not _path(tmp_path, "floor").exists()
+
+
+def test_html_of_exactly_the_cap_is_accepted(tmp_path):
+    """The cap is inclusive: MAX_HTML_BYTES plays, one byte more is refused."""
+    block, emitted = _block(tmp_path)
+    block.on_event(_register("floor"))
+    emitted.clear()
+    block.on_event(_order(("floor", "x" * MAX_HTML_BYTES)))
+    assert len(emitted) == 1 and _path(tmp_path, "floor").exists()
+    # counted in bytes, not characters: two-byte letters up to the cap, one more byte refused
+    emitted.clear()
+    block.on_event(_order(("floor", "é" * (MAX_HTML_BYTES // 2))))
+    assert len(emitted) == 1
+    emitted.clear()
+    block.on_event(_order(("floor", "é" * (MAX_HTML_BYTES // 2) + "x")))
+    assert emitted == []
+
+
+def test_a_screen_is_connected_for_exactly_the_ttl(tmp_path):
+    """The window is inclusive: connected at exactly CONNECTED_TTL_S since the
+    last report, gone a moment later."""
+    block, _ = _block(tmp_path)
+    block.on_event(_register("floor"))
+    NOW[0] += CONNECTED_TTL_S
+    assert [s["name"] for s in block.connected()] == ["floor"]
+    NOW[0] += 0.001
+    assert block.connected() == []
 
 
 def test_revisions_survive_a_restart(tmp_path):
