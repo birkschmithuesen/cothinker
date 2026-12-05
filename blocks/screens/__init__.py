@@ -88,6 +88,7 @@ class ScreensBlock:
         self._lock = threading.RLock()
         self._seen: dict[str, dict] = {}      # name -> size + last_seen
         self._shown: dict[str, dict] = {}     # name -> revision, label, start_at
+        self._order_result: dict[str, list] = {}
 
     # ------------------------------------------------------------ lifecycle
     def start(self, ctx: BlockContext, config: Mapping[str, object]) -> None:
@@ -127,6 +128,15 @@ class ScreensBlock:
                     for n, s in sorted(self._seen.items())
                     if now - s["last_seen"] <= CONNECTED_TTL_S]
 
+    def take_order_result(self) -> dict[str, list]:
+        """What the newest order did, once: `played` (screen names that got a
+        new revision), `not_connected` and `too_large` (targets that were
+        refused). Empty when no order arrived since the last call. The call
+        lane words its answer from this, not from what it parsed."""
+        with self._lock:
+            result, self._order_result = self._order_result, {}
+        return result
+
     def screen_lines(self) -> list[str]:
         """One line per connected screen, for every call-lane turn."""
         lines = []
@@ -161,6 +171,8 @@ class ScreensBlock:
             return
         start_at = self._ctx.clock() + START_LEAD_S
         with self._lock:
+            result = self._order_result = {"played": [], "not_connected": [],
+                                           "too_large": []}
             live = {s["name"] for s in self.connected()}
             for item in raw:
                 if not (isinstance(item, (list, tuple)) and len(item) == 2
@@ -168,13 +180,18 @@ class ScreensBlock:
                     continue
                 target, html = item
                 if len(html.encode("utf-8")) > MAX_HTML_BYTES:
+                    result["too_large"].append(target)
                     continue
                 names = sorted(live) if target == ALL else (
                     [target] if target in live else [])
+                if not names:
+                    result["not_connected"].append(target)
                 for name in names:
-                    self._play(name, html, start_at)
+                    if self._play(name, html, start_at) and name not in result["played"]:
+                        result["played"].append(name)
 
-    def _play(self, name: str, html: str, start_at: float) -> None:
+    def _play(self, name: str, html: str, start_at: float) -> bool:
+        """Whether the screen got a new revision."""
         previous = self._shown.get(name)
         entry = {"revision": (previous["revision"] if previous else 0) + 1,
                  "label": _label(html), "start_at": start_at}
@@ -185,13 +202,14 @@ class ScreensBlock:
             tmp.write_text(html, encoding="utf-8")
             os.replace(tmp, path)
         except OSError:
-            return      # not stored, so not announced
+            return False    # not stored, so not announced
         self._shown[name] = entry
         try:
             self._ctx.state.write(STATE_FILE, {"shown": self._shown})
         except OSError:
             pass        # the screen plays; only a restart would forget it
         self._emit(name, entry)
+        return True
 
     def _emit(self, name: str, entry: Mapping) -> None:
         self._ctx.emit(ViewIntent(

@@ -36,6 +36,7 @@ from fastapi.testclient import TestClient
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "gateway"))
 
+from blocks.screens import MAX_HTML_BYTES  # noqa: E402
 from surfaces.contract.models import StageStateSnapshot  # noqa: E402
 from tests.screens_harness import Session, fence  # noqa: E402
 
@@ -81,6 +82,49 @@ def test_an_answer_that_is_only_html_still_says_something(session):
     session.order(fence("wall-left", "<h1>Big</h1>"))
     assert session.state.call_answer.strip() not in ("", "Robo:")
     assert "wall-left" in session.state.call_answer
+
+
+def test_a_refused_image_line_after_the_block_does_not_break_the_block(session):
+    """F3: the image line is taken from what is left after the screen blocks,
+    so its refusal note can never end up on a fence line."""
+    session.order("Here it is.\n" + fence("wall-left", "<p>a</p>") + "\nBILD: foo.png")
+    assert session.revisions() == {"wall-left": 1}
+    assert session.html("wall-left") == "<p>a</p>"
+    assert "```" not in session.state.call_answer
+    assert "<p>a</p>" not in session.state.call_answer
+    assert "Bild nicht zeigbar" in session.state.call_answer
+
+
+def test_an_image_line_inside_the_html_stays_part_of_the_html(session):
+    session.order(fence("wall-left", "<p>a</p>\nBILD: foo.png"))
+    assert session.revisions() == {"wall-left": 1}
+    assert session.html("wall-left") == "<p>a</p>\nBILD: foo.png"
+    assert "```" not in session.state.call_answer
+    assert "Bild nicht zeigbar" not in session.state.call_answer
+
+
+def test_an_order_for_a_screen_that_is_not_connected_says_so(session):
+    session.order(fence("nowhere", "<p>a</p>"))
+    assert session.revisions() == {}
+    answer = session.state.call_answer
+    assert "Auf dem Bildschirm" not in answer
+    assert "nowhere" in answer and "nicht verbunden" in answer
+
+
+def test_an_oversize_page_is_refused_and_the_answer_says_so(session):
+    session.order(fence("wall-left", "x" * (MAX_HTML_BYTES + 1)))
+    assert session.revisions() == {}
+    answer = session.state.call_answer
+    assert "Auf dem Bildschirm" not in answer
+    assert "wall-left" in answer and "zu gross" in answer
+
+
+def test_a_mixed_order_names_what_played_and_what_was_refused(session):
+    session.order(fence("wall-left", "<p>a</p>") + "\n" + fence("nowhere", "<p>b</p>"))
+    assert session.revisions() == {"wall-left": 1}
+    answer = session.state.call_answer
+    assert "Auf dem Bildschirm: wall-left" in answer
+    assert "nowhere" in answer and "nicht verbunden" in answer
 
 
 def test_all_updates_every_screen(session):

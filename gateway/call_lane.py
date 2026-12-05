@@ -154,6 +154,9 @@ CALL_SCREENS_HEADER = (
     "Block ```screen:<name> ... ``` oder ```screen:all ... ```, siehe Skill "
     "screens):")
 CALL_SCREEN_SHOWN = "Auf dem Bildschirm: {names}."
+CALL_SCREEN_NOT_CONNECTED = "Nicht gezeigt (nicht verbunden): {names}."
+CALL_SCREEN_TOO_LARGE = "Nicht gezeigt (zu gross, höchstens 256 KiB): {names}."
+CALL_SCREEN_NO_ORDER = "Nicht gezeigt (kein Auftrag): {names}."
 
 TIMEOUT_ABORT_TEXT = "Robo: dauert zu lange, abgebrochen — bitte wiederholen"
 
@@ -340,6 +343,8 @@ class CallLane:
         self._dispatch = dispatch
         # The `screens` block's overview (`wire_screens`); None = no screens.
         self.screen_lines: Optional[Callable[[], list]] = None
+        # What the newest order did (`blocks.screens`): wired with the lines.
+        self.screen_order_result: Optional[Callable[[], dict]] = None
         self._lock = threading.Lock()
         self._current_topic_id = ""
         # The block text of the decider result being processed; the
@@ -674,8 +679,13 @@ class CallLane:
             self._chat_answer(job, ok=False)
             return
         self._log_call_outcome(job, "answered")
+        # Screen blocks FIRST: an image line (or its refusal note) must never
+        # touch a fence line or sit inside a page.
+        text, shown_note, refused_note = self._take_screens(job, text)
         text, image = self._take_image(text)
-        text = self._take_screens(job, text)
+        text = text or shown_note
+        if refused_note:
+            text = f"{text} {refused_note}".strip()
         reply = f"Robo: {text}"
         if self.call_lane.waiting_count():
             # The mirror holds one line: this answer just replaced a later
@@ -707,18 +717,36 @@ class CallLane:
         except Exception as e:                # noqa: BLE001
             self.log("lane: call result history push not written:", repr(e))
 
-    def _take_screens(self, job: Job, text: str) -> str:
+    def _take_screens(self, job: Job, text: str):
         """Cut the ```screen:<name>``` blocks out of an answer to an ORDER
         and hand them to the `screens` block (issue #314). The blocks never
         stay in the text the room reads. A job without a call behind it is
-        no order: its blocks are dropped and nothing is played."""
+        no order: its blocks are dropped and nothing is played.
+
+        Returns `(text without the blocks, note for what played, note for
+        what was refused)`. Both notes come from what the block reported it
+        did, never from the parse: an order that did not play must not say
+        it is on the screen."""
         rest, blocks = screen_marker.extract_blocks(text)
         if not blocks:
-            return text
-        if job.meta.get("calls"):
-            self._publish({"screen_order": {"blocks": [list(b) for b in blocks]}})
-        names = ", ".join(t for t, _ in blocks)
-        return rest or CALL_SCREEN_SHOWN.format(names=names)
+            return text, "", ""
+        targets = [t for t, _ in blocks]
+        if not job.meta.get("calls"):
+            return rest, "", CALL_SCREEN_NO_ORDER.format(names=", ".join(targets))
+        self._publish({"screen_order": {"blocks": [list(b) for b in blocks]}})
+        result = self.screen_order_result() if self.screen_order_result else {}
+        played = list(result.get("played") or [])
+        too_large = list(result.get("too_large") or [])
+        not_connected = list(result.get("not_connected") or [])
+        if not (played or too_large or not_connected):
+            not_connected = targets       # nobody answered: nothing played
+        refused = []
+        if not_connected:
+            refused.append(CALL_SCREEN_NOT_CONNECTED.format(names=", ".join(not_connected)))
+        if too_large:
+            refused.append(CALL_SCREEN_TOO_LARGE.format(names=", ".join(too_large)))
+        shown = CALL_SCREEN_SHOWN.format(names=", ".join(played)) if played else ""
+        return rest, shown, " ".join(refused)
 
     def _take_image(self, text: str):
         """Split a `BILD:` line off a call answer. Returns the text to show
