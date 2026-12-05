@@ -440,7 +440,7 @@ class StageState:
         self.chat: dict | None = None
         # What the agent has put on the room's screens, from the `screens`
         # block's `screen:<name>` view intents (issue #314):
-        # `{"screens": [{name, revision, label, start_at}, ...]}`. None until
+        # `{"screens": [{name, revision, label, start_at, session}, ...]}`. None until
         # an order played on a screen (key-absent-means-hidden).
         self.screens: dict | None = None
 

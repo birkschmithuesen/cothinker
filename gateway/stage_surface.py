@@ -343,7 +343,8 @@ class StageSurface:
         p = intent.payload
         entry = {"name": str(p["name"]), "revision": int(p["revision"]),
                  "label": str(p.get("label") or ""),
-                 "start_at": float(p["start_at"])}
+                 "start_at": float(p["start_at"]),
+                 "session": str(p.get("session") or "")}
         entries = {e["name"]: e for e in (self._state.screens or {}).get("screens", [])}
         entries[entry["name"]] = entry
         self._state.screens = {"screens": [entries[n] for n in sorted(entries)]}

@@ -92,10 +92,11 @@ class ScriptedLane:
 
 
 class Session:
-    def __init__(self, root: Path) -> None:
-        self.session_dir = root / "2026-12-05-screens"
-        self.session_dir.mkdir()
-        self.spool_dir = root / "spool"
+    def __init__(self, root: Path, name: str = "2026-12-05-screens",
+                 spool_dir: Path | None = None) -> None:
+        self.session_dir = root / name
+        self.session_dir.mkdir(parents=True)
+        self.spool_dir = spool_dir if spool_dir is not None else root / "spool"
         template = root / "template.toml"
         template.write_text(TEMPLATE, encoding="utf-8")
         self.logs: list[str] = []

@@ -601,6 +601,15 @@ components:
           - 1732352402.0
           title: Start At
           type: number
+        session:
+          default: ''
+          description: Name of the session folder the revision belongs to. Revisions
+            count per session, so a page tells a new session's revision 1 from an
+            older revision by this, not by the number alone.
+          examples:
+          - 2026-12-05-workshop
+          title: Session
+          type: string
         kind:
           const: screen
           default: screen
