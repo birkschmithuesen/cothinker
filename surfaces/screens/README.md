@@ -2,7 +2,7 @@
 
 ## What it does
 
-One fullscreen browser per screen of the room, at `/screens/<name>/` (e.g. `wall-left`, `wall-right`, `floor`). It reports its name, viewport size and orientation, waits, and shows the HTML the agent puts on it — only on an order.
+One fullscreen browser per screen of the room, at `/screens/<name>/` (e.g. `1`, `2`, `3`: screen 1, 2, 3). It reports its name, viewport size and orientation, waits, and shows the HTML the agent puts on it — only on an order.
 
 ## API / entry points
 

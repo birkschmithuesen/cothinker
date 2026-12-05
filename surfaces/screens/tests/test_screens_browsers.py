@@ -133,42 +133,42 @@ def test_two_browsers_two_screens_one_order_each(running, tmp_path):
     shots = Path(os.environ.get("COTHINKER_SCREENSHOT_DIR") or tmp_path / "shots")
     shots.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as pw:
-        left_browser, left = _open(pw, url + "wall-left", 1920, 1080)
-        right_browser, right = _open(pw, url + "wall-right", 1080, 1920)
+        left_browser, left = _open(pw, url + "1", 1920, 1080)
+        right_browser, right = _open(pw, url + "2", 1080, 1920)
         try:
-            _wait_connected(session, ["wall-left", "wall-right"])
+            _wait_connected(session, ["1", "2"])
             lines = session.blocks.get("screens").screen_lines()
             assert lines == [
-                "wall-left: 1920x1080 landscape, showing nothing",
-                "wall-right: 1080x1920 portrait, showing nothing"]
+                "screen 1: 1920x1080 landscape, showing nothing",
+                "screen 2: 1080x1920 portrait, showing nothing"]
 
-            session.order("Left wall is yours.\n" + fence("wall-left", BIG_TEXT))
+            session.order("Left wall is yours.\n" + fence("1", BIG_TEXT))
             _wait_text(left, "Friday we ship.", session)
             assert _content_text(right) is None          # the other screen did not move
-            left.screenshot(path=str(shots / "wall-left.png"))
-            (shots / "wall-left.html").write_text(BIG_TEXT, encoding="utf-8")  # the picture's source
+            left.screenshot(path=str(shots / "1.png"))
+            (shots / "1.html").write_text(BIG_TEXT, encoding="utf-8")  # the picture's source
 
-            session.order("Portrait wall.\n" + fence("wall-right", DIAGRAM))
+            session.order("Portrait wall.\n" + fence("2", DIAGRAM))
             _wait_text(right, "Listen")
             assert "Friday we ship." in _content_text(left)    # untouched by the second order
-            right.screenshot(path=str(shots / "wall-right.png"))
-            (shots / "wall-right.html").write_text(DIAGRAM, encoding="utf-8")
+            right.screenshot(path=str(shots / "2.png"))
+            (shots / "2.html").write_text(DIAGRAM, encoding="utf-8")
         finally:
             left_browser.close()
             right_browser.close()
-    assert session.blocks.get("screens")._shown["wall-left"]["revision"] == 1
-    assert session.blocks.get("screens")._shown["wall-right"]["revision"] == 1
-    assert (shots / "wall-left.png").stat().st_size > 1000
-    assert (shots / "wall-right.png").stat().st_size > 1000
+    assert session.blocks.get("screens")._shown["1"]["revision"] == 1
+    assert session.blocks.get("screens")._shown["2"]["revision"] == 1
+    assert (shots / "1.png").stat().st_size > 1000
+    assert (shots / "2.png").stat().st_size > 1000
 
 
 def test_all_reaches_both_browsers_with_one_start_time(running):
     session, url = running
     with sync_playwright() as pw:
-        left_browser, left = _open(pw, url + "wall-left", 1280, 720)
-        right_browser, right = _open(pw, url + "wall-right", 720, 1280)
+        left_browser, left = _open(pw, url + "1", 1280, 720)
+        right_browser, right = _open(pw, url + "2", 720, 1280)
         try:
-            _wait_connected(session, ["wall-left", "wall-right"])
+            _wait_connected(session, ["1", "2"])
             session.order(fence("all", BIG_TEXT))
             _wait_text(left, "Friday we ship.", session)
             _wait_text(right, "Friday we ship.")
@@ -183,12 +183,12 @@ def test_all_reaches_both_browsers_with_one_start_time(running):
 def test_agent_html_cannot_read_cookies_the_parent_the_api_or_call_out(running):
     session, url = running
     with sync_playwright() as pw:
-        browser, page = _open(pw, url + "floor", 1024, 768)
+        browser, page = _open(pw, url + "3", 1024, 768)
         try:
             page.evaluate("""() => { window.__probe = null;
               window.addEventListener('message', e => { window.__probe = e.data; }); }""")
-            _wait_connected(session, ["floor"])
-            session.order(fence("floor", PROBE))
+            _wait_connected(session, ["3"])
+            session.order(fence("3", PROBE))
             deadline = time.monotonic() + SETTLE_S
             probe = None
             while time.monotonic() < deadline and probe is None:
@@ -245,10 +245,10 @@ def test_agent_html_cannot_navigate_out_of_the_sandbox(running, probe):
     outside = _Outside()
     try:
         with sync_playwright() as pw:
-            browser, page = _open(pw, url + "floor", 1024, 768)
+            browser, page = _open(pw, url + "3", 1024, 768)
             try:
-                _wait_connected(session, ["floor"])
-                session.order(fence("floor", NAV_PROBES[probe].format(port=outside.port)))
+                _wait_connected(session, ["3"])
+                session.order(fence("3", NAV_PROBES[probe].format(port=outside.port)))
                 page.wait_for_selector("#content[src]", state="attached", timeout=SETTLE_S * 1000)
                 time.sleep(2.5)                      # a navigation would have happened by now
                 assert "EXTERNAL" not in (_content_text(page) or "")
@@ -296,18 +296,18 @@ def test_a_session_switch_replaces_content_even_with_a_lower_revision(tmp_path, 
     api_base, static_base = api.start(), static.start()
     try:
         with sync_playwright() as pw:
-            browser, page = _open(pw, f"{static_base}/index.html?api={api_base}/&name=floor",
+            browser, page = _open(pw, f"{static_base}/index.html?api={api_base}/&name=3",
                                   1024, 768)
             try:
-                _wait_connected(a, ["floor"])
+                _wait_connected(a, ["3"])
                 for n in range(1, a_orders + 1):
-                    a.order(fence("floor", f"<p>A rev {n}</p>"))
+                    a.order(fence("3", f"<p>A rev {n}</p>"))
                     _wait_text(page, f"A rev {n}")
                 pointer.write_text(str(b.session_dir), encoding="utf-8")
                 time.sleep(1.0)                      # the player follows the pointer
                 page.set_viewport_size({"width": 1000, "height": 700})   # re-registers
-                _wait_connected(b, ["floor"])
-                b.order(fence("floor", "<p>B rev 1</p>"))
+                _wait_connected(b, ["3"])
+                b.order(fence("3", "<p>B rev 1</p>"))
                 _wait_text(page, "B rev 1")
             finally:
                 browser.close()

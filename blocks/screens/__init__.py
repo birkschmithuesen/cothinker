@@ -145,7 +145,7 @@ class ScreensBlock:
                 shown = self._shown.get(s["name"])
                 what = ("nothing" if not shown else
                         f"\"{shown['label']}\" (revision {shown['revision']})")
-                lines.append(f"{s['name']}: {s['width']}x{s['height']} "
+                lines.append(f"screen {s['name']}: {s['width']}x{s['height']} "
                              f"{s['orientation']}, showing {what}")
         return lines
 

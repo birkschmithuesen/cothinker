@@ -45,8 +45,8 @@ from tests.screens_harness import Session, fence  # noqa: E402
 def session(tmp_path):
     s = Session(tmp_path)
     app = s.app()
-    s.register(app, "wall-left")
-    s.register(app, "wall-right", 1080, 1920, "portrait")
+    s.register(app, "1")
+    s.register(app, "2", 1080, 1920, "portrait")
     s.app_instance = app
     return s
 
@@ -63,42 +63,42 @@ def _snapshot_with_screens(session):
 
 
 def test_an_order_produces_exactly_one_new_revision_on_the_named_screen(session):
-    session.order("Here you go.\n" + fence("wall-left", "<h1>Big</h1>"))
+    session.order("Here you go.\n" + fence("1", "<h1>Big</h1>"))
 
-    assert session.revisions() == {"wall-left": 1}
-    assert session.html("wall-left") == "<h1>Big</h1>"
-    assert session.html("wall-right") is None
+    assert session.revisions() == {"1": 1}
+    assert session.html("1") == "<h1>Big</h1>"
+    assert session.html("2") is None
     snap = _snapshot_with_screens(session)
-    assert [(s.name, s.revision) for s in snap.screens.screens] == [("wall-left", 1)]
+    assert [(s.name, s.revision) for s in snap.screens.screens] == [("1", 1)]
 
 
 def test_the_html_never_reaches_the_stage_text(session):
-    session.order("Here you go.\n" + fence("wall-left", "<h1>Big</h1>"))
+    session.order("Here you go.\n" + fence("1", "<h1>Big</h1>"))
     assert "<h1>" not in session.state.call_answer
     assert "Here you go." in session.state.call_answer
 
 
 def test_an_answer_that_is_only_html_still_says_something(session):
-    session.order(fence("wall-left", "<h1>Big</h1>"))
+    session.order(fence("1", "<h1>Big</h1>"))
     assert session.state.call_answer.strip() not in ("", "Robo:")
-    assert "wall-left" in session.state.call_answer
+    assert "1" in session.state.call_answer
 
 
 def test_a_refused_image_line_after_the_block_does_not_break_the_block(session):
     """F3: the image line is taken from what is left after the screen blocks,
     so its refusal note can never end up on a fence line."""
-    session.order("Here it is.\n" + fence("wall-left", "<p>a</p>") + "\nBILD: foo.png")
-    assert session.revisions() == {"wall-left": 1}
-    assert session.html("wall-left") == "<p>a</p>"
+    session.order("Here it is.\n" + fence("1", "<p>a</p>") + "\nBILD: foo.png")
+    assert session.revisions() == {"1": 1}
+    assert session.html("1") == "<p>a</p>"
     assert "```" not in session.state.call_answer
     assert "<p>a</p>" not in session.state.call_answer
     assert "Bild nicht zeigbar" in session.state.call_answer
 
 
 def test_an_image_line_inside_the_html_stays_part_of_the_html(session):
-    session.order(fence("wall-left", "<p>a</p>\nBILD: foo.png"))
-    assert session.revisions() == {"wall-left": 1}
-    assert session.html("wall-left") == "<p>a</p>\nBILD: foo.png"
+    session.order(fence("1", "<p>a</p>\nBILD: foo.png"))
+    assert session.revisions() == {"1": 1}
+    assert session.html("1") == "<p>a</p>\nBILD: foo.png"
     assert "```" not in session.state.call_answer
     assert "Bild nicht zeigbar" not in session.state.call_answer
 
@@ -112,39 +112,39 @@ def test_an_order_for_a_screen_that_is_not_connected_says_so(session):
 
 
 def test_an_oversize_page_is_refused_and_the_answer_says_so(session):
-    session.order(fence("wall-left", "x" * (MAX_HTML_BYTES + 1)))
+    session.order(fence("1", "x" * (MAX_HTML_BYTES + 1)))
     assert session.revisions() == {}
     answer = session.state.call_answer
     assert "Auf dem Bildschirm" not in answer
-    assert "wall-left" in answer and "zu gross" in answer
+    assert "1" in answer and "zu gross" in answer
 
 
 def test_a_mixed_order_names_what_played_and_what_was_refused(session):
-    session.order(fence("wall-left", "<p>a</p>") + "\n" + fence("nowhere", "<p>b</p>"))
-    assert session.revisions() == {"wall-left": 1}
+    session.order(fence("1", "<p>a</p>") + "\n" + fence("nowhere", "<p>b</p>"))
+    assert session.revisions() == {"1": 1}
     answer = session.state.call_answer
-    assert "Auf dem Bildschirm: wall-left" in answer
+    assert "Auf dem Bildschirm: 1" in answer
     assert "nowhere" in answer and "nicht verbunden" in answer
 
 
 def test_all_updates_every_screen(session):
     session.order(fence("all", "<p>same</p>"))
-    assert session.revisions() == {"wall-left": 1, "wall-right": 1}
-    assert session.html("wall-left") == session.html("wall-right") == "<p>same</p>"
+    assert session.revisions() == {"1": 1, "2": 1}
+    assert session.html("1") == session.html("2") == "<p>same</p>"
 
 
 def test_two_screens_one_order(session):
-    session.order(fence("wall-left", "<p>a</p>") + "\n" + fence("wall-right", "<p>b</p>"))
-    assert session.revisions() == {"wall-left": 1, "wall-right": 1}
-    assert (session.html("wall-left"), session.html("wall-right")) == ("<p>a</p>", "<p>b</p>")
+    session.order(fence("1", "<p>a</p>") + "\n" + fence("2", "<p>b</p>"))
+    assert session.revisions() == {"1": 1, "2": 1}
+    assert (session.html("1"), session.html("2")) == ("<p>a</p>", "<p>b</p>")
 
 
 def test_a_turn_without_a_marker_changes_nothing(session):
-    session.order(fence("wall-left", "<p>a</p>"))
-    before = (session.revisions(), session.html("wall-left"))
+    session.order(fence("1", "<p>a</p>"))
+    before = (session.revisions(), session.html("1"))
     session.order("Just words, no screen content.")
     session.order("```html\n<p>not tagged</p>\n```")
-    assert (session.revisions(), session.html("wall-left")) == before
+    assert (session.revisions(), session.html("1")) == before
 
 
 def test_a_result_that_is_not_an_order_changes_nothing(session):
@@ -152,18 +152,18 @@ def test_a_result_that_is_not_an_order_changes_nothing(session):
     from lanes import Job
     job = Job(id="x-1", prompt="p", timeout=1.0, meta={})
     session.call_lane._on_call_result(
-        job, {"ok": True, "final": fence("wall-left", "<p>x</p>")}, 0.1)
-    assert session.revisions() == {} and session.html("wall-left") is None
+        job, {"ok": True, "final": fence("1", "<p>x</p>")}, 0.1)
+    assert session.revisions() == {} and session.html("1") is None
 
 
 def test_every_turn_carries_one_line_per_connected_screen(session):
-    session.order(fence("wall-left", "<title>Roadmap</title><p>a</p>"))
+    session.order(fence("1", "<title>Roadmap</title><p>a</p>"))
     session.order("Anything.")
     prompt = session.lane.jobs[-1].prompt
-    assert "wall-left: 1920x1080 landscape, showing \"Roadmap\" (revision 1)" in prompt
-    assert "wall-right: 1080x1920 portrait, showing nothing" in prompt
+    assert "screen 1: 1920x1080 landscape, showing \"Roadmap\" (revision 1)" in prompt
+    assert "screen 2: 1080x1920 portrait, showing nothing" in prompt
     first = session.lane.jobs[0].prompt
-    assert "wall-left: 1920x1080 landscape, showing nothing" in first
+    assert "screen 1: 1920x1080 landscape, showing nothing" in first
 
 
 def test_the_intent_reaches_events_with_a_shared_start_time(session):
@@ -181,21 +181,21 @@ def test_the_intent_reaches_events_with_a_shared_start_time(session):
                         seen[payload["id"]] = payload
                         if len(seen) == 2:
                             break
-    assert sorted(seen) == ["screen:wall-left", "screen:wall-right"]
+    assert sorted(seen) == ["screen:1", "screen:2"]
     assert len({p["start_at"] for p in seen.values()}) == 1
     assert {p["revision"] for p in seen.values()} == {1}
 
 
 def test_the_content_route_serves_the_stored_html_under_the_sandbox_csp(session):
-    session.order(fence("wall-left", "<h1>Big</h1>"))
+    session.order(fence("1", "<h1>Big</h1>"))
     with TestClient(session.app_instance) as client:
-        r = client.get("/screens/wall-left/content")
+        r = client.get("/screens/1/content")
         assert r.status_code == 200 and r.text == "<h1>Big</h1>"
         csp = r.headers["content-security-policy"]
         assert "default-src 'none'" in csp and "connect-src 'none'" in csp
         assert "sandbox allow-scripts" in csp
         assert "allow-same-origin" not in csp
-        assert client.get("/screens/wall-right/content").status_code == 404
+        assert client.get("/screens/2/content").status_code == 404
         assert client.get("/screens/..%2Fbuehne/content").status_code in (404, 422)
 
 
@@ -207,10 +207,10 @@ def test_an_empty_order_report_never_claims_the_screen_shows_it(session):
     `CallLane._take_screens` (red: the answer says nothing about the refusal).
     """
     session.call_lane.screen_order_result = lambda: {}
-    session.order(fence("wall-left", "<p>a</p>"))
+    session.order(fence("1", "<p>a</p>"))
     answer = session.state.call_answer
     assert "Auf dem Bildschirm" not in answer
-    assert "wall-left" in answer and "nicht verbunden" in answer
+    assert "1" in answer and "nicht verbunden" in answer
 
 
 def test_a_screen_that_could_not_be_written_is_not_called_played(session, monkeypatch):
@@ -225,7 +225,7 @@ def test_a_screen_that_could_not_be_written_is_not_called_played(session, monkey
         raise OSError("disk full")
 
     monkeypatch.setattr(screens_block.os, "replace", broken)
-    session.order(fence("wall-left", "<p>a</p>"))
+    session.order(fence("1", "<p>a</p>"))
     assert session.revisions() == {}
     assert "Auf dem Bildschirm" not in session.state.call_answer
 
@@ -237,7 +237,7 @@ def test_an_unterminated_screen_fence_never_reaches_the_stage(session):
     Mutant: drop the unterminated-fence cut in `screen_marker.extract_blocks`
     (red: the raw HTML is on the stage).
     """
-    session.order("Here you go.\n```screen:wall-left\n<p>d</p>")
+    session.order("Here you go.\n```screen:1\n<p>d</p>")
     answer = session.state.call_answer
     assert "<p>" not in answer and "```" not in answer
     assert "Here you go." in answer
@@ -246,7 +246,7 @@ def test_an_unterminated_screen_fence_never_reaches_the_stage(session):
 
 
 def test_a_complete_block_then_an_unterminated_one(session):
-    session.order(fence("wall-left", "<p>a</p>") + "\n```screen:wall-right\n<p>cut")
+    session.order(fence("1", "<p>a</p>") + "\n```screen:2\n<p>cut")
     answer = session.state.call_answer
     assert "<p>" not in answer and "```" not in answer
-    assert session.revisions() == {"wall-left": 1}
+    assert session.revisions() == {"1": 1}
