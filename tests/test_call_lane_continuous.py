@@ -143,6 +143,20 @@ def test_the_stable_prefix_goes_out_once_with_the_first_turn(tmp_path):
     assert "Neu gesprochen seit deiner letzten Runde" in port.prompts[1]
 
 
+def test_an_updated_prefix_reaches_only_a_session_that_has_not_started(tmp_path):
+    """Documented limit (gateway/README.md): enrolled names installed by
+    `update_stable_prefix()` are sent only if no turn went out yet."""
+    port = RecordingPort()
+    lane, record, _ = make(tmp_path, port)
+    lane.update_stable_prefix("EARLY-NAMES")
+    order(lane, record, port, "Ana (Chat)", "one", "one")
+    lane.update_stable_prefix("LATE-NAMES")
+    order(lane, record, port, "Ana (Chat)", "two", "two")
+    lane.stop()
+    assert "EARLY-NAMES" in port.prompts[0]
+    assert "LATE-NAMES" not in port.prompts[1]
+
+
 def test_a_window_roll_never_opens_a_new_session(tmp_path):
     port = RecordingPort()
     lane, record, logs = make(tmp_path, port, window_size=2, roll_every=1)
