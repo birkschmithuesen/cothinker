@@ -23,7 +23,7 @@ SURFACE_DIR = Path(__file__).resolve().parents[2] / "room_display"
 def _watch_font_failures(page) -> list:
     """Collect URLs of font requests that fail; other requests are not our concern."""
     failed: list = []
-    page.on("requestfailed", lambda req: failed.append(req.url))
+    page.on("requestfailed", lambda req: failed.append(req.url) if "/fonts/" in req.url else None)
     page.on("response", lambda r: failed.append(r.url) if r.status >= 400 and "/fonts/" in r.url else None)
     return failed
 
@@ -85,9 +85,7 @@ def test_room_display_renders_in_fira_sans():
                 pytest.skip(f"chromium not available: {exc}")
             try:
                 page = browser.new_page()
-                failed = []
-                page.on("requestfailed", lambda req: failed.append(req.url))
-                page.on("response", lambda r: failed.append(r.url) if r.status >= 400 and "/fonts/" in r.url else None)
+                failed = _watch_font_failures(page)
                 page.goto(f"{base}/index.html", wait_until="load")
                 computed = page.evaluate("getComputedStyle(document.body).fontFamily")
                 assert computed.startswith('"Fira Sans"'), computed
