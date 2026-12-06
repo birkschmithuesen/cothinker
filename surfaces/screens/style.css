@@ -1,7 +1,10 @@
 * { box-sizing: border-box; }
-html, body { height: 100%; margin: 0; overflow: hidden; background: var(--ct-ink); color: var(--ct-sheet);
+html, body { height: 100%; margin: 0; overflow: hidden; background: var(--ct-surface); color: var(--ct-ink);
              font-family: var(--ct-font-sans); font-size: var(--ct-size-md); }
-#content { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: var(--ct-sheet); }
+/* The iframe shows untrusted agent HTML. Pages that set no background of their own keep the browser's default
+   black text, so the canvas behind them is a light one ON PURPOSE, in every theme (`color-scheme: light` makes
+   `Canvas` white even in the dark default). Agent pages that style themselves are not affected. */
+#content { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; color-scheme: light; background: Canvas; }
 #content[hidden] { display: none; }
 #waiting { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
            justify-content: center; gap: var(--ct-space-8); text-align: center; }
@@ -9,7 +12,7 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: var(--ct-ink
 #waiting p { margin: 0; }
 #screen-name { font-size: var(--ct-size-lg); font-weight: 600; color: var(--ct-accent); }
 #screen-size, #screen-hint { color: var(--ct-muted); }
-button { font: inherit; color: var(--ct-sheet); background: var(--ct-accent); border: 0;
+button { font: inherit; color: var(--ct-surface); background: var(--ct-accent); border: 0;
          border-radius: var(--ct-radius-4); padding: var(--ct-space-8) var(--ct-space-16); cursor: pointer;
          margin-top: var(--ct-space-16); }
 button[hidden] { display: none; }
