@@ -61,7 +61,7 @@ def test_default_theme_status_colours_other_than_signal_meet_4_5():
             assert ratio >= 4.5, f"{fg} on {bg}: {ratio:.2f}:1"
 
 
-def test_default_theme_signal_is_the_documented_sub_4_5_exception():
+def test_light_theme_signal_is_the_documented_sub_4_5_exception():
     """`signal` (#d6401c, the website's own signal colour, fixed verbatim
     by the issue) measures below 4.5:1 as flat text on surface/sheet. This
     is accepted, not silently ignored, because the issue's own rule
@@ -69,7 +69,7 @@ def test_default_theme_signal_is_the_documented_sub_4_5_exception():
     is never relied on as text-only. If a future change pushes this ratio
     to 4.5 or above, nothing here breaks; if it drops further, this test
     still documents why that is tolerated for this one token."""
-    color = TOKENS["themes"]["default"]["color"]
+    color = TOKENS["themes"]["light"]["color"]
     for bg in ("surface", "sheet"):
         ratio = contrast_ratio(color["signal"], color[bg])
         assert ratio >= 4.0, f"signal on {bg} dropped further than expected: {ratio:.2f}:1"
@@ -95,3 +95,27 @@ def test_display_theme_status_colours_meet_4_5():
         for fg in ("signal", "ok", "warn", "danger"):
             ratio = contrast_ratio(color[fg], color[bg])
             assert ratio >= 4.5, f"{fg} on {bg}: {ratio:.2f}:1"
+
+
+def test_default_theme_is_dark_and_main_content_ink_meets_7_to_1():
+    color = TOKENS["themes"]["default"]["color"]
+    assert relative_luminance(color["surface"]) < relative_luminance(color["ink"])
+    for bg in ("surface", "sheet"):
+        assert contrast_ratio(color["ink"], color[bg]) >= 7.0
+
+
+def test_default_theme_signal_and_accent_meet_4_5_on_surface_and_sheet():
+    color = TOKENS["themes"]["default"]["color"]
+    for bg in ("surface", "sheet"):
+        for fg in ("signal", "accent"):
+            ratio = contrast_ratio(color[fg], color[bg])
+            assert ratio >= 4.5, f"{fg} on {bg}: {ratio:.2f}:1"
+
+
+def test_light_theme_keeps_the_old_light_contrast_guarantees():
+    color = TOKENS["themes"]["light"]["color"]
+    for bg in ("surface", "sheet"):
+        for fg in ("ink", "muted", "ok", "warn", "danger"):
+            ratio = contrast_ratio(color[fg], color[bg])
+            assert ratio >= 4.5, f"light: {fg} on {bg}: {ratio:.2f}:1"
+        assert contrast_ratio(color["signal"], color[bg]) >= 4.0

@@ -31,15 +31,24 @@ def test_default_tokens_file_has_every_fixed_token_name():
     for name in ("surface", "sheet", "ink", "muted", "rule", "accent", "signal", "ok", "warn", "danger"):
         assert name in display_color, name
 
-    assert default_color["accent"] == "#4A3ABF"
-    assert default_color["signal"] == "#d6401c"
+    # ADR 0033: the default look is the dark one; the old light look is the `light` theme
+    assert default_color["surface"] == "#12101A"
+    assert default_color["accent"] == "#A99BF5"
+    assert default_color["signal"] == "#FF6B7A"
     assert display_color["accent"] == "#A99BF5"
+    light_color = tokens["themes"]["light"]["color"]
+    assert tokens["themes"]["light"]["selector"] == '[data-theme="light"]'
+    assert light_color["surface"] == "#f3f1ea"
+    assert light_color["accent"] == "#4A3ABF"
+    assert light_color["signal"] == "#d6401c"
+    for name in default_color:
+        assert name in light_color, name
 
     display_sizes = tokens["type"]["display-size"]
     assert display_sizes == {"brand": 56, "value": 88, "main": 64, "agenda": 44, "side": 40, "note": 28}
 
     assert tokens["space"] == [4, 8, 12, 16, 24, 32, 48, 64]
-    assert tokens["radius"] == [4, 8, 16, 999]
+    assert tokens["radius"] == [4, 6, 8, 16, 999]
     assert tokens["motion"] == [150, 300]
 
 
@@ -49,10 +58,18 @@ def test_render_css_declares_every_custom_property_with_the_ct_prefix():
 
     assert ":root {" in css
     assert '[data-theme="display"] {' in css
-    assert "--ct-surface: #f3f1ea;" in css
-    assert "--ct-accent: #4A3ABF;" in css
-    assert "--ct-size-xs: 13px;" in css
+    assert '[data-theme="light"] {' in css
+    root_block = css.split(":root {", 1)[1].split("}", 1)[0]
+    assert "--ct-surface: #12101A;" in root_block
+    assert "--ct-accent: #A99BF5;" in root_block
+    assert "--ct-radius-6: 6px;" in root_block
+    for step, px in (("xs", 14), ("sm", 18), ("md", 20), ("lg", 26), ("xl", 30), ("xxl", 40)):
+        assert f"--ct-size-{step}: {px}px;" in root_block
+    light_block = css.split('[data-theme="light"] {', 1)[1].split("}", 1)[0]
+    assert "--ct-surface: #f3f1ea;" in light_block
+    assert "--ct-accent: #4A3ABF;" in light_block
     assert "--ct-display-main: 64px;" in css
+    assert '--ct-font-sans: "Archivo"' in root_block
     assert "--ct-space-4: 4px;" in css
     assert "--ct-space-64: 64px;" in css
     assert "--ct-radius-999: 999px;" in css
@@ -77,12 +94,13 @@ def test_render_css_has_no_bare_hex_outside_declared_custom_properties():
         assert stripped.startswith("--ct-") and stripped.endswith(";"), stripped
 
 
-def test_render_css_declares_the_fira_font_faces():
+def test_render_css_declares_the_font_faces():
     tokens = build.load_tokens(build.DEFAULT_TOKENS_PATH)
     css = build.render_css(tokens)
     assert "@font-face" in css
-    assert "Fira Sans" in css
+    assert "Fira Sans" in css  # kept for the light theme
     assert "Fira Mono" in css
+    assert "Archivo" in css
     # the files are shipped (issue #329); weights are covered in test_fonts.py
     assert "not shipped" not in css.lower()
 
@@ -106,7 +124,7 @@ def test_deep_merge_override_wins_without_touching_other_keys():
     # the input dicts are not mutated
     assert "accent" not in override.get("themes", {}).get("default", {}).get("color", {}) or \
         override["themes"]["default"]["color"]["accent"] == "#112233"
-    assert default["themes"]["default"]["color"]["accent"] == "#4A3ABF"
+    assert default["themes"]["default"]["color"]["accent"] == "#A99BF5"
 
 
 def test_resolve_tokens_merges_an_instance_override_file(tmp_path):
