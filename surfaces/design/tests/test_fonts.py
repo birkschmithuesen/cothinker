@@ -29,6 +29,7 @@ def _faces(css: str) -> list[dict]:
             "family": re.search(r'font-family:\s*"([^"]+)"', body).group(1),
             "weight": int(re.search(r"font-weight:\s*(\d+)", body).group(1)),
             "url": URL.search(body).group(1),
+            "range": (re.search(r"unicode-range:\s*([^;]+);", body) or [None, None])[1],
         })
     return faces
 
@@ -39,8 +40,16 @@ def _fresh_css() -> str:
 
 def test_faces_cover_the_required_weights():
     seen = {(f["family"], f["weight"]) for f in _faces(_fresh_css())}
-    assert seen == {("Fira Sans", 400), ("Fira Sans", 500), ("Fira Sans", 600), ("Fira Sans", 700),
+    assert seen == {("Archivo", 400), ("Archivo", 500), ("Archivo", 600),
+                    ("Fira Sans", 400), ("Fira Sans", 500), ("Fira Sans", 600), ("Fira Sans", 700),
                     ("Fira Mono", 400)}
+
+
+def test_archivo_faces_are_split_into_latin_and_latin_ext_by_unicode_range():
+    archivo = [f for f in _faces(_fresh_css()) if f["family"] == "Archivo"]
+    assert len(archivo) == 6
+    assert all(f["range"] for f in archivo)
+    assert {Path(f["url"]).name.split("-", 2)[2] for f in archivo} == {"latin.woff2", "latin-ext.woff2"}
 
 
 def test_header_no_longer_claims_the_fonts_are_missing():
@@ -82,6 +91,19 @@ def test_provenance_checksums_match_the_files():
         assert entry["source_url"].startswith("https://raw.githubusercontent.com/mozilla/Fira/4.202/")
         assert hashlib.sha256((FONT_DIR / entry["file"]).read_bytes()).hexdigest() == entry["sha256"]
     assert hashlib.sha256((FONT_DIR / "LICENSE").read_bytes()).hexdigest() == prov["licence_sha256"]
+
+
+def test_archivo_is_shipped_with_licence_and_provenance():
+    prov = json.loads((FONT_DIR / "PROVENANCE.json").read_text(encoding="utf-8"))
+    archivo = prov["archivo"]
+    assert archivo["licence"] == "SIL OFL 1.1"
+    names = {f["file"] for f in archivo["files"]}
+    assert names == {f"archivo-{w}-{s}.woff2" for w in (400, 500, 600) for s in ("latin", "latin-ext")}
+    for entry in archivo["files"]:
+        assert hashlib.sha256((FONT_DIR / entry["file"]).read_bytes()).hexdigest() == entry["sha256"]
+    licence = FONT_DIR / archivo["licence_file"]
+    assert "SIL Open Font License" in licence.read_text(encoding="utf-8")
+    assert hashlib.sha256(licence.read_bytes()).hexdigest() == archivo["licence_sha256"]
 
 
 def test_adr_0023_is_accepted():

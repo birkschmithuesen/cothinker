@@ -1,4 +1,4 @@
-"""Issue #329: a rendered surface really uses Fira Sans, checked in the browser.
+"""Issue #329 / #336: a rendered surface really uses Archivo (the default look), checked in the browser.
 
     python3 -m pytest -q surfaces/design/tests/test_fonts_browser.py
 
@@ -49,10 +49,10 @@ def inspect_fonts(surface_dir: Path) -> dict:
                 computed = page.evaluate("getComputedStyle(document.body).fontFamily")
                 loaded = page.evaluate("""async () => {
                     const settle = (p) => p.catch(() => null);
-                    await Promise.all([400, 500, 600, 700].map(w => settle(document.fonts.load(`${w} 16px "Fira Sans"`))));
+                    await Promise.all([400, 500, 600].map(w => settle(document.fonts.load(`${w} 16px "Archivo"`))));
                     await settle(document.fonts.load('400 16px "Fira Mono"'));
                     return {
-                        sans: document.fonts.check('16px "Fira Sans"'),
+                        sans: document.fonts.check('16px "Archivo"'),
                         mono: document.fonts.check('16px "Fira Mono"'),
                         statuses: [...document.fonts].map(f => `${f.family} ${f.weight} ${f.status}`),
                     };
@@ -64,13 +64,15 @@ def inspect_fonts(surface_dir: Path) -> dict:
         server.stop()
 
 
-def test_room_display_renders_in_fira_sans():
+def test_room_display_renders_in_archivo_by_default():
     result = inspect_fonts(SURFACE_DIR)
-    assert result["computed"].startswith('"Fira Sans"'), result["computed"]
+    assert result["computed"].strip('"').startswith("Archivo"), result["computed"]
     loaded = result["loaded"]
     assert loaded["sans"] and loaded["mono"], loaded
-    assert len(loaded["statuses"]) == 5, loaded
-    assert all(s.endswith(" loaded") for s in loaded["statuses"]), loaded
+    # Each weight ships a latin and a latin-ext file; the ext one stays unloaded
+    # unless the page uses those glyphs, so require one loaded face per weight.
+    for face in ("Archivo 400", "Archivo 500", "Archivo 600", "Fira Mono 400"):
+        assert f"{face} loaded" in loaded["statuses"], (face, loaded)
     assert not result["failed"], result["failed"]
 
 
@@ -78,11 +80,38 @@ def test_a_missing_font_file_still_fails(tmp_path):
     """Mutation: a font URL answering 404 must be reported, not swallowed."""
     copy = tmp_path / "room_display"
     shutil.copytree(SURFACE_DIR, copy)
-    (copy / "fonts" / "fira-sans-600.woff2").unlink()
+    (copy / "fonts" / "archivo-600-latin.woff2").unlink()
     result = inspect_fonts(copy)
-    assert any(u.endswith("fira-sans-600.woff2") for u in result["failed"]), result
+    assert any(u.endswith("archivo-600-latin.woff2") for u in result["failed"]), result
 
 
 def test_non_font_failures_are_ignored():
     assert not is_font_url("http://127.0.0.1:1/events")
     assert is_font_url("http://127.0.0.1:1/fonts/fira-sans-400.woff2")
+
+
+def test_data_theme_light_renders_the_old_light_look_and_default_is_dark():
+    """Acceptance (#336): the same surface is dark by default and light under data-theme="light"."""
+    server = _StaticServerThread(SURFACE_DIR)
+    base = server.start()
+    try:
+        with sync_playwright() as playwright:
+            try:
+                browser = playwright.chromium.launch(headless=True)
+            except Exception as exc:
+                pytest.skip(f"chromium not available: {exc}")
+            try:
+                page = browser.new_page()
+                page.goto(f"{base}/index.html", wait_until="load")
+                read = "(n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim()"
+                page.evaluate("document.documentElement.removeAttribute('data-theme')")
+                assert page.evaluate(read, "--ct-surface").lower() == "#12101a"
+                assert page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(18, 16, 26)"
+                page.evaluate("document.documentElement.setAttribute('data-theme', 'light')")
+                assert page.evaluate(read, "--ct-surface").lower() == "#f3f1ea"
+                assert page.evaluate(read, "--ct-accent").lower() == "#4a3abf"
+                assert page.evaluate(read, "--ct-font-sans").startswith('"Fira Sans"')
+            finally:
+                browser.close()
+    finally:
+        server.stop()

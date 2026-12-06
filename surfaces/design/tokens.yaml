@@ -20,10 +20,30 @@
 # invented word.
 
 themes:
-  # The default theme: the project website's light look (paper paired
-  # with a slightly brighter sheet for cards/panels on top of it).
+  # The default theme: the dark look (ADR 0033, amending ADR 0023). Every
+  # surface renders in it unless an element carries another data-theme.
   default:
     selector: ":root"
+    color:
+      surface: "#12101A"
+      sheet: "#1A1726"
+      ink: "#F1EEFA"
+      muted: "#A39CBB"
+      rule: "#3A3350"
+      grid: "#221D31"
+      # signal and danger are the one urgent red of the dark look.
+      signal: "#FF6B7A"
+      accent: "#A99BF5"
+      accent-tint: "#221D31"
+      ok: "#7fd1b0"
+      warn: "#f2c14e"
+      danger: "#FF6B7A"
+  # The light look (the former default, the project website's paper and
+  # sheet), kept as a theme an instance selects in its `look/` or an element
+  # selects with data-theme="light". It also selects Fira Sans as its face.
+  light:
+    selector: '[data-theme="light"]'
+    font-sans: "Fira Sans"
     color:
       surface: "#f3f1ea"
       sheet: "#fbfaf6"
@@ -32,48 +52,45 @@ themes:
       rule: "#c9c6bb"
       grid: "#e4e1d7"
       signal: "#d6401c"
-      # accent/accent-tint: the product accent, taken from the workshop
-      # skin (stage/static/workshop/workshop.css's own --accent/
-      # --accent-tint) -- same hex on purpose, so that skin's properties
-      # can read straight from these tokens with no visible change.
+      # accent/accent-tint: the product accent of the workshop skin.
       accent: "#4A3ABF"
       accent-tint: "#ECE8FB"
       ok: "#2E5A4C"
       warn: "#8a5a00"
       danger: "#b3261e"
-  # The dark variant for the room display: same accent family, a dark
-  # surface. Selector matches any element carrying data-theme="display"
-  # (and, through ordinary CSS inheritance, its descendants) -- a token
-  # this theme does not redeclare keeps the default theme's value.
+  # The room display theme. The default is dark now, so it carries the same
+  # values; the name stays because the display surfaces select it
+  # (data-theme="display") and an instance may tune it separately.
   display:
     selector: '[data-theme="display"]'
     color:
       surface: "#12101A"
-      sheet: "#1c1a26"
+      sheet: "#1A1726"
       ink: "#F1EEFA"
-      muted: "#b9b3cc"
-      rule: "#3a3550"
+      muted: "#A39CBB"
+      rule: "#3A3350"
       accent: "#A99BF5"
-      signal: "#ff7a52"
+      signal: "#FF6B7A"
       ok: "#7fd1b0"
       warn: "#f2c14e"
-      danger: "#ff8a80"
+      danger: "#FF6B7A"
 
 type:
-  # Fira Sans / Fira Mono (SIL OFL 1.1) ship as .woff2 in
-  # surfaces/design/fonts/ (source and checksums: PROVENANCE.json there).
-  # tokens.css emits @font-face rules for Sans 400/500/600/700 and Mono 400
-  # that point at font-path below, relative to each tokens.css copy.
-  font-sans: "Fira Sans"
+  # Archivo (default) and Fira Sans (the `light` theme) / Fira Mono, all SIL
+  # OFL 1.1, ship as .woff2 in surfaces/design/fonts/ (source and checksums:
+  # PROVENANCE.json there). tokens.css emits their @font-face rules, pointing
+  # at font-path below, relative to each tokens.css copy. Archivo has no
+  # monospace cut, so font-mono stays Fira Mono for every theme.
+  font-sans: "Archivo"
   font-mono: "Fira Mono"
   font-path: "fonts/"
-  # Page sizes, 13/15/17/22/28/40 px, named smallest (xs) to largest (xxl).
+  # Page sizes, 14/18/20/26/30/40 px, named smallest (xs) to largest (xxl).
   size:
-    xs: 13
-    sm: 15
-    md: 17
-    lg: 22
-    xl: 28
+    xs: 14
+    sm: 18
+    md: 20
+    lg: 26
+    xl: 30
     xxl: 40
   # Room-display sizes, measured for 16:9 at 1920 px and reading distance.
   display-size:
@@ -87,5 +104,5 @@ type:
 # Spacing, radius and motion scales: each sub-token is named after its own
 # pixel/millisecond value.
 space: [4, 8, 12, 16, 24, 32, 48, 64]
-radius: [4, 8, 16, 999]
+radius: [4, 6, 8, 16, 999]
 motion: [150, 300]

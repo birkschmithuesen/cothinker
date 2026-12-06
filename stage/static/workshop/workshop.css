@@ -29,9 +29,9 @@
      loads tokens.css (default or instance-overridden) repaint this skin's
      accent without a code change here. No @import: this file is served
      standalone and may not reach outside its own folder (R3 above). */
-  --accent: var(--ct-accent, #4A3ABF);
+  --accent: var(--ct-accent, #A99BF5);
   --accent-edge: #362B8C;
-  --accent-tint: var(--ct-accent-tint, #ECE8FB);
+  --accent-tint: var(--ct-accent-tint, #221D31);
   --accent-ink: #ffffff;
   --bg: #EEECE9;
   --card-bg: #FAF9F7;

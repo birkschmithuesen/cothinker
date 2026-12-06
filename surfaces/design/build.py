@@ -72,16 +72,30 @@ def resolve_tokens(repo_root: Path, instance: str | None) -> dict:
 FONT_DIR = HERE / "fonts"
 
 
-def _font_face(family: str, rel_path: str, weight: int = 400) -> str:
-    return (
-        f'@font-face {{\n'
-        f'  font-family: "{family}";\n'
-        f'  font-style: normal;\n'
-        f'  font-weight: {weight};\n'
-        f'  font-display: swap;\n'
-        f'  src: url("{rel_path}") format("woff2");\n'
-        f'}}'
-    )
+# Archivo ships as one file per weight and subset; the browser fetches only
+# the subset a page's characters fall in (same ranges as Google Fonts).
+ARCHIVO_RANGES = {
+    "latin-ext": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, "
+                 "U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, "
+                 "U+2113, U+2C60-2C7F, U+A720-A7FF",
+    "latin": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, "
+             "U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD",
+}
+
+
+def _font_face(family: str, rel_path: str, weight: int = 400, unicode_range: str | None = None) -> str:
+    lines = [
+        '@font-face {',
+        f'  font-family: "{family}";',
+        '  font-style: normal;',
+        f'  font-weight: {weight};',
+        '  font-display: swap;',
+        f'  src: url("{rel_path}") format("woff2");',
+    ]
+    if unicode_range:
+        lines.append(f'  unicode-range: {unicode_range};')
+    lines.append('}')
+    return "\n".join(lines)
 
 
 def _color_declarations(color: dict) -> list[str]:
@@ -122,15 +136,18 @@ def render_css(tokens: dict) -> str:
         "/*",
         " * CoThinker design tokens (ADR 0023, issue #172 / #27).",
         f" * {GENERATED_MARKER}",
-        " * Fira Sans / Fira Mono (SIL OFL 1.1): the font files are in",
+        " * Archivo, Fira Sans, Fira Mono (SIL OFL 1.1): the font files are in",
         " * surfaces/design/fonts/ and reached through `fonts/` next to this file.",
         " */",
         "",
     ]
+    for weight in (400, 500, 600):
+        for subset, unicode_range in ARCHIVO_RANGES.items():
+            lines += [_font_face("Archivo", f"{font_path}archivo-{weight}-{subset}.woff2", weight, unicode_range), ""]
     for weight in (400, 500, 600, 700):
-        lines += [_font_face(tokens["type"]["font-sans"], f"{font_path}fira-sans-{weight}.woff2", weight), ""]
+        lines += [_font_face("Fira Sans", f"{font_path}fira-sans-{weight}.woff2", weight), ""]
     lines += [
-        _font_face(tokens["type"]["font-mono"], f"{font_path}fira-mono-400.woff2"),
+        _font_face("Fira Mono", f"{font_path}fira-mono-400.woff2"),
         "",
         f'{default_theme["selector"]} {{',
     ]
@@ -146,6 +163,8 @@ def render_css(tokens: dict) -> str:
             continue
         lines.append("")
         lines.append(f'{theme["selector"]} {{')
+        if "font-sans" in theme:
+            lines.append(f'  --ct-font-sans: "{theme["font-sans"]}", system-ui, sans-serif;')
         lines += _color_declarations(theme["color"])
         lines.append("}")
 
