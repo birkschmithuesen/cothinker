@@ -1,4 +1,4 @@
-# CoThinker — blocks/screens: free agent output on 2-4 fullscreen browsers
+# CoThinker — blocks/screens: free agent output on 1-4 fullscreen browsers
 # Copyright (C) 2026 Birk Schmithuesen
 #
 # This program is free software: you can redistribute it and/or modify it
@@ -52,7 +52,7 @@ ALL = "all"
 # The same pattern as `gateway/screen_marker.py` and the surface's route.
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,31}$")
 ORIENTATIONS = ("landscape", "portrait")
-MAX_SCREENS = 8
+MAX_SCREENS = 4
 MAX_DIMENSION = 16384
 MAX_HTML_BYTES = 256 * 1024
 MAX_LABEL = 60

@@ -2,7 +2,7 @@
 
 ## What it does
 
-A free output channel into the room: two to four screens, each a browser in fullscreen on `/screens/<name>/`, which the agent fills with any HTML on request (a comparison, a diagram, a big sentence, an image). The stage keeps its fixed panels and is not touched.
+A free output channel into the room: one to four screens, each a browser in fullscreen on `/screens/<name>/`, which the agent fills with any HTML on request (a comparison, a diagram, a big sentence, an image). The stage keeps its fixed panels and is not touched.
 
 ## API / entry points
 
