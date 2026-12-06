@@ -36,6 +36,13 @@ instances/<name>/
   vocabulary"): extra words/names the STT server's speechmatics-rt backend
   loads at start, one `word[:sounds_like,...]` entry per line; optional,
   and never able to drop the agent's own wake name even when absent.
+  Optional object symbols for the External Display's seat markers
+  (`surfaces/external_display/README.md`, "Object symbols"):
+  `content/external-display/icons/icon-object-<n>.svg` (`<n>` = 0..4, one
+  SVG per seat, strokes and fills in `#000000`) plus the mapping
+  `content/object_icons.json`, `{"<object name>": "object-<n>"}`. Without
+  them the markers are plain coloured circles; a mapping that names a missing
+  icon file is logged once at start.
 - `profiles/<role>/` — one directory per agent role this deployment uses,
   each with whatever profile material (a `SOUL.md`, skill configuration)
   the agent-side code expects. `shared/instance.py` only resolves the

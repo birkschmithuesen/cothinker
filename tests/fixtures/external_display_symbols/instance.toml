@@ -1,0 +1,6 @@
+[instance]
+name = "symbols-fixture"
+timezone = "UTC"
+languages = ["en"]
+app_format = "a/1"
+poster_format = "p/1"

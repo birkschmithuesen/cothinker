@@ -15,6 +15,21 @@ the server answers them at `/wall|floor|room/static/fonts/<name>.woff2` from its
 which is `surfaces/design/fonts/` by default (the shipped Fira files, ADR 0023).
 `scripts/build-floor-demo.py` copies them into the demo bundle.
 
+## Object symbols (instance option)
+
+Seat markers are plain coloured circles with the seat number by default. An instance opts in
+to a symbol per seat by shipping, under its `content/`:
+
+- `external-display/icons/icon-object-<n>.svg` — one SVG per seat, `<n>` = 0 to 4 for seats 1
+  to 5. Draw strokes and fills in `#000000`; the surface recolours them to the seat's role colour.
+- `object_icons.json` — the object mapping, `{"<object name>": "object-<n>"}`; an object is
+  the `object` of a role in `roles.<language>.json`.
+
+An instance without these files renders plain markers. When a mapping names an icon file the
+icons folder lacks, the server logs it once at start and that marker stays plain. The folder is
+served at `/floor/static/icons/`. The test fixture instance
+`tests/fixtures/external_display_symbols/` ships two symbols (`tests/test_external_display_symbols.py`).
+
 ## Governing ADR
 
 [0012](../../docs/adr/0012-external-display-surface.md) (external display surface), [0006](../../docs/adr/0006-surface-api-view-intents-user-actions.md) (surface API view intents user actions), [0019](../../docs/adr/0019-surface-contract-for-external-designers.md) (surface contract for external designers)
