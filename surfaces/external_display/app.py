@@ -28,6 +28,7 @@ from pathlib import Path
 from fastapi import APIRouter, FastAPI, Request
 from fastapi.responses import PlainTextResponse, Response
 
+from shared.instance import InstanceError
 from surfaces.external_display.display import ExternalDisplay
 from surfaces.external_display.strings import render_strings_bytes
 
@@ -65,12 +66,40 @@ def _file(path: Path, ext: str) -> Response:
     return _bytes(path.read_bytes(), CTYPE[ext]) if path.is_file() else _not_found()
 
 
+def missing_icon_files(instance, icons_dir: Path | None) -> list[str]:
+    """The `icon-<id>.svg` files that the instance's `content/object_icons.json` names but
+    its icons folder lacks. Empty without an instance or a mapping (the plain-marker default)."""
+    if instance is None:
+        return []
+    try:
+        data = json.loads(instance.content("object_icons.json").read_text(encoding="utf-8"))
+    except (InstanceError, OSError, ValueError):
+        return []
+    if not isinstance(data, dict):
+        return []
+    out: list[str] = []
+    for icon_id in data.values():
+        if not isinstance(icon_id, str) or not re.fullmatch(r"[a-z0-9-]+", icon_id):
+            continue
+        name = f"icon-{icon_id}.svg"
+        if name in out:
+            continue
+        have = icons_dir is not None and any(
+            (Path(icons_dir) / f).is_file() for f in (name, f"{icon_id}.svg"))
+        if not have:
+            out.append(name)
+    return out
+
+
 def create_router(display: ExternalDisplay, *, token: str, instance=None,
                   static_dir: Path = STATIC_DIR, vendor_dir: Path = VENDOR_DIR,
                   font_dir: Path = FONT_DIR, icons_dir: Path | None = None,
                   log=_log.warning) -> APIRouter:
     router = APIRouter()
     want = token.encode("utf-8")
+    for missing in missing_icon_files(instance, icons_dir):
+        log(f"object_icons.json maps an object to an icon, but {missing} is missing "
+            f"from external-display/icons; that seat marker stays plain")
 
     def allowed(request: Request) -> bool:
         given = request.query_params.get("t", "").encode("utf-8")
@@ -92,7 +121,11 @@ def create_router(display: ExternalDisplay, *, token: str, instance=None,
         m = ICON_ASSET.match(name)
         if m is None or icons_dir is None:
             return _not_found()
-        return _file(Path(icons_dir) / f"{m.group(1)}.svg", "svg")
+        # An instance ships `icon-<id>.svg`; the bare `<id>.svg` form is still accepted.
+        for file in (name, f"{m.group(1)}.svg"):
+            if (Path(icons_dir) / file).is_file():
+                return _file(Path(icons_dir) / file, "svg")
+        return _not_found()
 
     @router.get("/wall/static/{name}")
     def wall_static(name: str) -> Response:
