@@ -6,7 +6,7 @@ description: "Put your own HTML on the room's fullscreen screens (a comparison, 
 # Screens
 
 ## What this is about
-The room has two to four screens, each a browser in fullscreen. You can fill any of them with a page you write. Every turn lists the connected screens, one line each, for example:
+The room has one to four screens, each a browser in fullscreen. You can fill any of them with a page you write. Every turn lists the connected screens, one line each, for example:
 
     screen 1: 1920x1080 landscape, showing "Roadmap" (revision 2)
     screen 2: 800x1280 portrait, showing nothing

@@ -251,7 +251,7 @@ without the voice path: no wake phrase, no speech recognition.
 
 ## Screens
 
-Free agent output on two to four fullscreen browsers, only on an order (issue #314; the ADR is its own pull
+Free agent output on one to four fullscreen browsers, only on an order (issue #314; the ADR is its own pull
 request).
 
 - **Register:** each screen sends `{"kind": "tap", "intent_id": "screens:register", "target": "<name>", "payload":

@@ -11,7 +11,7 @@
 """
 from __future__ import annotations
 
-from blocks.screens import CONNECTED_TTL_S, MAX_HTML_BYTES, ScreensBlock
+from blocks.screens import CONNECTED_TTL_S, MAX_HTML_BYTES, MAX_SCREENS, ScreensBlock
 from shared.blocks import BlockContext
 from shared.modules import CoreEvent, StateStore
 
@@ -57,6 +57,33 @@ def test_screens_register_themselves(tmp_path):
     assert [(s["name"], s["width"], s["height"], s["orientation"])
             for s in block.connected()] == [
         ("1", 1920, 1080, "landscape"), ("2", 800, 1280, "portrait")]
+
+
+def test_exactly_one_screen_registers_and_receives_an_order(tmp_path):
+    block, emitted = _block(tmp_path)
+    block.on_event(_register("1"))
+    assert [s["name"] for s in block.connected()] == ["1"]
+    emitted.clear()
+    block.on_event(_order(("1", "<title>Solo</title>")))
+    assert _path(tmp_path, "1").read_text() == "<title>Solo</title>"
+    assert [i.id for i in emitted] == ["screen:1"]
+
+
+def test_a_fifth_distinct_screen_is_refused(tmp_path):
+    assert MAX_SCREENS == 4
+    block, _ = _block(tmp_path)
+    for name in ("1", "2", "3", "4", "5"):
+        block.on_event(_register(name))
+    assert [s["name"] for s in block.connected()] == ["1", "2", "3", "4"]
+
+
+def test_a_known_screen_registering_again_is_not_refused(tmp_path):
+    block, _ = _block(tmp_path)
+    for name in ("1", "2", "3", "4"):
+        block.on_event(_register(name))
+    block.on_event(_register("3", 800, 1280, "portrait"))
+    three = [s for s in block.connected() if s["name"] == "3"][0]
+    assert (three["width"], three["orientation"]) == (800, "portrait")
 
 
 def test_bad_registrations_are_ignored(tmp_path):
