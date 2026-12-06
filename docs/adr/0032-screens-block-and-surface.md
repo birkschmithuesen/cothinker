@@ -8,7 +8,7 @@ Source: issue #314.
 ## Context
 
 The stage has fixed panels. A meeting sometimes needs something they cannot show: a comparison, a diagram, one
-big sentence, an image. The room has two to four browsers on walls and floor that can show it, and the agent can
+big sentence, an image. The room has one to four browsers on walls and floor that can show it, and the agent can
 write HTML. Two things have to be decided together: how the agent's HTML gets to a screen, and how a screen that
 runs agent-written code is kept from doing harm.
 
