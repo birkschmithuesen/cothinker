@@ -10,11 +10,10 @@ The External Display surface: view intents from the room runtime rendered as a w
 
 ## Fonts
 
-`static/tokens.css` names `fonts/fira-sans-400.woff2` and `fonts/fira-mono-400.woff2`; the
-server answers them at `/wall|floor|room/static/fonts/<name>.woff2`. The font binaries are
-not in the repository (ADR 0023). A deployment puts both files in the server's `font_dir`
-(`stage/static/workshop` by default); without them the pages fall back to the generic font
-stack. `scripts/build-floor-demo.py` copies them into the demo bundle only if they exist.
+`static/tokens.css` names `fonts/fira-sans-{400,500,600,700}.woff2` and `fonts/fira-mono-400.woff2`;
+the server answers them at `/wall|floor|room/static/fonts/<name>.woff2` from its `font_dir`,
+which is `surfaces/design/fonts/` by default (the shipped Fira files, ADR 0023).
+`scripts/build-floor-demo.py` copies them into the demo bundle.
 
 ## Governing ADR
 

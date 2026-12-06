@@ -10,9 +10,11 @@ from surfaces.contract.models import (
 )
 
 LINES = [
-    TranscriptLine(speaker="Mira", started_at="2026-12-05T10:00:00+01:00", text="Let us start with the budget."),
+    TranscriptLine(speaker="Mira", started_at="2026-12-05T10:00:00+01:00", text="Let us start with the budget.",
+                   speaker_confidence=0.62, speaker_source="embedding"),
     TranscriptLine(speaker="", started_at="2026-12-05T10:00:05+01:00", text="Somebody agreed from the back."),
-    TranscriptLine(speaker="Jonas", started_at="2026-12-05T10:00:09+01:00", text="Fine, then the venue."),
+    TranscriptLine(speaker="Jonas", started_at="2026-12-05T10:00:09+01:00", text="Fine, then the venue.",
+                   speaker_confidence=0.31, speaker_source="embedding"),
 ]
 PARTIAL = TranscriptPartialSnapshot(turn_id="t-4", speaker="Tamar", text="And the catering is",
                                     started_at="2026-12-05T10:00:12+01:00")

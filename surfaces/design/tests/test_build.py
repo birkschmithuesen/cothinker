@@ -77,14 +77,14 @@ def test_render_css_has_no_bare_hex_outside_declared_custom_properties():
         assert stripped.startswith("--ct-") and stripped.endswith(";"), stripped
 
 
-def test_render_css_documents_the_missing_font_binaries():
+def test_render_css_declares_the_fira_font_faces():
     tokens = build.load_tokens(build.DEFAULT_TOKENS_PATH)
     css = build.render_css(tokens)
     assert "@font-face" in css
     assert "Fira Sans" in css
     assert "Fira Mono" in css
-    # the gap is written down, not silently skipped
-    assert "not shipped" in css.lower() or "not present" in css.lower()
+    # the files are shipped (issue #329); weights are covered in test_fonts.py
+    assert "not shipped" not in css.lower()
 
 
 def test_render_json_round_trips_the_same_values():

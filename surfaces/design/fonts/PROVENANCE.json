@@ -1,0 +1,41 @@
+{
+  "description": "Fira Sans / Fira Mono web fonts for the default look (ADR 0023, issue #329). Unmodified upstream woff2 files, renamed to the lower-case names tokens.css uses.",
+  "upstream": "https://github.com/mozilla/Fira",
+  "upstream_tag": "4.202",
+  "licence": "SIL OFL 1.1",
+  "licence_file": "LICENSE",
+  "licence_url": "https://raw.githubusercontent.com/mozilla/Fira/4.202/LICENSE",
+  "licence_sha256": "3d70884eedc6b82c9563e1848bc2a8189aacf1743e39d8fc4afb860c6da031a5",
+  "files": [
+    {
+      "file": "fira-sans-400.woff2",
+      "upstream_name": "FiraSans-Regular.woff2",
+      "source_url": "https://raw.githubusercontent.com/mozilla/Fira/4.202/woff2/FiraSans-Regular.woff2",
+      "sha256": "0fe48aded097c2a11942a70bfef48510abf875a8e800f43d4007dce8d2a3aebe"
+    },
+    {
+      "file": "fira-sans-500.woff2",
+      "upstream_name": "FiraSans-Medium.woff2",
+      "source_url": "https://raw.githubusercontent.com/mozilla/Fira/4.202/woff2/FiraSans-Medium.woff2",
+      "sha256": "e1aa3f0abca6fd9f7b868c56ab3ec0e0db21222ef50e84fabbf21963c10dd704"
+    },
+    {
+      "file": "fira-sans-600.woff2",
+      "upstream_name": "FiraSans-SemiBold.woff2",
+      "source_url": "https://raw.githubusercontent.com/mozilla/Fira/4.202/woff2/FiraSans-SemiBold.woff2",
+      "sha256": "a68802f9a523c6f43c21ad60a7d64ca5a978b86358a136a60430643fbd0f4b36"
+    },
+    {
+      "file": "fira-sans-700.woff2",
+      "upstream_name": "FiraSans-Bold.woff2",
+      "source_url": "https://raw.githubusercontent.com/mozilla/Fira/4.202/woff2/FiraSans-Bold.woff2",
+      "sha256": "799cc549b16fe25059ffa78c83cc8264f2ce87332c5b9426ff7389a86d2f980f"
+    },
+    {
+      "file": "fira-mono-400.woff2",
+      "upstream_name": "FiraMono-Regular.woff2",
+      "source_url": "https://raw.githubusercontent.com/mozilla/Fira/4.202/woff2/FiraMono-Regular.woff2",
+      "sha256": "87c26294dfa3be4318160a1cbc76f07172f683ea889e837bdeff632021e17389"
+    }
+  ]
+}

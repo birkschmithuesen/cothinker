@@ -15,6 +15,8 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+import os
+import shutil
 import sys
 from pathlib import Path
 
@@ -67,12 +69,15 @@ def resolve_tokens(repo_root: Path, instance: str | None) -> dict:
     return deep_merge(default, override)
 
 
-def _font_face(family: str, rel_path: str) -> str:
+FONT_DIR = HERE / "fonts"
+
+
+def _font_face(family: str, rel_path: str, weight: int = 400) -> str:
     return (
         f'@font-face {{\n'
         f'  font-family: "{family}";\n'
         f'  font-style: normal;\n'
-        f'  font-weight: 400;\n'
+        f'  font-weight: {weight};\n'
         f'  font-display: swap;\n'
         f'  src: url("{rel_path}") format("woff2");\n'
         f'}}'
@@ -117,12 +122,14 @@ def render_css(tokens: dict) -> str:
         "/*",
         " * CoThinker design tokens (ADR 0023, issue #172 / #27).",
         f" * {GENERATED_MARKER}",
-        " * Fira Sans / Fira Mono (SIL OFL) font files are not shipped in this public",
-        " * repo; the @font-face rules below point at a path the deployment supplies.",
+        " * Fira Sans / Fira Mono (SIL OFL 1.1): the font files are in",
+        " * surfaces/design/fonts/ and reached through `fonts/` next to this file.",
         " */",
         "",
-        _font_face(tokens["type"]["font-sans"], f"{font_path}fira-sans-400.woff2"),
-        "",
+    ]
+    for weight in (400, 500, 600, 700):
+        lines += [_font_face(tokens["type"]["font-sans"], f"{font_path}fira-sans-{weight}.woff2", weight), ""]
+    lines += [
         _font_face(tokens["type"]["font-mono"], f"{font_path}fira-mono-400.woff2"),
         "",
         f'{default_theme["selector"]} {{',
@@ -158,7 +165,28 @@ def build(out_dir: Path, instance: str | None = None, repo_root: Path | None = N
     json_path = out_dir / "tokens.json"
     css_path.write_text(render_css(tokens), encoding="utf-8")
     json_path.write_text(render_json(tokens), encoding="utf-8")
+    _provide_fonts(out_dir)
     return css_path, json_path
+
+
+def _provide_fonts(out_dir: Path) -> None:
+    """Make `<out_dir>/fonts/` resolve to the shared font files, so the
+    relative `url("fonts/...")` in the written tokens.css works when that
+    folder is served. Inside this repository it is a relative symlink (one
+    source of truth, no copies); outside it (an instance's own out-dir) the
+    files are copied. `out_dir` being the font directory's own parent needs
+    nothing."""
+    target = out_dir / "fonts"
+    if target.resolve() == FONT_DIR.resolve():
+        return
+    if target.is_symlink():
+        target.unlink()
+    try:
+        out_dir.resolve().relative_to(REPO_ROOT)
+    except ValueError:
+        shutil.copytree(FONT_DIR, target, dirs_exist_ok=True)
+        return
+    target.symlink_to(os.path.relpath(FONT_DIR, out_dir.resolve()), target_is_directory=True)
 
 
 def main(argv: list[str] | None = None) -> int:

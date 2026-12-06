@@ -3,6 +3,18 @@
 # anything removed into instance content). tests/test_public_text_hygiene.py enforces this file.
 
 [[file]]
+path = "templates/inscribe/profile/SOUL.en.md"
+sha256 = "e960d6ec8eb0fa72f063847aa72b882de61fbd16fb4068f2646bbc7b95df0e08"
+reviewed = true
+note = "Freshly authored for issue #84, not ported from any other source; nothing removed."
+
+[[file]]
+path = "templates/inscribe/profile/SOUL.de.md"
+sha256 = "875c97e9b7de3ea6a11d4de7a2604cf5ce87fcc0e033a33ae503ef0e08eac1d6"
+reviewed = true
+note = "Freshly authored for issue #84, not ported from any other source; nothing removed."
+
+[[file]]
 path = "templates/inscribe/prompts/production/phase-terms.en.md"
 sha256 = "d9efd6b35ea9f26dba81e51f28d48532283cc4bb0b9798b9170f1d203fe48009"
 reviewed = true

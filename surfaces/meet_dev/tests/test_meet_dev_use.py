@@ -158,3 +158,71 @@ def test_a_phone_width_stacks_the_panes_without_sideways_scroll(page, contract, 
     bottom = page.locator("#chat").bounding_box()
     assert top["y"] + top["height"] <= bottom["y"] + 1, "transcript above chat, stacked"
     assert bottom["x"] + bottom["width"] <= 390 + 1
+
+
+# Issue #313 (ADR 0030): a line whose speaker attribution is below the embedding
+# threshold is marked; the value is on hover; a line with no measurement stays
+# unmarked and says "not measured".
+def _confidence_lines():
+    stamp = "2026-12-05T10:00:00+01:00"
+    return [
+        TranscriptLine(speaker="Mira", started_at=stamp, text="Sure line.",
+                       speaker_confidence=0.62, speaker_source="embedding"),
+        TranscriptLine(speaker="Jonas", started_at=stamp, text="Unsure line.",
+                       speaker_confidence=0.31, speaker_source="embedding"),
+        TranscriptLine(speaker="Tamar", started_at=stamp, text="Unmeasured line."),
+    ]
+
+
+def _confidence_marks(page, surface_url, api):
+    page.goto(f"{surface_url}?api={api}/")
+    page.wait_for_selector("#transcript li:nth-child(3)")
+    return page.evaluate(
+        "() => [...document.querySelectorAll('#transcript li')].map(li => ({"
+        " low: li.dataset.lowConfidence === 'true', title: li.title,"
+        " color: getComputedStyle(li.querySelector('.who')).textDecorationColor}))")
+
+
+def test_a_low_confidence_line_is_marked_and_shows_its_value_on_hover(page, contract, surface_url):
+    api = contract(_frames(lines=_confidence_lines(), partial=None, messages=()))
+    sure, unsure, unmeasured = _confidence_marks(page, surface_url, api)
+    assert unsure["low"] is True and "0.31" in unsure["title"]
+    assert sure["low"] is False and "0.62" in sure["title"]
+    assert unmeasured["low"] is False and "not measured" in unmeasured["title"]
+
+
+def test_the_marker_takes_its_colour_from_a_design_token(page, contract, surface_url):
+    api = contract(_frames(lines=_confidence_lines(), partial=None, messages=()))
+    sure, unsure, _ = _confidence_marks(page, surface_url, api)
+    assert unsure["color"] != sure["color"], "the mark must change how the line looks"
+
+
+def test_the_threshold_is_the_one_named_constant_of_adr_0030():
+    from pathlib import Path
+    js = (Path(__file__).resolve().parents[1] / "transcript.js").read_text(encoding="utf-8")
+    assert "LOW_CONFIDENCE_BELOW = 0.35" in js and "ADR 0030" in js
+
+
+def test_mutation_dropping_the_marker_turns_the_marking_check_red(page, contract, surface_url, tmp_path):
+    """Named mutation `drop-marker`: serve a copy of the surface whose
+    transcript.js never sets `data-low-confidence` and the check above must
+    see the unsure line unmarked (so the real test would fail)."""
+    import shutil
+    from pathlib import Path
+    from surfaces.contract.check import _StaticServerThread
+    src = Path(__file__).resolve().parents[1]
+    copy = tmp_path / "meet_dev"
+    shutil.copytree(src, copy, ignore=shutil.ignore_patterns("tests", "__pycache__"))
+    js = copy / "transcript.js"
+    text = js.read_text(encoding="utf-8")
+    marker = 'li.dataset.lowConfidence = "true";'
+    assert marker in text, "the mutation anchor moved; update this test"
+    js.write_text(text.replace(marker, ""), encoding="utf-8")
+    server = _StaticServerThread(copy)
+    try:
+        base = server.start()
+        api = contract(_frames(lines=_confidence_lines(), partial=None, messages=()))
+        _, unsure, _ = _confidence_marks(page, f"{base}/index.html", api)
+        assert unsure["low"] is False
+    finally:
+        server.stop()

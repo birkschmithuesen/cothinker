@@ -4,6 +4,10 @@
 // through textContent. The pane follows the newest line unless the reader
 // has scrolled up to look at something older.
 const STICK_PX = 24;
+// A line whose speaker-attribution confidence is below this is marked. It is
+// the embedding threshold of SpeakerEnrollment.resolve (DEFAULT_THRESHOLD),
+// the one ADR 0030 names; the contract does not expose it, so it lives here.
+export const LOW_CONFIDENCE_BELOW = 0.35;
 
 // An utterance in progress, or null: an empty text means its final landed.
 function livePartial(candidate) {
@@ -27,6 +31,15 @@ export function mountTranscript(root, { TEXT }) {
     text.className = "text";
     text.textContent = line.text;
     li.append(who, text);
+    const conf = line.speaker_confidence;
+    if (typeof conf === "number") {
+      li.title = TEXT.speakerConfidence.replace("{value}", conf.toFixed(2));
+      if (conf < LOW_CONFIDENCE_BELOW) {
+        li.dataset.lowConfidence = "true";
+      }
+    } else {
+      li.title = TEXT.speakerNotMeasured;
+    }
     return li;
   }
 

@@ -7,7 +7,7 @@
 """The call lane may answer with a fenced block tagged with a screen name
 (issue #314), the sibling of the `BILD:` line (`gateway/stage_image.py`):
 
-    ```screen:wall-left
+    ```screen:1
     <!doctype html> ...
     ```
 

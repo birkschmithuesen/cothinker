@@ -21,6 +21,7 @@ button { font: inherit; color: var(--ct-sheet); background: var(--ct-accent); bo
 #transcript li { display: flex; gap: var(--ct-space-8); }
 #transcript .who { flex: none; min-width: calc(var(--ct-space-64) * 1.5); font-weight: 600; color: var(--ct-accent); }
 #transcript .who[data-unknown="true"] { color: var(--ct-muted); font-style: italic; }
+#transcript li[data-low-confidence="true"] .who { text-decoration: underline wavy var(--ct-warn); }
 #transcript .text { white-space: pre-wrap; }
 #transcript li[data-partial="true"] { color: var(--ct-muted); font-style: italic; }
 #thread li { background: var(--ct-surface); border: 1px solid var(--ct-rule); border-radius: var(--ct-radius-8);

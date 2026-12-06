@@ -1,0 +1,20 @@
+{
+  "question": "When was the river park built?",
+  "search_hits": [
+    {
+      "url": "https://example.org/park-history",
+      "title": "Park History",
+      "snippet": "A short history of the park."
+    },
+    {
+      "url": "https://example.org/unrelated",
+      "title": "Unrelated Page",
+      "snippet": "Nothing about the park."
+    }
+  ],
+  "pages": {
+    "https://example.org/park-history": "The public river park was built in 1978 after years of local campaigning for green space.",
+    "https://example.org/unrelated": "This page talks about an entirely different town's bakery schedule and has no park facts at all."
+  },
+  "llm_reply": "{\"claims\": [{\"page\": 1, \"claim\": \"The park opened in 1978.\", \"evidence\": \"The public river park was built in 1978 after years of local campaigning for green space.\"}, {\"page\": 2, \"claim\": \"invented\", \"evidence\": \"this text is not actually on that page\"}]}"
+}

@@ -1,71 +1,95 @@
-/* CoThinker — surfaces/guest_view/static/guest_view.css: minimal styling for the read-only guest results view (issue #111). */
+/* CoThinker — surfaces/guest_view/static/guest_view.css: styling for the read-only guest results view (issues #111, #330).
+   Every colour, font, size, space and radius comes from the design tokens
+   (../tokens.css, ADR 0023); this file names none of its own. */
+
+:root {
+  /* One content width shared by the heading and the poster grid, so both
+     start on the same left edge. */
+  --guest-view-width: 64rem;
+  --guest-view-column: 40rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 body {
   background: var(--ct-surface);
   color: var(--ct-ink);
-  font-family: sans-serif;
+  font-family: var(--ct-font-sans);
+  font-size: var(--ct-size-md);
+  line-height: 1.5;
   margin: 0;
-  padding: 2rem;
+  padding: var(--ct-space-32) var(--ct-space-16) var(--ct-space-48);
 }
 
 .guest-view {
-  max-width: 40rem;
+  max-width: var(--guest-view-width);
   margin: 0 auto;
 }
 
 .guest-view--empty p {
-  opacity: 0.6;
+  color: var(--ct-muted);
+  font-size: var(--ct-size-lg);
   text-align: center;
 }
 
 /* -------------------------------------------------------- closing header -- */
 
 .app-header {
-  max-width: 40rem;
-  margin: 0 auto 1rem;
+  max-width: var(--guest-view-width);
+  margin: 0 auto var(--ct-space-32);
 }
 
 .app-title {
-  margin: 0 0 0.3rem;
+  font-size: var(--ct-size-xl);
+  line-height: 1.15;
+  font-weight: 600;
+  margin: 0 0 var(--ct-space-8);
+  overflow-wrap: anywhere;
 }
 
 .app-task {
+  font-size: var(--ct-size-md);
   margin: 0;
   color: var(--ct-muted);
 }
 
-/* -------------------------------------------------------- carousel (index) -- */
-/* Ported from the previous one-day application's static/app.css (the
-   closing screen's poster carousel), var(--token) colours replaced by
-   this surface's own literal palette -- app-theme.css is out of scope
-   here. */
+@media (min-width: 640px) {
+  body {
+    padding: var(--ct-space-48) var(--ct-space-32) var(--ct-space-64);
+  }
 
-#entries[data-mode="list"] {
-  display: flex;
-  gap: 0.85rem;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  margin: 0 -1rem;
-  padding: 0.1rem 1rem 0.4rem;
+  .app-title {
+    font-size: var(--ct-size-xxl);
+  }
 }
 
-#entries[data-mode="list"]::-webkit-scrollbar {
-  display: none;
+/* ------------------------------------------------------ poster grid (index) -- */
+/* A responsive grid: as many cards per row as fit, wrapping onto further
+   rows instead of scrolling sideways, so no card is ever clipped. */
+
+#entries[data-mode="list"] {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 16rem));
+  /* Cards stop at 16rem (256 css px): a 768 px poster stays sharp at 3x.
+     Start alignment keeps the first card on the heading's left edge. */
+  justify-content: start;
+  gap: var(--ct-space-24) var(--ct-space-16);
+  align-items: start;
 }
 
 #entries[data-mode="list"] .app-entry {
-  flex: none;
-  width: 42vw;
-  min-width: 150px;
-  max-width: 220px;
-  scroll-snap-align: start;
+  min-width: 0;
   cursor: pointer;
 }
 
-@media (min-width: 600px) {
-  #entries[data-mode="list"] .app-entry {
-    width: 220px;
-  }
+#entries[data-mode="list"] .app-entry:focus-visible {
+  outline: 2px solid var(--ct-accent);
+  outline-offset: var(--ct-space-4);
+  border-radius: var(--ct-radius-8);
 }
 
 .app-poster {
@@ -77,10 +101,15 @@ body {
   display: block;
   width: 100%;
   aspect-ratio: 600 / 862;
-  object-fit: cover;
-  border-radius: 10px;
+  object-fit: contain;
+  border-radius: var(--ct-radius-8);
   border: 1px solid var(--ct-rule);
   background: var(--ct-sheet);
+  transition: border-color var(--ct-motion-150);
+}
+
+#entries[data-mode="list"] .app-entry:hover .app-poster-img {
+  border-color: var(--ct-accent);
 }
 
 .app-poster-placeholder {
@@ -88,14 +117,14 @@ body {
 }
 
 .app-card-cap {
-  margin-top: 0.45rem;
+  margin-top: var(--ct-space-12);
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
+  gap: var(--ct-space-4);
 }
 
 .app-card-table {
-  font-size: 0.72em;
+  font-size: var(--ct-size-xs);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ct-muted);
@@ -103,8 +132,10 @@ body {
 }
 
 .app-card-title {
-  font-size: 0.95em;
+  font-size: var(--ct-size-sm);
+  line-height: 1.3;
   color: var(--ct-ink);
+  overflow-wrap: anywhere;
 }
 
 /* ----------------------------------------------------- story (closed by default) -- */
@@ -123,30 +154,89 @@ body {
   max-width: none;
   overflow-y: auto;
   background: var(--ct-surface);
-  padding: 1.5rem 1.25rem 2.5rem;
+  padding: var(--ct-space-24) var(--ct-space-16) var(--ct-space-48);
   cursor: auto;
-  scroll-snap-align: none;
 }
 
 #entries[data-mode="list"] .app-entry.app-open .app-card-cap {
   display: none;
 }
 
-#entries[data-mode="list"] .app-entry.app-open .app-poster-img,
-#entries[data-mode="list"] .app-entry.app-open .app-poster-placeholder {
-  max-width: 320px;
-  margin: 0 auto 1.1rem;
+#entries[data-mode="list"] .app-entry.app-open .app-poster {
+  max-width: 14rem;
+  margin: 0 auto var(--ct-space-24);
 }
 
 #entries[data-mode="list"] .app-entry.app-open .app-story {
   display: block;
 }
 
-.guest-view-quote {
-  font-size: 1.4rem;
-  font-style: italic;
+/* the centred reading column */
+.app-story {
+  max-width: var(--guest-view-column);
+  margin: 0 auto;
+  overflow-wrap: break-word;
 }
 
-.guest-view-prologue {
-  opacity: 0.8;
+.app-story-kicker {
+  font-size: var(--ct-size-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--ct-muted);
+  margin: 0 0 var(--ct-space-8);
+}
+
+.app-story-heading {
+  font-size: var(--ct-size-xl);
+  line-height: 1.2;
+  font-weight: 600;
+  margin: 0 0 var(--ct-space-16);
+}
+
+.app-narration {
+  font-size: var(--ct-size-md);
+  line-height: 1.6;
+  margin: 0 0 var(--ct-space-24);
+}
+
+.app-quote {
+  font-size: var(--ct-size-lg);
+  line-height: 1.4;
+  font-style: italic;
+  margin: 0 0 var(--ct-space-32);
+  padding: var(--ct-space-4) 0 var(--ct-space-4) var(--ct-space-16);
+  border-left: 3px solid var(--ct-accent);
+}
+
+.app-back {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--ct-font-sans);
+  font-size: var(--ct-size-sm);
+  font-weight: 600;
+  color: var(--ct-accent);
+  background: var(--ct-sheet);
+  border: 1px solid var(--ct-accent);
+  border-radius: var(--ct-radius-999);
+  padding: var(--ct-space-8) var(--ct-space-24);
+  cursor: pointer;
+  transition: background-color var(--ct-motion-150), color var(--ct-motion-150);
+}
+
+.app-back:hover {
+  background: var(--ct-accent-tint);
+}
+
+.app-back:focus-visible {
+  outline: 2px solid var(--ct-accent);
+  outline-offset: var(--ct-space-4);
+}
+
+@media (min-width: 640px) {
+  #entries[data-mode="list"] .app-entry.app-open {
+    padding: var(--ct-space-48) var(--ct-space-32) var(--ct-space-64);
+  }
 }

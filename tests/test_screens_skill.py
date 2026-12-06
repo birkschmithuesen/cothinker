@@ -37,7 +37,8 @@ def test_the_skill_has_front_matter_and_the_three_examples():
 
 def test_the_examples_are_cut_out_by_the_lanes_parser():
     targets = [t for t, _ in _blocks()]
-    assert {"wall-left", "wall-right", "floor"} <= set(targets)
+    assert {"1", "2"} <= set(targets)
+    assert all(t.isdigit() for t in targets), targets
 
 
 def test_no_example_reaches_for_the_network():

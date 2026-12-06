@@ -1,0 +1,25 @@
+{
+  "ok": true,
+  "data": {
+    "question": "When was the river park built?",
+    "cards": [
+      {
+        "url": "https://example.org/park-history",
+        "title": "Park History",
+        "claim": "The park opened in 1978.",
+        "evidence": "The public river park was built in 1978 after years of local campaigning for green space."
+      }
+    ],
+    "searched_pages": 2,
+    "fetch_errors": 0,
+    "dropped": {
+      "unknown_page": 0,
+      "empty_claim": 0,
+      "empty_evidence": 0,
+      "not_verbatim": 1
+    }
+  },
+  "warnings": [],
+  "rev": 1,
+  "error": null
+}

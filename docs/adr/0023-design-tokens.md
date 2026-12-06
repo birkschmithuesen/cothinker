@@ -1,6 +1,6 @@
 # ADR 0023: Design tokens — one token file, generated CSS, the CoThinker default look
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-11-24
 
 ## Context
@@ -37,9 +37,10 @@ surface code.
   the same hex as the new `accent`/`accent-tint` tokens, since the tokens took that colour from this skin)
   read from `--ct-accent`/`--ct-accent-tint` with the current literal as fallback, so the rendered look is
   unchanged whether or not a page also loads `tokens.css`.
-- Fira Sans/Fira Mono's `.woff2` files are not shipped by this change (they live in the website repo, not
-  this one); `tokens.css` declares `@font-face` pointing at a path to be supplied later, documented as a
-  known gap rather than invented or fetched.
+- Fira Sans (400/500/600/700) and Fira Mono (400) `.woff2` files ship in `surfaces/design/fonts/`, unmodified
+  from the upstream mozilla/Fira tag 4.202, with the SIL OFL 1.1 licence text and a `PROVENANCE.json`
+  (source URLs, sha256) next to them (issue #329). Each surface's `tokens.css` copy reaches them through a
+  `fonts/` link written by the generator.
 - `docs/instance-format.md` gets one additive line for the `look/` subdirectory.
 - Not every existing hard-coded palette is retrofitted by this ADR: `stage/stage.py`'s own inline `STYLE`
   block (its own palette, matching none of the fixed token values) is a separate, larger surface and is
@@ -52,6 +53,6 @@ surface code.
   one design change, and nothing catches a new hard-coded colour.
 - A JSON-only token file with CSS written by hand from it: doubles the maintenance surface the generator is
   meant to remove, and drifts the moment one of the two is edited without the other.
-- Ship the font binaries into this public repo now: provenance/licence of "the website repo's" exact files
-  was not verified as part of this change; shipping them without that check risks shipping the wrong file
-  under the wrong licence text into a public repository.
+- Ship the font binaries into this public repo in the first change: provenance/licence of "the website repo's"
+  exact files was not verified then. Resolved by issue #329, which ships the upstream files with licence text
+  and checksums.

@@ -60,13 +60,10 @@ themes:
       danger: "#ff8a80"
 
 type:
-  # Fira Sans / Fira Mono (SIL OFL) ship as .woff2 "files from the website
-  # repo" per issue #172 -- this is cothinker-public, not the website
-  # repo, so the font binaries are not present here (checked: no .woff2
-  # under this repo's tree). tokens.css emits @font-face rules that point
-  # at font-path below; a deployment supplies the actual files there. This
-  # gap is deliberate, not a silent omission -- see ADR 0023 and the PR
-  # summary.
+  # Fira Sans / Fira Mono (SIL OFL 1.1) ship as .woff2 in
+  # surfaces/design/fonts/ (source and checksums: PROVENANCE.json there).
+  # tokens.css emits @font-face rules for Sans 400/500/600/700 and Mono 400
+  # that point at font-path below, relative to each tokens.css copy.
   font-sans: "Fira Sans"
   font-mono: "Fira Mono"
   font-path: "fonts/"
