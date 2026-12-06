@@ -1,6 +1,6 @@
 # ADR 0023: Design tokens — one token file, generated CSS, the CoThinker default look
 
-- **Status:** accepted
+- **Status:** accepted, amended by ADR 0033
 - **Date:** 2026-11-24
 
 ## Context

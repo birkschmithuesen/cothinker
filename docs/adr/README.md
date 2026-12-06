@@ -33,7 +33,7 @@ an entry number of the 2026-11-20 concept-round decision log, or a decision (D1,
 | [0020](0020-host-names-and-paths-of-a-deployment.md) | Host names and paths of a deployment | accepted, amended by ADR 0021, ADR 0027 |
 | [0021](0021-meeting-page-without-the-stage.md) | Meeting page without the stage | accepted |
 | [0022](0022-four-test-levels-tests-live-with-the-code.md) | Four test levels, and tests live with the code they test | accepted, amended by ADR 0025 |
-| [0023](0023-design-tokens.md) | Design tokens — one token file, generated CSS, the CoThinker default look | accepted |
+| [0023](0023-design-tokens.md) | Design tokens — one token file, generated CSS, the CoThinker default look | accepted, amended by ADR 0033 |
 | [0024](0024-call-window.md) | Call window replaces the instant wake-word cut | accepted |
 | [0025](0025-level-4-tests-what-a-real-participant-hits.md) | Level-4 acceptance tests what a real participant hits | proposed |
 | [0026](0026-level-2-orders-under-lanes.md) | Level-2 orders under `--lanes` run as orders turns on the serial worker | proposed |
@@ -42,3 +42,4 @@ an entry number of the 2026-11-20 concept-round decision log, or a decision (D1,
 | [0029](0029-block-instances-one-package-several-entries.md) | Block instances: one package, several template entries | proposed |
 | [0032](0032-screens-block-and-surface.md) | Screens — a free output channel into the room | proposed |
 | [0031](0031-continuous-call-lane-and-meet-dev.md) | Continuous call-lane mode, and the `meet_dev` surface | proposed |
+| [0033](0033-dark-default-look-light-theme.md) | The dark look is the default, the light look is a theme | proposed |

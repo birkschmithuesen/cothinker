@@ -10,9 +10,9 @@ The External Display surface: view intents from the room runtime rendered as a w
 
 ## Fonts
 
-`static/tokens.css` names `fonts/fira-sans-{400,500,600,700}.woff2` and `fonts/fira-mono-400.woff2`;
+`static/tokens.css` names `fonts/archivo-{400,500,600}-{latin,latin-ext}.woff2`, `fonts/fira-sans-{400,500,600,700}.woff2` and `fonts/fira-mono-400.woff2`;
 the server answers them at `/wall|floor|room/static/fonts/<name>.woff2` from its `font_dir`,
-which is `surfaces/design/fonts/` by default (the shipped Fira files, ADR 0023).
+which is `surfaces/design/fonts/` by default (the shipped Archivo and Fira files, ADR 0023, ADR 0033).
 `scripts/build-floor-demo.py` copies them into the demo bundle.
 
 ## Object symbols (instance option)
