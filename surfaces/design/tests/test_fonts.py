@@ -108,7 +108,7 @@ def test_archivo_is_shipped_with_licence_and_provenance():
 
 def test_adr_0023_is_accepted():
     adr = (REPO_ROOT / "docs/adr/0023-design-tokens.md").read_text(encoding="utf-8")
-    assert "- **Status:** accepted" in adr
+    assert "- **Status:** accepted" in adr  # "accepted, amended by ADR 0033" still starts so
     readme = (REPO_ROOT / "docs/adr/README.md").read_text(encoding="utf-8")
     row = next(line for line in readme.splitlines() if "0023-design-tokens.md" in line)
-    assert row.rstrip().endswith("| accepted |")
+    assert "| accepted" in row
