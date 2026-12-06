@@ -59,3 +59,15 @@ def test_broken_example_fails_with_the_outside_contract_path_reason(tmp_path):
         if not check.passed and "redoc" in check.reason
     ]
     assert path_failures, [c.to_dict() for c in report.checks]
+
+
+def test_the_intent_wait_has_headroom_for_a_loaded_runner():
+    """The wait is a bound on a condition (all intents arrived), not a pace.
+
+    A short bound failed once on a loaded CI runner with "only 18 of 21
+    intents arrived"; the loop exits as soon as every intent is in, so a
+    generous bound costs nothing on a healthy run.
+    """
+    from surfaces.contract import check
+
+    assert check.EVENT_TIMEOUT_S >= 45.0

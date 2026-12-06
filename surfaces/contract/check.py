@@ -35,7 +35,7 @@ VIEWPORT = {"width": 1920, "height": 1080}
 # outside the contract.
 CONTRACT_PATHS = {"/snapshot", "/actions", "/events", "/docs", "/openapi.json"}
 
-EVENT_TIMEOUT_S = 10.0
+EVENT_TIMEOUT_S = 60.0
 DOM_SETTLE_S = 0.3
 
 
