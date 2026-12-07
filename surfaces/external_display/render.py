@@ -764,7 +764,8 @@ class WallState:
         payload. A theme keeps only member terms shown on the wall and is dropped without any;
         its anchor is the members' mean position."""
         p = _dict(payload)
-        shown = set(self._table_terms.get(nn, []))
+        # shown = holding a slot; a queued (over-cap) term is not on the wall as a node
+        shown = {t for t in self._table_terms.get(nn, []) if self.terms[t].slot is not None}
         themes: list[dict] = []
         for th in p.get("themes") if isinstance(p.get("themes"), list) else []:
             if not isinstance(th, dict) or not isinstance(th.get("id"), str) \

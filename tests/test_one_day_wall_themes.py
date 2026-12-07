@@ -67,3 +67,22 @@ def test_malformed_payload_reads_as_no_themes():
     wall = WallState(default_layout())
     g = _group(wall.update([_terms("lantern"), _table(), _vi("themes:01", "graph", "junk")], now_ms=1))
     assert g["themes"] == [] and g["theme_contrasts"] == []
+
+
+def test_a_theme_member_over_the_term_cap_is_not_in_a_theme_and_a_theme_of_such_members_is_dropped():
+    from surfaces.external_display.layout import GROUP_TERM_CAP
+    labels = [f"word{i:02d}" for i in range(GROUP_TERM_CAP + 1)]
+    wall = WallState(default_layout())
+    plain = wall.update([_terms(*labels), _table()], now_ms=1)
+    (queued,) = [t["label"] for t in plain["terms"] if t["slot"] is None]   # the one over the cap
+    assert _group(plain)["over_cap"] == 1
+    kept = labels[0] if labels[0] != queued else labels[1]
+    themes = {"themes": [{"id": "01-a", "name": "Mixed", "term_ids": [kept, queued]},
+                         {"id": "01-b", "name": "Queued only", "term_ids": [queued]}],
+              "contrasts": [{"a": kept, "b": queued}]}
+    state = wall.update([_terms(*labels), _table(), _vi("themes:01", "graph", themes)], now_ms=2)
+    g = _group(state)
+    by_label = {t["label"]: t["id"] for t in state["terms"]}
+    assert [th["id"] for th in g["themes"]] == ["01-a"]                # "01-b" has no shown member
+    assert g["themes"][0]["term_ids"] == [by_label[kept]]
+    assert g["theme_contrasts"] == []
