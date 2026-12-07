@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 from shared import instance as instance_mod
-from surfaces.inscribe_workshop.seats import load_object_icons, load_seat_roles
+from surfaces.inscribe_workshop.seats import load_seat_roles
 
 REPO = Path(__file__).resolve().parents[1]
 EXAMPLE = REPO / "instances" / "example-workshop"
@@ -22,11 +22,10 @@ def test_example_roles_fill_all_five_seats_with_invented_names():
     assert len({r["given"] for r in roles.values()}) == 5
 
 
-def test_example_object_icons_cover_every_role_object():
-    inst = _instance()
-    icons = load_object_icons(inst)
-    for role in load_seat_roles(inst, "en").values():
-        assert icons.get(role["object"]), role["object"]
+def test_example_ships_no_object_icon_mapping_without_icon_files():
+    # the example instance stays plain: a mapping would name icon files it does not ship
+    assert not (EXAMPLE / "content" / "object_icons.json").exists()
+    assert not (EXAMPLE / "content" / "external-display" / "icons").exists()
 
 
 def test_intro_round_config_carries_the_same_roster_as_the_content_file():
@@ -35,7 +34,7 @@ def test_intro_round_config_carries_the_same_roster_as_the_content_file():
     cfg = inst.block_config("intro-round")
     assert cfg["persons"] == ["P1", "P2", "P3", "P4", "P5"]    # one per seat, in seat order
     assert cfg["roles"] == content
-    assert cfg["icons"] == load_object_icons(inst)
+    assert set(cfg["icons"]) == {r["object"] for r in cfg["roles"]}
     for role in cfg["roles"]:           # what the role cards and the introduction round show
         assert role["bio"] and role["story"] and role["points"]
 
