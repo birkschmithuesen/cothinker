@@ -10,7 +10,9 @@ tabs (issue #347), read-only, from the group's room intents via
 heading, a hint, one `<details>` per phase, only the current one open."""
 from __future__ import annotations
 
+import hashlib
 import html
+from pathlib import Path
 from typing import Callable, Sequence
 
 from shared.phases import PhaseSpec
@@ -101,3 +103,26 @@ def workbench_html(group_id: str, phases: Sequence[PhaseSpec], current: str, lan
             f'{body}</details>')
     return (f'<div class="wb"><h2 class="wb-title">{e(group_id)}</h2>'
             f'<p class="wb-hint">{e(text["hint"])}</p>{"".join(blocks)}</div>')
+
+
+def script_html(group_id: str, language: str, intents: Sequence[ViewIntent],
+                artefact_dir: Path) -> str:
+    text = page.page_text(language)["script"]
+    files = progress.script_of(intents, lambda n: (artefact_dir / n).is_file())
+    md = [f for f in files if f.format == "md"]
+    chosen = next((f for f in md if f.language == language), md[0] if md else None)
+    content = f'<h2 class="tb-title">{e(text["heading"].format(title=group_id))}</h2>'
+    if chosen is None:
+        content += f'<p class="tb-empty">{e(text["empty"])}</p>'
+    else:
+        body = page.card_markdown((artefact_dir / chosen.name).read_text(encoding="utf-8"))
+        links = "".join(f'<li><a href="files/{e(f.name, quote=True)}">{e(f.name)}</a></li>'
+                        for f in files)
+        content += (f'<div class="tb-text">{body}</div>'
+                    f'<h3>{e(text["downloads"])}</h3><ul class="tb-downloads">{links}</ul>')
+        scenes = ((progress.piece_of(intents) or {}).get("scenes")) or []
+        if scenes:
+            content += (f'<h3>{e(text["scenes"])}</h3><ol class="tb-scenes">'
+                        + "".join(f"<li>{e(s.get('title', ''))}</li>" for s in scenes) + "</ol>")
+    stamp = hashlib.sha256(content.encode("utf-8")).hexdigest()[:16]
+    return f'<div class="tb" data-stempel="{stamp}">{content}</div>'

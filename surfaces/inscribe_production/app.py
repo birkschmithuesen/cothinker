@@ -240,6 +240,12 @@ def create_app(host: SessionHost, *, template_dir: Path | str | None = None,
             group.group_id, runtime.cfg.template.phases, runtime.phases.current().id,
             group.language, view.visible_intents(), lambda n: (artefact_dir / n).is_file())
 
+    def script_body(group: Group, view: GroupView) -> str:
+        view.sync()
+        artefact_dir = Path(group.runtime.cfg.session_dir) / "artefacts"
+        return workbench.script_html(group.group_id, group.language,
+                                     view.visible_intents(), artefact_dir)
+
     def phase_entries(group: Group) -> list[page.PhaseEntry]:
         runtime = group.runtime
         return page.phase_entries(runtime.cfg.template.phases,
@@ -255,7 +261,8 @@ def create_app(host: SessionHost, *, template_dir: Path | str | None = None,
         view = view_of(group)
         return html_response(page.group_page(
             group.group_id, group.language, phase_entries(group), chat_view(group, view),
-            cothinker_html(group, view), workbench_html=workbench_body(group, view)))
+            cothinker_html(group, view), workbench_html=workbench_body(group, view),
+            script_html=script_body(group, view)))
 
     @group_pages.get("/chat", response_class=HTMLResponse)
     def chat_page(group: Group = Depends(group_of)):
@@ -276,6 +283,8 @@ def create_app(host: SessionHost, *, template_dir: Path | str | None = None,
         if name == "stand":
             group_view = view_of(group)
             return html_response(workbench_body(group, group_view))
+        if name == "textbuch":
+            return html_response(script_body(group, view_of(group)))
         raise HTTPException(status_code=404, detail="not found")
 
     @group_pages.get("/extensions/{ext_id}/{filename}")

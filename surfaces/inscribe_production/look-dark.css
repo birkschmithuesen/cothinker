@@ -49,3 +49,11 @@
                 padding: .5rem .75rem; }
 .wb-findings { margin: .5rem 0 0; padding-left: 1.25rem; }
 .wb-findings q { color: var(--text-leise); }
+
+.tb { padding: 1rem; color: var(--text); font-family: var(--schrift-lesen); }
+.tb-title { margin: 0 0 .5rem; }
+.tb-empty { color: var(--text-leise); margin: .25rem 0; }
+.tb-text { background: var(--grund-2); border: 1px solid var(--linie);
+           border-radius: var(--radius); padding: .5rem .75rem; margin: 0 0 1rem; }
+.tb-downloads, .tb-scenes { margin: .5rem 0 1rem; padding-left: 1.25rem; }
+.tb-downloads a { color: var(--signal); }

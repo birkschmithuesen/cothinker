@@ -1,0 +1,72 @@
+# CoThinker — InScribe production surface: the Script tab
+# Copyright (C) 2026 the CoThinker contributors
+#
+# This program is free software: you can redistribute it and/or modify it
+# under the terms of the GNU Affero General Public License, version 3.
+# It is provided WITHOUT ANY WARRANTY. See LICENSE.
+"""python3 -m pytest -q surfaces/inscribe_production/tests/test_script_tab.py"""
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+from surfaces.inscribe_production import app as app_module
+from surfaces.inscribe_production import fixture
+
+PHASES = ["terms", "questions", "interviews", "frame", "selection", "cards", "script"]
+TOKEN = "tok-a"
+EMPTY = "No scene yet — the play will be here as soon as there is one."
+
+
+@pytest.fixture
+def setup(make_host):
+    host = make_host()
+    group = host.start_group("group-a", TOKEN, language="en")
+    return TestClient(app_module.create_app(host)), group, fixture.load()["group-a"]
+
+
+def _at(client, group, data, phase):
+    client.post(f"/g/{TOKEN}/chat/phase", json={"confirmed": True, "phase": phase})
+    fixture.seed(group, phase, data)
+    r = client.get(f"/g/{TOKEN}/parts/textbuch")
+    assert r.status_code == 200
+    return r.text
+
+
+def _stamp(body):
+    return re.search(r'data-stempel="([0-9a-f]{16})"', body).group(1)
+
+
+@pytest.mark.parametrize("phase", PHASES[:-1])
+def test_script_tab_is_empty_before_the_script_phase(setup, phase):
+    client, group, data = setup
+    body = _at(client, group, data, phase)
+    assert "group-a — rehearsal view" in body and EMPTY in body
+
+
+def test_script_tab_shows_the_text_and_the_download(setup):
+    client, group, data = setup
+    body = _at(client, group, data, "script")
+    assert EMPTY not in body
+    assert "The boat is late again." in body
+    assert 'href="files/script-en.md"' in body
+    assert "Arrival" in body                   # scene overview from the piece
+
+
+def test_the_stamp_changes_with_the_content(setup):
+    client, group, data = setup
+    before = _stamp(_at(client, group, data, "script"))
+    path = Path(group.runtime.cfg.session_dir) / "artefacts" / "script-en.md"
+    path.write_text(data["script_md"] + "\n- ADA: One more line.\n", encoding="utf-8")
+    after = _stamp(client.get(f"/g/{TOKEN}/parts/textbuch").text)
+    assert before != after
+    assert _stamp(client.get(f"/g/{TOKEN}/parts/textbuch").text) == after
+
+
+def test_the_page_carries_the_script_body(setup):
+    client, _group, _data = setup
+    body = client.get(f"/g/{TOKEN}/").text
+    assert re.search(r'id="tab-textbuch"[^>]*hidden>\s*<div class="tb" data-stempel=', body)
