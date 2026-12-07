@@ -17,9 +17,10 @@ The audio routes (`audio`, `calibration`, `buffer`) connect the group's
 browser audio to the in-process STT session `audio.AudioHub` keeps per
 group (recognised finals reach `SessionHost.feed_final`); see `audio.py`.
 The need list (`bedarf`) of the previous application is not served, and
-the field-edit POST is not ported. The listen and interview buttons of the
-static page are still hidden and inert pending the listen-button redesign
-that will enable them from the client side.
+the field-edit POST is not ported. The page offers the listen and interview
+buttons per phase (`listen_offer.py`); `chat/interview` acts `start_interview` /
+`end_interview` on the interview-round block, whose recording state
+`chat/state` reports as `interviewmodus`.
 """
 from __future__ import annotations
 
@@ -38,17 +39,13 @@ from fastapi.responses import (FileResponse, HTMLResponse, JSONResponse,
 from shared.session_runtime import ARTEFACT_NAME, PHASE_BAR
 from shared.surface import UserAction
 
-from . import limits, page, workbench
+from . import limits, page, progress, workbench
 from .audio import AudioHub
 from .extensions import Extension, ExtensionSet, load_extensions
 from .group_view import GroupView
 from .listen_offer import ListenOffer, previous_application
 from .session_host import Group, SessionHost
 
-#: The tool the interview endpoint calls on behalf of the group, and its
-#: argument. The tool is provided by the interview-round block of the
-#: production format; without it the endpoint answers 409.
-INTERVIEW_TOOL = "interview_round"
 PERSON = "person"
 _PERSON = re.compile(r"^[A-Za-z0-9_-]{1,32}$")
 _LIST_ID = re.compile(r"^[A-Za-z0-9:_.-]{1,80}$")
@@ -350,14 +347,15 @@ def create_app(host: SessionHost, *, template_dir: Path | str | None = None,
         act(group, message["intent_id"], "choose", person_of(data), {"value": chosen})
         return accepted({"post_id": message_id})
 
+    #: chat/interview on/off -> the action the interview-round block (mode recording) takes
+    interview_actions = {True: "start_interview", False: "end_interview"}
+
     def interview(group: Group = Depends(guard(limits.BUCKET_MESSAGE)), data: dict = Depends(json_body)):
         on = data.get("an", data.get("on"))
         if not isinstance(on, bool):
             raise Refusal(400, texts_of(group)["chat"]["error_request"])
-        result = group.runtime.call_tool(INTERVIEW_TOOL, {"action": "start" if on else "end"})
-        if not result.get("ok"):
-            raise Refusal(409, str(result.get("error") or "interview tool failed"))
-        return accepted({"ok": True, "data": result.get("data", {})})
+        act(group, interview_actions[on], "tap", person_of(data), {})
+        return accepted({"ok": True})
 
     def audio(group: Group = Depends(guard(limits.BUCKET_UPLOAD)), pcm: bytes = Depends(raw_audio)):
         return accepted(audio_hub.handle_audio(group, pcm))
@@ -423,7 +421,8 @@ def create_app(host: SessionHost, *, template_dir: Path | str | None = None,
         answer.update(
             phase=number,
             platzhalter=page_placeholder(group),
-            segment_ms=page.SEGMENT_MS, nonce="", interviewmodus=False, tippt=False,
+            segment_ms=page.SEGMENT_MS, nonce="",
+            interviewmodus=progress.is_recording(view_of(group).visible_intents()), tippt=False,
             interview_knopf=offer.interview, diskussion_knopf=offer.discussion,
             mithoeren_ziel=offer.target,
             antworten={}, antworten_bezug={})

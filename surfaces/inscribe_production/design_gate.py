@@ -62,34 +62,6 @@ class FixtureEngine:
         self._closed.set()
 
 
-class _NoBlock:
-    """A block that does nothing -- except `interview-round`, which answers
-    the interview tool the listen button calls, so the click succeeds."""
-    api_version = 1
-
-    def __init__(self, block_id) -> None:
-        self.id = block_id
-
-    def tools(self):
-        if self.id != "interview-round":
-            return ()
-        from shared.modules import ToolSpec
-        return (ToolSpec(
-            name="interview_round", description="fixture: start or end an interview",
-            parameters={"type": "object", "properties": {"action": {"type": "string"}},
-                        "required": ["action"]},
-            fn=lambda action: {"ok": True, "data": {"action": action}}),)
-
-    def start(self, ctx, config) -> None:
-        pass
-
-    def on_event(self, ev):
-        return ()
-
-    def stop(self) -> None:
-        pass
-
-
 def declared() -> dict:
     return tomllib.loads(STATES_TOML.read_text(encoding="utf-8"))
 
@@ -118,13 +90,16 @@ class Gate:
         from shared import instance as shared_instance
         from surfaces.contract.check import _ServerThread
         from . import app as app_module
+        from . import fixture
         from .audio import AudioHub
         from .listen_offer import everywhere
         from .session_host import SessionHost
 
+        llm = fixture.FixtureLlm()
         host = SessionHost(data_root=self._directory / "data",
                            instance=shared_instance.load(REPO / "instances" / "example"),
-                           tool_url="http://127.0.0.1:9", log=lambda m: None, load=_NoBlock)
+                           tool_url="http://127.0.0.1:9", log=lambda m: None,
+                           load=fixture.fixture_loader(), llm_for=lambda package: llm)
         host.start_group("design-gate-group", TOKEN, language="en")
         hub = AudioHub(host, engine_factory=lambda speakers: FixtureEngine(), log=lambda m: None)
         app = app_module.create_app(host, audio_hub=hub, listen_offer=everywhere)

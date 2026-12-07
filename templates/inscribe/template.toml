@@ -278,6 +278,7 @@ summary_of = "interviews"
 id = "interview-round"
 format = "production"
 state_scope = "group"
+mode = "recording"
 [[blocks]]
 id = "dramaturgy-checks"
 format = "production"

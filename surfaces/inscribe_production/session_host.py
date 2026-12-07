@@ -23,6 +23,10 @@ into an event trace.
 from a group's own `link_token`: it is what lets the operator dashboard
 (`dashboard.py`) reach every group's data instead of one group's page.
 `groups()` is the registry snapshot that read-only consumer needs.
+
+`llm_for` gives a block its model by package id (`RuntimeConfig.llm_for`);
+the deployment decides it, tests pass a fake; without it `condense` traces
+`condense_no_llm` and the interview stays a raw transcript.
 """
 from __future__ import annotations
 
@@ -90,7 +94,9 @@ class SessionHost:
                  clock: Callable[[], float] = time.time,
                  log: Callable[[str], None] = print,
                  load: Callable[[str], Block] = load_block,
-                 operator_token: str | None = None) -> None:
+                 operator_token: str | None = None,
+                 llm_for: Callable[[str], object] | None = None) -> None:
+        self._llm_for = llm_for
         self.data_root = Path(data_root)
         self.instance = instance
         self.tool_url = tool_url
@@ -181,7 +187,8 @@ class SessionHost:
                 template=load_template(self.template_path, format=PRODUCTION_FORMAT),
                 session_dir=group_dir / SESSION_DIRNAME, instance=self.instance,
                 group_dir=group_dir, language=language, sink=sink,
-                trace=self._trace, clock=self._clock, log=self._log),
+                trace=self._trace, clock=self._clock, log=self._log,
+                llm_for=self._llm_for),
             surfaces=self._surfaces_for(group_id) if self._surfaces_for else (),
             load=self._load)
         runtime.start()

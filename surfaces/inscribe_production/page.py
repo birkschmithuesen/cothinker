@@ -452,7 +452,7 @@ class ChatView:
 def chat_body(chat: ChatView, text: Mapping[str, str], *, base: str = BASE,
               group_link: bool = True) -> str:
     """The chat panel: heading, history, typing line, the foot with the
-    input row and the (inert, audio is not served here) listen and interview
+    input row and the (shown per phase by the page script, see `listen_offer.py`) listen and interview
     controls. Same elements, ids and classes as the previous application."""
     e = html.escape
     bubbles = "\n".join(bubble_html(m, text["shortcut"], base) for m in chat.messages)
