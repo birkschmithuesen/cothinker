@@ -59,10 +59,8 @@ def _fail(msg: str) -> int:
 def _seat_others(room, nn: str, own_seat: int, phones: bool = True) -> None:
     """Log every seat but `own_seat` in with its microphone allowed (in-process phones that
     only listen; none when `phones` is false -- the desk page's own seat frames are the
-    seats), and tell the interview round that all five seats are present -- the table as a
-    seated room has it; `own_seat` is the page the driver opens itself."""
+    seats); `own_seat` is the page the driver opens itself."""
     from surfaces.inscribe_workshop.room import TABLE_SIZE, Connection
-    from shared.surface import UserAction
     table = room.table(nn)
     for seat in range(1, TABLE_SIZE + 1):
         if phones and seat != own_seat:
@@ -71,8 +69,6 @@ def _seat_others(room, nn: str, own_seat: int, phones: bool = True) -> None:
             table.on_text(conn, json.dumps({"type": "hello", "seat": seat,
                                             "device": f"design-gate-seat-{seat}"}))
             table.on_text(conn, json.dumps({"type": "mic_permission", "allowed": True}))
-        room.act_table(nn, UserAction("seat:presence", "tap", "operator",
-                                      {"seat": seat, "connected": True}, room.clock()))
 
 
 def setup_state(room, template, setup: dict, tables, base: str, attach=None) -> str:

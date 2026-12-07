@@ -1,6 +1,6 @@
 """`setup_state` (the design-gate launcher's state set-up) for the phone states that need a
-logged-in table: the other four seats connected with their microphone allowed, every seat
-present, and -- for the interview cue -- the first turn started once the driver's own phone
+logged-in table: the other four seats connected with their microphone allowed
+and -- for the interview cue -- the first turn started once the driver's own phone
 is attached (a phone that connects after the turn started is not sent it again)."""
 from __future__ import annotations
 
