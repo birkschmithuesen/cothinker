@@ -18,6 +18,10 @@ A speaker label seen for the first time in an `utterance` event becomes
 its own person id (no separate roster to resolve it against exists in
 this repository yet); a missing speaker label falls back to the tracker's
 own `ANONYMOUS` bucket, same as any other unmapped label.
+
+`talk:feedback` (kind `status`): while the room is in the feedback phase
+(config `feedback_phase`, default `8`), each seat's talk time off the speaker queue,
+`{seconds: {<nn>:P<k>: s}, average_seconds, participants}` (issue #344).
 """
 from __future__ import annotations
 
@@ -42,17 +46,23 @@ class SpeakingShareBlock:
         self._ctx: Optional[BlockContext] = None
         self._tracker: Optional[TalkShareTracker] = None
         self._room_talk = RoomTalkTime()
+        self._feedback_phase = "8"
+        self._in_feedback = False
+        self._last_talk: Optional[dict] = None
 
     def start(self, ctx: BlockContext, config: Mapping[str, object]) -> None:
         self._ctx = ctx
         throttle_s = config.get("throttle_s", DEFAULT_THROTTLE_S)
         self._tracker = TalkShareTracker({}, throttle_s=throttle_s)
+        self._feedback_phase = str(config.get("feedback_phase", "8"))
 
     def on_event(self, ev: CoreEvent) -> Sequence[CoreEvent]:
         if ev.kind == "utterance":
             self._on_utterance(ev)
         elif ev.kind == "block_output":
             self._on_block_output(ev)
+        elif ev.kind == "phase":
+            self._in_feedback = str(ev.payload.get("to") or "") == self._feedback_phase
         elif ev.kind == "tick":
             self._on_tick(ev)
         return ()
@@ -73,7 +83,24 @@ class SpeakingShareBlock:
             return
         self._room_talk.on_change(holder.get("before"), holder.get("after"), holder.get("at"))
 
+    def _emit_talk(self, now) -> None:
+        """The room's feedback talk time per seat (`RoomTalkTime`), for the phones' own-vs-
+        average bars; sent only when it changed."""
+        if not isinstance(now, (int, float)) or isinstance(now, bool):
+            return
+        people = sorted(self._room_talk.participants(()))
+        payload = {"seconds": {k: round(self._room_talk.seconds(k, now), 1) for k in people},
+                   "average_seconds": round(self._room_talk.average((), now), 1),
+                   "participants": len(people)}
+        if not people or payload == self._last_talk:
+            return
+        self._last_talk = payload
+        self._ctx.emit(ViewIntent(id="talk:feedback", block=self.id, kind="status",
+                                  audience="room", payload=payload))
+
     def _on_tick(self, ev: CoreEvent) -> None:
+        if self._in_feedback:
+            self._emit_talk(ev.payload.get("now"))
         event = self._tracker.maybe_emit(ev.payload.get("now"))
         if event is None:
             return
