@@ -16,6 +16,10 @@ Not produced, because the room does not expose them: per-table terms (`terms:<nn
 shows groups and persons but no term clouds), the speaking seat (`speaking`; no speaker
 highlight) and the explicit `released` flag (the feedback step stands for it).
 
+Three table block intents the wall draws are forwarded under table-scoped ids (`forward`):
+`graph:wall-themes` as `themes:<nn>`, `poster:<nn>` as is, `feedback-round:status` as
+`feedback:<nn>`.
+
 Use it as the board source: `ExternalDisplay(lambda: room_intents(room), layout)`.
 
 A display fed this way must not also be registered in `room.room_runtime.surfaces`. Reading
@@ -25,12 +29,26 @@ both, the lock order inverts and the two can deadlock."""
 from __future__ import annotations
 
 import contextlib
+import dataclasses
 from typing import Callable
 
 from shared.surface import ViewIntent
 
 SORT_STEPS = ("sort", "prologue", "feedback")
 PROLOGUE_STEPS = ("prologue", "feedback")
+
+# A table block's intent id -> its id on the wall board (`{nn}` is the table).
+FORWARD = {"graph:wall-themes": "themes:{nn}", "feedback-round:status": "feedback:{nn}"}
+
+
+def forward(nn: str, intent: ViewIntent) -> ViewIntent | None:
+    """Table `nn`'s own intent as the wall reads it, or None for one the wall does not draw."""
+    if intent.audience != "room":
+        return None
+    if intent.id == f"poster:{nn}":
+        return intent
+    target = FORWARD.get(intent.id)
+    return dataclasses.replace(intent, id=target.format(nn=nn)) if target else None
 
 
 def _intent(intent_id: str, payload: dict) -> ViewIntent:
@@ -79,4 +97,12 @@ def room_intents(room, log: Callable[[str], None] = lambda line: None) -> list[V
         intents.append(_intent(f"seats:{nn}", seats))
         intents.append(_intent(f"table:{nn}", table_state(
             step, past, bool(connected), roles, login)))
+        try:
+            runtime = table.runtime
+            with getattr(runtime, "_lock", None) or contextlib.nullcontext():
+                board = list(runtime.intents.current())
+        except Exception as e:  # noqa: BLE001 -- one broken table never blanks the wall
+            log(f"external display: table {nn} board skipped: {type(e).__name__}")
+            board = []
+        intents.extend(f for f in (forward(nn, i) for i in board) if f is not None)
     return intents
