@@ -641,3 +641,21 @@ def test_extension_js_and_css_are_referenced_and_served(tmp_path):
     # unknown extension id, is never served
     assert client.get("/g/link-token-a/extensions/workbench/extension.toml").status_code == 404
     assert client.get("/g/link-token-a/extensions/no-such-extension/x.js").status_code == 404
+
+
+# --- extension stylesheets read tokens only (ADR 0023, AGENTS.md rule 11) -----------
+
+EXTENSION_CSS = sorted((REPO / "templates" / "inscribe" / "extensions").glob("*/*.css"))
+LITERAL = re.compile(r"#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(")
+
+
+@pytest.mark.parametrize("path", EXTENSION_CSS, ids=lambda p: p.parent.name)
+def test_extension_stylesheets_write_no_colour_literal(path):
+    code = re.sub(r"/\*.*?\*/", "", path.read_text(encoding="utf-8"), flags=re.S)
+    assert not LITERAL.findall(code), path.name
+
+
+def test_authored_look_file_writes_no_colour_literal():
+    code = re.sub(r"/\*.*?\*/", "", (SURFACE / "look-dark.css").read_text(encoding="utf-8"),
+                  flags=re.S)
+    assert not LITERAL.findall(code)

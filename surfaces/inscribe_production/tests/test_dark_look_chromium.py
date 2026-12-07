@@ -72,3 +72,35 @@ def test_no_control_keeps_the_browser_default_look(chromium, group_server, viewp
     unreadable = [(c["name"], c["bg"], c["color"]) for c in controls
                   if c["bg"].startswith("rgb(") and _contrast(c["bg"], c["color"]) < 3]
     assert not unreadable, unreadable
+
+
+# -- the co-thinker tab: workbench bars ------------------------------------------
+
+def _put_workbench(group_server) -> None:
+    from shared.surface import ViewIntent
+    group_server.group.runtime.intents.put(ViewIntent(
+        id="piece:workbench", block="demo", kind="artefact", audience="room", payload={
+            "piece_summary": {"scenes": [
+                {"order": 1, "phase": "p1", "title": "Opening", "has_gap": False},
+                {"order": 2, "phase": "p1", "title": "Middle", "has_gap": True}]},
+            "stale": {"scenes": [2]}, "pending_count": 2}))
+
+
+@pytest.mark.parametrize("viewport", sorted(VIEWPORTS))
+def test_workbench_bars_are_readable_on_the_dark_page(chromium, group_server, viewport):
+    _put_workbench(group_server)
+    page = chromium.new_page(viewport={"width": VIEWPORTS[viewport][0],
+                                       "height": VIEWPORTS[viewport][1]})
+    try:
+        page.goto(group_server.group_url)
+        page.wait_for_selector(".workbench-scenes li", state="attached")
+        bars = page.evaluate(
+            "() => [...document.querySelectorAll('.workbench-scenes li')].map(el => {"
+            " const s = getComputedStyle(el); return {text: el.textContent,"
+            " bg: s.backgroundColor, color: s.color}; })")
+    finally:
+        page.close()
+    assert len(bars) == 2
+    for bar in bars:
+        assert bar["bg"].startswith("rgb("), bar
+        assert _contrast(bar["bg"], bar["color"]) >= 4.5, bar
