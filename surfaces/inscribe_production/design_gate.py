@@ -158,7 +158,11 @@ class Gate:
         page = context.new_page()
         page.goto(self.group_url)
         if tab == "cothinker":
-            page.locator('.tabs button[data-tab="buehne"], .tabs button:nth-child(2)').first.click()
+            # In the interview and script phases the page hides the CoThinker
+            # tab; the state then shows the tab-less phase view.
+            tab_button = page.locator('.tabs button[data-tab="buehne"], .tabs button:nth-child(2)').first
+            if tab_button.is_visible():
+                tab_button.click()
         elif tab == "listening":
             button = "#interview" if phase == INTERVIEW_PHASE else "#diskussion"
             page.locator(button).wait_for(state="visible", timeout=SETTLE_MS)

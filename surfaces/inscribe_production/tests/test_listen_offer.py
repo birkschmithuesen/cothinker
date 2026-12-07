@@ -70,3 +70,17 @@ def test_state_reports_the_offer_of_the_phase(tmp_path):
 def test_an_instance_can_offer_listening_in_every_phase(tmp_path, phase):
     state = _state_in(_client(tmp_path, listen_offer=everywhere), phase)
     assert state["diskussion_knopf"] or state["interview_knopf"]
+
+
+@pytest.mark.parametrize("number, target", [
+    (1, "diskussion"), (2, "diskussion"), (4, "brainstorm"),
+    (5, "diskussion"), (6, "diskussion"), (7, "diskussion"),
+])
+def test_everywhere_targets_the_discussion_of_the_phase(number, target):
+    offer = everywhere(number)
+    assert offer.discussion is True and offer.interview is False
+    assert offer.target == target
+
+
+def test_everywhere_offers_the_interview_button_in_the_interview_phase():
+    assert everywhere(3).interview is True and everywhere(3).discussion is False

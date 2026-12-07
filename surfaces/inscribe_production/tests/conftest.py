@@ -35,7 +35,9 @@ class NullBlock:
         pass
 
 
-@pytest.fixture(scope="session")
+# Module scope: the playwright context must be closed before other test
+# modules start their own sync_playwright (it cannot nest in a running loop).
+@pytest.fixture(scope="module")
 def chromium():
     sync_api = pytest.importorskip("playwright.sync_api")
     try:
