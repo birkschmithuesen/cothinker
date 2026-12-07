@@ -39,3 +39,15 @@ def test_talk_time_only_in_the_feedback_phase(tmp_path):
     block.on_event(CoreEvent("phase", {"to": "9"}))
     block.on_event(CoreEvent("tick", {"now": 50.0}))
     assert len(_talk(ctx)) == 1
+
+
+def test_talk_time_reads_the_runtime_tick_key_at(tmp_path):
+    # SessionRuntime.tick() dispatches {"at": clock()}, not {"now": ...}.
+    block = SpeakingShareBlock()
+    ctx = _Ctx(tmp_path)
+    block.start(ctx, {})
+    block.on_event(CoreEvent("block_output", {"holder": {"before": None, "after": "01:P1", "at": 0.0}}))
+    block.on_event(CoreEvent("phase", {"to": "8"}))
+    block.on_event(CoreEvent("tick", {"at": 25.0}))
+    (intent,) = _talk(ctx)
+    assert intent.payload["seconds"] == {"01:P1": 25.0}

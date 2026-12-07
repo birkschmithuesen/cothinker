@@ -100,7 +100,7 @@ class SpeakingShareBlock:
 
     def _on_tick(self, ev: CoreEvent) -> None:
         if self._in_feedback:
-            self._emit_talk(ev.payload.get("now"))
+            self._emit_talk(ev.payload.get("now", ev.payload.get("at")))
         event = self._tracker.maybe_emit(ev.payload.get("now"))
         if event is None:
             return
