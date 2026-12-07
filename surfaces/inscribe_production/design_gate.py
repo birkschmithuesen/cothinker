@@ -7,11 +7,15 @@
 """Sets up the declared design states of `states.toml` for rendering.
 
     python3 -m surfaces.inscribe_production.design_gate STATE [OUT.png] [--viewport mobile|laptop]
+    python3 -m surfaces.inscribe_production.design_gate --all OUT_DIR --viewport mobile|laptop
 
-serves a fixture group (no real blocks, no Speechmatics key), brings the
-page to STATE and writes a screenshot; without OUT it prints the page URL
-and keeps serving. A `group-<phase>-<tab>` state moves the group to the
-phase and opens the tab; a `-listening` state also clicks the listen button
+serves two fixture groups and the progress monitor (no real blocks, no
+Speechmatics key), brings the page to STATE and writes a screenshot; without
+OUT it prints the page URLs and keeps serving. `--all` writes every declared
+state to OUT_DIR/<state>__<viewport>.png. A `group-<phase>-<tab>` state moves
+the group to the phase and opens the tab; `dashboard-<phase>` shows the
+monitor with the groups at that phase and the next; `dashboard-ticker` the
+ticker; a `-listening` state also clicks the listen button
 a group would click.
 
 The listen buttons need a microphone. Chromium is started with a fake
@@ -34,6 +38,10 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 STATES_TOML = Path(__file__).resolve().parent / "states.toml"
 TOKEN = "design-gate"
+TOKEN_B = "design-gate-b"
+OPERATOR_TOKEN = "design-gate-operator"
+GROUP_TABS = ("chat", "workbench", "script", "cothinker", "listening")
+TAB_BUTTON = {"workbench": "stand", "script": "textbuch", "cothinker": "buehne"}
 CHROMIUM_ARGS = ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"]
 INTERVIEW_PHASE = "interviews"
 SETTLE_MS = 15000
@@ -66,12 +74,17 @@ def declared() -> dict:
     return tomllib.loads(STATES_TOML.read_text(encoding="utf-8"))
 
 
-def parse_state(state: str) -> tuple[str, str]:
-    """`group-<phase>-<tab>` -> (phase id, tab); anything else is refused."""
-    if state not in declared()["states"] or not state.startswith("group-"):
-        raise ValueError(f"not a declared group-page state: {state!r}")
+def parse_state(state: str) -> tuple[str, str | None, str | None]:
+    """`group-<phase>-<tab>`, `dashboard-<phase>` or `dashboard-ticker`;
+    anything undeclared is refused."""
+    if state not in declared()["states"]:
+        raise ValueError(f"not a declared state: {state!r}")
+    if state == "dashboard-ticker":
+        return "ticker", None, None
+    if state.startswith("dashboard-"):
+        return "dashboard", state.split("-", 1)[1], None
     _, phase, tab = state.split("-", 2)
-    return phase, tab
+    return "group", phase, tab
 
 
 def launch_chromium(playwright):
@@ -79,18 +92,23 @@ def launch_chromium(playwright):
 
 
 class Gate:
-    """A running fixture surface: `with Gate(directory) as gate`."""
+    """Running fixture servers: `with Gate(directory) as gate`. Two groups
+    on the group page's server (`base`), the monitor on its own
+    (`monitor_base`)."""
 
     def __init__(self, directory: Path | str) -> None:
         self._directory = Path(directory)
-        self._server = None
+        self._servers: list = []
         self.base = ""
+        self.monitor_base = ""
+        self.groups: dict = {}
+        self.data: dict = {}
 
     def __enter__(self) -> "Gate":
         from shared import instance as shared_instance
         from surfaces.contract.check import _ServerThread
         from . import app as app_module
-        from . import fixture
+        from . import dashboard, fixture
         from .audio import AudioHub
         from .listen_offer import everywhere
         from .session_host import SessionHost
@@ -99,59 +117,102 @@ class Gate:
         host = SessionHost(data_root=self._directory / "data",
                            instance=shared_instance.load(REPO / "instances" / "example"),
                            tool_url="http://127.0.0.1:9", log=lambda m: None,
+                           operator_token=OPERATOR_TOKEN,
                            load=fixture.fixture_loader(), llm_for=lambda package: llm)
-        host.start_group("design-gate-group", TOKEN, language="en")
+        self.groups = {
+            "group-a": host.start_group("group-a", TOKEN, language="en"),
+            "group-b": host.start_group("group-b", TOKEN_B, language="en"),
+        }
+        self.data = fixture.load()
         hub = AudioHub(host, engine_factory=lambda speakers: FixtureEngine(), log=lambda m: None)
-        app = app_module.create_app(host, audio_hub=hub, listen_offer=everywhere)
-        self._server = _ServerThread(app)
-        self.base = self._server.start()
+        group_server = _ServerThread(app_module.create_app(host, audio_hub=hub, listen_offer=everywhere))
+        self.base = group_server.start()
+        self._servers.append(group_server)
+        monitor_server = _ServerThread(dashboard.create_app(host))
+        self.monitor_base = monitor_server.start()
+        self._servers.append(monitor_server)
         return self
 
     def __exit__(self, *exc) -> None:
-        self._server.stop()
+        for server in self._servers:
+            server.stop()
+        self._servers.clear()
 
     @property
     def group_url(self) -> str:
         return f"{self.base}/g/{TOKEN}/"
 
-    def _goto_phase(self, phase: str) -> None:
+    @property
+    def monitor_url(self) -> str:
+        return f"{self.monitor_base}/dashboard/{OPERATOR_TOKEN}"
+
+    def _goto_phase(self, token: str, phase: str) -> None:
         request = urllib.request.Request(
-            f"{self.group_url}chat/phase", method="POST",
+            f"{self.base}/g/{token}/chat/phase", method="POST",
             data=json.dumps({"confirmed": True, "phase": phase}).encode(),
             headers={"Content-Type": "application/json"})
         with urllib.request.urlopen(request, timeout=5):
             pass
 
+    def _at(self, group_id: str, token: str, phase: str) -> None:
+        from . import fixture
+        self._goto_phase(token, phase)
+        fixture.seed(self.groups[group_id], phase, self.data[group_id])
+
     def render(self, browser, state: str, viewport: str):
         """A page of `browser` showing `state` at the declared `viewport`;
         the caller closes it."""
-        phase, tab = parse_state(state)
+        from . import fixture
+        family, phase, tab = parse_state(state)
         size = declared()["viewports"][viewport]
-        self._goto_phase(phase)
         context = browser.new_context(viewport={"width": size["width"], "height": size["height"]},
                                       permissions=["microphone"])
         page = context.new_page()
+        if family == "ticker":
+            for group_id, group in self.groups.items():
+                fixture.seed_notes(group, self.data[group_id]["notes"])
+            page.goto(f"{self.monitor_url}/ticker")
+            return page
+        if family == "dashboard":
+            ids = [p.id for p in self.groups["group-a"].runtime.cfg.template.phases]
+            self._at("group-a", TOKEN, phase)
+            self._at("group-b", TOKEN_B, ids[(ids.index(phase) + 1) % len(ids)])
+            page.goto(self.monitor_url)
+            return page
+        self._at("group-a", TOKEN, phase)
         page.goto(self.group_url)
-        if tab == "cothinker":
+        if tab in TAB_BUTTON:
             # In the interview and script phases the page hides the CoThinker
-            # tab; the state then shows the tab-less phase view.
-            tab_button = page.locator('.tabs button[data-tab="buehne"], .tabs button:nth-child(2)').first
-            if tab_button.is_visible():
-                tab_button.click()
-        elif tab == "listening":
-            button = "#interview" if phase == INTERVIEW_PHASE else "#diskussion"
-            page.locator(button).wait_for(state="visible", timeout=SETTLE_MS)
-            page.locator(button).click()
-            page.wait_for_selector(f'{button}[data-laeuft="1"]', timeout=SETTLE_MS)
+            # tab; that state then shows the tab-less phase view.
+            button = page.locator(f'.tabs button[data-tab="{TAB_BUTTON[tab]}"]')
+            if button.is_visible():
+                button.click()
+        elif tab in ("listening", "paused"):
+            target = "#interview" if phase == INTERVIEW_PHASE else "#diskussion"
+            page.locator(target).wait_for(state="visible", timeout=SETTLE_MS)
+            page.locator(target).click()
+            page.wait_for_selector(f'{target}[data-laeuft="1"]', timeout=SETTLE_MS)
+            if tab == "paused":
+                page.click("#interview-pause")
+                page.wait_for_selector('#interview[data-pausiert="1"]', timeout=SETTLE_MS)
         return page
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("state")
+    parser.add_argument("state", nargs="?")
     parser.add_argument("out", nargs="?", type=Path)
+    parser.add_argument("--all", type=Path, metavar="OUT_DIR", dest="all_dir")
     parser.add_argument("--viewport", default="mobile", choices=sorted(declared()["viewports"]))
     args = parser.parse_args(argv)
+    if args.all_dir is not None:
+        if args.state is not None or args.out is not None:
+            print("--all takes no state", file=sys.stderr)
+            return 2
+        return _render_all(args.all_dir, args.viewport)
+    if args.state is None:
+        print("a state or --all is required", file=sys.stderr)
+        return 2
     try:
         parse_state(args.state)
     except ValueError as exc:
@@ -161,6 +222,7 @@ def main(argv: list[str] | None = None) -> int:
     with tempfile.TemporaryDirectory() as directory, Gate(directory) as gate:
         if args.out is None:
             print(gate.group_url)
+            print(gate.monitor_url)
             input("serving; press Enter to stop")
             return 0
         with sync_playwright() as playwright:
@@ -169,6 +231,22 @@ def main(argv: list[str] | None = None) -> int:
             page.screenshot(path=str(args.out))
             browser.close()
     print(f"wrote {args.out}")
+    return 0
+
+
+def _render_all(out_dir: Path, viewport: str) -> int:
+    from playwright.sync_api import sync_playwright
+    out_dir.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory() as directory, Gate(directory) as gate:
+        with sync_playwright() as playwright:
+            browser = launch_chromium(playwright)
+            for state in declared()["states"]:
+                page = gate.render(browser, state, viewport)
+                path = out_dir / f"{state}__{viewport}.png"
+                page.screenshot(path=str(path))
+                page.context.close()
+                print(f"wrote {path}")
+            browser.close()
     return 0
 
 

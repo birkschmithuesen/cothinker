@@ -1,0 +1,68 @@
+# CoThinker — InScribe production surface: the design-gate launcher
+# Copyright (C) 2026 the CoThinker contributors
+#
+# This program is free software: you can redistribute it and/or modify it
+# under the terms of the GNU Affero General Public License, version 3.
+# It is provided WITHOUT ANY WARRANTY. See LICENSE.
+"""python3 -m pytest -q surfaces/inscribe_production/tests/test_design_gate.py"""
+from __future__ import annotations
+
+import threading
+
+import pytest
+
+from surfaces.inscribe_production import design_gate
+
+
+@pytest.mark.parametrize("state,parsed", [
+    ("group-terms-chat", ("group", "terms", "chat")),
+    ("group-interviews-paused", ("group", "interviews", "paused")),
+    ("group-cards-workbench", ("group", "cards", "workbench")),
+    ("dashboard-frame", ("dashboard", "frame", None)),
+    ("dashboard-ticker", ("ticker", None, None)),
+])
+def test_parse_state_accepts_every_family(state, parsed):
+    assert design_gate.parse_state(state) == parsed
+
+
+@pytest.mark.parametrize("state", ["dashboard", "group-terms-paused", "group-nowhere-chat", "other"])
+def test_parse_state_refuses_undeclared_states(state):
+    with pytest.raises(ValueError):
+        design_gate.parse_state(state)
+
+
+def test_main_refuses_an_unknown_state():
+    assert design_gate.main(["nothing-here", "out.png"]) == 2
+
+
+@pytest.mark.parametrize("state,selector", [
+    ("group-cards-workbench", '#tab-stand:not([hidden]) details.wb-phase[open][data-phase="6"]'),
+    ("group-script-script", "#tab-textbuch:not([hidden]) .tb-text"),
+    ("group-interviews-paused", '#interview[data-pausiert="1"]'),
+    ("dashboard-interviews", '.monitor-card[data-group="group-b"][data-act="4"]'),
+    ("dashboard-ticker", "article.ticker-new"),
+])
+def test_one_state_of_each_family_renders(chromium, tmp_path, state, selector):
+    with design_gate.Gate(tmp_path) as gate:
+        page = gate.render(chromium, state, "mobile")
+        try:
+            page.wait_for_selector(selector, timeout=design_gate.SETTLE_MS)
+        finally:
+            page.context.close()
+
+
+def test_all_writes_every_state(tmp_path, monkeypatch):
+    # `main` starts its own Playwright, which cannot run in the thread of the
+    # shared `chromium` fixture's session; it runs in a thread of its own.
+    pytest.importorskip("playwright.sync_api")
+    monkeypatch.setattr(design_gate, "declared", lambda: {
+        "states": ["group-terms-chat", "dashboard-terms"],
+        "viewports": {"mobile": {"width": 390, "height": 844}}})
+    result = []
+    worker = threading.Thread(target=lambda: result.append(
+        design_gate.main(["--all", str(tmp_path / "out"), "--viewport", "mobile"])))
+    worker.start()
+    worker.join()
+    assert result == [0]
+    assert sorted(p.name for p in (tmp_path / "out").iterdir()) == [
+        "dashboard-terms__mobile.png", "group-terms-chat__mobile.png"]

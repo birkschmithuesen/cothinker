@@ -7,45 +7,67 @@
 #
 # Convention of tools/design_gate/: `states` is the list of state names a
 # reference image may bind to (a reference naming anything else fails to
-# load). One state per production phase and per tab of the combined group
-# page: `group-<phase>-chat` and `group-<phase>-cothinker`; plus, since
-# issue #80, `group-<phase>-listening` -- the group's audio controls while
-# the group's discussion or an interview is being listened to. The phase
-# ids are those of the production format in templates/inscribe/
+# load). Five tab states per production phase of the combined group page:
+# `group-<phase>-chat`, `-workbench`, `-script`, `-cothinker` and
+# `-listening` (since issue #80, the group's audio controls while its
+# discussion or an interview is being listened to); plus
+# `group-interviews-paused`, an interview that is listened to and paused.
+# The phase ids are those of the production format in templates/inscribe/
 # template.toml; the test keeps both lists in step.
+#
+# The per-group progress monitor has one state per phase,
+# `dashboard-<phase>` (two example groups, the second one phase ahead of
+# the first), and `dashboard-ticker` is its ticker page. The single
+# `dashboard` state is gone.
 #
 # Every state is rendered at both viewports below (the `device` key of a
 # reference entry names one of them). No reference images are committed
 # yet, so every state is design debt until a Design-Signoff commit adds
 # them.
-#
-# `dashboard` and `dashboard-ticker` (issue #110) are the operator
-# dashboard's two pages, declared the same way but outside the per-phase
-# group-page pattern above: the dashboard shows every group at once, not
-# one phase of one group.
 states = [
   "group-terms-chat",
+  "group-terms-workbench",
+  "group-terms-script",
   "group-terms-cothinker",
   "group-terms-listening",
   "group-questions-chat",
+  "group-questions-workbench",
+  "group-questions-script",
   "group-questions-cothinker",
   "group-questions-listening",
   "group-interviews-chat",
+  "group-interviews-workbench",
+  "group-interviews-script",
   "group-interviews-cothinker",
   "group-interviews-listening",
+  "group-interviews-paused",
   "group-frame-chat",
+  "group-frame-workbench",
+  "group-frame-script",
   "group-frame-cothinker",
   "group-frame-listening",
   "group-selection-chat",
+  "group-selection-workbench",
+  "group-selection-script",
   "group-selection-cothinker",
   "group-selection-listening",
   "group-cards-chat",
+  "group-cards-workbench",
+  "group-cards-script",
   "group-cards-cothinker",
   "group-cards-listening",
   "group-script-chat",
+  "group-script-workbench",
+  "group-script-script",
   "group-script-cothinker",
   "group-script-listening",
-  "dashboard",
+  "dashboard-terms",
+  "dashboard-questions",
+  "dashboard-interviews",
+  "dashboard-frame",
+  "dashboard-selection",
+  "dashboard-cards",
+  "dashboard-script",
   "dashboard-ticker",
 ]
 

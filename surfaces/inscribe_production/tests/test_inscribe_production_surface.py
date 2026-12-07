@@ -40,7 +40,7 @@ SCRUB_MARKERS = {
 }
 PLACEHOLDER = re.compile(r"__[A-Z][A-Z_]*__")
 FORMAT_FIELD = re.compile(r"(?<!\{)\{([a-z_]+)\}(?!\})")
-TABS = ("chat", "cothinker", "listening")
+TABS = ("chat", "workbench", "script", "cothinker", "listening")
 VIEWPORTS = ("mobile", "laptop")
 
 
@@ -104,16 +104,18 @@ def _production_phase_ids() -> list[str]:
 
 
 def test_states_toml_declares_every_phase_state():
-    """The design gate's state list holds a chat, a co-thinker and a
-    listening state for every production phase of the template (and
-    nothing else), and both viewports are declared."""
+    """The design gate's state list holds five group states per production
+    phase of the template (chat, workbench, script, co-thinker, listening),
+    the paused interview state, one monitor state per phase and the ticker
+    (and nothing else), and both viewports are declared."""
     phases = _production_phase_ids()
     assert phases, "template declares no production phases"
 
     expected = {f"group-{phase}-{tab}" for phase in phases for tab in TABS}
-    # the operator dashboard's two pages (issue #110): declared in the same
-    # file, outside the per-phase group-page pattern this test otherwise checks
-    expected |= {"dashboard", "dashboard-ticker"}
+    expected |= {"group-interviews-paused"}
+    expected |= {f"dashboard-{phase}" for phase in phases}
+    expected |= {"dashboard-ticker"}
+    assert len(expected) == 44
     declared = reference_diff.load_states(SURFACE / "states.toml")
     assert declared == expected
 
