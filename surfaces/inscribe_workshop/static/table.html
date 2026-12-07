@@ -162,7 +162,10 @@
   #timer { font-size: 48px; text-align: center; margin: 8px 0; }
   #timer[data-overrun] { font-weight: bold; }
   #next[data-locked] { opacity: .6; }
-  #now-name, #combined-now-name { font-size: 32px; margin: 8px 0; }
+  /* A seat panel on the table desk is ~250px wide: the heading shrinks with it and wraps between
+     words, never inside one (the page-wide overflow-wrap: anywhere would split "Introduction"). */
+  #now-name, #combined-now-name { font-size: clamp(20px, 9vw, 32px); margin: 8px 0;
+    overflow-wrap: normal; word-break: keep-all; hyphens: none; }
   #mic-speaker { font-size: 32px; min-height: 1.2em; margin: 8px 0; }
   #actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   #wake-video { position: fixed; bottom: 0; right: 0; width: 1px; height: 1px; opacity: .01; pointer-events: none; }

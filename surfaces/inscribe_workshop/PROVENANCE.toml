@@ -137,7 +137,7 @@ note = "comments scrubbed of internal references"
 
 [[file]]
 path = "surfaces/inscribe_workshop/static/table.html"
-sha256 = "a60a7e505e1a81b54e8a7c629ea03f1104e15de2bf084b117488e1343a9a4ca6"
+sha256 = "505ef2e3acf3c209640a2bb01be411d3cb0b0cd8d203896772b40129dbdca8c5"
 reviewed = true
 note = "page structure unchanged; comments scrubbed of internal references; the logo text is a generic default"
 
@@ -203,7 +203,7 @@ note = "comments scrubbed of internal references; instance name removed"
 
 [[file]]
 path = "surfaces/inscribe_workshop/static/desk.js"
-sha256 = "b00a7d46c4ff2c6c85cc3888d643f8543cb319b11ea289d7b022152c8f67df21"
+sha256 = "4e5ee3c4c532a2781e8f5a0429eedc8a8d90b5b38025b70c0f3afc9d51272438"
 reviewed = true
 note = "comments scrubbed of internal references"
 

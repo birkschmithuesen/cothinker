@@ -300,7 +300,7 @@ function connectLive() {
     try { ev = JSON.parse(m.data); } catch (e) { return; }
     if (!ev || typeof ev !== "object") return;
     if (typeof ev.seq === "number") lastSeq = ev.seq;
-    if (ev.type === "step" && typeof ev.step === "string") lastStep = ev.step;
+    if (ev.type === "step") lastStep = typeof ev.step === "string" ? ev.step : null;   // null: the interview
     if (ev.type === "questions") lastQuestions = ev;
     if (ev.type === "turn") {
       lastTurn = ev;
