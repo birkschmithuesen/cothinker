@@ -149,7 +149,16 @@ class Gate:
     def monitor_url(self) -> str:
         return f"{self.monitor_base}/dashboard/{OPERATOR_TOKEN}"
 
+    def _post(self, token: str, route: str, body: dict) -> None:
+        request = urllib.request.Request(
+            f"{self.base}/g/{token}/{route}", method="POST", data=json.dumps(body).encode(),
+            headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(request, timeout=5):
+            pass
+
     def _goto_phase(self, token: str, phase: str) -> None:
+        # An interview a previous state left open would lock the listen button.
+        self._post(token, "chat/interview", {"an": False})
         request = urllib.request.Request(
             f"{self.base}/g/{token}/chat/phase", method="POST",
             data=json.dumps({"confirmed": True, "phase": phase}).encode(),

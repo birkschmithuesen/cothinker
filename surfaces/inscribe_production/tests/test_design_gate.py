@@ -75,3 +75,15 @@ def test_gate_moves_phases_beyond_the_message_rate_limit(tmp_path):
     with design_gate.Gate(tmp_path) as gate:
         for _ in range(limits.MESSAGES_PER_MINUTE + 5):
             gate._goto_phase(design_gate.TOKEN, "terms")
+
+
+def test_an_interview_left_open_by_one_state_does_not_lock_the_next(chromium, tmp_path):
+    # `group-interviews-paused` starts an interview on the server; the state
+    # rendered next must not inherit it (the listen button would be locked).
+    with design_gate.Gate(tmp_path) as gate:
+        gate.render(chromium, "group-interviews-paused", "mobile").context.close()
+        page = gate.render(chromium, "group-frame-listening", "mobile")
+        try:
+            page.wait_for_selector('#diskussion[data-laeuft="1"]', timeout=design_gate.SETTLE_MS)
+        finally:
+            page.context.close()
