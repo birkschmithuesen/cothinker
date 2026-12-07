@@ -60,6 +60,10 @@ ROOM_MODE = "room:mode"
 SPEAK_QUEUE = "queue:room"
 THEMES_PREFIX = "themes:"
 POSTER_PREFIX = "poster:"
+
+# A poster without its own size: the page only uses the ratio (`posterFitSize`), so these
+# stand for a 3:4 portrait, not for pixels.
+POSTER_FALLBACK_W, POSTER_FALLBACK_H = 3, 4
 FEEDBACK_PREFIX = "feedback:"
 
 # Same one-way ordering for the hint line and the master timer key.
@@ -86,6 +90,25 @@ def _intent(intents: Iterable[ViewIntent], intent_id: str) -> Optional[ViewInten
         if intent.id == intent_id:
             found = intent
     return found
+
+
+def _positive_int(value) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and value > 0
+
+
+def poster_view(nn: str, payload) -> Optional[dict]:
+    """The poster block's offer as the wall draws it, or None for no usable offer. `src` is
+    the wall's own poster route; the page appends its token as `&t=`."""
+    p = _dict(payload)
+    if not isinstance(p.get("artefact"), str) or not p["artefact"]:
+        return None
+    version = p["version"] if _positive_int(p.get("version")) else 1
+    w, h = p.get("w"), p.get("h")
+    if not (_positive_int(w) and _positive_int(h)):
+        w, h = POSTER_FALLBACK_W, POSTER_FALLBACK_H
+    title = p.get("title") if isinstance(p.get("title"), str) else ""
+    return {"src": f"/wall/poster/{nn}?v={version}", "w": w, "h": h, "version": version,
+            "title": title}
 
 
 def _dict(value) -> dict:
@@ -657,7 +680,7 @@ class WallState:
     def _build_groups(self, tables: list[str], angles: dict, homes: dict, table_steps: dict,
                       roles: dict, now: int, prologue: dict, speaking: dict, logins: dict,
                       seats: dict, role_finding: dict, feedback_mode: bool,
-                      themes_in: dict) -> list[dict]:
+                      themes_in: dict, posters_in: dict) -> list[dict]:
         groups = []
         for nn in tables:
             angle = angles.get(nn, 0.0) % 360.0
@@ -681,8 +704,8 @@ class WallState:
             if extra is not None and not feedback_mode:
                 group.update(extra)
             if not feedback_mode:
-                # the feedback round's wall has no names, no speaker highlight and no posters
-                group["poster"] = None
+                # the feedback round's wall has no names and no speaker highlight; its posters ride feedback_wall
+                group["poster"] = poster_view(nn, posters_in[nn]) if nn in posters_in else None
                 group["persons"] = self._build_persons(
                     nn, gu, roles.get(nn) or {}, now, logins.get(nn) or {},
                     connected=seat_login_persons(seats.get(nn) or {}), seats=circle_seats,
@@ -777,6 +800,7 @@ class WallState:
         terms_in = _by_prefix(intents, "terms:")
         table_in = {nn: _dict(p) for nn, p in _by_prefix(intents, "table:").items()}
         themes_in = _by_prefix(intents, THEMES_PREFIX)
+        posters_in = _by_prefix(intents, POSTER_PREFIX)
         all_tables = sorted(set(seats_in) | set(terms_in) | set(table_in))
 
         seats = {nn: _dict(seats_in.get(nn)) for nn in all_tables}
@@ -858,7 +882,7 @@ class WallState:
         self._place_terms(tables, roles, seats, angles)
         groups = self._build_groups(tables, angles, homes, table_steps, roles, now_ms, prologue,
                                     speaking, logins, seats, role_finding, feedback_mode,
-                                    themes_in)
+                                    themes_in, posters_in)
 
         if self.room_state == ROOM_STATE_START and (workshop_step > 0 or any(logged_in.values())
                                                       or room_started):

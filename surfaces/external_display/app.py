@@ -10,6 +10,7 @@ Pages (token `?t=` required; a wrong or missing token is the same plain 404 as a
 path): `/wall`, `/floor`, `/room`. `/wall?view=timer` and `/wall?view=graph` show a meeting's
 timer or graph instead of the workshop wall. Their polls, from the room runtime's intents:
 `/wall/state.json`, `/wall/layout.json`, `/wall/cue.json`, `/wall/room_mode.json`, `/wall/projection.json`,
+`/wall/poster/<nn>` (a table's composed poster PNG, 404 until it exists),
 `/floor/seats.json`, and empty-object stand-ins for the desk-driven `/wall/control.json`,
 `/wall/seat_qr_gate.json`, `/wall/room-look.json`. `POST /wall/start?t=...` is the operator's
 start: it becomes a `UserAction` on `room:start`.
@@ -43,7 +44,7 @@ VENDOR_ASSET = re.compile(r"^cytoscape\.min\.js\Z")
 ICON_ASSET = re.compile(r"^(?:icon-)?([a-z0-9-]+)\.svg\Z")
 CTYPE = {"html": "text/html; charset=utf-8", "js": "text/javascript; charset=utf-8",
          "css": "text/css; charset=utf-8", "woff2": "font/woff2", "svg": "image/svg+xml",
-         "json": "application/json"}
+         "json": "application/json", "png": "image/png"}
 PROJECTION_VIEWS = ("timer", "graph")
 
 _log = logging.getLogger("external_display")
@@ -176,6 +177,13 @@ def create_router(display: ExternalDisplay, *, token: str, instance=None,
     @router.get("/room")
     def room(request: Request) -> Response:
         return _file(static_dir / "room.html", "html") if allowed(request) else _not_found()
+
+    @router.get("/wall/poster/{nn}")
+    def wall_poster(nn: str, request: Request) -> Response:
+        if not allowed(request):
+            return _not_found()
+        data = display.poster_bytes(nn)
+        return _bytes(data, CTYPE["png"]) if data else _not_found()
 
     polls = {
         "/wall/state.json": display.wall_state,

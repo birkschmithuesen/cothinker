@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import threading
 import time
 from collections import deque
@@ -57,6 +58,7 @@ class ExternalDisplay:
     def __init__(self, board_source, layout: Layout, *, roles: Iterable = (),
                  object_icons: Optional[dict] = None,
                  colours: Optional[Mapping[str, str]] = None,
+                 poster_source: Optional[Callable[[str], Optional[bytes]]] = None,
                  on_action: Callable[[UserAction], None] | None = None,
                  clock: Callable[[], float] = time.time,
                  log: Callable[[str], None] = _log.warning) -> None:
@@ -67,6 +69,7 @@ class ExternalDisplay:
         self._clock = clock
         self._log = log
         self._colours = dict(colours or {})
+        self._poster_source = poster_source
         self._on_action = on_action
         self._lock = threading.RLock()
         self._rendered: list[ViewIntent] = []
@@ -160,6 +163,18 @@ class ExternalDisplay:
     def page_layout(self) -> dict:
         """The room the pages lay themselves out in (`Layout.page_geometry`)."""
         return self.layout.page_geometry()
+
+    def poster_bytes(self, nn: str) -> Optional[bytes]:
+        """Table `nn`'s composed poster PNG from the poster source, None when there is none
+        (or no source, or a source that fails)."""
+        if self._poster_source is None or not re.fullmatch(r"\d{2}", nn or ""):
+            return None
+        try:
+            data = self._poster_source(nn)
+        except Exception as e:  # noqa: BLE001 -- a broken source is a missing poster
+            self._log(f"external display: poster {nn} unreadable: {type(e).__name__}")
+            return None
+        return data if isinstance(data, bytes) and data else None
 
     def room_mode(self) -> dict:
         with self._lock:

@@ -355,7 +355,13 @@ class Room:
         for nn in tables:
             self.tables[nn] = Table(self, nn, table_languages.get(nn, language))
         self.display = display_mod.attach(
-            self.room_runtime, instance, board_source=lambda: room_source.room_intents(self))
+            self.room_runtime, instance, board_source=lambda: room_source.room_intents(self),
+            poster_source=self._poster_for)
+
+    def _poster_for(self, nn: str) -> bytes | None:
+        """The wall's poster source: a table's composed poster, None for an unknown table."""
+        table = self.tables.get(nn)
+        return table.poster_bytes() if table is not None else None
 
     # --- access --------------------------------------------------------------
     def table(self, nn: str) -> Table:
