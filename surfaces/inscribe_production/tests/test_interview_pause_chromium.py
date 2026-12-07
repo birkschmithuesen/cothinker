@@ -11,6 +11,8 @@ import pytest
 
 from surfaces.inscribe_production import app as app_module
 from surfaces.inscribe_production import fixture
+from surfaces.inscribe_production.audio import AudioHub
+from surfaces.inscribe_production.design_gate import FixtureEngine
 from surfaces.inscribe_production.tests.conftest import TOKEN, GroupServer
 
 WAIT = 15000
@@ -24,7 +26,10 @@ def group_server(make_host):
 
     host = make_host(load=fixture.fixture_loader(), llm_for=lambda package: fixture.FixtureLlm())
     group = host.start_group("group-a", TOKEN, language="en")
-    server = _ServerThread(app_module.create_app(host, stream_idle_s=0.1, stream_tick_s=0.01))
+    # An engine of our own: the default hub reads SPEECHMATICS_API_KEY and answers the
+    # phone's upload with a 500 without it, which would hold the closing command back.
+    hub = AudioHub(host, engine_factory=lambda speakers: FixtureEngine(), log=lambda m: None)
+    server = _ServerThread(app_module.create_app(host, audio_hub=hub, stream_idle_s=0.1, stream_tick_s=0.01))
     yield GroupServer(server.start(), host, group)
     server.stop()
 
