@@ -23,13 +23,14 @@ generated image (ported from the previous one-day application's
   read back through `ctx.session_dir`) gets its title strip composed on
   (`compose_poster`) and is written as `poster-<nn>.png`.
 
-`phase` events gate when the poster is actually *offered*: composing may
-finish before the table's results are released (phase cue `9`, "Closing"),
-and the previous application never showed an unreleased table's poster.
-Once both the poster exists and cue `9` is reached, `ctx.emit` carries a
-`ViewIntent(id="poster:<nn>", kind="artefact")` the phone and the wall both
-read -- `<nn>` is the table id, taken from `ctx.session_dir.name` (the
-table's own session directory, `<run>/tables/<nn>`, same path every
+`phase` events gate when composing may start (cue `6`, "Prologue"). The poster is offered as
+soon as it is written: composing starts only from a table's final prologue, so a composed poster
+is a finished group, and the wall shows it in place of the group's dot from then on (the
+reference run of the original build did so at cue 6). Publishing to guests is the release
+block's own operator action, not this block's. `ctx.emit` carries a
+`ViewIntent(id="poster:<nn>", kind="artefact")`, payload `{"artefact", "title", "w", "h",
+"version"}`, the phone and the wall both read -- `<nn>` is the table id, taken from
+`ctx.session_dir.name` (the table's own session directory, `<run>/tables/<nn>`, same path every
 table-scoped block gets).
 
 No title/motif/image backend is chosen here (out of scope, same posture as
@@ -53,7 +54,6 @@ from shared.surface import ViewIntent
 REPO = Path(__file__).resolve().parents[2]
 
 CUE_COMPOSE = "6"       # "Prologue": the table's results become available
-CUE_RELEASE = "9"       # "Closing": the table's results are released
 
 POSTER_W = 768
 POSTER_H = 1088
@@ -313,7 +313,6 @@ class PosterBlock:
         self._title_prompt = ""
         self._motif_prompt = ""
         self._eligible = False
-        self._released = False
         self._version = 0
         self._pending_ref: Optional[str] = None
         self._title: Optional[str] = None
@@ -355,10 +354,6 @@ class PosterBlock:
         to = payload.get("to")
         if to == CUE_COMPOSE:
             self._eligible = True
-        elif to == CUE_RELEASE:
-            self._released = True
-            if self._poster_name is not None:
-                self._offer()
         return ()
 
     def _start_compose(self, prologue: Mapping) -> Sequence[CoreEvent]:
@@ -406,14 +401,14 @@ class PosterBlock:
         poster_name = f"poster-{self._nn()}.png"
         self._ctx.artefact_bytes(poster_name, poster_bytes)
         self._poster_name = poster_name
-        if self._released:
-            self._offer()
+        self._offer()
 
     def _offer(self) -> None:
         nn = self._nn()
         self._ctx.emit(ViewIntent(
             id=f"poster:{nn}", block=self.id, kind="artefact", audience="room",
-            payload={"artefact": self._poster_name, "title": self._title or ""}))
+            payload={"artefact": self._poster_name, "title": self._title or "",
+                     "w": self._width, "h": self._height, "version": self._version}))
 
 
 def make_block() -> PosterBlock:

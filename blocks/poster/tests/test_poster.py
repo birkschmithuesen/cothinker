@@ -135,15 +135,16 @@ def test_poster_waits_for_image(tmp_path):
     out2 = block.on_event(CoreEvent("block_output", {"image": {"ref": ref, "artefact": name}}))
     assert out2 == ()
     assert list(artefacts) == ["poster-01.png"]
-    assert emitted == []                    # composed, but cue 9 (release) has not fired yet
-
-    out3 = block.on_event(CoreEvent("phase", {"to": "9"}))
-    assert out3 == ()
-    assert len(emitted) == 1
+    assert len(emitted) == 1                # offered at once: the group is finished
     intent = emitted[0]
     assert intent.id == "poster:01"
     assert intent.kind == "artefact"
-    assert intent.payload == {"artefact": "poster-01.png", "title": TITLE_REPLY}
+    assert intent.payload == {"artefact": "poster-01.png", "title": TITLE_REPLY,
+                              "w": 768, "h": 1088, "version": 1}
+
+    # Cue 9 offers nothing new (guest publication is the release block's own action).
+    assert block.on_event(CoreEvent("phase", {"to": "9"})) == ()
+    assert len(emitted) == 1
 
 
 def test_poster_route_serves_artefact(tmp_path):
