@@ -825,6 +825,7 @@ class WallState:
         for i, (a_nn, a_slug, _a) in enumerate(entries):
             for b_nn, b_slug, _b in entries[i + 1:]:
                 a, b = f"f{a_nn}_{a_slug}", f"f{b_nn}_{b_slug}"
+                # a_nn == b_nn is a guard: slugs are de-duplicated per table, so it never fires today
                 if a_slug != b_slug or a_nn == b_nn:
                     continue
                 if degree.get(a, 0) >= cap or degree.get(b, 0) >= cap:

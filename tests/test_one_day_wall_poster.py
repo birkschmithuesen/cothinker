@@ -47,3 +47,17 @@ def test_wall_poster_route():
     assert client.get("/wall/poster/ab?t=tok").status_code == 404
     plain = ExternalDisplay(lambda: [], default_layout())
     assert TestClient(create_app(plain, token="tok")).get("/wall/poster/01?t=tok").status_code == 404
+
+
+def test_wall_poster_route_serves_only_two_digit_table_numbers():
+    asked: list[str] = []
+
+    def anything(nn):
+        asked.append(nn)
+        return PNG
+    client = TestClient(create_app(ExternalDisplay(lambda: [], default_layout(),
+                                                   poster_source=anything), token="tok"))
+    assert client.get("/wall/poster/01?t=tok").status_code == 200
+    for bad in ("1", "001", "ab", "1a", "a1"):
+        assert client.get(f"/wall/poster/{bad}?t=tok").status_code == 404, bad
+    assert asked == ["01"]
