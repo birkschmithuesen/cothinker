@@ -56,15 +56,16 @@ def _fail(msg: str) -> int:
     return 2
 
 
-def _seat_others(room, nn: str, own_seat: int) -> None:
+def _seat_others(room, nn: str, own_seat: int, phones: bool = True) -> None:
     """Log every seat but `own_seat` in with its microphone allowed (in-process phones that
-    only listen), and tell the interview round that all five seats are present -- the table
-    as a seated room has it; `own_seat` is the page the driver opens itself."""
+    only listen; none when `phones` is false -- the desk page's own seat frames are the
+    seats), and tell the interview round that all five seats are present -- the table as a
+    seated room has it; `own_seat` is the page the driver opens itself."""
     from surfaces.inscribe_workshop.room import TABLE_SIZE, Connection
     from shared.surface import UserAction
     table = room.table(nn)
     for seat in range(1, TABLE_SIZE + 1):
-        if seat != own_seat:
+        if phones and seat != own_seat:
             conn = Connection(lambda line: True)
             table.connect(conn)
             table.on_text(conn, json.dumps({"type": "hello", "seat": seat,
@@ -76,11 +77,13 @@ def _seat_others(room, nn: str, own_seat: int) -> None:
 
 def setup_state(room, template, setup: dict, tables, base: str, attach=None) -> str:
     """Advance a fresh room to `setup`'s cue, play the instance's fixture scenario up to it
-    (when the instance ships one), and return the URL of the state's page. `others` seats the
-    rest of the table first and then calls `attach(url)`: the driver's own phone joins while
+    (when the instance ships one), and return the URL of the state's page. `others = "connected"`
+    seats the rest of the table with in-process phones, `"desk"` leaves the seats to the desk
+    page's own frames; either way the table is present and the driver then calls `attach(url)`: the driver's own phone joins while
     the room is still at its first cue, as a real one does at login -- the role cards and
     the interview turn go only to phones connected when they are sent, and are not sent
-    again to one that connects later. `turn = "start"` starts the interview's first turn."""
+    again to one that connects later. `turn = "start"` starts the interview's first turn, `"answer"` also has the asker pick
+    the first question card."""
     from shared.surface import UserAction
     from surfaces.external_display import scenario as scenario_mod
     from surfaces.inscribe_workshop import scenario_play
@@ -93,8 +96,8 @@ def setup_state(room, template, setup: dict, tables, base: str, attach=None) -> 
         url = f"{base}/desk?t={room.token_for(nn)}#{fragment}"
     else:
         url = seat_url(base, nn, room.token_for(nn), setup["seat"])
-    if setup.get("others") == "connected":
-        _seat_others(room, nn, setup["seat"])
+    if setup.get("others") in ("connected", "desk"):
+        _seat_others(room, nn, setup["seat"], phones=setup["others"] == "connected")
         if attach is not None:
             attach(url)
     ids = [p.id for p in template.phases]
@@ -103,9 +106,15 @@ def setup_state(room, template, setup: dict, tables, base: str, attach=None) -> 
     scen = scenario_mod.load(room.instance)
     if scen is not None:
         scenario_play.play(room, scen, setup["phase"])
-    if setup.get("turn") == "start":
+    if setup.get("turn") in ("start", "answer"):
         room.act_table(nn, UserAction("turn:control", "tap", "operator", {"op": "start"},
                                       room.clock()))
+    if setup.get("turn") == "answer":
+        # the asker picks the first card of the round just opened: the interviewee answers
+        shown = room.table(nn).runtime.get("interview-round")._turns.flow.round.payload()
+        room.act_table(nn, UserAction("questions:round", "tap", "operator",
+                                      {"op": "pick", "question_id": shown["question_id"],
+                                       "option_id": shown["options"][0]["id"]}, room.clock()))
     return url
 
 

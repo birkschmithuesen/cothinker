@@ -101,3 +101,21 @@ def test_the_login_state_taps_allow_for_the_microphone(tmp_path):
 def test_chromium_is_launched_with_a_fake_microphone():
     assert "--use-fake-ui-for-media-stream" in tool.CHROMIUM_ARGS
     assert "--use-fake-device-for-media-stream" in tool.CHROMIUM_ARGS
+
+
+def test_a_desk_state_is_drawn_at_the_desk_size_and_opened_once(tmp_path):
+    seen: list = []
+
+    @contextmanager
+    def fake():
+        class B:
+            def new_page(self, viewport):
+                seen.append(viewport)
+                return _Page(seen)
+        yield B()
+
+    out = tool.render_states(tmp_path, REPO / "instances" / "example-workshop", ["desk-3", "phone-5"],
+                             wait_ms=0, browser_factory=fake)
+    assert [p.name for p in out] == ["phone-5.png", "desk-3.png"]       # the order of states.toml
+    assert {"width": 1280, "height": 800} in seen and {"width": 390, "height": 844} in seen
+    assert len([s for s in seen if isinstance(s, str) and "/desk" in s]) == 1

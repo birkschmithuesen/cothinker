@@ -4,7 +4,8 @@
 # This program is free software: you can redistribute it and/or modify it
 # under the terms of the GNU Affero General Public License, version 3.
 # It is provided WITHOUT ANY WARRANTY. See LICENSE.
-"""Render the phone states of `surfaces/inscribe_workshop/states.toml` (seat views only) to
+"""Render the phone and table-desk states of `surfaces/inscribe_workshop/states.toml` (the overview
+desk states `god-*` have signed-off references and are not drawn here) to
 PNGs and a contact sheet, against the example instance and its fixture scenario. Run by the
 reviewer, never by the test suite (headless Chromium is not a test dependency).
 
@@ -27,6 +28,7 @@ REPO = Path(__file__).resolve().parents[2]
 DEFAULT_INSTANCE = REPO / "instances" / "example-workshop"
 STATES = REPO / "surfaces" / "inscribe_workshop" / "states.toml"
 VIEWPORT = {"width": 390, "height": 844}
+DESK_VIEWPORT = {"width": 1280, "height": 800}
 TOKEN = "example-phone-token"
 TABLES = ["01", "02", "03"]
 
@@ -83,7 +85,7 @@ def render_states(out_dir: Path, instance_dir: Path | None, states: list[str] | 
     from surfaces.inscribe_workshop.room import Room
 
     data = tomllib.loads(STATES.read_text(encoding="utf-8"))
-    wanted = [s for s in data["states"] if s.startswith("phone-") and (not states or s in states)]
+    wanted = [s for s in data["states"] if s.startswith(("phone-", "desk-")) and (not states or s in states)]
     instance = instance_mod.load(instance_dir) if instance_dir else None
     template = load_template(REPO / "templates" / TEMPLATE_NAME / "template.toml", TEMPLATE_FORMAT)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -104,7 +106,7 @@ def render_states(out_dir: Path, instance_dir: Path | None, states: list[str] | 
                         threading.Thread(target=server.run, daemon=True).start()
                         while not server.started:
                             time.sleep(0.05)
-                    page = browser.new_page(viewport=dict(VIEWPORT))
+                    page = browser.new_page(viewport=dict(DESK_VIEWPORT if state.startswith("desk-") else VIEWPORT))
                     opened: list[str] = []
 
                     def attach(url: str, page=page, opened=opened) -> None:
