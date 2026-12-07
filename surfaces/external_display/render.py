@@ -22,6 +22,12 @@ the runtime hands to a surface. Pure: no files, no sockets, no clock (the caller
 - `room:start` (status): `{"at": ms}`, the operator's explicit start.
 - `room:mode` (status): `{"mode": "transition", "label_key": ..., "colour": ...}`.
 - `queue:room` (queue): the speaker queue, shown as the room's speak queue.
+- `themes:<nn>` (graph): the wall-themes block's round result, `{"themes": [{"id", "name",
+  "term_ids"}], "contrasts": [{"a", "b", ...}]}`; `term_ids` are the table's own term ids (the
+  ids its `terms:<nn>` entries carry). Forwarded by `room_source.forward`.
+- `poster:<nn>` (artefact): the poster block's offer, `{"artefact", "title", "w"?, "h"?,
+  "version"?}`.
+- `feedback:<nn>` (status): the feedback round's `{"active", "round", "seats", "keywords"}`.
 
 Groups stand at their fixed wall positions from the layout (no ring drift); a term named
 at several tables keeps its own copy at each table."""
@@ -52,6 +58,9 @@ PHASE_BAR = "phase:bar"
 ROOM_START = "room:start"
 ROOM_MODE = "room:mode"
 SPEAK_QUEUE = "queue:room"
+THEMES_PREFIX = "themes:"
+POSTER_PREFIX = "poster:"
+FEEDBACK_PREFIX = "feedback:"
 
 # Same one-way ordering for the hint line and the master timer key.
 WALL_HINT_RANK = {"": -1, "roleFinding": 0, "introduce": 1, "interview": 2, "sort": 3,
@@ -402,6 +411,15 @@ def speak_queue_view(payload) -> Optional[dict]:
                            if i is not None]}
 
 
+def _circular_mean_u(us: Sequence[float]) -> float:
+    """The mean of positions on the wrap-around strip (u in [0, 1))."""
+    x = sum(math.cos(2.0 * math.pi * u) for u in us)
+    y = sum(math.sin(2.0 * math.pi * u) for u in us)
+    if not us or (abs(x) < 1e-12 and abs(y) < 1e-12):
+        return us[0] if us else 0.0
+    return (math.atan2(y, x) / (2.0 * math.pi)) % 1.0
+
+
 def person_pos(group_u: float, i: int, n: int) -> tuple[float, float]:
     """A person's node on a ring around the group's point, evenly spaced among the `n`
     persons shown there; an anchor the page's own overlap pass refines."""
@@ -478,6 +496,9 @@ class WallState:
         self.grid_hidden_for_time_travel = False
         self._by_hub: dict[tuple, str] = {}
         self._table_terms: dict[str, list] = {}
+        self._themes_sig: dict[str, tuple] = {}
+        self._themes_version: dict[str, int] = {}
+        self._group_themes_now: dict[str, list] = {}
         self._table_term_set: dict[str, set] = {}
         self._table_slots: dict[str, dict] = {}
         self._table_queue: dict[str, list] = {}
@@ -635,7 +656,8 @@ class WallState:
 
     def _build_groups(self, tables: list[str], angles: dict, homes: dict, table_steps: dict,
                       roles: dict, now: int, prologue: dict, speaking: dict, logins: dict,
-                      seats: dict, role_finding: dict, feedback_mode: bool) -> list[dict]:
+                      seats: dict, role_finding: dict, feedback_mode: bool,
+                      themes_in: dict) -> list[dict]:
         groups = []
         for nn in tables:
             angle = angles.get(nn, 0.0) % 360.0
@@ -655,6 +677,9 @@ class WallState:
                 "login_line": table_login_line_visible(role_finding.get(nn),
                                                        self.grid_hidden_for_time_travel),
             }
+            extra = self._group_themes(nn, themes_in[nn]) if nn in themes_in else None
+            if extra is not None and not feedback_mode:
+                group.update(extra)
             if not feedback_mode:
                 # the feedback round's wall has no names, no speaker highlight and no posters
                 group["poster"] = None
@@ -686,6 +711,51 @@ class WallState:
         links.sort(key=lambda link: (link["a"], link["b"]))
         return links
 
+    def _wall_id(self, nn: str, hub) -> Optional[str]:
+        """A table's own term id (or words) as its wall term id; None when not on the wall."""
+        if not isinstance(hub, str) or not hub.strip():
+            return None
+        return self._by_hub.get((nn, hub)) or self._by_hub.get((nn, hub.strip().lower()))
+
+    def _group_themes(self, nn: str, payload) -> dict:
+        """`themes`, `theme_contrasts`, `themes_version` of group `nn` from its `themes:<nn>`
+        payload. A theme keeps only member terms shown on the wall and is dropped without any;
+        its anchor is the members' mean position."""
+        p = _dict(payload)
+        shown = set(self._table_terms.get(nn, []))
+        themes: list[dict] = []
+        for th in p.get("themes") if isinstance(p.get("themes"), list) else []:
+            if not isinstance(th, dict) or not isinstance(th.get("id"), str) \
+                    or not isinstance(th.get("name"), str) or not th["name"].strip():
+                continue
+            ids: list[str] = []
+            for hub in th.get("term_ids") if isinstance(th.get("term_ids"), list) else []:
+                tid = self._wall_id(nn, hub)
+                if tid is not None and tid in shown and tid not in ids:
+                    ids.append(tid)
+            if not ids:
+                continue
+            us = [self.terms[t].pos["u"] for t in ids]
+            vs = [self.terms[t].pos["v"] for t in ids]
+            themes.append({"id": th["id"], "name": th["name"].strip(), "term_ids": ids,
+                           "pos": {"u": round(_circular_mean_u(us), 6),
+                                   "v": round(sum(vs) / len(vs), 6)}})
+        contrasts: list[dict] = []
+        for c in p.get("contrasts") if isinstance(p.get("contrasts"), list) else []:
+            if not isinstance(c, dict):
+                continue
+            a, b = self._wall_id(nn, c.get("a")), self._wall_id(nn, c.get("b"))
+            if a is not None and b is not None and a != b and a in shown and b in shown:
+                contrasts.append({"a": a, "b": b})
+        sig = tuple((th["id"], th["name"], tuple(th["term_ids"])) for th in themes)
+        if sig != self._themes_sig.get(nn):
+            self._themes_sig[nn] = sig
+            if themes:
+                self._themes_version[nn] = self._themes_version.get(nn, 0) + 1
+        self._group_themes_now[nn] = themes
+        return {"themes": themes, "theme_contrasts": contrasts,
+                "themes_version": self._themes_version.get(nn, 0)}
+
     def _terms_output(self) -> list[dict]:
         out = []
         for tid in sorted(self.terms, key=lambda i: int(i[1:])):
@@ -706,6 +776,7 @@ class WallState:
         seats_in = _by_prefix(intents, "seats:")
         terms_in = _by_prefix(intents, "terms:")
         table_in = {nn: _dict(p) for nn, p in _by_prefix(intents, "table:").items()}
+        themes_in = _by_prefix(intents, THEMES_PREFIX)
         all_tables = sorted(set(seats_in) | set(terms_in) | set(table_in))
 
         seats = {nn: _dict(seats_in.get(nn)) for nn in all_tables}
@@ -786,7 +857,8 @@ class WallState:
         links = self._build_links(tables, table_steps)
         self._place_terms(tables, roles, seats, angles)
         groups = self._build_groups(tables, angles, homes, table_steps, roles, now_ms, prologue,
-                                    speaking, logins, seats, role_finding, feedback_mode)
+                                    speaking, logins, seats, role_finding, feedback_mode,
+                                    themes_in)
 
         if self.room_state == ROOM_STATE_START and (workshop_step > 0 or any(logged_in.values())
                                                       or room_started):
