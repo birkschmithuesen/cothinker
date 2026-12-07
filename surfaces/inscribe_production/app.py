@@ -38,7 +38,7 @@ from fastapi.responses import (FileResponse, HTMLResponse, JSONResponse,
 from shared.session_runtime import ARTEFACT_NAME, PHASE_BAR
 from shared.surface import UserAction
 
-from . import limits, page
+from . import limits, page, workbench
 from .audio import AudioHub
 from .extensions import Extension, ExtensionSet, load_extensions
 from .group_view import GroupView
@@ -232,6 +232,14 @@ def create_app(host: SessionHost, *, template_dir: Path | str | None = None,
         return page.cothinker_panel(cards, lists, statuses, files, fragments, asset_tags,
                                     text["cothinker"], text["cothinker_state"])
 
+    def workbench_body(group: Group, view: GroupView) -> str:
+        view.sync()
+        runtime = group.runtime
+        artefact_dir = Path(runtime.cfg.session_dir) / "artefacts"
+        return workbench.workbench_html(
+            group.group_id, runtime.cfg.template.phases, runtime.phases.current().id,
+            group.language, view.visible_intents(), lambda n: (artefact_dir / n).is_file())
+
     def phase_entries(group: Group) -> list[page.PhaseEntry]:
         runtime = group.runtime
         return page.phase_entries(runtime.cfg.template.phases,
@@ -247,7 +255,7 @@ def create_app(host: SessionHost, *, template_dir: Path | str | None = None,
         view = view_of(group)
         return html_response(page.group_page(
             group.group_id, group.language, phase_entries(group), chat_view(group, view),
-            cothinker_html(group, view)))
+            cothinker_html(group, view), workbench_html=workbench_body(group, view)))
 
     @group_pages.get("/chat", response_class=HTMLResponse)
     def chat_page(group: Group = Depends(group_of)):
@@ -257,14 +265,17 @@ def create_app(host: SessionHost, *, template_dir: Path | str | None = None,
 
     @group_pages.get("/parts/{name}", response_class=HTMLResponse)
     def part(name: str, group: Group = Depends(group_of)):
-        """The fragments the page script re-fetches: the phase bar and the
-        co-thinker view. Both names are dictated by the static scripts, so
+        """The fragments the page script re-fetches: the phase bar, the
+        co-thinker view, the Workbench and the Script tab. The names are dictated by the static scripts, so
         they have no English twin and sit outside ROUTES."""
         if name == "roadmap":
             return html_response(page.stepper_html(phase_entries(group),
                                                    texts_of(group)["page"]))
         if name == "buehne":
             return html_response(cothinker_html(group, view_of(group)))
+        if name == "stand":
+            group_view = view_of(group)
+            return html_response(workbench_body(group, group_view))
         raise HTTPException(status_code=404, detail="not found")
 
     @group_pages.get("/extensions/{ext_id}/{filename}")

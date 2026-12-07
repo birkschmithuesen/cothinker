@@ -33,3 +33,19 @@
 .panel-chat .kalibrierung-balken { background: var(--grund-3); border: 1px solid var(--linie); }
 .panel-chat .kalibrierung-erinnerung,
 .panel-chat .mitlauf-hinweis { color: var(--warn); }
+
+/* The stand tab: one block per phase, the current one open. */
+.wb { padding: 1rem; color: var(--text); font-family: var(--schrift-lesen); }
+.wb-title { margin: 0 0 .5rem; }
+.wb-hint { color: var(--text-leise); margin: 0 0 1rem; }
+.wb-phase { background: var(--grund-2); border: 1px solid var(--linie);
+            border-radius: var(--radius); margin: 0 0 .5rem; padding: .5rem .75rem; }
+.wb-phase > summary { cursor: pointer; min-height: var(--tippflaeche); display: flex;
+                      align-items: center; gap: .5rem; }
+.wb-phase[open] { border-color: var(--signal); }
+.wb-done { color: var(--warn); margin-left: auto; }
+.wb-empty { color: var(--text-leise); margin: .25rem 0; }
+.wb-interview { background: var(--grund-3); border-radius: var(--radius); margin: .5rem 0;
+                padding: .5rem .75rem; }
+.wb-findings { margin: .5rem 0 0; padding-left: 1.25rem; }
+.wb-findings q { color: var(--text-leise); }

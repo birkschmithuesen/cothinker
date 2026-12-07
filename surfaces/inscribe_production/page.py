@@ -72,7 +72,7 @@ STREAM_WAIT_MAX_MS = 60_000
 #: `/g/<token>/chat`; `chat/...` resolves to the same place from both).
 BASE = ""
 PART_BASE = "parts/"
-TABS = ("chat", "buehne")      # `buehne` is the internal key of the co-thinker tab
+TABS = ("chat", "stand", "textbuch", "buehne")   # internal keys of the byte-pinned page script
 LOOK = "b"
 
 # Look `b` design tokens of the previous application (colour contrast of
@@ -357,7 +357,8 @@ def stepper_html(entries: Sequence[PhaseEntry], text: Mapping[str, str]) -> str:
 
 
 def tabs_html(active: str, text: Mapping[str, str], cothinker_visible: bool) -> str:
-    labels = {"chat": text["tab_chat"], "buehne": text["tab_cothinker"]}
+    labels = {"chat": text["tab_chat"], "stand": text["tab_workbench"],
+              "textbuch": text["tab_script"], "buehne": text["tab_cothinker"]}
     buttons = "".join(
         f'<button type="button" role="tab" data-tab="{tab}" '
         f'aria-selected="{"true" if tab == active else "false"}"'
@@ -718,8 +719,9 @@ def _shell(title: str, css: str, body: str, script: str, language: str) -> str:
 
 
 def group_page(title: str, language: str, entries: Sequence[PhaseEntry], chat: ChatView,
-               cothinker_html: str) -> str:
-    """The combined page: phase bar, tabs, chat panel, co-thinker panel."""
+               cothinker_html: str, workbench_html: str = "", script_html: str = "") -> str:
+    """The combined page: phase bar, tabs, chat, Workbench, Script and
+    co-thinker panels."""
     texts = page_text(language)
     page, phase_js = texts["page"], texts["js_phase"]
     active = next((p for p in entries if p.active), None)
@@ -728,6 +730,10 @@ def group_page(title: str, language: str, entries: Sequence[PhaseEntry], chat: C
     body = [stepper_html(entries, page), tabs_html("chat", page, visible),
             f'<section class="panel panel-chat" id="tab-chat" role="tabpanel">\n'
             f'{chat_body(chat, texts["chat"], group_link=False)}\n</section>',
+            f'<section class="panel panel-stand" id="tab-stand" role="tabpanel" hidden>\n'
+            f'{workbench_html}\n</section>',
+            f'<section class="panel panel-textbuch" id="tab-textbuch" role="tabpanel" hidden>\n'
+            f'{script_html}\n</section>',
             # Hidden at load in every phase, as in the previous application:
             # the page script shows it when the phase allows and the tab is chosen.
             f'<section class="panel panel-buehne" id="tab-buehne" role="tabpanel" hidden>\n'
