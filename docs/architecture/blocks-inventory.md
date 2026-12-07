@@ -533,6 +533,10 @@ surfaces/inscribe_production/page.py                                            
 surfaces/inscribe_production/session_host.py                                      surface:inscribe-production
 surfaces/inscribe_production/design_gate.py                                       surface:inscribe-production
 surfaces/inscribe_production/listen_offer.py                                      surface:inscribe-production
+surfaces/inscribe_production/fixture.py                                          surface:inscribe-production
+surfaces/inscribe_production/intro.py                                            surface:inscribe-production
+surfaces/inscribe_production/progress.py                                         surface:inscribe-production
+surfaces/inscribe_production/workbench.py                                        surface:inscribe-production
 surfaces/inscribe_workshop/desk.py                                               surface:inscribe-workshop
 surfaces/inscribe_workshop/audio.py                                              surface:inscribe-workshop
 surfaces/external_display/__init__.py                                            surface:external-display
