@@ -12,7 +12,7 @@ The states are rendered against the example instance by default: its layout give
 a fixed spot with a clean seat ring, which the built-in default room did not. Each page gets a
 viewport of its own canvas size (`viewport.page_viewport`).
 
-    python3 -m tools.design_gate.render_external_display OUT_DIR [--instance DIR]
+    python3 -m tools.design_gate.render_external_display [OUT_DIR] [--instance DIR]
         [--state NAME ...] [--wait-ms N] [--no-sheet]
 """
 from __future__ import annotations
@@ -122,7 +122,8 @@ def contact_sheet(pngs: list[Path], out: Path, *, columns: int = 4, tile_w: int 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("out", type=Path, help="directory for the per-state PNGs and the sheet")
+    ap.add_argument("out", type=Path, nargs="?", default=Path(tempfile.gettempdir()) / "design-gate" / "external-display",
+                    help="directory for the per-state PNGs and the sheet (default: under the system temp dir, outside the repo)")
     ap.add_argument("--instance", type=Path, default=DEFAULT_INSTANCE,
                     help="instance directory (default: instances/example-workshop)")
     ap.add_argument("--state", action="append", help="render only this state (repeatable)")

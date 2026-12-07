@@ -503,6 +503,7 @@ stt/pipeline/speaker_labels/split.py                                            
 surfaces/inscribe_workshop/__init__.py                                           surface:inscribe-workshop
 surfaces/inscribe_workshop/wire.py                                               surface:inscribe-workshop
 surfaces/inscribe_workshop/room.py                                               surface:inscribe-workshop
+surfaces/inscribe_workshop/scenario_play.py                                      surface:inscribe-workshop
 surfaces/inscribe_workshop/links.py                                              surface:inscribe-workshop
 surfaces/inscribe_workshop/strings.py                                            surface:inscribe-workshop
 surfaces/inscribe_workshop/app.py                                                surface:inscribe-workshop
@@ -538,6 +539,7 @@ surfaces/external_display/app.py                                                
 surfaces/external_display/display.py                                             surface:external-display
 surfaces/external_display/layout.py                                              surface:external-display
 surfaces/external_display/render.py                                              surface:external-display
+surfaces/external_display/scenario.py                                            surface:external-display
 surfaces/external_display/room_source.py                                         surface:external-display
 surfaces/external_display/strings.py                                             surface:external-display
 ```

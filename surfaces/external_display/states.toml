@@ -1,7 +1,7 @@
 # External Display: wall and floor states for the design gate, one per cue of the workshop format,
 # plus the projection of a meeting's graph and timer (/wall?view=graph, /wall?view=timer).
 # Reference images are added only by a Design-Signoff change (not here). Render them with
-# `python3 -m tools.design_gate.render_external_display OUT_DIR` (example instance by default).
+# `python3 -m tools.design_gate.render_external_display [OUT_DIR]` (example instance by default).
 # [setup.<state>]: `page` is the page to open, `cue` the phase the room is advanced to,
 # `view` the projection view (launcher: `--state <state>`).
 states = ["wall-0", "wall-0b", "wall-1", "wall-1b", "wall-2", "wall-3",

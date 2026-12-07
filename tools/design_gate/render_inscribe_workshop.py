@@ -8,7 +8,7 @@
 PNGs and a contact sheet, against the example instance and its fixture scenario. Run by the
 reviewer, never by the test suite (headless Chromium is not a test dependency).
 
-    python3 -m tools.design_gate.render_inscribe_workshop OUT_DIR [--instance DIR]
+    python3 -m tools.design_gate.render_inscribe_workshop [OUT_DIR] [--instance DIR]
         [--state NAME ...] [--wait-ms N] [--no-sheet]
 """
 from __future__ import annotations
@@ -80,7 +80,8 @@ def render_states(out_dir: Path, instance_dir: Path | None, states: list[str] | 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("out", type=Path)
+    ap.add_argument("out", type=Path, nargs="?", default=Path(tempfile.gettempdir()) / "design-gate" / "inscribe-workshop",
+                    help="directory for the PNGs and the sheet (default: under the system temp dir, outside the repo)")
     ap.add_argument("--instance", type=Path, default=DEFAULT_INSTANCE)
     ap.add_argument("--state", action="append")
     ap.add_argument("--wait-ms", type=int, default=3000)

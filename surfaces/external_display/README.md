@@ -47,7 +47,7 @@ The 26 states of `states.toml` are rendered for a Design-Signoff against the exa
 its own canvas size, plus a contact sheet:
 
 ```bash
-python3 -m tools.design_gate.render_external_display OUT_DIR   # default: --instance instances/example-workshop
+python3 -m tools.design_gate.render_external_display [OUT_DIR]   # default: --instance instances/example-workshop
 ```
 
 With the example instance, the states of cues 5-9 play its fixture scenario
