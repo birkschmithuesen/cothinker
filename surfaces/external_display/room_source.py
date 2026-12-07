@@ -12,8 +12,12 @@ it as the intents render.py reads: `seats:<nn>` and `table:<nn>`. The table payl
 the step flags, the role finding state, who is logged in with which role (`roles`) and each
 seat's microphone state (`login`).
 
-Not produced, because the room does not expose them: per-table terms (`terms:<nn>`; the wall
-shows groups and persons but no term clouds), the speaking seat (`speaking`; no speaker
+`terms:<nn>` comes from the table's own board: the confirmed words of its capture-terms block
+(`words-confirmed`: word, persons, mentions), else the terms the wall-themes round ran on
+(`graph:wall-themes` `input_ids`). Without either the wall has no term and so no theme (a
+theme keeps only members that hold a wall slot).
+
+Not produced, because the room does not expose them: the speaking seat (`speaking`; no speaker
 highlight) and the explicit `released` flag (the feedback step stands for it).
 
 Three table block intents the wall draws are forwarded under table-scoped ids (`forward`):
@@ -54,6 +58,26 @@ def forward(nn: str, intent: ViewIntent) -> ViewIntent | None:
 def _intent(intent_id: str, payload: dict) -> ViewIntent:
     return ViewIntent(id=intent_id, block="external-display", kind="status", audience="room",
                       payload=payload)
+
+
+def table_terms(board: list[ViewIntent]) -> list[dict]:
+    """The `terms:<nn>` entries of one table's board; [] when it holds no terms."""
+    for intent in board:
+        p = intent.payload if isinstance(intent.payload, dict) else {}
+        if intent.id == "words-confirmed" and isinstance(p.get("confirmed"), list):
+            out = [{"term": w["word"], "persons": [x for x in w.get("persons") or []
+                                                   if isinstance(x, str)],
+                    "mentions": w["mentions"] if isinstance(w.get("mentions"), int) else 1}
+                   for w in p["confirmed"] if isinstance(w, dict) and isinstance(w.get("word"), str)
+                   and w["word"].strip()]
+            if out:
+                return out
+    for intent in board:
+        p = intent.payload if isinstance(intent.payload, dict) else {}
+        if intent.id == "graph:wall-themes" and isinstance(p.get("input_ids"), list):
+            return [{"term": w, "persons": [], "mentions": 1} for w in p["input_ids"]
+                    if isinstance(w, str) and w.strip()]
+    return []
 
 
 def table_state(step, past_role_finding: bool, logged_in: bool,
@@ -105,4 +129,8 @@ def room_intents(room, log: Callable[[str], None] = lambda line: None) -> list[V
             log(f"external display: table {nn} board skipped: {type(e).__name__}")
             board = []
         intents.extend(f for f in (forward(nn, i) for i in board) if f is not None)
+        terms = table_terms(board)
+        if terms:
+            intents.append(ViewIntent(id=f"terms:{nn}", block="external-display", kind="artefact",
+                                      audience="room", payload={"terms": terms}))
     return intents

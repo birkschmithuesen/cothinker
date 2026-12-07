@@ -195,3 +195,28 @@ def test_a_step_change_prunes_the_replay_of_the_old_step(tmp_path):
     assert _last(back, "feedback_keywords") is None
     assert _last(back, "feedback_talk_share") is None
     room.stop()
+
+
+def _wall(room):
+    return room.display.wall_state()
+
+
+def test_a_real_room_gives_the_wall_themes_at_cue_5_and_the_feedback_themes_at_8(tmp_path):
+    from surfaces.external_display import scenario as scenario_mod
+    from surfaces.inscribe_workshop import scenario_play
+    room = _room(tmp_path)
+    scen = scenario_mod.load(load_instance(EXAMPLE))
+    ids = [p.id for p in room.template.phases]
+    _to(room, "5")
+    scenario_play.play(room, scen, "5")
+    state = _wall(room)
+    group = next(g for g in state["groups"] if g["table"] == "01")
+    assert state["terms"], "the table's own terms reach the wall"
+    assert [th["name"] for th in group["themes"]] == ["Light on the water", "Ways across"]
+    assert all(th["term_ids"] for th in group["themes"])
+    for cue in ids[ids.index("5") + 1:ids.index("8") + 1]:
+        room.advance(cue, "operator")
+    scenario_play.play(room, scen, "8")
+    state = _wall(room)
+    assert state["feedback_wall"]["themes"], "the feedback wall carries the themes over"
+    room.stop()
