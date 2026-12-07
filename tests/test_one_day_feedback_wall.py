@@ -23,6 +23,11 @@ def _feedback_tables(keywords: dict, posters=("01",)):
 
 def test_slug():
     assert keyword_slug("  Garden Path! ") == "garden-path"
+    assert keyword_slug("Übung") == "übung"
+    assert keyword_slug("Öl und Wasser") == "öl-und-wasser"
+    assert keyword_slug("  Привет, мир! ") == "привет-мир"
+    assert keyword_slug("日本語") == "日本語"
+    assert keyword_slug("Übung") != keyword_slug("Bung")
     assert keyword_slug("***") == ""
 
 

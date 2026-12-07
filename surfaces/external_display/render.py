@@ -116,12 +116,12 @@ def _dict(value) -> dict:
     return value if isinstance(value, dict) else {}
 
 
-FEEDBACK_SLUG_RE = re.compile(r"[^0-9a-z]+")
+FEEDBACK_SLUG_RE = re.compile(r"[\W_]+")
 
 
 def keyword_slug(word: str) -> str:
     """A feedback keyword's identity: lower-cased, every run of other characters one `-`."""
-    return FEEDBACK_SLUG_RE.sub("-", word.strip().lower()).strip("-") if isinstance(word, str) else ""
+    return FEEDBACK_SLUG_RE.sub("-", word.strip().casefold()).strip("-") if isinstance(word, str) else ""
 
 
 # --- floor ---------------------------------------------------------------------------
