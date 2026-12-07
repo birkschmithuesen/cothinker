@@ -176,3 +176,42 @@ def test_an_echo_addition_reaches_s_sort_echo_and_its_pair(tmp_path):
     view = out_js["view"]
     assert [p["additions"] for p in view["pairs"]] == [[], [echo[0]]]
     assert view["echo"] == [echo[1]]
+
+
+SEAT_DRIVER = """
+import {{ initialState, applyEvent, talkShareForSeat }} from {module_path};
+const ev = JSON.parse(process.argv[2]);
+const s = initialState();
+const dirty = applyEvent(s, talkShareForSeat(ev, 2));
+console.log(JSON.stringify({{ dirty, share: s.feedbackTalkShare }}));
+"""
+
+
+def test_feedback_talk_share_picks_the_own_seat(tmp_path):
+    ev = {"type": "feedback_talk_share", "seats": {"1": 42.0, "2": 18.0},
+          "average_seconds": 30.0, "participants": 3}
+    out = _run_apply_event(ev, tmp_path, SEAT_DRIVER)
+    assert out["dirty"] == ["feedbackTalkShare"]
+    assert out["share"] == {"own_seconds": 18.0, "average_seconds": 30.0}
+    missing = _run_apply_event({**ev, "seats": {"1": 5.0}}, tmp_path, SEAT_DRIVER)
+    assert missing["share"]["own_seconds"] == 0
+
+
+def test_poster_and_discussion_messages_render(tmp_path):
+    driver = """
+import {{ initialState, applyEvent, posterReleaseKey }} from {module_path};
+const evs = JSON.parse(process.argv[2]);
+const s = initialState();
+const dirty = evs.map((ev) => applyEvent(s, ev));
+console.log(JSON.stringify({{ dirty, key: posterReleaseKey(s.release), title: s.posterTitle,
+                              rows: s.discussionEval && s.discussionEval.rows.length }}));
+"""
+    evs = [{"type": "release", "state": "released", "mode": "auto", "version": 1, "quote": None,
+            "released_at": 1},
+           {"type": "mic_off", "title": "The Lake", "title_status": "ok"},
+           {"type": "discussion_eval", "busy": False, "rows": [
+               {"w": "who", "status": "standing", "bold": ["a"], "struck": [], "open": [],
+                "replaced": []}]}]
+    out = _run_apply_event(evs, tmp_path, driver)
+    assert out["dirty"] == [["release"], ["micOff"], ["discussionEval"]]
+    assert out["key"] == "1:1" and out["title"] == "The Lake" and out["rows"] == 1

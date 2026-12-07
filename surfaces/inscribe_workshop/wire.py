@@ -149,6 +149,75 @@ def _seat_status_rule(intent: ViewIntent, wire: "TableWire") -> dict | None:
     return dict(intent.payload)
 
 
+def _number(value) -> float | None:
+    return float(value) if isinstance(value, (int, float)) and not isinstance(value, bool) else None
+
+
+def _discussion_eval_rule(intent: ViewIntent, wire: "TableWire") -> dict | None:
+    """condense's discussion rows (`blocks/condense/discussion.py:row_to_payload`) as the
+    phone's `discussion_eval`: the W-answers under the W-questions (cue 5)."""
+    points = intent.payload.get("points") if isinstance(intent.payload, Mapping) else None
+    if intent.id != "condense:discussion" or not isinstance(points, list):
+        return None
+    return {"rows": [dict(p) for p in points if isinstance(p, Mapping)], "busy": False}
+
+
+def _poster_offer(intent: ViewIntent) -> Mapping | None:
+    p = intent.payload
+    return p if isinstance(p, Mapping) and isinstance(p.get("artefact"), str) and p["artefact"] else None
+
+
+def _poster_version(p: Mapping) -> int:
+    v = p.get("version")
+    return v if isinstance(v, int) and not isinstance(v, bool) and v >= 1 else 1
+
+
+def _poster_release_rule(intent: ViewIntent, wire: "TableWire") -> dict | None:
+    """The poster exists: the phone's own release state, which gates its poster slot
+    (`table-state.js:posterReleaseKey`)."""
+    p = _poster_offer(intent)
+    if p is None:
+        return None
+    v = _poster_version(p)
+    return {"state": "released", "mode": "auto", "version": v, "quote": None, "released_at": v}
+
+
+def _poster_title_rule(intent: ViewIntent, wire: "TableWire") -> dict | None:
+    """The poster exists: this table is finished; the poster's title rides along."""
+    p = _poster_offer(intent)
+    if p is None:
+        return None
+    title = p.get("title") if isinstance(p.get("title"), str) else ""
+    return {"title": title, "title_status": "ok" if title else "none"}
+
+
+def _feedback_keywords_rule(intent: ViewIntent, wire: "TableWire") -> dict | None:
+    words = intent.payload.get("keywords") if isinstance(intent.payload, Mapping) else None
+    if intent.id != "feedback-round:status" or not isinstance(words, list):
+        return None
+    return {"items": [w for w in words if isinstance(w, str)]}
+
+
+def _talk_share_rule(intent: ViewIntent, wire: "TableWire") -> dict | None:
+    """The room's feedback talk time (`speaking-share`, keys `<nn>:P<k>`) for this table's
+    seats; each phone picks its own seat (`table-state.js:talkShareForSeat`)."""
+    p = intent.payload if isinstance(intent.payload, Mapping) else {}
+    seconds = p.get("seconds")
+    if intent.id != "talk:feedback" or not isinstance(seconds, Mapping):
+        return None
+    prefix = f"{wire._nn}:P"
+    seats = {}
+    for key, value in seconds.items():
+        n = _number(value)
+        if isinstance(key, str) and key.startswith(prefix) and key[len(prefix):].isdigit() \
+                and n is not None:
+            seats[key[len(prefix):]] = round(n, 1)
+    avg = _number(p.get("average_seconds"))
+    count = p.get("participants")
+    return {"seats": seats, "average_seconds": round(avg, 1) if avg is not None else 0.0,
+            "participants": count if isinstance(count, int) and not isinstance(count, bool) else 0}
+
+
 # Append-only: later issues add their rules here. One rule per message type.
 WIRE: list[WireRule] = [
     WireRule("phase:bar", "step", _step_rule),
@@ -167,6 +236,12 @@ WIRE: list[WireRule] = [
     WireRule("turn", "turn", lambda intent, wire: dict(intent.payload)),
     WireRule("questions", "questions", lambda intent, wire: dict(intent.payload)),
     WireRule("picked", "picked", lambda intent, wire: dict(intent.payload)),
+    # issue #344: the W-answers (cue 5), the poster (cue 6) and the feedback round (cue 8).
+    WireRule("condense:discussion", "discussion_eval", _discussion_eval_rule),
+    WireRule("poster:", "release", _poster_release_rule),
+    WireRule("poster:", "mic_off", _poster_title_rule),
+    WireRule("feedback-round:status", "feedback_keywords", _feedback_keywords_rule),
+    WireRule("talk:feedback", "feedback_talk_share", _talk_share_rule),
 ]
 
 # intro-round (issue #90): this block's own room-wide broadcasts -- straight

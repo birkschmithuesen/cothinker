@@ -102,6 +102,15 @@ export function posterReleaseKey(release) {
   return `${release.version}:${release.released_at}`;
 }
 
+// The room's feedback talk time arrives per table as {seats: {"<seat>": seconds}, ...};
+// each phone takes its own seat's value as `own_seconds` (0 when it has not spoken).
+// Any other event passes through unchanged.
+export function talkShareForSeat(ev, seat) {
+  if (!ev || ev.type !== "feedback_talk_share" || !ev.seats || typeof ev.seats !== "object") return ev;
+  const own = seat === null || seat === undefined ? 0 : Number(ev.seats[String(seat)] ?? 0);
+  return { ...ev, own_seconds: Number.isFinite(own) ? own : 0 };
+}
+
 // Release controls/status: auto mode offers
 // no tap control and no released/withdrawn status line, only the "on the wall" quote
 // (rendered separately) -- tap mode keeps today's per-state visibility.

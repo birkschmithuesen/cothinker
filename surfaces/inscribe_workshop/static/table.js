@@ -14,7 +14,7 @@ import { PERSONS, initialState, applyEvent, onVad, onTapName,
          askerCards, pickedText, askerHasPicked, answererPickedText, OWN_QUESTION_ID,
          boardRows, boardMicGate, controlState, statusLine, frameHead,
          acceptPendingPrologue,
-         goBackToPreviousPrologue, listenTranscriptVisible, scrollCueVisible, posterReleaseKey,
+         goBackToPreviousPrologue, listenTranscriptVisible, scrollCueVisible, posterReleaseKey, talkShareForSeat,
          feedbackMode, debounceSpeakTap, feedbackTalkShareRows,
          discussionEvalView, discussionEvalVisible, discussionCatalogueRows, discussionCatalogueVisible } from "./table-state.js";
 import { revealPrologueOnce } from "./prologue-words.js";
@@ -666,7 +666,7 @@ function onHubEvent(ev) {
   // The start_lock release-edge cue lives in render()'s "startLocked" branch
   // (prevStartLocked) -- one edge, never a second cue from here.
   const before = state.pulse;
-  const dirty = applyEvent(state, ev);
+  const dirty = applyEvent(state, talkShareForSeat(ev, SEAT));
   if (!dirty.length) return;
   render(dirty);
   const cause = typeof ev.cause === "string" ? ev.cause : `seq-${ev.seq}`;

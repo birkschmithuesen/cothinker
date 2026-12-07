@@ -131,7 +131,7 @@ note = "comments scrubbed and German comments translated; event-specific wording
 
 [[file]]
 path = "surfaces/inscribe_workshop/static/table-state.js"
-sha256 = "516bc6bcb7a2c4eebf86442f596bb13166d6fe88abadd35edb02dc015bb79041"
+sha256 = "0820c982e21907f9243c2b57fb1d956121223de2bd0da1eb4965a42788e790e0"
 reviewed = true
 note = "comments scrubbed of internal references"
 
@@ -143,7 +143,7 @@ note = "page structure unchanged; comments scrubbed of internal references; the 
 
 [[file]]
 path = "surfaces/inscribe_workshop/static/table.js"
-sha256 = "7a606f12f2cb1d5eabbb8ea2e2b30fa9b06f8977adc66ecf9f2e151f244450e0"
+sha256 = "43657aa14c5f2b443ade561d1a7098236c1d588abc7b7bf4eb1b9cafad6e694f"
 reviewed = true
 note = "comments scrubbed of internal references; browser storage keys use the generic cothinker-workshop prefix"
 
