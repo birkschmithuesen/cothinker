@@ -42,8 +42,8 @@ def test_wall_poster_route():
     ok = client.get("/wall/poster/01?t=tok&v=1")
     assert ok.status_code == 200 and ok.headers["content-type"] == "image/png"
     assert ok.content == PNG
-    assert client.get("/wall/poster/ab?t=tok").status_code == 404       # no poster yet
+    assert client.get("/wall/poster/02?t=tok").status_code == 404       # no poster yet
     assert client.get("/wall/poster/01?t=bad").status_code == 404
     assert client.get("/wall/poster/ab?t=tok").status_code == 404
     plain = ExternalDisplay(lambda: [], default_layout())
-    assert TestClient(create_app(plain, token="tok")).get("/wall/poster/ab?t=tok").status_code == 404
+    assert TestClient(create_app(plain, token="tok")).get("/wall/poster/01?t=tok").status_code == 404

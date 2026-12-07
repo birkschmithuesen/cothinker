@@ -60,11 +60,11 @@ ROOM_MODE = "room:mode"
 SPEAK_QUEUE = "queue:room"
 THEMES_PREFIX = "themes:"
 POSTER_PREFIX = "poster:"
+FEEDBACK_PREFIX = "feedback:"
 
 # A poster without its own size: the page only uses the ratio (`posterFitSize`), so these
 # stand for a 3:4 portrait, not for pixels.
 POSTER_FALLBACK_W, POSTER_FALLBACK_H = 3, 4
-FEEDBACK_PREFIX = "feedback:"
 
 # Same one-way ordering for the hint line and the master timer key.
 WALL_HINT_RANK = {"": -1, "roleFinding": 0, "introduce": 1, "interview": 2, "sort": 3,
@@ -704,7 +704,8 @@ class WallState:
             if extra is not None and not feedback_mode:
                 group.update(extra)
             if not feedback_mode:
-                # the feedback round's wall has no names and no speaker highlight; its posters ride feedback_wall
+                # the feedback round's wall has no names and no speaker highlight;
+                # its posters ride feedback_wall
                 group["poster"] = poster_view(nn, posters_in[nn]) if nn in posters_in else None
                 group["persons"] = self._build_persons(
                     nn, gu, roles.get(nn) or {}, now, logins.get(nn) or {},
