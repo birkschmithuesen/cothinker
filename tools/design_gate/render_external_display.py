@@ -47,7 +47,7 @@ def _chromium():
 
 
 def render_states(out_dir: Path, instance_dir: Path | None, states: list[str] | None = None,
-                  wait_ms: int = 2500, extra_query: str = "", browser_factory=_chromium) -> list[Path]:
+                  wait_ms: int = 5000, extra_query: str = "", browser_factory=_chromium) -> list[Path]:
     """`browser_factory` is a context manager yielding an object with `new_page(viewport=...)`;
     tests pass a fake that records the viewports."""
     import uvicorn
@@ -126,7 +126,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--instance", type=Path, default=DEFAULT_INSTANCE,
                     help="instance directory (default: instances/example-workshop)")
     ap.add_argument("--state", action="append", help="render only this state (repeatable)")
-    ap.add_argument("--wait-ms", type=int, default=2500)
+    ap.add_argument("--wait-ms", type=int, default=5000)
     ap.add_argument("--no-sheet", action="store_true")
     args = ap.parse_args(argv)
     pngs = render_states(args.out, args.instance, args.state, args.wait_ms)
