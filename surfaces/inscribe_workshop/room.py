@@ -37,6 +37,7 @@ from stt.pipeline.speaker_labels.mic_holder import MicHolderStage
 from surfaces.inscribe_workshop.audio import (flush_table, open_table_session, seat_status_intent,
                                               start_reader, wire_mic_holder)
 from surfaces.external_display import display as display_mod
+from surfaces.external_display import render as external_render
 from surfaces.external_display import room_source
 from surfaces.inscribe_workshop.links import short_link_token, table_token
 from surfaces.inscribe_workshop.seats import (SEAT, SeatState, load_object_icons,
@@ -452,7 +453,11 @@ class Room:
         if display is None or not any(isinstance(c, Mapping) and c.get("room_mode")
                                       for c in display.layout.cues.values()):
             return None
-        return dict(display.room_mode())
+        # Straight from the layout and the room phase: no display lock (a wall poll holds it
+        # and then takes table locks, while a hello holds a table lock) and no runtime lock.
+        found = external_render.cue_transition(display.layout, self.current_phase(),
+                                               display.colours)
+        return dict(found) if found is not None else dict(ROOM_MODE_WORK)
 
     def room_mode(self) -> dict:
         """The room mode in force: the desk's last mode row unless a phase change came after

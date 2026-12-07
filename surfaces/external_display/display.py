@@ -176,6 +176,11 @@ class ExternalDisplay:
             return None
         return data if isinstance(data, bytes) and data else None
 
+    @property
+    def colours(self) -> dict:
+        """The design-token colours (immutable after construction, read without the lock)."""
+        return self._colours
+
     def room_mode(self) -> dict:
         with self._lock:
             return rnd.room_mode(self.intents(), self.layout, self._colours)

@@ -235,6 +235,12 @@ def _transition(spec, colours: Optional[Mapping[str, str]]) -> Optional[dict]:
             "colour": colour if isinstance(colour, str) else None}
 
 
+def cue_transition(layout: Layout, phase: str,
+                   colours: Optional[Mapping[str, str]] = None) -> Optional[dict]:
+    """The layout cue table's transition for `phase`, or None (plain work)."""
+    return _transition(layout.cue_for(phase).get("room_mode"), colours)
+
+
 def room_mode(intents: Sequence[ViewIntent], layout: Layout,
               colours: Optional[Mapping[str, str]] = None) -> dict:
     """`{"mode", "label_key", "colour"}`: a transition announcement, or plain work. An

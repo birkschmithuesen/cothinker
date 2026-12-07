@@ -112,3 +112,37 @@ def test_a_phase_change_after_a_desk_row_wins_also_after_a_hub_restart(tmp_path)
     again = _room(tmp_path)
     assert again.room_mode()["mode"] == "transition"
     again.stop()
+
+
+def test_room_mode_and_hello_never_wait_for_the_display_lock(tmp_path):
+    # A wall poll holds the display lock and then takes table locks, so a hello (which holds
+    # a table lock) must never need the display lock: with it held elsewhere, both return.
+    import threading
+    room = _room(tmp_path)
+    _to(room, "7")
+    held, release = threading.Event(), threading.Event()
+
+    def poller():
+        with room.display._lock:
+            held.set()
+            release.wait(10)
+
+    poll = threading.Thread(target=poller, daemon=True)
+    poll.start()
+    assert held.wait(5)
+    out: list = []
+
+    def hello():
+        out.append(room.room_mode())
+        out.append(_last(_phone(room), "room_mode"))
+
+    worker = threading.Thread(target=hello, daemon=True)
+    worker.start()
+    worker.join(3)
+    blocked = worker.is_alive()
+    release.set()
+    poll.join(5)
+    worker.join(5)
+    assert not blocked, "room_mode/hello waited for the display lock"
+    assert [m["label_key"] for m in out] == ["room.return", "room.return"]
+    room.stop()
