@@ -15,12 +15,13 @@ from __future__ import annotations
 
 import argparse
 import tempfile
+from contextlib import contextmanager
 import threading
 import time
 import tomllib
 from pathlib import Path
 
-from tools.design_gate.render_external_display import _chromium, _free_port, contact_sheet
+from tools.design_gate.render_external_display import _free_port, contact_sheet
 
 REPO = Path(__file__).resolve().parents[2]
 DEFAULT_INSTANCE = REPO / "instances" / "example-workshop"
@@ -30,6 +31,12 @@ TOKEN = "example-phone-token"
 TABLES = ["01", "02", "03"]
 
 
+# a phone page asks for the microphone at login; the fake device answers it without a prompt
+CHROMIUM_ARGS = ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"]
+ALLOW_MIC = """() => {
+  const b = document.getElementById("login-mic-allow");
+  if (b && !b.hidden) b.click();
+}"""
 REFERENCE_DPR = 3          # the phones the reference states are drawn for
 POSTER_PROBE = """() => {
   const img = document.getElementById("prologue-poster");
@@ -52,6 +59,17 @@ def poster_resolution_line(m: dict | None) -> str | None:
     return (f"poster: {rule(m['dpr'])} (rendered dpr); {rule(REFERENCE_DPR)} (phone dpr); "
             f"image ratio {m['naturalWidth'] / m['naturalHeight']:.3f}, "
             f"slot ratio {m['clientWidth'] / m['clientHeight']:.3f}")
+
+
+@contextmanager
+def _chromium():
+    from playwright.sync_api import sync_playwright   # lazy: reviewer-only dependency
+    with sync_playwright() as p:
+        browser = p.chromium.launch(args=CHROMIUM_ARGS)
+        try:
+            yield browser
+        finally:
+            browser.close()
 
 
 def render_states(out_dir: Path, instance_dir: Path | None, states: list[str] | None = None,
@@ -80,7 +98,6 @@ def render_states(out_dir: Path, instance_dir: Path | None, states: list[str] | 
                 room.start()
                 server = None
                 try:
-                    url = setup_state(room, template, data["setup"][state], TABLES, base)
                     server = uvicorn.Server(uvicorn.Config(create_app(room), host="127.0.0.1",
                                                            port=port, log_level="warning"))
                     if browser_factory is _chromium:
@@ -88,8 +105,21 @@ def render_states(out_dir: Path, instance_dir: Path | None, states: list[str] | 
                         while not server.started:
                             time.sleep(0.05)
                     page = browser.new_page(viewport=dict(VIEWPORT))
-                    page.goto(url)
+                    opened: list[str] = []
+
+                    def attach(url: str, page=page, opened=opened) -> None:
+                        # the interview turn is sent only to phones connected when it starts
+                        page.goto(url)
+                        page.wait_for_timeout(1000)
+                        opened.append(url)
+
+                    url = setup_state(room, template, data["setup"][state], TABLES, base, attach=attach)
+                    if not opened:
+                        page.goto(url)
                     page.wait_for_timeout(wait_ms)
+                    if data["setup"][state].get("mic") == "allow":
+                        page.evaluate(ALLOW_MIC)
+                        page.wait_for_timeout(wait_ms)
                     line = poster_resolution_line(page.evaluate(POSTER_PROBE))
                     if line:
                         print(f"{state}: {line}", flush=True)

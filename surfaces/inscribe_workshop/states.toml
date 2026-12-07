@@ -4,7 +4,10 @@
 # [setup.<state>]: `phase` is the cue the room is advanced to, `seat` the seat the
 # phone logs in as (launcher: `--state <state>`). `page` names the page the launcher
 # prints the URL of: absent = the phone, "desk" = the first table's operator desk,
-# "god" = the room overview desk.
+# "god" = the room overview desk. `others = "connected"` logs the other four seats in (mic
+# allowed, every seat present) before the cue, as a seated table is; `turn = "start"` starts the
+# interview's first turn once the driver's own phone is attached; `mic = "allow"` has the
+# driver tap "Allow" on the login panel (the browser grants a fake microphone).
 states = ["phone-0", "phone-0b", "phone-1", "phone-1b", "phone-2", "phone-3",
           "phone-4", "phone-5", "phone-6", "phone-7", "phone-8", "phone-9",
           "desk-0", "desk-0b", "desk-1", "desk-1b", "desk-2", "desk-3",
@@ -18,46 +21,59 @@ seat = 1
 
 [setup."phone-0b"]
 phase = "0b"
+others = "connected"
+mic = "allow"
 seat = 1
 
 [setup."phone-1"]
 phase = "1"
+others = "connected"
 seat = 1
 
 [setup."phone-1b"]
 phase = "1b"
+others = "connected"
 seat = 1
 
 [setup."phone-2"]
 phase = "2"
+others = "connected"
 seat = 1
 
 [setup."phone-3"]
 phase = "3"
+others = "connected"
+turn = "start"
 seat = 1
 
 [setup."phone-4"]
 phase = "4"
+others = "connected"
 seat = 1
 
 [setup."phone-5"]
 phase = "5"
+others = "connected"
 seat = 1
 
 [setup."phone-6"]
 phase = "6"
+others = "connected"
 seat = 1
 
 [setup."phone-7"]
 phase = "7"
+others = "connected"
 seat = 1
 
 [setup."phone-8"]
 phase = "8"
+others = "connected"
 seat = 1
 
 [setup."phone-9"]
 phase = "9"
+others = "connected"
 seat = 1
 
 [setup."desk-0"]

@@ -13,6 +13,7 @@ or overview desk URL of the first configured table, for the design gate. Exit 2 
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import sys
 import tomllib
@@ -55,25 +56,57 @@ def _fail(msg: str) -> int:
     return 2
 
 
-def setup_state(room, template, setup: dict, tables, base: str) -> str:
+def _seat_others(room, nn: str, own_seat: int) -> None:
+    """Log every seat but `own_seat` in with its microphone allowed (in-process phones that
+    only listen), and tell the interview round that all five seats are present -- the table
+    as a seated room has it; `own_seat` is the page the driver opens itself."""
+    from surfaces.inscribe_workshop.room import TABLE_SIZE, Connection
+    from shared.surface import UserAction
+    table = room.table(nn)
+    for seat in range(1, TABLE_SIZE + 1):
+        if seat != own_seat:
+            conn = Connection(lambda line: True)
+            table.connect(conn)
+            table.on_text(conn, json.dumps({"type": "hello", "seat": seat,
+                                            "device": f"design-gate-seat-{seat}"}))
+            table.on_text(conn, json.dumps({"type": "mic_permission", "allowed": True}))
+        room.act_table(nn, UserAction("seat:presence", "tap", "operator",
+                                      {"seat": seat, "connected": True}, room.clock()))
+
+
+def setup_state(room, template, setup: dict, tables, base: str, attach=None) -> str:
     """Advance a fresh room to `setup`'s cue, play the instance's fixture scenario up to it
-    (when the instance ships one), and return the URL of the state's page."""
+    (when the instance ships one), and return the URL of the state's page. `others` seats the
+    rest of the table first and then calls `attach(url)`: the driver's own phone joins while
+    the room is still at its first cue, as a real one does at login -- the role cards and
+    the interview turn go only to phones connected when they are sent, and are not sent
+    again to one that connects later. `turn = "start"` starts the interview's first turn."""
+    from shared.surface import UserAction
     from surfaces.external_display import scenario as scenario_mod
     from surfaces.inscribe_workshop import scenario_play
+    nn = tables[0]
+    page = setup.get("page")
+    if page == "desk":
+        url = f"{base}/table/{nn}/desk?t={room.token_for(nn)}"
+    elif page == "god":
+        fragment = "&".join(f"{n}={room.token_for(n)}" for n in tables)
+        url = f"{base}/desk?t={room.token_for(nn)}#{fragment}"
+    else:
+        url = seat_url(base, nn, room.token_for(nn), setup["seat"])
+    if setup.get("others") == "connected":
+        _seat_others(room, nn, setup["seat"])
+        if attach is not None:
+            attach(url)
     ids = [p.id for p in template.phases]
     for step in ids[1:ids.index(setup["phase"]) + 1]:
         room.advance(step, "setup")
     scen = scenario_mod.load(room.instance)
     if scen is not None:
         scenario_play.play(room, scen, setup["phase"])
-    nn = tables[0]
-    page = setup.get("page")
-    if page == "desk":
-        return f"{base}/table/{nn}/desk?t={room.token_for(nn)}"
-    if page == "god":
-        fragment = "&".join(f"{n}={room.token_for(n)}" for n in tables)
-        return f"{base}/desk?t={room.token_for(nn)}#{fragment}"
-    return seat_url(base, nn, room.token_for(nn), setup["seat"])
+    if setup.get("turn") == "start":
+        room.act_table(nn, UserAction("turn:control", "tap", "operator", {"op": "start"},
+                                      room.clock()))
+    return url
 
 
 def main(argv: list[str] | None = None) -> int:

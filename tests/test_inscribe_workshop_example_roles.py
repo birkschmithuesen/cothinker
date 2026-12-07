@@ -33,6 +33,7 @@ def test_intro_round_config_carries_the_same_roster_as_the_content_file():
     inst = _instance()
     content = json.loads(inst.content("roles.en.json").read_text(encoding="utf-8"))["roles"]
     cfg = inst.block_config("intro-round")
+    assert cfg["persons"] == ["P1", "P2", "P3", "P4", "P5"]    # one per seat, in seat order
     assert cfg["roles"] == content
     assert cfg["icons"] == load_object_icons(inst)
     for role in cfg["roles"]:           # what the role cards and the introduction round show

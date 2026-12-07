@@ -53,3 +53,51 @@ def test_poster_resolution_line_states_the_rule_for_both_densities():
     assert "naturalWidth 900 vs clientWidth*dpr 358*1=358 -> ok" in line
     assert "358*3=1074 -> BELOW the rule" in line
     assert poster_resolution_line(None) is None
+
+
+def _recording_browser(seen):
+    class P(_Page):
+        def evaluate(self, script):
+            seen.append(("evaluate", script))
+            return None
+
+    @contextmanager
+    def fake():
+        class B:
+            def new_page(self, viewport):
+                return P(seen)
+        yield B()
+    return fake
+
+
+def test_the_page_opens_once_and_before_the_cue_moves(tmp_path, monkeypatch):
+    seen: list = []
+    order: list = []
+    from surfaces.inscribe_workshop import __main__ as launcher
+    real = launcher.setup_state
+
+    def spy(room, template, setup, tables, base, attach=None):
+        def wrapped(url):
+            order.append("attach")
+            attach(url)
+        return real(room, template, setup, tables, base, attach=wrapped if attach else None)
+
+    monkeypatch.setattr(launcher, "setup_state", spy)
+    tool.render_states(tmp_path, REPO / "instances" / "example-workshop", ["phone-3", "phone-5"],
+                       wait_ms=0, browser_factory=_recording_browser(seen))
+    urls = [s for s in seen if isinstance(s, str)]
+    assert len(urls) == 2                      # one page load per state, never a reload
+    assert order == ["attach", "attach"]       # a seated table: the phone joins first
+
+
+def test_the_login_state_taps_allow_for_the_microphone(tmp_path):
+    seen: list = []
+    tool.render_states(tmp_path, REPO / "instances" / "example-workshop", ["phone-0b", "phone-5"],
+                       wait_ms=0, browser_factory=_recording_browser(seen))
+    taps = [s for s in seen if isinstance(s, tuple) and "login-mic-allow" in s[1]]
+    assert len(taps) == 1                      # phone-0b only: the other cues have no login panel
+
+
+def test_chromium_is_launched_with_a_fake_microphone():
+    assert "--use-fake-ui-for-media-stream" in tool.CHROMIUM_ARGS
+    assert "--use-fake-device-for-media-stream" in tool.CHROMIUM_ARGS

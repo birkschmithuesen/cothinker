@@ -19,6 +19,10 @@ phone = "phone.example.org"
 
 # Block configuration of the workshop format: the invented roster (same rows as
 # content/roles.en.json, which the seat views read), the object icons and the interview deck.
+[blocks.intro-round]
+persons = ["P1", "P2", "P3", "P4", "P5"]
+per_person_s = 60
+
 [blocks.intro-round.icons]
 "a brass key" = "object-0"
 "a folded map" = "object-1"
