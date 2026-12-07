@@ -64,12 +64,3 @@ def test_a_listening_state_differs_from_its_chat_state(chromium, gate):
         listening.close()
 
 
-@pytest.mark.parametrize("viewport", VIEWPORTS)
-@pytest.mark.parametrize("state", ["group-interviews-cothinker", "group-script-cothinker"])
-def test_cothinker_state_without_a_tab_renders_the_phase_view(chromium, gate, state, viewport):
-    # these phases hide the CoThinker tab; the state renders without clicking it
-    page = gate.render(chromium, state, viewport)
-    try:
-        assert page.locator("#fehler").is_hidden()
-    finally:
-        page.close()

@@ -78,7 +78,7 @@ def parse_state(state: str) -> tuple[str, str | None, str | None]:
     """`group-<phase>-<tab>`, `dashboard-<phase>` or `dashboard-ticker`;
     anything undeclared is refused."""
     if state not in declared()["states"]:
-        raise ValueError(f"not a declared state: {state!r}")
+        raise ValueError(f"unknown state: {state!r} (not declared in states.toml)")
     if state == "dashboard-ticker":
         return "ticker", None, None
     if state.startswith("dashboard-"):
@@ -165,6 +165,33 @@ class Gate:
         self._goto_phase(token, phase)
         fixture.seed(self.groups[group_id], phase, self.data[group_id])
 
+    @staticmethod
+    def _open_tab(page, state: str, key: str) -> None:
+        """Click the tab button and return once the page shows the tab: the
+        body's `data-tab` is set (the page switches on `hashchange`), the
+        panel is visible and its content, fetched after the switch, has
+        loaded. A hidden button is an error, never another view."""
+        pending: set = set()
+        page.on("request", lambda r: pending.add(r) if r.resource_type in ("fetch", "xhr") else None)
+        for done in ("requestfinished", "requestfailed"):
+            page.on(done, lambda r: pending.discard(r))
+        button = page.locator(f'.tabs button[data-tab="{key}"]')
+        if not button.is_visible():
+            raise RuntimeError(f"{state}: the tab button {key!r} is hidden in this phase")
+        button.click()
+        page.wait_for_function(
+            "key => document.body.dataset.tab === key", arg=key, timeout=SETTLE_MS)
+        panel = f"#tab-{key}"
+        page.wait_for_selector(panel, state="visible", timeout=SETTLE_MS)
+        page.wait_for_function(
+            "sel => document.querySelector(sel).children.length > 0", arg=panel, timeout=SETTLE_MS)
+        # a fetch started by the switch may still be on its way
+        page.wait_for_timeout(100)
+        waited = 0
+        while pending and waited < SETTLE_MS:
+            page.wait_for_timeout(50)
+            waited += 50
+
     def render(self, browser, state: str, viewport: str):
         """A page of `browser` showing `state` at the declared `viewport`;
         the caller closes it."""
@@ -188,11 +215,7 @@ class Gate:
         self._at("group-a", TOKEN, phase)
         page.goto(self.group_url)
         if tab in TAB_BUTTON:
-            # In the interview and script phases the page hides the CoThinker
-            # tab; that state then shows the tab-less phase view.
-            button = page.locator(f'.tabs button[data-tab="{TAB_BUTTON[tab]}"]')
-            if button.is_visible():
-                button.click()
+            self._open_tab(page, state, TAB_BUTTON[tab])
         elif tab in ("listening", "paused"):
             target = "#interview" if phase == INTERVIEW_PHASE else "#diskussion"
             page.locator(target).wait_for(state="visible", timeout=SETTLE_MS)

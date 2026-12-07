@@ -112,10 +112,12 @@ def test_states_toml_declares_every_phase_state():
     assert phases, "template declares no production phases"
 
     expected = {f"group-{phase}-{tab}" for phase in phases for tab in TABS}
+    # the page hides the CoThinker tab in these phases (page.py COTHINKER_PHASES)
+    expected -= {"group-interviews-cothinker", "group-script-cothinker"}
     expected |= {"group-interviews-paused"}
     expected |= {f"dashboard-{phase}" for phase in phases}
     expected |= {"dashboard-ticker"}
-    assert len(expected) == 44
+    assert len(expected) == 42
     declared = reference_diff.load_states(SURFACE / "states.toml")
     assert declared == expected
 
