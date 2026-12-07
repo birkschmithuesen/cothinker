@@ -116,7 +116,18 @@ heading INSIDE the entry. The rig had one group, so only "G1" appears.
 | 5 | phase-6 "scene list" waits on #352 | **refuted: the original monitor has no scene list** | `_dashboard_inhalt_html` `original:interview_theater/web.py:2832-2890` has none; renders `6__`, `7__`, `post__dashboard` show none. The scene list in the round-3 sheet `phase6` came from the mispaired "Stand" (Workbench) row (#358). The monitor's only scene trace is the scene COUNT inside the collapsed Log (`:2467`). Other scene sources on `main` (`write_text` `status` intents `blocks/write_text/__init__.py:95-96`, `blocks/write_text/long/__init__.py:147-148`; `export:script:*` artefacts `blocks/export/__init__.py:148-149`) are therefore not needed here. |
 | 6 | "the Log is repeated" | **refuted for both builds** | original: one Log per card (`:2472`, `:2490`) + one page-level Bot assignment (`:2523-2527`); new: one `details.monitor-log` per card (`dashboard.py:136-144`) + one `details.monitor-bots` (`:168`). The round-3 sheets show the new monitor twice per phase (paired once with "dashboard", once with "Stand"), which reads as a repeated Log. |
 
-## 7. Open issues touching the same area
+## 7. Added checks (2026-12-08, for the design)
+
+| item | evidence |
+|---|---|
+| original ticker entry time came from its writer | each line's `zeit` field, read by `_ticker_uhrzeit` `original:interview_theater/web.py:2584-2588`; an unreadable time renders "—" |
+| original age text | `_ticker_alter_minuten` / `_ticker_alter_text` `original:interview_theater/web.py:2591-2604`: whole minutes, never negative, "just now" under one minute |
+| original "Interview mode" badge | `original:interview_theater/web.py:2411-2415`, shown only while a group is in interview mode; in no reference render. Source on `main`: `progress.is_recording` `surfaces/inscribe_production/progress.py:125-127` |
+| original title link | `original:interview_theater/web.py:2409-2410` links the group page with the group's link token; the original monitor is the projected page (`:2380`). New monitor app is served apart from the group page `surfaces/inscribe_production/dashboard.py:18-24` |
+| prompt payload contract | `PromptIntent` `surfaces/contract/models.py:553-557` (`id`, `to_person`, `text`), default pydantic config (extra keys ignored; only `:852`, `:866` set `extra="allow"` on other models) |
+| re-checked render | `6__dashboard__default__desktop`: setting, story, characters, interviews, terms, questions, closed Log, closed Bot assignment — no scene list |
+
+## 8. Open issues touching the same area
 
 | issue | state 2026-12-07 | overlap |
 |---|---|---|
