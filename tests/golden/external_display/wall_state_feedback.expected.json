@@ -1,5 +1,7 @@
 {
  "feedback_round": true,
+  "feedback_wall": {"active": true, "version": 1, "terms": [], "links": [], "themes": [],
+                    "contrasts": [], "posters": []},
  "grid_hidden_for_time_travel": true,
  "groups": [
   {

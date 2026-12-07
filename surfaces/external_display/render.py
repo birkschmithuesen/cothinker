@@ -33,6 +33,7 @@ Groups stand at their fixed wall positions from the layout (no ring drift); a te
 at several tables keeps its own copy at each table."""
 from __future__ import annotations
 
+import json
 import math
 import re
 from dataclasses import dataclass, field
@@ -113,6 +114,14 @@ def poster_view(nn: str, payload) -> Optional[dict]:
 
 def _dict(value) -> dict:
     return value if isinstance(value, dict) else {}
+
+
+FEEDBACK_SLUG_RE = re.compile(r"[^0-9a-z]+")
+
+
+def keyword_slug(word: str) -> str:
+    """A feedback keyword's identity: lower-cased, every run of other characters one `-`."""
+    return FEEDBACK_SLUG_RE.sub("-", word.strip().lower()).strip("-") if isinstance(word, str) else ""
 
 
 # --- floor ---------------------------------------------------------------------------
@@ -522,6 +531,9 @@ class WallState:
         self._themes_sig: dict[str, tuple] = {}
         self._themes_version: dict[str, int] = {}
         self._group_themes_now: dict[str, list] = {}
+        self._fb_sig: Optional[str] = None
+        self._fb_result: dict = {"terms": {}, "themes": {}}
+        self._fb_version = 0
         self._table_term_set: dict[str, set] = {}
         self._table_slots: dict[str, dict] = {}
         self._table_queue: dict[str, list] = {}
@@ -780,6 +792,79 @@ class WallState:
         return {"themes": themes, "theme_contrasts": contrasts,
                 "themes_version": self._themes_version.get(nn, 0)}
 
+    def _feedback_wall(self, tables: list[str], angles: dict, feedback_in: dict,
+                       posters_in: dict) -> dict:
+        """The closing feedback round's room-wide graph: each table's feedback keywords as
+        terms, a link between the same keyword at two different tables (at most
+        `SIM_EDGES_PER_TERM` per term), the groups' themes carried over by matching words,
+        and every finished table's poster frozen in place. No group and no person node."""
+        entries: list[tuple[str, str, str]] = []
+        tables_of: dict[str, set] = {}
+        for nn in tables:
+            words = _dict(feedback_in.get(nn)).get("keywords")
+            seen: set = set()
+            for word in words if isinstance(words, list) else []:
+                slug = keyword_slug(word)
+                if not slug or slug in seen:
+                    continue
+                seen.add(slug)
+                entries.append((nn, slug, word.strip()))
+                tables_of.setdefault(slug, set()).add(nn)
+        terms = [{"id": f"f{nn}_{slug}", "label": label, "weight": len(tables_of[slug]),
+                  "table": nn} for nn, slug, label in entries]
+        links: list[dict] = []
+        degree: dict[str, int] = {}
+        cap = lay.SIM_EDGES_PER_TERM
+        for i, (a_nn, a_slug, _a) in enumerate(entries):
+            for b_nn, b_slug, _b in entries[i + 1:]:
+                a, b = f"f{a_nn}_{a_slug}", f"f{b_nn}_{b_slug}"
+                if a_slug != b_slug or a_nn == b_nn:
+                    continue
+                if degree.get(a, 0) >= cap or degree.get(b, 0) >= cap:
+                    continue
+                links.append({"a": a, "b": b})
+                degree[a], degree[b] = degree.get(a, 0) + 1, degree.get(b, 0) + 1
+        links.sort(key=lambda ln: (ln["a"], ln["b"]))
+        placed: set = set()
+        themes: list[dict] = []
+        for nn in tables:
+            for th in self._group_themes_now.get(nn, []):
+                slugs = {keyword_slug(self.terms[t].label) for t in th["term_ids"] if t in self.terms}
+                ids = [t["id"] for t in terms
+                       if keyword_slug(t["label"]) in slugs and t["id"] not in placed]
+                if ids:
+                    placed.update(ids)
+                    themes.append({"id": f"fb-{th['id']}", "name": th["name"], "term_ids": ids})
+        posters = [dict(view, table=nn) for nn in tables if nn in posters_in
+                   for view in [poster_view(nn, posters_in[nn])] if view is not None]
+        group_us = [(angles.get(p["table"], 0.0) % 360.0) / 360.0 for p in posters]
+        sig = json.dumps([[(t["id"], t["label"], t["weight"]) for t in terms], themes, group_us],
+                         sort_keys=True)
+        if sig != self._fb_sig:
+            prev = {k: (v["u"], v["v"]) for k, v in self._fb_result.get("terms", {}).items()}
+            try:
+                result = lay.FeedbackLayout(self.layout).layout(
+                    [{"id": t["id"], "label": t["label"], "weight": t["weight"]} for t in terms],
+                    themes, group_us, prev=prev)
+            except Exception:  # noqa: BLE001 -- the wall keeps its last layout
+                result = self._fb_result
+            self._fb_sig, self._fb_result = sig, result
+            self._fb_version += 1
+        pos_t, pos_th = self._fb_result.get("terms", {}), self._fb_result.get("themes", {})
+
+        def at(found) -> dict:
+            if isinstance(found, dict):
+                return {"u": round(float(found.get("u", 0.0)), 6),
+                        "v": round(float(found.get("v", 0.0)), 6)}
+            return {"u": 0.0, "v": lay.GROUP_V}
+
+        for t in terms:
+            t["pos"] = at(pos_t.get(t["id"]))
+        for th in themes:
+            th["pos"] = at(pos_th.get(th["id"]))
+        return {"active": True, "version": self._fb_version, "terms": terms, "links": links,
+                "themes": themes, "contrasts": [], "posters": posters}
+
     def _terms_output(self) -> list[dict]:
         out = []
         for tid in sorted(self.terms, key=lambda i: int(i[1:])):
@@ -802,6 +887,7 @@ class WallState:
         table_in = {nn: _dict(p) for nn, p in _by_prefix(intents, "table:").items()}
         themes_in = _by_prefix(intents, THEMES_PREFIX)
         posters_in = _by_prefix(intents, POSTER_PREFIX)
+        feedback_in = _by_prefix(intents, FEEDBACK_PREFIX)
         all_tables = sorted(set(seats_in) | set(terms_in) | set(table_in))
 
         seats = {nn: _dict(seats_in.get(nn)) for nn in all_tables}
@@ -913,6 +999,7 @@ class WallState:
             out["grid_hidden_for_time_travel"] = True
         if feedback_mode:
             out["feedback_round"] = True
+            out["feedback_wall"] = self._feedback_wall(tables, angles, feedback_in, posters_in)
         if cue["goodbye"]:
             out["goodbye"] = True
         queue = _intent(intents, SPEAK_QUEUE)
