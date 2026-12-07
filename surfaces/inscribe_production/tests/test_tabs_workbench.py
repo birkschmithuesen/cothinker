@@ -124,3 +124,11 @@ def test_workbench_tab_opens_in_chromium(chromium, group_server):
         page.wait_for_selector('#tab-stand details.wb-phase[open][data-phase="1"]', timeout=10000)
     finally:
         page.close()
+
+
+def test_a_phase_id_outside_the_sections_shows_the_empty_text():
+    from shared.phases import PhaseSpec
+    from surfaces.inscribe_production import page, workbench
+    phase = PhaseSpec(id="unknown-phase", titles={"en": "Unknown"}, blocks=(), surfaces=())
+    html = workbench.workbench_html("group-a", [phase], "unknown-phase", "en", [], lambda _id: False)
+    assert page.page_text("en")["workbench"]["empty"] in html

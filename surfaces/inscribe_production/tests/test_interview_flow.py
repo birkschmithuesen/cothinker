@@ -102,3 +102,24 @@ def test_no_interview_tool_path_is_left():
     gate = (REPO / "surfaces" / "inscribe_production" / "design_gate.py").read_text(encoding="utf-8")
     assert "INTERVIEW_TOOL" not in source and "call_tool" not in source
     assert "interview_round" not in gate
+
+
+def test_changing_phase_with_an_interview_open_writes_it_up(flow):
+    host, group, client = flow
+    client.post(f"/g/{TOKEN}/chat/interview", json={"an": True})
+    for n, text in enumerate(SAID):
+        host.feed_final(group, {"text": text, "speaker": "S1", "turn_id": n})
+    assert _state(client)["interviewmodus"] is True
+    assert client.post(f"/g/{TOKEN}/chat/phase",
+                       json={"confirmed": True, "phase": "frame"}).status_code == 200
+    assert group.runtime.phases.current().id == "frame"
+    assert _state(client)["interviewmodus"] is False
+    interviews = progress.interviews_of(group.runtime.intents.current())
+    assert [i["id"] for i in interviews] == ["iv-1"]
+    assert interviews[0]["summary"] == fixture.FixtureLlm.SUMMARY
+
+
+def test_changing_phase_without_an_interview_ends_none(flow):
+    host, group, client = flow
+    client.post(f"/g/{TOKEN}/chat/phase", json={"confirmed": True, "phase": "frame"})
+    assert progress.interviews_of(group.runtime.intents.current()) == []

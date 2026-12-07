@@ -278,8 +278,7 @@ def create_app(host: SessionHost, *, template_dir: Path | str | None = None,
         if name == "buehne":
             return html_response(cothinker_html(group, view_of(group)))
         if name == "stand":
-            group_view = view_of(group)
-            return html_response(workbench_body(group, group_view))
+            return html_response(workbench_body(group, view_of(group)))
         if name == "textbuch":
             return html_response(script_body(group, view_of(group)))
         raise HTTPException(status_code=404, detail="not found")
@@ -331,6 +330,11 @@ def create_app(host: SessionHost, *, template_dir: Path | str | None = None,
         # A tap on any phase moves there, forward or back; the engine records
         # the move with this person as the cause.
         view = view_of(group)
+        # An interview still open is closed while interview-round and condense are
+        # still active, so it is written up and does not stay open in later phases.
+        current = next(p for p in phases if p.id == group.runtime.phases.current().id)
+        if progress.RECORDING_BLOCK in current.blocks and progress.is_recording(view.visible_intents()):
+            act(group, interview_actions[False], "tap", person_of(data), {})
         view.sync()              # the intro of the phase being left, if nobody has read it yet
         act(group, PHASE_BAR, "tap", person_of(data), payload)
         view.sync()              # the intro of the entered phase, even if nobody polls in between

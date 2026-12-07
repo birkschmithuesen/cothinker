@@ -157,14 +157,8 @@ class Gate:
             pass
 
     def _goto_phase(self, token: str, phase: str) -> None:
-        # An interview a previous state left open would lock the listen button.
-        self._post(token, "chat/interview", {"an": False})
-        request = urllib.request.Request(
-            f"{self.base}/g/{token}/chat/phase", method="POST",
-            data=json.dumps({"confirmed": True, "phase": phase}).encode(),
-            headers={"Content-Type": "application/json"})
-        with urllib.request.urlopen(request, timeout=5):
-            pass
+        # The phase handler closes an interview a previous state left open.
+        self._post(token, "chat/phase", {"confirmed": True, "phase": phase})
 
     def _at(self, group_id: str, token: str, phase: str) -> None:
         from . import fixture

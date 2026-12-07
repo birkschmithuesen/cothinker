@@ -94,7 +94,8 @@ def workbench_html(group_id: str, phases: Sequence[PhaseSpec], current: str, lan
     now = [p.id for p in phases].index(current)
     blocks = []
     for index, phase in enumerate(phases):
-        body = _RENDER[SECTIONS[phase.id]](intents, exists, text) \
+        render = _RENDER.get(SECTIONS.get(phase.id))
+        body = (render(intents, exists, text) if render else "") \
             or f'<p class="wb-empty">{e(text["empty"])}</p>'
         done = '<span class="wb-done">✓</span>' if index < now else ""
         blocks.append(
