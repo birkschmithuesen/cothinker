@@ -55,6 +55,27 @@ def _fail(msg: str) -> int:
     return 2
 
 
+def setup_state(room, template, setup: dict, tables, base: str) -> str:
+    """Advance a fresh room to `setup`'s cue, play the instance's fixture scenario up to it
+    (when the instance ships one), and return the URL of the state's page."""
+    from surfaces.external_display import scenario as scenario_mod
+    from surfaces.inscribe_workshop import scenario_play
+    ids = [p.id for p in template.phases]
+    for step in ids[1:ids.index(setup["phase"]) + 1]:
+        room.advance(step, "setup")
+    scen = scenario_mod.load(room.instance)
+    if scen is not None:
+        scenario_play.play(room, scen, setup["phase"])
+    nn = tables[0]
+    page = setup.get("page")
+    if page == "desk":
+        return f"{base}/table/{nn}/desk?t={room.token_for(nn)}"
+    if page == "god":
+        fragment = "&".join(f"{n}={room.token_for(n)}" for n in tables)
+        return f"{base}/desk?t={room.token_for(nn)}#{fragment}"
+    return seat_url(base, nn, room.token_for(nn), setup["seat"])
+
+
 def main(argv: list[str] | None = None) -> int:
     a = _parser().parse_args(argv)
     try:
@@ -105,19 +126,8 @@ def main(argv: list[str] | None = None) -> int:
             room.stop()
             return _fail(f"--state needs a fresh run; this one is already at phase "
                          f"{room.current_phase()}")
-        for step in ids[1:ids.index(setup["phase"]) + 1]:
-            room.advance(step, "setup")
-        nn = tables[0]
         base = a.base_url or f"http://{a.host}:{a.port}"
-        page = setup.get("page")
-        if page == "desk":
-            url = f"{base}/table/{nn}/desk?t={room.token_for(nn)}"
-        elif page == "god":
-            fragment = "&".join(f"{n}={room.token_for(n)}" for n in tables)
-            url = f"{base}/desk?t={room.token_for(nn)}#{fragment}"
-        else:
-            url = seat_url(base, nn, room.token_for(nn), setup["seat"])
-        print(f"state={a.state} {url}", flush=True)
+        print(f"state={a.state} {setup_state(room, template, setup, tables, base)}", flush=True)
     import uvicorn
     try:
         uvicorn.run(create_app(room), host=a.host, port=a.port,

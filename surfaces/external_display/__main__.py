@@ -12,6 +12,8 @@ to the state's cue, an `ExternalDisplay` is attached and the pages are served. T
 tables (Ada, Ben, Cleo, made-up terms) stand in for the room. Prints
 `state=<state> <url>` and serves until stopped. `--instance DIR` (or the instance environment
 variable) gives the layout, words and icons of an instance; without one the generic room is used.
+The instance's fixture scenario (`fixtures/one-day.json`), when present, adds its block intents
+up to the state's cue, forwarded as the room does (`room_source.forward`).
 Exit 2 with a message on bad input."""
 from __future__ import annotations
 
@@ -30,6 +32,7 @@ from shared.session_runtime import RuntimeConfig, SessionRuntime
 from shared.surface import ViewIntent
 from shared.templates import load_template
 from surfaces.external_display import display as display_mod
+from surfaces.external_display import room_source, scenario as scenario_mod
 from surfaces.external_display.app import create_app
 
 REPO = Path(__file__).resolve().parents[2]
@@ -159,7 +162,9 @@ def build(state: str, instance, session_dir: Path):
                                            instance=instance, language="en",
                                            log=lambda line: None), load=load)
     runtime.start()
-    shown = display_mod.attach(runtime, instance)
+    scen = None if meeting else scenario_mod.load(instance)
+    shown = display_mod.attach(runtime, instance,
+                               poster_source=scen.poster_bytes if scen is not None else None)
     carrier = next(iter(blocks.values()))
     if meeting:
         for intent in projection_intents(time.time()):
@@ -170,6 +175,12 @@ def build(state: str, instance, session_dir: Path):
             runtime.advance(step, "setup")
         for intent in table_intents(CUE_PLAN[setup["cue"]]):
             carrier.ctx.emit(intent)
+        if scen is not None:
+            for nn, intents in scen.table_intents(ids, setup["cue"]).items():
+                for intent in intents:
+                    forwarded = room_source.forward(nn, intent)
+                    if forwarded is not None:
+                        carrier.ctx.emit(forwarded)
         if setup["cue"] != ids[0]:
             shown.start()
     runtime.render()

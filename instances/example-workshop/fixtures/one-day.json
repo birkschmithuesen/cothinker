@@ -1,0 +1,71 @@
+{
+  "description": "Invented fixture scenario of the one-day format, cues 5-9: block payloads in the shapes the blocks emit, for the design-gate launchers and the cue acceptance tests (issue #344). Tables 01 and 02 finish their poster, table 03 does not.",
+  "posters": {
+    "01": "surfaces/guest_view/static/states/poster-01.png",
+    "02": "surfaces/guest_view/static/states/poster-02.png"
+  },
+  "cues": {
+    "5": {
+      "tables": {
+        "01": {
+          "graph:wall-themes": {"input_ids": ["bridge", "garden", "lantern", "river"],
+            "themes": [{"id": "01-t1", "name": "Light on the water", "term_ids": ["lantern", "river"]},
+                       {"id": "01-t2", "name": "Ways across", "term_ids": ["bridge", "garden"]}],
+            "contrasts": [{"a": "lantern", "b": "bridge", "evidence_a": "the lantern stays lit",
+                           "evidence_b": "the bridge is gone"}],
+            "at_ms": 1000},
+          "condense:discussion": {"mode": "discussion", "points": [
+            {"w": "who", "status": "standing", "bold": ["a lantern keeper and two children"], "struck": [], "open": [], "replaced": []},
+            {"w": "what", "status": "open", "bold": [], "struck": [], "open": ["they rebuild the bridge"], "replaced": []},
+            {"w": "where", "status": "standing", "bold": ["by the river"], "struck": [], "open": [], "replaced": []},
+            {"w": "when", "status": "none", "bold": [], "struck": [], "open": [], "replaced": []},
+            {"w": "why", "status": "none", "bold": [], "struck": [], "open": [], "replaced": []},
+            {"w": "what_for", "status": "open", "bold": [], "struck": [], "open": ["so the garden can be reached again"], "replaced": []},
+            {"w": "how", "status": "none", "bold": [], "struck": [], "open": [], "replaced": []}]}
+        },
+        "02": {
+          "graph:wall-themes": {"input_ids": ["harbour", "lantern", "map"],
+            "themes": [{"id": "02-t1", "name": "Harbour light", "term_ids": ["harbour", "lantern"]},
+                       {"id": "02-t2", "name": "Finding the way", "term_ids": ["map"]}],
+            "contrasts": [], "at_ms": 1000}
+        },
+        "03": {
+          "graph:wall-themes": {"input_ids": ["compass", "spare"],
+            "themes": [{"id": "03-t1", "name": "Getting ready", "term_ids": ["spare", "compass"]}],
+            "contrasts": [], "at_ms": 1000}
+        }
+      }
+    },
+    "6": {
+      "tables": {
+        "01": {
+          "write-text:scene_state": {"state": "ready", "version": 1, "started_at": 2000,
+            "prologue": {"narration": "In the year the river came back, the lantern keeper counted the stones of the old bridge.",
+                         "lines": [{"role": "Keeper", "text": "We start where the water is calm."},
+                                   {"role": "Scout", "text": "Then the garden is ours again."}]}},
+          "poster:01": {"artefact": "poster-01.png", "title": "The Lake Keeps Its Names", "w": 900, "h": 1200, "version": 1}
+        },
+        "02": {
+          "write-text:scene_state": {"state": "ready", "version": 1, "started_at": 2000,
+            "prologue": {"narration": "The harbour kept one light burning for every ship that never came.",
+                         "lines": [{"role": "Technician", "text": "The map was wrong on purpose."}]}},
+          "poster:02": {"artefact": "poster-02.png", "title": "Nine Rings of Copper", "w": 900, "h": 1200, "version": 1}
+        },
+        "03": {
+          "write-text:scene_state": {"state": "waiting", "version": 0, "started_at": 2000}
+        }
+      }
+    },
+    "8": {
+      "tables": {
+        "01": {"feedback-round:status": {"active": true, "round": 1, "seats": {"P1": 1, "P2": 1}, "keywords": ["lantern", "bridge", "quiet"]}},
+        "02": {"feedback-round:status": {"active": true, "round": 1, "seats": {"P1": 1}, "keywords": ["Lantern", "harbour"]}},
+        "03": {"feedback-round:status": {"active": true, "round": 1, "seats": {"P1": 1}, "keywords": ["bridge", "compass"]}}
+      },
+      "room": {
+        "talk:feedback": {"seconds": {"01:P1": 42.0, "01:P2": 18.0, "02:P1": 30.0, "03:P1": 30.0},
+                          "average_seconds": 30.0, "participants": 4}
+      }
+    }
+  }
+}
