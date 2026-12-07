@@ -1,0 +1,35 @@
+/* CoThinker — InScribe production: dark default look, controls and bars (ADR 0033)
+ * Copyright (C) 2026 the CoThinker contributors
+ *
+ * This program is free software: you can redistribute it and/or modify it
+ * under the terms of the GNU Affero General Public License, version 3.
+ * It is provided WITHOUT ANY WARRANTY. See LICENSE.
+ *
+ * Authored here, not extracted: static/ holds only the byte-pinned files of
+ * the previous application. Every value is a page token (`TOKENS_B` in
+ * page.py); this file writes no colour, font or size literal.
+ *
+ * Loaded last on the combined page; each rule names its panel, so it wins
+ * over the extracted look files at equal specificity.
+ */
+.panel-chat .zeile textarea { background: var(--grund-2); color: var(--text);
+                        border: 1px solid var(--rand); border-radius: var(--radius-gross);
+                        min-height: var(--tippflaeche); min-width: 0; }
+.panel-chat .zeile textarea::placeholder { color: var(--text-leise); opacity: 1; }
+.panel-chat .zeile textarea:focus-visible { outline: medium solid var(--signal); }
+
+/* The group's listen button, the calibration panel and its buttons: the
+ * extracted look styles the interview button and the action rows but never
+ * reached these, so Chromium painted them light. */
+.panel-chat #diskussion,
+.panel-chat .kalibrierung button,
+.panel-chat #kalibrierung-neu { background: var(--grund-2); color: var(--text);
+                        border: 1px solid var(--rand); border-radius: var(--radius);
+                        min-height: var(--tippflaeche); font: inherit; }
+.panel-chat #diskussion[data-laeuft="1"] { border-color: var(--rec); }
+.panel-chat #kalibrierung-skip,
+.panel-chat #kalibrierung-neu { color: var(--text-leise); border-color: var(--linie); }
+.panel-chat .kalibrierung { border-color: var(--rand); }
+.panel-chat .kalibrierung-balken { background: var(--grund-3); border: 1px solid var(--linie); }
+.panel-chat .kalibrierung-erinnerung,
+.panel-chat .mitlauf-hinweis { color: var(--warn); }
