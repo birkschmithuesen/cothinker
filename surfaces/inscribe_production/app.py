@@ -42,6 +42,7 @@ from . import limits, page
 from .audio import AudioHub
 from .extensions import Extension, ExtensionSet, load_extensions
 from .group_view import GroupView
+from .listen_offer import ListenOffer, previous_application
 from .session_host import Group, SessionHost
 
 #: The tool the interview endpoint calls on behalf of the group, and its
@@ -95,6 +96,7 @@ def create_app(host: SessionHost, *, template_dir: Path | str | None = None,
                extensions: ExtensionSet | None = None,
                limiter: limits.RateLimiter | None = None,
                audio_hub: AudioHub | None = None,
+               listen_offer: Callable[[int], ListenOffer] = previous_application,
                clock: Callable[[], float] = time.time,
                stream_idle_s: float = 20.0, stream_tick_s: float = 0.15,
                stream_max_s: float = 300.0, keepalive_s: float = 15.0) -> FastAPI:
@@ -104,7 +106,8 @@ def create_app(host: SessionHost, *, template_dir: Path | str | None = None,
     soon as the client is gone; `stream_tick_s` is its polling interval.
     `audio_hub` defaults to one reading its Speechmatics key from
     `SPEECHMATICS_API_KEY`; a test passes its own, built with an
-    `engine_factory`, so it never needs a real key."""
+    `engine_factory`, so it never needs a real key. `listen_offer` says per
+    phase number which listen controls the page shows (`listen_offer.py`)."""
     if extensions is None:
         extensions = load_extensions(template_dir if template_dir is not None
                                      else host.template_path.parent)
@@ -391,12 +394,15 @@ def create_app(host: SessionHost, *, template_dir: Path | str | None = None,
     def state(request: Request, group: Group = Depends(group_of)):
         view = view_of(group)
         answer = view.state(_count(request, "nach"), _count(request, "seit"))
+        number = [p.id for p in group.runtime.cfg.template.phases].index(
+            group.runtime.phases.current().id) + 1
+        offer = listen_offer(number)
         answer.update(
-            phase=[p.id for p in group.runtime.cfg.template.phases].index(
-                group.runtime.phases.current().id) + 1,
+            phase=number,
             platzhalter=page_placeholder(group),
             segment_ms=page.SEGMENT_MS, nonce="", interviewmodus=False, tippt=False,
-            interview_knopf=False, diskussion_knopf=False, mithoeren_ziel="diskussion",
+            interview_knopf=offer.interview, diskussion_knopf=offer.discussion,
+            mithoeren_ziel=offer.target,
             antworten={}, antworten_bezug={})
         return JSONResponse(answer, headers={"Cache-Control": "no-store"})
 
