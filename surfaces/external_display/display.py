@@ -198,7 +198,8 @@ def token_colours(instance: InstanceConfig | None, log: Callable[[str], None] = 
     from surfaces.design.build import DEFAULT_TOKENS_PATH, deep_merge, load_tokens
     try:
         tokens = load_tokens(DEFAULT_TOKENS_PATH)
-        look = Path(instance.root) / "look" / "tokens.yaml" if instance is not None else None
+        root = getattr(instance, "root", None)
+        look = Path(root) / "look" / "tokens.yaml" if root is not None else None
         if look is not None and look.is_file():
             tokens = deep_merge(tokens, load_tokens(look))
     except (OSError, ValueError) as e:

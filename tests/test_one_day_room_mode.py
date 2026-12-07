@@ -63,3 +63,10 @@ def _minimal() -> dict:
     import json
     return json.loads((EXAMPLE / "content" / "external-display" / "layout.json")
                       .read_text(encoding="utf-8"))
+
+
+def test_token_colours_for_an_instance_without_root_are_the_defaults():
+    class _NoRoot:
+        pass
+
+    assert "transition-1" in display_mod.token_colours(_NoRoot())

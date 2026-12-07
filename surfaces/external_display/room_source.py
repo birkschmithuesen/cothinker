@@ -98,9 +98,9 @@ def room_intents(room, log: Callable[[str], None] = lambda line: None) -> list[V
         intents.append(_intent(f"table:{nn}", table_state(
             step, past, bool(connected), roles, login)))
         try:
-            runtime = table.runtime
+            runtime = getattr(table, "runtime", None)    # a table without one has no board
             with getattr(runtime, "_lock", None) or contextlib.nullcontext():
-                board = list(runtime.intents.current())
+                board = list(runtime.intents.current()) if runtime is not None else []
         except Exception as e:  # noqa: BLE001 -- one broken table never blanks the wall
             log(f"external display: table {nn} board skipped: {type(e).__name__}")
             board = []
