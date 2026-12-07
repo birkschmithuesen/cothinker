@@ -108,8 +108,11 @@ def load_manifest(path: Path, *, states: Optional[frozenset[str]] = None) -> lis
                 "this surface's states.toml (a reference without a declared "
                 "state must fail, never pass silently)")
         masks = tuple(MaskBox(x=m["x"], y=m["y"], w=m["w"], h=m["h"]) for m in row.get("masks", []))
+        ref = Path(row["reference"])
+        if not ref.is_absolute():   # repo-relative: surfaces/<name>/reference/manifest.toml -> repo root
+            ref = path.resolve().parents[3] / ref
         entries.append(ReferenceEntry(
-            id=row["id"], state=state, device=row["device"], reference=Path(row["reference"]),
+            id=row["id"], state=state, device=row["device"], reference=ref,
             design_source_commit=row["design_source_commit"], masks=masks, note=row.get("note", "")))
     return entries
 
