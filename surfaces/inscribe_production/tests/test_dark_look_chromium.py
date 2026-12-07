@@ -104,3 +104,26 @@ def test_workbench_bars_are_readable_on_the_dark_page(chromium, group_server, vi
     for bar in bars:
         assert bar["bg"].startswith("rgb("), bar
         assert _contrast(bar["bg"], bar["color"]) >= 4.5, bar
+
+
+@pytest.mark.parametrize("viewport", sorted(VIEWPORTS))
+def test_cothinker_tab_controls_keep_no_browser_default(chromium, group_server, viewport):
+    from shared.surface import ViewIntent
+    puts = group_server.group.runtime.intents.put
+    puts(ViewIntent(id="list:q", block="demo", kind="choice_list", audience="room",
+                    payload={"view": "cothinker", "title": "Questions",
+                             "options": [{"value": "a", "label": "Why?", "state": ""},
+                                         {"value": "b", "label": "How?", "state": "ja"}]}))
+    _put_workbench(group_server)
+    page = chromium.new_page(viewport={"width": VIEWPORTS[viewport][0],
+                                       "height": VIEWPORTS[viewport][1]})
+    try:
+        page.goto(group_server.group_url)
+        page.wait_for_selector(".auswahl-knopf", state="attached")
+        controls = page.evaluate(CONTROLS_JS)
+    finally:
+        page.close()
+    names = {c["name"] for c in controls}
+    assert "auswahl-knopf" in names and "auswahl-fertig" in names
+    defaults = [c["name"] for c in controls if c["bg"] in UA_BACKGROUNDS]
+    assert not defaults, defaults
