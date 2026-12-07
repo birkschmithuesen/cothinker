@@ -16,7 +16,8 @@ import { PERSONS, initialState, applyEvent, onVad, onTapName,
          acceptPendingPrologue,
          goBackToPreviousPrologue, listenTranscriptVisible, scrollCueVisible, posterReleaseKey, talkShareForSeat,
          feedbackMode, debounceSpeakTap, feedbackTalkShareRows,
-         discussionEvalView, discussionEvalVisible, discussionCatalogueRows, discussionCatalogueVisible } from "./table-state.js";
+         discussionEvalView, discussionEvalVisible, discussionCatalogueRows, discussionCatalogueVisible,
+         loginBoardAtStartLock } from "./table-state.js";
 import { revealPrologueOnce } from "./prologue-words.js";
 import { advanceMakeScene, buildWritingBody, writingLap, WRITE_MS } from "./prologue-make.js";
 import { VIEWS, panelFor, panelsFor, pickView, stepOf } from "./views.js";
@@ -1835,6 +1836,8 @@ if (typeof window !== "undefined" && window.addEventListener) {
 // configured at all falls back to today's behaviour unchanged (a seat-only
 // setup with no role data loaded must keep showing its assigned panel).
 function waitingBoard() {
+  // cue 0b: locked by the desk, no turn yet -- the login greeting, not the mic wait screen.
+  if (VIEW !== "seat_taken" && loginBoardAtStartLock(state, SEAT)) return true;
   // a refused/demoted seat (VIEW "seat_taken") has no place at this table
   // right now -- the board (built from state.seats, every OTHER seat's object) is exactly
   // the wrong message for it, and would otherwise win here unconditionally before the

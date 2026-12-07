@@ -611,6 +611,16 @@ export function boardStart(seats, ownSeat) {
   return { connected, ringSize, missing, disabled: missing > 1 && !seats.smallTables, missingObject };
 }
 
+// Cue 0b (login): the desk has not pressed Go (start_lock) and no step is running yet, so the
+// hub has sent no `turn` -- the seat phone shows the login board (greeting, mic permission,
+// "n of total connected") instead of the generic microphone wait screen. Pure state check;
+// table.js waitingBoard() ORs it in.
+export function loginBoardAtStartLock(s, ownSeat) {
+  return !!s && s.startLocked === true && Number.isInteger(ownSeat) && !s.step
+    && !!s.seats && Array.isArray(s.seats.objects) && s.seats.objects.some(Boolean)
+    && !(s.turn && s.turn.pastRoleFinding);
+}
+
 // the board's own greeting ("Hello <name>") + mic-permission gate --
 // own state slice (`seatsLogin`, set alongside `seats` on the same `seats` event, see
 // applyEvent() below), kept OUT of boardRows()/boardStart()'s return shapes so their

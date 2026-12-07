@@ -22,7 +22,6 @@ seat = 1
 [setup."phone-0b"]
 phase = "0b"
 others = "connected"
-mic = "allow"
 seat = 1
 
 [setup."phone-1"]
