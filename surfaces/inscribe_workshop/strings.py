@@ -290,12 +290,36 @@ def _module(strings: dict) -> bytes:
             ).encode("utf-8")
 
 
+ROOM_WORDS_CONTENT = "external-display/strings.json"
+
+
+def _load_room_words(instance: InstanceConfig | None) -> dict:
+    """The instance's room-mode words (`room` section of the wall's strings), keyed like the
+    layout's `label_key` -- one source for the wall and the phone; absent or broken -> {}."""
+    if instance is None:
+        return {}
+    try:
+        path = instance.content(ROOM_WORDS_CONTENT)
+    except InstanceError:
+        return {}
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    room = raw.get("room") if isinstance(raw, dict) else None
+    if not isinstance(room, dict):
+        return {}
+    return {k: v for k, v in room.items() if isinstance(k, str) and isinstance(v, str)}
+
+
 def render_strings_bytes(language: str, static_dir: Path, instance: InstanceConfig | None = None,
                          log: Callable[[str], None] = print) -> bytes:
     """Raises `OSError` for a missing file and `ValueError` for an invalid one."""
     raw = strings_path(language, static_dir).read_text(encoding="utf-8")
     parsed = parse_strings_module(raw)        # proves the file is valid
-    override = _load_override(instance, language)
+    room_words = _load_room_words(instance)
+    override, _ = _apply_override({"room": room_words} if room_words else {},
+                                  _load_override(instance, language))
     if language == MASTER:
         merged, changed = _apply_override(parsed, override)
     else:

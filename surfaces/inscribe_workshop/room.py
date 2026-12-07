@@ -18,6 +18,7 @@ Transport-agnostic: a phone socket is a `Connection` with a non-blocking
 `send`. The FastAPI app (a later task) bridges real sockets to it."""
 from __future__ import annotations
 
+import contextlib
 import json
 import secrets
 import threading
@@ -42,13 +43,21 @@ from surfaces.inscribe_workshop.seats import (SEAT, SeatState, load_object_icons
                                               load_seat_roles, parse_hello)
 from surfaces.inscribe_workshop.wire import (ROOM_MODE_WORK, TableWire,
                                              block_output_message, envelope,
-                                             step_payload)
+                                             room_mode_live_payload, step_payload)
 
 DESK_LOG = "desk-log.jsonl"    # the operator's room mode, Q0 start and reset marks
 DESK_ROW_KEYS = ("kind", "after", "at")
 TABLE_SIZE = 5                 # seats per table
 CLOSE_BACKED_UP = 1013         # socket close code: the phone cannot keep up
-CONNECT_STEPS = ("feedback", "role_finding", "sort")
+CONNECT_STEPS = ("feedback", "role_finding", "sort", "prologue")
+# A phone that connects (or reloads) mid-cue gets the last of these again on its hello; each
+# is kept only while the table's step is one it belongs to (issue #344).
+REPLAY_STEPS: dict[str, tuple[str | None, ...]] = {
+    "scene_state": ("prologue", "feedback"), "release": ("prologue", "feedback"),
+    "mic_off": ("prologue", "feedback"), "discussion_eval": ("sort",),
+    "feedback_keywords": ("feedback",), "feedback_talk_share": ("feedback",),
+}
+REPLAY_TYPES = tuple(REPLAY_STEPS)
 SPEAK_KINDS = ("speak_request", "speak_done", "speak_takeover")
 SPEAK_OPS = {"speak_request": "request", "speak_done": "done"}
 VORSTELLEN_KINDS = ("vorstellen_speak", "vorstellen_done")
@@ -76,6 +85,7 @@ class Table:
         self.wire = TableWire(nn, [p.id for p in room.template.phases],
                               start_from_desk=room.start_from_desk)
         self._lock = threading.RLock()
+        self._replay: dict[str, dict] = {}
         self._conns: list[Connection] = []
         self._seq = 0
         self.desk_conns: list[Connection] = []      # sockets whose hello said `client: desk`
@@ -163,6 +173,8 @@ class Table:
             before = self.wire.step
             conn = self._conn_for_audience(intent.audience)
             for typ, payload in self.wire.on_intent(intent):
+                if typ in REPLAY_STEPS and conn is None:
+                    self._replay[typ] = payload
                 if conn is not None:          # a per-seat intent: the one socket, never a broadcast
                     self.emit_to(conn, typ, payload, cause=cause)
                 elif intent.audience == "room":
@@ -170,6 +182,8 @@ class Table:
                 if typ == "speak_queue":      # after any speak_queue: send the changed seat panels
                     self._send_panels(cause)
             if self.wire.step != before:
+                self._replay = {t: p for t, p in self._replay.items()
+                                if self.wire.step in REPLAY_STEPS[t]}
                 self.phase_t0_ms = self.room.wall_ms()
                 if self.room.desk is not None:
                     self.room.desk.send_states([self])
@@ -303,6 +317,9 @@ class Table:
             snapshot = self.wire.speak_queue_snapshot()
             self.emit_to(conn, "speak_queue", snapshot, cause=cause)
             self.wire.note_speak_queue_sent(snapshot)
+            for typ in REPLAY_TYPES:
+                if typ in self._replay:
+                    self.emit_to(conn, typ, self._replay[typ], cause=cause)
 
     def _on_mic_permission(self, conn: Connection, msg: dict) -> None:
         cid = msg.get("id")
@@ -343,6 +360,7 @@ class Room:
         self.object_icons = load_object_icons(instance)
         self._local = threading.local()
         self._op_lock = threading.RLock()   # operator calls; taken outside the runtime locks
+        self._cue_mode_wins = False
         self.tables: dict[str, Table] = {}
         self.desk = None                    # the operator desk, once one is made for this room
         self.room_runtime = SessionRuntime(
@@ -428,15 +446,27 @@ class Room:
     def desk_rows(self) -> list[dict]:
         return list(self._desk_rows)
 
+    def _cue_table_room_mode(self) -> dict | None:
+        """The instance layout's cue-table mode for the current phase (what the wall shows),
+        or None when the layout names no transition at all (the desk alone decides then)."""
+        display = self.display
+        if display is None or not any(isinstance(c, Mapping) and c.get("room_mode")
+                                      for c in display.layout.cues.values()):
+            return None
+        return dict(display.room_mode())
+
     def room_mode(self) -> dict:
-        """The room mode in force: the last mode row of the desk log, else work."""
-        for row in reversed(self.desk_rows()):
-            if row["kind"] == "room_mode":
-                return {k: row.get(k) for k in ("mode", "label_key", "colour")}
-        return dict(ROOM_MODE_WORK)
+        """The room mode in force: the desk's last mode row unless a phase change came after
+        it, else the layout cue table's mode for this phase, else work."""
+        if not self._cue_mode_wins:
+            for row in reversed(self.desk_rows()):
+                if row["kind"] == "room_mode":
+                    return {k: row.get(k) for k in ("mode", "label_key", "colour")}
+        return self._cue_table_room_mode() or dict(ROOM_MODE_WORK)
 
     def set_room_mode(self, mode: str, label_key: str | None, colour: str | None,
                       cause: str) -> None:
+        self._cue_mode_wins = False
         self.write_desk_row("room_mode", cause, mode=mode, label_key=label_key, colour=colour)
 
     # --- lifecycle and phases ------------------------------------------------
@@ -453,12 +483,34 @@ class Room:
         self.room_runtime.stop()
 
     def advance(self, to: str, cause: str) -> bool:
-        """Room-wide: the room runtime moves first, then every table runtime."""
+        """Room-wide: the room runtime moves first, then every table runtime. A move that
+        changes the room mode (the layout's cue table) tells every table's phones."""
         with self._op_lock:
+            before = self.room_mode()
             moved = self.room_runtime.advance(to, cause)
             for table in self.tables.values():
                 table.runtime.advance(to, cause)
+            if moved and self._cue_table_room_mode() is not None:
+                self._cue_mode_wins = True
+                after = self.room_mode()
+                if after != before:
+                    payload = room_mode_live_payload(after)
+                    for table in self.tables.values():
+                        table.emit("room_mode", payload)
             return moved
+
+    def inject(self, intent: ViewIntent, nn: str | None = None) -> None:
+        """What a block's `ctx.emit` does, for a fixture scenario or a test: the intent goes on
+        table `nn`'s board (the room's without `nn`) and to that runtime's sink."""
+        if nn is None:
+            with getattr(self.room_runtime, "_lock", None) or contextlib.nullcontext():
+                self.room_runtime.intents.put(intent)
+            self._room_sink(intent)
+            return
+        table = self.table(nn)
+        with getattr(table.runtime, "_lock", None) or contextlib.nullcontext():
+            table.runtime.intents.put(intent)
+        table.handle_intent(intent)
 
     def back(self, cause: str = "back") -> bool:
         """One phase earlier in template order per call; False at the first phase."""

@@ -1,0 +1,102 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from shared.instance import load as load_instance
+from shared.surface import ViewIntent
+from shared.templates import load_template
+from surfaces.inscribe_workshop.room import Connection, Room
+from surfaces.inscribe_workshop.strings import render_strings_bytes
+
+REPO = Path(__file__).resolve().parents[1]
+TEMPLATE = REPO / "templates" / "inscribe" / "template.toml"
+EXAMPLE = REPO / "instances" / "example-workshop"
+STATIC = REPO / "surfaces" / "inscribe_workshop" / "static"
+PHASES = ["0", "0b", "1", "1b", "2", "3", "4", "5", "6", "7", "8", "9"]
+
+
+def _room(tmp_path, instance=True) -> Room:
+    room = Room(template=load_template(TEMPLATE, "workshop"), run_dir=tmp_path, tables=("01",),
+                instance=load_instance(EXAMPLE) if instance else None, token="tok",
+                base_url="https://phone.example.org", clock=lambda: 1700000000.0,
+                log=lambda line: None)
+    room.start()
+    return room
+
+
+def _to(room, cue):
+    for step in PHASES[1:PHASES.index(cue) + 1]:
+        room.advance(step, "operator")
+
+
+def _phone(room, seat=1):
+    got: list[dict] = []
+    conn = Connection(lambda data: got.append(json.loads(data)) or True)
+    table = room.table("01")
+    table.connect(conn)
+    table.on_text(conn, json.dumps({"type": "hello", "seat": seat}))
+    return got
+
+
+def _last(msgs, typ):
+    found = [m for m in msgs if m["type"] == typ]
+    return found[-1] if found else None
+
+
+def test_transition_reaches_a_connected_phone_on_advance(tmp_path):
+    room = _room(tmp_path)
+    _to(room, "1b")
+    msgs = _phone(room)
+    room.advance("2", "operator")
+    mode = _last(msgs, "room_mode")
+    assert (mode["mode"], mode["label_key"]) == ("transition", "room.crossing")
+    assert mode["colour"].startswith("#")
+    room.advance("3", "operator")
+    assert _last(msgs, "room_mode")["mode"] == "work"
+    room.stop()
+
+
+def test_hello_sends_the_cue_table_mode_and_a_desk_row_wins_until_the_next_cue(tmp_path):
+    room = _room(tmp_path)
+    _to(room, "7")
+    assert _last(_phone(room), "room_mode")["label_key"] == "room.return"
+    room.set_room_mode("work", None, None, "operator")
+    assert room.room_mode()["mode"] == "work"
+    room.advance("8", "operator")
+    assert room.room_mode()["mode"] == "work"            # cue 8 has no transition
+    room.stop()
+
+
+def test_without_an_instance_cue_table_the_desk_alone_decides(tmp_path):
+    room = _room(tmp_path, instance=False)
+    _to(room, "2")
+    assert room.room_mode() == {"mode": "work", "label_key": None, "colour": None}
+    room.stop()
+
+
+def test_late_phone_gets_the_last_cue_messages(tmp_path):
+    room = _room(tmp_path)
+    _to(room, "6")
+    room.inject(ViewIntent(id="write-text:scene_state", block="write-text", kind="status",
+                           audience="room", payload={"state": "ready", "version": 1,
+                                                     "prologue": {"narration": "N", "lines": []}}),
+                "01")
+    room.inject(ViewIntent(id="poster:01", block="poster", kind="artefact", audience="room",
+                           payload={"artefact": "poster-01.png", "title": "T"}), "01")
+    msgs = _phone(room)
+    assert _last(msgs, "step")["step"] == "prologue"
+    assert _last(msgs, "scene_state")["state"] == "ready"
+    assert _last(msgs, "release")["released_at"] == 1
+    assert _last(msgs, "mic_off")["title"] == "T"
+    room.advance("7", "operator")
+    room.advance("8", "operator")
+    later = _phone(room, seat=2)
+    assert _last(later, "scene_state") is not None          # the prologue stays for feedback
+    assert _last(later, "discussion_eval") is None
+    room.stop()
+
+
+def test_phone_strings_carry_the_instance_room_words():
+    text = render_strings_bytes("en", STATIC, load_instance(EXAMPLE), log=lambda line: None)
+    assert b'"crossing": "Crossing"' in text and b'"returnIcon": "reset"' in text
