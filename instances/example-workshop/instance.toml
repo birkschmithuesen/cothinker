@@ -16,3 +16,152 @@ hub_secret = "EXAMPLE_HUB_SECRET"
 wall = "wall.example.org"
 floor = "floor.example.org"
 phone = "phone.example.org"
+
+# Block configuration of the workshop format: the invented roster (same rows as
+# content/roles.en.json, which the seat views read), the object icons and the interview deck.
+[blocks.intro-round.icons]
+"a brass key" = "object-0"
+"a folded map" = "object-1"
+"a clay cup" = "object-2"
+"a red thread" = "object-3"
+"a small bell" = "object-4"
+
+[[blocks.intro-round.roles]]
+id = "R1"
+short = "Weaver"
+given = "Ada"
+seat_order = 1
+object = "a brass key"
+bio = "Weaves cloth in a small mill"
+story = "You are Ada, a weaver. At six every morning you start the looms in the old mill by the river. You know every thread by its sound. Lately a new machine has arrived that weaves twice as fast, and nobody asked you what you think of it."
+points = ["Weaves cloth in the old mill", "Knows every loom by its sound", "Carries a brass key to the mill", "Worried about the new machine"]
+
+[[blocks.intro-round.roles]]
+id = "R2"
+short = "Courier"
+given = "Ben"
+seat_order = 2
+object = "a folded map"
+bio = "Carries letters across the valley"
+story = "You are Ben, a courier. You cross the valley on foot, three days a week, with a folded map you have redrawn many times. Roads change, bridges vanish, and you are the one who finds the way."
+points = ["Carries letters across the valley", "Redraws his map after every storm", "Knows the shortcuts", "Dreams of a bridge that stays"]
+
+[[blocks.intro-round.roles]]
+id = "R3"
+short = "Gardener"
+given = "Cleo"
+seat_order = 3
+object = "a clay cup"
+bio = "Tends the terraces above the town"
+story = "You are Cleo, a gardener. The terraces above the town were your grandmother's, and you drink your tea from her clay cup while you work. This year the spring came early and nobody agrees on what to plant."
+points = ["Tends the terraces above the town", "Drinks tea from her grandmother's cup", "Waits for the late frost", "Shares seeds with the neighbours"]
+
+[[blocks.intro-round.roles]]
+id = "R4"
+short = "Mapper"
+given = "Dev"
+seat_order = 4
+object = "a red thread"
+bio = "Surveys the old quarter"
+story = "You are Dev, a mapper. You measure the old quarter street by street and tie a red thread to every doorway you have recorded. The city wants a new plan; you want to keep the old one honest."
+points = ["Surveys the old quarter", "Ties a red thread to every door", "Keeps the old plan honest", "Argues with the planners"]
+
+[[blocks.intro-round.roles]]
+id = "R5"
+short = "Keeper"
+given = "Eli"
+seat_order = 5
+object = "a small bell"
+bio = "Looks after the harbour lights"
+story = "You are Eli, the keeper of the harbour lights. You ring a small bell when the fog comes in, and the boats answer. Few people come to the harbour now, but you are sure someone will."
+points = ["Looks after the harbour lights", "Rings a small bell in the fog", "Listens for the boats", "Believes the harbour will be busy again"]
+
+[blocks.interview-round]
+language = "en"
+start_from_desk = true
+
+[blocks.interview-round.icons]
+"a brass key" = "object-0"
+"a folded map" = "object-1"
+"a clay cup" = "object-2"
+"a red thread" = "object-3"
+"a small bell" = "object-4"
+
+[[blocks.interview-round.roles]]
+id = "R1"
+short = "Weaver"
+given = "Ada"
+seat_order = 1
+object = "a brass key"
+
+[[blocks.interview-round.roles]]
+id = "R2"
+short = "Courier"
+given = "Ben"
+seat_order = 2
+object = "a folded map"
+
+[[blocks.interview-round.roles]]
+id = "R3"
+short = "Gardener"
+given = "Cleo"
+seat_order = 3
+object = "a clay cup"
+
+[[blocks.interview-round.roles]]
+id = "R4"
+short = "Mapper"
+given = "Dev"
+seat_order = 4
+object = "a red thread"
+
+[[blocks.interview-round.roles]]
+id = "R5"
+short = "Keeper"
+given = "Eli"
+seat_order = 5
+object = "a small bell"
+
+[blocks.interview-round.questions]
+language = "en"
+status = "approved"
+
+[[blocks.interview-round.questions.sets]]
+id = "s1"
+theme = "morning"
+
+[[blocks.interview-round.questions.sets.questions]]
+id = "m1"
+text = "What starts your day?"
+
+[[blocks.interview-round.questions.sets.questions]]
+id = "m2"
+text = "What do you check first?"
+
+[[blocks.interview-round.questions.sets.questions]]
+id = "m3"
+text = "Who do you greet first?"
+
+[[blocks.interview-round.questions.sets.questions]]
+id = "m4"
+text = "What do you carry along?"
+
+[[blocks.interview-round.questions.sets]]
+id = "s2"
+theme = "evening"
+
+[[blocks.interview-round.questions.sets.questions]]
+id = "e1"
+text = "What ends your day?"
+
+[[blocks.interview-round.questions.sets.questions]]
+id = "e2"
+text = "What do you leave behind?"
+
+[[blocks.interview-round.questions.sets.questions]]
+id = "e3"
+text = "Who do you thank?"
+
+[[blocks.interview-round.questions.sets.questions]]
+id = "e4"
+text = "What do you plan for tomorrow?"
