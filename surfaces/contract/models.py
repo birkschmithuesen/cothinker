@@ -780,6 +780,98 @@ ViewIntent = Annotated[
 
 
 # --------------------------------------------------------------------------
+# Wall snapshot (`/wall/state.json`, surfaces/external_display/render.py)
+# --------------------------------------------------------------------------
+
+
+class WallTheme(BaseModel):
+    """A theme cluster of one group (cue 5 on), from the wall-themes block (issue #344)."""
+
+    id: str = Field(description="The theme's id, stable while its members are.", examples=["01-t1"])
+    name: str = Field(description="The theme's name, as the block wrote it.", examples=["Light on the water"])
+    term_ids: list[str] = Field(description="Wall term ids (`terms[].id`) of its members, never empty.", examples=[["w0001", "w0002"]])
+    pos: dict[str, float] = Field(description="The theme anchor, `{u, v}` on the wall strip (the members' mean).", examples=[{"u": 0.21, "v": 0.31}])
+
+
+class WallThemeContrast(BaseModel):
+    """A contrast pair between two terms of one group."""
+
+    a: str = Field(description="Wall term id of one side of a contrast pair.", examples=["w0001"])
+    b: str = Field(description="Wall term id of the other side.", examples=["w0003"])
+
+
+class WallPoster(BaseModel):
+    """A finished group's poster, which replaces the group's dot (cue 6 on)."""
+
+    src: str = Field(description="The wall's poster route; the page appends `&t=<token>`.", examples=["/wall/poster/01?v=1"])
+    w: int = Field(description="Width; with `h` only the ratio is used.", examples=[768])
+    h: int = Field(description="Height; with `w` only the ratio is used.", examples=[1088])
+    version: int = Field(description="Rises when the poster is composed again.", examples=[1])
+    title: str = Field(description="The poster's title, empty when it has none.", examples=["The Lake Keeps Its Names"])
+
+
+class FeedbackWallTerm(BaseModel):
+    """One feedback keyword of one table on the room-wide graph."""
+
+    id: str = Field(description="`f<table>_<slug>` of a feedback keyword.", examples=["f01_lantern"])
+    label: str = Field(description="The keyword as said.", examples=["Lantern"])
+    weight: int = Field(description="How many tables named it.", examples=[2])
+    table: str = Field(description="The table it was said at.", examples=["01"])
+    pos: dict[str, float] = Field(description="Its place on the room strip, `{u, v}`.", examples=[{"u": 0.4, "v": 0.55}])
+
+
+class FeedbackWallLink(BaseModel):
+    """A link between the same keyword at two tables."""
+
+    a: str = Field(description="A feedback term id.", examples=["f01_lantern"])
+    b: str = Field(description="A feedback term id at another table.", examples=["f02_lantern"])
+
+
+class FeedbackWallPoster(WallPoster):
+    """A finished table's poster on the feedback round's wall."""
+
+    table: str = Field(description="The poster's table, frozen at its group's spot.", examples=["01"])
+
+
+class FeedbackWall(BaseModel):
+    """The closing feedback round's room-wide graph (cue 8 on): no group and no person
+    node; links join terms of different tables."""
+
+    active: bool = Field(description="Always true while present.", examples=[True])
+    version: int = Field(description="Rises when the terms or themes change.", examples=[1])
+    terms: list[FeedbackWallTerm] = Field(description="Feedback keywords per table.", examples=[[]])
+    links: list[FeedbackWallLink] = Field(description="Links across tables.", examples=[[]])
+    themes: list[WallTheme] = Field(description="Group themes carried over by matching words; `term_ids` are feedback term ids.", examples=[[]])
+    contrasts: list[WallThemeContrast] = Field(description="Room-wide contrast pairs; empty until a producer exists.", examples=[[]])
+    posters: list[FeedbackWallPoster] = Field(description="Every finished table's poster.", examples=[[]])
+
+
+class WallGroup(BaseModel):
+    """One table's group on the wall. Fields not listed here are passed through unmodelled."""
+
+    model_config = ConfigDict(extra="allow")
+    table: str = Field(description="The table, two digits.", examples=["01"])
+    terms: list[str] = Field(default_factory=list, description="Labels of its shown terms.", examples=[["lantern"]])
+    term_ids: list[str] = Field(default_factory=list, description="Wall ids of its shown terms.", examples=[["w0001"]])
+    poster: WallPoster | None = Field(default=None, description="Its poster; absent in the feedback round (see `FeedbackWall.posters`).")
+    themes: list[WallTheme] | None = Field(default=None, description="Its theme clusters; absent without a wall-themes round.")
+    theme_contrasts: list[WallThemeContrast] | None = Field(default=None, description="Contrast pairs between its terms.")
+    themes_version: int | None = Field(default=None, description="1 at the first theme set, rises on change.", examples=[1])
+
+
+class WallStateSnapshot(BaseModel):
+    """`/wall/state.json` of the External Display. Only the parts surfaces build on for the
+    one-day format's cues 5-9 are modelled (issue #344); every other key passes through."""
+
+    model_config = ConfigDict(extra="allow")
+    groups: list[WallGroup] = Field(default_factory=list, description="One entry per table with a wall spot.")
+    feedback_wall: FeedbackWall | None = Field(default=None, description="Present in the feedback round only.")
+    feedback_round: bool | None = Field(default=None, description="True from the feedback cue on.", examples=[True])
+    goodbye: bool | None = Field(default=None, description="True at the goodbye cue: the QR plates show.", examples=[True])
+    room_cue_index: int | None = Field(default=None, description="The cue's position in the phase bar.", examples=[9])
+
+
+# --------------------------------------------------------------------------
 # User actions (ADR 0006: a surface sends these back)
 # --------------------------------------------------------------------------
 

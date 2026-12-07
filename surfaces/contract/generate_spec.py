@@ -10,14 +10,16 @@ exits 1 on drift, without writing anything -- the CI drift test.
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import sys
 from pathlib import Path
 
 import yaml
+from pydantic.json_schema import models_json_schema
 
 from surfaces.contract.app import create_app
-from surfaces.contract.models import ViewIntent
+from surfaces.contract.models import ViewIntent, WallStateSnapshot
 
 HERE = Path(__file__).resolve().parent
 OPENAPI_PATH = HERE / "openapi.json"
@@ -27,10 +29,19 @@ ASYNCAPI_VERSION = "3.0.0"
 CONTRACT_VERSION = "0.1.0"
 
 
+# Served by the External Display, not by the contract app: added as components only.
+EXTRA_MODELS = (WallStateSnapshot,)
+
+
 def generate_openapi() -> dict:
-    """The OpenAPI document for the snapshot and user-action endpoints."""
+    """The OpenAPI document for the snapshot and user-action endpoints, plus the wall
+    snapshot's models as components (ADR 0019 point 1)."""
     app = create_app(player=None)
-    return app.openapi()
+    doc = copy.deepcopy(app.openapi())
+    _, extra = models_json_schema([(m, "validation") for m in EXTRA_MODELS],
+                                  ref_template="#/components/schemas/{model}")
+    doc.setdefault("components", {}).setdefault("schemas", {}).update(extra.get("$defs", {}))
+    return doc
 
 
 def generate_asyncapi() -> dict:

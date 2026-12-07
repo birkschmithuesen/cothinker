@@ -481,6 +481,243 @@
         "title": "EditAction",
         "type": "object"
       },
+      "FeedbackWall": {
+        "description": "The closing feedback round's room-wide graph (cue 8 on): no group and no person\nnode; links join terms of different tables.",
+        "properties": {
+          "active": {
+            "description": "Always true while present.",
+            "examples": [
+              true
+            ],
+            "title": "Active",
+            "type": "boolean"
+          },
+          "contrasts": {
+            "description": "Room-wide contrast pairs; empty until a producer exists.",
+            "examples": [
+              []
+            ],
+            "items": {
+              "$ref": "#/components/schemas/WallThemeContrast"
+            },
+            "title": "Contrasts",
+            "type": "array"
+          },
+          "links": {
+            "description": "Links across tables.",
+            "examples": [
+              []
+            ],
+            "items": {
+              "$ref": "#/components/schemas/FeedbackWallLink"
+            },
+            "title": "Links",
+            "type": "array"
+          },
+          "posters": {
+            "description": "Every finished table's poster.",
+            "examples": [
+              []
+            ],
+            "items": {
+              "$ref": "#/components/schemas/FeedbackWallPoster"
+            },
+            "title": "Posters",
+            "type": "array"
+          },
+          "terms": {
+            "description": "Feedback keywords per table.",
+            "examples": [
+              []
+            ],
+            "items": {
+              "$ref": "#/components/schemas/FeedbackWallTerm"
+            },
+            "title": "Terms",
+            "type": "array"
+          },
+          "themes": {
+            "description": "Group themes carried over by matching words; `term_ids` are feedback term ids.",
+            "examples": [
+              []
+            ],
+            "items": {
+              "$ref": "#/components/schemas/WallTheme"
+            },
+            "title": "Themes",
+            "type": "array"
+          },
+          "version": {
+            "description": "Rises when the terms or themes change.",
+            "examples": [
+              1
+            ],
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "active",
+          "version",
+          "terms",
+          "links",
+          "themes",
+          "contrasts",
+          "posters"
+        ],
+        "title": "FeedbackWall",
+        "type": "object"
+      },
+      "FeedbackWallLink": {
+        "description": "A link between the same keyword at two tables.",
+        "properties": {
+          "a": {
+            "description": "A feedback term id.",
+            "examples": [
+              "f01_lantern"
+            ],
+            "title": "A",
+            "type": "string"
+          },
+          "b": {
+            "description": "A feedback term id at another table.",
+            "examples": [
+              "f02_lantern"
+            ],
+            "title": "B",
+            "type": "string"
+          }
+        },
+        "required": [
+          "a",
+          "b"
+        ],
+        "title": "FeedbackWallLink",
+        "type": "object"
+      },
+      "FeedbackWallPoster": {
+        "description": "A finished table's poster on the feedback round's wall.",
+        "properties": {
+          "h": {
+            "description": "Height; with `w` only the ratio is used.",
+            "examples": [
+              1088
+            ],
+            "title": "H",
+            "type": "integer"
+          },
+          "src": {
+            "description": "The wall's poster route; the page appends `&t=<token>`.",
+            "examples": [
+              "/wall/poster/01?v=1"
+            ],
+            "title": "Src",
+            "type": "string"
+          },
+          "table": {
+            "description": "The poster's table, frozen at its group's spot.",
+            "examples": [
+              "01"
+            ],
+            "title": "Table",
+            "type": "string"
+          },
+          "title": {
+            "description": "The poster's title, empty when it has none.",
+            "examples": [
+              "The Lake Keeps Its Names"
+            ],
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "description": "Rises when the poster is composed again.",
+            "examples": [
+              1
+            ],
+            "title": "Version",
+            "type": "integer"
+          },
+          "w": {
+            "description": "Width; with `h` only the ratio is used.",
+            "examples": [
+              768
+            ],
+            "title": "W",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "src",
+          "w",
+          "h",
+          "version",
+          "title",
+          "table"
+        ],
+        "title": "FeedbackWallPoster",
+        "type": "object"
+      },
+      "FeedbackWallTerm": {
+        "description": "One feedback keyword of one table on the room-wide graph.",
+        "properties": {
+          "id": {
+            "description": "`f<table>_<slug>` of a feedback keyword.",
+            "examples": [
+              "f01_lantern"
+            ],
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "description": "The keyword as said.",
+            "examples": [
+              "Lantern"
+            ],
+            "title": "Label",
+            "type": "string"
+          },
+          "pos": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "description": "Its place on the room strip, `{u, v}`.",
+            "examples": [
+              {
+                "u": 0.4,
+                "v": 0.55
+              }
+            ],
+            "title": "Pos",
+            "type": "object"
+          },
+          "table": {
+            "description": "The table it was said at.",
+            "examples": [
+              "01"
+            ],
+            "title": "Table",
+            "type": "string"
+          },
+          "weight": {
+            "description": "How many tables named it.",
+            "examples": [
+              2
+            ],
+            "title": "Weight",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "weight",
+          "table",
+          "pos"
+        ],
+        "title": "FeedbackWallTerm",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -2264,6 +2501,325 @@
           }
         },
         "title": "VoiceSnapshot",
+        "type": "object"
+      },
+      "WallGroup": {
+        "additionalProperties": true,
+        "description": "One table's group on the wall. Fields not listed here are passed through unmodelled.",
+        "properties": {
+          "poster": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WallPoster"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Its poster; absent in the feedback round (see `FeedbackWall.posters`)."
+          },
+          "table": {
+            "description": "The table, two digits.",
+            "examples": [
+              "01"
+            ],
+            "title": "Table",
+            "type": "string"
+          },
+          "term_ids": {
+            "description": "Wall ids of its shown terms.",
+            "examples": [
+              [
+                "w0001"
+              ]
+            ],
+            "items": {
+              "type": "string"
+            },
+            "title": "Term Ids",
+            "type": "array"
+          },
+          "terms": {
+            "description": "Labels of its shown terms.",
+            "examples": [
+              [
+                "lantern"
+              ]
+            ],
+            "items": {
+              "type": "string"
+            },
+            "title": "Terms",
+            "type": "array"
+          },
+          "theme_contrasts": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/WallThemeContrast"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Contrast pairs between its terms.",
+            "title": "Theme Contrasts"
+          },
+          "themes": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/WallTheme"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Its theme clusters; absent without a wall-themes round.",
+            "title": "Themes"
+          },
+          "themes_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "1 at the first theme set, rises on change.",
+            "examples": [
+              1
+            ],
+            "title": "Themes Version"
+          }
+        },
+        "required": [
+          "table"
+        ],
+        "title": "WallGroup",
+        "type": "object"
+      },
+      "WallPoster": {
+        "description": "A finished group's poster, which replaces the group's dot (cue 6 on).",
+        "properties": {
+          "h": {
+            "description": "Height; with `w` only the ratio is used.",
+            "examples": [
+              1088
+            ],
+            "title": "H",
+            "type": "integer"
+          },
+          "src": {
+            "description": "The wall's poster route; the page appends `&t=<token>`.",
+            "examples": [
+              "/wall/poster/01?v=1"
+            ],
+            "title": "Src",
+            "type": "string"
+          },
+          "title": {
+            "description": "The poster's title, empty when it has none.",
+            "examples": [
+              "The Lake Keeps Its Names"
+            ],
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "description": "Rises when the poster is composed again.",
+            "examples": [
+              1
+            ],
+            "title": "Version",
+            "type": "integer"
+          },
+          "w": {
+            "description": "Width; with `h` only the ratio is used.",
+            "examples": [
+              768
+            ],
+            "title": "W",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "src",
+          "w",
+          "h",
+          "version",
+          "title"
+        ],
+        "title": "WallPoster",
+        "type": "object"
+      },
+      "WallStateSnapshot": {
+        "additionalProperties": true,
+        "description": "`/wall/state.json` of the External Display. Only the parts surfaces build on for the\none-day format's cues 5-9 are modelled (issue #344); every other key passes through.",
+        "properties": {
+          "feedback_round": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "True from the feedback cue on.",
+            "examples": [
+              true
+            ],
+            "title": "Feedback Round"
+          },
+          "feedback_wall": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FeedbackWall"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Present in the feedback round only."
+          },
+          "goodbye": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "True at the goodbye cue: the QR plates show.",
+            "examples": [
+              true
+            ],
+            "title": "Goodbye"
+          },
+          "groups": {
+            "description": "One entry per table with a wall spot.",
+            "items": {
+              "$ref": "#/components/schemas/WallGroup"
+            },
+            "title": "Groups",
+            "type": "array"
+          },
+          "room_cue_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The cue's position in the phase bar.",
+            "examples": [
+              9
+            ],
+            "title": "Room Cue Index"
+          }
+        },
+        "title": "WallStateSnapshot",
+        "type": "object"
+      },
+      "WallTheme": {
+        "description": "A theme cluster of one group (cue 5 on), from the wall-themes block (issue #344).",
+        "properties": {
+          "id": {
+            "description": "The theme's id, stable while its members are.",
+            "examples": [
+              "01-t1"
+            ],
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "description": "The theme's name, as the block wrote it.",
+            "examples": [
+              "Light on the water"
+            ],
+            "title": "Name",
+            "type": "string"
+          },
+          "pos": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "description": "The theme anchor, `{u, v}` on the wall strip (the members' mean).",
+            "examples": [
+              {
+                "u": 0.21,
+                "v": 0.31
+              }
+            ],
+            "title": "Pos",
+            "type": "object"
+          },
+          "term_ids": {
+            "description": "Wall term ids (`terms[].id`) of its members, never empty.",
+            "examples": [
+              [
+                "w0001",
+                "w0002"
+              ]
+            ],
+            "items": {
+              "type": "string"
+            },
+            "title": "Term Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "term_ids",
+          "pos"
+        ],
+        "title": "WallTheme",
+        "type": "object"
+      },
+      "WallThemeContrast": {
+        "description": "A contrast pair between two terms of one group.",
+        "properties": {
+          "a": {
+            "description": "Wall term id of one side of a contrast pair.",
+            "examples": [
+              "w0001"
+            ],
+            "title": "A",
+            "type": "string"
+          },
+          "b": {
+            "description": "Wall term id of the other side.",
+            "examples": [
+              "w0003"
+            ],
+            "title": "B",
+            "type": "string"
+          }
+        },
+        "required": [
+          "a",
+          "b"
+        ],
+        "title": "WallThemeContrast",
         "type": "object"
       }
     }
