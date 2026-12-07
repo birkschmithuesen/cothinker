@@ -108,7 +108,7 @@ class Gate:
         from shared import instance as shared_instance
         from surfaces.contract.check import _ServerThread
         from . import app as app_module
-        from . import dashboard, fixture
+        from . import dashboard, fixture, limits
         from .audio import AudioHub
         from .listen_offer import everywhere
         from .session_host import SessionHost
@@ -125,7 +125,10 @@ class Gate:
         }
         self.data = fixture.load()
         hub = AudioHub(host, engine_factory=lambda speakers: FixtureEngine(), log=lambda m: None)
-        group_server = _ServerThread(app_module.create_app(host, audio_hub=hub, listen_offer=everywhere))
+        group_server = _ServerThread(app_module.create_app(
+            host, audio_hub=hub, listen_offer=everywhere,
+            # A render run moves a phase per state; no real group does.
+            limiter=limits.RateLimiter(limits={bucket: (10_000, window) for bucket, (_, window) in limits.LIMITS.items()})))
         self.base = group_server.start()
         self._servers.append(group_server)
         monitor_server = _ServerThread(dashboard.create_app(host))

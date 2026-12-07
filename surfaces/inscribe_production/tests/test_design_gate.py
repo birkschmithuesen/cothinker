@@ -66,3 +66,12 @@ def test_all_writes_every_state(tmp_path, monkeypatch):
     assert result == [0]
     assert sorted(p.name for p in (tmp_path / "out").iterdir()) == [
         "dashboard-terms__mobile.png", "group-terms-chat__mobile.png"]
+
+
+def test_gate_moves_phases_beyond_the_message_rate_limit(tmp_path):
+    # `--all` moves a phase for every state: far more than the per-minute
+    # message cap a real group is held to.
+    from surfaces.inscribe_production import limits
+    with design_gate.Gate(tmp_path) as gate:
+        for _ in range(limits.MESSAGES_PER_MINUTE + 5):
+            gate._goto_phase(design_gate.TOKEN, "terms")
