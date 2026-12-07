@@ -13,8 +13,12 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Callable, Mapping, Sequence
 
+import yaml
+
 from shared.session_runtime import ARTEFACT_NAME
 from shared.surface import ViewIntent
+
+from .page import _title
 
 TERMS_BOARD = "terms:board"
 WORDS_CONFIRMED = "words-confirmed"
@@ -121,3 +125,53 @@ def script_of(intents: Sequence[ViewIntent], exists: Callable[[str], bool]) -> l
 def is_recording(intents: Sequence[ViewIntent]) -> bool:
     return any(i.block == RECORDING_BLOCK and i.kind == "status"
                and _payload(i).get(RECORDING_KEY) is True for i in intents)
+
+
+LOG_LIMIT = 20
+AGENT_ROLE = "main"
+
+
+@dataclass(frozen=True)
+class GroupProgress:
+    group_id: str
+    number: int
+    total: int
+    phase_name: str
+    interviews: list
+    terms: list
+    questions: list
+    phase_changes: list
+    tool_calls: list
+    bot: dict
+
+
+def room_intents(group) -> list[ViewIntent]:
+    return [i for i in group.runtime.intents.current() if i.audience == "room"]
+
+
+def _model(group) -> str | None:
+    try:
+        config = yaml.safe_load((group.profile_dir / "config.yaml").read_text(encoding="utf-8")) or {}
+    except (OSError, yaml.YAMLError):
+        return None
+    model = config.get("model") if isinstance(config, Mapping) else None
+    value = model.get("default") if isinstance(model, Mapping) else None
+    return value if isinstance(value, str) and value else None
+
+
+def group_progress(group, language: str = "en") -> GroupProgress:
+    runtime = group.runtime
+    phases = runtime.cfg.template.phases
+    current = runtime.phases.current()
+    intents = room_intents(group)
+    changes = [{"from": c.from_id, "to": c.to_id, "cause": c.cause, "at": c.at}
+               for c in reversed(runtime.phases.history())][:LOG_LIMIT]
+    calls = [{"tool": c.get("tool"), "block": c.get("block"), "ok": bool(c.get("ok")), "at": c.get("at")}
+             for c in reversed(runtime.tool_calls_since(0))][:LOG_LIMIT]
+    return GroupProgress(
+        group_id=group.group_id, number=[p.id for p in phases].index(current.id) + 1,
+        total=len(phases), phase_name=_title(current.titles, language),
+        interviews=interviews_of(intents), terms=terms_of(intents), questions=questions_of(intents),
+        phase_changes=changes, tool_calls=calls,
+        bot={"role": AGENT_ROLE, "model": _model(group),
+             "last_change": changes[0]["at"] if changes else None})
