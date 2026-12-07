@@ -1,0 +1,108 @@
+[[reference]]
+id = "inscribe-workshop-god-0"
+state = "god-0"
+device = "desk"
+reference = "surfaces/inscribe_workshop/reference/god-0.png"
+design_source_commit = "73ed825c"
+masks = []
+note = "overview desk layout, dark default look, example-workshop instance; alert states and table count come from data, not layout"
+
+[[reference]]
+id = "inscribe-workshop-god-0b"
+state = "god-0b"
+device = "desk"
+reference = "surfaces/inscribe_workshop/reference/god-0b.png"
+design_source_commit = "73ed825c"
+masks = []
+note = "overview desk layout, dark default look, example-workshop instance; alert states and table count come from data, not layout"
+
+[[reference]]
+id = "inscribe-workshop-god-1"
+state = "god-1"
+device = "desk"
+reference = "surfaces/inscribe_workshop/reference/god-1.png"
+design_source_commit = "73ed825c"
+masks = []
+note = "overview desk layout, dark default look, example-workshop instance; alert states and table count come from data, not layout"
+
+[[reference]]
+id = "inscribe-workshop-god-1b"
+state = "god-1b"
+device = "desk"
+reference = "surfaces/inscribe_workshop/reference/god-1b.png"
+design_source_commit = "73ed825c"
+masks = []
+note = "overview desk layout, dark default look, example-workshop instance; alert states and table count come from data, not layout"
+
+[[reference]]
+id = "inscribe-workshop-god-2"
+state = "god-2"
+device = "desk"
+reference = "surfaces/inscribe_workshop/reference/god-2.png"
+design_source_commit = "73ed825c"
+masks = []
+note = "overview desk layout, dark default look, example-workshop instance; alert states and table count come from data, not layout"
+
+[[reference]]
+id = "inscribe-workshop-god-3"
+state = "god-3"
+device = "desk"
+reference = "surfaces/inscribe_workshop/reference/god-3.png"
+design_source_commit = "73ed825c"
+masks = []
+note = "overview desk layout, dark default look, example-workshop instance; alert states and table count come from data, not layout"
+
+[[reference]]
+id = "inscribe-workshop-god-4"
+state = "god-4"
+device = "desk"
+reference = "surfaces/inscribe_workshop/reference/god-4.png"
+design_source_commit = "73ed825c"
+masks = []
+note = "overview desk layout, dark default look, example-workshop instance; alert states and table count come from data, not layout"
+
+[[reference]]
+id = "inscribe-workshop-god-5"
+state = "god-5"
+device = "desk"
+reference = "surfaces/inscribe_workshop/reference/god-5.png"
+design_source_commit = "73ed825c"
+masks = []
+note = "overview desk layout, dark default look, example-workshop instance; alert states and table count come from data, not layout"
+
+[[reference]]
+id = "inscribe-workshop-god-6"
+state = "god-6"
+device = "desk"
+reference = "surfaces/inscribe_workshop/reference/god-6.png"
+design_source_commit = "73ed825c"
+masks = []
+note = "overview desk layout, dark default look, example-workshop instance; alert states and table count come from data, not layout"
+
+[[reference]]
+id = "inscribe-workshop-god-7"
+state = "god-7"
+device = "desk"
+reference = "surfaces/inscribe_workshop/reference/god-7.png"
+design_source_commit = "73ed825c"
+masks = []
+note = "overview desk layout, dark default look, example-workshop instance; alert states and table count come from data, not layout"
+
+[[reference]]
+id = "inscribe-workshop-god-8"
+state = "god-8"
+device = "desk"
+reference = "surfaces/inscribe_workshop/reference/god-8.png"
+design_source_commit = "73ed825c"
+masks = []
+note = "overview desk layout, dark default look, example-workshop instance; alert states and table count come from data, not layout"
+
+[[reference]]
+id = "inscribe-workshop-god-9"
+state = "god-9"
+device = "desk"
+reference = "surfaces/inscribe_workshop/reference/god-9.png"
+design_source_commit = "73ed825c"
+masks = []
+note = "overview desk layout, dark default look, example-workshop instance; alert states and table count come from data, not layout"
+

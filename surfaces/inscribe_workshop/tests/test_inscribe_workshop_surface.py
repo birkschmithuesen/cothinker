@@ -788,8 +788,15 @@ def test_states_toml_declares_every_cue_phone_state():
         assert setup.get("page") == {"phone": None, "desk": "desk", "god": "god"}[kind]
         assert setup["phase"] in phases
         assert 1 <= setup["seat"] <= 5
-    assert not (REPO / "surfaces" / "inscribe_workshop" / "reference").exists()
-    assert not [p for p in surface.rglob("*") if p.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp", ".gif"}]
+    # Only the signed-off overview-desk states carry a reference image so far; every
+    # manifest entry must name a declared state and an existing PNG.
+    from tools.design_gate import reference_diff
+    entries = reference_diff.load_manifest(surface / "reference" / "manifest.toml")
+    assert {e.state for e in entries} == {s for s in doc["states"] if s.startswith("god-")}
+    assert all(e.reference.is_file() for e in entries)
+    on_disk = {p.resolve() for p in surface.rglob("*")
+               if p.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp", ".gif"}}
+    assert on_disk == {e.reference.resolve() for e in entries}
 
 
 def test_interview_round_turn_intent_reaches_table_wire():
