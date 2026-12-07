@@ -11,6 +11,7 @@ already on each group's `IntentBoard`; nothing here calls `runtime.act()`.
 """
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from fastapi.testclient import TestClient
@@ -121,8 +122,10 @@ def test_ticker_is_newest_first_and_operator_only(tmp_path):
     _put(a, "note:1", "prompt", "operator", {"text": "first note"})
     _put(b, "note:1", "prompt", "operator", {"text": "second note"})
     _put(a, "room-prompt", "prompt", "room", {"text": "not for the operator"})
+    _put(a, "note:2", "prompt", "person:someone", {"text": "private to a person"})
     body = TestClient(dashboard.create_app(host)).get(f"/dashboard/{OPERATOR_TOKEN}/ticker").text
     assert "Director's ticker" in body and "not for the operator" not in body
+    assert "private to a person" not in body
     assert '<article class="ticker-new">' in body and body.count('<details class="ticker-old">') == 1
     assert body.index("second note") < body.index("first note")
 
@@ -161,3 +164,16 @@ def test_translated_operator_text_from_cache(tmp_path):
     assert "Hello Team" in second.text
     assert "Hallo Team" not in first.text
     assert llm.calls == 1
+
+
+def test_fonts_named_by_the_inlined_tokens_resolve(tmp_path):
+    host = _host(tmp_path)
+    client = TestClient(dashboard.create_app(host))
+    page = client.get(f"/dashboard/{OPERATOR_TOKEN}").text
+    names = sorted(set(re.findall(r'url\("fonts/([a-z0-9-]+\.woff2)"\)', page)))
+    assert names
+    for name in names:
+        assert client.get(f"/dashboard/fonts/{name}").status_code == 200
+        assert client.get(f"/dashboard/{OPERATOR_TOKEN}/fonts/{name}").status_code == 200
+    assert client.get("/dashboard/fonts/..%2Fapp.py").status_code == 404
+    assert client.get("/dashboard/fonts/missing.woff2").status_code == 404

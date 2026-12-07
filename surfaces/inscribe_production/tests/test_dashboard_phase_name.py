@@ -27,3 +27,13 @@ def test_monitor_card_names_the_phase_from_the_template(make_host, number, phase
     group.runtime.advance(phase["id"], "test")
     body = TestClient(dashboard.create_app(host)).get("/dashboard/operator-token").text
     assert f'<p class="monitor-act">Act {number}/{len(PHASES)} · {phase["titles"]["en"]}</p>' in body
+
+
+def test_group_page_labels_every_phase_with_its_name(make_host):
+    from surfaces.inscribe_production import app as group_app
+
+    host = make_host()
+    host.start_group("group-a", "link-a", language="en")
+    page = TestClient(group_app.create_app(host)).get("/g/link-a/").text
+    for phase in PHASES:
+        assert phase["titles"]["en"] in page

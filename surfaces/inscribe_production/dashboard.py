@@ -29,12 +29,13 @@ generated `tokens.css` plus `monitor.css`, which reads `var(--ct-*)` only.
 from __future__ import annotations
 
 import html
+import re
 import time
 from pathlib import Path
 from typing import Callable, Mapping, Sequence
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, Response
 
 from shared.block_registry import load_block
 from shared.blocks import Block, BlockContext
@@ -65,6 +66,17 @@ def for_operator(intent: ViewIntent) -> bool:
 
 def _operator_intents(group: Group) -> list[ViewIntent]:
     return [i for i in group.runtime.intents.current() if for_operator(i)]
+
+
+FONT_ASSET = re.compile(r"^[a-z0-9-]+\.woff2\Z")
+
+
+def _font(name: str) -> Response:
+    path = PACKAGE / "fonts" / name
+    if FONT_ASSET.match(name) is None or not path.is_file():
+        raise HTTPException(status_code=404, detail="not found")
+    return Response(path.read_bytes(), media_type="font/woff2",
+                    headers={"Cache-Control": "public, max-age=3600"})
 
 
 def _clock_text(at: float | None) -> str:
@@ -227,6 +239,19 @@ def create_app(host: SessionHost, *, operator_language: str | None = None,
     def index():
         text = words()
         return html_response(_shell(text["heading"], f'<p>{e(text["index"])}</p>', 0, language))
+
+    # The inlined tokens.css names `fonts/<flat-name>.woff2`, which a browser
+    # resolves next to the page: /dashboard/fonts/ for the monitor and
+    # /dashboard/{token}/fonts/ for the ticker. The shared font files are not
+    # secret, so neither route asks for the token (same flat-name rule as the
+    # external display).
+    @app.get("/dashboard/fonts/{name}")
+    def monitor_font(name: str):
+        return _font(name)
+
+    @app.get("/dashboard/{token}/fonts/{name}")
+    def ticker_font(token: str, name: str):
+        return _font(name)
 
     @app.get("/dashboard/{token}", response_class=HTMLResponse)
     def dashboard(token: str):
