@@ -146,3 +146,52 @@ def test_room_mode_and_hello_never_wait_for_the_display_lock(tmp_path):
     assert not blocked, "room_mode/hello waited for the display lock"
     assert [m["label_key"] for m in out] == ["room.return", "room.return"]
     room.stop()
+
+
+def _poster_intent():
+    return ViewIntent(id="poster:01", block="poster", kind="artefact", audience="room",
+                      payload={"artefact": "poster-01.png", "title": "T"})
+
+
+def test_release_and_mic_off_replay_only_at_the_prologue_and_feedback_steps(tmp_path):
+    room = _room(tmp_path)
+    _to(room, "6")
+    room.inject(_poster_intent(), "01")
+    for seat, cue in ((2, "7"), (3, "8")):                   # prologue / feedback keep the poster
+        room.advance(cue, "operator")
+        msgs = _phone(room, seat=seat)
+        assert _last(msgs, "release") is not None, cue
+        assert _last(msgs, "mic_off") is not None, cue
+    for cue in ("7", "6", "5"):                              # back to sort: both are dropped
+        room.advance(cue, "operator")
+    msgs = _phone(room, seat=4)
+    assert _last(msgs, "release") is None and _last(msgs, "mic_off") is None
+    room.stop()
+
+
+def test_a_step_change_prunes_the_replay_of_the_old_step(tmp_path):
+    room = _room(tmp_path)
+    _to(room, "5")
+    room.inject(ViewIntent(id="condense:discussion", block="condense", kind="status",
+                           audience="room", payload={"points": [{"q": "Who?", "a": "Us"}]}),
+                "01")
+    assert _last(_phone(room), "discussion_eval") is not None      # replayed while at sort
+    _to_from = ("6", "7", "8")
+    for cue in _to_from:
+        room.advance(cue, "operator")
+    assert _last(_phone(room, seat=2), "discussion_eval") is None   # gone with the step
+    room.inject(ViewIntent(id="feedback-round:status", block="feedback-round", kind="status",
+                           audience="room", payload={"keywords": ["one"]}), "01")
+    room.inject(ViewIntent(id="talk:feedback", block="talk", kind="status", audience="room",
+                           payload={"seconds": {"01:P1": 4.0}, "average_seconds": 4.0,
+                                    "participants": 1}), "01")
+    late = _phone(room, seat=3)
+    assert _last(late, "feedback_keywords") is not None
+    assert _last(late, "feedback_talk_share") is not None
+    room.advance("9", "operator")
+    for cue in ("8", "7", "6", "5"):
+        room.advance(cue, "operator")
+    back = _phone(room, seat=4)
+    assert _last(back, "feedback_keywords") is None
+    assert _last(back, "feedback_talk_share") is None
+    room.stop()
