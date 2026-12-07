@@ -23,6 +23,7 @@ from shared.session_runtime import PHASE_BAR
 from shared.surface import ViewIntent
 
 from .extensions import ExtensionSet
+from .intro import phase_intro
 from .page import for_group, is_cothinker, safe_html, options_of
 
 BOT = "bot"
@@ -45,10 +46,25 @@ class GroupView:
         self.events: list[dict] = []
         self.revision = 0
         self.started = False
+        self._introduced: str | None = None
 
     # -- derive from the board -------------------------------------------------
+    def _introduce_phase(self) -> None:
+        """One intro bubble per phase entry: whenever the phase bar's current
+        phase differs from the one introduced last (forward or back)."""
+        bar = self.intent(PHASE_BAR)
+        current = bar.payload.get("current") if bar and isinstance(bar.payload, Mapping) else None
+        if not isinstance(current, str) or current == self._introduced:
+            return
+        self._introduced = current
+        cfg = self._runtime.cfg
+        text = phase_intro(cfg.template.phases, current, cfg.language)
+        if text:
+            self._append(BOT, text, [])
+
     def sync(self) -> None:
         with self._lock:
+            self._introduce_phase()
             for intent in self.visible_intents():
                 signature = _signature(intent)
                 if self._signatures.get(intent.id) == signature:

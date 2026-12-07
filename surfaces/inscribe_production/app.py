@@ -313,7 +313,10 @@ def create_app(host: SessionHost, *, template_dir: Path | str | None = None,
             payload = {"to": target}
         # A tap on any phase moves there, forward or back; the engine records
         # the move with this person as the cause.
+        view = view_of(group)
+        view.sync()              # the intro of the phase being left, if nobody has read it yet
         act(group, PHASE_BAR, "tap", person_of(data), payload)
+        view.sync()              # the intro of the entered phase, even if nobody polls in between
         return JSONResponse({"ok": True, "phase": group.runtime.phases.current().id})
 
     def button(group: Group = Depends(guard(limits.BUCKET_MESSAGE)), data: dict = Depends(json_body)):

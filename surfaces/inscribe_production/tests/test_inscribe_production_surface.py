@@ -425,6 +425,8 @@ def test_send_becomes_message_action(tmp_path):
 
     # the message is in the chat history of the poll answer
     messages = client.get("/g/link-token-a/chat/state").json()["nachrichten"]
+    assert messages[0]["von"] == "bot"      # the intro of the first phase
+    messages = messages[1:]
     assert [m["text"] for m in messages] == ["Ben likes the lantern", "Cleo agrees"]
     assert all(m["von"] == "gruppe" for m in messages)
 
@@ -531,7 +533,7 @@ def test_stream_delivers_intent_updates(tmp_path):
 
     # the chat history shows the bubble once, with the newest text
     messages = client.get("/g/link-token-a/chat/state").json()["nachrichten"]
-    assert [m["text"] for m in messages] == ["Second thought", "For Ada"]
+    assert [m["text"] for m in messages[1:]] == ["Second thought", "For Ada"]   # [0] is the phase intro
 
 
 def test_extension_point_claims_by_prefix_and_kind(tmp_path):
@@ -592,7 +594,7 @@ def test_extension_point_claims_by_prefix_and_kind(tmp_path):
     assert "Plain bubble" in page and "Pick one" in page
     assert "timer text" not in page
     texts = [m["text"] for m in client.get("/g/link-token-a/chat/state").json()["nachrichten"]]
-    assert texts == ["Plain bubble", "Pick one"]
+    assert texts[1:] == ["Plain bubble", "Pick one"]   # texts[0] is the phase intro
 
 
 def test_page_references_only_the_assets_of_extensions_it_uses(tmp_path):
