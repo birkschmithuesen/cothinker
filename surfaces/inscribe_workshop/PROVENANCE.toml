@@ -137,13 +137,13 @@ note = "comments scrubbed of internal references"
 
 [[file]]
 path = "surfaces/inscribe_workshop/static/table.html"
-sha256 = "b225185e8d0c2710dcca74d6c129028a856ef00ac6dc491dbcd6cfe1117cfaf2"
+sha256 = "a60a7e505e1a81b54e8a7c629ea03f1104e15de2bf084b117488e1343a9a4ca6"
 reviewed = true
 note = "page structure unchanged; comments scrubbed of internal references; the logo text is a generic default"
 
 [[file]]
 path = "surfaces/inscribe_workshop/static/table.js"
-sha256 = "43657aa14c5f2b443ade561d1a7098236c1d588abc7b7bf4eb1b9cafad6e694f"
+sha256 = "e3d779249d14af1b82b4a293d9fa9a4809fbc01d955e7fbf259f8f299976d3f5"
 reviewed = true
 note = "comments scrubbed of internal references; browser storage keys use the generic cothinker-workshop prefix"
 

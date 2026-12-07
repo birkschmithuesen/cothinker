@@ -212,11 +212,11 @@
   body[data-step="feedback"]:not([data-feedback-mode="live"]) #panel-prologue:not([hidden]) { display: block; }
   body[data-step="feedback"] #panel-prologue > *:not(#prologue-text):not(#prologue-poster-slot) { display: none; }
   /* Poster on top; the dialogue reads as part of the page, no inner scroll box.
-     The slot's own aspect-ratio (800:1440, the poster's own format)
-     reserves the poster's height whether the placeholder or the real image is showing, so
+     The slot's aspect-ratio (the poster's own proportions once known, 800:1440 until then,
+     table.js sets --poster-ratio) reserves the poster's height whether the placeholder or the real image is showing, so
      nothing below it ever jumps once the real poster lands -- the look (shimmer/cross-fade
      colours and motion tokens) is the stylesheet's job, same split as every other element here. */
-  #prologue-poster-slot { display: block; position: relative; width: 100%; aspect-ratio: 800 / 1440;
+  #prologue-poster-slot { display: block; position: relative; width: 100%; aspect-ratio: var(--poster-ratio, 800 / 1440);
     border-radius: 12px; margin: 0 0 12px; overflow: hidden; }
   #prologue-poster-slot[hidden] { display: none; }
   #prologue-poster-placeholder, #prologue-poster-slot #prologue-poster { position: absolute; inset: 0;

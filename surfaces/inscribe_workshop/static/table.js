@@ -3040,7 +3040,14 @@ function tryPoster() {
   if (key !== posterProbeKey) { posterProbeKey = key; posterFailStart = null; }
   const img = $("prologue-poster");
   const probe = new Image();
-  probe.onload = () => { img.src = probe.src; posterShownKey = key; posterFailStart = null; renderPrologue(); };
+  probe.onload = () => {
+    // size the slot from the poster's own proportions (the generator's poster is not 5:9), so
+    // the card shows the whole image; the 5:9 placeholder holds only until the size is known
+    const slot = document.getElementById("prologue-poster-slot");
+    if (slot && probe.naturalWidth > 0 && probe.naturalHeight > 0) {
+      slot.style.setProperty("--poster-ratio", `${probe.naturalWidth} / ${probe.naturalHeight}`);
+    }
+    img.src = probe.src; posterShownKey = key; posterFailStart = null; renderPrologue(); };
   probe.onerror = () => {
     if (posterFailStart === null) posterFailStart = now();
     if (!posterTimer) posterTimer = setTimeout(() => { posterTimer = null; tryPoster(); }, 5000);

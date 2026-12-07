@@ -30,6 +30,30 @@ TOKEN = "example-phone-token"
 TABLES = ["01", "02", "03"]
 
 
+REFERENCE_DPR = 3          # the phones the reference states are drawn for
+POSTER_PROBE = """() => {
+  const img = document.getElementById("prologue-poster");
+  if (!img || !img.naturalWidth || !img.clientWidth) return null;
+  const dpr = window.devicePixelRatio || 1;
+  return {naturalWidth: img.naturalWidth, naturalHeight: img.naturalHeight,
+          clientWidth: img.clientWidth, clientHeight: img.clientHeight, dpr: dpr};
+}"""
+
+
+def poster_resolution_line(m: dict | None) -> str | None:
+    """The resolution rule for a shown poster: `naturalWidth >= clientWidth * dpr`."""
+    if not m:
+        return None
+    def rule(dpr: float) -> str:
+        need = m["clientWidth"] * dpr
+        verdict = "ok" if m["naturalWidth"] >= need else "BELOW the rule"
+        return (f"naturalWidth {m['naturalWidth']} vs clientWidth*dpr "
+                f"{m['clientWidth']}*{dpr:g}={need:g} -> {verdict}")
+    return (f"poster: {rule(m['dpr'])} (rendered dpr); {rule(REFERENCE_DPR)} (phone dpr); "
+            f"image ratio {m['naturalWidth'] / m['naturalHeight']:.3f}, "
+            f"slot ratio {m['clientWidth'] / m['clientHeight']:.3f}")
+
+
 def render_states(out_dir: Path, instance_dir: Path | None, states: list[str] | None = None,
                   wait_ms: int = 3000, browser_factory=_chromium) -> list[Path]:
     import uvicorn
@@ -66,6 +90,9 @@ def render_states(out_dir: Path, instance_dir: Path | None, states: list[str] | 
                     page = browser.new_page(viewport=dict(VIEWPORT))
                     page.goto(url)
                     page.wait_for_timeout(wait_ms)
+                    line = poster_resolution_line(page.evaluate(POSTER_PROBE))
+                    if line:
+                        print(f"{state}: {line}", flush=True)
                     path = out_dir / f"{state}.png"
                     page.screenshot(path=str(path))
                     page.close()
