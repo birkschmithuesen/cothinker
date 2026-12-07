@@ -1,0 +1,67 @@
+# CoThinker — InScribe production surface: example content for the design
+# gate and the tests (issue #347). Invented groups, invented words.
+
+["group-a"]
+terms = ["harbour", "night shift", "waiting", "handover"]
+questions = ["What does a normal night look like?", "Who do you hand over to?", "What do you wait for?"]
+notes = ["group-a has finished its question list.", "group-a asks for a second phone."]
+script_md = """**Scene 1 — Arrival**
+
+The quay before dawn. ADA waits with a lamp.
+
+- ADA: The boat is late again.
+- BEN: It always is on Tuesdays.
+"""
+
+[["group-a".interviews]]
+id = "iv-1"
+name = "Interview 1"
+summary = "The interviewee described the night shift at the harbour and the long waits between ships."
+findings = [
+  { topic = "routine", short = "night routine", quote = "We open the gate at five" },
+  { topic = "waiting", short = "waiting", quote = "most of the night is waiting" },
+]
+
+[["group-a".interviews]]
+id = "iv-2"
+name = "Interview 2"
+summary = "A second voice talked about handing the shift over and what gets lost in it."
+findings = [
+  { topic = "handover", short = "handover", quote = "you never tell everything" },
+]
+
+["group-a".piece]
+title = "Night harbour"
+frame = { place = "a quay", time = "before dawn" }
+cast = [{ id = "c1", name = "Ada" }, { id = "c2", name = "Ben" }]
+scenes = [
+  { order = 1, phase = "opening", title = "Arrival", has_gap = true },
+  { order = 2, phase = "middle", title = "The late boat", has_gap = true },
+  { order = 3, phase = "ending", title = "Handover", has_gap = true },
+]
+
+["group-b"]
+terms = ["market", "early light", "bargaining"]
+questions = ["When does your day start?", "What do people argue about?"]
+notes = ["group-b is recording its first interview."]
+script_md = """**Scene 1 — Stalls**
+
+Morning at the market. CLEO counts crates.
+"""
+
+[["group-b".interviews]]
+id = "iv-1"
+name = "Interview 1"
+summary = "A trader explained how prices are set in the first hour of the market."
+findings = [
+  { topic = "prices", short = "first prices", quote = "the first hour sets the price" },
+]
+
+["group-b".piece]
+title = "Early market"
+frame = { place = "a market square", time = "morning" }
+cast = [{ id = "c1", name = "Cleo" }]
+scenes = [
+  { order = 1, phase = "opening", title = "Stalls", has_gap = true },
+  { order = 2, phase = "ending", title = "Closing time", has_gap = true },
+]

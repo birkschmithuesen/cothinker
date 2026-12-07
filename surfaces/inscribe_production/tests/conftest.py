@@ -51,6 +51,23 @@ def chromium():
         pytest.skip(f"chromium unavailable: {exc}")
 
 
+@pytest.fixture
+def make_host(tmp_path):
+    """A builder: `make_host(load=..., operator_token=..., **more)` -> SessionHost
+    on temporary directories with the example instance."""
+    from shared import instance as shared_instance
+    from surfaces.inscribe_production.session_host import SessionHost
+
+    def build(**kw) -> SessionHost:
+        options = {"load": NullBlock, "operator_token": "operator-token",
+                   "tool_url": "http://127.0.0.1:9", "log": lambda m: None}
+        options.update(kw)
+        return SessionHost(data_root=tmp_path / "data",
+                           instance=shared_instance.load(REPO / "instances" / "example"),
+                           **options)
+    return build
+
+
 class GroupServer:
     """A running production surface with one group (`TOKEN`)."""
 
