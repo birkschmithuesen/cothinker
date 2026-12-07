@@ -180,10 +180,26 @@ def cue_state(intents: Sequence[ViewIntent], layout: Layout) -> dict:
     return state
 
 
-def room_mode(intents: Sequence[ViewIntent], layout: Layout) -> dict:
+def _transition(spec, colours: Optional[Mapping[str, str]]) -> Optional[dict]:
+    """A cue table's `room_mode` entry as a transition, or None. `colour` (a literal) wins;
+    else `colour_token` names a design token (ADR 0023) looked up in `colours`."""
+    key = spec.get("label_key") if isinstance(spec, dict) else None
+    if not (isinstance(key, str) and key):
+        return None
+    colour = spec.get("colour")
+    if not isinstance(colour, str):
+        token = spec.get("colour_token")
+        colour = (colours or {}).get(token) if isinstance(token, str) else None
+    return {"mode": "transition", "label_key": key,
+            "colour": colour if isinstance(colour, str) else None}
+
+
+def room_mode(intents: Sequence[ViewIntent], layout: Layout,
+              colours: Optional[Mapping[str, str]] = None) -> dict:
     """`{"mode", "label_key", "colour"}`: a transition announcement, or plain work. An
     explicit `room:mode` intent wins; without one the layout's cue table says whether the
-    current phase is a transition. A malformed intent reads as no transition."""
+    current phase is a transition, its colour a literal or a design token. A malformed
+    intent reads as no transition."""
     explicit = _intent(intents, ROOM_MODE)
     if explicit is not None:
         payload = explicit.payload
@@ -196,12 +212,9 @@ def room_mode(intents: Sequence[ViewIntent], layout: Layout) -> dict:
         return dict(ROOM_MODE_WORK)
     cue = cue_state(intents, layout)
     if cue["phase"] is not None:
-        spec = layout.cue_for(cue["phase"]).get("room_mode")
-        key = spec.get("label_key") if isinstance(spec, dict) else None
-        if isinstance(key, str) and key:
-            colour = spec.get("colour")
-            return {"mode": "transition", "label_key": key,
-                    "colour": colour if isinstance(colour, str) else None}
+        found = _transition(layout.cue_for(cue["phase"]).get("room_mode"), colours)
+        if found is not None:
+            return found
     return dict(ROOM_MODE_WORK)
 
 

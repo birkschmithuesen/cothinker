@@ -38,6 +38,11 @@ themes:
       ok: "#7fd1b0"
       warn: "#f2c14e"
       danger: "#FF6B7A"
+      # The full-area colours of a format's room transitions, first to third
+      # (issue #344); a layout cue table names them by `colour_token`.
+      transition-1: "#4A3ABF"
+      transition-2: "#8A2F4F"
+      transition-3: "#C98A3E"
   # The light look (the former default, the project website's paper and
   # sheet), kept as a theme an instance selects in its `look/` or an element
   # selects with data-theme="light". It also selects Fira Sans as its face.
@@ -58,6 +63,11 @@ themes:
       ok: "#2E5A4C"
       warn: "#8a5a00"
       danger: "#b3261e"
+      # The full-area colours of a format's room transitions, first to third
+      # (issue #344); a layout cue table names them by `colour_token`.
+      transition-1: "#4A3ABF"
+      transition-2: "#8A2F4F"
+      transition-3: "#C98A3E"
   # The room display theme. The default is dark now, so it carries the same
   # values; the name stays because the display surfaces select it
   # (data-theme="display") and an instance may tune it separately.
@@ -74,6 +84,11 @@ themes:
       ok: "#7fd1b0"
       warn: "#f2c14e"
       danger: "#FF6B7A"
+      # The full-area colours of a format's room transitions, first to third
+      # (issue #344); a layout cue table names them by `colour_token`.
+      transition-1: "#4A3ABF"
+      transition-2: "#8A2F4F"
+      transition-3: "#C98A3E"
 
 type:
   # Archivo (default) and Fira Sans (the `light` theme) / Fira Mono, all SIL

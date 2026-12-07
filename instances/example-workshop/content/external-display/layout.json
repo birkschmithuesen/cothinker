@@ -168,7 +168,8 @@
       "hint": "introduce",
       "step": 0,
       "room_mode": {
-        "label_key": "room.crossing"
+        "label_key": "room.crossing",
+        "colour_token": "transition-1"
       }
     },
     "3": {
@@ -180,7 +181,8 @@
       "hint": "interview",
       "step": 0,
       "room_mode": {
-        "label_key": "room.envision"
+        "label_key": "room.envision",
+        "colour_token": "transition-2"
       }
     },
     "5": {
@@ -190,14 +192,15 @@
     },
     "6": {
       "hint": "prologue",
-      "step": 2,
-      "room_mode": {
-        "label_key": "room.return"
-      }
+      "step": 2
     },
     "7": {
       "hint": "prologue",
-      "step": 3
+      "step": 3,
+      "room_mode": {
+        "label_key": "room.return",
+        "colour_token": "transition-3"
+      }
     },
     "8": {
       "hint": "feedback",

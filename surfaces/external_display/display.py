@@ -31,7 +31,8 @@ import logging
 import threading
 import time
 from collections import deque
-from typing import Any, Callable, Iterable, Iterator, Optional, Sequence
+from pathlib import Path
+from typing import Any, Callable, Iterable, Iterator, Mapping, Optional, Sequence
 
 from shared.instance import InstanceConfig
 from shared.surface import UserAction, ViewIntent
@@ -55,6 +56,7 @@ class ExternalDisplay:
 
     def __init__(self, board_source, layout: Layout, *, roles: Iterable = (),
                  object_icons: Optional[dict] = None,
+                 colours: Optional[Mapping[str, str]] = None,
                  on_action: Callable[[UserAction], None] | None = None,
                  clock: Callable[[], float] = time.time,
                  log: Callable[[str], None] = _log.warning) -> None:
@@ -64,6 +66,7 @@ class ExternalDisplay:
         self.layout = layout
         self._clock = clock
         self._log = log
+        self._colours = dict(colours or {})
         self._on_action = on_action
         self._lock = threading.RLock()
         self._rendered: list[ViewIntent] = []
@@ -160,7 +163,7 @@ class ExternalDisplay:
 
     def room_mode(self) -> dict:
         with self._lock:
-            return rnd.room_mode(self.intents(), self.layout)
+            return rnd.room_mode(self.intents(), self.layout, self._colours)
 
     def projection(self) -> dict:
         """A meeting's graph and timer (and side notes) as the projection page draws them:
@@ -187,6 +190,25 @@ class ExternalDisplay:
                 "now_ms": now_ms}
 
 
+def token_colours(instance: InstanceConfig | None, log: Callable[[str], None] = _log.warning
+                  ) -> dict[str, str]:
+    """The default theme's colour tokens (`surfaces/design/tokens.yaml`, ADR 0023), with the
+    instance's own `look/tokens.yaml` laid over them when it has one. `{}` (pages keep their
+    default colour) when the tokens cannot be read."""
+    from surfaces.design.build import DEFAULT_TOKENS_PATH, deep_merge, load_tokens
+    try:
+        tokens = load_tokens(DEFAULT_TOKENS_PATH)
+        look = Path(instance.root) / "look" / "tokens.yaml" if instance is not None else None
+        if look is not None and look.is_file():
+            tokens = deep_merge(tokens, load_tokens(look))
+    except (OSError, ValueError) as e:
+        log(f"external display: design tokens unreadable ({type(e).__name__}); "
+            f"transitions keep the page's default colour")
+        return {}
+    colour = ((tokens.get("themes") or {}).get("default") or {}).get("color") or {}
+    return {k: v for k, v in colour.items() if isinstance(k, str) and isinstance(v, str)}
+
+
 def attach(runtime, instance: InstanceConfig | None = None, *, board_source=None,
           **kw) -> ExternalDisplay | None:
     """Attach an External Display to a session runtime whose template lists it under
@@ -202,6 +224,7 @@ def attach(runtime, instance: InstanceConfig | None = None, *, board_source=None
     template = runtime.cfg.template
     if NAME not in tuple(template.surfaces) + tuple(template.optional_surfaces):
         return None
+    kw.setdefault("colours", token_colours(instance))
     display = ExternalDisplay(board_source, load_layout(instance), **kw)
     if board_source is None:
         runtime.surfaces.append(display)
