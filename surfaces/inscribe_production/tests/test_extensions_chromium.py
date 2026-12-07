@@ -47,17 +47,6 @@ class _NullBlock:
         pass
 
 
-@pytest.fixture(scope="module")
-def browser():
-    try:
-        with sync_api.sync_playwright() as playwright:
-            browser = playwright.chromium.launch(headless=True)
-            yield browser
-            browser.close()
-    except Exception as exc:  # no chromium binary installed
-        pytest.skip(f"chromium unavailable: {exc}")
-
-
 @pytest.fixture
 def base_url(tmp_path):
     host = SessionHost(data_root=tmp_path / "data",
@@ -95,8 +84,8 @@ def _assert_drawn(state):
     assert state["counts"] == "1/2/0"
 
 
-def test_renderers_draw_in_chromium_and_after_a_tab_swap(browser, base_url):
-    page = browser.new_context().new_page()
+def test_renderers_draw_in_chromium_and_after_a_tab_swap(chromium, base_url):
+    page = chromium.new_context().new_page()
     errors = []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
     page.route("**/fonts/*.woff2", lambda route: route.fulfill(

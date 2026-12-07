@@ -17,7 +17,9 @@
 .workbench-scenes li {
   padding: 0.5em 0.75em;
   border-radius: 0.5em;
-  background: var(--workbench-row-bg, #f3f3f3);
+  background: var(--workbench-row-bg, var(--grund-2));
+  color: var(--workbench-row-ink, var(--text));
+  border: 1px solid var(--linie);
 }
 
 .workbench-scenes li.stale {

@@ -46,6 +46,9 @@ from shared.llm import LlmPort
 from shared.modules import StateStore
 from shared.surface import ViewIntent
 
+from shared.phases import PhaseSpec
+
+from .page import _title
 from .session_host import Group, SessionHost
 
 #: The id the status-line block's `mode = "group"` emits the operator's
@@ -100,9 +103,17 @@ def _findings_count(value: object) -> int | None:
     return _int_count(value)
 
 
-def _phase_text(payload: Mapping[str, object]) -> str:
+def _phase_text(payload: Mapping[str, object], phases: Sequence[PhaseSpec] = (),
+                language: str = "en") -> str:
+    """The phase's name from the template; the bare id only for a phase the
+    template does not list."""
     phase = payload.get("phase")
-    return phase if isinstance(phase, str) and phase else "no phase yet"
+    if not isinstance(phase, str) or not phase:
+        return "no phase yet"
+    for spec in phases:
+        if spec.id == phase:
+            return _title(spec.titles, language) or phase
+    return phase
 
 
 def _status_text(payload: Mapping[str, object]) -> str:
@@ -133,9 +144,10 @@ class GroupRow:
     findings_text: str
 
 
-def _group_row(group: Group) -> GroupRow:
+def _group_row(group: Group, language: str = "en") -> GroupRow:
     payload = _status_payload(_operator_intents(group))
-    return GroupRow(group.group_id, _phase_text(payload), _status_text(payload),
+    phases = group.runtime.cfg.template.phases
+    return GroupRow(group.group_id, _phase_text(payload, phases, language), _status_text(payload),
                     _recording_text(payload), _findings_text(payload))
 
 
@@ -233,7 +245,7 @@ def create_app(host: SessionHost, *, operator_language: str | None = None,
     @app.get("/dashboard/{token}", response_class=HTMLResponse)
     def dashboard(token: str):
         require_operator(token)
-        rows = [_group_row(g) for g in host.groups()]
+        rows = [_group_row(g, operator_language or "en") for g in host.groups()]
         return html_response(_dashboard_html(rows))
 
     @app.get("/dashboard/{token}/ticker", response_class=HTMLResponse)

@@ -94,7 +94,7 @@ def test_dashboard_lists_every_group_runtime(tmp_path):
     body = client.get(f"/dashboard/{OPERATOR_TOKEN}").text
 
     assert "group-a" in body and "group-b" in body and "group-c" in body
-    assert "terms" in body and "cards" in body
+    assert "Terms" in body and "Scene Cards" in body
     assert "piece revision 3" in body
     assert "no draft yet" in body
     assert "2 interviews recorded" in body

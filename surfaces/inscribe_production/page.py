@@ -119,6 +119,14 @@ def static_text(name: str) -> str:
 
 
 @lru_cache(maxsize=1)
+def look_dark_css() -> str:
+    """The authored dark-look rules (`look-dark.css`), kept outside static/
+    because that folder holds only the byte-pinned files of the previous
+    application."""
+    return (PACKAGE / "look-dark.css").read_text(encoding="utf-8")
+
+
+@lru_cache(maxsize=1)
 def _all_text() -> dict:
     return tomllib.loads(PAGE_TEXT.read_text(encoding="utf-8"))
 
@@ -739,7 +747,8 @@ def group_page(title: str, language: str, entries: Sequence[PhaseEntry], chat: C
         + scope_css(static_text("cothinker-cards.css") + static_text("cothinker-card-fields.css"),
                     ".panel-buehne")
         + static_text("mobile-shell.css.fmt").format(tabs_reihenfolge="order: 1;")
-        + static_text("look-b-stepper.css"))
+        + static_text("look-b-stepper.css")
+        + look_dark_css())
     script = (
         static_text("viewport-height.js")
         + _filled(static_text("combined-page.js"), {

@@ -1,0 +1,75 @@
+# CoThinker — the seven `group-<phase>-listening` design states render.
+#
+# The listen buttons need a microphone; the design-gate launcher
+# (`surfaces/inscribe_production/design_gate.py`) gives Chromium a fake
+# capture device and the server a fixture speech engine, so a state can be
+# set up by the same click a group makes. Skips when playwright is absent.
+#
+#   python3 -m pytest -q surfaces/inscribe_production/tests/test_listening_states_chromium.py
+from __future__ import annotations
+
+import sys
+import tomllib
+from pathlib import Path
+
+import pytest
+
+REPO = Path(__file__).resolve().parents[3]
+if str(REPO) not in sys.path:
+    sys.path.insert(0, str(REPO))
+
+pytest.importorskip("playwright.sync_api")
+
+from surfaces.inscribe_production import design_gate  # noqa: E402
+
+STATES = tomllib.loads((REPO / "surfaces" / "inscribe_production" / "states.toml")
+                       .read_text(encoding="utf-8"))
+LISTENING = [s for s in STATES["states"] if s.endswith("-listening")]
+VIEWPORTS = sorted(STATES["viewports"])
+
+
+@pytest.fixture
+def gate(tmp_path):
+    with design_gate.Gate(tmp_path) as gate:
+        yield gate
+
+
+def test_seven_listening_states_are_declared():
+    assert len(LISTENING) == 7
+
+
+@pytest.mark.parametrize("viewport", VIEWPORTS)
+@pytest.mark.parametrize("state", LISTENING)
+def test_listening_state_renders(chromium, gate, state, viewport):
+    page = gate.render(chromium, state, viewport)
+    try:
+        phase = state.split("-")[1]
+        button = "#interview" if phase == "interviews" else "#diskussion"
+        assert page.locator(f'{button}[data-laeuft="1"]').is_visible()
+        actions = "#interview-aktionen" if phase == "interviews" else "#diskussion-aktionen"
+        assert page.locator(actions).is_visible()
+        assert page.locator("#fehler").is_hidden(), page.locator("#fehler").inner_text()
+    finally:
+        page.close()
+
+
+def test_a_listening_state_differs_from_its_chat_state(chromium, gate):
+    chat = gate.render(chromium, "group-terms-chat", "mobile")
+    listening = gate.render(chromium, "group-terms-listening", "mobile")
+    try:
+        assert chat.locator("#diskussion-aktionen").is_hidden()
+        assert listening.locator("#diskussion-aktionen").is_visible()
+    finally:
+        chat.close()
+        listening.close()
+
+
+@pytest.mark.parametrize("viewport", VIEWPORTS)
+@pytest.mark.parametrize("state", ["group-interviews-cothinker", "group-script-cothinker"])
+def test_cothinker_state_without_a_tab_renders_the_phase_view(chromium, gate, state, viewport):
+    # these phases hide the CoThinker tab; the state renders without clicking it
+    page = gate.render(chromium, state, viewport)
+    try:
+        assert page.locator("#fehler").is_hidden()
+    finally:
+        page.close()

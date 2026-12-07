@@ -6,7 +6,15 @@ The InScribe production surface: the combined group page (chat plus the co-think
 
 ## API / entry points
 
-`app.py` (server), `page.py` and `group_view.py` (page and view), `session_host.py` (session wiring), `extensions.py`, `limits.py`, `states.toml`, `page-text.toml`, `static/`.
+`app.py` (server), `page.py` and `group_view.py` (page and view), `session_host.py` (session wiring), `extensions.py`, `limits.py`, `states.toml`, `page-text.toml`, `static/`, `look-dark.css` (authored dark-look rules on the page tokens), `listen_offer.py` (which listen buttons a phase offers), `design_gate.py` (design-gate launcher).
+
+## Rendering a design state
+
+```bash
+python3 -m surfaces.inscribe_production.design_gate group-cards-listening out.png --viewport mobile
+```
+
+Serves a fixture group (fake microphone, fixture speech engine, listening offered in every phase), brings the page to the declared state and writes a screenshot. Needs playwright and Chromium.
 
 ## Governing ADR
 
