@@ -48,7 +48,11 @@ original behaviour below, used by the meeting template):
     `blocks.condense.interview.condense_interview` on them, emitting a
     `condense:interview` artefact and a `block_output` `{"condensed":
     {"mode": "interview", "summary": str, "findings": [{"topic", "short",
-    "quote"}]}}`.
+    "quote"}]}}`. It is also triggered by a `block_output` carrying
+    `interview_ended` (the interview is written up at once); the artefact
+    payload additionally carries `interview` ({"id", "name"}) and
+    `interviews` (every write-up so far, in order). Without a model it
+    traces `condense_no_llm`.
   * `"phase-summary"` (the long format): the same triggers, buffering
     turns since the phase or discussion started and running
     `blocks.condense.phase_summary.summarize_phase` (default) or
@@ -187,6 +191,7 @@ class CondenseBlock:
         self._sweep_every_s: float = DEFAULT_SWEEP_EVERY_S
         self._last_sweep_at: float = 0.0
         self._interview_segments: list = []
+        self._interviews: list = []
         self._phase_segments: list = []
         self._phase_summary_kind: str = "phase"
         self._phase_heading: str = "Summary:"
@@ -220,6 +225,7 @@ class CondenseBlock:
         elif self._mode == "interview":
             self._system = interview_mod.load_prompt(ctx.language)
             self._interview_segments = []
+            self._interviews = []
             self._sweep_every_s = float(config.get("sweep_every_s", DEFAULT_SWEEP_EVERY_S))
             self._last_sweep_at = ctx.clock()
         elif self._mode == "phase-summary":
@@ -331,6 +337,15 @@ class CondenseBlock:
             "mode": "feedback", "points": points}}),)
 
     def _on_interview_event(self, ev: CoreEvent) -> Sequence[CoreEvent]:
+        ended = ev.payload.get("interview_ended") if ev.kind == "block_output" else None
+        if isinstance(ended, Mapping):
+            segments = [{"id": n, "text": str(s.get("text", "")).strip()}
+                        for n, s in enumerate(ended.get("segments") or [], 1)
+                        if isinstance(s, Mapping) and str(s.get("text", "")).strip()]
+            if not segments:
+                return ()
+            return self._evaluate_interview(self._ctx.clock(), segments,
+                                            {"id": ended.get("id"), "name": ended.get("name")})
         if ev.kind == "segment":
             text = str(ev.payload.get("text", "")).strip()
             if text:
@@ -343,10 +358,15 @@ class CondenseBlock:
             return self._evaluate_interview(self._ctx.clock())
         return ()
 
-    def _evaluate_interview(self, now: float) -> Sequence[CoreEvent]:
+    def _evaluate_interview(self, now: float, segments: Optional[list] = None,
+                            interview: Optional[Mapping] = None) -> Sequence[CoreEvent]:
         ctx = self._ctx
-        segments, self._interview_segments = self._interview_segments, []
+        if segments is None:
+            segments, self._interview_segments = self._interview_segments, []
         self._last_sweep_at = now
+        if ctx.llm is None:
+            self._trace("condense_no_llm", {"mode": "interview"})
+            return ()
         try:
             res = interview_mod.condense_interview(segments, ctx.language, ctx.llm, system=self._system,
                                                    log=lambda event: self._trace(event, {}))
@@ -354,10 +374,14 @@ class CondenseBlock:
             self._trace("condense_llm_failed", {"mode": "interview", "kind": type(e).__name__})
             return ()
         findings = [{"topic": f.topic, "short": f.short, "quote": f.quote} for f in res.findings]
+        which = {"id": (interview or {}).get("id"), "name": (interview or {}).get("name")}
+        self._interviews.append({**which, "summary": res.summary, "findings": findings})
         ctx.emit(ViewIntent(id="condense:interview", block=self.id, kind="artefact", audience="room",
-                            payload={"mode": "interview", "summary": res.summary, "findings": findings}))
+                            payload={"mode": "interview", "summary": res.summary, "findings": findings,
+                                     "interview": which,
+                                     "interviews": [dict(i) for i in self._interviews]}))
         return (CoreEvent("block_output", {"from": self.id, "condensed": {
-            "mode": "interview", "summary": res.summary, "findings": findings}}),)
+            "mode": "interview", "summary": res.summary, "findings": findings, "interview": which}}),)
 
     def _on_phase_summary_event(self, ev: CoreEvent) -> Sequence[CoreEvent]:
         if ev.kind == "phase" and self._summary_of is not None:
