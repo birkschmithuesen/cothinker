@@ -293,7 +293,8 @@ def _module(strings: dict) -> bytes:
 ROOM_WORDS_CONTENT = "external-display/strings.json"
 
 
-def _load_room_words(instance: InstanceConfig | None) -> dict:
+def _load_room_words(instance: InstanceConfig | None,
+                     log: Callable[[str], None] = print) -> dict:
     """The instance's room-mode words (`room` section of the wall's strings), keyed like the
     layout's `label_key` -- one source for the wall and the phone; absent or broken -> {}."""
     if instance is None:
@@ -304,7 +305,8 @@ def _load_room_words(instance: InstanceConfig | None) -> dict:
         return {}
     try:
         raw = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except (OSError, ValueError) as exc:
+        log(f"room words {ROOM_WORDS_CONTENT} unreadable ({exc}); using none")
         return {}
     room = raw.get("room") if isinstance(raw, dict) else None
     if not isinstance(room, dict):
@@ -317,7 +319,7 @@ def render_strings_bytes(language: str, static_dir: Path, instance: InstanceConf
     """Raises `OSError` for a missing file and `ValueError` for an invalid one."""
     raw = strings_path(language, static_dir).read_text(encoding="utf-8")
     parsed = parse_strings_module(raw)        # proves the file is valid
-    room_words = _load_room_words(instance)
+    room_words = _load_room_words(instance, log)
     override, _ = _apply_override({"room": room_words} if room_words else {},
                                   _load_override(instance, language))
     if language == MASTER:

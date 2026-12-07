@@ -100,3 +100,15 @@ def test_late_phone_gets_the_last_cue_messages(tmp_path):
 def test_phone_strings_carry_the_instance_room_words():
     text = render_strings_bytes("en", STATIC, load_instance(EXAMPLE), log=lambda line: None)
     assert b'"crossing": "Crossing"' in text and b'"returnIcon": "reset"' in text
+
+
+def test_a_phase_change_after_a_desk_row_wins_also_after_a_hub_restart(tmp_path):
+    room = _room(tmp_path)
+    _to(room, "1b")
+    room.set_room_mode("work", None, None, "operator")
+    room.advance("2", "operator")
+    assert room.room_mode()["mode"] == "transition"
+    room.stop()
+    again = _room(tmp_path)
+    assert again.room_mode()["mode"] == "transition"
+    again.stop()

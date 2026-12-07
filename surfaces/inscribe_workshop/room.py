@@ -52,7 +52,7 @@ CLOSE_BACKED_UP = 1013         # socket close code: the phone cannot keep up
 CONNECT_STEPS = ("feedback", "role_finding", "sort", "prologue")
 # A phone that connects (or reloads) mid-cue gets the last of these again on its hello; each
 # is kept only while the table's step is one it belongs to (issue #344).
-REPLAY_STEPS: dict[str, tuple[str | None, ...]] = {
+REPLAY_STEPS: dict[str, tuple[str, ...]] = {
     "scene_state": ("prologue", "feedback"), "release": ("prologue", "feedback"),
     "mic_off": ("prologue", "feedback"), "discussion_eval": ("sort",),
     "feedback_keywords": ("feedback",), "feedback_talk_share": ("feedback",),
@@ -360,7 +360,6 @@ class Room:
         self.object_icons = load_object_icons(instance)
         self._local = threading.local()
         self._op_lock = threading.RLock()   # operator calls; taken outside the runtime locks
-        self._cue_mode_wins = False
         self.tables: dict[str, Table] = {}
         self.desk = None                    # the operator desk, once one is made for this room
         self.room_runtime = SessionRuntime(
@@ -458,15 +457,18 @@ class Room:
     def room_mode(self) -> dict:
         """The room mode in force: the desk's last mode row unless a phase change came after
         it, else the layout cue table's mode for this phase, else work."""
-        if not self._cue_mode_wins:
-            for row in reversed(self.desk_rows()):
-                if row["kind"] == "room_mode":
+        cue_mode = self._cue_table_room_mode()
+        for row in reversed(self.desk_rows()):
+            if row["kind"] == "room_mode":
+                # `after` is the phase-history length when the row was written, so a longer
+                # history now means a phase change came later (also after a hub restart).
+                if cue_mode is None or row.get("after") == len(self.room_runtime.phases.history()):
                     return {k: row.get(k) for k in ("mode", "label_key", "colour")}
-        return self._cue_table_room_mode() or dict(ROOM_MODE_WORK)
+                break
+        return cue_mode or dict(ROOM_MODE_WORK)
 
     def set_room_mode(self, mode: str, label_key: str | None, colour: str | None,
                       cause: str) -> None:
-        self._cue_mode_wins = False
         self.write_desk_row("room_mode", cause, mode=mode, label_key=label_key, colour=colour)
 
     # --- lifecycle and phases ------------------------------------------------
@@ -491,7 +493,6 @@ class Room:
             for table in self.tables.values():
                 table.runtime.advance(to, cause)
             if moved and self._cue_table_room_mode() is not None:
-                self._cue_mode_wins = True
                 after = self.room_mode()
                 if after != before:
                     payload = room_mode_live_payload(after)
