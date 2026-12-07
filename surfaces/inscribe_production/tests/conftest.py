@@ -40,7 +40,9 @@ def chromium():
     sync_api = pytest.importorskip("playwright.sync_api")
     try:
         with sync_api.sync_playwright() as playwright:
-            browser = playwright.chromium.launch(headless=True)
+            # with the fake capture device of the design-gate launcher
+            from surfaces.inscribe_production import design_gate
+            browser = design_gate.launch_chromium(playwright)
             yield browser
             browser.close()
     except Exception as exc:  # no chromium binary installed
