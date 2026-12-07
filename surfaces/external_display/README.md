@@ -6,7 +6,7 @@ The External Display surface: view intents from the room runtime rendered as a w
 
 ## API / entry points
 
-`python -m surfaces.external_display` (server), `app.py`, `display.py`, `layout.py` (layout loading and default), `render.py` (wall state, cue state, floor seats, room mode), `room_source.py`, `strings.py`, `states.toml`, `static/`.
+`python -m surfaces.external_display` (server), `app.py`, `display.py`, `layout.py` (layout loading and default), `render.py` (wall state, cue state, floor seats, room mode), `room_source.py`, `scenario.py` (fixture scenario of an instance), `strings.py`, `states.toml`, `static/`.
 
 ## Fonts
 
@@ -49,6 +49,10 @@ its own canvas size, plus a contact sheet:
 ```bash
 python3 -m tools.design_gate.render_external_display OUT_DIR   # default: --instance instances/example-workshop
 ```
+
+With the example instance, the states of cues 5-9 play its fixture scenario
+(`instances/example-workshop/fixtures/one-day.json`): theme clusters, posters (served at
+`/wall/poster/<nn>`) and the feedback graph.
 
 ## Start here
 

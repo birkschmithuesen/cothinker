@@ -18,6 +18,19 @@ The InScribe workshop surface for the one-day format: phones with per-seat links
 python3 -m pytest -q surfaces/inscribe_workshop/tests
 ```
 
+## Sign-off renders
+
+The phone states of `states.toml` are rendered at 390x844 against the example instance, plus a
+contact sheet (reviewer-only, needs Playwright Chromium):
+
+```bash
+python3 -m tools.design_gate.render_inscribe_workshop OUT_DIR [--state phone-5 ...]
+```
+
+With the example instance, the states of cues 5-9 play its fixture scenario
+(`instances/example-workshop/fixtures/one-day.json`): theme clusters, posters (served at
+`/wall/poster/<nn>`) and the feedback graph.
+
 ## Start here
 
 `surfaces/inscribe_workshop/wire.py`
