@@ -4,15 +4,16 @@
 # This program is free software: you can redistribute it and/or modify it
 # under the terms of the GNU Affero General Public License, version 3.
 # It is provided WITHOUT ANY WARRANTY. See LICENSE.
-"""The operator's view across every group of a production (issue #110):
-phase, status, recording state and grounding findings per group, plus a
-ticker of operator notes.
+"""The operator's progress monitor across every group of a production
+(issues #110, #347): one card per group with its act, a progress bar, what
+the group has decided (interview write-ups, terms, questions) and a log,
+plus a ticker of operator notes.
 
-A read-only consumer of `audience == "operator"` intents already on each
-group's `IntentBoard` (never `room`, never `person:*` — those belong to the
-group page, see `page.for_group`). Nothing here calls `runtime.act()`; the
-dashboard cannot change a group's state (see the `app.py` module docstring
-for the complementary rule on the group side).
+The monitor reads each group's `room` intents (read-only, through
+`progress.py`) and its `operator` intents (the ticker): the operator sees
+everything a group sees. The group page still never sees `operator`
+(`page.for_group`). Nothing here calls `runtime.act()`; the monitor cannot
+change a group's state.
 
 `create_app(host)` builds its own small FastAPI app, separate from the
 group page's (`app.py`): the two can be mounted together or served apart,
@@ -22,20 +23,15 @@ every group, unlike a group's own `link_token`; a wrong token and no
 dashboard configured at all answer with the same 404, never a different
 status that would tell the two apart.
 
-Deviation from the ported plan's wording ("static dashboard files
-(extracted)"): the previous long-format application's dashboard scraped a
-database for call statistics, cost tracking and incident windows that have
-no equivalent in this architecture, so there is nothing byte-for-byte
-portable to extract — a CSS string is authored fresh below instead of
-being added, falsely, to `static/SOURCES.toml`'s "previous-implementation"
-provenance manifest.
+Every word comes from `page-text.toml` (`[*.monitor]`); the look is the
+generated `tokens.css` plus `monitor.css`, which reads `var(--ct-*)` only.
 """
 from __future__ import annotations
 
 import html
 import time
-from dataclasses import dataclass
-from typing import Mapping, Sequence
+from pathlib import Path
+from typing import Callable, Mapping, Sequence
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
@@ -46,35 +42,24 @@ from shared.llm import LlmPort
 from shared.modules import StateStore
 from shared.surface import ViewIntent
 
-from shared.phases import PhaseSpec
-
-from .page import _title
+from . import page, progress
+from .progress import GroupProgress
 from .session_host import Group, SessionHost
 
-#: The id the status-line block's `mode = "group"` emits the operator's
-#: status intent under (`blocks/status_line/__init__.py`).
-STATUS_INTENT_ID = "status:operator"
+PACKAGE = Path(__file__).resolve().parent
+MONITOR_RELOAD_MS = 10_000
+TICKER_RELOAD_MS = 60_000
 #: The kind of an operator note (a facilitator remark), the ticker's content.
 NOTE_KIND = "prompt"
 
-_CSS = (
-    "body{background:#120f10;color:#f0e6d8;font-family:-apple-system,"
-    '"Segoe UI",Roboto,sans-serif;margin:0;padding:1.5rem}'
-    "h1{font-size:1.3rem}"
-    "ul.dashboard-groups{list-style:none;margin:0;padding:0;display:grid;"
-    "gap:1rem;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr))}"
-    "ul.dashboard-groups>li{background:#1c1719;border:1px solid #3a3134;"
-    "border-radius:.7rem;padding:1rem}"
-    "ul.dashboard-groups h2{margin:0 0 .5rem;font-size:1.1rem}"
-    "ul.ticker-entries{list-style:none;margin:0;padding:0}"
-    "ul.ticker-entries>li{border-bottom:1px solid #3a3134;padding:.5rem 0}"
-    ".ticker-group{color:#a79c90;margin-right:.5rem}"
-    ".leer{color:#a79c90}"
-)
+
+def e(value: str, quote: bool = False) -> str:
+    """Escape for element content; attributes pass `quote=True`."""
+    return html.escape(value, quote=quote)
 
 
 def for_operator(intent: ViewIntent) -> bool:
-    """Whether the dashboard may show an intent: the operator's only."""
+    """Whether the ticker may show an intent: the operator's only."""
     return intent.audience == "operator"
 
 
@@ -82,76 +67,99 @@ def _operator_intents(group: Group) -> list[ViewIntent]:
     return [i for i in group.runtime.intents.current() if for_operator(i)]
 
 
-def _status_payload(intents: Sequence[ViewIntent]) -> Mapping[str, object]:
-    for intent in intents:
-        if intent.id == STATUS_INTENT_ID and intent.kind == "status" \
-                and isinstance(intent.payload, Mapping):
-            return intent.payload
-    return {}
+def _clock_text(at: float | None) -> str:
+    return time.strftime("%H:%M", time.localtime(at)) if at is not None else ""
 
 
-def _int_count(value: object) -> int | None:
-    return value if isinstance(value, int) and not isinstance(value, bool) else None
+def _css() -> str:
+    return ((PACKAGE / "tokens.css").read_text(encoding="utf-8") + "\n/* monitor.css */\n"
+            + (PACKAGE / "monitor.css").read_text(encoding="utf-8"))
 
 
-def _findings_count(value: object) -> int | None:
-    """The number of grounding findings only — never a finding's own text,
-    quote or summary, whatever shape a future grounding block gives it.
-    The dashboard is a beamer-safe summary, not a transcript view."""
-    if isinstance(value, Mapping):
-        return _int_count(value.get("count"))
-    return _int_count(value)
+def _shell(title: str, body: str, reload_ms: int, language: str) -> str:
+    return ("<!doctype html>\n"
+            f'<html lang="{e(language, quote=True)}"><head><meta charset="utf-8">\n'
+            '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+            f"<title>{e(title)}</title>\n<style>{_css()}</style></head>\n"
+            f'<body data-reload-ms="{reload_ms}">\n<h1>{e(title)}</h1>\n{body}\n'
+            f"<script>{(PACKAGE / 'monitor.js').read_text(encoding='utf-8')}</script>\n"
+            "</body></html>\n")
 
 
-def _phase_text(payload: Mapping[str, object], phases: Sequence[PhaseSpec] = (),
-                language: str = "en") -> str:
-    """The phase's name from the template; the bare id only for a phase the
-    template does not list."""
-    phase = payload.get("phase")
-    if not isinstance(phase, str) or not phase:
-        return "no phase yet"
-    for spec in phases:
-        if spec.id == phase:
-            return _title(spec.titles, language) or phase
-    return phase
+def _bar(p: GroupProgress) -> str:
+    def state(i: int) -> str:
+        return "done" if i < p.number else ("current" if i == p.number else "open")
+    return ('<ol class="monitor-bar" aria-hidden="true">'
+            + "".join(f'<li class="{state(i)}"></li>' for i in range(1, p.total + 1)) + "</ol>")
 
 
-def _status_text(payload: Mapping[str, object]) -> str:
-    rev = payload.get("piece_rev")
-    return f"piece revision {rev}" if rev is not None else "no draft yet"
+def _card(p: GroupProgress, text: Mapping[str, str], workbench: Mapping[str, str]) -> str:
+    sections = []
+    if p.interviews:
+        lines = "".join(
+            f"<li><b>{e(progress.interview_label(iv, n, workbench))}</b> "
+            f"{e(' · '.join(progress.short_forms(iv)))}</li>"
+            for n, iv in enumerate(p.interviews, 1))
+        sections.append(f'<section class="monitor-interviews"><h3>{e(text["interviews"])}</h3>'
+                        f"<ul>{lines}</ul></section>")
+    if p.terms:
+        sections.append(f'<section class="monitor-terms"><h3>{e(text["terms"])}</h3>'
+                        f"<p>{e(', '.join(p.terms))}</p></section>")
+    if p.questions:
+        sections.append(f'<section class="monitor-questions"><h3>{e(text["questions"])}</h3><ol>'
+                        + "".join(f"<li>{e(q)}</li>" for q in p.questions) + "</ol></section>")
+    if not sections:
+        sections.append(f'<p class="monitor-empty">{e(text["nothing_yet"])}</p>')
+    counts = text["counts"].format(interviews=len(p.interviews), terms=len(p.terms),
+                                   questions=len(p.questions))
+    changes = "".join(
+        "<li>" + e(text["phase_change"].format_map({
+            "time": _clock_text(c["at"]), "from": c["from"] or "", "to": c["to"],
+            "cause": c["cause"] or ""})) + "</li>"
+        for c in p.phase_changes)
+    calls = "".join(
+        "<li>" + e(text["tool_ok" if c["ok"] else "tool_failed"].format(
+            time=_clock_text(c["at"]), tool=c["tool"], block=c["block"])) + "</li>"
+        for c in p.tool_calls)
+    log = (f'<details class="monitor-log"><summary>{e(text["log"])}</summary>'
+           f'<p class="monitor-counts">{e(counts)}</p>'
+           f'<ul class="monitor-phase-changes">{changes}</ul>'
+           f'<ul class="monitor-tool-calls">{calls}</ul></details>')
+    act = text["act"].format(number=p.number, total=p.total, name=p.phase_name)
+    return (f'<li class="monitor-card" data-group="{e(p.group_id, quote=True)}" data-act="{p.number}">'
+            f"<h2>{e(p.group_id)}</h2>"
+            f'<p class="monitor-act">{e(act)}</p>'
+            f"{_bar(p)}{''.join(sections)}{log}</li>")
 
 
-def _recording_text(payload: Mapping[str, object]) -> str:
-    count = _int_count(payload.get("interviews"))
-    if count is None:
-        return "no interviews recorded yet"
-    return f"{count} interview{'' if count == 1 else 's'} recorded"
+def _bots(progresses: Sequence[GroupProgress], text: Mapping[str, str]) -> str:
+    head = "".join(f"<th>{e(c)}</th>" for c in text["bot_columns"].split("|"))
+    rows = "".join(
+        f"<tr><td>{e(p.group_id)}</td><td>{e(p.bot['role'])}</td>"
+        f"<td>{e(p.bot['model'] or text['no_model'])}</td>"
+        f"<td>{e(_clock_text(p.bot['last_change']))}</td></tr>" for p in progresses)
+    return (f'<details class="monitor-bots"><summary>{e(text["bots"])}</summary>'
+            f"<table><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table></details>")
 
 
-def _findings_text(payload: Mapping[str, object]) -> str:
-    count = _findings_count(payload.get("findings"))
-    if count is None:
-        return "no grounding findings yet"
-    return f"{count} grounding finding{'' if count == 1 else 's'}"
+def monitor_html(progresses: Sequence[GroupProgress], text: Mapping[str, str], as_of: str,
+                 workbench: Mapping[str, str] | None = None, language: str = "en",
+                 ticker_href: str = "ticker") -> str:
+    workbench = workbench or page.page_text(language)["workbench"]
+    meta = (f'<p class="monitor-meta">{e(text["as_of"].format(time=as_of))} · '
+            f'<a href="{e(ticker_href, quote=True)}">{e(text["ticker_link"])}</a></p>')
+    if not progresses:
+        body = meta + f'<p class="monitor-empty">{e(text["no_groups"])}</p>'
+    else:
+        ordered = sorted(progresses, key=lambda p: p.group_id)
+        body = (meta + '<ul class="monitor-groups">'
+                + "".join(_card(p, text, workbench) for p in ordered) + "</ul>" + _bots(ordered, text))
+    return _shell(text["heading"], body, MONITOR_RELOAD_MS, language)
 
 
-@dataclass(frozen=True)
-class GroupRow:
-    group_id: str
-    phase_text: str
-    status_text: str
-    recording_text: str
-    findings_text: str
-
-
-def _group_row(group: Group, language: str = "en") -> GroupRow:
-    payload = _status_payload(_operator_intents(group))
-    phases = group.runtime.cfg.template.phases
-    return GroupRow(group.group_id, _phase_text(payload, phases, language), _status_text(payload),
-                    _recording_text(payload), _findings_text(payload))
-
-
-def _ticker_entries(groups: Sequence[Group], translate) -> list[tuple[str, str]]:
+def ticker_entries(groups: Sequence[Group], translate) -> list[tuple[str, str]]:
+    """Operator notes of every group, newest first: reverse board order,
+    across groups in `host.groups()` order."""
     entries = []
     for group in groups:
         for intent in _operator_intents(group):
@@ -160,45 +168,18 @@ def _ticker_entries(groups: Sequence[Group], translate) -> list[tuple[str, str]]
             text = intent.payload.get("text")
             if isinstance(text, str) and text.strip():
                 entries.append((group.group_id, translate(text)))
-    return entries
+    return list(reversed(entries))
 
 
-def _shell(title: str, body: str) -> str:
-    e = html.escape
-    return (
-        "<!doctype html>\n"
-        f'<html lang="en"><head><meta charset="utf-8">\n'
-        f"<title>{e(title)}</title>\n"
-        f"<style>{_CSS}</style></head>\n<body>\n"
-        f"<h1>{e(title)}</h1>\n{body}\n"
-        "</body></html>\n")
-
-
-def _dashboard_html(rows: Sequence[GroupRow]) -> str:
-    e = html.escape
-    if not rows:
-        return _shell("Operator dashboard", '<p class="leer">No groups are running.</p>')
-    items = "".join(
-        f'<li data-group="{e(r.group_id, quote=True)}">'
-        f"<h2>{e(r.group_id)}</h2>"
-        f'<p class="dashboard-phase">{e(r.phase_text)}</p>'
-        f'<p class="dashboard-status">{e(r.status_text)}</p>'
-        f'<p class="dashboard-recording">{e(r.recording_text)}</p>'
-        f'<p class="dashboard-findings">{e(r.findings_text)}</p>'
-        "</li>"
-        for r in rows)
-    return _shell("Operator dashboard", f'<ul class="dashboard-groups">{items}</ul>')
-
-
-def _ticker_html(entries: Sequence[tuple[str, str]]) -> str:
-    e = html.escape
+def ticker_html(entries: Sequence[tuple[str, str]], text: Mapping[str, str], language: str = "en") -> str:
     if not entries:
-        return _shell("Operator ticker", '<p class="leer">No operator notes yet.</p>')
-    items = "".join(
-        f'<li data-group="{e(group_id, quote=True)}">'
-        f'<span class="ticker-group">{e(group_id)}</span>{e(text)}</li>'
-        for group_id, text in entries)
-    return _shell("Operator ticker", f'<ul class="ticker-entries">{items}</ul>')
+        body = f'<p class="monitor-empty">{e(text["ticker_empty"])}</p>'
+    else:
+        (first_group, first_text), older = entries[0], entries[1:]
+        body = (f'<article class="ticker-new"><h2>{e(first_group)}</h2><p>{e(first_text)}</p></article>'
+                + "".join(f'<details class="ticker-old"><summary>{e(g)}</summary><p>{e(t)}</p></details>'
+                          for g, t in older))
+    return _shell(text["ticker_heading"], body, TICKER_RELOAD_MS, language)
 
 
 def _translation_block(operator_language: str | None, llm: LlmPort | None,
@@ -218,12 +199,17 @@ def _translation_block(operator_language: str | None, llm: LlmPort | None,
 
 
 def create_app(host: SessionHost, *, operator_language: str | None = None,
-               llm: LlmPort | None = None, state: StateStore | None = None) -> FastAPI:
+               llm: LlmPort | None = None, state: StateStore | None = None,
+               clock: Callable[[], float] = time.time) -> FastAPI:
     """`operator_language`/`llm`/`state` are optional together: without all
     three, ticker text is served exactly as the group's blocks wrote it."""
-    app = FastAPI(title="InScribe production operator dashboard",
+    app = FastAPI(title="InScribe production operator monitor",
                   docs_url=None, redoc_url=None)
     translation = _translation_block(operator_language, llm, state)
+    language = operator_language or "en"
+
+    def words() -> Mapping[str, str]:
+        return page.page_text(language)["monitor"]
 
     def html_response(body: str) -> HTMLResponse:
         return HTMLResponse(body, headers={"Cache-Control": "no-store"})
@@ -239,19 +225,19 @@ def create_app(host: SessionHost, *, operator_language: str | None = None,
 
     @app.get("/", response_class=HTMLResponse)
     def index():
-        return html_response(_shell(
-            "InScribe production", '<p>The operator dashboard is at its own token.</p>'))
+        text = words()
+        return html_response(_shell(text["heading"], f'<p>{e(text["index"])}</p>', 0, language))
 
     @app.get("/dashboard/{token}", response_class=HTMLResponse)
     def dashboard(token: str):
         require_operator(token)
-        rows = [_group_row(g, operator_language or "en") for g in host.groups()]
-        return html_response(_dashboard_html(rows))
+        progresses = [progress.group_progress(g, language) for g in host.groups()]
+        return html_response(monitor_html(progresses, words(), _clock_text(clock()),
+                                          language=language, ticker_href=f"/dashboard/{token}/ticker"))
 
     @app.get("/dashboard/{token}/ticker", response_class=HTMLResponse)
     def ticker(token: str):
         require_operator(token)
-        entries = _ticker_entries(host.groups(), translate)
-        return html_response(_ticker_html(entries))
+        return html_response(ticker_html(ticker_entries(host.groups(), translate), words(), language))
 
     return app

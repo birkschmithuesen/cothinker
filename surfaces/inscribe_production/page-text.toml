@@ -225,6 +225,7 @@ nothing_yet = "Noch nichts entschieden."
 no_groups = "Noch keine Gruppe gestartet."
 ticker_heading = "Regie-Ticker"
 ticker_empty = "Noch keine Einträge."
+index = "Der Monitor liegt unter seinem eigenen Token."
 
 [en.chat]
 title = "Chat with the theatre bot"
@@ -439,3 +440,4 @@ nothing_yet = "Nothing decided yet."
 no_groups = "No group has started yet."
 ticker_heading = "Director's ticker"
 ticker_empty = "No entries yet."
+index = "The operator monitor is at its own token."

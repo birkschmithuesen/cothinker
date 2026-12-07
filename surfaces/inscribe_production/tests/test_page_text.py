@@ -37,7 +37,7 @@ NEW_KEYS = {
     "script": {"heading", "empty", "downloads", "scenes"},
     "monitor": {"heading", "as_of", "ticker_link", "act", "interviews", "terms", "questions",
                 "log", "counts", "phase_change", "tool_ok", "tool_failed", "bots", "bot_columns",
-                "no_model", "nothing_yet", "no_groups", "ticker_heading", "ticker_empty"},
+                "no_model", "nothing_yet", "no_groups", "ticker_heading", "ticker_empty", "index"},
 }
 
 

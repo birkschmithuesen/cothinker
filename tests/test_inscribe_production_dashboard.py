@@ -80,64 +80,68 @@ def test_dashboard_requires_operator_token(tmp_path):
     assert client.get("/dashboard/wrong-token/ticker").status_code == 404
 
 
-def test_dashboard_lists_every_group_runtime(tmp_path):
+def test_monitor_shows_one_card_per_group_in_id_order(tmp_path):
     host = _host(tmp_path)
-    a = host.start_group("group-a", "link-a")
-    b = host.start_group("group-b", "link-b")
-    c = host.start_group("group-c", "link-c")  # never reported anything yet
-    _put(a, "status:operator", "status", "operator",
-        {"phase": "terms", "piece_rev": 3, "interviews": 2, "findings": 1})
-    _put(b, "status:operator", "status", "operator",
-        {"phase": "cards", "piece_rev": None, "interviews": 0, "findings": None})
-
-    client = TestClient(dashboard.create_app(host))
-    body = client.get(f"/dashboard/{OPERATOR_TOKEN}").text
-
-    assert "group-a" in body and "group-b" in body and "group-c" in body
-    assert "Terms" in body and "Scene Cards" in body
-    assert "piece revision 3" in body
-    assert "no draft yet" in body
-    assert "2 interviews recorded" in body
-    assert "0 interviews recorded" in body
-    assert "1 grounding finding" in body and "1 grounding findings" not in body
-    assert "no grounding findings yet" in body
-    assert "no phase yet" in body  # group-c, which never emitted a status
+    host.start_group("group-b", "tok-b", language="en")
+    host.start_group("group-a", "tok-a", language="en")
+    body = TestClient(dashboard.create_app(host)).get(f"/dashboard/{OPERATOR_TOKEN}").text
+    assert body.index('data-group="group-a"') < body.index('data-group="group-b"')
+    assert body.count('class="monitor-card"') == 2
+    assert "Progress of all groups" in body and "Nothing decided yet." in body
+    assert 'href="' in body and "Ticker" in body
+    assert body.count('<details class="monitor-bots">') == 1
 
 
-def test_ticker_shows_operator_intents_only(tmp_path):
+def test_monitor_without_groups(tmp_path):
+    body = TestClient(dashboard.create_app(_host(tmp_path))).get(f"/dashboard/{OPERATOR_TOKEN}").text
+    assert "No group has started yet." in body
+
+
+def test_monitor_reads_room_intents_never_acts(tmp_path, monkeypatch):
     host = _host(tmp_path)
-    a = host.start_group("group-a", "link-a")
-    b = host.start_group("group-b", "link-b")
-    _put(a, "status:operator", "status", "operator",
-        {"phase": "terms", "piece_rev": 1, "interviews": 0, "findings": 0})
-    _put(a, "coach:1", "prompt", "room", {"text": "Ada, what is a lantern?"})
-    _put(a, "own:1", "prompt", "person:ada", {"text": "Only for Ada"})
-    _put(a, "note:1", "prompt", "operator", {"text": "Group A is drifting from the brief"})
-    _put(b, "note:1", "prompt", "operator", {"text": "Group B needs a nudge"})
-
-    client = TestClient(dashboard.create_app(host))
-    body = client.get(f"/dashboard/{OPERATOR_TOKEN}/ticker").text
-
-    assert "Group A is drifting from the brief" in body
-    assert "Group B needs a nudge" in body
-    assert "Ada, what is a lantern?" not in body
-    assert "Only for Ada" not in body
+    group = host.start_group("group-a", "tok-a", language="en")
+    _put(group, "terms:board", "choice_list", "room", {"terms": [{"term": "harbour"}]})
+    monkeypatch.setattr(group.runtime, "act", lambda *a, **k: (_ for _ in ()).throw(AssertionError("acted")))
+    body = TestClient(dashboard.create_app(host)).get(f"/dashboard/{OPERATOR_TOKEN}").text
+    assert '<section class="monitor-terms"><h3>Terms</h3><p>harbour</p></section>' in body
 
 
-def test_grounding_finding_shown_without_text(tmp_path):
+def test_monitor_shows_as_of_from_the_clock(tmp_path):
+    import time
     host = _host(tmp_path)
-    group = host.start_group("group-a", "link-a")
-    _put(group, "status:operator", "status", "operator", {
-        "phase": "frame", "piece_rev": None, "interviews": None,
-        "findings": {"count": 2, "text": "Ada said the lantern means home"},
-    })
+    fixed = time.mktime((2026, 12, 7, 14, 5, 0, 0, 0, -1))
+    body = TestClient(dashboard.create_app(host, clock=lambda: fixed)).get(f"/dashboard/{OPERATOR_TOKEN}").text
+    assert "As of 14:05" in body
 
-    client = TestClient(dashboard.create_app(host))
-    body = client.get(f"/dashboard/{OPERATOR_TOKEN}").text
 
-    assert "2 grounding findings" in body
-    assert "Ada said" not in body
-    assert "lantern means home" not in body
+def test_ticker_is_newest_first_and_operator_only(tmp_path):
+    host = _host(tmp_path)
+    a = host.start_group("group-a", "tok-a", language="en")
+    b = host.start_group("group-b", "tok-b", language="en")
+    _put(a, "note:1", "prompt", "operator", {"text": "first note"})
+    _put(b, "note:1", "prompt", "operator", {"text": "second note"})
+    _put(a, "room-prompt", "prompt", "room", {"text": "not for the operator"})
+    body = TestClient(dashboard.create_app(host)).get(f"/dashboard/{OPERATOR_TOKEN}/ticker").text
+    assert "Director's ticker" in body and "not for the operator" not in body
+    assert '<article class="ticker-new">' in body and body.count('<details class="ticker-old">') == 1
+    assert body.index("second note") < body.index("first note")
+
+
+def test_ticker_empty(tmp_path):
+    host = _host(tmp_path)
+    host.start_group("group-a", "tok-a", language="en")
+    body = TestClient(dashboard.create_app(host)).get(f"/dashboard/{OPERATOR_TOKEN}/ticker").text
+    assert "No entries yet." in body
+
+
+def test_monitor_page_has_no_colour_literal_and_inlines_the_tokens(tmp_path):
+    import re
+    body = TestClient(dashboard.create_app(_host(tmp_path))).get(f"/dashboard/{OPERATOR_TOKEN}").text
+    style = body.split("<style>", 1)[1].split("</style>", 1)[0]
+    assert "--ct-accent" in style and "var(--ct-" in style
+    authored = style.split("/* monitor.css */", 1)[1]
+    assert not re.search(r"#[0-9a-fA-F]{3,8}\b", authored)
+    assert 'data-reload-ms="10000"' in body
 
 
 def test_translated_operator_text_from_cache(tmp_path):
