@@ -28,6 +28,7 @@
 <div class="box ux"><b>room display</b>16:9 wall / floor / projection</div>
 <div class="box ux"><b>operator console</b>run a session, release results</div>
 <div class="box ux"><b>meeting chat · guest view</b>chat with the agent · read-only released results</div>
+<div class="box ux"><b>meet dev</b>live transcript, speaker per line, beside the meeting chat · <span class="mono" style="white-space:nowrap">/meet-dev/</span></div>
 <div class="box ux target"><b>telegram</b>parked <span class="badge">TARGET</span></div></div>
 <div class="row"><div class="lab" style="background:#fff;font-weight:normal;font-size:14px">Contract for designers</div><div class="box ux" style="background:#fff;font-size:14px"><b style="font-size:15px">surface contract + operator contract</b>OpenAPI + AsyncAPI generated from <span class="mono">surfaces/contract</span> and <span class="mono">surfaces/operator</span>; design tokens from <span class="mono">surfaces/design/tokens.yaml</span> are the only source of colour, type and spacing</div></div>
 
@@ -46,7 +47,7 @@
 
 <div class="row" style="margin:7px 0 0">
 <div class="box api"><b>STT API</b>one API for every source → STT module <span class="mono">stt/</span> (Speechmatics EU or local Whisper)</div>
-<div class="box api"><b>Agent API</b><span class="mono">shared/agent.py</span>: Hermes API server today<br>other runtimes: <span class="badge">TARGET</span></div>
+<div class="box api"><b>Agent API</b><span class="mono">shared/agent.py</span>: Hermes API server today<br>call lane: rolling window (default) or continuous: one session per meeting, transcript delta per turn (ADR 0031)<br>other runtimes: <span class="badge">TARGET</span></div>
 <div class="box api"><b>Surface API</b>view intents out (prompt, choice, timer, status, artefact), user actions in</div>
 <div class="box api"><b>Module API</b>tools, phases, profile, on_event</div>
 <div class="box api"><b>Instance API</b>instance.toml, content paths</div></div></div></div>
