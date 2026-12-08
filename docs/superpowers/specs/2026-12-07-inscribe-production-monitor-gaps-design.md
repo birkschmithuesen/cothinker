@@ -134,7 +134,8 @@ ticker, which used time only in the original (`:2584-2588`).
 ### 4.4 Ticker entries: time, age, order, status line
 
 `ticker_entries(groups, translate)` returns `TickerEntry(group_id, text,
-at)` (a frozen dataclass, `at: float | None`), sorted newest first by `at`;
+at, key)` (a frozen dataclass, `at: float | None`, `key =
+"<group_id>/<intent id>"`), sorted newest first by `at`;
 entries without `at` follow in today's reversed board/host order. The
 payload key is `NOTE_AT = "at"`; a bool or a non-number is treated as
 absent.
@@ -160,6 +161,14 @@ original (where one entry held lines of several groups under `G1`/`G2`
 headings, `:2652-2679`): here each entry is one group's note, and a tag in
 the head stays visible while the entry is collapsed. The label is each
 entry's own `group_id`.
+
+Flow detail: `monitor.js` reopens a `<details>` after its soft reload by
+matching the summary text (`monitor.js:9-21`). The age in the summary
+changes every minute, so an older entry the operator opened would close on
+the next 60 s reload. Every `<details>` the ticker writes therefore carries
+`data-key="<group_id>/<intent id>"`, and `monitor.js` matches by
+`data-key` when present, by summary text otherwise (the monitor's Log and
+Bot assignment keep working unchanged).
 
 ### 4.6 Fixture and design gate (additive)
 
@@ -200,6 +209,7 @@ the five. de values: `Letztes Update: {time} ({age})`, `gerade eben`,
 | ticker head | each entry's head has `HH:MM`, `x min ago`, its own group | label taken from the first entry |
 | ticker open/closed | exactly one `ticker-new`, no `<details … open>` | `open` added to an older entry |
 | ticker status | `Last update: 14:05 (just now)` | status line removed |
+| ticker reopen (chromium) | an opened older entry stays open across a soft reload after its age changed | `data-key` lookup removed from `monitor.js` |
 | ticker without `at` | head `—`, no age, placed after timed entries; no status line when the newest has no time | untimed entry sorted first |
 | fixture/gate | seeded ticker shows group-a and group-b among the entries and two different labels among the older rows | `note_ages_min` ignored |
 | colour | `monitor.css` has no hex literal (existing `test_monitor_page_has_no_colour_literal_and_inlines_the_tokens`, kept) | a hex value in a new ticker rule |
