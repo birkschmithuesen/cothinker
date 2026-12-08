@@ -3608,13 +3608,23 @@ def main() -> int:
     # the orders. Anything missing is one log line and the meeting runs
     # as before. `minutes_doc.mode` is the mode the existing file was
     # created with, not the flag's: the policy table must match it.
-    decisions = session_blocks.get("decisions-tasks-questions")
-    decisions.attach(
-        writer, decisions_path=orte["decisions"], session_dir=run_dir,
-        project_dir=folder, events=trace, log=log, policy=a.policy,
-        no_agent=a.no_agent, mode=minutes_doc.mode,
-        wants_page=writer.knowledge_link.wants_page,
-        order_note_for=order_note_for)
+    # A template without the block (Meet Dev) has no decider, no policy and
+    # files nothing: `decisions` stays None and every use below checks it.
+    decisions = session_blocks.get(DECISIONS_BLOCK_ID)
+    if decisions is not None:
+        decisions.attach(
+            writer, decisions_path=orte["decisions"], session_dir=run_dir,
+            project_dir=folder, events=trace, log=log, policy=a.policy,
+            no_agent=a.no_agent, mode=minutes_doc.mode,
+            wants_page=writer.knowledge_link.wants_page,
+            order_note_for=order_note_for)
+    else:
+        log(f"template {a.template!r} has no {DECISIONS_BLOCK_ID} block: "
+            "no decider, nothing filed")
+        if a.policy:
+            log(f"warning: --policy ignored: it needs the "
+                f"{DECISIONS_BLOCK_ID} block, which template "
+                f"{a.template!r} does not carry")
     if writer.protocol is not None:
         kl_block = session_blocks.get("knowledge-link")
         if kl_block is not None:
@@ -3695,7 +3705,7 @@ def main() -> int:
         # what feeds the block. The call lane's own re-announcement
         # (`from` = host) is not a new topic.
         session_blocks.on_output(call_lane_mod.topic_listener(lanes.on_topic))
-        if decisions.decider_on:
+        if decisions is not None and decisions.decider_on:
             # Confirmed topic changes come from the `topics` block
             # (issue #39): the block's `topic` output reaches the call
             # lane through the host listener; this hook is what feeds
@@ -4027,7 +4037,7 @@ def main() -> int:
         wire_screens(session_blocks, lanes)     # issue #314; no-op without the block
 
     queue = RunQueue(run=run_turn, max_chars=a.max_batch)
-    if lanes is not None and decisions.policy_on:
+    if lanes is not None and decisions is not None and decisions.policy_on:
         # ADR 0026: under --lanes level 2's orders get their own turns on
         # the serial worker -- enqueued by the decider result hook, only
         # when a result queued an order.
@@ -4701,7 +4711,8 @@ def main() -> int:
     # it. A second Ctrl-C here costs the decisions' tail only. Level 2 is
     # detached and closed first inside: the agent is gone, and an action
     # on the backlog would freeze into the final stage file.
-    decisions.finish()
+    if decisions is not None:
+        decisions.finish()
     if gedankenende is not None:
         # Bounded like the correction: late rows are written without Laya
         # and marked `skipped`; a second Ctrl-C costs the lane's tail only.
