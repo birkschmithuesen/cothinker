@@ -71,6 +71,16 @@ hard-wired dependency.
 
 - One long-lived session per meeting: the cold start happens once, before
   the event starts, not once per turn.
+- The call lane (spoken wake orders and meeting-chat messages) has two
+  modes (ADR 0031). By default it sends a rolling window of the raw
+  transcript with every order and replaces the agent session whenever the
+  window rolls. With `COTHINKER_CALL_LANE_CONTINUOUS=1` it keeps one agent
+  session for the whole meeting and each turn carries only the transcript
+  lines added since the last turn; the agent framework's own context
+  compression keeps a long session inside the model's window. The
+  `meet_dev` surface (`/meet-dev/`) shows the live transcript with a
+  speaker on every line beside the meeting chat, for developers and
+  operators.
 - A slim agent profile loads only the toolsets the current surface needs.
 - Events are forwarded the moment they arrive; the seam never buffers a
   whole turn before passing anything on.
