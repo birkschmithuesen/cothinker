@@ -65,3 +65,10 @@
     need an optional backend (`faster_whisper`, a vendor-specific speech
     backend, …) skip cleanly via `pytest.importorskip(...)` when that
     backend is absent, instead of failing collection.
+13. **Agents only work issues labelled `agent-ready`.** The maintainer adds
+    the label when an issue is triaged and released for agents. An agent
+    never starts on an issue without it, never on one that still carries
+    `needs-human`, and never on one assigned to a person other than the
+    maintainer: that person has claimed it. Agents never add `agent-ready`
+    themselves; an issue an agent files on the maintainer's explicit order
+    may be born with it.
