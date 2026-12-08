@@ -10,8 +10,9 @@ feeds every session event to (issue #38, Wave B.1; issue #28).
 
 Reflect is the first template (ADR 0010) and every building block plugs
 into the block host (ADR 0008, `docs/architecture/target.md` §5). There is
-no template flag and no off switch (migration rule, ADR 0018): the
-session host always builds its runtime from `REFLECT_TEMPLATE`. Block id
+no off switch (migration rule, ADR 0018): the session host builds its
+runtime from the template named by `--template` / `COTHINKER_TEMPLATE`,
+`REFLECT_TEMPLATE` by default (`template_path_for`). Block id
 `x-y` is built by package `blocks.x_y`'s `make_block()`
 (`shared.block_registry`); a block id the template lists but no package
 provides is skipped, with one log line, rather than failing the whole
@@ -19,6 +20,7 @@ session.
 """
 from __future__ import annotations
 
+import os
 import re
 import sys
 import time
@@ -34,7 +36,32 @@ from shared.session_runtime import RuntimeConfig, SessionRuntime
 from shared.surface import ViewIntent
 from shared.templates import load_template, merged_block_config
 
-REFLECT_TEMPLATE = Path(__file__).resolve().parents[1] / "templates" / "reflect" / "template.toml"
+TEMPLATES_DIR = Path(__file__).resolve().parents[1] / "templates"
+REFLECT_TEMPLATE = TEMPLATES_DIR / "reflect" / "template.toml"
+
+# The one setting that selects the session's template: `--template NAME` on
+# the session host, whose default is this variable; empty means Reflect.
+TEMPLATE_ENV = "COTHINKER_TEMPLATE"
+_TEMPLATE_NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
+
+
+def template_name_from_env() -> str:
+    return os.environ.get(TEMPLATE_ENV, "").strip()
+
+
+def template_path_for(name: Optional[str]) -> Path:
+    """`templates/<name>/template.toml`; no name means Reflect. A name is a
+    plain template folder name -- never a path -- and must exist."""
+    name = (name or "").strip()
+    if not name:
+        return REFLECT_TEMPLATE
+    if not _TEMPLATE_NAME_RE.match(name):
+        raise ValueError(f"template name {name!r} must match {_TEMPLATE_NAME_RE.pattern!r}")
+    path = TEMPLATES_DIR / name / "template.toml"
+    if not path.is_file():
+        known = sorted(p.parent.name for p in TEMPLATES_DIR.glob("*/template.toml"))
+        raise ValueError(f"unknown template {name!r}; known: {', '.join(known)}")
+    return path
 
 # Moves to the instance's text-model configuration (target.md §9).
 CONDENSE_MODEL = "google/gemma-4-31B-it"

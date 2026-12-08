@@ -105,6 +105,7 @@ from blocks.knowledge_link import KnowledgeLinkBlock  # noqa: E402
 from gateway.block_host_wiring import (attribution_meta, build_session_blocks,  # noqa: E402
                                        coach_block_config, dispatch_call_window_state,
                                        feed_utterance, make_agent_for,
+                                       template_name_from_env, template_path_for,
                                        wire_call_window, wire_meeting_chat,
                                        wire_screens)
 from shared.block_registry import load_from  # noqa: E402
@@ -3176,11 +3177,20 @@ def main() -> int:
                          "3 s budget per utterance, on timeout or error "
                          "the single name stays. Off by default. "
                          "stt/pipeline/speaker_labels/split.py.")
+    ap.add_argument("--template", default=template_name_from_env(),
+                    help="the block template the session runs: a folder name "
+                         "under templates/ (e.g. meet-dev, which loads only "
+                         "blocks that act on order). Default: "
+                         "$COTHINKER_TEMPLATE, else reflect.")
     ap.add_argument("--spool-dir", default="~/.local/state/cothinker/spool",
                     help="where the stage spools participant actions "
                          "(<spool>/<session-folder>/actions.jsonl); must "
                          "match the stage's --spool-dir")
     a = ap.parse_args()
+    try:
+        template_path = template_path_for(a.template)
+    except ValueError as e:
+        ap.error(str(e))
     install_sigterm_handler()
     if os.environ.get("COTHINKER_COACH_RHYTHM") is not None:
         log("warning: COTHINKER_COACH_RHYTHM is no longer read; set "
@@ -3492,7 +3502,7 @@ def main() -> int:
         # The coach lane is the mirroring-coach block (ADR 0010): its
         # worker command comes from the block's configuration, its agent
         # (a LanePort) from the block host wiring.
-        coach_cfg = coach_block_config()
+        coach_cfg = coach_block_config(template_path)
         coach_command = (shlex.split(coach_cfg["lane_coach_worker_command"])
                          if coach_cfg["lane_coach_worker_command"] else
                          _default_lane_command(
@@ -3551,6 +3561,7 @@ def main() -> int:
         log=log,
         trace=lambda event, fields: trace.record(event, **fields),
         agent_for=coach_agent_for,
+        template_path=template_path,
         block_configs=agenda_ctrl.block_configs() if agenda_ctrl else None,
     )
     session_blocks_cell.append(session_blocks)
