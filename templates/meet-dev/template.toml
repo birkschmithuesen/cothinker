@@ -1,0 +1,41 @@
+# CoThinker — Meet Dev: only blocks that never act unasked (ADR 0031)
+# Copyright (C) 2026 Birk Schmithuesen
+#
+# This program is free software: you can redistribute it and/or modify it
+# under the terms of the GNU Affero General Public License, version 3.
+# It is provided WITHOUT ANY WARRANTY. See LICENSE.
+#
+# Template format: blocks + phases + rules, no code (ADR 0009).
+#
+# The transcript runs; the agent acts only when someone writes in the chat or
+# calls it by its wake word. So no block here calls a model, writes to the
+# minutes or the stage, or starts work without an order. Left out on purpose:
+# capture-bullets, topics, decisions-tasks-questions, condense,
+# minutes-document, mirroring-coach, knowledge-link, graph (act unasked), and
+# call-window (its stage indicator and tap control; the spoken call window
+# itself stays in the segmenter, ADR 0024). speaker-queue, timer and
+# speaking-share come later.
+[template]
+name = "meet-dev"
+api_version = 1
+surfaces = ["stage"]
+optional_surfaces = ["external-display"]
+rules = ["grounding", "add-dont-restructure"]
+
+[[blocks]]
+id = "live-transcript"
+[[blocks]]
+id = "voice-attribution"
+[[blocks]]
+id = "meeting-chat"
+[[blocks]]
+id = "status-line"
+[[blocks]]
+id = "screens"
+
+[[phases]]
+id = "session"
+titles = { de = "Sitzung", en = "Session" }
+blocks = ["live-transcript", "voice-attribution", "meeting-chat",
+          "status-line", "screens"]
+surfaces = ["stage"]
