@@ -15,7 +15,7 @@ The manual first step of Meet Dev: the transcript runs, and the agent acts only 
 ## Run its tests
 
 ```bash
-python3 -m pytest -q templates/meet-dev/tests tests/test_meet_dev_template.py tests/test_meet_dev_run.py
+python3 -m pytest -q tests/test_meet_dev_template.py tests/test_meet_dev_run.py
 ```
 
 ## Start here

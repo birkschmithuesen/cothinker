@@ -28,6 +28,12 @@ COMPONENT_ROOTS = ("blocks", "modules", "templates", "surfaces")
 ALLOWLIST = frozenset({
     "templates/reflect",   # issue #153
     "templates/inscribe",  # issue #153
+    "templates/meet-dev",  # issue #153 -- TOML only, and no *.py may live under
+                            # templates/; its tests live at the repo-level
+                            # tests/test_meet_dev_template.py,
+                            # tests/test_meet_dev_run.py and
+                            # tests/test_template_selection.py, same pattern
+                            # as templates/reflect above.
     "surfaces/contract",   # issue #153
     "surfaces/operator",   # issue #153 -- landed (issue #159) before ADR 0022
                             # level 1 (issue #155); its tests live in the
