@@ -1,0 +1,50 @@
+# Meet Dev start profile (ADR 0031). Install this file INSTEAD of
+# demo/systemd/cothinker-demo-consumer.service (same unit name, so DEMO_UNITS
+# and demo.sh stay as they are): the transcript runs, and the agent acts only
+# when someone writes in the chat or calls it by its wake word.
+#
+#   - the Meet Dev template (templates/meet-dev): only blocks that never act
+#     unasked, selected by COTHINKER_TEMPLATE;
+#   - the continuous call lane: one agent session for the whole meeting, each
+#     order carries the transcript lines since the previous turn;
+#   - no --policy and no decider, so nothing is filed into the minutes on its
+#     own. The decider is unset after the EnvironmentFiles, so a demo.env
+#     cannot bring one back.
+# Everything else is the standard consumer unit.
+[Unit]
+Description=CoThinker demo: consumer, Meet Dev profile (transcript, acts on order only)
+
+[Service]
+Type=simple
+EnvironmentFile=%h/.config/cothinker-demo/secrets.env
+EnvironmentFile=-%h/.config/cothinker-demo/demo.env
+Environment=COTHINKER_PROJECT_DIR=@DEMO_HOME@/project
+Environment=COTHINKER_TEMPLATE=meet-dev
+Environment=COTHINKER_CALL_LANE_CONTINUOUS=1
+# The contract unit (live mode) reads this file to follow the session
+# actually open instead of guessing a folder (issue #161); same path as
+# DEMO_SESSION_POINTER in contract.env, written by demo.sh start.
+Environment=COTHINKER_SESSION_POINTER=%t/cothinker-demo/session.path
+# Defaults; override in demo.env. HERMES_PYTHONPATH has no default and must
+# be set in demo.env (the hermes checkout and its site-packages).
+Environment=HERMES_PROFILE_DIR=%h/.hermes/profiles/cothinker-lanes
+# A second profile for the call lane only (with the `file` toolset, so an
+# order such as "note this down" can write to the project repo); defaults to
+# the same tool-free profile, a deployment overrides it in demo.env.
+Environment=HERMES_PROFILE_DIR_CALL=%h/.hermes/profiles/cothinker-lanes
+Environment=LANE_MODEL=claude-sonnet-5
+Environment=LANE_PROVIDER=custom:anthropic_plan
+UnsetEnvironment=PYTHONPATH PYTHONHOME COTHINKER_DECIDER
+WorkingDirectory=@REPO@
+# No --policy. --lanes is the call lane (instant acknowledgement, own agent
+# lane); both workers are passed explicitly, as in the standard unit.
+ExecStart=/usr/bin/python3 @REPO@/gateway/consumer.py --lanes --max-batch 2000 --stt http://127.0.0.1:5051 --project cothinker-demo --title "CoThinker Demo" --participants "" --mode sitzung --model ${LANE_MODEL} --provider ${LANE_PROVIDER} --worker-command "env PYTHONPATH=${HERMES_PYTHONPATH} @HERMES_PY@ @REPO@/gateway/worker.py --hermes-home ${HERMES_PROFILE_DIR} --model ${LANE_MODEL} --provider ${LANE_PROVIDER}" --lane-call-worker-command "env PYTHONPATH=${HERMES_PYTHONPATH} @HERMES_PY@ @REPO@/gateway/worker.py --hermes-home ${HERMES_PROFILE_DIR_CALL} --model ${LANE_MODEL} --provider ${LANE_PROVIDER} --no-history"
+StandardOutput=append:@DEMO_HOME@/logs/consumer.log
+StandardError=inherit
+Restart=on-failure
+RestartSec=3
+KillMode=control-group
+TimeoutStopSec=90
+
+[Install]
+WantedBy=default.target

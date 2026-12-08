@@ -72,6 +72,16 @@ an ops decision, not fixed by this repository), copy them to
 `/meeting-split/` (one nginx location each) and proxy the paths above. Run
 `git init` once in `@DEMO_HOME@/project`.
 
+### Meet Dev profile
+
+`demo/profiles/meet-dev/cothinker-demo-consumer.service` is a second start
+profile: install it instead of `demo/systemd/cothinker-demo-consumer.service`
+(same unit name; `DEMO_UNITS` and `demo.sh` do not change). It runs the
+`meet-dev` template (`COTHINKER_TEMPLATE=meet-dev`, flag `--template`), the
+continuous call lane (`COTHINKER_CALL_LANE_CONTINUOUS=1`), and neither
+`--policy` nor a decider: the transcript runs and the agent acts only on a chat
+message or the wake word (ADR 0031).
+
 ## Environment files (names only, values never committed)
 
 `~/.config/cothinker-demo/secrets.env` (mode 0600, read by the units):
