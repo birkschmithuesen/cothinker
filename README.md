@@ -141,6 +141,7 @@ example instance contains and why.
 | understand the module format (optional, pluggable session behaviour) | [`docs/module-format.md`](docs/module-format.md) |
 | see a complete, invented instance | [`instances/example/README.md`](instances/example/README.md) |
 | build a surface (screen, room display, phone view) | [`docs/contributing-surfaces.md`](docs/contributing-surfaces.md) |
+| see what gets built next and which modules already work | [`ROADMAP.md`](ROADMAP.md) |
 | follow what is being built, in plain words | [progress reports](https://cothinker.eu/dev/) |
 
 ## API docs
