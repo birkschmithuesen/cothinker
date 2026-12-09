@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 from PIL import Image
 
-FIXTURES = Path(__file__).resolve().parent.parent / "fixtures" / "posters"
+FIXTURES = Path(__file__).resolve().parent.parent / "static" / "states"
 POSTERS = sorted(FIXTURES.glob("poster-0?.png"))
 MARGIN = 60  # the left margin of the title; the right margin must match
 TITLE_ROWS = (900, 1060)

@@ -91,7 +91,8 @@ def test_static_files_listed_and_clean():
     states = ["landing", "overview-empty", "overview-one", "overview-pending", "overview-all", "root-overview",
               "prologue-pending", "prologue", "graph", "graph-no-themes", "graph-empty"]
     assert files == sorted(["guest_view.css", "results-graph.js", "results.js"]
-                           + [f"states/{s}/index.html" for s in states])
+                           + [f"states/{s}/index.html" for s in states]
+                           + [f"states/poster-0{n}.png" for n in (1, 2, 3)])
     for rel in files:
         assert Path(rel).suffix in {".css", ".js", ".html", ".png"}, rel
         assert not Path(rel).name.startswith("."), rel

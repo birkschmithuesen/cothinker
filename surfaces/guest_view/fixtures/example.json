@@ -495,8 +495,8 @@
   }
  ],
  "posters": {
-  "01": "posters/poster-01.png",
-  "02": "posters/poster-02.png",
-  "03": "posters/poster-03.png"
+  "01": "../static/states/poster-01.png",
+  "02": "../static/states/poster-02.png",
+  "03": "../static/states/poster-03.png"
  }
 }
