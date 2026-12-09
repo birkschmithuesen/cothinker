@@ -1257,7 +1257,7 @@ from datetime import date
 
 from shared.retention import is_due, purge, retention_loop
 
-DAY = date(2027, 1, 31)
+DAY = date(2030, 6, 30)
 
 
 def fill(data_dir):
@@ -1267,7 +1267,7 @@ def fill(data_dir):
 
 
 def test_not_due_the_day_before():
-    assert is_due(DAY, date(2027, 1, 30)) is False
+    assert is_due(DAY, date(2030, 6, 29)) is False
 
 
 def test_due_on_the_day():
@@ -1275,7 +1275,7 @@ def test_due_on_the_day():
 
 
 def test_due_after_the_day():
-    assert is_due(DAY, date(2027, 2, 1)) is True
+    assert is_due(DAY, date(2030, 7, 1)) is True
 
 
 def test_never_due_without_a_date():
@@ -1309,13 +1309,13 @@ def run_loop(data_dir, days, delete_after=DAY):
 
 def test_the_loop_keeps_data_before_the_date(tmp_path):
     fill(tmp_path)
-    calls, _ = run_loop(tmp_path, [date(2027, 1, 29), date(2027, 1, 30), DAY])
+    calls, _ = run_loop(tmp_path, [date(2030, 6, 28), date(2030, 6, 29), DAY])
     assert calls == [["results.sqlite3", "station"], ["results.sqlite3", "station"]]
 
 
 def test_the_loop_purges_on_the_date(tmp_path):
     fill(tmp_path)
-    run_loop(tmp_path, [date(2027, 1, 30), DAY])
+    run_loop(tmp_path, [date(2030, 6, 29), DAY])
     assert list(tmp_path.iterdir()) == []
 
 
@@ -5674,5 +5674,846 @@ git commit -s -m "feat(station-page): reference station page with on-screen keyb
 ```
 
 Mutants killed: a wrong action shape (the host would answer 422) -> `test_tapping_a_question_posts_a_choose_action`, `test_ok_posts_the_crew_name`, `test_start_posts_a_record_tap`; the crew field longer than the limit -> `test_the_crew_field_stops_at_the_limit`; offline state not shown to the group -> `test_an_unreachable_audio_socket_shows_offline_will_be_sent_later`; start allowed while paused -> `test_a_paused_station_shows_paused_and_disables_start`; poster not rendered -> `test_the_poster_shows_the_quote`; colour or size literal -> `test_station_css_uses_tokens_only`.
+
+---
+
+## Chain F — host, template, acceptance
+
+Branch `380-quote-wall-f-host`. PR body: `Closes #380`; lists every acceptance
+line of the issue with the test that proves it (S§8 table), and states the
+R1 and R3 results. Depends on A, B, C, D, E, H, W, S (all merged).
+
+Interfaces (S§4.11, S§4.12): `gateway.quote_wall_config` (`QuoteWallConfig`,
+`QuoteWallConfigError`, `from_instance`, `check`, `curation_password`);
+`gateway.quote_wall_fixture_engine` (`FixtureEngine`, `load_sentences`,
+`fixture_factory`); `gateway.quote_wall_host` (`create_host_app`,
+`QuoteWallHost`, `QuoteWallPlayer`, `MissingSttKey`, `main`);
+`gateway.block_host_wiring.default_llm_for("quote-pick")`; template
+`templates/quote-wall/`; example instance `instances/example-quote-wall/`;
+generated `surfaces/contract/quote-wall.openapi.json`.
+
+### Task F0: rebase and verify
+
+- [ ] **Step 1:** `git fetch origin` then `git rebase origin/main`.
+- [ ] **Step 2:** Verify every sibling interface the host composes, by importing it: `python3 -c "from blocks.quote_pick import QuotePickBlock; from blocks.quote_station import QuoteStationBlock; from blocks.release import ITEM_INTENT_ID; from shared.results_store import ResultsStore, iso_utc; from shared.retention import retention_loop; from shared.speaking_quota import SpeakingQuota, budget_from_hours; from surfaces.quote_wall.feed import create_feed_app, create_feed_router; from surfaces.quote_wall.curation import create_curation_router; from surfaces.quote_wall.upload import MemoryUploadSink, ContributionClosed, create_upload_router; from surfaces.quote_wall.late import transcribe_late; from surfaces.quote_wall.chunks import parse_frame, seconds_of; from surfaces.contract.quote_wall import QuoteWallIntent, StationState, TICKER_MAX"` exits 0. Compare each signature with S§4; on a mismatch: `FRAGE` in the PR, no local workaround.
+- [ ] **Step 3 (R3):** `ffmpeg -version` locally; in CI the runner image is `ubuntu-latest`, which ships `ffmpeg`. Open the PR as draft early and read the first CI log of `tests/test_quote_wall_e2e.py`: if it reports `ffmpeg missing`, add `- run: sudo apt-get update && sudo apt-get install -y ffmpeg` before the pytest step in `.github/workflows/tests.yml` and say so in the PR body.
+- [ ] **Step 4:** Read `shared/stt.py:252-269` (the in-process engine name and its required key via `shared/stack_config.py:45-49`), `shared/session_runtime.py:186-256` (`on_output`, `dispatch`, `advance`, `act`, `tick`) and `surfaces/contract/app.py:112-227` (player protocol, lifespan). The host below relies on exactly these.
+
+### Task F1: configuration keys and the example instance
+
+**Files:**
+- Create: `gateway/quote_wall_config.py`, `instances/example-quote-wall/instance.toml`
+- Test: `tests/test_quote_wall_config.py`
+
+**Interfaces:**
+- Consumes: `shared.instance.load`, `InstanceConfig` (`tables`, `secret_env`, `languages`, `timezone`); `blocks.quote_station.flow.check_questions` (gateway may import blocks, as `gateway/block_host_wiring.py:30` does).
+- Produces: `QuoteWallConfig(instance, delete_after, quota_hours, feed_cors_origins, late_pace, wall_posters_max, curation_password_env)` with `.language` and `.today()`; `from_instance(instance) -> QuoteWallConfig` (raises `QuoteWallConfigError` listing every error); `check(path) -> list[str]`; `curation_password(cfg, environ=os.environ) -> str | None`.
+
+- [ ] **Step 1: Write the failing tests**
+
+```python
+# tests/test_quote_wall_config.py
+# CoThinker — tests for gateway/quote_wall_config.py (issue #380)
+"""python3 -m pytest -q tests/test_quote_wall_config.py"""
+from __future__ import annotations
+
+from datetime import date
+from pathlib import Path
+
+import pytest
+
+from gateway.quote_wall_config import QuoteWallConfigError, check, curation_password, from_instance
+from shared.instance import load
+
+EXAMPLE = Path(__file__).resolve().parents[1] / "instances" / "example-quote-wall"
+HEAD = """[instance]
+name = "example-qw"
+timezone = "UTC"
+languages = ["en"]
+app_format = "example-app/1"
+poster_format = "example-poster/1"
+"""
+GOOD = """
+[secrets]
+curation_password = "EXAMPLE_CURATION_PASSWORD"
+
+[quote_wall]
+delete_after = 2030-06-30
+quota_hours = 20.0
+feed_cors_origins = ["https://www.example.org"]
+"""
+
+
+def write(tmp_path, body=GOOD):
+    (tmp_path / "instance.toml").write_text(HEAD + body, encoding="utf-8")
+    return tmp_path
+
+
+def test_a_complete_section_parses(tmp_path):
+    cfg = from_instance(load(write(tmp_path)))
+    assert (cfg.delete_after, cfg.quota_hours, cfg.feed_cors_origins, cfg.late_pace, cfg.wall_posters_max) == (
+        date(2030, 6, 30), 20.0, ("https://www.example.org",), 1.0, 50)
+
+
+def test_a_missing_section_is_an_error(tmp_path):
+    with pytest.raises(QuoteWallConfigError, match=r"\[quote_wall\] section missing"):
+        from_instance(load(write(tmp_path, '\n[secrets]\ncuration_password = "EXAMPLE_PW"\n')))
+
+
+def test_delete_after_must_be_a_date(tmp_path):
+    assert check(write(tmp_path, GOOD.replace("2030-06-30", '"2030-06-30"'))) == [
+        "[quote_wall] delete_after must be a TOML date (YYYY-MM-DD)"]
+
+
+def test_quota_hours_must_be_positive(tmp_path):
+    assert check(write(tmp_path, GOOD.replace("20.0", "0"))) == ["[quote_wall] quota_hours must be a number > 0"]
+
+
+def test_an_origin_with_a_path_is_refused(tmp_path):
+    errs = check(write(tmp_path, GOOD.replace('"https://www.example.org"', '"https://www.example.org/feed"')))
+    assert len(errs) == 1 and errs[0].startswith("[quote_wall] feed_cors_origins")
+
+
+def test_wall_posters_max_is_capped_at_fifty(tmp_path):
+    errs = check(write(tmp_path, GOOD + "wall_posters_max = 51\n"))
+    assert errs == ["[quote_wall] wall_posters_max must be an integer 1..50"]
+
+
+def test_the_curation_password_must_be_named(tmp_path):
+    errs = check(write(tmp_path, GOOD.replace('curation_password = "EXAMPLE_CURATION_PASSWORD"', "")))
+    assert errs == ["[secrets] curation_password must name the env variable holding the staff password"]
+
+
+def test_a_password_value_in_the_file_is_refused(tmp_path):
+    errs = check(write(tmp_path, GOOD.replace('"EXAMPLE_CURATION_PASSWORD"', '"correct horse"')))
+    assert len(errs) == 1 and "must name an env variable" in errs[0]
+
+
+def test_the_password_is_read_from_the_named_variable(tmp_path):
+    cfg = from_instance(load(write(tmp_path)))
+    assert curation_password(cfg, {"EXAMPLE_CURATION_PASSWORD": "correct horse"}) == "correct horse"
+
+
+def test_an_unset_password_variable_is_no_password(tmp_path):
+    cfg = from_instance(load(write(tmp_path)))
+    assert curation_password(cfg, {"EXAMPLE_CURATION_PASSWORD": ""}) is None
+
+
+def test_instance_questions_are_checked(tmp_path):
+    body = GOOD + '\n[blocks.quote-station]\nquestions = [{ id = "q1", text = "A?" }, { id = "q1", text = "B?" }]\n'
+    errs = check(write(tmp_path, body))
+    assert len(errs) == 1 and errs[0].startswith("[blocks.quote-station] questions")
+
+
+def test_check_lists_every_error_at_once(tmp_path):
+    assert len(check(write(tmp_path, GOOD.replace("20.0", "0").replace("2030-06-30", '"x"')))) == 2
+
+
+def test_the_example_instance_is_valid():
+    assert check(EXAMPLE) == []
+```
+
+- [ ] **Step 2: Run to see it fail**
+
+Run: `python3 -m pytest -q tests/test_quote_wall_config.py`
+Expected: `ModuleNotFoundError: No module named 'gateway.quote_wall_config'`.
+
+- [ ] **Step 3: Implement**
+
+```python
+# gateway/quote_wall_config.py
+# CoThinker — gateway/quote_wall_config.py: the quote wall's instance keys (issue #380)
+"""The single place that reads the quote wall's keys (design spec S§4.12):
+`[quote_wall]` and `[secrets] curation_password` of `instance.toml`, plus the
+checks of the instance's `[blocks.quote-station]` / `[blocks.quote-pick]`
+overrides. Values are checked all at once, so `check` names every error."""
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+from datetime import date, datetime
+from pathlib import Path
+from typing import Mapping, Optional
+from zoneinfo import ZoneInfo
+
+from blocks.quote_station.flow import check_questions
+from shared.instance import InstanceConfig, InstanceError, load
+
+POSTERS_MAX = 50
+
+
+class QuoteWallConfigError(Exception):
+    pass
+
+
+@dataclass(frozen=True)
+class QuoteWallConfig:
+    instance: InstanceConfig
+    delete_after: date
+    quota_hours: float
+    feed_cors_origins: tuple[str, ...] = ()
+    late_pace: float = 1.0
+    wall_posters_max: int = POSTERS_MAX
+    curation_password_env: Optional[str] = None
+
+    @property
+    def language(self) -> str:
+        return self.instance.languages[0]
+
+    def today(self) -> date:
+        """The instance-local date (`[instance] timezone`), for `delete_after`."""
+        return datetime.now(ZoneInfo(self.instance.timezone)).date()
+
+
+def _number(value: object) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def _origin(value: object) -> bool:
+    return isinstance(value, str) and value.startswith(("https://", "http://")) and value.count("/") == 2
+
+
+def _errors(qw: Mapping, secrets: Mapping, blocks: Mapping) -> list[str]:
+    errs = []
+    due = qw.get("delete_after")
+    if not isinstance(due, date) or isinstance(due, datetime):
+        errs.append("[quote_wall] delete_after must be a TOML date (YYYY-MM-DD)")
+    if not _number(qw.get("quota_hours")) or qw["quota_hours"] <= 0:
+        errs.append("[quote_wall] quota_hours must be a number > 0")
+    origins = qw.get("feed_cors_origins", [])
+    if not isinstance(origins, list) or not all(_origin(o) for o in origins):
+        errs.append('[quote_wall] feed_cors_origins must be a list of origins like "https://www.example.org"')
+    pace = qw.get("late_pace", 1.0)
+    if not _number(pace) or pace < 0:
+        errs.append("[quote_wall] late_pace must be a number >= 0")
+    most = qw.get("wall_posters_max", POSTERS_MAX)
+    if isinstance(most, bool) or not isinstance(most, int) or not 1 <= most <= POSTERS_MAX:
+        errs.append(f"[quote_wall] wall_posters_max must be an integer 1..{POSTERS_MAX}")
+    if "curation_password" not in secrets:
+        errs.append("[secrets] curation_password must name the env variable holding the staff password")
+    station = blocks.get("quote-station", {})
+    if "questions" in station:
+        try:
+            check_questions(station["questions"])
+        except ValueError as exc:
+            errs.append(f"[blocks.quote-station] questions: {exc}")
+    criteria = blocks.get("quote-pick", {}).get("criteria")
+    if criteria is not None and (not isinstance(criteria, list) or not criteria
+                                 or not all(isinstance(c, str) and c.strip() for c in criteria)):
+        errs.append("[blocks.quote-pick] criteria must be a non-empty list of non-empty strings")
+    return errs
+
+
+def from_instance(instance: InstanceConfig) -> QuoteWallConfig:
+    tables = instance.tables
+    if "quote_wall" not in tables:
+        raise QuoteWallConfigError("[quote_wall] section missing")
+    qw = tables["quote_wall"]
+    errs = _errors(qw, instance.secret_env, tables.get("blocks", {}))
+    if errs:
+        raise QuoteWallConfigError("; ".join(errs))
+    return QuoteWallConfig(
+        instance=instance, delete_after=qw["delete_after"], quota_hours=float(qw["quota_hours"]),
+        feed_cors_origins=tuple(qw.get("feed_cors_origins", [])), late_pace=float(qw.get("late_pace", 1.0)),
+        wall_posters_max=int(qw.get("wall_posters_max", POSTERS_MAX)),
+        curation_password_env=instance.secret_env["curation_password"])
+
+
+def check(path: Path) -> list[str]:
+    """Every error of the instance at `path`, one line each; `[]` when valid."""
+    try:
+        instance = load(Path(path))
+    except InstanceError as exc:
+        return [str(exc)]
+    if "quote_wall" not in instance.tables:
+        return ["[quote_wall] section missing"]
+    return _errors(instance.tables["quote_wall"], instance.secret_env, instance.tables.get("blocks", {}))
+
+
+def curation_password(cfg: QuoteWallConfig, environ: Mapping[str, str] = os.environ) -> Optional[str]:
+    """The staff password from the variable the instance names; None (curation
+    answers 503, fail closed) when the variable is unset or empty."""
+    if not cfg.curation_password_env:
+        return None
+    return environ.get(cfg.curation_password_env) or None
+```
+
+```toml
+# instances/example-quote-wall/instance.toml
+# An invented example instance for the quote wall (issue #380). A real
+# installation keeps its own instance.toml in its private repository.
+[instance]
+name = "example-quote-wall"
+timezone = "UTC"
+languages = ["en"]
+app_format = "example-app/1"
+poster_format = "example-poster/1"
+
+[secrets]
+curation_password = "EXAMPLE_CURATION_PASSWORD"
+
+[quote_wall]
+delete_after = 2030-06-30
+quota_hours = 20.0
+feed_cors_origins = ["https://www.example.org"]
+late_pace = 1.0
+wall_posters_max = 50
+
+[blocks.quote-station]
+questions = [
+  { id = "q1", text = "What should this place keep?" },
+  { id = "q2", text = "What would you change here first?" },
+  { id = "q3", text = "Who is missing from this place?" },
+]
+```
+
+- [ ] **Step 4: Run to see it pass**
+
+Run: `python3 -m pytest -q tests/test_quote_wall_config.py`
+Expected: `13 passed`.
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add gateway/quote_wall_config.py instances/example-quote-wall/instance.toml tests/test_quote_wall_config.py
+git commit -s -m "feat(quote-wall-host): instance keys of the quote wall, checked all at once"
+```
+
+Mutants killed: password value accepted in the file -> `test_a_password_value_in_the_file_is_refused`; an origin with a path (CORS never matches) -> `test_an_origin_with_a_path_is_refused`; unset variable treated as empty password (curation open) -> `test_an_unset_password_variable_is_no_password`; first error only -> `test_check_lists_every_error_at_once`; poster cap above the contract's 50 -> `test_wall_posters_max_is_capped_at_fifty`.
+
+### Task F2: the fixture STT engine
+
+**Files:**
+- Create: `gateway/quote_wall_fixture_engine.py`
+- Test: `tests/test_quote_wall_fixture_engine.py`
+
+**Interfaces:**
+- Consumes: `shared.speechmatics.SttEvent`, `BYTES_PER_S`; the engine surface `shared/stt_inprocess.py:24-27`.
+- Produces: `load_sentences(paths) -> list[str]`; `FixtureEngine(sentences, *, words_per_s=2.5)`; `fixture_factory(sentences, *, words_per_s=2.5) -> Callable[[speakers], FixtureEngine]` for `open_stt(..., engine_factory=)`.
+
+- [ ] **Step 1: Write the failing tests**
+
+```python
+# tests/test_quote_wall_fixture_engine.py
+# CoThinker — tests for gateway/quote_wall_fixture_engine.py (issue #380)
+"""python3 -m pytest -q tests/test_quote_wall_fixture_engine.py"""
+from __future__ import annotations
+
+import asyncio
+
+import pytest
+
+from gateway.quote_wall_fixture_engine import FixtureEngine, fixture_factory, load_sentences
+from shared.stt import SttConfig, open_stt
+from surfaces.quote_wall.late import transcribe_late
+
+FIVE = "One two three four five."
+SECOND = "Six seven eight nine ten."
+ONE_S = bytes(32000)
+
+
+def finals_after(seconds, sentences=(FIVE, SECOND)):
+    async def run():
+        engine = FixtureEngine(list(sentences), words_per_s=2.5)
+        await engine.start()
+        for _ in range(seconds):
+            await engine.send_pcm(ONE_S)
+        await engine.close()
+        return [ev.text async for ev in engine.events() if ev.kind == "final"]
+    return asyncio.run(run())
+
+
+def test_no_sentence_before_its_words_were_spoken():
+    assert finals_after(1) == []
+
+
+def test_a_sentence_arrives_once_its_audio_is_in():
+    assert finals_after(2) == [FIVE]
+
+
+def test_sentences_come_in_order():
+    assert finals_after(4) == [FIVE, SECOND]
+
+
+def test_reference_lines_become_sentences(tmp_path):
+    (tmp_path / "a.ref.txt").write_text(f"{FIVE}\n\n{SECOND}\n", encoding="utf-8")
+    assert load_sentences([tmp_path / "a.ref.txt"]) == [FIVE, SECOND]
+
+
+def test_an_empty_reference_is_an_error(tmp_path):
+    (tmp_path / "a.ref.txt").write_text("\n", encoding="utf-8")
+    with pytest.raises(ValueError):
+        load_sentences([tmp_path / "a.ref.txt"])
+
+
+def test_the_engine_works_through_the_real_seam():
+    session = lambda: open_stt(SttConfig(transport="inprocess", url="", language="en"),  # noqa: E731
+                               engine_factory=fixture_factory([FIVE, SECOND]))
+    assert transcribe_late([ONE_S] * 4, session, pace=0) == [FIVE, SECOND]
+```
+
+- [ ] **Step 2: Run to see it fail**
+
+Run: `python3 -m pytest -q tests/test_quote_wall_fixture_engine.py`
+Expected: `ModuleNotFoundError: No module named 'gateway.quote_wall_fixture_engine'`.
+
+- [ ] **Step 3: Implement**
+
+```python
+# gateway/quote_wall_fixture_engine.py
+# CoThinker — gateway/quote_wall_fixture_engine.py: a scripted STT engine for fixture mode (issue #380)
+"""A stand-in engine with the surface `shared/stt_inprocess.py` expects
+(`async start/send_pcm/close`, async `events()`). It "hears" the sentences of
+reference texts in proportion to the audio it receives (`words_per_s`), so a
+page author or a test gets realistic finals with no key and no network
+(design spec Q26). Chosen only by the host flag `--fixture-engine`, never as
+a fallback (ADR 0028); the host says so loudly at start (S§9 R4)."""
+from __future__ import annotations
+
+import asyncio
+from pathlib import Path
+from typing import Callable, Sequence
+
+from shared.speechmatics import BYTES_PER_S, SttEvent
+
+
+def load_sentences(paths: Sequence[Path]) -> list[str]:
+    """One sentence per non-empty line, files in the given order."""
+    out: list[str] = []
+    for path in paths:
+        out += [line.strip() for line in Path(path).read_text(encoding="utf-8").splitlines() if line.strip()]
+    if not out:
+        raise ValueError("fixture engine: the reference texts hold no sentence")
+    return out
+
+
+class FixtureEngine:
+    def __init__(self, sentences: Sequence[str], *, words_per_s: float = 2.5) -> None:
+        self._sentences, self._wps = list(sentences), float(words_per_s)
+        self._audio_s = 0.0
+        self._next = 0
+        self._words = 0
+        self._q: asyncio.Queue = asyncio.Queue()
+
+    async def start(self) -> None:
+        self._q = asyncio.Queue()
+
+    async def send_pcm(self, chunk: bytes) -> None:
+        self._audio_s += len(chunk) / BYTES_PER_S
+        while self._next < len(self._sentences):
+            text = self._sentences[self._next]
+            n = len(text.split())
+            if (self._words + n) / self._wps > self._audio_s:
+                return
+            start = self._words / self._wps
+            self._words += n
+            self._next += 1
+            end = self._words / self._wps
+            await self._q.put(SttEvent(kind="final", text=text, speaker_label="S1", start_s=start, end_s=end,
+                                       msg_id=f"f{self._next}"))
+            await self._q.put(SttEvent(kind="eou", text="", speaker_label="S1", start_s=end, end_s=end,
+                                       msg_id=f"e{self._next}"))
+
+    async def events(self):
+        while True:
+            ev = await self._q.get()
+            if ev is None:
+                return
+            yield ev
+
+    async def close(self) -> None:
+        await self._q.put(None)
+
+
+def fixture_factory(sentences: Sequence[str], *, words_per_s: float = 2.5) -> Callable:
+    """`engine_factory(speakers)` for `shared.stt.open_stt`: a fresh engine per session."""
+    def make(speakers):
+        return FixtureEngine(sentences, words_per_s=words_per_s)
+    return make
+```
+
+- [ ] **Step 4: Run to see it pass**
+
+Run: `python3 -m pytest -q tests/test_quote_wall_fixture_engine.py`
+Expected: `6 passed`.
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add gateway/quote_wall_fixture_engine.py tests/test_quote_wall_fixture_engine.py
+git commit -s -m "feat(quote-wall-host): fixture STT engine that hears reference sentences"
+```
+
+Mutants killed: text emitted ahead of the audio -> `test_no_sentence_before_its_words_were_spoken`; sentences reordered -> `test_sentences_come_in_order`; an engine surface the seam rejects -> `test_the_engine_works_through_the_real_seam`.
+
+### Task F3: model wiring for `quote-pick`
+
+**Files:**
+- Modify: `gateway/block_host_wiring.py` (`InfomaniakLlm.__init__` and `complete`: a `schema_name` parameter; `default_llm_for`: a `quote-pick` branch; one constant)
+- Test: `tests/test_quote_wall_llm_wiring.py`
+
+**Interfaces:**
+- Consumes: `blocks.quote_pick.reply.REPLY_SCHEMA` (A); `gateway.infomaniak_chat.api_key`.
+- Produces: `default_llm_for("quote-pick")` -> `InfomaniakLlm(model=$COTHINKER_QUOTE_PICK_MODEL or CONDENSE_MODEL, schema=REPLY_SCHEMA, schema_name="quote_pick")` when `INFOMANIAK_API_KEY` is set, else `None`; `QUOTE_PICK_MODEL_ENV = "COTHINKER_QUOTE_PICK_MODEL"`.
+
+- [ ] **Step 1: Write the failing tests**
+
+```python
+# tests/test_quote_wall_llm_wiring.py
+# CoThinker — the quote-pick block's model wiring (issue #380)
+"""python3 -m pytest -q tests/test_quote_wall_llm_wiring.py"""
+from __future__ import annotations
+
+from types import SimpleNamespace
+
+from blocks.quote_pick.reply import REPLY_SCHEMA
+from gateway.block_host_wiring import CONDENSE_MODEL, InfomaniakLlm, default_llm_for
+
+
+class FakeClient:
+    def __init__(self):
+        self.calls = []
+
+    def chat(self, model, system, user, schema, *, schema_name, max_tokens, request_timeout_s):
+        self.calls.append({"model": model, "schema": schema, "schema_name": schema_name})
+        return SimpleNamespace(text='{"candidates": []}')
+
+
+def test_without_a_key_quote_pick_gets_no_model(monkeypatch):
+    monkeypatch.delenv("INFOMANIAK_API_KEY", raising=False)
+    assert default_llm_for("quote-pick") is None
+
+
+def test_with_a_key_quote_pick_gets_its_own_reply_shape(monkeypatch):
+    monkeypatch.setenv("INFOMANIAK_API_KEY", "test-key")
+    llm = default_llm_for("quote-pick")
+    assert (llm._schema, llm._schema_name) == (REPLY_SCHEMA, "quote_pick")
+
+
+def test_the_model_comes_from_the_deployment_variable(monkeypatch):
+    monkeypatch.setenv("INFOMANIAK_API_KEY", "test-key")
+    monkeypatch.setenv("COTHINKER_QUOTE_PICK_MODEL", "example/model-1")
+    assert default_llm_for("quote-pick")._model == "example/model-1"
+
+
+def test_without_the_variable_the_default_model_is_used(monkeypatch):
+    monkeypatch.setenv("INFOMANIAK_API_KEY", "test-key")
+    monkeypatch.delenv("COTHINKER_QUOTE_PICK_MODEL", raising=False)
+    assert default_llm_for("quote-pick")._model == CONDENSE_MODEL
+
+
+def test_the_schema_name_reaches_the_client():
+    client = FakeClient()
+    InfomaniakLlm(client, schema=REPLY_SCHEMA, schema_name="quote_pick").complete("s", "u")
+    assert client.calls[0]["schema_name"] == "quote_pick"
+
+
+def test_condense_keeps_its_schema_name():
+    client = FakeClient()
+    InfomaniakLlm(client).complete("s", "u")
+    assert client.calls[0]["schema_name"] == "condense"
+```
+
+- [ ] **Step 2: Run to see it fail**
+
+Run: `python3 -m pytest -q tests/test_quote_wall_llm_wiring.py`
+Expected: failures: `default_llm_for("quote-pick")` is `None` with a key; `TypeError: ... unexpected keyword argument 'schema_name'`.
+
+- [ ] **Step 3: Implement**
+
+```python
+# gateway/block_host_wiring.py  (insert after: CONDENSE_MODEL = "google/gemma-4-31B-it")
+# The quote-pick block's model (issue #380): a deployment variable, so an
+# instance chooses its EU/adequacy model without code; default as condense.
+QUOTE_PICK_MODEL_ENV = "COTHINKER_QUOTE_PICK_MODEL"
+```
+
+```python
+# gateway/block_host_wiring.py  (replace: the whole class InfomaniakLlm and def default_llm_for)
+class InfomaniakLlm:
+    """`shared.llm.LlmPort` over the EU text client (`gateway/infomaniak_chat.py`).
+
+    Model, reply schema and schema name default to the condense block's.
+    Raises `ChatError` on failure; the client already rejects an empty reply.
+    """
+
+    def __init__(self, client=None, *, model: Optional[str] = None,
+                 schema: Optional[dict] = None, schema_name: str = "condense") -> None:
+        self._client = client if client is not None else InfomaniakClient()
+        self._model = model if model is not None else CONDENSE_MODEL
+        self._schema = schema if schema is not None else _CONDENSE_SCHEMA
+        self._schema_name = schema_name
+
+    def complete(self, system: str, user: str, *, timeout_s: float = 60) -> str:
+        reply = self._client.chat(self._model, system, user, self._schema,
+                                  schema_name=self._schema_name, max_tokens=2048,
+                                  request_timeout_s=timeout_s)
+        if not reply.text.strip():
+            raise ChatError("answer carries no content", kind="format")
+        return reply.text
+
+
+def default_llm_for(block_id: str) -> Optional[object]:
+    """The LLM the host hands a block, only when an Infomaniak key is
+    configured: condense, and quote-pick (issue #380) with its own reply
+    shape and the model named by `COTHINKER_QUOTE_PICK_MODEL`."""
+    if not api_key():
+        return None
+    if block_id == "condense":
+        return InfomaniakLlm()
+    if block_id == "quote-pick":
+        from blocks.quote_pick.reply import REPLY_SCHEMA
+        return InfomaniakLlm(model=os.environ.get(QUOTE_PICK_MODEL_ENV) or CONDENSE_MODEL,
+                             schema=REPLY_SCHEMA, schema_name="quote_pick")
+    return None
+```
+
+- [ ] **Step 4: Run to see it pass**
+
+Run: `python3 -m pytest -q tests/test_quote_wall_llm_wiring.py tests -k "block_host or condense"`
+Expected: no `failed` (`6 passed` in the new file; the existing condense wiring tests unchanged).
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add gateway/block_host_wiring.py tests/test_quote_wall_llm_wiring.py
+git commit -s -m "feat(quote-wall-host): EU text model for quote-pick, model from a deployment variable"
+```
+
+Mutants killed: quote-pick sent with the condense schema (the endpoint rejects the reply) -> `test_with_a_key_quote_pick_gets_its_own_reply_shape`; model hard-coded -> `test_the_model_comes_from_the_deployment_variable`; a model without a key -> `test_without_a_key_quote_pick_gets_no_model`; condense broken -> `test_condense_keeps_its_schema_name`.
+
+### Task F4: the template `quote-wall`
+
+**Files:**
+- Create: `templates/quote-wall/template.toml`, `templates/quote-wall/README.md`
+- Modify: `templates/README.md` (one row), `tests/test_components_have_tests.py` (one `ALLOWLIST` entry)
+- Test: `tests/test_quote_wall_template.py`
+
+**Interfaces:**
+- Consumes: blocks `quote-station` (H), `quote-pick` (A), `release` items mode (C); `shared.session_runtime`.
+- Produces: template name `quote-wall` (`gateway.block_host_wiring.template_path_for("quote-wall")`), phases `choose, name, speak, poster, done`, every block active in every phase.
+
+- [ ] **Step 1: Write the failing tests**
+
+```python
+# tests/test_quote_wall_template.py
+# CoThinker — level 3: the quote-wall template runs (issue #380)
+"""python3 -m pytest -q tests/test_quote_wall_template.py
+
+Templates hold no Python (tests/test_import_boundaries.py), so the
+template's own run lives here."""
+from __future__ import annotations
+
+from pathlib import Path
+
+from shared.results_store import ResultsStore
+from shared.session_runtime import RuntimeConfig, SessionRuntime
+from shared.surface import UserAction
+from shared.templates import load_template
+
+TEMPLATE_DIR = Path(__file__).resolve().parents[1] / "templates" / "quote-wall"
+LAKE = "We met here every summer as children. The lake should stay open for everyone."
+
+
+class Instance:
+    def __init__(self, blocks):
+        self._blocks = blocks
+
+    def block_config(self, block_id):
+        return self._blocks.get(block_id, {})
+
+
+def run(tmp_path, instance=None):
+    intents, outputs = [], []
+    runtime = SessionRuntime(RuntimeConfig(
+        template=load_template(TEMPLATE_DIR / "template.toml"), session_dir=tmp_path / "station",
+        instance=instance, language="en", sink=intents.append, clock=lambda: 1765280000.0, log=lambda m: None,
+        block_configs={"release": {"store": str(tmp_path / "results.sqlite3")}}))
+    runtime.on_output(outputs.append)
+    runtime.start()
+    return runtime, intents, outputs
+
+
+def act(runtime, intent_id, kind, payload):
+    runtime.act(UserAction(intent_id=intent_id, kind=kind, person="station", payload=payload, at=1765280000.0))
+
+
+def test_the_template_has_the_five_station_phases():
+    template = load_template(TEMPLATE_DIR / "template.toml")
+    assert [p.id for p in template.phases] == ["choose", "name", "speak", "poster", "done"]
+
+
+def test_every_block_is_active_in_every_phase():
+    template = load_template(TEMPLATE_DIR / "template.toml")
+    assert all(set(p.blocks) == {"quote-station", "quote-pick", "release"} for p in template.phases)
+
+
+def test_every_block_of_the_template_has_a_package(tmp_path):
+    runtime, _, _ = run(tmp_path)
+    assert runtime.missing_blocks == ()
+
+
+def test_the_default_criteria_are_not_empty():
+    template = load_template(TEMPLATE_DIR / "template.toml")
+    (pick,) = [b for b in template.blocks if b.id == "quote-pick"]
+    assert len(pick.config["criteria"]) >= 1
+
+
+def test_a_station_run_publishes_the_picked_quote(tmp_path):
+    runtime, _, outputs = run(tmp_path)
+    act(runtime, "station:question", "choose", {"option": "q1"})
+    act(runtime, "station:crew", "edit", {"text": "Blue Herons"})
+    act(runtime, "station:record", "tap", {"op": "start"})
+    (start,) = [o["recording"] for o in outputs if "recording" in o]
+    runtime.dispatch("block_output", {"from": "quote-wall-host", "contribution_ready": {
+        "contribution_id": start["contribution_id"], "question_id": "q1", "question": start["question"],
+        "crew": "Blue Herons", "language": "en", "transcript": LAKE, "late": False}})
+    item = ResultsStore(tmp_path / "results.sqlite3").get(f"quote-{start['contribution_id']}")
+    assert (item["active"], item["payload"]["quote"]) == (True, LAKE)
+
+
+def test_an_instance_overrides_the_questions(tmp_path):
+    _, intents, _ = run(tmp_path, Instance({"quote-station": {"questions": [{"id": "x1", "text": "Why?"}]}}))
+    (state,) = [i for i in intents if i.id == "station:state"][-1:]
+    assert [q["id"] for q in state.payload["questions"]] == ["x1"]
+
+
+def test_the_template_holds_no_python():
+    assert list(TEMPLATE_DIR.rglob("*.py")) == []
+```
+
+- [ ] **Step 2: Run to see it fail**
+
+Run: `python3 -m pytest -q tests/test_quote_wall_template.py`
+Expected: `TemplateError` / `FileNotFoundError` for `templates/quote-wall/template.toml`.
+
+- [ ] **Step 3: Implement**
+
+```toml
+# templates/quote-wall/template.toml
+# CoThinker — Quote wall: speak, pick a verbatim quote, show it (issue #380)
+# Copyright (C) 2026 the CoThinker contributors
+#
+# This program is free software: you can redistribute it and/or modify it
+# under the terms of the GNU Affero General Public License, version 3.
+# It is provided WITHOUT ANY WARRANTY. See LICENSE.
+#
+# Template format: blocks + phases + rules, no code (ADR 0009). One group at
+# a time: choose a question, type a crew name, speak, see the poster. The
+# host (gateway/quote_wall_host.py) injects the release block's `store`;
+# an instance overrides `questions` and `criteria` in [blocks.<id>].
+[template]
+name = "quote-wall"
+api_version = 1
+surfaces = ["station", "room-display"]
+optional_surfaces = []
+rules = ["grounding", "add-dont-restructure"]
+
+[[blocks]]
+id = "quote-station"
+questions = [
+  { id = "q1", text = "What should this place keep?" },
+  { id = "q2", text = "What would you change here first?" },
+  { id = "q3", text = "Who is missing from this place?" },
+]
+crew_max_chars = 24
+speak_s = 180
+poster_s = 20
+done_s = 8
+
+[[blocks]]
+id = "quote-pick"
+criteria = [
+  "The sentences answer the chosen question.",
+  "They can be understood without the rest of the recording.",
+  "They are concrete: a place, a thing, an experience or a wish.",
+]
+
+[[blocks]]
+id = "release"
+mode = "items"
+publish_from = "quote-pick"
+
+[[phases]]
+id = "choose"
+titles = { en = "Choose a question" }
+blocks = ["quote-station", "quote-pick", "release"]
+surfaces = ["station", "room-display"]
+
+[[phases]]
+id = "name"
+titles = { en = "Crew name" }
+blocks = ["quote-station", "quote-pick", "release"]
+surfaces = ["station", "room-display"]
+
+[[phases]]
+id = "speak"
+titles = { en = "Speak" }
+blocks = ["quote-station", "quote-pick", "release"]
+surfaces = ["station", "room-display"]
+
+[[phases]]
+id = "poster"
+titles = { en = "Poster" }
+blocks = ["quote-station", "quote-pick", "release"]
+surfaces = ["station", "room-display"]
+
+[[phases]]
+id = "done"
+titles = { en = "Done" }
+blocks = ["quote-station", "quote-pick", "release"]
+surfaces = ["station", "room-display"]
+```
+
+```markdown
+# templates/quote-wall/README.md
+# quote-wall
+
+## What it does
+
+A kiosk station: a group picks one of three questions, types a crew name, speaks for up to three minutes, and one verbatim quote of their own words goes on the wall and into the public feed at once (post-moderation; staff can deactivate it). Blocks: `quote-station` (the flow), `quote-pick` (the quote), `release` in items mode (publishing).
+
+## API / entry points
+
+`template.toml`. Run by `python3 -m gateway.quote_wall_host serve --instance DIR --data-dir DIR`; the instance sets `[quote_wall]`, `[secrets] curation_password` and may override `[blocks.quote-station] questions` and `[blocks.quote-pick] criteria` (see `instances/example-quote-wall/instance.toml`).
+
+## Governing ADR
+
+[0009](../../docs/adr/0009-methods-are-templates.md) (methods are templates), [0034](../../docs/adr/0034-published-items-post-moderation.md) (published items, post-moderation)
+
+## Run its tests
+
+```bash
+python3 -m pytest -q tests/test_quote_wall_template.py
+```
+
+## Start here
+
+`templates/quote-wall/template.toml`
+```
+
+`templates/README.md`: add one row to its template table, in the table's own column format, naming `quote-wall`, "kiosk station: question, crew name, speak, verbatim quote on wall and feed (issue #380)", and `tests/test_quote_wall_template.py`.
+
+```python
+# tests/test_components_have_tests.py  (insert after: the "blocks/research" entry of ALLOWLIST)
+    "templates/quote-wall",  # issue #380 -- TOML only, and no *.py may live under
+                            # templates/; its tests live at the repo-level
+                            # tests/test_quote_wall_template.py, same pattern
+                            # as templates/meet-dev above.
+```
+
+- [ ] **Step 4: Run to see it pass**
+
+Run: `python3 -m pytest -q tests/test_quote_wall_template.py tests/test_components_have_tests.py tests/test_import_boundaries.py`
+Expected: no `failed` (`7 passed` in the template file).
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add templates/quote-wall templates/README.md tests/test_components_have_tests.py tests/test_quote_wall_template.py
+git commit -s -m "feat(quote-wall-template): station phases with quote-station, quote-pick and release items"
+```
+
+Mutants killed: a block not active in a phase (the station freezes there) -> `test_every_block_is_active_in_every_phase`; release left in tables mode (nothing published) -> `test_a_station_run_publishes_the_picked_quote`; instance override ignored -> `test_an_instance_overrides_the_questions`.
 
 <!-- PLAN-CONTINUES -->
