@@ -1332,7 +1332,7 @@ body[data-speaking-now="1"] #frame-header-mic { display: inline-block; width: 16
 /* the queue's own container must not form a stacking context below the zone (its fixed
    button would sit under #action-zone); the mic-resume tap target sits under the head. */
 .speak-queue, body[data-step] .speak-queue { position: static; z-index: auto; background: none;
-  padding: 0; margin: 0; }
+  border-top: 0; padding: 0; margin: 0; }
 #mic-resume:not([hidden]) { top: var(--head-h); z-index: 44; }
 /* fb 283: while queued, the place in line is the BUTTON's label -- no second status line */
 body:has(.speak-queue-action[data-control-state="locked"]:not([hidden])) #status-line { display: none; }

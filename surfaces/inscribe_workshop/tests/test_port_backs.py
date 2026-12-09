@@ -193,3 +193,13 @@ def test_l2_the_cue_sheet_comes_from_the_instance(tmp_path):
     finally:
         room.stop()
 
+
+
+def test_l1_the_speak_queue_carries_no_top_rule_in_the_discussion():
+    # kills the mutant "border-top reset dropped" (today: the earlier sort/setting rule wins, a hairline shows)
+    import re
+    css = (REPO / "stage" / "static" / "workshop" / "workshop.css").read_text(encoding="utf-8")
+    rule = re.search(r"\.speak-queue, body\[data-step\] \.speak-queue \{([^}]*)\}", css)
+    assert rule and "border-top: 0" in rule.group(1)
+    border = css.index('body[data-step="sort"] .speak-queue, body[data-step="setting"] .speak-queue')
+    assert rule.start() > border               # the reset comes later, same specificity: it wins
