@@ -574,9 +574,11 @@ class WallState:
         return tid
 
     def _free_slot_index(self, nn: str) -> Optional[int]:
+        """The first free own-term slot, skipping those whose spot lies in the poster box
+        (the poster takes that place once the table has one)."""
         slots = self._table_slots.setdefault(nn, {})
         for i in range(lay.GROUP_TERM_CAP):
-            if i not in slots:
+            if i not in slots and not lay.in_poster_box(*lay.slot_offset(i)):
                 return i
         return None
 

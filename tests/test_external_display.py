@@ -618,3 +618,17 @@ def test_cue_json_says_goodbye_from_the_goodbye_milestone():
     assert cue_payload([], example) == {}
     shown = ExternalDisplay(lambda: [_bar(phases, "9")], example)
     assert shown.cue()["hint"] == "goodbye"
+
+
+def test_slots_in_the_poster_box_stay_free():
+    from surfaces.external_display import layout as lay
+    skipped = [i for i in range(lay.GROUP_TERM_CAP) if lay.in_poster_box(*lay.slot_offset(i))]
+    assert skipped == [2, 7, 15]
+    wall = WallState(default_layout())
+    terms = [{"term": f"word{k}", "persons": [], "mentions": 1} for k in range(14)]
+    state = wall.update([_intent("terms:01", "artefact", {"terms": terms})], now_ms=1)
+    slots = sorted(t["slot"]["i"] for t in state["terms"] if t["slot"])
+    # mutant killed: the first free slot taken (a term drawn on top of the poster)
+    assert not set(slots) & {2, 7, 15}
+    assert slots == [i for i in range(lay.GROUP_TERM_CAP) if i not in (2, 7, 15)][:13]
+    assert sum(1 for t in state["terms"] if t["slot"] is None) == 1    # 13 slots, 14 terms
