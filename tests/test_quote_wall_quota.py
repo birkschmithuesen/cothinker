@@ -75,3 +75,11 @@ def test_the_budget_survives_a_restart(tmp_path, monkeypatch):
     with TestClient(make_app(tmp_path, monkeypatch, quota_hours=MINUTE_H)) as c:
         assert wall(c)["station"]["paused_reason"] == "quota"
     assert len(warnings(tmp_path)) == 1
+
+
+def test_the_warning_is_not_repeated_after_a_restart(tmp_path, monkeypatch):
+    with TestClient(make_app(tmp_path, monkeypatch, quota_hours=MINUTE_H)) as c:
+        stream(c, start(c), 50)
+    with TestClient(make_app(tmp_path, monkeypatch, quota_hours=MINUTE_H)) as c:
+        stream(c, start(c), 2)
+    assert len(warnings(tmp_path)) == 1
