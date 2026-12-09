@@ -108,9 +108,22 @@ def _tech(group, tech):
 def test_tech_lines_fold_into_a_traffic_light(make_host):
     host, a, _ = _groups(make_host)
     _tech(a, "\u26a0 mic 2 silent\nrecorder ok")
-    assert ('<details class="ticker-tech"><summary class="ticker-tech-suspect">\u25cf Tech: suspicion (1)</summary>'
+    assert ('<details class="ticker-tech" data-key="group-a/note:1/tech"><summary class="ticker-tech-suspect">\u25cf Tech: suspicion (1)</summary>'
             '<ul><li class="ticker-warning">\u26a0 mic 2 silent</li><li>recorder ok</li></ul></details>'
             in _ticker(host))
+
+
+def test_each_tech_light_has_its_own_key_also_when_merged(make_host):
+    host, a, b = _groups(make_host)
+    for group, note_id in ((a, "note:1"), (b, "note:2"), (a, "note:3")):
+        at = NOW - (60 if note_id == "note:3" else 600)
+        group.runtime.intents.put(ViewIntent(id=note_id, block="demo", kind="prompt", audience="operator",
+                                             payload={"text": "x", "at": at, "tech": "recorder ok"}))
+    b.runtime.intents.put(ViewIntent(id="note:4", block="demo", kind="prompt", audience="operator",
+                                     payload={"text": "y", "at": NOW - 600, "tech": "mic <b>"}))
+    keys = re.findall(r'<details class="ticker-tech" data-key="([^"]*)">', _ticker(host))
+    assert sorted(keys) == ["group-a/note:1/tech", "group-a/note:3/tech",
+                            "group-b/note:2/tech", "group-b/note:4/tech"]
 
 
 def test_empty_tech_is_all_clear(make_host):

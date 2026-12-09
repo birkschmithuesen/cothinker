@@ -306,7 +306,7 @@ def _ticker_tech(entry: TickerEntry, text: Mapping[str, str]) -> str:
         light, label = "ticker-tech-ok", text["tech_ok"]
     items = ("".join(f'<li class="ticker-warning">{e(line)}</li>' if line.startswith("\u26a0")
                      else f"<li>{e(line)}</li>" for line in lines) if lines else f"<li>{e(text['tech_ok'])}</li>")
-    return (f'<details class="ticker-tech"><summary class="{light}">{e(label)}</summary>'
+    return (f'<details class="ticker-tech" data-key="{e(entry.key + "/tech", quote=True)}"><summary class="{light}">{e(label)}</summary>'
             f"<ul>{items}</ul></details>")
 
 
