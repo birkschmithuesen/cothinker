@@ -46,7 +46,8 @@ The sibling chains #381 (results pages) and #383 (phone, table desk, overview de
 | instance override loading (`shared/instance.py`, the renderer's `--instance`) | existing | none: the override is content in the private instance repository | 17 |
 | `instances/example-workshop/content/external-display/layout.json` | existing, example content | the reference-shaped invented room | 9 |
 | `surfaces/design/tokens.yaml` | existing | none | — |
-| `blocks/interview_round/turns.py` | existing, read-only use | none (`TURN_ACTIVE_STATES` is imported) | 13 |
+| `blocks/interview_round/turns.py` | existing, read-only use | none (`TURN_ACTIVE_STATES` is mirrored locally in `room_source.py`, pinned by a sync test; a surface must not import a block) | 13 |
+| `surfaces/contract/models.py` + `surfaces/contract/openapi.json` | existing | the wall snapshot's feedback terms (`f_<slug>`, `tables`), empty feedback links and the theme anchor are documented (ADR 0019: additive schema change, then the surface uses it); `openapi.json` regenerated with `python3 -m surfaces.contract.generate_spec` | 11, 14 |
 | `surfaces/guest_view/static/states/poster-01.png` | existing, read-only use | none (the replay's placeholder poster) | 4 |
 
 ## Gate list — deliberate differences, not implemented
