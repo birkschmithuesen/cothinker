@@ -100,3 +100,48 @@ def test_rank_breaks_a_relevance_tie_by_length():
 
 def test_rank_of_nothing_is_none():
     assert rank([]) is None
+
+
+import json
+
+import pytest
+
+from blocks.quote_pick.reply import REPLY_SCHEMA, parse_reply, system_prompt, user_prompt
+
+
+def test_reply_is_parsed_into_text_and_relevance():
+    raw = json.dumps({"candidates": [{"text": "A b c d e.", "relevance": 4}]})
+    assert parse_reply(raw) == [("A b c d e.", 4)]
+
+
+def test_reply_relevance_is_clamped_to_one_to_five():
+    raw = json.dumps({"candidates": [{"text": "x", "relevance": 9}, {"text": "y", "relevance": 0}]})
+    assert [r for _, r in parse_reply(raw)] == [5, 1]
+
+
+def test_reply_without_a_candidates_list_is_an_error():
+    with pytest.raises(ValueError):
+        parse_reply(json.dumps({"quote": "x"}))
+
+
+def test_every_configured_criterion_reaches_the_prompt():
+    prompt = system_prompt("en", ["Speaks about the future", "Names a place"], min_words=5, max_words=25)
+    assert "- Speaks about the future" in prompt and "- Names a place" in prompt
+
+
+def test_prompt_states_the_configured_word_bounds():
+    prompt = system_prompt("en", ["c"], min_words=6, max_words=20)
+    assert "between 6 and 20 words" in prompt
+
+
+def test_unknown_language_falls_back_to_the_english_prompt():
+    assert system_prompt("fr", ["c"], min_words=5, max_words=25) == system_prompt("en", ["c"], min_words=5, max_words=25)
+
+
+def test_user_prompt_carries_question_and_transcript():
+    assert json.loads(user_prompt("Q?", "T.")) == {"question": "Q?", "transcript": "T."}
+
+
+def test_reply_schema_requires_text_and_relevance():
+    item = REPLY_SCHEMA["properties"]["candidates"]["items"]
+    assert item["required"] == ["text", "relevance"]
