@@ -15,6 +15,7 @@ import time
 from pathlib import Path
 
 from fastapi import APIRouter, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import Response
 
 from .store import FeedbackStore
@@ -22,7 +23,8 @@ from .tokens import token_ok
 
 HERE = Path(__file__).resolve().parent
 MAX_UPLOAD_BYTES = 50 * 1024 * 1024
-TABLE_RE = re.compile(r"^\d{2}$")
+TABLE_RE = re.compile(r"[0-9]{2}")
+OTHER_METHODS = ["POST", "PUT", "DELETE", "PATCH", "OPTIONS"]
 FONT_RE = re.compile(r"^[a-z0-9-]+\.woff2$")
 STATIC = {"feedback.js": (HERE / "static" / "feedback.js", "text/javascript; charset=utf-8"),
           "feedback.css": (HERE / "static" / "feedback.css", "text/css; charset=utf-8"),
@@ -68,11 +70,22 @@ def create_router(run_dir: Path, *, token: str, secret: str = "") -> APIRouter:
     router = APIRouter()
     store = FeedbackStore(run_dir)
 
+    def other_method() -> Response:
+        return _not_found()
+
+    def get(path: str):
+        """GET and HEAD; every other method on the path is the same plain 404."""
+        def deco(fn):
+            router.add_api_route(path, fn, methods=["GET", "HEAD"])
+            router.add_api_route(path, other_method, methods=OTHER_METHODS, include_in_schema=False)
+            return fn
+        return deco
+
     def allowed(request: Request) -> bool:
         q = request.query_params
         return token_ok(q.get("t", ""), q.get("table", ""), token, secret)
 
-    @router.get("/feedback/")
+    @get("/feedback/")
     def page(request: Request) -> Response:
         q = request.query_params
         table, seat = q.get("table", ""), q.get("seat", "")
@@ -80,19 +93,8 @@ def create_router(run_dir: Path, *, token: str, secret: str = "") -> APIRouter:
             return _not_found()
         return Response(render_page(table, seat).encode("utf-8"), headers=_headers("text/html; charset=utf-8"))
 
-    @router.get("/feedback/fonts/{name}")
-    def font(name: str) -> Response:
-        path = HERE / "fonts" / name
-        if not FONT_RE.match(name) or not path.is_file():
-            return _not_found()
-        return Response(path.read_bytes(), headers=_headers("font/woff2"))
-
-    @router.get("/feedback/{name}")
-    def asset(name: str) -> Response:
-        spec = STATIC.get(name)
-        if spec is None:
-            return _not_found()
-        return Response(spec[0].read_bytes(), headers=_headers(spec[1]))
+    router.add_api_route("/feedback/upload", other_method, methods=["GET", "HEAD", "PUT", "DELETE", "PATCH", "OPTIONS"],
+                         include_in_schema=False)
 
     @router.post("/feedback/upload")
     async def upload(request: Request) -> Response:
@@ -109,7 +111,22 @@ def create_router(run_dir: Path, *, token: str, secret: str = "") -> APIRouter:
         if length < 0 or length > MAX_UPLOAD_BYTES:
             return _json(400, {"ok": False, "error": "too large"})
         body = await request.body()
-        row = store.save(table, seat, request.headers.get("content-type", ""), body, int(time.time() * 1000))
+        row = await run_in_threadpool(store.save, table, seat, request.headers.get("content-type", ""), body,
+                                      int(time.time() * 1000))
         return _json(200, {"ok": True, "file": row["file"]})
+
+    @get("/feedback/fonts/{name}")
+    def font(name: str) -> Response:
+        path = HERE / "fonts" / name
+        if not FONT_RE.match(name) or not path.is_file():
+            return _not_found()
+        return Response(path.read_bytes(), headers=_headers("font/woff2"))
+
+    @get("/feedback/{name}")
+    def asset(name: str) -> Response:
+        spec = STATIC.get(name)
+        if spec is None:
+            return _not_found()
+        return Response(spec[0].read_bytes(), headers=_headers(spec[1]))
 
     return router
