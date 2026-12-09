@@ -144,6 +144,7 @@ def test_monitor_page_has_no_colour_literal_and_inlines_the_tokens(tmp_path):
     assert "--ct-accent" in style and "var(--ct-" in style
     authored = style.split("/* monitor.css */", 1)[1]
     assert not re.search(r"#[0-9a-fA-F]{3,8}\b", authored)
+    assert "letter-spacing" not in authored
     assert 'data-reload-ms="10000"' in body
 
 
