@@ -88,15 +88,13 @@ def test_static_files_listed_and_clean():
     static_dir = SURFACE_DIR / "static"
     files = sorted(
         p.relative_to(static_dir).as_posix() for p in static_dir.rglob("*") if p.is_file())
-    assert files == [
-        "guest_view.css", "results-graph.js", "results.js",
-        "states/empty.html", "states/index.html",
-        "states/poster-01.png", "states/poster-02.png", "states/poster-03.png",
-        "states/story-01.html", "states/story-02.html", "states/story-03.html",
-    ]
+    states = ["landing", "overview-empty", "overview-one", "overview-pending", "overview-all", "root-overview",
+              "prologue-pending", "prologue", "graph", "graph-no-themes", "graph-empty"]
+    assert files == sorted(["guest_view.css", "results-graph.js", "results.js"]
+                           + [f"states/{s}/index.html" for s in states])
     for rel in files:
         assert Path(rel).suffix in {".css", ".js", ".html", ".png"}, rel
         assert not Path(rel).name.startswith("."), rel
 
     states_doc = tomllib.loads((SURFACE_DIR / "states.toml").read_text(encoding="utf-8"))
-    assert set(states_doc["states"]) == {"empty", "index", "story-01", "story-02", "story-03"}
+    assert set(states_doc["states"]) == set(states)
