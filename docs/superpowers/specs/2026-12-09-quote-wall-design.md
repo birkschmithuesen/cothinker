@@ -439,7 +439,7 @@ route under `/station/` or `/curation/`.
 curation_password = "EXAMPLE_CURATION_PASSWORD"   # env variable NAME
 
 [quote_wall]
-delete_after = 2027-01-31          # TOML date, required
+delete_after = 2030-06-30          # TOML date, required
 quota_hours = 20.0                 # > 0, required
 feed_cors_origins = ["https://www.example.org"]   # list of origins, may be empty
 late_pace = 1.0                    # optional, >= 0
@@ -566,7 +566,7 @@ Acceptance mapping:
 
 - **R1** `context.set_offline(True)` may not close an already open WebSocket in
   Chromium. The module therefore also listens to the window `offline` event
-  and closes the socket itself. D Task 1 measures it in the pinned Playwright.
+  and closes the socket itself. D Task 0 measures it in the pinned Playwright.
 - **R2** Late audio is paced at realtime (`late_pace = 1.0`), so a 3-minute
   offline contribution takes about 3 minutes after reconnect before its poster
   appears. Whether the vendor's realtime API accepts faster audio is not
