@@ -98,3 +98,82 @@ def test_recording_needs_the_interview_round_block():
     assert progress.is_recording([on]) is True
     assert progress.is_recording([other]) is False
     assert progress.is_recording([off]) is False
+
+
+# --- interview guide, term details, questions by term ---
+from blocks.interview_questions.long import TEXT_NO_GUIDE_YET, build_guide  # noqa: E402
+from blocks.interview_questions.selection import build_choice_groups  # noqa: E402
+
+OPENING = "We say who we are."
+CLOSING = "We say thank you."
+QS = ["What does a normal night look like?", "Who do you hand over to?"]
+
+
+def _by_term(questions, rejected=()):
+    """`choices:questions` as the interview-questions and choice-list blocks build it."""
+    groups = build_choice_groups(questions)
+    items = {q["id"]: {"text": q["text"], "state": "rejected" if q["id"] in rejected else "accepted"}
+             for q in questions}
+    data = {"title": "Questions",
+            "groups": [{"heading": g["heading"], "items": [i["id"] for i in g["items"]]} for g in groups],
+            "items": items, "allow_edit": True, "done_label": "Done"}
+    return _intent("choices:questions", build_view("questions", data), kind="choice_list")
+
+
+def _board(entries):
+    return _intent("terms:board", {"terms": entries, "selectable": False}, kind="choice_list")
+
+
+def test_parse_guide_reads_opening_questions_and_closing():
+    text = build_guide([{"text": q} for q in QS], OPENING, CLOSING)
+    assert progress.parse_guide(text) == progress.Guide(OPENING, tuple(QS), CLOSING)
+
+
+def test_parse_guide_without_opening_or_closing():
+    assert progress.parse_guide(build_guide([{"text": q} for q in QS], "", CLOSING)) == \
+        progress.Guide("", tuple(QS), CLOSING)
+    assert progress.parse_guide(build_guide([{"text": q} for q in QS], OPENING, "")) == \
+        progress.Guide(OPENING, tuple(QS), "")
+
+
+def test_parse_guide_without_questions_is_none():
+    assert progress.parse_guide(TEXT_NO_GUIDE_YET) is None
+    assert progress.parse_guide(build_guide([], OPENING, CLOSING)) is None
+    assert progress.parse_guide("") is None
+
+
+def test_guide_of_reads_the_interview_questions_artefact(tmp_path):
+    path = tmp_path / "artefacts" / progress.QUESTIONS_BLOCK / "guide.en.md"
+    path.parent.mkdir(parents=True)
+    path.write_text(build_guide([{"text": q} for q in QS], OPENING, CLOSING), encoding="utf-8")
+    assert progress.guide_path(tmp_path, "en") == path
+    assert progress.guide_of(tmp_path, "en") == progress.Guide(OPENING, tuple(QS), CLOSING)
+    assert progress.guide_of(tmp_path, "de") is None
+
+
+def test_term_details_keep_only_terms_with_a_reason_or_a_double_meaning():
+    board = _board([{"term": "harbour", "reason": "on every wall", "double_meaning": ""},
+                    {"term": "waiting", "reason": "", "double_meaning": ""},
+                    {"term": "night shift", "reason": "", "double_meaning": "a change of view"}])
+    assert progress.term_details_of([board]) == [
+        {"term": "harbour", "reason": "on every wall", "double_meaning": ""},
+        {"term": "night shift", "reason": "", "double_meaning": "a change of view"}]
+    assert progress.term_details_of([_intent("words-confirmed", {"confirmed": ["a"]})]) == []
+
+
+def test_questions_by_term_follows_the_term_order_and_keeps_open_terms():
+    board = _board([{"term": "harbour"}, {"term": "night shift"}, {"term": "waiting"}])
+    listing = _by_term([{"id": "q1", "term": "waiting", "text": "What do you wait for?"},
+                        {"id": "q2", "term": "night shift", "text": "What is a normal night?"},
+                        {"id": "q3", "term": "night shift", "text": "Who comes at night?"},
+                        {"id": "q4", "term": None, "text": "Anything else?"}],
+                       rejected={"q3"})
+    assert progress.questions_by_term([board, listing]) == [
+        ("harbour", []),
+        ("night shift", ["What is a normal night?"]),
+        ("waiting", ["What do you wait for?"]),
+        ("Other", ["Anything else?"])]
+
+
+def test_questions_by_term_without_anything_is_empty():
+    assert progress.questions_by_term([]) == []

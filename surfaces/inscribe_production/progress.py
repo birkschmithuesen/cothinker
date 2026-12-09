@@ -7,10 +7,13 @@
 """Pure readers over a group's board, in the payload shapes the blocks emit
 (issue #347). The Workbench, the Script tab and the operator monitor all
 read through here, so the three never disagree about a group's terms,
-questions or interviews. Nothing here writes to the board."""
+questions or interviews. `guide_of` reads the interview guide file the
+interview-questions block writes. Nothing here writes to the board."""
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Callable, Mapping, Sequence
 
 import yaml
@@ -28,6 +31,12 @@ PIECE_PREFIX = "piece:"
 SCRIPT_PREFIX = "export:script:"
 RECORDING_BLOCK = "interview-round"
 RECORDING_KEY = "interview:recording"
+#: the template's interview-questions block id; the block writes its guide to
+#: <session_dir>/artefacts/<block id>/guide.<lang>.md (shared/session_runtime.py)
+QUESTIONS_BLOCK = "interview-questions"
+GUIDE_FILE = "guide.{language}.md"
+_SECTION = "## "
+_NUMBERED = re.compile(r"^\d+\.\s+(\S.*?)\s*$")
 
 
 def _payload(intent: ViewIntent) -> Mapping:
@@ -61,6 +70,43 @@ def questions_of(intents: Sequence[ViewIntent]) -> list[str]:
                     and isinstance(row.get("text"), str)):
                 out.append(row["text"])
     return out
+
+
+def term_details_of(intents: Sequence[ViewIntent]) -> list[dict]:
+    """Reason and double meaning per term of `terms:board`, only for terms
+    that carry one of them (the confirmed-words table carries neither)."""
+    board = _by_id(intents, TERMS_BOARD)
+    out = []
+    for entry in _payload(board).get("terms") or [] if board else []:
+        term = _term(entry)
+        if term is None or not isinstance(entry, Mapping):
+            continue
+        reason = str(entry.get("reason") or "").strip()
+        double = str(entry.get("double_meaning") or "").strip()
+        if reason or double:
+            out.append({"term": term, "reason": reason, "double_meaning": double})
+    return out
+
+
+def questions_by_term(intents: Sequence[ViewIntent]) -> list[tuple[str, list[str]]]:
+    """Every term in board order with its kept questions (the choice-list
+    group headed by that term), then every other group that has questions."""
+    listing = _by_id(intents, QUESTIONS)
+    order: list[str] = []
+    rows_of: dict[str, list[str]] = {}
+    for group in _payload(listing).get("groups") or [] if listing else []:
+        if not isinstance(group, Mapping):
+            continue
+        heading = str(group.get("heading") or "")
+        if heading not in rows_of:
+            order.append(heading)
+            rows_of[heading] = []
+        rows_of[heading] += [row["text"] for row in group.get("rows") or []
+                             if isinstance(row, Mapping) and row.get("state") != "rejected"
+                             and isinstance(row.get("text"), str)]
+    terms = terms_of(intents)
+    return ([(t, rows_of.get(t, [])) for t in terms]
+            + [(h, rows_of[h]) for h in order if h not in terms and rows_of[h]])
 
 
 def _interview(entry: Mapping) -> dict:
@@ -125,6 +171,43 @@ def script_of(intents: Sequence[ViewIntent], exists: Callable[[str], bool]) -> l
 def is_recording(intents: Sequence[ViewIntent]) -> bool:
     return any(i.block == RECORDING_BLOCK and i.kind == "status"
                and _payload(i).get(RECORDING_KEY) is True for i in intents)
+
+
+@dataclass(frozen=True)
+class Guide:
+    opening: str
+    questions: tuple[str, ...]
+    closing: str
+
+
+def parse_guide(text: str) -> Guide | None:
+    """The interview guide the interview-questions block writes, read by its
+    structure (sections, numbered lines), never by its headings."""
+    sections: list[list[str]] = []
+    for line in text.splitlines():
+        if line.startswith(_SECTION):
+            sections.append([])
+        elif sections:
+            sections[-1].append(line)
+    for index, body in enumerate(sections):
+        questions = tuple(m.group(1) for m in map(_NUMBERED.match, body) if m)
+        if questions:
+            opening = "\n".join(sections[index - 1]).strip() if index > 0 else ""
+            closing = "\n".join(sections[index + 1]).strip() if index + 1 < len(sections) else ""
+            return Guide(opening, questions, closing)
+    return None
+
+
+def guide_path(session_dir: Path | str, language: str) -> Path:
+    return Path(session_dir) / "artefacts" / QUESTIONS_BLOCK / GUIDE_FILE.format(language=language)
+
+
+def guide_of(session_dir: Path | str, language: str) -> Guide | None:
+    try:
+        text = guide_path(session_dir, language).read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return None
+    return parse_guide(text)
 
 
 LOG_LIMIT = 20
