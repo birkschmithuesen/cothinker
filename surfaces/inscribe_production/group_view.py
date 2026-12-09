@@ -17,12 +17,15 @@ from __future__ import annotations
 
 import json
 import threading
+from pathlib import Path
 from typing import Mapping
 
 from shared.session_runtime import PHASE_BAR
 from shared.surface import ViewIntent
 
+from . import progress
 from .extensions import ExtensionSet
+from .guide import chat_text as guide_chat_text
 from .intro import phase_intro
 from .page import for_group, is_cothinker, safe_html, options_of
 
@@ -47,6 +50,7 @@ class GroupView:
         self.revision = 0
         self.started = False
         self._introduced: str | None = None
+        self._guide_posted = False
 
     # -- derive from the board -------------------------------------------------
     def _introduce_phase(self) -> None:
@@ -62,9 +66,26 @@ class GroupView:
         if text:
             self._append(BOT, text, [])
 
+    def _offer_guide(self) -> None:
+        """One interview-guide bubble per group, in the recording phase, as
+        soon as the interview-questions block's guide exists: normally right
+        after that phase's intro (issue #358, as in the original build)."""
+        if self._guide_posted or self._introduced is None:
+            return
+        cfg = self._runtime.cfg
+        spec = next((p for p in cfg.template.phases if p.id == self._introduced), None)
+        if spec is None or progress.RECORDING_BLOCK not in spec.blocks:
+            return
+        guide = progress.guide_of(Path(cfg.session_dir), cfg.language)
+        if guide is None:
+            return
+        self._guide_posted = True
+        self._append(BOT, guide_chat_text(guide, cfg.language), [])
+
     def sync(self) -> None:
         with self._lock:
             self._introduce_phase()
+            self._offer_guide()
             for intent in self.visible_intents():
                 signature = _signature(intent)
                 if self._signatures.get(intent.id) == signature:

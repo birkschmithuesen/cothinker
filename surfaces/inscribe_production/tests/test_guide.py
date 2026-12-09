@@ -81,3 +81,46 @@ def test_guide_page_takes_its_look_from_the_page_tokens(setup):
     body = client.get(f"/g/{TOKEN}/guide").text
     assert page.look_dark_css() in body
     assert '<main class="guide">' in body
+
+
+def _bot_texts(client):
+    state = client.get(f"/g/{TOKEN}/chat/state").json()
+    return [m["text"] for m in state["nachrichten"] if m["von"] == "bot"]
+
+
+def _recording_phase():
+    return next(p for p in PHASES if "interview-round" in p["blocks"])
+
+
+def test_entering_the_interview_phase_posts_the_guide_once(setup):
+    client, group, data = setup
+    _goto(client, group, data, "questions")             # the guide file exists from here on
+    head = page.page_text("en")["guide"]["chat_head"]
+    assert not any(t.startswith(head) for t in _bot_texts(client))
+    recording = _recording_phase()
+    _phase(client, recording["id"])
+    texts = _bot_texts(client)
+    assert recording["goal"]["en"] in texts[-2]          # the intro, then the guide
+    assert texts[-1].startswith(head)
+    for part in (data["guide_opening"], *data["questions"], data["guide_closing"]):
+        assert part in texts[-1]
+    _phase(client, "frame")
+    _phase(client, recording["id"])
+    assert sum(t.startswith(head) for t in _bot_texts(client)) == 1
+
+
+def test_without_a_guide_the_interview_phase_posts_none(setup):
+    client, _group, _data = setup
+    _phase(client, _recording_phase()["id"])
+    head = page.page_text("en")["guide"]["chat_head"]
+    assert not any(t.startswith(head) for t in _bot_texts(client))
+
+
+def test_a_guide_written_just_after_the_phase_move_still_follows_the_intro(setup):
+    client, group, data = setup
+    recording = _recording_phase()
+    _phase(client, recording["id"])
+    fixture.seed(group, recording["id"], data)           # as the design gate does
+    texts = _bot_texts(client)
+    at = next(i for i, t in enumerate(texts) if t.startswith(page.page_text("en")["guide"]["chat_head"]))
+    assert recording["goal"]["en"] in texts[at - 1]      # right after the intro; seeded board bubbles follow
