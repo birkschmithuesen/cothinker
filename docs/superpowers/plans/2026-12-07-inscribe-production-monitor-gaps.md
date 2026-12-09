@@ -997,3 +997,961 @@ Expected: exit 0.
 | §5 tests and mutants | 1-6 |
 | §6 comparison table | 7 |
 | §7 risks (#358 rebase, changed assertions) | 0, 3, 4 |
+
+---
+
+## Addendum (2026-12-09): 1:1 port of remaining original elements
+
+**Scope update (maintainer, binding, overrides the "not ported" decisions in the summary above):** this is a 1:1 port of the original build's operator monitor and ticker, not a redesign. Structure, text, flow and scripts come from the original as they are; only the data source (the group boards, read through `progress.py`) and the look (`var(--ct-*)` tokens, ADR 0023) change. Nothing the original shows in any phase is dropped. Where a source is missing on `main`, the difference is kept minimal and listed under "Deliberate differences / QUESTIONS FOR BIRK" at the end.
+
+Numbering continues after the existing Task 8 (final verification), so the addendum starts at Task 9. Task 0's rebase rules and the Global Constraints above still hold, with one change: the "not ported" items are now in scope, and a word that the port no longer uses may be removed from `page-text.toml` (together with its `NEW_KEYS` / `SAME_IN_BOTH` entry).
+
+**Language convention (checked):** every user-visible word lives in `page-text.toml` `[en.monitor]` and `[de.monitor]`. English strings are the original's English text table, verbatim; German strings are the original's German constants, verbatim. Placeholders use the repo's English names (`{time}`, `{count}`, ...).
+
+**Source of truth for the original:** the original build's `web.py` (`dashboard_html`, `_dashboard_inhalt_html`, `_fortschritt_html`, `_achtung_html`, `_ergebnisse_html`, `_fragen_dashboard_html`, `_ticker_*`, `ticker_html`, `_SCROLL_JS`, `_TICKER_JS`), its English text table (section `web`), its `web_daten.dashboard` and `web_gestalt.css_dashboard`. The original profile had `dashboard_log_einklappen`, `dashboard_gestaltet` and `dashboard_uebersetzen_en` all on, so the gestaltet + collapsed-log + translated branch is the one being ported.
+
+### Gap list (original vs. this branch, after Tasks 0-8)
+
+| # | element (phase) | original | this branch | task |
+|---|---|---|---|---|
+| G1 | page heading (all) | `<h1>Progress of all groups <span class="stand">As of …</span> <a class="tab-ticker">Ticker</a></h1>` | `<h1>` then a separate `p.monitor-meta` "As of … · Ticker" | 9 |
+| G2 | `<title>` | "… — Dashboard" / "… — Ticker" | the heading text | 9 |
+| G3 | viewport meta | `width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content` | `width=device-width, initial-scale=1` | 9 |
+| G4 | no groups | "No group has written yet.", Bot assignment still shown | "No group has started yet.", no Bot assignment | 10 |
+| G5 | `/` without token | 404 | a page "The operator monitor is at its own token." | 10 |
+| G6 | German words | "Arbeitsstand aller Gruppen", "Phase n/7 · …", "Noch nichts festgelegt.", "Log", "Noch keine Gruppe hat geschrieben.", "%d.%m.%Y %H:%M · ", "Letztes Update: … Uhr (…)" | "Fortschritt aller Gruppen", "Akt …", "Noch nichts entschieden.", "Protokoll", "… gestartet.", no " · ", no "Uhr" | 11 |
+| G7 | card head (all) | "Interview mode" badge while recording | none | 12 |
+| G8 | card head (all) | title links to the group page | plain text | 13 |
+| G9 | interviews (3-7) | every short form of an interview | the first three | 14 |
+| G10 | Setting, Characters (4-7) | before the interviews | not shown | 15 |
+| G11 | Story, Core theme, Main conflict, theme as card title (4-7) | shown when set | not shown, no field on the board | question Q3 |
+| G12 | questions (2-7) | grouped by term (`h4`), numbered as in the chat (`li value`), while sorting only kept rows plus "Sorting in progress · {n} kept so far" | one flat list of every non-rejected row | 16 |
+| G13 | question origin marks, "previous list" fallback | "own"/"AI" per question; previous list while nothing kept | none | question Q4 |
+| G14 | attention hint (all) | "Needs attention" box when something is stuck | none | 17 (+ Q5) |
+| G15 | Log numbers | "Recordings — …", "Summaries: n", "Scenes: n", "Last activity: …" | "Interviews written up: … · Terms: … · Questions: …" | 18 |
+| G16 | Log extras | — | phase-change list, tool-call list | 18 (removed, Q6) |
+| G17 | Log calls table | "Call / Today / Failed / Median" or "no model calls yet today" | none | 19 |
+| G18 | Bot assignment | columns "Bot / Group / chat_id / Last activity", plain `<table><tr>` | "Group / Agent / Model / Last phase change" | 20 (+ Q7) |
+| G19 | ticker status | `div` with "Last update: …", "Next ~HH:MM", "⚠ Ticker stuck for n min"; always present when there are entries | `p` with "Last update" only; absent when the newest is untimed | 21 |
+| G20 | ticker entry | head = time + age; body = content list grouped under group headings + "● Tech" traffic light; list wrapper | head = time + age + group span; body = one `<p>` | 22 |
+| G21 | monitor reload script | skips when hidden, unchanged or in flight; keeps scroll; reopens by summary text | swaps every time; no scroll restore | 23 |
+| G22 | ticker reload script | `location.reload()` every 60 s | soft reload that keeps opened entries (Task 5) | 24 (gated, Q10) |
+| G23 | card translation | card fields in the operator language, untranslated ones marked | card fields untranslated | 25 (gated, Q12) |
+| G24 | acceptance | side-by-side sheet per state, 390 and 1280 px | comparison table without original renders | 26 (+ Q13) |
+
+Tasks are ordered so that each builds on the previous ones (12 before 18 for `recording`, 15 before 18 for `scenes`, 18 before 20 for `last_activity`, 21 before 22 for the status markup).
+
+**Shared test helpers.** Task 9 creates `surfaces/inscribe_production/tests/test_monitor_port.py`; later monitor tasks append to it. Ticker tasks append to the existing `test_monitor_ticker.py` (helpers `NOW`, `_note`, `_groups`, `_ticker`, `_interleaved`, `_heads` are already there).
+
+---
+
+### Task 9: Page head, title and viewport as in the original
+
+*Mechanical.*
+
+**Files:**
+- Modify: `surfaces/inscribe_production/dashboard.py` (`_shell`, `monitor_html`, `ticker_html`)
+- Modify: `surfaces/inscribe_production/page-text.toml`, `surfaces/inscribe_production/tests/test_page_text.py`
+- Modify: `surfaces/inscribe_production/monitor.css`
+- Create: `surfaces/inscribe_production/tests/test_monitor_port.py`
+
+- [ ] **Step 1: Write the failing tests** (new file)
+
+```python
+# CoThinker — InScribe production monitor: 1:1 port of the original build
+# Copyright (C) 2026 the CoThinker contributors
+#
+# This program is free software: you can redistribute it and/or modify it
+# under the terms of the GNU Affero General Public License, version 3.
+# It is provided WITHOUT ANY WARRANTY. See LICENSE.
+"""Issue #359 (scope update): the monitor shows what the original build's
+dashboard showed, in its structure and words; only data source and look differ.
+
+python3 -m pytest -q surfaces/inscribe_production/tests/test_monitor_port.py
+"""
+from __future__ import annotations
+
+import time
+
+from fastapi.testclient import TestClient
+
+from shared.surface import ViewIntent
+from surfaces.inscribe_production import dashboard, page
+from surfaces.inscribe_production.progress import GroupProgress
+
+NOW = time.mktime((2026, 12, 7, 14, 5, 0, 0, 0, -1))
+TEXT = page.page_text("en")["monitor"]
+
+
+def _progress(**over) -> GroupProgress:
+    base = dict(group_id="group-a", number=3, total=7, phase_name="Interviews", interviews=[],
+                terms=[], questions=[], phase_changes=[], tool_calls=[],
+                bot={"role": "main", "model": None, "last_change": None})
+    base.update(over)
+    return GroupProgress(**base)
+
+
+def _html(*progresses, **kw) -> str:
+    return dashboard.monitor_html(list(progresses), TEXT, "2026-12-07 14:05", **kw)
+
+
+def _page(host, path: str = "/dashboard/operator-token") -> str:
+    return TestClient(dashboard.create_app(host, clock=lambda: NOW)).get(path).text
+
+
+def test_as_of_and_ticker_link_sit_in_the_heading():
+    body = _html(_progress(), ticker_href="/dashboard/t/ticker")
+    assert ('<h1>Progress of all groups <span class="monitor-as-of">As of 2026-12-07 14:05</span> '
+            '<a class="monitor-tab-ticker" href="/dashboard/t/ticker">Ticker</a></h1>') in body
+    assert "monitor-meta" not in body
+
+
+def test_page_titles_follow_the_original():
+    assert "<title>CoThinker — Dashboard</title>" in _html(_progress())
+    assert "<title>CoThinker — Ticker</title>" in dashboard.ticker_html([], TEXT, NOW)
+    assert "<h1>Director's ticker</h1>" in dashboard.ticker_html([], TEXT, NOW)
+
+
+def test_viewport_meta_is_the_original():
+    assert ('<meta name="viewport" content="width=device-width, initial-scale=1, '
+            'viewport-fit=cover, interactive-widget=resizes-content">') in _html(_progress())
+```
+
+- [ ] **Step 2: Run them to see them fail**
+
+Run: `python3 -m pytest -q surfaces/inscribe_production/tests/test_monitor_port.py`
+Expected: 3 failed.
+
+- [ ] **Step 3: Words.** Add to `[en.monitor]`: `title = "CoThinker — Dashboard"`, `ticker_title = "CoThinker — Ticker"`; the same two lines to `[de.monitor]` (the original used one product name in both languages). `NEW_KEYS["monitor"]` gains both; `SAME_IN_BOTH` gains `("monitor", "title")`, `("monitor", "ticker_title")`. The product name is question Q1.
+
+- [ ] **Step 4: Implement.** `_shell(title, heading_html, body, reload_ms, language)` writes `<title>{e(title)}</title>`, the viewport line read from `static/viewport-meta.html` (the original's line, already extracted; read the file, do not retype it), and `<h1>{heading_html}</h1>` (already escaped by the caller). `monitor_html` builds the heading exactly as the original: `f'{e(text["heading"])} <span class="monitor-as-of">{e(text["as_of"].format(time=as_of))}</span> <a class="monitor-tab-ticker" href="{e(ticker_href, quote=True)}">{e(text["ticker_link"])}</a>'`, and drops `p.monitor-meta`. `ticker_html` passes `text["ticker_title"]` and `e(text["ticker_heading"])`. Keep `MONITOR_RELOAD_MS`/`TICKER_RELOAD_MS` as they are.
+
+- [ ] **Step 5: Look** (`monitor.css`, tokens only): remove the two `.monitor-meta` rules; add
+  `h1 .monitor-as-of { font-weight: normal; font-size: var(--ct-size-sm); color: var(--ct-muted); white-space: nowrap; }` and
+  `h1 .monitor-tab-ticker { font-size: var(--ct-size-sm); color: var(--ct-accent); }`.
+
+- [ ] **Step 6: Run**
+
+Run: `python3 -m pytest -q surfaces/inscribe_production/tests/test_monitor_port.py surfaces/inscribe_production/tests/test_page_text.py tests/test_inscribe_production_dashboard.py`
+Expected: all pass.
+
+- [ ] **Step 7: Commit**
+
+```bash
+git add surfaces/inscribe_production/dashboard.py surfaces/inscribe_production/page-text.toml surfaces/inscribe_production/monitor.css surfaces/inscribe_production/tests/test_monitor_port.py surfaces/inscribe_production/tests/test_page_text.py
+git commit -s -m "feat(inscribe-production): monitor heading, title and viewport as in the original build" -m "As of and the Ticker link sit inside the heading, the page titles name the product and the page, the viewport line is the original's." -m "Reason: issue #359 (InScribe production: close the operator monitor and ticker gaps to the original build)"
+```
+
+---
+
+### Task 10: Empty monitor, bot table always, and `/` answers 404
+
+*Mechanical.*
+
+**Files:**
+- Modify: `surfaces/inscribe_production/dashboard.py` (`monitor_html`, `create_app.index`)
+- Modify: `surfaces/inscribe_production/page-text.toml` (`no_groups` en/de; remove `index`), `tests/test_page_text.py` (`NEW_KEYS`)
+- Modify: `tests/test_inscribe_production_dashboard.py:98`
+- Modify: `surfaces/inscribe_production/tests/test_monitor_port.py`
+
+- [ ] **Step 1: Failing tests** (append)
+
+```python
+def test_no_groups_uses_the_original_sentence_and_keeps_the_bot_table(make_host):
+    body = _page(make_host())
+    assert '<p class="monitor-empty">No group has written yet.</p>' in body
+    assert body.count('<details class="monitor-bots">') == 1
+
+
+def test_root_answers_404(make_host):
+    assert TestClient(dashboard.create_app(make_host())).get("/").status_code == 404
+```
+
+- [ ] **Step 2: Run** — expect 2 failed.
+
+- [ ] **Step 3: Implement.** `[en.monitor] no_groups = "No group has written yet."`, `[de.monitor] no_groups = "Noch keine Gruppe hat geschrieben."` (original `_TEXT_KEINE_GRUPPE_GESCHRIEBEN`). Remove the `index` key in both languages and from `NEW_KEYS`. In `monitor_html` render `_bots(ordered, text)` in both branches (the original always rendered the Bot assignment). Delete the `index` route (FastAPI then answers 404 for `/`, like the original with a dashboard token set). In `tests/test_inscribe_production_dashboard.py:98` assert `"No group has written yet."`.
+
+- [ ] **Step 4: Run** `python3 -m pytest -q surfaces/inscribe_production/tests/test_monitor_port.py surfaces/inscribe_production/tests/test_page_text.py tests/test_inscribe_production_dashboard.py` — all pass. Also `grep -rn '"index"' surfaces/inscribe_production` shows no remaining reader of the removed word.
+
+- [ ] **Step 5: Commit** — `fix(inscribe-production): empty monitor and root path as in the original build`, body "The empty state uses the original's sentence and still shows the Bot assignment; / answers 404 as the original did behind a dashboard token.", then the Reason line.
+
+---
+
+### Task 11: German monitor and ticker words as in the original
+
+*Mechanical.*
+
+**Files:**
+- Modify: `surfaces/inscribe_production/page-text.toml` (`[de.monitor]` only)
+- Modify: `surfaces/inscribe_production/tests/test_page_text.py` (`SAME_IN_BOTH` gains `("monitor", "log")`)
+- Modify: `surfaces/inscribe_production/tests/test_monitor_port.py`
+
+- [ ] **Step 1: Failing tests** (append)
+
+```python
+DE = page.page_text("de")["monitor"]
+
+
+def test_german_words_are_the_original_ones():
+    assert DE["heading"] == "Arbeitsstand aller Gruppen"
+    assert DE["act"] == "Phase {number}/{total} · {name}"
+    assert DE["nothing_yet"] == "Noch nichts festgelegt."
+    assert DE["log"] == "Log"
+    assert DE["last_update"] == "Letztes Update: {time} Uhr ({age})"
+
+
+def test_german_as_of_keeps_the_original_separator():
+    as_of = dashboard._date_time_text(NOW, DE["date_time"])
+    body = dashboard.monitor_html([_progress()], DE, as_of, language="de")
+    assert "Stand 07.12.2026 14:05 · " in body
+```
+
+- [ ] **Step 2: Run** — expect 2 failed.
+
+- [ ] **Step 3: Change exactly these `[de.monitor]` values** (original German constants): `heading = "Arbeitsstand aller Gruppen"`, `act = "Phase {number}/{total} · {name}"`, `nothing_yet = "Noch nichts festgelegt."`, `log = "Log"`, `date_time = "%d.%m.%Y %H:%M · "`, `last_update = "Letztes Update: {time} Uhr ({age})"`. English stays as it is (already the original's English).
+
+- [ ] **Step 4: Run** `python3 -m pytest -q surfaces/inscribe_production` — all pass (fix any German-language assertion elsewhere to the new value; none is expected).
+
+- [ ] **Step 5: Commit** — `fix(inscribe-production): German monitor words as in the original build`, Reason line.
+
+---
+
+### Task 12: "Interview mode" badge in the card head
+
+*Mechanical.*
+
+**Files:**
+- Modify: `surfaces/inscribe_production/progress.py` (`GroupProgress.recording`, `group_progress`)
+- Modify: `surfaces/inscribe_production/dashboard.py` (`_card`), `page-text.toml` (`interview_mode`), `tests/test_page_text.py`, `monitor.css`
+- Modify: `surfaces/inscribe_production/tests/test_monitor_port.py`
+
+- [ ] **Step 1: Failing tests** (append)
+
+```python
+def test_interview_mode_badge_while_recording():
+    body = _html(_progress(recording=True))
+    assert ('<div class="monitor-head"><h2>group-a</h2>'
+            '<span class="monitor-badge">Interview mode</span></div>') in body
+
+
+def test_no_badge_otherwise():
+    assert "monitor-badge" not in _html(_progress())
+
+
+def test_recording_is_read_from_the_board(make_host):
+    host = make_host()
+    group = host.start_group("group-a", "tok-a", language="en")
+    group.runtime.intents.put(ViewIntent(id="interview-round:status", block="interview-round",
+                                         kind="status", audience="room",
+                                         payload={"interview:recording": True}))
+    assert '<span class="monitor-badge">Interview mode</span>' in _page(host)
+```
+
+- [ ] **Step 2: Run** — expect failures (`TypeError: unexpected keyword argument 'recording'`).
+
+- [ ] **Step 3: Implement.** `GroupProgress` gains `recording: bool = False` as the last field (a default keeps every existing constructor call working). `group_progress` passes `recording=is_recording(intents)`. `_card` wraps the head: `<div class="monitor-head"><h2>…</h2>{badge}</div>`, badge `<span class="monitor-badge">{e(text["interview_mode"])}</span>` only when `p.recording` (original: `marke` inside `div.kopf`). Words: en `interview_mode = "Interview mode"`, de `interview_mode = "Interviewmodus"`; `NEW_KEYS` gains it.
+
+- [ ] **Step 4: Look:** `.monitor-head { display: flex; justify-content: space-between; align-items: center; gap: var(--ct-space-8); border-bottom: 1px solid var(--ct-rule); padding-bottom: var(--ct-space-4); margin-bottom: var(--ct-space-8); }`, `.monitor-head h2 { margin: 0; }`, `.monitor-badge { font-size: var(--ct-size-xs); font-weight: 600; padding: 0 var(--ct-space-8); border-radius: var(--ct-radius-999); background: var(--ct-danger); color: var(--ct-sheet); white-space: nowrap; }` (the original used its recording colour). Check the acceptance parser still finds every card: `python3 -m pytest -q surfaces/inscribe_production/tests/test_monitor_acceptance.py`.
+
+- [ ] **Step 5: Run** `python3 -m pytest -q surfaces/inscribe_production/tests/test_monitor_port.py surfaces/inscribe_production/tests/test_monitor_acceptance.py surfaces/inscribe_production/tests/test_page_text.py` — all pass.
+
+- [ ] **Step 6: Commit** — `feat(inscribe-production): interview mode badge on the monitor card`, Reason line.
+
+---
+
+### Task 13: The card title links to the group page
+
+*Integration-heavy* (crosses the monitor app and the group-page app).
+
+**Files:**
+- Modify: `surfaces/inscribe_production/progress.py` (`GroupProgress.link_token`)
+- Modify: `surfaces/inscribe_production/dashboard.py` (`monitor_html(..., group_href=None)`, `_card`, `create_app(..., group_base="")`)
+- Modify: `surfaces/inscribe_production/tests/test_monitor_port.py`
+
+- [ ] **Step 1: Failing tests** (append)
+
+```python
+def test_card_title_links_to_the_group_page(make_host):
+    host = make_host()
+    host.start_group("group-a", "tok-a", language="en")
+    assert '<h2><a href="/g/tok-a">group-a</a></h2>' in _page(host)
+
+
+def test_group_base_prefixes_the_link(make_host):
+    host = make_host()
+    host.start_group("group-a", "tok-a", language="en")
+    app = dashboard.create_app(host, clock=lambda: NOW, group_base="https://example.test/p")
+    body = TestClient(app).get("/dashboard/operator-token").text
+    assert '<h2><a href="https://example.test/p/g/tok-a">group-a</a></h2>' in body
+
+
+def test_no_link_without_a_token():
+    assert "<h2>group-a</h2>" in _html(_progress())
+```
+
+- [ ] **Step 2: Run** — expect 2 failed.
+
+- [ ] **Step 3: Implement.** `GroupProgress` gains `link_token: str = ""`; `group_progress` sets `link_token=group.link_token`. `create_app` gains `group_base: str = ""` (no trailing slash) and passes `group_href=lambda t: f"{group_base}/g/{t}"` to `monitor_html`. `_card` renders `<h2><a href="{e(href, quote=True)}">{e(p.group_id)}</a></h2>` when `p.link_token` and `group_href` are set, else `<h2>{e(p.group_id)}</h2>` (original: link from `praefix` + `/g/<web_token>`). Verify with `app.py` that `GET /g/{token}` (no trailing path) serves the group page; if it needs a trailing segment, use the canonical root path `app.py` registers and adjust both test strings to it. The page is only served behind the operator token (as the original's was behind its dashboard token).
+
+- [ ] **Step 4: Look:** `.monitor-head h2 a { color: var(--ct-ink); text-decoration: none; }`, `.monitor-head h2 a:hover, .monitor-head h2 a:focus-visible { color: var(--ct-accent); text-decoration: underline; }`.
+
+- [ ] **Step 5: Run** `python3 -m pytest -q surfaces/inscribe_production tests/test_inscribe_production_dashboard.py` — all pass.
+
+- [ ] **Step 6: Commit** — `feat(inscribe-production): monitor card title links to the group page`, body "As in the original build; the base is configurable for a monitor served apart from the group pages.", Reason line.
+
+---
+
+### Task 14: Every short form of an interview
+
+*Mechanical.*
+
+**Files:**
+- Modify: `surfaces/inscribe_production/progress.py` (`short_forms(entry, limit: int | None = 3)`)
+- Modify: `surfaces/inscribe_production/dashboard.py` (`_card`)
+- Modify: `surfaces/inscribe_production/tests/test_monitor_acceptance.py` (`_interview_line`), `tests/test_monitor_port.py`
+
+- [ ] **Step 1: Failing test** (append)
+
+```python
+def test_interview_line_shows_every_short_form():
+    iv = {"name": "Interview 1", "findings": [{"short": s} for s in ("a", "b", "c", "d")]}
+    assert "<li><b>Interview 1</b> a · b · c · d</li>" in _html(_progress(interviews=[iv]))
+```
+
+- [ ] **Step 2: Run** — 1 failed.
+
+- [ ] **Step 3: Implement.** `short_forms` takes `limit: int | None = 3` (slice `[:limit]`, so `None` is all; the Workbench keeps its default). `_card` calls `progress.short_forms(iv, limit=None)` (original `_ergebnisse_html` joins every `kurzform` with " · "). In `test_monitor_acceptance._interview_line` drop the `[:3]`.
+
+- [ ] **Step 4: Run** `python3 -m pytest -q surfaces/inscribe_production/tests/test_monitor_port.py surfaces/inscribe_production/tests/test_monitor_acceptance.py surfaces/inscribe_production/tests/test_tabs_workbench.py` — all pass.
+
+- [ ] **Step 5: Commit** — `fix(inscribe-production): monitor shows every short form of an interview`, Reason line.
+
+---
+
+### Task 15: Setting and Characters from the piece, before the interviews
+
+*Integration-heavy* (new reader over the `piece:*` artefact; production writer waits on #352).
+
+**Files:**
+- Modify: `surfaces/inscribe_production/progress.py` (`piece_fields`, `GroupProgress.setting`, `GroupProgress.characters`)
+- Modify: `surfaces/inscribe_production/dashboard.py` (`_card`), `page-text.toml` (`setting`, `characters`), `tests/test_page_text.py`
+- Modify: `surfaces/inscribe_production/tests/test_monitor_port.py`
+
+- [ ] **Step 1: Failing tests** (append)
+
+```python
+def test_setting_and_characters_come_before_the_interviews():
+    iv = {"name": "Interview 1", "findings": [{"short": "x"}]}
+    body = _html(_progress(setting="a quay, before dawn", characters=["Ada", "Ben"], interviews=[iv]))
+    assert '<section class="monitor-setting"><h3>Setting</h3><p>a quay, before dawn</p></section>' in body
+    assert ('<section class="monitor-characters"><h3>Characters</h3>'
+            '<p><b>Ada</b> · <b>Ben</b></p></section>') in body
+    assert body.index("monitor-setting") < body.index("monitor-characters") < body.index("monitor-interviews")
+
+
+def test_piece_fields_are_read_from_the_board(make_host):
+    from surfaces.inscribe_production import fixture
+    host = make_host()
+    group = host.start_group("group-a", "tok-a", language="en")
+    fixture.seed(group, "frame", fixture.load()["group-a"])
+    body = _page(host)
+    assert "<p>a quay, before dawn</p>" in body and "<p><b>Ada</b> · <b>Ben</b></p>" in body
+
+
+def test_no_piece_no_sections():
+    body = _html(_progress())
+    assert "monitor-setting" not in body and "monitor-characters" not in body
+```
+
+- [ ] **Step 2: Run** — expect failures.
+
+- [ ] **Step 3: Implement.** `progress.piece_fields(intents) -> dict` reads `piece_of(intents)`: `setting = ", ".join(str(v).strip() for v in (frame or {}).values() if str(v).strip())`, `characters = [c["name"] for c in cast if isinstance(c, Mapping) and isinstance(c.get("name"), str) and c["name"].strip()]`, `scenes = len(scenes list)` (used in Task 18). `GroupProgress` gains `setting: str = ""`, `characters: list = field(default_factory=list)`, `scenes: int = 0`. `_card` order (original `_dashboard_inhalt_html`): setting, characters, interviews, terms, questions. Characters are `<b>name</b>` joined by " · " (original `dd.figuren`). Words: en `setting = "Setting"`, `characters = "Characters"`; de `setting = "Setting"`, `characters = "Figuren"`; `SAME_IN_BOTH` gains `("monitor", "setting")`.
+
+- [ ] **Step 4: Run** `python3 -m pytest -q surfaces/inscribe_production/tests/test_monitor_port.py surfaces/inscribe_production/tests/test_monitor_acceptance.py surfaces/inscribe_production/tests/test_page_text.py surfaces/inscribe_production/tests/test_progress_readers.py` — all pass.
+
+- [ ] **Step 5: Commit** — `feat(inscribe-production): monitor card shows setting and characters`, body "Read from the piece artefact when one is on the board, in the original's order before the interviews. Story, core theme and main conflict wait on #352.", Reason line.
+
+---
+
+### Task 16: Questions grouped by term, numbered, with the sorting line
+
+*Integration-heavy* (reader change; R5 must stay green).
+
+**Files:**
+- Modify: `surfaces/inscribe_production/progress.py` (`question_list`, `questions_of`, `GroupProgress.question_groups`, `GroupProgress.sorting`)
+- Modify: `surfaces/inscribe_production/dashboard.py` (`_card`), `page-text.toml` (`sorting`), `tests/test_page_text.py`, `monitor.css`
+- Modify: `surfaces/inscribe_production/tests/test_monitor_port.py`
+
+- [ ] **Step 1: Failing tests** (append)
+
+```python
+def _questions(groups):
+    payload = {"groups": [{"heading": h, "rows": [{"id": f"{h}-{i}", "text": t, "state": s}
+                                                  for i, (t, s) in enumerate(rows)]}
+                          for h, rows in groups]}
+    return ViewIntent(id="choices:questions", block="demo", kind="choice_list", audience="room",
+                      payload=payload)
+
+
+def test_while_sorting_only_kept_rows_by_term_and_the_progress_line(make_host):
+    host = make_host()
+    group = host.start_group("group-a", "tok-a", language="en")
+    group.runtime.intents.put(_questions([
+        ("harbour", [("Who opens the gate?", "accepted"), ("Why?", "open")]),
+        ("waiting", [("How long?", "edited"), ("No.", "rejected")])]))
+    assert ('<section class="monitor-questions"><h3>Questions</h3>'
+            '<h4 class="monitor-question-term">harbour</h4><ol><li value="1">Who opens the gate?</li></ol>'
+            '<h4 class="monitor-question-term">waiting</h4><ol><li value="2">How long?</li></ol>'
+            '<p class="monitor-sorting">Sorting in progress · 2 kept so far</p></section>') in _page(host)
+
+
+def test_a_closed_list_has_no_progress_line_and_no_empty_heading(make_host):
+    host = make_host()
+    group = host.start_group("group-a", "tok-a", language="en")
+    group.runtime.intents.put(_questions([("", [("A?", "accepted"), ("B?", "rejected"), ("C?", "edited")])]))
+    body = _page(host)
+    assert ('<section class="monitor-questions"><h3>Questions</h3>'
+            '<ol><li value="1">A?</li><li value="2">C?</li></ol></section>') in body
+    assert "monitor-sorting" not in body
+
+
+def test_sorting_with_nothing_kept_shows_no_questions(make_host):
+    host = make_host()
+    group = host.start_group("group-a", "tok-a", language="en")
+    group.runtime.intents.put(_questions([("harbour", [("Why?", "open")])]))
+    assert "monitor-questions" not in _page(host)
+```
+
+- [ ] **Step 2: Run** — expect 3 failed.
+
+- [ ] **Step 3: Implement** (original `auswahl.dashboard_fragen` + `_fragen_dashboard_html`). `progress.question_list(intents) -> dict | None`: rows of `choices:questions`; `sorting = any(row.state == "open")`; while sorting the shown rows are `accepted`/`edited` only, otherwise every non-`rejected` row; numbers run 1..n across groups in list order; groups with no shown row are dropped; `None` when nothing is shown. Shape `{"sorting": bool, "kept": int, "groups": [{"heading": str, "rows": [{"n": int, "text": str}]}]}`. `questions_of` returns the flat texts of the shown rows (so R5 and the Workbench read the same rule; the fixture's rows are all `accepted`, so R5 is unchanged). `GroupProgress` gains `question_groups: list = field(default_factory=list)`, `sorting: bool = False`, `kept: int = 0`. `_card` renders `h4.monitor-question-term` only for a non-empty heading, `<ol>` per group with `<li value="n">`, then `<p class="monitor-sorting">` while sorting. Words: en `sorting = "Sorting in progress · {kept} kept so far"`, de `sorting = "Sortierung läuft · {kept} schon behalten"`.
+
+- [ ] **Step 4: Look:** `.monitor-question-term { font-size: var(--ct-size-xs); text-transform: uppercase; letter-spacing: .08em; color: var(--ct-muted); margin: var(--ct-space-8) 0 0; }`, `.monitor-sorting { color: var(--ct-muted); font-style: italic; font-size: var(--ct-size-sm); }`. (`letter-spacing` is not a colour, font or size literal; if the design gate disallows it, drop it.)
+
+- [ ] **Step 5: Run** `python3 -m pytest -q surfaces/inscribe_production` — all pass; the acceptance parser still collects the questions (`li` inside `section.monitor-questions`).
+
+- [ ] **Step 6: Commit** — `feat(inscribe-production): monitor questions by term with the sorting line`, Reason line.
+
+---
+
+### Task 17: "Needs attention" hint
+
+*Integration-heavy* (`group_progress` needs the clock).
+
+**Files:**
+- Modify: `surfaces/inscribe_production/progress.py` (`group_progress(group, language="en", now=None)`, `GroupProgress.failed_recent`)
+- Modify: `surfaces/inscribe_production/dashboard.py` (`_attention`, `_card`, `create_app.dashboard` passes `now=clock()`), `page-text.toml`, `tests/test_page_text.py`, `monitor.css`
+- Modify: `surfaces/inscribe_production/tests/test_monitor_port.py`
+
+- [ ] **Step 1: Failing tests** (append)
+
+```python
+def test_attention_hint_names_failed_calls():
+    one = _html(_progress(failed_recent=1))
+    assert ('<div class="monitor-attention" role="status"><b>Needs attention</b>'
+            '<ul><li>1 failed model call in the last 2 hours</li></ul></div>') in one
+    assert "<li>3 failed model calls in the last 2 hours</li>" in _html(_progress(failed_recent=3))
+    assert "monitor-attention" not in _html(_progress())
+
+
+def test_attention_hint_sits_between_bar_and_content():
+    body = _html(_progress(failed_recent=1, terms=["x"]))
+    assert body.index("monitor-bar") < body.index("monitor-attention") < body.index("monitor-terms")
+
+
+def test_only_failures_of_the_last_two_hours_count(make_host, monkeypatch):
+    host = make_host()
+    group = host.start_group("group-a", "tok-a", language="en")
+    calls = [{"tool": "t", "block": "b", "ok": False, "at": NOW - 60},
+             {"tool": "t", "block": "b", "ok": False, "at": NOW - 3 * 3600},
+             {"tool": "t", "block": "b", "ok": True, "at": NOW - 60}]
+    monkeypatch.setattr(group.runtime, "tool_calls_since", lambda t: [c for c in calls if c["at"] >= t])
+    assert "<li>1 failed model call in the last 2 hours</li>" in _page(host)
+```
+
+- [ ] **Step 2: Run** — expect failures.
+
+- [ ] **Step 3: Implement** (original `_achtung_html`, failed-calls trigger; window `VORFALL_FENSTER` = 2 h). `ATTENTION_WINDOW_S = 7200` in `progress.py`; `group_progress(..., now=None)` counts `not c["ok"] and c["at"] >= (now or time.time()) - ATTENTION_WINDOW_S` into `failed_recent: int = 0`. `_card` inserts `_attention(p, text)` right after `_bar(p)`. Words: en `attention = "Needs attention"`, `failed_one = "{count} failed model call in the last 2 hours"`, `failed_many = "{count} failed model calls in the last 2 hours"`; de `attention = "Braucht Aufmerksamkeit"`, `failed_one = "{count} fehlgeschlagener Modellaufruf in den letzten 2 Stunden"`, `failed_many = "{count} fehlgeschlagene Modellaufrufe in den letzten 2 Stunden"`. The other three triggers (incidents, cost cap, unanswered messages) are question Q5.
+
+- [ ] **Step 4: Look:** `.monitor-attention { margin: 0 0 var(--ct-space-12); padding: var(--ct-space-8) var(--ct-space-12); border: 1px solid var(--ct-rule); border-left: var(--ct-space-4) solid var(--ct-danger); border-radius: var(--ct-radius-4); }`, `.monitor-attention b { font-size: var(--ct-size-xs); text-transform: uppercase; background: var(--ct-danger); color: var(--ct-sheet); padding: 0 var(--ct-space-8); border-radius: var(--ct-radius-4); }`, `.monitor-attention ul { margin: var(--ct-space-4) 0 0; }`.
+
+- [ ] **Step 5: Run** `python3 -m pytest -q surfaces/inscribe_production tests/test_inscribe_production_dashboard.py` — all pass.
+
+- [ ] **Step 6: Commit** — `feat(inscribe-production): needs-attention hint on the monitor card`, Reason line.
+
+---
+
+### Task 18: The Log's numbers row as in the original
+
+*Integration-heavy* (replaces the Log content; touches Task 3's tests).
+
+**Files:**
+- Modify: `surfaces/inscribe_production/progress.py` (`GroupProgress.last_activity`, `scenes` from Task 15)
+- Modify: `surfaces/inscribe_production/dashboard.py` (`_card` log)
+- Modify: `surfaces/inscribe_production/page-text.toml` (add `recordings`, `none`, `status_done`, `status_running`, `summaries`, `scenes`, `last_activity`; remove `counts`, `phase_change`, `tool_ok`, `tool_failed`), `tests/test_page_text.py`
+- Modify: `surfaces/inscribe_production/tests/test_monitor_times.py` (the two Log-line tests become one last-activity test), `tests/test_monitor_port.py`
+
+- [ ] **Step 1: Failing tests** (append to `test_monitor_port.py`)
+
+```python
+def test_log_numbers_follow_the_original():
+    iv = {"name": "Interview 1", "findings": [{"short": "x"}]}
+    body = _html(_progress(interviews=[iv, iv], recording=True, scenes=3, last_activity=NOW))
+    assert ('<details class="monitor-log"><summary>Log</summary><div class="monitor-numbers">'
+            '<span>Recordings — done: <b>2</b>, running: <b>1</b></span>'
+            '<span>Summaries: <b>2</b></span><span>Scenes: <b>3</b></span>'
+            '<span>Last activity: 2026-12-07 14:05</span></div>') in body
+
+
+def test_log_without_recordings_says_none():
+    assert '<span>Recordings — <span class="monitor-none">none</span></span>' in _html(_progress())
+
+
+def test_log_has_no_phase_change_or_tool_call_list():
+    body = _html(_progress())
+    assert "monitor-phase-changes" not in body and "monitor-tool-calls" not in body
+    assert "monitor-counts" not in body
+```
+
+In `test_monitor_times.py` replace `test_a_phase_change_in_the_log_carries_the_date` and `test_a_tool_call_in_the_log_carries_the_date` with
+
+```python
+def test_last_activity_in_the_log_carries_the_date():
+    html = dashboard.monitor_html([dataclasses.replace(_progress(), last_activity=AT)],
+                                  page.page_text("en")["monitor"], "x")
+    assert "<span>Last activity: 2026-12-07 14:05</span>" in html
+```
+
+(add `import dataclasses`).
+
+- [ ] **Step 2: Run** — expect failures.
+
+- [ ] **Step 3: Implement** (original `zahlen` block). `GroupProgress` gains `last_activity: float | None = None`; `group_progress` sets it to the newest `at` across phase changes and tool calls (None when neither exists). Recordings list: `done` = number of written-up interviews, `running` = 1 when `recording`, each as `{label}: <b>{n}</b>` joined ", ", in that order; empty → `<span class="monitor-none">{none}</span>`. Build each span as the original does: escape the word, then `.format()` with the markup (`e(text["summaries"]).format(count=f"<b>{n}</b>")`). "Last activity" uses `_date_time_text(p.last_activity, text["date_time"])` (empty when None, as the original). Remove the phase-change and tool-call lists and their four words (question Q6). Words: en `recordings = "Recordings — {list}"`, `none = "none"`, `status_done = "done"`, `status_running = "running"`, `summaries = "Summaries: {count}"`, `scenes = "Scenes: {count}"`, `last_activity = "Last activity: {time}"`; de `recordings = "Aufnahmen — {list}"`, `none = "keine"`, `status_done = "fertig"`, `status_running = "laeuft"`, `summaries = "Verdichtungen: {count}"`, `scenes = "Szenen: {count}"`, `last_activity = "zuletzt: {time}"`. `SAME_IN_BOTH` loses the removed keys.
+
+- [ ] **Step 4: Look:** `.monitor-numbers { display: flex; flex-wrap: wrap; gap: 0 var(--ct-space-12); }`, `.monitor-numbers b { font-weight: 600; }`, `.monitor-none { font-style: italic; }`; drop the `.monitor-counts` rule if any.
+
+- [ ] **Step 5: Run** `python3 -m pytest -q surfaces/inscribe_production tests/test_inscribe_production_dashboard.py` — all pass.
+
+- [ ] **Step 6: Commit** — `feat(inscribe-production): the monitor Log shows the original's numbers`, body "Recordings, summaries, scenes and last activity, as in the original build; the phase-change and tool-call lists it never had are gone.", Reason line.
+
+---
+
+### Task 19: The Log's calls table
+
+*Mechanical.*
+
+**Files:**
+- Modify: `surfaces/inscribe_production/progress.py` (`GroupProgress.calls_today`)
+- Modify: `surfaces/inscribe_production/dashboard.py` (`_card` log), `page-text.toml` (`call_columns`, `no_calls`), `tests/test_page_text.py`
+- Modify: `surfaces/inscribe_production/tests/test_monitor_port.py`
+
+- [ ] **Step 1: Failing tests** (append)
+
+```python
+def test_calls_table_counts_today_per_tool():
+    body = _html(_progress(calls_today=[{"tool": "note", "count": 2, "failed": 1}]))
+    assert ('<table class="monitor-calls"><tr><th>Call</th><th>Today</th><th>Failed</th><th>Median</th></tr>'
+            '<tr><td>note</td><td>2</td><td>1</td><td>—</td></tr></table></details>') in body
+
+
+def test_no_calls_today():
+    assert '<p class="monitor-empty">no model calls yet today</p></details>' in _html(_progress())
+
+
+def test_calls_today_from_the_runtime(make_host, monkeypatch):
+    host = make_host()
+    group = host.start_group("group-a", "tok-a", language="en")
+    day = NOW - NOW % 86400
+    calls = [{"tool": "b", "block": "x", "ok": True, "at": day + 1},
+             {"tool": "a", "block": "x", "ok": False, "at": NOW - 1},
+             {"tool": "a", "block": "x", "ok": True, "at": day - 1}]
+    monkeypatch.setattr(group.runtime, "tool_calls_since", lambda t: [c for c in calls if c["at"] >= t])
+    body = _page(host)
+    assert "<tr><td>a</td><td>1</td><td>1</td><td>—</td></tr><tr><td>b</td><td>1</td><td>0</td><td>—</td></tr>" in body
+```
+
+- [ ] **Step 2: Run** — expect failures.
+
+- [ ] **Step 3: Implement** (original `_aufrufe_heute` + `aufrufe_html`). `calls_today: list = field(default_factory=list)`; `group_progress(now)` takes the calls since the start of the UTC day (`now - now % 86400`, the original's day), grouped by tool, sorted by tool name, `{"tool", "count", "failed"}`. Median is always `text["no_model"]` ("—"): the tool log has no duration (question Q6). The table follows the numbers row and any incidents (none here), inside the Log: `<table class="monitor-calls"><tr>{th…}</tr>{rows}</table>` (no thead, as the original), else `<p class="monitor-empty">{no_calls}</p>`. Words: en `call_columns = "Call|Today|Failed|Median"`, `no_calls = "no model calls yet today"`; de `call_columns = "Aufruf|heute|Fehl|Median"`, `no_calls = "heute noch keine Modellaufrufe"`.
+
+- [ ] **Step 4: Run** `python3 -m pytest -q surfaces/inscribe_production/tests/test_monitor_port.py surfaces/inscribe_production/tests/test_page_text.py` — all pass. Reuse the `.monitor-bots` table rules for `.monitor-calls` (one selector list, tokens only).
+
+- [ ] **Step 5: Commit** — `feat(inscribe-production): calls table in the monitor Log`, Reason line.
+
+---
+
+### Task 20: Bot assignment with the original's columns
+
+*Mechanical.*
+
+**Files:**
+- Modify: `surfaces/inscribe_production/dashboard.py` (`_bots`), `page-text.toml` (`bot_columns` en/de), `tests/test_monitor_times.py` (`test_the_bot_table_carries_the_date`), `tests/test_monitor_port.py`
+
+- [ ] **Step 1: Failing test** (append)
+
+```python
+def test_bot_table_has_the_original_columns():
+    body = _html(_progress(bot={"role": "main", "model": "m-1", "last_change": None}, last_activity=NOW))
+    assert ('<details class="monitor-bots"><summary>Bot assignment</summary><table>'
+            '<tr><th>Bot</th><th>Group</th><th>chat_id</th><th>Last activity</th></tr>'
+            '<tr><td>m-1</td><td>group-a</td><td>—</td><td>2026-12-07 14:05</td></tr></table></details>') in body
+```
+
+- [ ] **Step 2: Run** — 1 failed.
+
+- [ ] **Step 3: Implement.** en `bot_columns = "Bot|Group|chat_id|Last activity"`, de `bot_columns = "Bot|Gruppe|chat_id|letzte Aktivität"` (original `_ZUORDNUNG_KOEPFE`). Row: Bot = `p.bot["model"] or text["no_model"]`, Group = `p.group_id`, chat_id = `text["no_model"]` ("—"; question Q7), Last activity = `_date_time_text(p.last_activity, …)`. Table without thead/tbody. In `test_monitor_times._progress` set `last_activity=AT` so `test_the_bot_table_carries_the_date` keeps its assertion.
+
+- [ ] **Step 4: Run** `python3 -m pytest -q surfaces/inscribe_production tests/test_inscribe_production_dashboard.py` — all pass.
+
+- [ ] **Step 5: Commit** — `fix(inscribe-production): bot assignment with the original's columns`, Reason line.
+
+---
+
+### Task 21: Ticker status line with "Next ~" and the stuck warning
+
+*Mechanical.*
+
+**Files:**
+- Modify: `surfaces/inscribe_production/dashboard.py` (`TICKER_INTERVAL_MIN = 10`, `TICKER_STALE_MIN = 15`, `_ticker_status`, `ticker_html`), `page-text.toml` (`next_update`, `stuck`), `tests/test_page_text.py`, `monitor.css`
+- Modify: `surfaces/inscribe_production/tests/test_monitor_ticker.py` (two existing status tests change, four new), `tests/test_design_gate.py` (row `"p.ticker-status"` → `"div.ticker-status"`)
+
+- [ ] **Step 1: Failing tests** (append to `test_monitor_ticker.py`; replace the bodies of `test_the_status_line_names_the_newest_entry`, `test_a_note_written_this_minute_is_just_now` and `test_no_status_line_when_the_newest_has_no_time` as shown)
+
+```python
+def test_the_status_line_names_the_newest_entry(make_host):
+    assert ('<div class="ticker-status"><span>Last update: 14:01 (4 min ago)</span>'
+            '<span>Next ~14:11</span></div>') in _ticker(_interleaved(make_host))
+
+
+def test_a_note_written_this_minute_is_just_now(make_host):
+    host, a, _ = _groups(make_host)
+    _note(a, "note:1", "fresh", 0)
+    assert "<span>Last update: 14:05 (just now)</span>" in _ticker(host)
+
+
+def test_the_status_warns_when_the_ticker_is_stuck(make_host):
+    host, a, _ = _groups(make_host)
+    _note(a, "note:1", "old", 16)
+    assert ('<span>Next ~14:00</span><span class="ticker-stale">⚠ Ticker stuck for 16 min</span>'
+            '</div>') in _ticker(host)
+
+
+def test_fifteen_minutes_is_not_stuck(make_host):
+    host, a, _ = _groups(make_host)
+    _note(a, "note:1", "old", 15)
+    assert "ticker-stale" not in _ticker(host)
+
+
+def test_an_untimed_newest_still_has_a_status_line(make_host):
+    host, a, _ = _groups(make_host)
+    _note(a, "note:1", "untimed")
+    assert '<div class="ticker-status"><span>Last update: — ()</span><span>Next ~—</span></div>' in _ticker(host)
+```
+
+Delete `test_no_status_line_when_the_newest_has_no_time` (the original always shows the line).
+
+- [ ] **Step 2: Run** — expect failures.
+
+- [ ] **Step 3: Implement** (original `_ticker_status_html`). `<div class="ticker-status">` with `<span>{last_update}</span><span>{next_update}</span>` and, when the newest entry's age in minutes is greater than `TICKER_STALE_MIN`, `<span class="ticker-stale">{stuck}</span>`. Next = newest time + `TICKER_INTERVAL_MIN` minutes as `%H:%M`, "—" when untimed; untimed newest gives time "—" and age "" (the original's values). Words: en `next_update = "Next ~{time}"`, `stuck = "⚠ Ticker stuck for {minutes} min"`; de `next_update = "Nächstes ~{time}"`, `stuck = "⚠ Ticker steht seit {minutes} min"`. Update `ticker_html`'s docstring (the "not shown" sentence goes). Question Q8 covers the writer interval.
+
+- [ ] **Step 4: Look:** `.ticker-status { display: flex; flex-wrap: wrap; gap: var(--ct-space-4) var(--ct-space-16); color: var(--ct-muted); font-size: var(--ct-size-sm); margin: 0 0 var(--ct-space-16); }`, `.ticker-stale { color: var(--ct-warn); font-weight: 600; }`.
+
+- [ ] **Step 5: Run** `python3 -m pytest -q surfaces/inscribe_production/tests/test_monitor_ticker.py surfaces/inscribe_production/tests/test_design_gate.py surfaces/inscribe_production/tests/test_page_text.py` — all pass.
+
+- [ ] **Step 6: Commit** — `feat(inscribe-production): ticker status with next update and stuck warning`, Reason line.
+
+---
+
+### Task 22: Ticker entries with the original's head, content list and tech light
+
+*Integration-heavy* (changes the entry markup several tests and the design gate read).
+
+**Files:**
+- Modify: `surfaces/inscribe_production/dashboard.py` (`TickerEntry.tech`, `ticker_entries`, `_ticker_head`, `_ticker_content`, `_ticker_tech`, `ticker_html`), `page-text.toml` (`tech_ok`, `tech_suspect`), `tests/test_page_text.py`, `monitor.css`
+- Modify: `surfaces/inscribe_production/tests/test_monitor_ticker.py` (`HEAD`, `SPAN`, group tests), `tests/test_inscribe_production_dashboard.py:129` only if the class strings change (they do not)
+
+- [ ] **Step 1: Failing tests** (append; and replace the group tests as shown)
+
+```python
+CONTENT_GROUP = re.compile(r'<div class="ticker-content"><h3>(.*?)</h3>')
+
+
+def test_each_head_carries_its_own_group(make_host):          # replaces the old body
+    assert CONTENT_GROUP.findall(_ticker(_interleaved(make_host))) == ["group-a", "group-b", "group-a"]
+
+
+def test_the_head_is_time_and_age_only(make_host):
+    body = _ticker(_interleaved(make_host))
+    assert ('<article class="ticker-new"><div class="ticker-head"><span class="ticker-time">14:01</span> '
+            '<span class="ticker-age">4 min ago</span></div>') in body
+    assert "ticker-group" not in body
+
+
+def test_entries_sit_in_one_list(make_host):
+    body = _ticker(_interleaved(make_host))
+    assert body.count('<div class="ticker-list">') == 1
+
+
+def test_note_lines_become_a_list_under_the_group(make_host):
+    host, a, _ = _groups(make_host)
+    _note(a, "note:1", "• first\n\n• second", 4)
+    assert ('<div class="ticker-content"><h3>group-a</h3><ul><li>first</li><li>second</li></ul></div>'
+            in _ticker(host))
+
+
+def test_tech_lines_fold_into_a_traffic_light(make_host):
+    host, a, _ = _groups(make_host)
+    a.runtime.intents.put(ViewIntent(id="note:1", block="demo", kind="prompt", audience="operator",
+                                     payload={"text": "x", "at": NOW - 60,
+                                              "tech": "⚠ mic 2 silent\nrecorder ok"}))
+    assert ('<details class="ticker-tech"><summary class="ticker-tech-suspect">● Tech: suspicion (1)</summary>'
+            '<ul><li class="ticker-warning">⚠ mic 2 silent</li><li>recorder ok</li></ul></details>'
+            in _ticker(host))
+
+
+def test_empty_tech_is_all_clear(make_host):
+    host, a, _ = _groups(make_host)
+    a.runtime.intents.put(ViewIntent(id="note:1", block="demo", kind="prompt", audience="operator",
+                                     payload={"text": "x", "at": NOW - 60, "tech": ""}))
+    assert ('<summary class="ticker-tech-ok">● Tech: all clear</summary>'
+            '<ul><li>● Tech: all clear</li></ul>') in _ticker(host)
+
+
+def test_no_tech_block_without_tech(make_host):
+    assert "ticker-tech" not in _ticker(_interleaved(make_host))
+```
+
+Also: `HEAD = re.compile(r'class="ticker-head">(.*?)</(?:div|summary)>', re.S)`, `SPAN = re.compile(r'<span class="ticker-(time|age)">(.*?)</span>')`; in `test_a_note_without_time_comes_last_and_shows_a_dash` expect `{"time": "14:03", "age": "2 min ago"}` and `{"time": "—", "age": ""}` and add `assert CONTENT_GROUP.findall(body) == ["group-b", "group-a"]` (`body = _ticker(host)`); in `test_the_fixture_ticker_shows_two_groups_in_the_older_rows` compare `CONTENT_GROUP.findall(_ticker(host))`.
+
+- [ ] **Step 2: Run** — expect failures.
+
+- [ ] **Step 3: Implement** (original `_ticker_eintrag_html`, `_ticker_inhalt_html`, `_ticker_technik_html`). `TickerEntry` gains `tech: str | None = None` (`payload["tech"]` when it is a string). Head: `<span class="ticker-time">{time or "—"}</span> <span class="ticker-age">{age or ""}</span>`. Content: translated text split into lines, each stripped, leading "•" removed, empty lines dropped → `<div class="ticker-content"><h3>{group}</h3><ul>{li…}</ul></div>`; no line → `<div class="ticker-content"><h3>{group}</h3><p class="monitor-empty">–</p></div>` (en dash, as the original). Tech (only when `tech is not None`): lines stripped and non-empty; `count` = lines starting "⚠"; summary class `ticker-tech-suspect` + `tech_suspect.format(count=…)` or `ticker-tech-ok` + `tech_ok`; `li.ticker-warning` for "⚠" lines; no lines → one `<li>{label}</li>`; never `open`. Newest: `<article class="ticker-new"><div class="ticker-head">…</div>{content}{tech}</article>`; older: `<details class="ticker-old" data-key="…"><summary class="ticker-head">…</summary>{content}{tech}</details>`; all inside `<div class="ticker-list">` after the status line. Words: en `tech_ok = "● Tech: all clear"`, `tech_suspect = "● Tech: suspicion ({count})"`; de `tech_ok = "● Technik unauffällig"`, `tech_suspect = "● Technik: Verdacht ({count})"`. Question Q9 covers one entry per note.
+
+- [ ] **Step 4: Look** (tokens only; the original: list text larger, every entry a box, newest larger, older dimmed): `.ticker-list { font-size: var(--ct-size-lg); }`, `.ticker-new, .ticker-old { display: block; margin-bottom: var(--ct-space-12); padding: var(--ct-space-12) var(--ct-space-16); border: 1px solid var(--ct-rule); border-radius: var(--ct-radius-8); background: var(--ct-sheet); }`, `.ticker-new { border-left: var(--ct-space-4) solid var(--ct-accent); }`, `.ticker-old { color: var(--ct-muted); font-size: var(--ct-size-md); }`, `.ticker-old summary, .ticker-tech summary { cursor: pointer; }`, `.ticker-content h3 { margin: var(--ct-space-8) 0 var(--ct-space-4); font-size: var(--ct-size-xs); text-transform: uppercase; color: var(--ct-muted); }`, `.ticker-content h3:first-child { margin-top: 0; }`, `.ticker-tech summary { list-style: none; font-weight: 600; }`, `.ticker-tech summary::-webkit-details-marker { display: none; }`, `.ticker-tech-ok { color: var(--ct-ok); }`, `.ticker-tech-suspect { color: var(--ct-warn); }`, `.ticker-warning { color: var(--ct-danger); }`. Replace the old `.ticker-new`, `.ticker-old`, `.ticker-head`, `.ticker-age, .ticker-group` rules.
+
+- [ ] **Step 5: Run** `python3 -m pytest -q surfaces/inscribe_production tests/test_inscribe_production_dashboard.py` — all pass (chromium tests included where chromium is present).
+
+- [ ] **Step 6: Commit** — `feat(inscribe-production): ticker entries as in the original build`, body "Head is time and age; the note's lines are a list under its group heading; an optional tech field becomes the original's traffic light.", Reason line.
+
+---
+
+### Task 23: The monitor's soft reload is the original script
+
+*Integration-heavy* (chromium).
+
+**Files:**
+- Modify: `surfaces/inscribe_production/monitor.js`
+- Create: `surfaces/inscribe_production/tests/test_monitor_reload_chromium.py`
+
+- [ ] **Step 1: Failing tests**
+
+```python
+# CoThinker — InScribe production monitor: the original's soft reload
+# Copyright (C) 2026 the CoThinker contributors
+#
+# This program is free software: you can redistribute it and/or modify it
+# under the terms of the GNU Affero General Public License, version 3.
+# It is provided WITHOUT ANY WARRANTY. See LICENSE.
+"""Issue #359: like the original build's reload script, the monitor swaps
+<body> only when the fetched page changed, and keeps the scroll position.
+
+python3 -m pytest -q surfaces/inscribe_production/tests/test_monitor_reload_chromium.py
+"""
+from __future__ import annotations
+
+import time
+
+from surfaces.inscribe_production import dashboard
+
+NOW = time.mktime((2026, 12, 7, 14, 5, 0, 0, 0, -1))
+
+
+def _serve(make_host, monkeypatch, clock, groups=1):
+    from surfaces.contract.check import _ServerThread
+    monkeypatch.setattr(dashboard, "MONITOR_RELOAD_MS", 300)
+    host = make_host()
+    for n in range(groups):
+        host.start_group(f"group-{n}", f"tok-{n}", language="en")
+    server = _ServerThread(dashboard.create_app(host, clock=lambda: clock[0]))
+    return server, server.start()
+
+
+def test_an_unchanged_page_is_not_swapped(chromium, make_host, monkeypatch):
+    server, base = _serve(make_host, monkeypatch, [NOW])
+    page = chromium.new_page(viewport={"width": 1280, "height": 800})
+    try:
+        page.goto(f"{base}/dashboard/operator-token")
+        page.evaluate("() => { document.querySelector('.monitor-card').dataset.probe = '1'; }")
+        page.wait_for_timeout(1200)
+        assert page.evaluate("() => document.querySelector('.monitor-card').dataset.probe") == "1"
+    finally:
+        page.close()
+        server.stop()
+
+
+def test_a_changed_page_keeps_scroll_and_the_open_log(chromium, make_host, monkeypatch):
+    clock = [NOW]
+    server, base = _serve(make_host, monkeypatch, clock, groups=8)
+    page = chromium.new_page(viewport={"width": 390, "height": 600})
+    try:
+        page.goto(f"{base}/dashboard/operator-token")
+        page.click("details.monitor-log > summary")
+        page.evaluate("() => window.scrollTo(0, 400)")
+        clock[0] = NOW + 60
+        page.wait_for_function("() => document.querySelector('h1').textContent.includes('14:06')", timeout=5000)
+        assert page.evaluate("() => window.scrollY") == 400
+        assert page.evaluate("() => document.querySelector('details.monitor-log').open")
+    finally:
+        page.close()
+        server.stop()
+```
+
+- [ ] **Step 2: Run** — the first test fails (the current script swaps on every tick), the second may fail on scroll.
+
+- [ ] **Step 3: Port the original reload script** into `monitor.js` (keep the file header comment, say "the original build's reload script"): interval from `data-reload-ms`; `open()` collects `details[open] > summary` text (trimmed) — keep the `data-key` preference of `keyOf` until Task 24 decides; `restore(state)` reopens; `editing()` returns true when the focus is inside `.field` or a `.field[data-dirty="1"]` exists (the original's guard, renamed to English; the monitor has no such fields today); `last = document.body.innerHTML`, `running` guard; each tick returns early when `running || document.hidden || editing()`; `fetch(location.href, {cache: 'no-store', headers: {'X-Reload': '1'}})`; parse; if the new body equals `last`, do nothing; else remember open details and `scrollY`, swap, restore, `scrollTo(0, y)`, `last = new`; `.finally` clears `running`. Question Q11 covers summary-text matching.
+
+- [ ] **Step 4: Run** `python3 -m pytest -q surfaces/inscribe_production/tests/test_monitor_reload_chromium.py surfaces/inscribe_production/tests/test_ticker_reopen_chromium.py` — both pass.
+
+- [ ] **Step 5: Commit** — `fix(inscribe-production): monitor soft reload is the original build's script`, body "Swaps only on change, skips hidden tabs and overlapping fetches, keeps the scroll position.", Reason line.
+
+---
+
+### Task 24: The ticker reloads fully every 60 s (gated on Q10)
+
+*Integration-heavy.* Start only once Birk has answered Q10; if he keeps the soft reload, skip this task and record the difference in the comparison file.
+
+**Files:**
+- Modify: `surfaces/inscribe_production/dashboard.py` (`_shell(..., script=None)`, `ticker_html`, `TICKER_RELOAD_MS` removed or kept as `TICKER_RELOAD_MS = 60_000` used in the script)
+- Modify: `surfaces/inscribe_production/monitor.js` (drop the `data-key` branch)
+- Delete: `surfaces/inscribe_production/tests/test_ticker_reopen_chromium.py`
+- Modify: `surfaces/inscribe_production/tests/test_monitor_ticker.py` (`test_older_entries_carry_a_stable_key` replaced)
+
+- [ ] **Step 1: Failing test** (replaces `test_older_entries_carry_a_stable_key`)
+
+```python
+def test_the_ticker_reloads_fully_every_minute(make_host):
+    body = _ticker(_interleaved(make_host))
+    assert "<script>setInterval(function () { location.reload(); }, 60000);</script>" in body
+    assert "data-key" not in body and "data-reload-ms" not in body
+```
+
+- [ ] **Step 2: Run** — 1 failed.
+
+- [ ] **Step 3: Implement** (original `_TICKER_JS`, `nachladen=False`). `_shell` takes `script: str | None`; the monitor passes `monitor.js` and `data-reload-ms`, the ticker passes exactly `setInterval(function () { location.reload(); }, 60000);` and no `data-reload-ms`. Remove `data-key` from `details.ticker-old` and the `key` field from `TickerEntry` (update `test_entries_are_ordered_by_their_time_not_by_group` to compare `(x.group_id, x.text)`). `monitor.js` matches by summary text only.
+
+- [ ] **Step 4: Run** `python3 -m pytest -q surfaces/inscribe_production tests/test_inscribe_production_dashboard.py` — all pass.
+
+- [ ] **Step 5: Commit** — `fix(inscribe-production): ticker reloads fully every minute as in the original build`, Reason line.
+
+---
+
+### Task 25: Card text in the operator language (gated on Q12)
+
+*Integration-heavy.* Start only once Birk has answered Q12 (model calls in the request path, or a cache-only lookup added to `blocks/translation` first).
+
+**Files:**
+- Modify: `surfaces/inscribe_production/dashboard.py` (`monitor_html(..., translate=None)`, `_card`, `create_app.dashboard`)
+- Modify: `surfaces/inscribe_production/tests/test_monitor_port.py`
+
+- [ ] **Step 1: Failing test** (append)
+
+```python
+class _FixedLlm:
+    def __init__(self, reply):
+        self.reply, self.calls = reply, 0
+
+    def complete(self, system, user, *, timeout_s=60):
+        self.calls += 1
+        return self.reply
+
+
+def test_card_terms_follow_the_operator_language(make_host, tmp_path):
+    from shared.modules import StateStore
+    host = make_host()
+    group = host.start_group("group-a", "tok-a", language="de")
+    group.runtime.intents.put(ViewIntent(id="terms:board", block="demo", kind="choice_list",
+                                         audience="room", payload={"terms": [{"term": "Hafen"}]}))
+    app = dashboard.create_app(host, operator_language="en", llm=_FixedLlm("harbour"),
+                               state=StateStore(tmp_path / ".dashboard"), clock=lambda: NOW)
+    body = TestClient(app).get("/dashboard/operator-token").text
+    assert '<section class="monitor-terms"><h3>Terms</h3><p>harbour</p></section>' in body
+```
+
+- [ ] **Step 2: Run** — 1 failed.
+
+- [ ] **Step 3: Implement** (original `uebersetzung.englisch` + `_en_oder_original`): `monitor_html` takes `translate: Callable[[str], str] | None`; `_card` passes every free text through it — setting, character names, interview short forms, terms, question headings and questions (labels, numbers and times stay). `create_app.dashboard` passes the same `translate` the ticker uses. If Q12 brings a cache-only lookup, an untranslated text is shown as is inside `<span class="monitor-pending">` (`.monitor-pending { font-style: italic; color: var(--ct-muted); }`), as the original marked it.
+
+- [ ] **Step 4: Run** `python3 -m pytest -q surfaces/inscribe_production tests/test_inscribe_production_dashboard.py` — all pass.
+
+- [ ] **Step 5: Commit** — `feat(inscribe-production): monitor card text in the operator language`, Reason line.
+
+---
+
+### Task 26: Design gate shows the new elements; side-by-side sheets; comparison file
+
+*Integration-heavy.* Needs Q13 answered for the original-side renders.
+
+**Files:**
+- Modify (additive): `surfaces/inscribe_production/fixtures/progress.toml` (`["group-b"] recording = true`; `["group-a"] note_tech = ["", "⚠ mic 2 silent"]`)
+- Modify: `surfaces/inscribe_production/fixture.py` (`seed` puts the `interview-round` recording status from the interviews phase on when `recording`; `seed_notes(..., tech=())` writes `payload["tech"]` for a non-empty entry)
+- Modify: `surfaces/inscribe_production/design_gate.py` (ticker branch passes `tech`)
+- Modify: `surfaces/inscribe_production/tests/test_design_gate.py` (rows `("dashboard-interviews", "span.monitor-badge")`, `("dashboard-ticker", "details.ticker-tech")`), `tests/test_fixture.py` (the new keys)
+- Modify: `docs/superpowers/specs/2026-12-07-inscribe-production-monitor-gaps-comparison.md`
+
+- [ ] **Step 1: Failing tests:** the two gate rows above, plus in `test_fixture.py`
+
+```python
+def test_fixture_marks_group_b_recording_from_the_interviews_phase(make_host):
+    from surfaces.inscribe_production import fixture, progress
+    host = make_host()
+    group = host.start_group("group-b", "tok-b", language="en")
+    data = fixture.load()["group-b"]
+    fixture.seed(group, "questions", data)
+    assert not progress.is_recording(progress.room_intents(group))
+    fixture.seed(group, "interviews", data)
+    assert progress.is_recording(progress.room_intents(group))
+```
+
+- [ ] **Step 2: Run** — expect failures. **Step 3: Implement** the fixture and gate changes (additive only, no reformatting). **Step 4: Run** `python3 -m pytest -q surfaces/inscribe_production` — all pass.
+
+- [ ] **Step 5: Renders.** As Task 7 Steps 1-2 into `<render-dir>/laptop` and `<render-dir>/mobile` (1280 and 390 px). For each state build one side-by-side sheet (original render | new render, same phase, same tab, 390 and 1280 px) and attach the sheets to issue #359 (never commit a render or a sheet).
+
+- [ ] **Step 6: Comparison file.** Rewrite the per-element table of the comparison file so that every row of the gap list above reads "same" or names its question; the "not ported" rows go.
+
+- [ ] **Step 7: Commit** — `test(inscribe-production): design gate shows the ported monitor and ticker elements` (fixture, gate, tests) and separately `docs(inscribe-production): comparison after the 1:1 port`, each with the Reason line.
+
+---
+
+### Task 27: Final verification after the port
+
+*Mechanical.*
+
+- [ ] **Step 1:** `python3 -m pytest -q surfaces/inscribe_production` — exit 0.
+- [ ] **Step 2:** `python3 -m pytest -q tests/test_inscribe_production_dashboard.py` — exit 0.
+- [ ] **Step 3:** `python3 -m pytest -q` — exit 0 (root suite; `stt/` untouched, so its suite is not needed).
+- [ ] **Step 4:** `grep -nE "#[0-9a-fA-F]{3,8}\b" surfaces/inscribe_production/monitor.css` — no output.
+- [ ] **Step 5:** `python3 tools/publish_check.py` — exit 0.
+- [ ] **Step 6:** PR body: "Closes #359", the comparison file, the answered questions and every remaining deliberate difference.
+
+### Deliberate differences / QUESTIONS FOR BIRK
+
+Deliberate differences kept (no visible effect beyond the look):
+- Class names are English (`monitor-*`, `ticker-*`); the card uses `section`/`h3` where the original used `dt`/`dd`, and the act bar is `ol`/`li` where the original used `i` segments.
+- No "Ticker off." state and the Ticker link is always shown: the ticker here is always available behind the operator token (the original showed both only when a ticker file was configured).
+- Calls are counted per UTC day, as in the original.
+- The German date format keeps the original's trailing " · " ("Stand 07.12.2026 14:05 · ").
+
+QUESTIONS FOR BIRK:
+- **Q1** Page titles: "CoThinker — Dashboard" / "CoThinker — Ticker" in place of the original product name. OK?
+- **Q2** Title link (Task 13): the monitor shows each group's link token in its card link, as the original did behind its dashboard token; the base is a new `create_app(group_base=…)` option, default same-origin `/g/<token>`. OK?
+- **Q3** Story, core theme, main conflict and the theme as card title have no field in the piece payload yet. Name the keys in #352 and port them there, or now?
+- **Q4** Question origin marks ("own"/"AI") and the "previous list" shown while nothing is kept: choice-list rows carry no origin and the board has no previous list. Add `origin` to the choice-list row payload (a block change), or leave both out?
+- **Q5** Attention hint: only "failed model calls in the last 2 hours" has a source (failed tool calls). Incidents, the daily cost cap and unanswered messages have none. Leave them out?
+- **Q6** Log: recordings are derived (done = written-up interviews, running = interview mode); "Questions kept: own/AI" stays hidden (no origin, as the original hid it without data); incidents are never shown; the calls table counts tool calls and its Median is always "—" (the tool log has no duration). The phase-change and tool-call lists (not in the original) are removed. OK, or keep the two lists?
+- **Q7** Bot assignment: "Bot" shows the model, "chat_id" has no equivalent and shows "—". Keep the column with "—", or fill it with something else?
+- **Q8** "Next ~HH:MM" and "Ticker stuck" use the original's fixed 10/15 minutes against the newest note's time; `main` has no periodic note writer yet. OK?
+- **Q9** The original's entry was one writer run with lines grouped under group headings; here one entry is one note with its group heading. Merge notes with the same time into one entry instead?
+- **Q10** Ticker reload: the original reloaded fully every 60 s, which closes opened entries; Task 5 keeps them open. Port 1:1 (Task 24, reverts Task 5) or keep the soft reload?
+- **Q11** Monitor reload reopens details by summary text, so opening one card's Log reopens every card's Log after a change (original behaviour). Keep 1:1?
+- **Q12** Card translation (Task 25): the original read a translation cache only and marked untranslated text; `blocks/translation` has no cache-only lookup, so the port would call the model in the request path on a cache miss. Allow that, or add a cache-only lookup to the block first?
+- **Q13** The side-by-side sheets need the original's renders per state at 390 and 1280 px; the earlier comparison had none. Where do they come from (for example, the original build run locally on equivalent example data)?
