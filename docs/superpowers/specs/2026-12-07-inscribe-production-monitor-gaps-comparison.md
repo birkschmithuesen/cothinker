@@ -50,7 +50,7 @@ Every row reads "same" or names its question from the plan addendum.
 | Log content | recordings, condensations, scene count, last activity, incidents, calls table | same layout; recordings derived, Median "—", extra lists dropped | Q6 |
 | Bot assignment | one closed per page, with its columns | same; chat_id column shows "—" | Q7 |
 | "As of" | date and time | date and time | same |
-| page titles | "Dashboard" / "Ticker" | same | Q1 |
+| page titles | the original build's titles name its product | "CoThinker — Dashboard" / "CoThinker — Ticker" | deliberate difference: the title names this product (Q1) |
 | title link to the group page | link with the group's token | `group_base` option, default `/g/<token>` | Q2 |
 | "Interview mode" badge | while recording | while recording | same |
 | attention hint | several triggers | only the failed-calls trigger | Q5 |
@@ -58,10 +58,10 @@ Every row reads "same" or names its question from the plan addendum.
 | ticker "Last update", "Next ~HH:MM" | newest + 10-minute interval | same, fixed 10 minutes | Q8 |
 | ticker stuck warning | after 15 minutes | same, fixed 15 minutes | Q8 |
 | ticker entry head and group tag | time + age, group tags | same | same |
-| ticker entries with the same time | one merged entry | merged | Q9 |
+| ticker entries | one entry per ticker line, never merged by time | one entry per note (notes are per group, so entries are smaller and more numerous) | same (Q9) |
 | newest open, older collapsed | yes | yes | same |
-| ticker tech light | traffic light, closed | same | same |
-| ticker refresh | full reload of the page | soft reload of the content (task not executed) | Q10 |
-| translation of card text | translated by a model call | not translated (task not executed) | Q12 |
+| ticker tech light | traffic light, closed; label in the entry text size | same, label has the same font size as the entry text | same |
+| ticker refresh | full reload of the page every 60 s | full reload of the page every 60 s | same (Q10) |
+| translation of card text | read from a translation cache | the page request reads the operator-text cache only (no model call per request); a background filler started with the dashboard app fills the cache; text not yet cached stays in its original language | same in result, deliberate difference in mechanism (Q12) |
 | original-side renders | private | not reachable from the public repository | Q13 |
 | note writer | an external periodic tool | the fixture only; no production writer on main | same (outside this surface) |

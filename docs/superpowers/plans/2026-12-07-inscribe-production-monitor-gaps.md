@@ -1955,3 +1955,10 @@ QUESTIONS FOR THE MAINTAINER:
 - **Q11** Monitor reload reopens details by summary text, so opening one card's Log reopens every card's Log after a change (original behaviour). Keep 1:1?
 - **Q12** Card translation (Task 25): the original read a translation cache only and marked untranslated text; `blocks/translation` has no cache-only lookup, so the port would call the model in the request path on a cache miss. Allow that, or add a cache-only lookup to the block first?
 - **Q13** The side-by-side sheets need the original's renders per state at 390 and 1280 px; the earlier comparison had none. Where do they come from (for example, the original build run locally on equivalent example data)?
+
+ANSWERS (maintainer):
+- **Q1** Answered: keep "CoThinker — Dashboard" / "CoThinker — Ticker"; the original build's titles name its product.
+- **Q9** Answered: one entry per note, never merged by time (the original build never merges either).
+- **Q10** Answered: port 1:1, a full page reload every 60 s (Task 24).
+- **Q11** Answered: keep 1:1, open details are matched by summary text.
+- **Q12** Answered: cache-only lookup in the page request; a background filler started with the dashboard app fills the cache (Task 25).
