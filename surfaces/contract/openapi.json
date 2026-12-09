@@ -482,7 +482,7 @@
         "type": "object"
       },
       "FeedbackWall": {
-        "description": "The closing feedback round's room-wide graph (cue 8 on): no group and no person\nnode; links join terms of different tables.",
+        "description": "The closing feedback round's room-wide graph (cue 8 on): no group and no person\nnode; links stay empty for now (cross-table similarity links are not produced by today's intents).",
         "properties": {
           "active": {
             "description": "Always true while present.",
@@ -504,7 +504,7 @@
             "type": "array"
           },
           "links": {
-            "description": "Links across tables.",
+            "description": "Links between feedback terms; empty for now.",
             "examples": [
               []
             ],
@@ -569,20 +569,20 @@
         "type": "object"
       },
       "FeedbackWallLink": {
-        "description": "A link between the same keyword at two tables.",
+        "description": "A link between two feedback terms. Empty for now: today's intents produce no cross-table similarity links.",
         "properties": {
           "a": {
             "description": "A feedback term id.",
             "examples": [
-              "f01_lantern"
+              "f_lantern"
             ],
             "title": "A",
             "type": "string"
           },
           "b": {
-            "description": "A feedback term id at another table.",
+            "description": "The other feedback term id.",
             "examples": [
-              "f02_lantern"
+              "f_harbour"
             ],
             "title": "B",
             "type": "string"
@@ -662,9 +662,9 @@
         "description": "One feedback keyword of one table on the room-wide graph.",
         "properties": {
           "id": {
-            "description": "`f<table>_<slug>` of a feedback keyword.",
+            "description": "`f_<slug>` of a feedback keyword; one term per keyword across all tables.",
             "examples": [
-              "f01_lantern"
+              "f_lantern"
             ],
             "title": "Id",
             "type": "string"
@@ -692,12 +692,26 @@
             "type": "object"
           },
           "table": {
-            "description": "The table it was said at.",
+            "description": "The lowest table that named it.",
             "examples": [
               "01"
             ],
             "title": "Table",
             "type": "string"
+          },
+          "tables": {
+            "description": "The tables that named it, ascending.",
+            "examples": [
+              [
+                "01",
+                "02"
+              ]
+            ],
+            "items": {
+              "type": "string"
+            },
+            "title": "Tables",
+            "type": "array"
           },
           "weight": {
             "description": "How many tables named it.",
@@ -713,6 +727,7 @@
           "label",
           "weight",
           "table",
+          "tables",
           "pos"
         ],
         "title": "FeedbackWallTerm",
@@ -2761,7 +2776,7 @@
             "additionalProperties": {
               "type": "number"
             },
-            "description": "The theme anchor, `{u, v}` on the wall strip (the members' mean).",
+            "description": "The theme anchor, `{u, v}` on the wall strip, placed by the previous theme layout.",
             "examples": [
               {
                 "u": 0.21,
