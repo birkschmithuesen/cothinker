@@ -256,10 +256,10 @@ class SeatState:
     # --- panels ----------------------------------------------------------------
     def follow_interview(self, intent_id: str, payload) -> bool:
         """Track the interview block's mic seat: the seat of the person whose turn runs (a
-        `turn` intent with a person), or the start seat the block announces while it waits for
+        `turn` intent in a running state; `ready`/`pass_on` still name the last speaker), or the start seat the block announces while it waits for
         the next turn (a `seats` intent). True when the mic seat changed."""
         seat = None
-        if intent_id == "turn":
+        if intent_id == "turn" and payload.get("state") not in ("ready", "pass_on"):
             person = payload.get("person")
             if isinstance(person, str) and person[:1] == "P" and person[1:].isdigit():
                 seat = int(person[1:])
