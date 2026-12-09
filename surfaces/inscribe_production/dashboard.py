@@ -199,11 +199,11 @@ def _card(p: GroupProgress, text: Mapping[str, str], workbench: Mapping[str, str
 def _bots(progresses: Sequence[GroupProgress], text: Mapping[str, str]) -> str:
     head = "".join(f"<th>{e(c)}</th>" for c in text["bot_columns"].split("|"))
     rows = "".join(
-        f"<tr><td>{e(p.group_id)}</td><td>{e(p.bot['role'])}</td>"
-        f"<td>{e(p.bot['model'] or text['no_model'])}</td>"
-        f"<td>{e(_date_time_text(p.bot['last_change'], text['date_time']))}</td></tr>" for p in progresses)
+        f"<tr><td>{e(p.bot['model'] or text['no_model'])}</td><td>{e(p.group_id)}</td>"
+        f"<td>{e(text['no_model'])}</td>"
+        f"<td>{e(_date_time_text(p.last_activity, text['date_time']))}</td></tr>" for p in progresses)
     return (f'<details class="monitor-bots"><summary>{e(text["bots"])}</summary>'
-            f"<table><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table></details>")
+            f"<table><tr>{head}</tr>{rows}</table></details>")
 
 
 def monitor_html(progresses: Sequence[GroupProgress], text: Mapping[str, str], as_of: str,

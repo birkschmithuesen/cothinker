@@ -28,7 +28,7 @@ def _progress() -> GroupProgress:
         terms=[], questions=[],
         phase_changes=[{"from": "terms", "to": "questions", "cause": "test", "at": AT}],
         tool_calls=[{"tool": "note", "block": "demo", "ok": True, "at": AT}],
-        bot={"role": "main", "model": None, "last_change": AT})
+        bot={"role": "main", "model": None, "last_change": AT}, last_activity=AT)
 
 
 def _html() -> str:

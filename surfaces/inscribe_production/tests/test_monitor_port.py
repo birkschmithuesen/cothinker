@@ -284,3 +284,10 @@ def test_calls_today_from_the_runtime(make_host, monkeypatch):
     body = _page(host)
     assert "<tr><td>a</td><td>1</td><td>1</td><td>—</td></tr><tr><td>b</td><td>1</td><td>0</td><td>—</td></tr>" in body
 
+
+
+def test_bot_table_has_the_original_columns():
+    body = _html(_progress(bot={"role": "main", "model": "m-1", "last_change": None}, last_activity=NOW))
+    assert ('<details class="monitor-bots"><summary>Bot assignment</summary><table>'
+            '<tr><th>Bot</th><th>Group</th><th>chat_id</th><th>Last activity</th></tr>'
+            '<tr><td>m-1</td><td>group-a</td><td>—</td><td>2026-12-07 14:05</td></tr></table></details>') in body
