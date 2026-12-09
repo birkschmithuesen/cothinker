@@ -7480,7 +7480,7 @@ git commit -s -m "feat(parity): reference-run scenario reproduces the recorded r
 - Modify: `reference-rig/tests/test_parity_original.py`
 
 **Interfaces:**
-- Consumes: the interview-theater build at `a4485ce7`, found through `PARITY_ORIGINAL_INTERVIEW_TREE`, and that build's own rig, which boots it in-process (D §15, ANNAHME). It also uses the public `PHASE_NUMBER`, `probes.GROUP_JS`, `probes.MONITOR_JS` and `probes.TICKER_JS`.
+- Consumes: the interview-theater build at `a4485ce7`, found through `PARITY_ORIGINAL_INTERVIEW_TREE`, and that build's own rig, which boots it in-process (D §15, an assumption). It also uses the public `PHASE_NUMBER`, `probes.GROUP_JS`, `probes.MONITOR_JS` and `probes.TICKER_JS`.
 - Produces: `InterviewTarget` (`name = "original-interview"`), with `available()` returning `"PARITY_ORIGINAL_INTERVIEW_TREE unset"` when the variable is missing. It has the views `group/laptop`, `monitor/laptop` and `ticker/laptop`, and the actions `phase` (all nine values `pre`, `1`..`7`, `post`; the public phase ids map through the inverse of `PHASE_NUMBER`), `chat`, `macro` (`interview-on`, `interview-off`), `wait` and `checkpoint`. Its extractor is `InterviewExtractor`. It maps the original's `data-phase`/`data-tab` DOM (`web_vereint.py:2649-2652`, `:2635`, `:2631`) and the monitor and ticker DOM (`web.py:2398-2405`, `:2413`, `:2550-2627`, `:2768`, `:2790`) onto the same facts that `PortExtractor` fills for `group`, `monitor` and `ticker`.
 
 - [ ] **Step 1: Write the failing test** (append)
@@ -7633,7 +7633,7 @@ class InterviewTarget:
 
 The public `GROUP_JS` reads `data-phase` and `data-tab`. The original sets both on the same elements (M §5, DOM hooks: production `data-phase`/`data-tab` came over from the original). Where the original's markup differs, add a private probe next to this file and use it here only. The public probes never change for the original.
 
-`parity.rig_interview` is this target's contract with the interview build's own rig. Write it in this task as `reference-rig/parity/rig_interview.py`: `start(out) -> server`, where `server` has `set_phase(value)` (value `pre`, `1`..`7` or `post`), `chat(text)`, `interview(on: bool)`, `stop()` and the attributes `group_url`, `monitor_url` and `ticker_url`. It wraps what that rig provides, namely its state list `pre, 1..7, post` and its 21 surfaces (M §3). Add it to the Files list and give it one test that `start` + `stop` leave no thread running. If that rig cannot boot the build in-process, stop with `FRAGE:` to the maintainer (the ANNAHME of D §15).
+`parity.rig_interview` is this target's contract with the interview build's own rig. Write it in this task as `reference-rig/parity/rig_interview.py`: `start(out) -> server`, where `server` has `set_phase(value)` (value `pre`, `1`..`7` or `post`), `chat(text)`, `interview(on: bool)`, `stop()` and the attributes `group_url`, `monitor_url` and `ticker_url`. It wraps what that rig provides, namely its state list `pre, 1..7, post` and its 21 surfaces (M §3). Add it to the Files list and give it one test that `start` + `stop` leave no thread running. If that rig cannot boot the build in-process, stop with `FRAGE:` to the maintainer (the assumption of D §15).
 
 In `parity_plugin.py`, replace the placeholder class with `from parity.interview_target import InterviewTarget  # noqa: E402`.
 

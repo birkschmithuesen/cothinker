@@ -718,7 +718,7 @@ prompt, not visible behaviour", and "tests original-only content".
 | chain profiles | public | `docs/parity/chains.toml` |
 | original workshop target (wraps rig v2), original extractor | private instance repository | `reference-rig/parity/parity_plugin.py`, `original_target.py`, `extract_original.py` |
 | reference-run scenario, rig-content speech keys | private instance repository | `reference-rig/parity/scenarios/reference-run.toml` |
-| interview-theater target | private instance repository | `reference-rig/parity/interview_target.py` (boots that build through its own rig, found by path; ANNAHME, see §15) |
+| interview-theater target | private instance repository | `reference-rig/parity/interview_target.py` (boots that build through its own rig, found by path; an assumption, see §15) |
 | original snapshots, recorded runs, full reports, side-by-side images | private instance repository (not committed: outputs) | `<out>/` |
 
 The public repository runs and tests green without the private one: no
@@ -767,14 +767,14 @@ set. Exit codes: 0 ok, 1 differences or rule failures, 2 unavailable target
 or bad arguments. Browser tests use the repository's skip idiom
 (`surfaces/inscribe_production/tests/conftest.py:38-51`).
 
-## 15. Assumptions (ANNAHME) and open points
+## 15. Assumptions and open points
 
-- ANNAHME: the interview-theater original target lives in the private
+- Assumption: the interview-theater original target lives in the private
   instance repository next to rig v2 and boots that build through its own
   rig, found by path. D2 puts "everything that imports or boots the original
   build" there; that rig is today a local branch of the interview-theater
   build. If the maintainer wants it elsewhere, only the plugin path changes.
-- ANNAHME: Part C reproduces the whole recorded run (63 checkpoints). Only
+- Assumption: Part C reproduces the whole recorded run (63 checkpoints). Only
   the prefix `0`..`0b` is measured. If later cues need a tolerance beyond
   T1..T5, Part C adds it with its measurement, and the maintainer sees it in
   the PR.
