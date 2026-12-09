@@ -118,9 +118,9 @@ note = "ported; comments with internal references dropped, instance wording move
 
 [[file]]
 path = "surfaces/external_display/static/room-grid.js"
-sha256 = "17c6b7d4b16cf90eca15b2ccb68127a20e5c2d4f61eb012f55abfecd37c81916"
+sha256 = "0ebc31c41d356d9fc8361175faecba794cfed97c6389d9750aa898ae775dc760"
 reviewed = true
-note = "ported; comments with internal references dropped, instance wording moved to content"
+note = "ported; comments with internal references dropped, instance wording moved to content; metres span the last segment, no strip shift (#382)"
 
 [[file]]
 path = "surfaces/external_display/static/room-look-apply.js"
@@ -148,9 +148,15 @@ note = "ported; comments with internal references dropped, instance wording move
 
 [[file]]
 path = "surfaces/external_display/static/wall-config.js"
-sha256 = "1fe5c6064560eb27f70464e3269b1b60757433390d53fce2a10f4ae49dfb45f5"
+sha256 = "b2e7da0efb830d7aec2a513278fa8d6e6151d361a6e0d253cd4043fbbefc5e09"
 reviewed = true
-note = "ported; comments with internal references dropped, instance wording moved to content"
+note = "ported; comments with internal references dropped, instance wording moved to content; metres span the last segment, no strip shift (#382)"
+
+[[file]]
+path = "surfaces/external_display/static/wall-metres.js"
+sha256 = "4d4e616696c46c218d93942395e7708ff7a34d02be3f3dedbc1acb2513397de7"
+reviewed = true
+note = "metres onto segment pixels as the previous wall-config.js did by hand: a wall's metres span its last segment; computed from the layout the pages receive"
 
 [[file]]
 path = "surfaces/external_display/static/wall-hint-fit.js"
@@ -220,9 +226,9 @@ note = "ported; comments with internal references dropped, instance wording move
 
 [[file]]
 path = "surfaces/external_display/static/page-layout.js"
-sha256 = "d8c2f84c30d29736096cdd161d766d9980f75887385f6336af28d488bc6658f0"
+sha256 = "c247e91939b186207184d845b33d556484c84ce98961fd3585aea22add4b689d"
 reviewed = true
-note = "new, not ported: fetches the room's layout from /wall/layout.json once so no page keeps room geometry of its own"
+note = "new, not ported: fetches the room's layout from /wall/layout.json once so no page keeps room geometry of its own; metres span the last segment, no strip shift (#382)"
 
 [[file]]
 path = "surfaces/external_display/static/token-colors.js"

@@ -1,7 +1,8 @@
 // CoThinker — surfaces/external_display. Copyright (C) 2026 Birk Schmithuesen — AGPL-3.0-only.
-import { separatorPositions, phaseTimerBoxes, wifiQrBoxes, doorStairBoxes } from "./wall-separators.js";
+import { separatorPositions } from "./wall-separators.js";
 import { MOTION_MS } from "./motion-values.js";
-import { LAYOUT, PX_PER_M, PHYSICAL, WALLS as LAYOUT_WALLS, segmentsM, zoneShifted } from "./page-layout.js";
+import { LAYOUT, PX_PER_M, WALLS as LAYOUT_WALLS } from "./page-layout.js";
+import { wallBoxes, WIFI_QR_SIZE_M as QR_M, GOODBYE_QR_GAP_M as QR_GAP_M } from "./wall-metres.js";
 
 export const WALLS = LAYOUT_WALLS;
 export const TOP_ALIGN_WALLS = true;
@@ -10,49 +11,22 @@ export const REFERENCE_W = WALLS.reduce((sum, w) => sum + w.width, 0);
 export const REFERENCE_H = Math.max(...WALLS.map((w) => w.height));
 export const SEPARATOR_X = separatorPositions(WALLS);
 
-// Every metres table below comes from the layout; a physical wall is keyed by its last segment.
-const ALL_M = segmentsM();
-const END_WALLS = LAYOUT.timer.walls.filter((name) => ALL_M[name]);
+// Every metres table below comes from the layout; a physical wall is keyed by its last
+// segment and its metres span that segment (wall-metres.js).
+const BOXES = wallBoxes(LAYOUT);
 
-export const TIMER_WALLS_M = Object.fromEntries(
-  END_WALLS.map((name) => [name, { width: ALL_M[name].width, height: ALL_M[name].height }]));
-export const TIMER_LAYOUT = {
-  positions: Object.fromEntries(END_WALLS.map((name) => {
-    const pos = LAYOUT.timer.positions[name];
-    return [name, { s: pos.s - ALL_M[name].shiftM, t: pos.t }];
-  })),
-  ring_radius: 0.14,
-  digits_height: 0.22,
-  max_height: 0.30,
-};
-export const TIMER_BOXES = phaseTimerBoxes(WALLS, TIMER_WALLS_M, TIMER_LAYOUT);
-
-// The QR plate on each end wall: centred on the wall; the second end wall's sits just under
-// the hint line.
-export const WIFI_WALLS_M = Object.fromEntries(END_WALLS.map((name, i) => {
-  const m = ALL_M[name];
-  const plate = { width: m.width, height: m.height,
-                  centerS: PHYSICAL[m.wall].width_m / 2 - m.shiftM };
-  return [name, i === 0 ? plate : { ...plate, centerT: LAYOUT.hint_t_m + 0.075, sizeM: 0.9 }];
-}));
-export const WALL_SIZES_M = ALL_M;
-export const WIFI_QR_SIZE_M = 1.2;
-export const WIFI_QR_BOXES = wifiQrBoxes(WALLS, WIFI_WALLS_M, WIFI_QR_SIZE_M);
+export const TIMER_WALLS_M = BOXES.timerWallsM;
+export const TIMER_LAYOUT = BOXES.timerLayout;
+export const TIMER_BOXES = BOXES.timerBoxes;
+export const WIFI_WALLS_M = BOXES.wifiWallsM;
+export const WALL_SIZES_M = BOXES.allM;
+export const WIFI_QR_SIZE_M = QR_M;
+export const WIFI_QR_BOXES = BOXES.wifiBoxes;
 
 export const GOODBYE_QR_START_S_M_DEFAULT = 1.4;
-export const GOODBYE_QR_GAP_M = 0.1;
-export function goodbyeQrCentresS(startS) {
-  const half = WIFI_QR_SIZE_M / 2;
-  return [startS + half, startS + WIFI_QR_SIZE_M + GOODBYE_QR_GAP_M + half];
-}
-export function goodbyeQrBoxes(startS) {
-  const first = END_WALLS[0];
-  if (!first) return [];
-  const shiftM = ALL_M[first].shiftM;
-  return goodbyeQrCentresS(startS).map((centerS) =>
-    wifiQrBoxes(WALLS, { [first]: { ...WIFI_WALLS_M[first], centerS: centerS - shiftM } },
-                WIFI_QR_SIZE_M)[0]);
-}
+export const GOODBYE_QR_GAP_M = QR_GAP_M;
+export const goodbyeQrCentresS = BOXES.goodbyeQrCentresS;
+export const goodbyeQrBoxes = BOXES.goodbyeQrBoxes;
 export const NEWSLETTER_QR_FRONT_S_M = goodbyeQrCentresS(GOODBYE_QR_START_S_M_DEFAULT);
 
 export function termGrowthExtraPx(weight, cfg) {
@@ -63,12 +37,8 @@ export function termGrowthExtraPx(weight, cfg) {
 export const GOODBYE_QR_ITEMS = LAYOUT.goodbye_items;
 export const GOODBYE_QR_BOXES = goodbyeQrBoxes(GOODBYE_QR_START_S_M_DEFAULT);
 
-export const OBSTACLE_WALLS_M = Object.fromEntries(
-  Object.entries(segmentsM((wall, p) => ({ door: zoneShifted(p.door, p.shift_m),
-                                           stairs: zoneShifted(p.stairs, p.shift_m) })))
-    .filter(([, m]) => m.door || m.stairs)
-    .map(([name, m]) => [name, { width: m.width, door: m.door, stairs: m.stairs }]));
-export const OBSTACLE_BOXES = doorStairBoxes(WALLS, OBSTACLE_WALLS_M);
+export const OBSTACLE_WALLS_M = BOXES.obstacleWallsM;
+export const OBSTACLE_BOXES = BOXES.obstacleBoxes;
 
 export const WIFI_QR_TEXT = "";
 
