@@ -14,7 +14,7 @@ The page the seat phone's "record your feedback" link opens: Speak, Done, Saved 
 - `tokens.css` is generated: `python3 -m surfaces.design.build --out-dir surfaces/feedback_recorder`.
 - Design gate page: `python -m surfaces.feedback_recorder.build_states`, listed in `states.toml`.
 
-## Governing ADRs
+## Governing ADR
 
 [0023](../../docs/adr/0023-design-tokens.md) (design tokens), [0033](../../docs/adr/0033-dark-default-look-light-theme.md) (dark default look, light theme) and 0035 (guest view and feedback paths).
 
