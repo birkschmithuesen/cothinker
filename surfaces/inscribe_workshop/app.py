@@ -170,8 +170,11 @@ def create_app(room: Room, *, static_dir: Path = STATIC_DIR, skin_dir: Path = SK
         return desk_page(nn, request)
 
     if room.display is not None:          # wall, floor and room, next to the phone app
+        icons = (room.instance.root / "content" / "external-display" / "icons"
+                 if room.instance is not None else None)
         app.include_router(create_display_router(
-            room.display, token=room.token or room.secret, instance=room.instance))
+            room.display, token=room.token or room.secret, instance=room.instance,
+            icons_dir=icons))
 
     @app.get("/s/{code}/{tok8}")
     def short_link(code: str, tok8: str) -> Response:

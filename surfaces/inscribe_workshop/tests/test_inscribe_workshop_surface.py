@@ -829,3 +829,17 @@ def test_interview_round_turn_intent_reaches_table_wire():
     seats = ViewIntent(id="seats", block="interview-round", kind="status",
                        audience="room", payload={"connected": []})
     assert table.on_intent(seats) == []
+
+
+def test_floor_serves_the_instance_object_icons(tmp_path):
+    """The mounted display router gets the instance's `external-display/icons`, like the
+    standalone display's launcher does; without it the seat marker stays plain and the router
+    logs every shipped icon as missing."""
+    from shared.instance import load as load_instance
+    fixture = Path(__file__).resolve().parents[3] / "tests" / "fixtures" / "external_display_symbols"
+    logged: list[str] = []
+    room = Room(template=load_template(TEMPLATE, "workshop"), run_dir=tmp_path,
+                tables=("01", "02"), secret=SECRET, base_url=BASE_URL,
+                instance=load_instance(fixture), log=logged.append)
+    client = TestClient(create_app(room))
+    assert client.get("/floor/static/icons/icon-object-0.svg").status_code == 200
