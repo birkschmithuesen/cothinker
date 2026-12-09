@@ -92,7 +92,7 @@ def relativize(state_id: str, html: str) -> str:
         return f'{m["attr"]}{"../../../" if name == "tokens.css" else "../../"}{name}"'
 
     html = ASSET.sub(asset, html)
-    return POSTER.sub(lambda m: f'{m["attr"]}../../../fixtures/posters/poster-{m["nn"]}.png"', html)
+    return POSTER.sub(lambda m: f'{m["attr"]}../poster-{m["nn"]}.png"', html)
 
 
 def main() -> None:
