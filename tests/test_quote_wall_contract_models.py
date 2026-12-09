@@ -56,3 +56,14 @@ def test_fixture_mode_serves_the_quote_wall_snapshot():
 
 def test_the_committed_specs_match_the_models():
     assert check_specs() == []
+
+
+from surfaces.contract.generate_spec import QUOTE_WALL_OPENAPI_PATH, generate_quote_wall_openapi  # noqa: E402
+
+
+def test_the_quote_wall_document_names_every_page_route():
+    paths = set(generate_quote_wall_openapi()["paths"])
+    assert {"/station/actions", "/station/health", "/station/contributions/{cid}/chunks/{seq}",
+            "/station/contributions/{cid}/complete", "/curation/api/items",
+            "/curation/api/items/{item_id}/active", "/feed/v1/quotes"} <= paths
+    assert QUOTE_WALL_OPENAPI_PATH.name == "quote-wall.openapi.json"
