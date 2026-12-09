@@ -227,6 +227,7 @@ class GroupProgress:
     phase_changes: list
     tool_calls: list
     bot: dict
+    recording: bool = False
 
 
 def room_intents(group) -> list[ViewIntent]:
@@ -258,4 +259,5 @@ def group_progress(group, language: str = "en") -> GroupProgress:
         interviews=interviews_of(intents), terms=terms_of(intents), questions=questions_of(intents),
         phase_changes=changes, tool_calls=calls,
         bot={"role": AGENT_ROLE, "model": _model(group),
-             "last_change": changes[0]["at"] if changes else None})
+             "last_change": changes[0]["at"] if changes else None},
+        recording=is_recording(intents))

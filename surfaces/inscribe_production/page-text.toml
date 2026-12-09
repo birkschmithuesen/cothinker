@@ -263,6 +263,7 @@ last_update = "Letztes Update: {time} Uhr ({age})"
 just_now = "gerade eben"
 minutes_ago = "vor {minutes} min"
 no_time = "—"
+interview_mode = "Interviewmodus"
 
 [en.chat]
 title = "Chat with the theatre bot"
@@ -513,3 +514,4 @@ last_update = "Last update: {time} ({age})"
 just_now = "just now"
 minutes_ago = "{minutes} min ago"
 no_time = "—"
+interview_mode = "Interview mode"

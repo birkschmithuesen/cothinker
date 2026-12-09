@@ -149,8 +149,9 @@ def _card(p: GroupProgress, text: Mapping[str, str], workbench: Mapping[str, str
            f'<ul class="monitor-phase-changes">{changes}</ul>'
            f'<ul class="monitor-tool-calls">{calls}</ul></details>')
     act = text["act"].format(number=p.number, total=p.total, name=p.phase_name)
+    badge = f'<span class="monitor-badge">{e(text["interview_mode"])}</span>' if p.recording else ""
     return (f'<li class="monitor-card" data-group="{e(p.group_id, quote=True)}" data-act="{p.number}">'
-            f"<h2>{e(p.group_id)}</h2>"
+            f'<div class="monitor-head"><h2>{e(p.group_id)}</h2>{badge}</div>'
             f'<p class="monitor-act">{e(act)}</p>'
             f"{_bar(p)}{''.join(sections)}{log}</li>")
 

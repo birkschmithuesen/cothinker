@@ -82,3 +82,22 @@ def test_german_as_of_keeps_the_original_separator():
     as_of = dashboard._date_time_text(NOW, DE["date_time"])
     body = dashboard.monitor_html([_progress()], DE, as_of, language="de")
     assert "Stand 07.12.2026 14:05 · " in body
+
+
+def test_interview_mode_badge_while_recording():
+    body = _html(_progress(recording=True))
+    assert ('<div class="monitor-head"><h2>group-a</h2>'
+            '<span class="monitor-badge">Interview mode</span></div>') in body
+
+
+def test_no_badge_otherwise():
+    assert '<span class="monitor-badge">' not in _html(_progress())
+
+
+def test_recording_is_read_from_the_board(make_host):
+    host = make_host()
+    group = host.start_group("group-a", "tok-a", language="en")
+    group.runtime.intents.put(ViewIntent(id="interview-round:status", block="interview-round",
+                                         kind="status", audience="room",
+                                         payload={"interview:recording": True}))
+    assert '<span class="monitor-badge">Interview mode</span>' in _page(host)
