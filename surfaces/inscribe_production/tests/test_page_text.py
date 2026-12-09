@@ -27,6 +27,7 @@ SAME_IN_BOTH = {
     ("js_effects", "naechste_phase"), ("workbench", "interview_fallback"),
     ("monitor", "ticker_link"), ("monitor", "phase_change"), ("monitor", "tool_ok"),
     ("monitor", "no_time"), ("monitor", "title"), ("monitor", "ticker_title"),
+    ("monitor", "log"),
 }
 GERMAN = re.compile(r"Zuh(oe|ö)ren|H(oe|ö)rt|Beenden|aufnehmen|Handy|bitte|nicht|noch|Gruppe|Seite|Rueckgaengig|Abkürzung|Schließen")
 

@@ -65,3 +65,20 @@ def test_no_groups_uses_the_original_sentence_and_keeps_the_bot_table(make_host)
 
 def test_root_answers_404(make_host):
     assert TestClient(dashboard.create_app(make_host())).get("/").status_code == 404
+
+
+DE = page.page_text("de")["monitor"]
+
+
+def test_german_words_are_the_original_ones():
+    assert DE["heading"] == "Arbeitsstand aller Gruppen"
+    assert DE["act"] == "Phase {number}/{total} · {name}"
+    assert DE["nothing_yet"] == "Noch nichts festgelegt."
+    assert DE["log"] == "Log"
+    assert DE["last_update"] == "Letztes Update: {time} Uhr ({age})"
+
+
+def test_german_as_of_keeps_the_original_separator():
+    as_of = dashboard._date_time_text(NOW, DE["date_time"])
+    body = dashboard.monitor_html([_progress()], DE, as_of, language="de")
+    assert "Stand 07.12.2026 14:05 · " in body
