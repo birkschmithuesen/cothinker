@@ -1,0 +1,11 @@
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; padding: var(--ct-space-16); background: var(--ct-surface); color: var(--ct-ink);
+  font-family: var(--ct-font-sans); font-size: var(--ct-size-sm); line-height: 1.4; text-align: center; }
+button { font: inherit; font-size: var(--ct-size-lg); min-height: 5.5rem; min-width: 2.75rem; width: 100%;
+  margin: var(--ct-space-12) 0; }
+#info { font-size: var(--ct-size-md); margin: var(--ct-space-8) 0 var(--ct-space-24); }
+#status { min-height: 1.4em; margin: var(--ct-space-8) 0; }
+#saved { font-size: var(--ct-size-sm); color: var(--ct-muted); }
+#retry { background: var(--ct-danger); color: var(--ct-surface); }
+#wake-video { position: fixed; bottom: 0; right: 0; width: 1px; height: 1px; opacity: .01; pointer-events: none; }
+[hidden] { display: none !important; }
