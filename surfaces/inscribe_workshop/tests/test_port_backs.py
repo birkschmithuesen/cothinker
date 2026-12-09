@@ -1,0 +1,53 @@
+"""One test per port-back of issue #383 (measurements L-n). Each names the mutant it kills."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from shared import instance as instance_mod
+from shared.surface import UserAction, ViewIntent
+from shared.templates import load_template
+from surfaces.inscribe_workshop.room import Connection, Room
+
+REPO = Path(__file__).resolve().parents[3]
+EXAMPLE = REPO / "instances" / "example-workshop"
+
+
+def room_at(tmp_path, phase: str, tables=("01",)) -> Room:
+    tpl = load_template(REPO / "templates" / "inscribe" / "template.toml", "workshop")
+    room = Room(template=tpl, run_dir=tmp_path, tables=list(tables),
+                instance=instance_mod.load(EXAMPLE), token="t", base_url="http://x",
+                log=lambda line: None, clock=lambda: 1700000000.0)
+    room.start()
+    ids = [p.id for p in tpl.phases]
+    for step in ids[1:ids.index(phase) + 1]:
+        room.advance(step, "test")
+    return room
+
+
+def seat_socket(room: Room, seat: int, nn: str = "01") -> list[dict]:
+    sent: list[dict] = []
+    conn = Connection(lambda data: sent.append(json.loads(data)) or True)
+    room.table(nn).connect(conn)
+    room.table(nn).on_text(conn, json.dumps({"type": "hello", "seat": seat, "device": f"d{seat}"}))
+    return sent
+
+
+def of(sent: list[dict], typ: str) -> list[dict]:
+    return [m for m in sent if m["type"] == typ]
+
+
+def test_l3_a_final_reaches_every_phone_as_the_live_transcript(tmp_path):
+    # kills the mutant "feed_final only dispatches to blocks" (today's code)
+    room = room_at(tmp_path, "3")
+    try:
+        sent = seat_socket(room, 1)
+        room.feed_final("01", {"speaker": "01:P2", "text": "the bridge is gone", "turn_id": "t9"})
+        words = of(sent, "words")
+        assert words and {k: words[-1][k] for k in ("person", "text", "final", "filtered", "utt_id")} == {
+            "person": "P2", "text": "the bridge is gone", "final": True, "filtered": False, "utt_id": "t9"}
+        assert of(sent, "words_confirmed")[-1]["text"] == "the bridge is gone"
+        room.feed_final("01", {"speaker": "P2", "text": "   "})
+        assert len(of(sent, "words")) == 1                      # a blank final sends nothing
+    finally:
+        room.stop()

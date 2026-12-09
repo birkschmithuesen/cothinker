@@ -89,6 +89,8 @@ class Table:
         self._replay: dict[str, dict] = {}
         self._conns: list[Connection] = []
         self._seq = 0
+        self._utt = 0                                 # live-transcript utterance counter
+        self.intro_words: dict[str, int] = {}         # words per person in the intro round (desk)
         self.desk_conns: list[Connection] = []      # sockets whose hello said `client: desk`
         self.phase_t0_ms = room.wall_ms()           # when the table last entered a step
         self.seats = SeatState(roles=load_seat_roles(room.instance, language),
@@ -130,6 +132,23 @@ class Table:
                 self._emit_seats(None)
 
     # --- sending -------------------------------------------------------------
+    def relay_final(self, final: Mapping) -> None:
+        speaker, text = final.get("speaker"), str(final.get("text") or "").strip()
+        if not isinstance(speaker, str) or not text:
+            return
+        person = speaker.split(":")[-1]
+        turn_id = final.get("turn_id")
+        with self._lock:
+            self._utt += 1
+            utt = turn_id if isinstance(turn_id, str) else f"{self.nn}-u{self._utt}"
+            intro = self._replay.get("vorstellen_live") or {}
+            if intro.get("speaking") == person:
+                self.intro_words[person] = self.intro_words.get(person, 0) + len(text.split())
+        cause = self.room.current_cause()
+        self.emit("words", {"person": person, "text": text, "final": True, "filtered": False,
+                            "utt_id": utt}, cause=cause)
+        self.emit("words_confirmed", {"person": person, "text": text, "utt_id": utt}, cause=cause)
+
     def emit(self, typ: str, payload: dict, *, cause: str | None = None) -> None:
         """Broadcast to every socket; one `seq` per table, taken under the lock."""
         dead: list[Connection] = []
@@ -573,12 +592,15 @@ class Room:
 
     # --- speech --------------------------------------------------------------
     def feed_final(self, nn: str, final: Mapping) -> None:
-        """The one entry point for recognised speech: raw transcript first, then blocks."""
+        """The one entry point for recognised speech: raw transcript first, then the live
+        transcript relay to the table's sockets (the previous implementation's `words` /
+        `words_confirmed`), then blocks."""
         table = self.table(nn)
         line = (json.dumps(dict(final), ensure_ascii=False) + "\n").encode("utf-8")
         with open(table.dir / "raw.jsonl", "ab") as f:
             f.write(line)
             f.flush()
+        table.relay_final(final)
         table.runtime.dispatch("utterance", {k: final.get(k) for k in UTTERANCE_KEYS})
 
     def speak_tap(self, nn: str, seat: int, kind: str, cause: str | None = None) -> None:

@@ -403,8 +403,13 @@ def test_capture_bullets_block_output_reaches_the_phone(tmp_path):
     sent: list[str] = []
     room.table("01").connect(Connection(lambda data: sent.append(data) or True))
     room.feed_final("01", {"text": "I want three-week rehearsals", "speaker": "P1"})
-    assert len(sent) == 1
-    line = json.loads(sent[0])
+    # issue #383 (L-3): the final is relayed as the live transcript (`words`, `words_confirmed`)
+    # before the block's bullets frame, as the previous implementation sent `words` first
+    types = [json.loads(s)["type"] for s in sent]
+    assert types.index("words") < types.index("bullets_live")
+    bullets = [json.loads(s) for s in sent if json.loads(s)["type"] == "bullets_live"]
+    assert len(bullets) == 1
+    line = bullets[0]
     assert line["type"] == "bullets_live"
     assert line["answer_id"] == "answer-1"
     assert line["person"] == "P1"
