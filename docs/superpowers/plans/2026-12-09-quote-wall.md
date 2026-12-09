@@ -994,4 +994,884 @@ git commit -s -m "feat(quote-pick): the block, with model candidates, verificati
 
 Mutants killed: model candidates used unverified -> `test_a_paraphrase_from_the_model_is_dropped_and_logged`; fallback skipped when no candidate survives -> `test_without_a_valid_candidate_the_fallback_picks`; exception escapes on model failure -> `test_a_failing_model_is_logged_and_falls_back`; criteria not passed to the model -> `test_the_question_and_the_criteria_reach_the_model`; question/crew not carried -> `test_the_quote_carries_question_and_crew`; empty transcript sent to fallback -> `test_an_empty_transcript_gives_no_quote`; criteria defaulted in code -> `test_missing_criteria_refuse_to_start`.
 
+---
+
+## Chain B — results store, public feed, retention
+
+Branch `380-quote-wall-b-results-store`. PR body: `Part of #380`; names ADR
+0034 (proposed, its own PR) as the decision record. Depends on nothing.
+
+Interfaces (S§4.4-4.6): `shared.results_store.ResultsStore`, `iso_utc`;
+`shared.retention.is_due/purge/retention_loop`;
+`surfaces.quote_wall.feed.create_feed_router/create_feed_app`,
+`FEED_SCHEMA_VERSION = 1`; models `FeedQuote`, `QuoteFeed`.
+
+### Task B0: rebase and verify
+
+- [ ] **Step 1:** `git fetch origin` then `git rebase origin/main`.
+- [ ] **Step 2:** Verify: `shared/results_store.py`, `shared/retention.py`, `surfaces/quote_wall/feed.py` do not exist; `fastapi.middleware.cors.CORSMiddleware` is importable (`surfaces/contract/app.py:21`); `httpx` is in `surfaces/contract/requirements-test.txt` (TestClient). If `surfaces/quote_wall/__init__.py` already exists on main, it must equal the hotspot content of this plan byte for byte. On a mismatch: `FRAGE` in the PR.
+
+### Task B1: the results store
+
+**Files:**
+- Create: `shared/results_store.py`
+- Test: `tests/test_results_store.py`
+
+**Interfaces:**
+- Produces: `SCHEMA_VERSION = 1`; `iso_utc(at_ms: int) -> str` (`"YYYY-MM-DDTHH:MM:SSZ"`); `ResultsStore(path)` with `add_contribution(*, contribution_id, question_id, crew, transcript, late, at_ms)`, `publish(item) -> dict`, `set_active(item_id, active, at_ms) -> dict | None`, `get(item_id) -> dict | None`, `items(*, kind=None, active_only=False) -> list[dict]`. Item dict: `{id, kind, active: bool, published_at: int, changed_at: int, payload: dict}`.
+
+- [ ] **Step 1: Write the failing tests**
+
+```python
+# tests/test_results_store.py
+# CoThinker — tests for shared/results_store.py (issue #380)
+"""python3 -m pytest -q tests/test_results_store.py"""
+from __future__ import annotations
+
+import sqlite3
+
+from shared.results_store import ResultsStore, iso_utc
+
+
+def item(n: int, *, kind: str = "quote", at: int = 1000) -> dict:
+    return {"id": f"quote-c-{n}", "kind": kind, "active": True, "published_at": at,
+            "changed_at": at, "payload": {"quote": f"Quote {n}.", "crew": "Blue Herons"}}
+
+
+def test_a_published_item_reads_back_unchanged(tmp_path):
+    store = ResultsStore(tmp_path / "results.sqlite3")
+    store.publish(item(1))
+    assert store.get("quote-c-1") == item(1)
+
+
+def test_items_survive_a_restart(tmp_path):
+    ResultsStore(tmp_path / "results.sqlite3").publish(item(1))
+    assert ResultsStore(tmp_path / "results.sqlite3").get("quote-c-1") == item(1)
+
+
+def test_items_come_newest_first(tmp_path):
+    store = ResultsStore(tmp_path / "results.sqlite3")
+    store.publish(item(1, at=1000))
+    store.publish(item(2, at=3000))
+    store.publish(item(3, at=2000))
+    assert [i["id"] for i in store.items()] == ["quote-c-2", "quote-c-3", "quote-c-1"]
+
+
+def test_active_only_leaves_out_inactive_items(tmp_path):
+    store = ResultsStore(tmp_path / "results.sqlite3")
+    store.publish(item(1))
+    store.publish(item(2))
+    store.set_active("quote-c-1", False, 2000)
+    assert [i["id"] for i in store.items(active_only=True)] == ["quote-c-2"]
+
+
+def test_kind_filters_items(tmp_path):
+    store = ResultsStore(tmp_path / "results.sqlite3")
+    store.publish(item(1))
+    store.publish(item(2, kind="table"))
+    assert [i["id"] for i in store.items(kind="quote")] == ["quote-c-1"]
+
+
+def test_set_active_records_the_change_time(tmp_path):
+    store = ResultsStore(tmp_path / "results.sqlite3")
+    store.publish(item(1))
+    changed = store.set_active("quote-c-1", False, 5000)
+    assert (changed["active"], changed["changed_at"], changed["published_at"]) == (False, 5000, 1000)
+
+
+def test_set_active_can_reactivate(tmp_path):
+    store = ResultsStore(tmp_path / "results.sqlite3")
+    store.publish(item(1))
+    store.set_active("quote-c-1", False, 2000)
+    assert store.set_active("quote-c-1", True, 3000)["active"] is True
+
+
+def test_set_active_of_an_unknown_item_is_none(tmp_path):
+    assert ResultsStore(tmp_path / "results.sqlite3").set_active("nope", False, 1) is None
+
+
+def test_a_contribution_is_stored_with_its_transcript(tmp_path):
+    path = tmp_path / "results.sqlite3"
+    ResultsStore(path).add_contribution(contribution_id="c-1", question_id="q1", crew="Blue Herons",
+                                        transcript="We met here.", late=True, at_ms=1000)
+    with sqlite3.connect(path) as conn:
+        row = conn.execute("SELECT question_id, crew, transcript, late, at_ms FROM contributions").fetchone()
+    assert row == ("q1", "Blue Herons", "We met here.", 1, 1000)
+
+
+def test_the_schema_version_is_recorded(tmp_path):
+    path = tmp_path / "results.sqlite3"
+    ResultsStore(path)
+    with sqlite3.connect(path) as conn:
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == 1
+
+
+def test_iso_utc_formats_epoch_milliseconds():
+    assert iso_utc(1765280190000) == "2025-12-09T11:36:30Z"
+```
+
+(`1765280190000` ms is 2025-12-09 11:36:30 UTC; the value is a fixed example, not "today".)
+
+- [ ] **Step 2: Run to see it fail**
+
+Run: `python3 -m pytest -q tests/test_results_store.py`
+Expected: `ModuleNotFoundError: No module named 'shared.results_store'`.
+
+- [ ] **Step 3: Implement**
+
+```python
+# shared/results_store.py
+# CoThinker — shared/results_store.py: durable per-instance store of published items (issue #380)
+"""One SQLite file per instance data dir (ADR 0034, design spec Q14).
+
+`items` holds published items `{id, kind, active, published_at, changed_at,
+payload}`; `contributions` holds each contribution's transcript and crew
+name. One connection per call (thread-safe without a pool), WAL so the feed
+can read while the release block writes. Never holds audio."""
+from __future__ import annotations
+
+import json
+import sqlite3
+from contextlib import contextmanager
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Iterator, Mapping, Optional
+
+SCHEMA_VERSION = 1
+_SCHEMA = """
+CREATE TABLE IF NOT EXISTS items (
+    id TEXT PRIMARY KEY, kind TEXT NOT NULL, active INTEGER NOT NULL,
+    published_at INTEGER NOT NULL, changed_at INTEGER NOT NULL, payload TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS contributions (
+    contribution_id TEXT PRIMARY KEY, question_id TEXT NOT NULL, crew TEXT NOT NULL,
+    transcript TEXT NOT NULL, late INTEGER NOT NULL, at_ms INTEGER NOT NULL);
+"""
+_COLUMNS = "id, kind, active, published_at, changed_at, payload"
+
+
+def iso_utc(at_ms: int) -> str:
+    return datetime.fromtimestamp(at_ms / 1000, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _item(row: tuple) -> dict:
+    item_id, kind, active, published_at, changed_at, payload = row
+    return {"id": item_id, "kind": kind, "active": bool(active), "published_at": published_at,
+            "changed_at": changed_at, "payload": json.loads(payload)}
+
+
+class ResultsStore:
+    def __init__(self, path: Path) -> None:
+        self.path = Path(path)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with self._connect() as conn:
+            conn.executescript(_SCHEMA)
+            conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+
+    @contextmanager
+    def _connect(self) -> Iterator[sqlite3.Connection]:
+        conn = sqlite3.connect(self.path, timeout=5.0)
+        try:
+            conn.execute("PRAGMA journal_mode=WAL")
+            with conn:
+                yield conn
+        finally:
+            conn.close()
+
+    def add_contribution(self, *, contribution_id: str, question_id: str, crew: str,
+                         transcript: str, late: bool, at_ms: int) -> None:
+        with self._connect() as conn:
+            conn.execute("INSERT OR REPLACE INTO contributions VALUES (?, ?, ?, ?, ?, ?)",
+                         (contribution_id, question_id, crew, transcript, int(late), at_ms))
+
+    def publish(self, item: Mapping) -> dict:
+        with self._connect() as conn:
+            conn.execute(f"INSERT OR REPLACE INTO items ({_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?)",
+                         (item["id"], item["kind"], int(bool(item["active"])), item["published_at"],
+                          item["changed_at"], json.dumps(item["payload"], ensure_ascii=False)))
+        return self.get(item["id"])
+
+    def set_active(self, item_id: str, active: bool, at_ms: int) -> Optional[dict]:
+        with self._connect() as conn:
+            cur = conn.execute("UPDATE items SET active = ?, changed_at = ? WHERE id = ?",
+                               (int(active), at_ms, item_id))
+        return self.get(item_id) if cur.rowcount else None
+
+    def get(self, item_id: str) -> Optional[dict]:
+        with self._connect() as conn:
+            row = conn.execute(f"SELECT {_COLUMNS} FROM items WHERE id = ?", (item_id,)).fetchone()
+        return _item(row) if row else None
+
+    def items(self, *, kind: Optional[str] = None, active_only: bool = False) -> list[dict]:
+        where, args = [], []
+        if kind is not None:
+            where.append("kind = ?")
+            args.append(kind)
+        if active_only:
+            where.append("active = 1")
+        sql = f"SELECT {_COLUMNS} FROM items"
+        if where:
+            sql += " WHERE " + " AND ".join(where)
+        sql += " ORDER BY published_at DESC, id DESC"
+        with self._connect() as conn:
+            return [_item(r) for r in conn.execute(sql, args).fetchall()]
+```
+
+- [ ] **Step 4: Run to see it pass**
+
+Run: `python3 -m pytest -q tests/test_results_store.py`
+Expected: `11 passed`.
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add shared/results_store.py tests/test_results_store.py
+git commit -s -m "feat(results-store): durable per-instance SQLite store of published items"
+```
+
+Mutants killed: no persistence (in-memory dict) -> `test_items_survive_a_restart`; inactive items leak (`active_only` ignored) -> `test_active_only_leaves_out_inactive_items`; order ascending -> `test_items_come_newest_first`; `changed_at` not updated -> `test_set_active_records_the_change_time`; deactivation one-way -> `test_set_active_can_reactivate`; transcript not stored -> `test_a_contribution_is_stored_with_its_transcript`.
+
+### Task B2: retention
+
+**Files:**
+- Create: `shared/retention.py`
+- Test: `tests/test_retention.py`
+
+**Interfaces:**
+- Produces: `is_due(delete_after: date | None, today: date) -> bool`; `purge(data_dir: Path) -> int`; `async retention_loop(data_dir, delete_after, *, today, on_purged, interval_s=600.0, sleep=asyncio.sleep) -> None` (returns at once when `delete_after` is `None`).
+
+- [ ] **Step 1: Write the failing tests**
+
+```python
+# tests/test_retention.py
+# CoThinker — tests for shared/retention.py: the delete_after job (issue #380)
+"""python3 -m pytest -q tests/test_retention.py"""
+from __future__ import annotations
+
+import asyncio
+from datetime import date
+
+from shared.retention import is_due, purge, retention_loop
+
+DAY = date(2027, 1, 31)
+
+
+def fill(data_dir):
+    (data_dir / "results.sqlite3").write_text("x")
+    (data_dir / "station" / ".blocks").mkdir(parents=True)
+    (data_dir / "station" / ".blocks" / "state.json").write_text("{}")
+
+
+def test_not_due_the_day_before():
+    assert is_due(DAY, date(2027, 1, 30)) is False
+
+
+def test_due_on_the_day():
+    assert is_due(DAY, DAY) is True
+
+
+def test_due_after_the_day():
+    assert is_due(DAY, date(2027, 2, 1)) is True
+
+
+def test_never_due_without_a_date():
+    assert is_due(None, date(2099, 1, 1)) is False
+
+
+def test_purge_empties_the_data_dir_but_keeps_it(tmp_path):
+    fill(tmp_path)
+    purge(tmp_path)
+    assert tmp_path.is_dir() and list(tmp_path.iterdir()) == []
+
+
+def test_purge_counts_the_top_level_entries(tmp_path):
+    fill(tmp_path)
+    assert purge(tmp_path) == 2
+
+
+def run_loop(data_dir, days, delete_after=DAY):
+    """Drives the loop with a fake clock: each sleep moves to the next day."""
+    calls, state = [], {"days": list(days)}
+
+    async def sleep(_s):
+        calls.append(sorted(p.name for p in data_dir.iterdir()))
+        state["days"].pop(0)
+
+    purged = []
+    asyncio.run(retention_loop(data_dir, delete_after, today=lambda: state["days"][0],
+                               on_purged=lambda: purged.append(True), sleep=sleep))
+    return calls, purged
+
+
+def test_the_loop_keeps_data_before_the_date(tmp_path):
+    fill(tmp_path)
+    calls, _ = run_loop(tmp_path, [date(2027, 1, 29), date(2027, 1, 30), DAY])
+    assert calls == [["results.sqlite3", "station"], ["results.sqlite3", "station"]]
+
+
+def test_the_loop_purges_on_the_date(tmp_path):
+    fill(tmp_path)
+    run_loop(tmp_path, [date(2027, 1, 30), DAY])
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_the_loop_reports_the_purge_once(tmp_path):
+    fill(tmp_path)
+    _, purged = run_loop(tmp_path, [DAY])
+    assert purged == [True]
+
+
+def test_the_loop_without_a_date_never_purges(tmp_path):
+    fill(tmp_path)
+    run_loop(tmp_path, [date(2099, 1, 1)], delete_after=None)
+    assert (tmp_path / "results.sqlite3").exists()
+```
+
+- [ ] **Step 2: Run to see it fail**
+
+Run: `python3 -m pytest -q tests/test_retention.py`
+Expected: `ModuleNotFoundError: No module named 'shared.retention'`.
+
+- [ ] **Step 3: Implement**
+
+```python
+# shared/retention.py
+# CoThinker — shared/retention.py: delete all instance data on its delete_after date (issue #380)
+"""The retention job (design spec Q23). `today` is the instance-local date the
+host passes in; the job checks at once and then every `interval_s`, and on or
+after `delete_after` deletes every entry inside the data dir, once."""
+from __future__ import annotations
+
+import asyncio
+import shutil
+from datetime import date
+from pathlib import Path
+from typing import Awaitable, Callable, Optional
+
+
+def is_due(delete_after: Optional[date], today: date) -> bool:
+    return delete_after is not None and today >= delete_after
+
+
+def purge(data_dir: Path) -> int:
+    count = 0
+    for entry in Path(data_dir).iterdir():
+        if entry.is_dir() and not entry.is_symlink():
+            shutil.rmtree(entry)
+        else:
+            entry.unlink()
+        count += 1
+    return count
+
+
+async def retention_loop(data_dir: Path, delete_after: Optional[date], *,
+                         today: Callable[[], date], on_purged: Callable[[], None],
+                         interval_s: float = 600.0,
+                         sleep: Callable[[float], Awaitable[None]] = asyncio.sleep) -> None:
+    if delete_after is None:
+        return
+    while not is_due(delete_after, today()):
+        await sleep(interval_s)
+    purge(Path(data_dir))
+    on_purged()
+```
+
+- [ ] **Step 4: Run to see it pass**
+
+Run: `python3 -m pytest -q tests/test_retention.py`
+Expected: `10 passed`.
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add shared/retention.py tests/test_retention.py
+git commit -s -m "feat(retention): delete all instance data on the delete_after date"
+```
+
+Mutants killed: `>=` -> `>` (deletes a day late) -> `test_due_on_the_day`; `>=` -> `>=` of the day before / `today + 1` (deletes early) -> `test_not_due_the_day_before` and `test_the_loop_keeps_data_before_the_date`; loop never purges -> `test_the_loop_purges_on_the_date`; `on_purged` not called or called per check -> `test_the_loop_reports_the_purge_once`; purge deletes the data dir itself -> `test_purge_empties_the_data_dir_but_keeps_it`; `None` treated as due -> `test_never_due_without_a_date`.
+
+### Task B3: the public feed
+
+**Files:**
+- Create: `surfaces/contract/quote_feed.py`, `surfaces/quote_wall/__init__.py` (hotspot content, see "Hotspots"), `surfaces/quote_wall/feed.py`
+- Test: `surfaces/quote_wall/tests/test_feed.py`
+
+**Interfaces:**
+- Consumes: `ResultsStore.items(kind="quote", active_only=True)`, `iso_utc` (B1).
+- Produces: `FEED_SCHEMA_VERSION = 1`; `create_feed_router(store, *, clock=time.time) -> APIRouter` (`GET /v1/quotes`); `create_feed_app(store, cors_origins, *, clock=time.time) -> FastAPI`; models `FeedQuote{id, quote, question_id, question, crew, published_at}`, `QuoteFeed{schema_version: Literal[1], generated_at, quotes}`.
+
+- [ ] **Step 1: Write the failing tests**
+
+```python
+# surfaces/quote_wall/tests/test_feed.py
+# CoThinker — level-1 tests for the public quote feed (issue #380)
+"""python3 -m pytest -q surfaces/quote_wall/tests/test_feed.py"""
+from __future__ import annotations
+
+from fastapi.testclient import TestClient
+
+from shared.results_store import ResultsStore
+from surfaces.quote_wall.feed import create_feed_app
+
+ALLOWED = "https://www.example.org"
+
+
+def quote_item(n: int, at: int = 1765280190000) -> dict:
+    return {"id": f"quote-c-{n}", "kind": "quote", "active": True, "published_at": at, "changed_at": at,
+            "payload": {"quote": f"Quote number {n} stays here.", "question_id": "q1",
+                        "question": "What should this place keep?", "crew": "Blue Herons",
+                        "contribution_id": f"c-{n}", "span": {"start": 0, "end": 10}, "language": "en"}}
+
+
+def client(tmp_path, origins=(ALLOWED,)):
+    store = ResultsStore(tmp_path / "results.sqlite3")
+    return store, TestClient(create_feed_app(store, list(origins), clock=lambda: 1765280200.0))
+
+
+def test_the_feed_carries_its_schema_version(tmp_path):
+    _, c = client(tmp_path)
+    assert c.get("/v1/quotes").json()["schema_version"] == 1
+
+
+def test_the_feed_lists_an_active_quote(tmp_path):
+    store, c = client(tmp_path)
+    store.publish(quote_item(1))
+    assert c.get("/v1/quotes").json()["quotes"] == [{
+        "id": "quote-c-1", "quote": "Quote number 1 stays here.", "question_id": "q1",
+        "question": "What should this place keep?", "crew": "Blue Herons",
+        "published_at": "2025-12-09T11:36:30Z"}]
+
+
+def test_an_inactive_quote_is_not_in_the_feed(tmp_path):
+    store, c = client(tmp_path)
+    store.publish(quote_item(1))
+    store.set_active("quote-c-1", False, 1765280195000)
+    assert c.get("/v1/quotes").json()["quotes"] == []
+
+
+def test_a_reactivated_quote_is_back_in_the_feed(tmp_path):
+    store, c = client(tmp_path)
+    store.publish(quote_item(1))
+    store.set_active("quote-c-1", False, 1)
+    store.set_active("quote-c-1", True, 2)
+    assert [q["id"] for q in c.get("/v1/quotes").json()["quotes"]] == ["quote-c-1"]
+
+
+def test_the_feed_is_newest_first(tmp_path):
+    store, c = client(tmp_path)
+    store.publish(quote_item(1, at=1000))
+    store.publish(quote_item(2, at=2000))
+    assert [q["id"] for q in c.get("/v1/quotes").json()["quotes"]] == ["quote-c-2", "quote-c-1"]
+
+
+def test_the_feed_may_be_cached_for_two_seconds_only(tmp_path):
+    _, c = client(tmp_path)
+    assert c.get("/v1/quotes").headers["cache-control"] == "public, max-age=2"
+
+
+def test_an_allowed_origin_gets_the_cors_header(tmp_path):
+    _, c = client(tmp_path)
+    r = c.get("/v1/quotes", headers={"Origin": ALLOWED})
+    assert r.headers.get("access-control-allow-origin") == ALLOWED
+
+
+def test_an_origin_not_on_the_list_gets_no_cors_header(tmp_path):
+    _, c = client(tmp_path)
+    r = c.get("/v1/quotes", headers={"Origin": "https://other.example.net"})
+    assert "access-control-allow-origin" not in r.headers
+
+
+def test_an_empty_allow_list_sends_no_cors_header(tmp_path):
+    _, c = client(tmp_path, origins=())
+    r = c.get("/v1/quotes", headers={"Origin": ALLOWED})
+    assert "access-control-allow-origin" not in r.headers
+
+
+def test_the_feed_is_read_only(tmp_path):
+    _, c = client(tmp_path)
+    assert c.post("/v1/quotes", json={}).status_code == 405
+```
+
+- [ ] **Step 2: Run to see it fail**
+
+Run: `python3 -m pytest -q surfaces/quote_wall/tests/test_feed.py`
+Expected: `ModuleNotFoundError: No module named 'surfaces.quote_wall'`.
+
+- [ ] **Step 3: Implement**
+
+```python
+# surfaces/contract/quote_feed.py
+# CoThinker — surfaces/contract/quote_feed.py: the public quote feed's wire models (issue #380)
+"""Public, read-only JSON feed of active quotes for a website (ADR 0019 point 1).
+`schema_version` rises only on an incompatible change; additive fields do not
+raise it."""
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+
+class FeedQuote(BaseModel):
+    id: str = Field(description="Stable id of the published quote.", examples=["quote-c-1765280000000-1"])
+    quote: str = Field(description="The verbatim quote, one or two sentences.",
+                       examples=["The lake should stay open for everyone."])
+    question_id: str = Field(description="Id of the question the group answered.", examples=["q1"])
+    question: str = Field(description="The question text.", examples=["What should this place keep?"])
+    crew: str = Field(description="The crew name the group typed (a pseudonym).", examples=["Blue Herons"])
+    published_at: str = Field(description="When it went live, ISO-8601 UTC.", examples=["2026-12-09T09:56:30Z"])
+
+
+class QuoteFeed(BaseModel):
+    schema_version: Literal[1] = Field(description="Feed schema version.", examples=[1])
+    generated_at: str = Field(description="When this answer was made, ISO-8601 UTC.",
+                              examples=["2026-12-09T10:00:00Z"])
+    quotes: list[FeedQuote] = Field(description="Active quotes, newest first.")
+```
+
+```python
+# surfaces/quote_wall/feed.py
+# CoThinker — surfaces/quote_wall/feed.py: read-only JSON feed of active quotes (issue #380)
+"""`GET /v1/quotes` (mounted at `/feed` by the host). Read from the store on
+every request, so a deactivation shows in the next answer; `max-age=2`
+bounds a website's cache (design spec Q15). CORS lives on this sub-app
+only, with the instance's allow-list."""
+from __future__ import annotations
+
+import time
+from typing import Callable, Sequence
+
+from fastapi import APIRouter, FastAPI, Response
+from fastapi.middleware.cors import CORSMiddleware
+
+from shared.results_store import ResultsStore, iso_utc
+from surfaces.contract.quote_feed import FeedQuote, QuoteFeed
+
+FEED_SCHEMA_VERSION = 1
+CACHE_CONTROL = "public, max-age=2"
+
+
+def create_feed_router(store: ResultsStore, *, clock: Callable[[], float] = time.time) -> APIRouter:
+    router = APIRouter()
+
+    @router.get("/v1/quotes", response_model=QuoteFeed, tags=["feed"])
+    def get_quotes(response: Response) -> QuoteFeed:
+        """Active quotes, newest first."""
+        response.headers["Cache-Control"] = CACHE_CONTROL
+        quotes = []
+        for item in store.items(kind="quote", active_only=True):
+            p = item["payload"]
+            quotes.append(FeedQuote(id=item["id"], quote=p["quote"], question_id=p["question_id"],
+                                    question=p["question"], crew=p["crew"],
+                                    published_at=iso_utc(item["published_at"])))
+        return QuoteFeed(schema_version=FEED_SCHEMA_VERSION,
+                         generated_at=iso_utc(int(clock() * 1000)), quotes=quotes)
+
+    return router
+
+
+def create_feed_app(store: ResultsStore, cors_origins: Sequence[str], *,
+                    clock: Callable[[], float] = time.time) -> FastAPI:
+    app = FastAPI(title="CoThinker quote feed", version=str(FEED_SCHEMA_VERSION))
+    if cors_origins:
+        app.add_middleware(CORSMiddleware, allow_origins=list(cors_origins),
+                           allow_methods=["GET"], allow_headers=[], allow_credentials=False)
+    app.include_router(create_feed_router(store, clock=clock))
+    return app
+```
+
+- [ ] **Step 4: Run to see it pass**
+
+Run: `python3 -m pytest -q surfaces/quote_wall/tests/test_feed.py`
+Expected: `10 passed`.
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add surfaces/quote_wall/__init__.py surfaces/quote_wall/feed.py surfaces/contract/quote_feed.py surfaces/quote_wall/tests/test_feed.py
+git commit -s -m "feat(quote-feed): read-only JSON feed of active quotes with a CORS allow-list"
+```
+
+Mutants killed: inactive items leak into the feed -> `test_an_inactive_quote_is_not_in_the_feed`; CORS allow-list ignored (`allow_origins=["*"]`) -> `test_an_origin_not_on_the_list_gets_no_cors_header`; feed schema version dropped -> `test_the_feed_carries_its_schema_version`; long cache -> `test_the_feed_may_be_cached_for_two_seconds_only`; write method added -> `test_the_feed_is_read_only`.
+
+### Task B4: level-2 contract test of the feed
+
+**Files:**
+- Test: `tests/contract/surface/test_quote_feed_contract.py`
+
+**Interfaces:**
+- Consumes: `create_feed_app`, `QuoteFeed` (B3).
+
+- [ ] **Step 1: Write the test** (it passes at once: it pins the contract, ADR 0022 level 2)
+
+```python
+# tests/contract/surface/test_quote_feed_contract.py
+# CoThinker — level-2 contract: the quote feed answers exactly its published model (issue #380)
+"""python3 -m pytest -q tests/contract/surface/test_quote_feed_contract.py"""
+from __future__ import annotations
+
+from fastapi.testclient import TestClient
+
+from shared.results_store import ResultsStore
+from surfaces.contract.quote_feed import QuoteFeed
+from surfaces.quote_wall.feed import create_feed_app
+
+
+def test_every_feed_answer_validates_against_the_model(tmp_path):
+    store = ResultsStore(tmp_path / "results.sqlite3")
+    store.publish({"id": "quote-c-1", "kind": "quote", "active": True, "published_at": 1, "changed_at": 1,
+                   "payload": {"quote": "Q.", "question_id": "q1", "question": "Q?", "crew": "C",
+                               "contribution_id": "c-1", "span": {"start": 0, "end": 2}, "language": "en"}})
+    body = TestClient(create_feed_app(store, [])).get("/v1/quotes").json()
+    assert QuoteFeed.model_validate(body).model_dump() == body
+
+
+def test_the_feed_schema_names_exactly_its_fields():
+    assert set(QuoteFeed.model_json_schema()["properties"]) == {"schema_version", "generated_at", "quotes"}
+```
+
+- [ ] **Step 2: Run**
+
+Run: `python3 -m pytest -q tests/contract/surface/test_quote_feed_contract.py`
+Expected: `2 passed`.
+
+- [ ] **Step 3: Full suite, commit**
+
+Run: `python3 -m pytest -q`
+Expected: no `failed`.
+
+```bash
+git add tests/contract/surface/test_quote_feed_contract.py
+git commit -s -m "test(quote-feed): level-2 contract pins the feed to its model"
+```
+
+Mutants killed: a field renamed or added in the router but not in the model -> `test_every_feed_answer_validates_against_the_model`; a model field dropped silently -> `test_the_feed_schema_names_exactly_its_fields`.
+
+---
+
+## Chain E — speaking-time quota
+
+Branch `380-quote-wall-e-quota`. PR body `Part of #380`. Depends on nothing.
+
+Interface (S:Q22): `shared.speaking_quota.SpeakingQuota(path, budget_s, *,
+warn_ratio=0.8, on_warn=..., on_exhausted=...)`, `.add(seconds) -> str`,
+`.state() -> "open"|"warned"|"paused"`, `.may_start() -> bool`, `.used_s`,
+`.budget_s`; `seconds_of_pcm(n_bytes) -> float`; `budget_from_hours(hours) -> float`.
+
+### Task E0: rebase and verify
+
+- [ ] **Step 1:** `git fetch origin` then `git rebase origin/main`.
+- [ ] **Step 2:** Verify `shared/speaking_quota.py` does not exist and `shared/speechmatics.py` still defines `BYTES_PER_S = 32000` (M:§2). On a mismatch: `FRAGE` in the PR.
+
+### Task E1: the quota counter
+
+**Files:**
+- Create: `shared/speaking_quota.py`
+- Test: `tests/test_speaking_quota.py`
+
+- [ ] **Step 1: Write the failing tests**
+
+```python
+# tests/test_speaking_quota.py
+# CoThinker — tests for shared/speaking_quota.py (issue #380, block 5)
+"""python3 -m pytest -q tests/test_speaking_quota.py
+
+The issue's acceptance: with a 60 s test budget, the 80 % event fires once
+and recording is refused at 100 %."""
+from __future__ import annotations
+
+import json
+
+from shared.speaking_quota import SpeakingQuota, budget_from_hours, seconds_of_pcm
+
+
+def quota(tmp_path, budget=60.0, warns=None, exhausted=None):
+    return SpeakingQuota(tmp_path / "quota.json", budget,
+                         on_warn=lambda used, b: (warns if warns is not None else []).append(used),
+                         on_exhausted=lambda used, b: (exhausted if exhausted is not None else []).append(used))
+
+
+def test_pcm_bytes_convert_to_seconds():
+    assert seconds_of_pcm(32000) == 1.0
+
+
+def test_hours_convert_to_a_budget_in_seconds():
+    assert budget_from_hours(20) == 72000.0
+
+
+def test_the_warning_fires_at_eighty_percent(tmp_path):
+    warns = []
+    q = quota(tmp_path, warns=warns)
+    for _ in range(47):
+        q.add(1.0)
+    assert warns == []
+    q.add(1.0)
+    assert warns == [48.0]
+
+
+def test_the_warning_fires_only_once(tmp_path):
+    warns = []
+    q = quota(tmp_path, warns=warns)
+    for _ in range(59):
+        q.add(1.0)
+    assert len(warns) == 1
+
+
+def test_recording_is_allowed_below_the_budget(tmp_path):
+    q = quota(tmp_path)
+    q.add(59.0)
+    assert q.may_start() is True
+
+
+def test_recording_is_refused_at_the_budget(tmp_path):
+    q = quota(tmp_path)
+    q.add(60.0)
+    assert q.may_start() is False
+
+
+def test_the_state_names_the_threshold_reached(tmp_path):
+    q = quota(tmp_path)
+    states = [q.state()]
+    q.add(48.0)
+    states.append(q.state())
+    q.add(12.0)
+    states.append(q.state())
+    assert states == ["open", "warned", "paused"]
+
+
+def test_exhaustion_is_reported_once(tmp_path):
+    exhausted = []
+    q = quota(tmp_path, exhausted=exhausted)
+    q.add(60.0)
+    q.add(5.0)
+    assert exhausted == [60.0]
+
+
+def test_the_counter_survives_a_restart(tmp_path):
+    quota(tmp_path).add(30.0)
+    assert quota(tmp_path).used_s == 30.0
+
+
+def test_the_warning_is_not_repeated_after_a_restart(tmp_path):
+    warns = []
+    quota(tmp_path).add(50.0)
+    quota(tmp_path, warns=warns).add(1.0)
+    assert warns == []
+
+
+def test_the_counter_file_holds_no_audio_only_numbers(tmp_path):
+    quota(tmp_path).add(3.0)
+    data = json.loads((tmp_path / "quota.json").read_text())
+    assert data == {"version": 1, "used_s": 3.0, "warned": False, "exhausted": False}
+```
+
+- [ ] **Step 2: Run to see it fail**
+
+Run: `python3 -m pytest -q tests/test_speaking_quota.py`
+Expected: `ModuleNotFoundError: No module named 'shared.speaking_quota'`.
+
+- [ ] **Step 3: Implement**
+
+```python
+# shared/speaking_quota.py
+# CoThinker — shared/speaking_quota.py: per-instance budget of streamed audio seconds (issue #380)
+"""Counts actual streamed audio seconds (every newly received chunk, live or
+uploaded late), not wall-clock. At `warn_ratio` of the budget `on_warn` is
+called once in the lifetime of the counter file; at the budget
+`on_exhausted` once and `may_start()` turns False (design spec Q22). The
+file is rewritten atomically after every add; no maintained tool is used
+because the state is one number and two flags."""
+from __future__ import annotations
+
+import json
+import os
+import tempfile
+import threading
+from pathlib import Path
+from typing import Callable
+
+BYTES_PER_S = 32000          # s16le mono 16 kHz, as shared/speechmatics.py
+FILE_VERSION = 1
+
+
+def seconds_of_pcm(n_bytes: int) -> float:
+    return n_bytes / BYTES_PER_S
+
+
+def budget_from_hours(hours: float) -> float:
+    return float(hours) * 3600.0
+
+
+def _noop(used: float, budget: float) -> None:
+    pass
+
+
+class SpeakingQuota:
+    def __init__(self, path: Path, budget_s: float, *, warn_ratio: float = 0.8,
+                 on_warn: Callable[[float, float], None] = _noop,
+                 on_exhausted: Callable[[float, float], None] = _noop) -> None:
+        self.path = Path(path)
+        self.budget_s = float(budget_s)
+        self._warn_at = self.budget_s * warn_ratio
+        self._on_warn, self._on_exhausted = on_warn, on_exhausted
+        self._lock = threading.Lock()
+        data = json.loads(self.path.read_text(encoding="utf-8")) if self.path.exists() else {}
+        self._used = float(data.get("used_s", 0.0))
+        self._warned = bool(data.get("warned", False))
+        self._exhausted = bool(data.get("exhausted", False))
+
+    @property
+    def used_s(self) -> float:
+        return self._used
+
+    def state(self) -> str:
+        if self._used >= self.budget_s:
+            return "paused"
+        return "warned" if self._used >= self._warn_at else "open"
+
+    def may_start(self) -> bool:
+        return self._used < self.budget_s
+
+    def add(self, seconds: float) -> str:
+        fire_warn = fire_exhausted = False
+        with self._lock:
+            self._used += float(seconds)
+            if self._used >= self._warn_at and not self._warned:
+                self._warned = fire_warn = True
+            if self._used >= self.budget_s and not self._exhausted:
+                self._exhausted = fire_exhausted = True
+            self._save()
+            used = self._used
+        if fire_warn:
+            self._on_warn(used, self.budget_s)
+        if fire_exhausted:
+            self._on_exhausted(used, self.budget_s)
+        return self.state()
+
+    def _save(self) -> None:
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        data = {"version": FILE_VERSION, "used_s": self._used, "warned": self._warned,
+                "exhausted": self._exhausted}
+        fd, tmp = tempfile.mkstemp(dir=self.path.parent, prefix=".quota.", suffix=".tmp")
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            json.dump(data, fh)
+        os.replace(tmp, self.path)
+```
+
+- [ ] **Step 4: Run to see it pass**
+
+Run: `python3 -m pytest -q tests/test_speaking_quota.py`
+Expected: `11 passed`.
+
+- [ ] **Step 5: Full suite, commit**
+
+Run: `python3 -m pytest -q`
+Expected: no `failed`.
+
+```bash
+git add shared/speaking_quota.py tests/test_speaking_quota.py
+git commit -s -m "feat(quota): per-instance budget of streamed audio seconds"
+```
+
+Mutants killed: 80 % event fired twice (flag not set) -> `test_the_warning_fires_only_once`; 80 % event never (threshold `>` 1.0 or wrong ratio) -> `test_the_warning_fires_at_eighty_percent`; 100 % not refused (`<=` in `may_start`) -> `test_recording_is_refused_at_the_budget`; refusal too early -> `test_recording_is_allowed_below_the_budget`; counter not persisted -> `test_the_counter_survives_a_restart`; warned flag not persisted -> `test_the_warning_is_not_repeated_after_a_restart`; wall-clock instead of audio seconds is excluded by the interface (`add(seconds)` is only called with `seconds_of_pcm`, tested in F's `test_quote_wall_quota.py`).
+
 <!-- PLAN-CONTINUES -->
