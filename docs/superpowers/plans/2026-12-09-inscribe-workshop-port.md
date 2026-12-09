@@ -91,8 +91,15 @@ lazy import; never needed by the test suite).
 ## Coder loop
 
 - Per task: the exact `Run:` command in the task.
-- Loop command:
+- Loop command (after every task):
   `python3 -m pytest -q surfaces/inscribe_workshop tests/test_render_inscribe_workshop.py tests/test_import_boundaries.py surfaces/design/tests`
+- Wide loop (after every task from Task 3 on; about 100 s). The loop command misses the root `tests/` files that
+  read the workshop surface, and one of them (`tests/test_inscribe_workshop_setup_state.py`) breaks in Task 4:
+  `python3 -m pytest -q surfaces/inscribe_workshop surfaces/inscribe_production/tests surfaces/design/tests surfaces/external_display/tests surfaces/guest_view/tests tests/test_render_inscribe_workshop.py tests/test_import_boundaries.py tests/test_inscribe_workshop_setup_state.py tests/test_inscribe_workshop_desk.py tests/test_inscribe_workshop_audio.py tests/test_inscribe_workshop_desk_step_js.py tests/test_inscribe_workshop_example_roles.py tests/test_inscribe_workshop_table_css.py tests/test_inscribe_workshop_format.py tests/test_inscribe_template_registration.py tests/test_inscribe_production_audio.py tests/test_one_day_room.py tests/test_one_day_phone_states.py tests/test_one_day_phone_wire.py tests/test_table_state_js.py tests/test_condense_production_limit.py tests/test_condense_long_wiring.py tests/test_interview_questions_own.py tests/test_external_display.py tests/test_reference_diff.py tests/test_design_reference_guard.py`
+- A `-k` filter applies to every file of the command, and of two `-k` flags only the last counts. A `Run:` line
+  that needs one file filtered and another file whole therefore names the wanted tests of both in one `-k`.
+- `tests/test_write_text_prologue.py` fails collection when run on its own (`No module named 'write_text_cases'`,
+  already so on `main`); it is collected correctly by the full suite only. Leave it out of targeted runs.
 - Final (Task 18 only): `python3 -m pytest -q`, `python3 tools/publish_check.py`, the hygiene grep of the build card.
 
 ## File structure
@@ -104,7 +111,7 @@ lazy import; never needed by the test suite).
 | `surfaces/inscribe_workshop/__main__.py` | modify | `setup_state` uses the two modules; new keys `scenario_upto`, `others = "held"`, `mic = "pending"`, `frames`; `turn` removed |
 | `surfaces/inscribe_workshop/scenario_play.py` | unchanged | `play(room, scen, upto)` already takes the cue |
 | `surfaces/inscribe_workshop/states.toml` | rewrite | every checkpoint as a state; `[compare.*]` for the signed god states |
-| `surfaces/inscribe_workshop/room.py` | modify | live transcript relay (L-3), role prompt route (L-7), interview input (L-8), hello replays (L-6), state the desk reads (L-9) |
+| `surfaces/inscribe_workshop/room.py` | modify | live transcript relay (L-3), interview input (L-8), hello replays (L-6), state the desk reads (L-9) |
 | `surfaces/inscribe_workshop/wire.py` | modify | `terms` rule (L-5), `role_prompt` per-seat prefix (L-7) |
 | `surfaces/inscribe_workshop/desk.py` | modify | desk hello replays (L-6), `desk_state` fields (L-9) |
 | `surfaces/inscribe_workshop/strings.py` | modify | `render_cue_sheet_bytes` (L-2) |
@@ -116,7 +123,8 @@ lazy import; never needed by the test suite).
 | `surfaces/inscribe_workshop/tests/test_port_backs.py` | create | one test per L-change |
 | `surfaces/inscribe_workshop/tests/checkpoint_messages.toml` | create | message types each state must deliver (type names only) |
 | `surfaces/inscribe_workshop/tests/test_checkpoint_messages.py` | create | the message-type oracle |
-| `surfaces/inscribe_workshop/tests/test_inscribe_workshop_surface.py` | modify | the states test follows the new state list |
+| `surfaces/inscribe_workshop/tests/test_inscribe_workshop_surface.py` | modify | the states test follows the new state list (Task 4); the bullets test takes its frame by type (Task 6) |
+| `tests/test_inscribe_workshop_setup_state.py` | modify | three tests use inline setups instead of the rewritten checkpoint setups (Task 4) |
 | `tools/design_gate/render_inscribe_workshop.py` | modify | comparison mode, viewports, per-seat variants, god states, scroll capture, pairing, sheets, `pairs.json` |
 | `tests/test_render_inscribe_workshop.py` | modify | render wiring for all of the above |
 
@@ -518,7 +526,8 @@ def test_example_fixture_is_valid_json_with_invented_tables_only():
 - [ ] **Step 2: Run the tests to verify they fail**
 
 Run: `python3 -m pytest -q surfaces/inscribe_workshop/tests/test_speech_fixture.py`
-Expected: FAIL. `ModuleNotFoundError: No module named 'surfaces.inscribe_workshop.speech_fixture'`.
+Expected: FAIL. Collection error `ImportError: cannot import name 'speech_fixture' from 'surfaces.inscribe_workshop'`
+(the test imports the module from its package).
 
 - [ ] **Step 3: Write the module**
 
@@ -747,13 +756,13 @@ def test_mic_pending_leaves_the_in_process_seats_ungranted(tmp_path):
         _launcher.setup_state(room, tpl, {"phase": "0b", "seat": 1, "others": "held",
                                           "mic": "pending"}, ["01"], "http://x")
         payload = room.table("01").seats_payload()
-        assert not any(payload["mic"][1:]), payload["mic"]
+        assert sorted(payload["connected"]) == [2, 3, 4, 5]      # the seats are held ...
+        assert payload["mic"][1:] == [None, None, None, None]    # ... and none granted the mic
     finally:
         room.stop()
 
 
-def test_scenario_upto_withholds_the_cues_after_it(tmp_path):
-    # kills the mutant "scenario always plays up to the phase": state 5 must not show the W-answers yet
+def _discussion_evals(tmp_path, setup):
     room, tpl = _real_room(tmp_path)
     sent = []
     try:
@@ -761,11 +770,17 @@ def test_scenario_upto_withholds_the_cues_after_it(tmp_path):
             conn = _Conn(lambda data: sent.append(_json.loads(data)) or True)
             room.table("01").connect(conn)
             room.table("01").on_text(conn, _json.dumps({"type": "hello", "seat": 1, "device": "d"}))
-        _launcher.setup_state(room, tpl, {"phase": "5", "seat": 1, "others": "held",
-                                          "scenario_upto": "4"}, ["01"], "http://x", attach=attach)
-        assert not [m for m in sent if m["type"] == "discussion_eval"]
+        _launcher.setup_state(room, tpl, setup, ["01"], "http://x", attach=attach)
+        return [m for m in sent if m["type"] == "discussion_eval"]
     finally:
         room.stop()
+
+
+def test_scenario_upto_withholds_the_cues_after_it(tmp_path):
+    # kills the mutant "scenario always plays up to the phase": state 5 must not show the W-answers yet
+    base = {"phase": "5", "seat": 1, "others": "connected"}
+    assert _discussion_evals(tmp_path / "a", base)                       # the fixture's cue 5 shows them
+    assert not _discussion_evals(tmp_path / "b", {**base, "scenario_upto": "4"})
 
 
 def test_the_old_turn_key_is_refused(tmp_path):
@@ -778,15 +793,16 @@ def test_the_old_turn_key_is_refused(tmp_path):
         room.stop()
 ```
 
-`ANNAHME:` `seats_payload()["mic"]` is a per-seat list in seat order (`surfaces/inscribe_workshop/seats.py:290-306`).
-Before Step 2, open that function. If the key or shape differs, assert on the key it really carries for the granted
-microphone. Do not drop the assertion.
+`seats_payload()["mic"]` is a per-seat list in seat order, `None` for a seat whose microphone is not yet granted
+(`surfaces/inscribe_workshop/seats.py:290-306`; checked in the replay). The mic-pending and `scenario_upto` tests
+each first prove the state is really reached (seats held; W-answers shown without the limit), so neither passes
+before the implementation by asserting an absence alone.
 
 - [ ] **Step 2: Run the tests to verify they fail**
 
 Run: `python3 -m pytest -q surfaces/inscribe_workshop/tests/test_state_script.py`
-Expected: the 6 new tests FAIL (`others = "held"` is ignored, `&on=` is missing, the scenario plays to 5, the `turn`
-key is accepted). The 16 tests of Task 1 PASS.
+Expected: `6 failed, 16 passed`. The 6 new tests FAIL (`others = "held"` is ignored, `&on=` is missing, the scenario
+plays to 5, the `turn` key is accepted). The 16 tests of Task 1 PASS.
 
 - [ ] **Step 3: Implement**
 
@@ -874,7 +890,9 @@ Task 4 rewrites the rest.
 - [ ] **Step 4: Run the tests to verify they pass**
 
 Run: `python3 -m pytest -q surfaces/inscribe_workshop/tests/test_state_script.py tests/test_render_inscribe_workshop.py`
-Expected: all pass (22 in `test_state_script.py`; the render tests unchanged and green).
+Expected: `29 passed` (22 in `test_state_script.py`, 7 render tests unchanged and green). Then the wide loop (Coder
+loop): all pass; `tests/test_inscribe_workshop_setup_state.py` stays green here because `phone-3`/`desk-3` still
+reach the answering turn through their new script.
 
 - [ ] **Step 5: Commit**
 
@@ -892,6 +910,8 @@ git commit -s -m "feat(inscribe-workshop): setup_state runs held seats, pending 
 - Modify: `surfaces/inscribe_workshop/tests/test_inscribe_workshop_surface.py:778-799`
   (`test_states_toml_declares_every_cue_phone_state`)
 - Modify: `tests/test_render_inscribe_workshop.py:93-110` (the login state is now `phone-0b-login`)
+- Modify: `tests/test_inscribe_workshop_setup_state.py:44-52,105-118,139-157` (three tests read setups this task
+  changes; see Step 3b)
 
 **Interfaces:**
 - Produces:
@@ -947,12 +967,30 @@ def test_states_toml_declares_every_reference_checkpoint():
 In `tests/test_render_inscribe_workshop.py`:
 - `test_the_login_state_shows_the_connect_button_untapped` uses `["phone-0b-login", "phone-5"]`;
 - `test_a_state_with_mic_allow_taps_allow_for_the_microphone` asserts that exactly one Allow tap happens when
-  rendering `["phone-0b", "phone-5"]` (`phone-0b` now carries `mic = "allow"`). Drop its `states.toml` rewrite.
+  rendering `["phone-0b", "phone-5"]` (`phone-0b` now carries `mic = "allow"`). Drop its `states.toml` rewrite and
+  its `monkeypatch` parameter:
+
+```python
+def test_a_state_with_mic_allow_taps_allow_for_the_microphone(tmp_path):
+    seen: list = []
+    tool.render_states(tmp_path, REPO / "instances" / "example-workshop", ["phone-0b", "phone-5"],
+                       0, _recording_browser(seen))                  # wait_ms, browser (positional)
+    taps = [s for s in seen if isinstance(s, tuple) and "login-mic-allow" in s[1]]
+    assert len(taps) == 1                      # only the state that asks for it
+```
 
 - [ ] **Step 2: Run the tests to verify they fail**
 
-Run: `python3 -m pytest -q surfaces/inscribe_workshop/tests/test_inscribe_workshop_surface.py -k states_toml tests/test_render_inscribe_workshop.py`
-Expected: FAIL. The state lists differ (`phone-0b-login`, `desk-0b-open`, … are missing).
+Run (two commands; one `-k` would filter the render file too):
+- `python3 -m pytest -q surfaces/inscribe_workshop/tests/test_inscribe_workshop_surface.py -k states_toml`
+  Expected: `1 failed`. `test_states_toml_declares_every_reference_checkpoint`: the state lists differ
+  (`desk-0b-login`, … are missing).
+- `python3 -m pytest -q tests/test_render_inscribe_workshop.py`
+  Expected: `1 failed, 6 passed`. `test_a_state_with_mic_allow_taps_allow_for_the_microphone`: `assert 0 == 1` (no
+  state carries `mic = "allow"` yet).
+
+The login test passes already: before the rewrite `phone-0b-login` is no declared state, so nothing taps. It turns
+into a real check once Step 3 declares the state.
 
 - [ ] **Step 3: Write `surfaces/inscribe_workshop/states.toml`**
 
@@ -1091,9 +1129,39 @@ states = [
 "god-9" = { others = "held" }
 ```
 
-`load_states` (`tools/design_gate/reference_diff.py:86`) reads `states`. `ANNAHME:` it ignores the extra `compare`
-table. Open the function before Step 4. If it rejects unknown top-level tables, extend it to ignore `compare`, and
-add a test for that in `tests/test_reference_diff.py`.
+`load_states` (`tools/design_gate/reference_diff.py:86`) reads only `doc.get("states", [])`, so the extra `compare`
+table is ignored (checked in the replay; no change needed).
+
+- [ ] **Step 3b: Update the three setup tests that read the rewritten setups**
+
+`tests/test_inscribe_workshop_setup_state.py` reads `states.toml`. After the rewrite three of its tests fail (seen in
+the replay): `phone-1` now holds every table (`others = "held"`), and `phone-3`/`desk-3` no longer start a turn
+(the interview sub-states have their own `3-*` states) and `desk-3` holds the seats instead of leaving them to the
+frames. Each test keeps its purpose with an inline setup; the checkpoint states stay as the reference has them:
+
+- `test_phone_zero_and_the_other_tables_stay_untouched`, second call:
+
+```python
+        # `others = "connected"` seats one table; `"held"` (every checkpoint state) seats them all
+        setup_state(room, template, {"phase": "1", "seat": 1, "others": "connected"}, TABLES,
+                    "http://x")
+        assert room.table("02").seats_payload()["connected"] == []
+```
+
+- `test_the_interview_turn_starts_after_the_driver_phone_attached`:
+
+```python
+        setup_state(room, template, {**SETUP["phone-3"], "script": [{"turn": "start"}, {"pick": 1}]},
+                    TABLES, "http://x", attach=lambda url: _phone(room, got))
+```
+
+- `test_the_desk_page_is_opened_first_and_its_five_seat_frames_hear_the_turn`:
+
+```python
+        setup_state(room, template, {**SETUP["desk-3"], "others": "desk",
+                                     "script": [{"turn": "start"}, {"pick": 1}]},
+                    TABLES, "http://x", attach=attach)
+```
 
 `ANNAHME` on the interview rotation: the reference shows seat 1 as the asker at `3-ask`. After Step 4, run
 `python3 -m surfaces.inscribe_workshop --run "$(mktemp -d)" --instance instances/example-workshop --token t --state phone-3-ask`.
@@ -1104,12 +1172,13 @@ difference for the maintainer.
 - [ ] **Step 4: Run the tests to verify they pass**
 
 Run: `python3 -m pytest -q surfaces/inscribe_workshop/tests/test_inscribe_workshop_surface.py tests/test_render_inscribe_workshop.py tests/test_reference_diff.py tests/test_design_reference_guard.py`
-Expected: all pass.
+Expected: `41 passed, 1 skipped`.
+Then: `python3 -m pytest -q tests/test_inscribe_workshop_setup_state.py`. Expected: `12 passed`. Then the wide loop.
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git add surfaces/inscribe_workshop/states.toml surfaces/inscribe_workshop/tests/test_inscribe_workshop_surface.py tests/test_render_inscribe_workshop.py
+git add surfaces/inscribe_workshop/states.toml surfaces/inscribe_workshop/tests/test_inscribe_workshop_surface.py tests/test_render_inscribe_workshop.py tests/test_inscribe_workshop_setup_state.py
 git commit -s -m "feat(inscribe-workshop): declare every checkpoint of the previous workshop as a design-gate state (#383)" -m "Reason: the sign-off comparison needs the 28 desk and 26 phone checkpoints, not one state per cue; the signed overview-desk states keep their setup and reference."
 ```
 
@@ -1252,6 +1321,8 @@ git commit -s -m "test(inscribe-workshop): message types each checkpoint state m
 **Files:**
 - Modify: `surfaces/inscribe_workshop/room.py:575-582` (`Room.feed_final`), `Table.__init__` (an utterance counter)
 - Modify: `surfaces/inscribe_workshop/tests/checkpoint_messages.toml`
+- Modify: `surfaces/inscribe_workshop/tests/test_inscribe_workshop_surface.py:403-413`
+  (`test_capture_bullets_block_output_reaches_the_phone`; see Step 3b)
 - Test: `surfaces/inscribe_workshop/tests/test_port_backs.py` (create)
 
 **Interfaces:**
@@ -1329,7 +1400,7 @@ In `checkpoint_messages.toml`, add `"words", "words_confirmed"` to:
 - [ ] **Step 2: Run the tests to verify they fail**
 
 Run: `python3 -m pytest -q surfaces/inscribe_workshop/tests/test_port_backs.py surfaces/inscribe_workshop/tests/test_checkpoint_messages.py`
-Expected: FAIL. `test_l3_…` fails on `assert words`. The five oracle cases fail with `never received ['words', 'words_confirmed']`.
+Expected: `6 failed, 16 passed`. `test_l3_…` fails on `assert words`. The five oracle cases fail with `never received ['words', 'words_confirmed']`.
 
 - [ ] **Step 3: Implement**
 
@@ -1380,15 +1451,46 @@ and add to `Table`:
 `self._replay.get("vorstellen_live")` is filled in Task 10. Until then the intro count stays 0, which is correct
 before Task 10.
 
+- [ ] **Step 3b: Update the one existing test the relay changes**
+
+`test_capture_bullets_block_output_reaches_the_phone` (`test_inscribe_workshop_surface.py:394-413`) feeds one final
+and asserts `len(sent) == 1`. With the relay the same final now also sends `words` and `words_confirmed`, so the
+socket gets three frames (`assert 3 == 1` in the replay), and from Task 7 on a fourth (`terms`, because
+capture-terms emits `words-confirmed` on the same utterance). The change is correct: the previous implementation sent
+`words` for every final (`original:workshop/hub.py:5953-5957`) before any block result reached the phone. The test
+keeps every assertion on the bullets frame, takes it by type, and pins the order the original had:
+
+```python
+    room.feed_final("01", {"text": "I want three-week rehearsals", "speaker": "P1"})
+    # issue #383 (L-3): the final is relayed as the live transcript (`words`, `words_confirmed`)
+    # before the block's bullets frame, as the previous implementation sent `words` first
+    types = [json.loads(s)["type"] for s in sent]
+    assert types.index("words") < types.index("bullets_live")
+    bullets = [json.loads(s) for s in sent if json.loads(s)["type"] == "bullets_live"]
+    assert len(bullets) == 1
+    line = bullets[0]
+    assert line["type"] == "bullets_live"
+    # ... the remaining assertions on `line` (answer_id, person, bullets, terms, final) unchanged
+```
+
+Do not assert the exact type list: Task 7 adds `terms` between them, and the replay caught that version failing.
+
+The other existing `feed_final` tests stay as they are, checked in the replay:
+- `test_final_reaches_raw_transcript_before_blocks` (`:349-366`) watches the raw file and the block dispatch only,
+  not the socket, and has no seated socket; it stays green.
+- `surfaces/inscribe_production/tests/*` run their own surface's room, not this `feed_final`; all stay green.
+
 - [ ] **Step 4: Run the tests to verify they pass**
 
 Run: `python3 -m pytest -q surfaces/inscribe_workshop/tests/test_port_backs.py surfaces/inscribe_workshop/tests/test_checkpoint_messages.py surfaces/inscribe_workshop/tests/test_inscribe_workshop_surface.py`
-Expected: all pass. `test_final_reaches_raw_transcript_before_blocks` stays green: the raw line is still written first.
+Expected: `46 passed`, including the updated `test_capture_bullets_block_output_reaches_the_phone` (without Step 3b
+it is `1 failed, 45 passed` with `assert 3 == 1`). `test_final_reaches_raw_transcript_before_blocks` stays green: the
+raw line is still written first. Then the wide loop.
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git add surfaces/inscribe_workshop/room.py surfaces/inscribe_workshop/tests/test_port_backs.py surfaces/inscribe_workshop/tests/checkpoint_messages.toml
+git add surfaces/inscribe_workshop/room.py surfaces/inscribe_workshop/tests/test_port_backs.py surfaces/inscribe_workshop/tests/checkpoint_messages.toml surfaces/inscribe_workshop/tests/test_inscribe_workshop_surface.py
 git commit -s -m "fix(inscribe-workshop): send the live transcript to phones and desks again (#383)" -m "Reason: the previous implementation relayed every recognised utterance as words/words_confirmed; the port dropped it, so the listening panels and the overview desk's strip stayed empty."
 ```
 
@@ -1428,12 +1530,12 @@ Add `"terms"` to `phone-3-terms` in `checkpoint_messages.toml`.
 
 - [ ] **Step 2: Run the tests to verify they fail**
 
-Run: `python3 -m pytest -q surfaces/inscribe_workshop/tests/test_port_backs.py -k l5 surfaces/inscribe_workshop/tests/test_checkpoint_messages.py`
-Expected: FAIL (`[] != [('terms', …)]`; oracle `phone-3-terms: never received ['terms']`).
+Run: `python3 -m pytest -q surfaces/inscribe_workshop/tests/test_port_backs.py surfaces/inscribe_workshop/tests/test_checkpoint_messages.py -k "l5 or phone-3-terms"`
+Expected: `2 failed, 21 deselected` (`[] != [('terms', …)]`; oracle `phone-3-terms: never received ['terms']`).
 
 - [ ] **Step 3: Implement**
 
-Above `WIRE` in `wire.py`:
+Above `WIRE` in `wire.py` (the first `WIRE: list[WireRule] = [`; `DESK_WIRE` further down has the same tail):
 
 ```python
 def _terms_rule(intent: ViewIntent, wire: "TableWire") -> dict | None:
@@ -1456,7 +1558,9 @@ Append to `WIRE`:
 - [ ] **Step 4: Run the tests to verify they pass**
 
 Run: `python3 -m pytest -q surfaces/inscribe_workshop/tests/test_port_backs.py surfaces/inscribe_workshop/tests/test_checkpoint_messages.py surfaces/inscribe_workshop/tests/test_inscribe_workshop_surface.py -k "l5 or wire_rule_unique or delivers"`
-Expected: all pass. `test_wire_rule_unique_per_message_type` stays green: `terms` has one rule.
+Expected: `23 passed, 24 deselected`. `test_wire_rule_unique_per_message_type` stays green: `terms` has one rule.
+Then the wide loop. It runs the unfiltered `test_capture_bullets_block_output_reaches_the_phone`, which now also gets a
+`terms` frame; with the Task 6 Step 3b version it stays green.
 
 - [ ] **Step 5: Commit**
 
@@ -1502,8 +1606,9 @@ Add `"role_prompt"` to `phone-3` in `checkpoint_messages.toml`. The intro round 
 
 - [ ] **Step 2: Run the tests to verify they fail**
 
-Run: `python3 -m pytest -q surfaces/inscribe_workshop/tests/test_port_backs.py -k l7 surfaces/inscribe_workshop/tests/test_checkpoint_messages.py -k phone-3`
-Expected: FAIL (`IndexError` on `of(one, "role_prompt")[-1]`; oracle `never received ['role_prompt']`).
+Run: `python3 -m pytest -q surfaces/inscribe_workshop/tests/test_port_backs.py surfaces/inscribe_workshop/tests/test_checkpoint_messages.py -k "l7 or phone-3"`
+Expected: `2 failed, 4 passed, 18 deselected` (`IndexError` on `of(one, "role_prompt")[-1]`; oracle `phone-3: never
+received ['role_prompt']`; the four `phone-3-*` oracle cases pass).
 
 - [ ] **Step 3: Implement**
 
@@ -1525,7 +1630,7 @@ Rewrite the comment at `wire.py:249-252` so it no longer says `role_prompt` has 
 - [ ] **Step 4: Run the tests to verify they pass**
 
 Run: `python3 -m pytest -q surfaces/inscribe_workshop/tests/test_port_backs.py surfaces/inscribe_workshop/tests/test_checkpoint_messages.py`
-Expected: all pass.
+Expected: `24 passed`. Then the wide loop.
 
 - [ ] **Step 5: Commit**
 
@@ -1576,13 +1681,12 @@ def test_l8_a_phone_pick_and_done_move_the_interview(tmp_path):
         room.stop()
 ```
 
-`ANNAHME:` the block accepts a pick from any seat (`blocks/interview_round/turns.py` `pick`). If it accepts only the
-asker's seat, send the pick from the asker seat named in the last `questions` payload (`asker`). Keep the assertion.
+The pick from seat 1 is accepted as written (checked in the replay: the test passes after Step 3 unchanged).
 
 - [ ] **Step 2: Run the test to verify it fails**
 
 Run: `python3 -m pytest -q surfaces/inscribe_workshop/tests/test_port_backs.py -k l8`
-Expected: FAIL (`a phone pick must reach the interview block`).
+Expected: `1 failed, 3 deselected` (`a phone pick must reach the interview block`).
 
 - [ ] **Step 3: Implement**
 
@@ -1624,7 +1728,7 @@ In `Room`:
 - [ ] **Step 4: Run the tests to verify they pass**
 
 Run: `python3 -m pytest -q surfaces/inscribe_workshop/tests/test_port_backs.py surfaces/inscribe_workshop/tests/test_inscribe_workshop_surface.py`
-Expected: all pass.
+Expected: `28 passed`. Then the wide loop.
 
 - [ ] **Step 5: Commit**
 
@@ -1715,28 +1819,30 @@ def test_l9_desk_state_carries_intro_speaker_interview_and_poster(tmp_path):
     room = room_at(tmp_path / "c", "6")
     try:
         room.inject(ViewIntent(id="poster:01", block="poster", kind="artefact", audience="room",
-                               payload={"title": "Bridge", "version": 1, "status": "ready"}), "01")
+                               payload={"artefact": "poster-01.png", "title": "Bridge",
+                                        "w": 900, "h": 1200, "version": 1}), "01")
         create_app(room)
         assert room.desk.state("01")["poster"]["status"] == "ok"
     finally:
         room.stop()
 ```
 
-`ANNAHME:` the `poster:<nn>` payload above makes `wire._poster_title_rule` emit `mic_off`
-(`surfaces/inscribe_workshop/wire.py:165-192`). Before Step 2, open `_poster_offer` and use the payload shape it
-accepts, which is the one the example `fixtures/one-day.json` uses at cue 6. The assertion stays.
+The poster payload above is the shape `wire._poster_offer` accepts (it needs a non-empty `artefact`;
+`surfaces/inscribe_workshop/wire.py:165-167`), as the example `fixtures/one-day.json` sends at cue 6. Without
+`artefact` neither `release` nor `mic_off` is sent and the poster assertion could never pass.
 
-In `checkpoint_messages.toml`:
-- add `"turn", "questions"` to `desk-3-ask` (already listed, now via hello as well);
-- add a new entry `"desk-6-fertig" = ["release", "mic_off"]`.
+In `checkpoint_messages.toml` add a new `[desk]` entry `"desk-6-fertig" = ["release", "mic_off"]`. (`desk-3-ask`
+already lists `turn` and `questions`; nothing to add there.) This entry is a regression guard, not a failing test:
+the oracle's desk is attached before the cue moves, so it receives `release`/`mic_off` live already today. The
+reload case (a desk that connects after the poster) is what `test_l6_…` and Step 3's desk hello replay cover.
 
 - [ ] **Step 2: Run the tests to verify they fail**
 
-Run: `python3 -m pytest -q surfaces/inscribe_workshop/tests/test_port_backs.py -k "l6 or l9" surfaces/inscribe_workshop/tests/test_checkpoint_messages.py`
-Expected: FAIL:
+Run: `python3 -m pytest -q surfaces/inscribe_workshop/tests/test_port_backs.py surfaces/inscribe_workshop/tests/test_checkpoint_messages.py -k "l6 or l9 or delivers"`
+Expected: `2 failed, 22 passed, 4 deselected`:
 - `l6`: the late phone has no `turn`.
 - `l9`: `vorstellen` is `None`.
-- oracle `desk-6-fertig`: never received `release`.
+- the 22 oracle cases pass, `desk-6-fertig` included (see above).
 
 - [ ] **Step 3: Implement**
 
@@ -1793,7 +1899,8 @@ In `_on_hello`, replace the replay loop with:
                     table.emit_to(conn, typ, table._replay[typ])
 ```
 
-with `from surfaces.inscribe_workshop.room import INTERVIEW_REPLAY, REPLAY_TYPES` at the top of `desk.py`.
+with `INTERVIEW_REPLAY, REPLAY_TYPES` added to the existing `from surfaces.inscribe_workshop.room import …` line of
+`desk.py` (`desk.py:31`).
 
 `desk.py` `state()`: compute the four fields and pass them to `desk_state_payload` instead of the constants:
 
@@ -1829,7 +1936,8 @@ verbatim (`gp-desk.js:1196-1200`). They are kept as the previous implementation 
 - [ ] **Step 4: Run the tests to verify they pass**
 
 Run: `python3 -m pytest -q surfaces/inscribe_workshop/tests/test_port_backs.py surfaces/inscribe_workshop/tests/test_checkpoint_messages.py surfaces/inscribe_workshop/tests/test_inscribe_workshop_surface.py`
-Expected: all pass.
+Expected: `52 passed`. Then the wide loop (it includes `tests/test_inscribe_workshop_desk.py`, which reads
+`desk_state`; it stays green).
 
 - [ ] **Step 5: Commit**
 
@@ -1885,7 +1993,7 @@ def test_l2_the_cue_sheet_comes_from_the_instance(tmp_path):
 - [ ] **Step 2: Run the test to verify it fails**
 
 Run: `python3 -m pytest -q surfaces/inscribe_workshop/tests/test_port_backs.py -k l2`
-Expected: FAIL (the served file is the static example).
+Expected: `1 failed, 6 deselected` (the served file is the static example).
 
 - [ ] **Step 3: Implement**
 
@@ -1933,7 +2041,7 @@ Also import `render_cue_sheet_bytes` from `surfaces.inscribe_workshop.strings`.
 - [ ] **Step 4: Run the tests to verify they pass**
 
 Run: `python3 -m pytest -q surfaces/inscribe_workshop/tests/test_port_backs.py surfaces/inscribe_workshop/tests/test_inscribe_workshop_surface.py -k "l2 or desk_pages or static"`
-Expected: all pass.
+Expected: `3 passed, 28 deselected`. Then the wide loop.
 
 - [ ] **Step 5: Commit**
 
@@ -1947,7 +2055,7 @@ git commit -s -m "fix(inscribe-workshop): overview desk reads the instance's cue
 ### Task 12: L-1 — the speak-queue hairline
 
 **Files:**
-- Modify: `stage/static/workshop/workshop.css:1333-1334`
+- Modify: `stage/static/workshop/workshop.css:1334-1335`
 - Test: `surfaces/inscribe_workshop/tests/test_port_backs.py` (append)
 
 **Interfaces:** none.
@@ -1968,7 +2076,7 @@ def test_l1_the_speak_queue_carries_no_top_rule_in_the_discussion():
 - [ ] **Step 2: Run the test to verify it fails**
 
 Run: `python3 -m pytest -q surfaces/inscribe_workshop/tests/test_port_backs.py -k l1`
-Expected: FAIL (`assert rule and "border-top: 0" in …`).
+Expected: `1 failed, 7 deselected` (`assert rule and "border-top: 0" in …`).
 
 - [ ] **Step 3: Implement**
 
@@ -1982,7 +2090,7 @@ In `stage/static/workshop/workshop.css`, the rule becomes:
 - [ ] **Step 4: Run the tests to verify they pass**
 
 Run: `python3 -m pytest -q surfaces/inscribe_workshop/tests/test_port_backs.py surfaces/design/tests surfaces/inscribe_workshop/tests/test_inscribe_workshop_surface.py -k "l1 or skin or workshop or color"`
-Expected: all pass. `test_no_hardcoded_colors` stays green: `0` is not a colour.
+Expected: `39 passed, 35 deselected`. `test_no_hardcoded_colors` stays green: `0` is not a colour. Then the wide loop.
 
 - [ ] **Step 5: Commit**
 
@@ -2011,7 +2119,10 @@ git commit -s -m "fix(inscribe-workshop): no hairline above the speak queue in t
   - `render_compare(out_dir: Path, instance_dir: Path, *, tables: list[str], states: list[str] | None = None,
     seats: Sequence[int] = (1, 2, 3, 4, 5), wait_ms: int = 13000, open_browser=_chromium) -> list[Shot]`
   (`open_browser` plays the role `render_states`' fifth parameter plays: a context manager yielding a browser)
-- `render_states` (the plain design gate) is unchanged in behaviour. Both share `_render_one`.
+- `render_states` (the plain design gate) is unchanged in behaviour. Both share `_render_one(browser, state, setup,
+  *, instance, template, tables, viewport, dsf, path, wait_ms, serve) -> Path`. `serve` starts the uvicorn server
+  thread; it is true only for the real `_chromium` (a test's fake browser has no server to wait for, exactly as
+  `render_states` decides today by comparing its fifth parameter with `_chromium`).
 
 - [ ] **Step 1: Write the failing tests (append)**
 
@@ -2061,27 +2172,96 @@ def test_the_plain_gate_still_skips_god_states(tmp_path):
     assert [p.name for p in out] == ["phone-2.png"]
 ```
 
-Update the existing fake browsers in this file so `new_page` accepts `device_scale_factor=1`.
+Update the existing fake browsers in this file (four `def new_page(self, viewport):`) so `new_page` accepts
+`device_scale_factor=1`.
 
 - [ ] **Step 2: Run the tests to verify they fail**
 
 Run: `python3 -m pytest -q tests/test_render_inscribe_workshop.py`
-Expected: FAIL (`AttributeError: module … has no attribute 'render_compare'`).
+Expected: `3 failed, 8 passed` (`AttributeError: module … has no attribute 'render_compare'` / `'compare_setup'` /
+`'checkpoint_of'`). `test_the_plain_gate_still_skips_god_states` passes already: it guards today's behaviour through
+the refactor.
 
 - [ ] **Step 3: Implement**
 
 In `render_inscribe_workshop.py`:
 
-1. Factor the per-state body of `render_states` into
-   `_render_one(browser, state, setup, *, instance, template, tables, viewport, dsf, path, wait_ms) -> Path`.
-   It does what the loop body does today: room, server, page with `browser.new_page(viewport=…, device_scale_factor=dsf)`,
-   `setup_state`, wait, Allow tap, poster line, screenshot. `render_states` calls it with
-   `VIEWPORT`/`DESK_VIEWPORT` and dsf 1, so its output is unchanged.
-2. Add:
+1. Add `from dataclasses import dataclass` to the imports at the top.
+2. Replace `render_states` with `_render_one` plus a `render_states` that calls it (same output: `VIEWPORT` /
+   `DESK_VIEWPORT`, dsf 1):
 
 ```python
-from dataclasses import dataclass
+def _render_one(browser, state: str, setup, *, instance, template, tables: list[str], viewport: dict,
+                dsf: int, path: Path, wait_ms: int, serve: bool) -> Path:
+    """One state in a fresh room and server: the page opened (before the cue moves when the
+    table is seated), the state set up, the Allow tap, the poster line, the screenshot.
+    `serve` is false for a test's fake browser (no server is started)."""
+    import uvicorn
 
+    from surfaces.inscribe_workshop.__main__ import setup_state
+    from surfaces.inscribe_workshop.app import create_app
+    from surfaces.inscribe_workshop.room import Room
+
+    with tempfile.TemporaryDirectory(prefix="design-gate-phone-") as run:
+        port = _free_port()
+        base = f"http://127.0.0.1:{port}"
+        room = Room(template=template, run_dir=Path(run), tables=tables, instance=instance,
+                    token=TOKEN, base_url=base, log=lambda line: None)
+        room.start()
+        server = None
+        try:
+            server = uvicorn.Server(uvicorn.Config(create_app(room), host="127.0.0.1",
+                                                   port=port, log_level="warning"))
+            if serve:
+                threading.Thread(target=server.run, daemon=True).start()
+                while not server.started:
+                    time.sleep(0.05)
+            page = browser.new_page(viewport=dict(viewport), device_scale_factor=dsf)
+            opened: list[str] = []
+
+            def attach(url: str) -> None:
+                # the interview turn is sent only to phones connected when it starts
+                page.goto(url)
+                page.wait_for_timeout(1000)
+                opened.append(url)
+
+            url = setup_state(room, template, setup, tables, base, attach=attach)
+            if not opened:
+                page.goto(url)
+            page.wait_for_timeout(wait_ms)
+            if setup.get("mic") == "allow":
+                page.evaluate(ALLOW_MIC)
+                page.wait_for_timeout(wait_ms)
+            line = poster_resolution_line(page.evaluate(POSTER_PROBE))
+            if line:
+                print(f"{state}: {line}", flush=True)
+            page.screenshot(path=str(path))
+            page.close()
+            print(f"wrote {path}", flush=True)
+            return path
+        finally:
+            if server is not None:
+                server.should_exit = True
+            room.stop()
+```
+
+   `render_states` keeps its signature, its `data`/`wanted`/`instance`/`template` lines and its `with … as browser:`
+   loop. Its loop body (`render_inscribe_workshop.py:95-136`) becomes one call, and its function-level imports
+   shrink to `instance_mod`, `load_template`, `TEMPLATE_FORMAT`, `TEMPLATE_NAME` (the others moved into
+   `_render_one`). `<fifth>` below is `render_states`' own fifth parameter, the browser context manager:
+
+```python
+        for state in wanted:
+            written.append(_render_one(
+                browser, state, data["setup"][state], instance=instance, template=template,
+                tables=TABLES, viewport=DESK_VIEWPORT if state.startswith("desk-") else VIEWPORT,
+                dsf=1, path=out_dir / f"{state}.png", wait_ms=wait_ms,
+                serve=<fifth> is _chromium))
+```
+
+3. Add, after `render_states`:
+
+```python
 COMPARE_VIEWPORTS = {"phone": ({"width": 390, "height": 844}, 2),
                      "desk": ({"width": 1440, "height": 900}, 1),
                      "god": ({"width": 1920, "height": 1080}, 1)}
@@ -2131,7 +2311,8 @@ def render_compare(out_dir: Path, instance_dir: Path, *, tables: list[str], stat
                 path = out_dir / "new" / f"{state}__{variant}.png"
                 path.parent.mkdir(parents=True, exist_ok=True)
                 _render_one(browser, state, s, instance=instance, template=template, tables=tables,
-                            viewport=viewport, dsf=dsf, path=path, wait_ms=wait_ms)
+                            viewport=viewport, dsf=dsf, path=path, wait_ms=wait_ms,
+                            serve=open_browser is _chromium)
                 shots.append(Shot(state, REFERENCE_SURFACE[page], checkpoint_of(state, s), variant, path))
     return shots
 ```
@@ -2142,7 +2323,7 @@ file-name key, not content.
 - [ ] **Step 4: Run the tests to verify they pass**
 
 Run: `python3 -m pytest -q tests/test_render_inscribe_workshop.py`
-Expected: all pass.
+Expected: `11 passed`. Then the wide loop.
 
 - [ ] **Step 5: Commit**
 
@@ -2196,7 +2377,7 @@ def test_stitch_stacks_tiles_and_crops_the_overlap(tmp_path):
 - [ ] **Step 2: Run the tests to verify they fail**
 
 Run: `python3 -m pytest -q tests/test_render_inscribe_workshop.py -k "scroll or stitch"`
-Expected: FAIL (`AttributeError … scroll_offsets`).
+Expected: `2 failed, 11 deselected` (`AttributeError … scroll_offsets` / `… stitch`).
 
 - [ ] **Step 3: Implement**
 
@@ -2234,24 +2415,54 @@ def stitch(tiles: list[Path], *, client_height_px: int, last_visible_px: int, ou
     return out
 ```
 
-In `_render_one`, for phone pages under `render_compare` only (`scroll=True` argument):
-1. After the viewport screenshot, evaluate `SCROLL_PROBE`. When it returns `None` (no `#page-scroll`, or a test
-   fake page), write no scroll image and leave `Shot.scroll = None`.
-2. For each offset of `scroll_offsets(...)`, evaluate `SCROLL_TO` with the offset, wait 300 ms, and take a viewport
-   screenshot into a temporary directory.
-3. Compute the CSS-to-pixel factor as `dsf`. Call
-   `stitch(tiles, client_height_px=clientHeight*dsf, last_visible_px=(offsets[-1]-offsets[-2])*dsf if len(offsets) > 1 else clientHeight*dsf, out=…__scroll.png)`.
-   `ANNAHME:` the pinned action zone sits outside `#page-scroll` (`surfaces/inscribe_workshop/static/table.html:322-330`),
-   so it repeats on every tile. Crop each tile to the `#page-scroll` element box (`el.getBoundingClientRect()` times
-   dsf) before stitching if the repetition hides content. Decide on the first render and keep it in the code with a
-   comment.
-4. Evaluate `PROLOGUE_TEXT` into `Shot.text`.
-5. Scroll back to 0.
+The capture itself, used by `_render_one` for phone pages under `render_compare` only:
+
+```python
+def _capture_scroll(page, dsf: int, path: Path) -> tuple[Path | None, str | None]:
+    """The phone's whole `#page-scroll`, tile by tile at the unchanged viewport, stitched next
+    to `path` as `<stem>__scroll.png`; plus the prologue's text. (None, None) on a page
+    without the container (or a test's fake page)."""
+    probe = page.evaluate(SCROLL_PROBE)
+    if not probe:
+        return None, None
+    offsets = scroll_offsets(int(probe["scrollHeight"]), int(probe["clientHeight"]))
+    client_px = int(probe["clientHeight"]) * dsf
+    with tempfile.TemporaryDirectory(prefix="design-gate-scroll-") as tmp:
+        tiles = []
+        for i, y in enumerate(offsets):
+            page.evaluate(SCROLL_TO, y)
+            page.wait_for_timeout(300)
+            tile = Path(tmp) / f"{i}.png"
+            page.screenshot(path=str(tile))
+            tiles.append(tile)
+        last = (offsets[-1] - offsets[-2]) * dsf if len(offsets) > 1 else client_px
+        out = stitch(tiles, client_height_px=client_px, last_visible_px=last,
+                     out=path.with_name(f"{path.stem}__scroll.png"))
+    text = page.evaluate(PROLOGUE_TEXT)
+    page.evaluate(SCROLL_TO, 0)
+    return out, text
+```
+
+Wire it in:
+- `Shot` gains `scroll: Path | None = None` and `text: str | None = None` (after `path`).
+- `_render_one` gains `scroll: bool = False` and returns `tuple[Path, Path | None, str | None]`: after
+  `page.screenshot(path=str(path))` it calls
+  `scroll_path, text = _capture_scroll(page, dsf, path) if scroll else (None, None)` and returns
+  `path, scroll_path, text`.
+- `render_states` appends `_render_one(...)[0]`.
+- `render_compare` calls `_, scroll, text = _render_one(..., serve=open_browser is _chromium, scroll=page == "phone")`
+  and builds `Shot(state, REFERENCE_SURFACE[page], checkpoint_of(state, s), variant, path, scroll, text)`.
+
+`ANNAHME` (needs Chromium, so checked only in Task 17, not in the replay): the pinned action zone sits outside
+`#page-scroll` (`surfaces/inscribe_workshop/static/table.html:322-330`), so it repeats on every tile, and the tile is
+the whole viewport, not the container. If the repetition hides content, crop each tile to the `#page-scroll` element
+box (`el.getBoundingClientRect()` times dsf) before stitching. Decide on the first render and keep the decision in
+the code with a comment.
 
 - [ ] **Step 4: Run the tests to verify they pass**
 
 Run: `python3 -m pytest -q tests/test_render_inscribe_workshop.py`
-Expected: all pass.
+Expected: `13 passed`. Then the wide loop.
 
 - [ ] **Step 5: Commit**
 
@@ -2337,13 +2548,13 @@ def test_a_broken_manifest_exits_2(tmp_path):
 - [ ] **Step 2: Run the tests to verify they fail**
 
 Run: `python3 -m pytest -q tests/test_render_inscribe_workshop.py -k "pair or sheets or side_by_side or broken"`
-Expected: FAIL (`AttributeError … pair`).
+Expected: `4 failed, 13 deselected` (`AttributeError … pair` / `… json` / `… side_by_side` / `… write_sheets`).
 
 - [ ] **Step 3: Implement**
 
-```python
-import json
+Add `import json` to the imports at the top (the tests use `tool.json`), then, before `main()`:
 
+```python
 COMPARED = ("phone", "desk", "gp-desk")
 NO_COUNTERPART = {"feedback": "no counterpart surface (gate list G-19)"}
 OTHER_ISSUE = {"wall": "#382", "floor": "#382", "room": "#382", "results": "#381"}
@@ -2427,18 +2638,27 @@ viewport. The header names both.
     ap.add_argument("--seats", default="1-5")
 ```
 
-The `--compare` branch:
-- parse the ranges with `surfaces.inscribe_workshop.links.parse_tables`, and the seats as `range(a, b + 1)`;
-- call `render_compare`;
-- with `--old`, `return write_sheets(a.old, shots, a.out / "sheets")`, otherwise write the contact sheet as today and
-  return 0.
+and, right after `a = ap.parse_args(argv)`, the `--compare` branch:
+
+```python
+    if a.compare:
+        from surfaces.inscribe_workshop.links import parse_tables
+        lo, _, hi = a.seats.partition("-")
+        shots = render_compare(a.out, a.instance, tables=list(parse_tables(a.tables)), states=a.state,
+                               seats=range(int(lo), int(hi or lo) + 1))
+        if a.old:
+            return write_sheets(a.old, shots, a.out / "sheets")
+        if shots and not a.no_sheet:
+            print(f"wrote {contact_sheet([s.path for s in shots], a.out / 'contact-sheet.png')}")
+        return 0
+```
 
 The output directory default stays under the system temp directory.
 
 - [ ] **Step 4: Run the tests to verify they pass**
 
 Run: `python3 -m pytest -q tests/test_render_inscribe_workshop.py`
-Expected: all pass.
+Expected: `17 passed`. Then the wide loop, and `python3 -m tools.design_gate.render_inscribe_workshop --help` lists the four new flags.
 
 - [ ] **Step 5: Commit**
 
@@ -2608,3 +2828,38 @@ The PR body states:
 - `Closes #383`.
 
 No internal ids.
+
+
+---
+
+## Replay (planner check)
+
+Every task from 1 to 15 was replayed in a detached scratch worktree of plan commit `4cea664b` (removed afterwards):
+each task's test blocks first, its `Run:` command (RED), then its implementation blocks, its `Run:` command again
+(GREEN), then the loop command. From Task 6 on, the wide loop (Coder loop) ran instead of the loop command; it
+contains the loop command. Tasks 16 and 17 need the private instance and Chromium and are not part of the replay.
+The numbers below are the pytest summary lines of those runs. Where the replay found a mismatch, the plan text above
+is already corrected; the "RED as expected" column says what the plan at `4cea664b` had wrong.
+
+Loop command before Task 1: `88 passed`.
+
+| task | RED as expected | GREEN | existing tests broken and how fixed | plan sha replayed |
+|---|---|---|---|---|
+| 1 | yes: collection error `ModuleNotFoundError … state_script` | `16 passed`; loop `104 passed` | none | `4cea664b` |
+| 2 | no: the error is `ImportError: cannot import name 'speech_fixture'`, not `ModuleNotFoundError`; Expected fixed | `12 passed`; loop `116 passed` | none | `4cea664b` |
+| 3 | no: `4 failed, 18 passed` (mic-pending and `scenario_upto` tests passed before the code); both tests tightened, then `6 failed, 16 passed` | `29 passed` (22 + 7 render); loop `122 passed` | none | `4cea664b` |
+| 4 | partly: states test `1 failed`, but the plan's single `-k states_toml` deselected all 7 render tests; split into two commands: `1 failed` and `1 failed, 6 passed` | `41 passed, 1 skipped`; loop `122 passed` | `tests/test_inscribe_workshop_setup_state.py`: 3 failed (`[1, 2, 3, 4, 5] == []` twice, `'ready' == 'answering'`), outside the loop command, found by the wide set after Task 6; fixed by Step 3b (inline setups), then `12 passed` (measured with Tasks 4-6 applied) | `4cea664b` |
+| 5 | n/a (baseline, green by design) | `21 passed`; loop `143 passed` | none | `4cea664b` |
+| 6 | yes: `6 failed, 16 passed` | `1 failed, 45 passed` without the test update (`assert 3 == 1`), `46 passed` with Step 3b; loop `144 passed` | `test_capture_bullets_block_output_reaches_the_phone`: now filtered to `bullets_live`, order `words` before `bullets_live` asserted (Step 3b); `test_final_reaches_raw_transcript_before_blocks` and `surfaces/inscribe_production/tests` unaffected (the wide set without the loop files: `3 failed, 311 passed`, the 3 being Task 4's) | `4cea664b` |
+| 7 | partly: the plan's `-k l5` deselected the oracle (`1 failed, 22 deselected`); one `-k "l5 or phone-3-terms"`: `2 failed, 21 deselected` | `23 passed, 24 deselected`; wide `1 failed, 458 passed` with an exact-list version of the Task 6 update; after loosening it to the order check `test_inscribe_workshop_surface.py`: `24 passed` | the Task 6 update (first written with the exact type list) broke on the added `terms` frame; Task 6 Step 3b now asserts order only | `4cea664b` |
+| 8 | no: two `-k` flags, the last won, the l7 test was deselected (`1 failed, 4 passed, 19 deselected`); one `-k "l7 or phone-3"`: `2 failed, 4 passed, 18 deselected` | `24 passed`; wide `460 passed` | none | `4cea664b` |
+| 9 | yes: `1 failed, 3 deselected` | `28 passed`; wide `461 passed` | none | `4cea664b` |
+| 10 | partly: l6 and l9 fail as written (`2 failed, 22 passed, 4 deselected`), but the oracle `desk-6-fertig` passes already (received live); the poster payload needed `artefact` | `52 passed`; wide `464 passed` | none | `4cea664b` |
+| 11 | yes: `1 failed, 6 deselected` | `3 passed, 28 deselected`; wide `465 passed` | none | `4cea664b` |
+| 12 | yes: `1 failed, 7 deselected` (rule at `workshop.css:1334-1335`, not `1333-1334`) | `39 passed, 35 deselected`; wide `466 passed` | none | `4cea664b` |
+| 13 | partly: `3 failed, 8 passed` (the plain-gate test is a guard and passes); `_render_one` needed a `serve` flag the prose did not name | `11 passed`; wide `470 passed` | none (the four fake `new_page`s take `device_scale_factor`) | `4cea664b` |
+| 14 | yes: `2 failed, 11 deselected` | `13 passed`; wide `472 passed` | none | `4cea664b` |
+| 15 | yes: `4 failed, 13 deselected` | `17 passed`; wide plus `tests/test_reference_diff.py tests/test_design_reference_guard.py`: `486 passed, 1 skipped`; `tests/test_external_display.py surfaces/external_display/tests surfaces/guest_view/tests`: `98 passed`; `--help` lists the new flags | none | `4cea664b` |
+
+Not replayed: the Task 4 interview-rotation check and the Task 14 action-zone crop decision (both need a real
+browser; Task 17), and Tasks 16-18.
