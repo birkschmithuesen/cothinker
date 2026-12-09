@@ -378,3 +378,71 @@ def test_a_lookup_that_misbehaves_does_not_break_the_page():
     def broken(text):
         raise RuntimeError("cache gone")
     assert "a quay" in _html(_progress(setting="a quay"), translate=broken)
+
+
+class _SwitchLlm:
+    """Translates as `[en] <text>` until `raising` is set, then every call fails."""
+
+    def __init__(self):
+        self.calls = 0
+        self.raising = False
+
+    def complete(self, system, user, *, timeout_s=60):
+        self.calls += 1
+        if self.raising:
+            raise AssertionError("no model call during a page request")
+        return f"[en] {user}"
+
+
+def _filled_host(make_host):
+    host = make_host()
+    group = _terms_group(host)
+    group.runtime.intents.put(ViewIntent(id="note:1", block="demo", kind="prompt",
+                                         audience="operator", payload={"text": "Hallo Team"}))
+    return host
+
+
+def test_the_background_fill_writes_the_cache_and_a_later_page_request_shows_it(make_host, tmp_path):
+    host = _filled_host(make_host)
+    llm = _SwitchLlm()
+    app = dashboard.create_app(host, operator_language="en", llm=llm,
+                               state=_seeded_state(tmp_path, {}), clock=lambda: NOW)
+    app.state.fill_operator_cache()
+    assert llm.calls == 2
+    llm.raising = True
+    client = TestClient(app)
+    assert "<p>[en] Hafen</p>" in client.get("/dashboard/operator-token").text
+    assert "[en] Hallo Team" in client.get("/dashboard/operator-token/ticker").text
+    assert llm.calls == 2
+
+
+def test_the_fill_never_translates_a_text_twice(make_host, tmp_path):
+    host = _filled_host(make_host)
+    llm = _SwitchLlm()
+    app = dashboard.create_app(host, operator_language="en", llm=llm,
+                               state=_seeded_state(tmp_path, {}), clock=lambda: NOW)
+    app.state.fill_operator_cache()
+    app.state.fill_operator_cache()
+    assert llm.calls == 2
+
+
+def test_a_failing_model_does_not_break_the_fill(make_host, tmp_path):
+    host = _filled_host(make_host)
+    llm = _SwitchLlm()
+    llm.raising = True
+    app = dashboard.create_app(host, operator_language="en", llm=llm,
+                               state=_seeded_state(tmp_path, {}), clock=lambda: NOW)
+    app.state.fill_operator_cache()
+    assert llm.calls == 2
+
+
+def test_the_fill_skips_a_group_already_in_the_operator_language(make_host, tmp_path):
+    host = make_host()
+    group = host.start_group("group-a", "tok-a", language="en")
+    group.runtime.intents.put(ViewIntent(id="terms:board", block="demo", kind="choice_list",
+                                         audience="room", payload={"terms": [{"term": "Harbour"}]}))
+    llm = _SwitchLlm()
+    app = dashboard.create_app(host, operator_language="en", llm=llm,
+                               state=_seeded_state(tmp_path, {}), clock=lambda: NOW)
+    app.state.fill_operator_cache()
+    assert llm.calls == 0

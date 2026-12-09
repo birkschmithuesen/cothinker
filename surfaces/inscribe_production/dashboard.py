@@ -31,7 +31,9 @@ from __future__ import annotations
 import html
 import math
 import re
+import threading
 import time
+from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Mapping, Sequence
@@ -58,6 +60,8 @@ TICKER_SCRIPT = "setInterval(function () { location.reload(); }, 60000);"
 #: `TICKER_STALE_MIN` minutes without one.
 TICKER_INTERVAL_MIN = 10
 TICKER_STALE_MIN = 15
+#: How often the background writer of the operator-text cache looks for new texts.
+FILL_INTERVAL_S = 20.0
 #: The kind of an operator note (a facilitator remark), the ticker's content.
 NOTE_KIND = "prompt"
 #: The payload key of a note's time (epoch seconds), written by the note's writer.
@@ -382,18 +386,96 @@ def _translation_block(operator_language: str | None, llm: LlmPort | None,
     return block
 
 
+def _same_language(a: str, b: str) -> bool:
+    return a.strip().lower().split("-")[0] == b.strip().lower().split("-")[0]
+
+
+def _card_texts(p: GroupProgress) -> list[str]:
+    """Every free text a card shows through the translation lookup."""
+    texts = [p.setting, *p.characters, *p.terms]
+    for iv in p.interviews:
+        texts += progress.short_forms(iv, limit=None)
+    for g in p.question_groups:
+        texts.append(g["heading"])
+        texts += [r["text"] for r in g["rows"]]
+    return [t for t in texts if isinstance(t, str) and t.strip()]
+
+
+def _note_texts(group: Group) -> list[str]:
+    return [i.payload["text"] for i in _operator_intents(group)
+            if i.kind == NOTE_KIND and isinstance(i.payload, Mapping)
+            and isinstance(i.payload.get("text"), str) and i.payload["text"].strip()]
+
+
+def fill_operator_cache(host: SessionHost, translation: Block, operator_language: str,
+                        language: str, now: float, log: Callable[[str], None] = lambda m: None) -> int:
+    """The only writer of the operator-text cache, run off the page requests:
+    translates every card text and ticker note of a group that works in another
+    language than the operator and is not cached yet. A failing model call is
+    logged and skipped; the text stays original and is tried again next time.
+    Returns the number of texts translated."""
+    done = 0
+    for group in host.groups():
+        if _same_language(group.language, operator_language):
+            continue
+        try:
+            texts = _card_texts(progress.group_progress(group, language, now)) + _note_texts(group)
+        except Exception as exc:  # noqa: BLE001 -- one group must not stop the others
+            log(f"operator-text fill: group {group.group_id}: {type(exc).__name__}: {exc}")
+            continue
+        for text in dict.fromkeys(texts):
+            if translation.cached_operator_text(text, operator_language) is not None:
+                continue
+            try:
+                translation.translate_operator_text(text, operator_language)
+                done += 1
+            except Exception as exc:  # noqa: BLE001 -- model/cache trouble stays off the page
+                log(f"operator-text fill: {type(exc).__name__}: {exc}")
+    return done
+
+
 def create_app(host: SessionHost, *, operator_language: str | None = None,
                llm: LlmPort | None = None, state: StateStore | None = None,
-               clock: Callable[[], float] = time.time, group_base: str = "") -> FastAPI:
+               clock: Callable[[], float] = time.time, group_base: str = "",
+               fill_interval_s: float = FILL_INTERVAL_S) -> FastAPI:
     """`group_base` prefixes the card links `/g/<token>/` (a trailing slash is dropped), for a
     monitor served apart from the group pages.
     `operator_language`/`llm`/`state` are optional together: without all
-    three, ticker text is served exactly as the group's blocks wrote it."""
+    three, ticker text is served exactly as the group's blocks wrote it.
+    With translation configured, a background thread (started with the app,
+    never inside a page request) fills the cache every `fill_interval_s`;
+    `app.state.fill_operator_cache()` runs one pass."""
     base = group_base.rstrip("/")
-    app = FastAPI(title="InScribe production operator monitor",
-                  docs_url=None, redoc_url=None)
     translation = _translation_block(operator_language, llm, state)
     language = operator_language or "en"
+    stop = threading.Event()
+
+    def fill() -> int:
+        if translation is None:
+            return 0
+        return fill_operator_cache(host, translation, operator_language, language, clock())
+
+    def loop() -> None:
+        while not stop.is_set():
+            try:
+                fill()
+            except Exception:  # noqa: BLE001 -- the writer never dies
+                pass
+            stop.wait(fill_interval_s)
+
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI):
+        worker = None
+        if translation is not None:
+            worker = threading.Thread(target=loop, name="operator-text-fill", daemon=True)
+            worker.start()
+        try:
+            yield
+        finally:
+            stop.set()
+    app = FastAPI(title="InScribe production operator monitor",
+                  docs_url=None, redoc_url=None, lifespan=lifespan)
+    app.state.fill_operator_cache = fill
 
     def words() -> Mapping[str, str]:
         return page.page_text(language)["monitor"]
