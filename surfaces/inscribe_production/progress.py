@@ -185,8 +185,8 @@ def piece_fields(intents: Sequence[ViewIntent]) -> dict:
     (all empty without one)."""
     piece = piece_of(intents) or {}
     frame = piece.get("frame")
-    setting = ", ".join(str(v).strip() for v in (frame.values() if isinstance(frame, Mapping) else ())
-                        if str(v).strip())
+    setting = ", ".join(v.strip() for v in (frame.values() if isinstance(frame, Mapping) else ())
+                        if isinstance(v, str) and v.strip())
     cast = piece.get("cast")
     scenes = piece.get("scenes")
     return {"setting": setting,

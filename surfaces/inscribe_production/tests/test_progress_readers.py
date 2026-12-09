@@ -91,6 +91,12 @@ def test_piece_is_any_piece_artefact():
     assert progress.piece_of([_intent("piece:summary", "not a mapping")]) is None
 
 
+def test_the_setting_line_skips_empty_and_non_text_frame_values():
+    frame = {"place": "a quay", "time": None, "mood": "  ", "n": 3, "extra": ["x"], "light": "dawn"}
+    intent = _intent("piece:summary", {"title": "T", "frame": frame})
+    assert progress.piece_fields([intent])["setting"] == "a quay, dawn"
+
+
 def test_script_lists_only_existing_files():
     a = _intent("export:script:en:md", {"name": "script-en.md", "artefact": "script-en.md",
                                         "kind": "script", "language": "en", "format": "md"})
