@@ -46,7 +46,7 @@ h1 .monitor-tab-ticker { font-size: var(--ct-size-sm); color: var(--ct-accent); 
 .ticker-old summary, .ticker-tech summary { cursor: pointer; }
 .ticker-content h3 { margin: var(--ct-space-8) 0 var(--ct-space-4); font-size: var(--ct-size-xs); text-transform: uppercase; color: var(--ct-muted); }
 .ticker-content h3:first-child { margin-top: 0; }
-.ticker-tech summary { list-style: none; font-weight: 600; }
+.ticker-tech summary { list-style: none; font-weight: 600; font-size: inherit; }
 .ticker-tech summary::-webkit-details-marker { display: none; }
 .ticker-tech-ok { color: var(--ct-ok); }
 .ticker-tech-suspect { color: var(--ct-warn); }
