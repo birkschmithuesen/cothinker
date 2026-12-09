@@ -10,6 +10,7 @@ means (the host counts it against the quota and transcribes it later);
 ends only through `complete` (design spec Q21). No route writes a file."""
 from __future__ import annotations
 
+import asyncio
 import threading
 from typing import Callable, Protocol
 
@@ -93,7 +94,7 @@ def create_upload_router(sink: UploadSink) -> APIRouter:
             raise HTTPException(status_code=404, detail="unknown contribution")
         try:
             check_chunk(seq, pcm)
-            new = sink.put_chunk(cid, seq, pcm)
+            new = await asyncio.to_thread(sink.put_chunk, cid, seq, pcm)
         except ValueError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from None
         except ContributionClosed:

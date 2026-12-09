@@ -119,3 +119,42 @@ def test_complete_hands_over_only_chunks_below_the_count():
     put(c, 5)
     c.post("/station/contributions/c-1/complete", json={"count": 2})
     assert seen["complete"] == [("c-1", 2, [1])]
+
+
+def test_a_blocked_chunk_sink_does_not_block_the_event_loop():
+    import asyncio
+    import threading
+
+    import httpx
+
+    release = threading.Event()
+    unblocked = threading.Event()
+
+    class Slow:
+        def known(self, cid):
+            return True
+
+        def put_chunk(self, cid, seq, pcm_):
+            release.wait(5)  # bounded: a failure must not hang the run
+            unblocked.set()
+            return True
+
+    app = FastAPI()
+    app.include_router(create_upload_router(Slow()))
+
+    @app.get("/ping")
+    async def ping():
+        return "pong"
+
+    async def scenario():
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://t") as client:
+            upload = asyncio.create_task(client.put("/station/contributions/c-1/chunks/0", content=pcm(0), headers=OCTET))
+            await asyncio.sleep(0.2)
+            try:
+                status = (await client.get("/ping")).status_code
+                return status, unblocked.is_set()  # answered while the sink was still blocked?
+            finally:
+                release.set()
+                await upload
+
+    assert asyncio.run(scenario()) == (200, False)
