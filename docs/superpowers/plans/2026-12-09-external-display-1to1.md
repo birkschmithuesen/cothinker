@@ -2,10 +2,10 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** At every cue, the External Display wall (every segment) and floor draw what the previous implementation drew (issue #382). Proof: old | new sheets rendered from the same recorded data.
+**Goal:** At every checkpoint of the original workshop run, the External Display draws what the previous implementation drew (issue #382, with the maintainer's addendum of 2026-12-09). That means all 28 checkpoints (the cues, the transitions, the introduction per speaker and the exchange sub-states), on the wall in all seven views (full, strip, front, right, back, left, panorama), the floor and the room. Proof: 28 × 9 = 252 old | new sheets. The new side is rendered from the same recorded data and the original event's content.
 
 **Architecture:** There are three parts.
-1. The design gate renderer (`tools/design_gate/render_external_display.py`) learns the reference's window variants and a replay mode that serves recorded payloads. It also gains an old|new sheet composer.
+1. The design gate renderer (`tools/design_gate/render_external_display.py`) learns the reference's window views, the room page, and a replay mode that serves the recorded payloads of every checkpoint. Two small generic modules support it, shared with the sibling chains: a recording reader and an old|new sheet builder. The original content comes in through the existing `--instance` flag, pointing at the private instance repository.
 2. The pages map a wall's metres onto its last segment, as the previous pages did. The grid fade is keyed on the cue table, not on one instance's label key.
 3. The display server (`render.py`, `display.py`, `room_source.py`, `app.py`) restores the previous server's theme layout, poster slots, poster-title scrub, speaker highlight, 1b timer start, feedback-wall folding, seat-QR gate and goodbye headline.
 
@@ -23,6 +23,31 @@ Spec: `docs/superpowers/specs/2026-12-09-external-display-1to1-design.md`. Evide
 - Public content is invented. No venue, city, person, team or instance theme names. The reference instance's layout, strings and renders stay in a local private directory and are never committed.
 - Commits: `git commit -s`. No `Co-Authored-By` naming a real mailbox. No internal task ids in messages. English everywhere.
 - Cite the previous implementation as `original:<path>:<line>`: "the previous implementation (private, read-only reference material)".
+- The original content (layout, strings, icons of the reference instance), the reference renders and the old|new sheets never enter this repository. The private instance's files are Task 17, committed in the private instance repository only. The public repository gets the mechanism and example-content goldens.
+- File ownership of this plan:
+  - `surfaces/external_display/**` (wall*, floor*, room*, `states.toml`, render, layout, room_source, replay);
+  - `tests/golden/external_display/**`;
+  - `tools/design_gate/render_external_display.py`;
+  - the test files named after the external display.
+
+  No task edits `surfaces/guest_view/**` (#381) or the phone, table desk or overview desk surfaces (#383). Anything else is listed under "Shared files" below.
+- Tracked `shared/__pycache__/*.pyc` files are never committed. Before every commit, run `git checkout -- shared/__pycache__` if `git status --short` shows them.
+
+## Shared files
+
+The sibling chains #381 (results pages) and #383 (phone, table desk, overview desk) are planned in parallel on the same reference run and rig. The rule for every file below: **rebase onto newest main before review; if a sibling merged the same helper first, reuse it instead of adding a second one.**
+
+| File | Status | Minimal change | Task |
+|---|---|---|---|
+| `tools/design_gate/sheets.py` | new, generic | old\|new sheet builder: old dir, new dir, list of (surface, checkpoint, view); `pairs.json`; optional diff ratio via `reference_diff.diff_images` | 2 |
+| `tools/design_gate/recording.py` | new, generic | read a recorded run's `behaviour.jsonl`: last poll per checkpoint and source, the checkpoints proper, the recorded clock | 4 |
+| `tools/design_gate/viewport.py` | existing | add `WALL_WINDOW`, `wall_variants()`, `variant_viewport()`; `page_viewport()` unchanged | 1 |
+| `tools/design_gate/reference_diff.py` | existing, read-only use | none (its `diff_images` gives the diff ratio) | 2 |
+| instance override loading (`shared/instance.py`, the renderer's `--instance`) | existing | none: the override is content in the private instance repository | 17 |
+| `instances/example-workshop/content/external-display/layout.json` | existing, example content | the reference-shaped invented room | 9 |
+| `surfaces/design/tokens.yaml` | existing | none | — |
+| `blocks/interview_round/turns.py` | existing, read-only use | none (`TURN_ACTIVE_STATES` is imported) | 13 |
+| `surfaces/guest_view/static/states/poster-01.png` | existing, read-only use | none (the replay's placeholder poster) | 4 |
 
 ## Gate list — deliberate differences, not implemented
 
@@ -75,15 +100,21 @@ The drawn differences of the measurements map to tasks as follows. Everything el
 | E-8 feedback fold | Task 14 |
 | C-4 seat-QR gate | Task 3 |
 | cold-load grid fade (§D last row) | Task 1 settle wait |
-| same-data comparison | Tasks 2, 4, 17 |
+| every checkpoint, every view (§D2) | Tasks 4, 9b, 18 |
+| same data and original content on the new side | Tasks 2, 4, 17, 18 |
+
+Content rule (addendum): the new side is rendered with the original content, so every difference left on a sheet is a port loss unless the issue allows it: the data source, the token look, or venue wording in instance content.
 
 ## File map
 
 | File | Responsibility | Tasks |
 |---|---|---|
-| `tools/design_gate/viewport.py` | page and variant viewports (pure) | 1 |
-| `tools/design_gate/render_external_display.py` | render states, variants, replay, old\|new sheets | 1, 2, 4 |
-| `tools/design_gate/replay_source.py` (new) | read a recorded run, serve its payloads as a display | 4 |
+| `tools/design_gate/viewport.py` (shared) | page and variant viewports (pure) | 1 |
+| `tools/design_gate/sheets.py` (new, shared) | generic old\|new sheets | 2 |
+| `tools/design_gate/recording.py` (new, shared) | read a recorded run | 4 |
+| `tools/design_gate/render_external_display.py` | render states (28 checkpoints × wall/floor/room, views), replay, CLI | 1, 4, 9b |
+| `surfaces/external_display/replay.py` (new) | the display answered from one recorded checkpoint | 4 |
+| `surfaces/external_display/__main__.py`, `states.toml` | example states for all 28 checkpoints on wall, floor, room | 9b |
 | `surfaces/external_display/app.py` | router: desk-driven polls from the display when it has them | 3 |
 | `surfaces/external_display/display.py` | seat-QR gate, cue payload with goodbye headline | 3, 8 |
 | `surfaces/external_display/static/wall-metres.js` (new) | metres → segment pixels, timer/QR/goodbye/obstacle boxes (pure) | 5 |
@@ -97,6 +128,7 @@ The drawn differences of the measurements map to tasks as follows. Everything el
 | `instances/example-workshop/content/external-display/layout.json` | reference-shaped invented room | 9 |
 | `tests/golden/external_display/*` | goldens | 15 |
 | `surfaces/external_display/PROVENANCE.toml` | sha256 + notes | every task touching a listed file, 16 |
+| `<instance repo>/content/external-display/layout.json`, `strings.json` | the original content (private instance repository, separate commit, not in this PR) | 17 |
 
 ---
 
@@ -239,33 +271,41 @@ git commit -s -m "design gate: reference window variants and a 13 s settle wait 
 
 ---
 
-### Task 2: Old|new sheet composer and pairing
+### Task 2: Generic old|new sheet builder (shared file `tools/design_gate/sheets.py`)
 
-No existing public tool fits. `contact_sheet()` tiles one run, and the reference rig's comparison module lives in the private reference repository, hard-wired to the reference instance. So this task adds a small generic composer next to `contact_sheet()`, reusing Pillow.
+The builder is generic, so the sibling plans (#381 results pages, #383 phone and desks) can reuse it. It takes an old directory, a new directory and a list of (surface, checkpoint, view). Both directories use the reference run's layout: `<dir>/<surface>/<checkpoint>__<view>.png`.
+
+Reuse:
+- `tools/design_gate/reference_diff.py:diff_images` gives a pixel-diff ratio when both images have the same size. That is the normal case once the new side draws the original content (Task 18). The ratio is informational only, never a gate.
+- `contact_sheet()` tiles one run and cannot pair two.
+- The reference rig's own comparison module lives in the private reference repository and is hard-wired to the reference instance.
+
+So the composer itself is new: one small module, listed under "Shared files".
 
 **Files:**
-- Modify: `tools/design_gate/render_external_display.py` (new functions after `contact_sheet`, CLI flag `--old`)
+- Create: `tools/design_gate/sheets.py` (shared)
 - Test: `tests/test_design_gate_sheets.py` (new)
 
 **Interfaces:**
-- Consumes: the reference run's `manifest.json`. Its `states[]` rows carry `state` (checkpoint), `surface`, `variant` and `png` (path relative to the run directory). PNGs live at `<run>/<surface>/<checkpoint>__<variant>.png`.
 - Produces:
+  - `view_path(run_dir: Path, surface: str, checkpoint: str, view: str) -> Path`;
+  - `views_from_manifest(run_dir: Path, surfaces: Sequence[str]) -> list[tuple[str, str, str]]`: (surface, checkpoint, view) from the run's `manifest.json` `states[]` (`surface`, `state`, `variant`), in manifest order;
+  - `manifest_checkpoints(run_dir: Path) -> list[str]`: checkpoint ids in order of first appearance;
   - `side_by_side(old_png: Path, new_png: Path, out: Path, label: str) -> Path`;
-  - `pair_renders(old_dir: Path, new_dir: Path, out_dir: Path) -> dict` with `{"pairs": [...], "missing": [...]}`, also written to `out_dir/pairs.json`;
-  - `sheet_exit_code(result: dict) -> int`, which is 1 when an old `wall` or `floor` render has no partner.
-- New renders use the same relative layout: `<new_dir>/<surface>/<checkpoint>__<variant>.png` (Task 4 writes them).
+  - `pair_renders(old_dir: Path, new_dir: Path, out_dir: Path, views: Sequence[tuple[str, str, str]]) -> dict`: `{"pairs": [{surface, checkpoint, view, sheet, diff_ratio|None}], "missing": [{surface, checkpoint, view, side: "old"|"new"}]}`, also written to `out_dir/pairs.json`;
+  - `sheet_exit_code(result: dict, required: Sequence[str]) -> int`: 1 when a pair of a required surface is missing on either side.
 
 - [ ] **Step 1: Write the failing tests** (`tests/test_design_gate_sheets.py`)
 
 ```python
-"""Old | new sheets per surface, checkpoint and variant (#382)."""
+"""Old | new sheets per surface, checkpoint and view: generic, for every design-gate chain (#382)."""
 from __future__ import annotations
 
 import json
 
 from PIL import Image
 
-from tools.design_gate import render_external_display as rx
+from tools.design_gate import sheets
 
 
 def _png(path, size, colour):
@@ -277,64 +317,117 @@ def _png(path, size, colour):
 def test_side_by_side_puts_old_left_new_right_at_one_height(tmp_path):
     old = _png(tmp_path / "o.png", (200, 100), "red")
     new = _png(tmp_path / "n.png", (400, 400), "blue")
-    out = rx.side_by_side(old, new, tmp_path / "s.png", "wall 5 front")
-    im = Image.open(out).convert("RGB")
+    im = Image.open(sheets.side_by_side(old, new, tmp_path / "s.png", "wall 5 front")).convert("RGB")
     # mutant killed: new image not scaled to the old one's height (or the sides swapped)
-    assert im.height == rx.SHEET_HEADER_PX + 100
-    assert im.getpixel((10, rx.SHEET_HEADER_PX + 50)) == (255, 0, 0)
-    assert im.getpixel((im.width - 10, rx.SHEET_HEADER_PX + 50)) == (0, 0, 255)
+    assert im.height == sheets.SHEET_HEADER_PX + 100
+    assert im.getpixel((10, sheets.SHEET_HEADER_PX + 50)) == (255, 0, 0)
+    assert im.getpixel((im.width - 10, sheets.SHEET_HEADER_PX + 50)) == (0, 0, 255)
 
 
 def test_side_by_side_stacks_a_panorama(tmp_path):
     old = _png(tmp_path / "o.png", (11049, 300), "red")
     new = _png(tmp_path / "n.png", (10800, 300), "blue")
-    im = Image.open(rx.side_by_side(old, new, tmp_path / "s.png", "panorama")).convert("RGB")
+    im = Image.open(sheets.side_by_side(old, new, tmp_path / "s.png", "panorama")).convert("RGB")
     # mutant killed: a 21 000 px wide sheet nobody can read
     assert im.width == 10800
-    assert im.getpixel((10, rx.SHEET_HEADER_PX + 10)) == (255, 0, 0)
+    assert im.getpixel((10, sheets.SHEET_HEADER_PX + 10)) == (255, 0, 0)
     assert im.getpixel((10, im.height - 10)) == (0, 0, 255)
 
 
-def test_pairing_by_surface_checkpoint_variant_and_missing_partners(tmp_path):
-    old_dir, new_dir, out = tmp_path / "old", tmp_path / "new", tmp_path / "out"
+def _run(tmp_path, name, views, colour):
+    root = tmp_path / name
     rows = []
-    for surface, cp, var in [("wall", "5", "front"), ("floor", "5", "full"),
-                             ("wall", "9", "full"), ("phone", "5", "seat1")]:
-        _png(old_dir / surface / f"{cp}__{var}.png", (40, 20), "red")
-        rows.append({"state": cp, "surface": surface, "variant": var,
-                     "png": f"{surface}/{cp}__{var}.png"})
-    (old_dir / "manifest.json").write_text(json.dumps({"states": rows}), encoding="utf-8")
-    _png(new_dir / "wall" / "5__front.png", (40, 20), "blue")
-    _png(new_dir / "floor" / "5__full.png", (40, 20), "blue")
-    result = rx.pair_renders(old_dir, new_dir, out)
-    assert [(p["surface"], p["checkpoint"], p["variant"]) for p in result["pairs"]] == [
-        ("wall", "5", "front"), ("floor", "5", "full")]
-    # mutant killed: an old render without a partner silently dropped
-    assert result["missing"] == [{"surface": "wall", "checkpoint": "9", "variant": "full",
-                                  "reason": "no new render"}]
-    assert (out / "wall-5-front.png").is_file()
-    assert json.loads((out / "pairs.json").read_text(encoding="utf-8")) == result
-    assert rx.sheet_exit_code(result) == 1
-    assert rx.sheet_exit_code({"pairs": [], "missing": [
-        {"surface": "room", "checkpoint": "2", "variant": "full", "reason": "no new render"}]}) == 0
+    for surface, cp, view in views:
+        _png(sheets.view_path(root, surface, cp, view), (40, 20), colour)
+        rows.append({"surface": surface, "state": cp, "variant": view,
+                     "png": f"{surface}/{cp}__{view}.png"})
+    (root / "manifest.json").write_text(json.dumps({"states": rows}), encoding="utf-8")
+    return root
+
+
+def test_pairing_lists_every_missing_side_and_a_diff_ratio(tmp_path):
+    views = [("wall", "5", "front"), ("floor", "5-nach-12", "full"), ("room", "9", "full"),
+             ("phone", "5", "seat1")]
+    old = _run(tmp_path, "old", views, "red")
+    new = _run(tmp_path, "new", views[:2], "red")
+    wanted = sheets.views_from_manifest(old, ("wall", "floor", "room"))
+    assert wanted == views[:3]                    # manifest order, other surfaces left out
+    assert sheets.manifest_checkpoints(old) == ["5", "5-nach-12", "9"]
+    result = sheets.pair_renders(old, new, tmp_path / "out", wanted)
+    assert [(p["surface"], p["checkpoint"], p["view"]) for p in result["pairs"]] == views[:2]
+    assert result["pairs"][0]["diff_ratio"] == 0.0           # same size, same pixels
+    # mutant killed: a view without its partner silently dropped
+    assert result["missing"] == [{"surface": "room", "checkpoint": "9", "view": "full", "side": "new"}]
+    assert (tmp_path / "out" / "wall-5-front.png").is_file()
+    assert json.loads((tmp_path / "out" / "pairs.json").read_text(encoding="utf-8")) == result
+    assert sheets.sheet_exit_code(result, ("wall", "floor", "room")) == 1
+    assert sheets.sheet_exit_code(result, ("wall", "floor")) == 0
+
+
+def test_different_sizes_have_no_diff_ratio(tmp_path):
+    old = _run(tmp_path, "old", [("wall", "0", "full")], "red")
+    new = tmp_path / "new"
+    _png(sheets.view_path(new, "wall", "0", "full"), (80, 40), "red")
+    result = sheets.pair_renders(old, new, tmp_path / "out", [("wall", "0", "full")])
+    assert result["pairs"][0]["diff_ratio"] is None
 ```
 
 - [ ] **Step 2: Run and confirm failure**
 
 Run: `python3 -m pytest -q tests/test_design_gate_sheets.py`
-Expected: FAIL, `AttributeError: module ... has no attribute 'side_by_side'`.
+Expected: FAIL. `ImportError: cannot import name 'sheets' from 'tools.design_gate'`.
 
-- [ ] **Step 3: Implement** (in `render_external_display.py`, after `contact_sheet`; add `import json` at the top)
+- [ ] **Step 3: Implement `tools/design_gate/sheets.py`**
 
 ```python
+# CoThinker — design gate: old | new comparison sheets (issue #382, shared with #381, #383)
+# Copyright (C) 2026 Birk Schmithuesen
+#
+# This program is free software: you can redistribute it and/or modify it
+# under the terms of the GNU Affero General Public License, version 3.
+# It is provided WITHOUT ANY WARRANTY. See LICENSE.
+"""Pair two render runs view by view and put each pair on one sheet: old left and new right
+(a very wide view stacked, old above). Both runs use the layout of a reference run,
+`<run>/<surface>/<checkpoint>__<view>.png`, and the old run's `manifest.json` lists its views.
+Nothing here knows a surface; the caller says which views it compares."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Sequence
+
 SHEET_HEADER_PX = 24
 SHEET_GAP_PX = 8
-STACK_ABOVE_PX = 4000      # wider than this: old above new instead of side by side
-COMPARED_SURFACES = ("wall", "floor", "room")
+STACK_ABOVE_PX = 4000
+
+
+def view_path(run_dir: Path, surface: str, checkpoint: str, view: str) -> Path:
+    return Path(run_dir) / surface / f"{checkpoint}__{view}.png"
+
+
+def _states(run_dir: Path) -> list[dict]:
+    manifest = json.loads((Path(run_dir) / "manifest.json").read_text(encoding="utf-8"))
+    return [s for s in manifest.get("states", []) if isinstance(s, dict)]
+
+
+def views_from_manifest(run_dir: Path, surfaces: Sequence[str]) -> list[tuple[str, str, str]]:
+    out = []
+    for s in _states(run_dir):
+        key = (s.get("surface"), s.get("state"), s.get("variant"))
+        if key[0] in surfaces and key not in out:
+            out.append(key)
+    return out
+
+
+def manifest_checkpoints(run_dir: Path) -> list[str]:
+    out: list[str] = []
+    for s in _states(run_dir):
+        if s.get("state") not in out:
+            out.append(s.get("state"))
+    return out
 
 
 def side_by_side(old_png: Path, new_png: Path, out: Path, label: str) -> Path:
-    """Old left and new right at the old one's height; a panorama is stacked instead."""
     from PIL import Image, ImageDraw
 
     old, new = Image.open(old_png).convert("RGB"), Image.open(new_png).convert("RGB")
@@ -359,46 +452,49 @@ def side_by_side(old_png: Path, new_png: Path, out: Path, label: str) -> Path:
     return out
 
 
-def pair_renders(old_dir: Path, new_dir: Path, out_dir: Path) -> dict:
-    """One sheet per old wall/floor/room render whose new partner exists; the rest listed."""
-    manifest = json.loads((old_dir / "manifest.json").read_text(encoding="utf-8"))
+def _diff_ratio(old_png: Path, new_png: Path):
+    from tools.design_gate.reference_diff import SizeMismatch, diff_images
+    try:
+        return diff_images(old_png, new_png, max_diff_pixel_ratio=1.0).ratio
+    except SizeMismatch:
+        return None
+
+
+def pair_renders(old_dir: Path, new_dir: Path, out_dir: Path,
+                 views: Sequence[tuple[str, str, str]]) -> dict:
     pairs, missing = [], []
-    for row in manifest.get("states", []):
-        surface, cp, variant = row.get("surface"), row.get("state"), row.get("variant")
-        if surface not in COMPARED_SURFACES:
+    for surface, cp, view in views:
+        old, new = view_path(old_dir, surface, cp, view), view_path(new_dir, surface, cp, view)
+        gone = "old" if not old.is_file() else "new" if not new.is_file() else None
+        if gone:
+            missing.append({"surface": surface, "checkpoint": cp, "view": view, "side": gone})
             continue
-        new = new_dir / surface / f"{cp}__{variant}.png"
-        if not new.is_file():
-            missing.append({"surface": surface, "checkpoint": cp, "variant": variant,
-                            "reason": "no new render"})
-            continue
-        sheet = side_by_side(old_dir / row["png"], new, out_dir / f"{surface}-{cp}-{variant}.png",
-                             f"{surface}  {cp}  {variant}")
-        pairs.append({"surface": surface, "checkpoint": cp, "variant": variant, "sheet": sheet.name})
+        sheet = side_by_side(old, new, Path(out_dir) / f"{surface}-{cp}-{view}.png",
+                             f"{surface}  {cp}  {view}")
+        pairs.append({"surface": surface, "checkpoint": cp, "view": view, "sheet": sheet.name,
+                      "diff_ratio": _diff_ratio(old, new)})
     result = {"pairs": pairs, "missing": missing}
-    out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "pairs.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
+    Path(out_dir).mkdir(parents=True, exist_ok=True)
+    (Path(out_dir) / "pairs.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
     return result
 
 
-def sheet_exit_code(result: dict) -> int:
-    """Non-zero when any old wall or floor render has no new partner (the room is optional:
-    the reference opened it only around transitions)."""
-    return 1 if any(m["surface"] in ("wall", "floor") for m in result["missing"]) else 0
+def sheet_exit_code(result: dict, required: Sequence[str]) -> int:
+    return 1 if any(m["surface"] in required for m in result["missing"]) else 0
 ```
 
-The `--old` flag itself is wired in Task 4, together with `--replay`.
+`DiffResult.ratio` is the share of differing pixels (`tools/design_gate/reference_diff.py:76-83`). `reference_diff.py` stays unchanged.
 
 - [ ] **Step 4: Run and confirm pass**
 
-Run: `python3 -m pytest -q tests/test_design_gate_sheets.py`
-Expected: PASS (3 passed).
+Run: `python3 -m pytest -q tests/test_design_gate_sheets.py tests/test_reference_diff.py`
+Expected: PASS.
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git add tools/design_gate/render_external_display.py tests/test_design_gate_sheets.py
-git commit -s -m "design gate: old|new sheets paired by surface, checkpoint and variant (#382)"
+git add tools/design_gate/sheets.py tests/test_design_gate_sheets.py
+git commit -s -m "design gate: generic old|new sheets per surface, checkpoint and view (#382)"
 ```
 
 ---
@@ -487,36 +583,85 @@ git commit -s -m "external display: seat-QR gate opens with the room start; desk
 
 ---
 
-### Task 4: Replay mode, rendering the new pages from the reference run's recorded payloads
+### Task 4: Replay mode, rendering the new pages from the reference run's recorded payloads, all 28 checkpoints x 9 views
 
-No existing tool serves recorded payloads to the pages. Hence one new module: `tools/design_gate/replay_source.py`. Everything else reuses `create_app`, the variants of Task 1 and the sheets of Task 2.
+No existing tool serves recorded payloads to the pages, so this task adds two small modules:
+- **`tools/design_gate/recording.py`** (shared, generic): reads a recorded run. The siblings can reuse it for their own surfaces.
+- **`surfaces/external_display/replay.py`** (owned): a display object that answers the External Display's polls from one checkpoint's recorded bodies.
 
-The reference run's `behaviour.jsonl` has one JSON row per poll: `{"checkpoint", "source", "kind": "poll", "data", ...}`. The sources are `wand.json` (the wall state), `cue.json` (`{at, index, schema}`), `room_mode.json`, `seats.json`, `control.json`, `seat_qr_gate.json` and `room-look.json`. Its `wand.json` has no `cue_milestones` (a port-only field), its posters point at `/wall/plakat/<nn>`, and `generated_at` is the server clock in seconds.
+Everything else reuses `create_app`, the variants of Task 1 and the sheets of Task 2.
+
+The reference run's `behaviour.jsonl` has one JSON row per poll: `{"checkpoint", "source", "kind": "poll", "data", ...}`.
+- **Sources:** `wand.json` (the wall state), `cue.json` (`{at, index, schema}`), `room_mode.json`, `seats.json`, `control.json`, `seat_qr_gate.json` and `room-look.json`.
+- **Coverage:** all 28 checkpoints carry every source. The 15 extra `5-turn*-live` and `8-turn*-live` rows carry only a wall state: mid-transition samples, not checkpoints (measurements §D2).
+- **Quirks:** the recorded `wand.json` has no `cue_milestones` (a port-only field), its posters point at `/wall/plakat/<nn>`, and `generated_at` is the server clock in seconds.
+
+**Order: execute this task after Tasks 7 and 8.** It reads the `grid_fade` flag of Task 7 and `cue_payload` of Task 8.
 
 **Files:**
-- Create: `tools/design_gate/replay_source.py`
-- Modify: `tools/design_gate/render_external_display.py`: `render_replay()`, `_serve()`, `_shoot()`, and CLI flags `--replay`, `--checkpoint`, `--variants`, `--old`
-- Test: `tests/test_design_gate_replay.py` (new)
-- Test: `tests/test_design_gate_render_wiring.py` (the fake page gains `clock` and `full_page`)
+- Create: `tools/design_gate/recording.py` (shared)
+- Create: `surfaces/external_display/replay.py`
+- Modify: `tools/design_gate/render_external_display.py`: `_serve()`, `_shoot()`, `render_replay()`, and CLI flags `--replay`, `--checkpoint`, `--variants`, `--old`
+- Test: `tests/test_design_gate_recording.py` (new), `tests/test_external_display_replay.py` (new), `tests/test_design_gate_render_wiring.py` (the fake page gains `clock` and `full_page`)
 
 **Interfaces:**
-- **Order: execute this task after Tasks 7 and 8.** It reads the `grid_fade` flag of Task 7 and `cue_payload` of Task 8.
 - Consumes:
   - `variant_viewport`, `wall_variants`, `SETTLE_MS` (Task 1);
-  - `pair_renders`, `sheet_exit_code` (Task 2);
-  - `cue_payload(intents, layout)` (Task 8);
+  - `sheets.views_from_manifest`, `sheets.manifest_checkpoints`, `sheets.pair_renders`, `sheets.sheet_exit_code` (Task 2);
+  - `display.cue_payload` (Task 8);
   - `render.room_mode(...)["grid_fade"]` (Task 7).
 - Produces:
-  - `ReplayError(Exception)`;
-  - `load_recording(path: Path) -> dict[str, dict[str, object]]` (checkpoint → source → last polled body);
-  - `checkpoint_clock_ms(wall_state: dict) -> int | None`;
-  - `RecordedDisplay(bodies: dict, layout: Layout, *, poster_png: bytes)`, with the methods the router calls;
-  - `render_replay(out_dir, instance_dir, recording, checkpoints=None, variants=None, wait_ms=SETTLE_MS, open_browser=_chromium) -> list[Path]`, which writes `<out_dir>/<surface>/<checkpoint>__<variant>.png`.
+  - `recording.load_recording(path) -> dict[str, dict[str, object]]` (checkpoint → source → last polled body);
+  - `recording.recorded_checkpoints(rec) -> list[str]` (checkpoints with a `cue.json` poll, in recorded order);
+  - `recording.checkpoint_clock_ms(wall_state) -> int | None`;
+  - `replay.ReplayError`;
+  - `replay.RecordedDisplay(bodies, layout, *, poster_png: bytes, checkpoint: str)`;
+  - `render_replay(out_dir, instance_dir, recording, checkpoints=None, variants=None, wait_ms=SETTLE_MS, open_browser=_chromium) -> list[Path]`, which writes `<out_dir>/<surface>/<checkpoint>__<view>.png` for the wall views, `floor/…__full.png` and `room/…__full.png`.
 
-- [ ] **Step 1: Write the failing tests** (`tests/test_design_gate_replay.py`)
+- [ ] **Step 1: Write the failing tests**
+
+`tests/test_design_gate_recording.py`:
 
 ```python
-"""Replay: the new pages drawn from the reference run's recorded payloads (#382)."""
+"""Reading a recorded reference run (#382; generic, shared with #381 and #383)."""
+from __future__ import annotations
+
+import json
+
+from tools.design_gate import recording
+
+
+def _write(tmp_path, rows):
+    path = tmp_path / "behaviour.jsonl"
+    path.write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
+    return path
+
+
+def test_last_poll_per_checkpoint_and_source_and_only_real_checkpoints(tmp_path):
+    rows = [{"checkpoint": "2", "source": "wand.json", "kind": "poll", "data": {"n": 1}},
+            {"checkpoint": "2", "source": "wand.json", "kind": "poll", "data": {"n": 2}},
+            {"checkpoint": "2", "source": "cue.json", "kind": "poll", "data": {"index": 4}},
+            {"checkpoint": "2", "source": "wall", "kind": "probe", "data": {"overlay": True}},
+            {"checkpoint": "5-turn1-live", "source": "wand.json", "kind": "poll", "data": {}},
+            {"checkpoint": "3", "source": "cue.json", "kind": "poll", "data": {"index": 5}}]
+    rec = recording.load_recording(_write(tmp_path, rows))
+    # mutant killed: the first poll kept (a page mid-transition)
+    assert rec["2"]["wand.json"] == {"n": 2}
+    assert "wall" not in rec["2"]                       # probes are not payloads
+    # mutant killed: mid-transition samples replayed as checkpoints
+    assert recording.recorded_checkpoints(rec) == ["2", "3"]
+
+
+def test_checkpoint_clock_reads_seconds_or_milliseconds():
+    assert recording.checkpoint_clock_ms({"generated_at": 1765000000.5}) == 1765000000500
+    assert recording.checkpoint_clock_ms({"generated_at": 1765000000500}) == 1765000000500
+    assert recording.checkpoint_clock_ms({}) is None
+```
+
+`tests/test_external_display_replay.py`:
+
+```python
+"""The External Display drawn from one recorded checkpoint (#382)."""
 from __future__ import annotations
 
 import json
@@ -526,58 +671,35 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
+from surfaces.external_display import replay
 from surfaces.external_display.app import create_app
 from surfaces.external_display.layout import Layout
+from tools.design_gate import recording
 from tools.design_gate import render_external_display as rx
-from tools.design_gate import replay_source as rs
 
 REPO = Path(__file__).resolve().parents[1]
 LAYOUT = Layout.from_dict(json.loads(
     (REPO / "instances/example-workshop/content/external-display/layout.json").read_text("utf-8")))
-WALL = {"schema": 1, "generated_at": 1765000000.5, "groups": [
+WALL = {"schema": 1, "generated_at": 1765000000.5, "room_cue_index": 4, "groups": [
     {"table": "01", "poster": {"src": "/wall/plakat/01?v=2", "title": "x", "w": 3, "h": 4}}],
-    "feedback_wall": {"posters": [{"table": "01", "src": "/wall/plakat/01?v=2"}]},
-    "room_cue_index": 4}
+    "feedback_wall": {"posters": [{"table": "01", "src": "/wall/plakat/01?v=2"}]}}
+BODIES = {"wand.json": WALL, "cue.json": {"at": 1, "index": 4, "schema": 1},
+          "room_mode.json": {"mode": "transition", "label_key": "room.crossing", "colour": "#4A3ABF"},
+          "seat_qr_gate.json": {"schema": 1, "state": "open"}}
 
 
-def _rows(tmp_path):
-    rows = [
-        {"checkpoint": "2", "source": "wand.json", "kind": "poll", "data": {"schema": 1}},
-        {"checkpoint": "2", "source": "wand.json", "kind": "poll", "data": WALL},
-        {"checkpoint": "2", "source": "cue.json", "kind": "poll", "data": {"at": 1, "index": 4, "schema": 1}},
-        {"checkpoint": "2", "source": "room_mode.json", "kind": "poll",
-         "data": {"mode": "transition", "label_key": "room.crossing", "colour": "#4A3ABF"}},
-        {"checkpoint": "2", "source": "seat_qr_gate.json", "kind": "poll", "data": {"schema": 1, "state": "open"}},
-        {"checkpoint": "2", "source": "wall", "kind": "probe", "data": {"overlay": True}},
-        {"checkpoint": "3", "source": "cue.json", "kind": "poll", "data": {"index": 5}},
-    ]
-    path = tmp_path / "behaviour.jsonl"
-    path.write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
-    return path
+def test_checkpoint_without_wall_state_is_an_error():
+    with pytest.raises(replay.ReplayError, match="3"):
+        replay.RecordedDisplay({"cue.json": {"index": 5}}, LAYOUT, poster_png=b"png", checkpoint="3")
 
 
-def test_load_recording_keeps_the_last_poll_per_checkpoint_and_source(tmp_path):
-    rec = rs.load_recording(_rows(tmp_path))
-    # mutant killed: the first poll kept (a page mid-transition)
-    assert rec["2"]["wand.json"] == WALL
-    assert "wall" not in rec["2"]          # probes are not payloads
-
-
-def test_checkpoint_without_wall_state_is_an_error(tmp_path):
-    rec = rs.load_recording(_rows(tmp_path))
-    with pytest.raises(rs.ReplayError, match="3"):
-        rs.RecordedDisplay(rec["3"], LAYOUT, poster_png=b"png", checkpoint="3")
-
-
-def test_recorded_display_serves_the_recorded_bodies_through_the_router(tmp_path):
-    rec = rs.load_recording(_rows(tmp_path))
-    shown = rs.RecordedDisplay(rec["2"], LAYOUT, poster_png=b"\x89PNG", checkpoint="2")
+def test_recorded_display_serves_the_recorded_bodies_through_the_router():
+    shown = replay.RecordedDisplay(BODIES, LAYOUT, poster_png=b"\x89PNG", checkpoint="2")
     client = TestClient(create_app(shown, token="tok"))
     state = client.get("/wall/state.json?t=tok").json()
     # mutant killed: the old poster route left in place (every poster a broken image)
     assert state["groups"][0]["poster"]["src"] == "/wall/poster/01?v=2"
     assert state["feedback_wall"]["posters"][0]["src"] == "/wall/poster/01?v=2"
-    # the port-only milestone map, from the instance layout's cue table
     assert state["cue_milestones"]["grid_hidden"] == list(LAYOUT.cues).index("2")
     cue = client.get("/wall/cue.json?t=tok").json()
     assert cue["index"] == 4 and cue["hint"] == LAYOUT.cue_for("2")["hint"]
@@ -587,12 +709,6 @@ def test_recorded_display_serves_the_recorded_bodies_through_the_router(tmp_path
     assert client.get("/wall/control.json?t=tok").json() == {}
     assert client.get("/wall/poster/01?t=tok").content == b"\x89PNG"
     assert client.get("/wall/layout.json?t=tok").json() == LAYOUT.page_geometry()
-
-
-def test_checkpoint_clock_reads_seconds_or_milliseconds():
-    assert rs.checkpoint_clock_ms({"generated_at": 1765000000.5}) == 1765000000500
-    assert rs.checkpoint_clock_ms({"generated_at": 1765000000500}) == 1765000000500
-    assert rs.checkpoint_clock_ms({}) is None
 
 
 class _Clock:
@@ -614,7 +730,7 @@ class _Page:
         self.log.append(("wait", ms))
 
     def screenshot(self, path, full_page=False):
-        self.log.append(("shot", Path(path).name, full_page))
+        self.log.append(("shot", Path(path).parent.name + "/" + Path(path).name, full_page))
         Path(path).write_bytes(b"png")
 
     def close(self):
@@ -623,63 +739,114 @@ class _Page:
 
 class _Browser:
     def __init__(self):
-        self.log, self.viewports = [], []
+        self.log = []
 
     def new_page(self, viewport=None):
-        self.viewports.append((viewport["width"], viewport["height"]))
         return _Page(self.log)
 
 
-def test_render_replay_shoots_every_variant_at_the_pinned_clock(tmp_path):
+def _recording(tmp_path):
+    rows = [{"checkpoint": "2", "source": s, "kind": "poll", "data": b} for s, b in BODIES.items()]
+    rows.append({"checkpoint": "5-turn1-live", "source": "wand.json", "kind": "poll", "data": WALL})
+    path = tmp_path / "behaviour.jsonl"
+    path.write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
+    return path
+
+
+def test_render_replay_shoots_every_wall_view_the_floor_and_the_room(tmp_path):
     browser = _Browser()
 
     @contextmanager
     def fake():
         yield browser
-    out = rx.render_replay(tmp_path / "out", REPO / "instances/example-workshop", _rows(tmp_path),
-                           checkpoints=["2"], wait_ms=13000, open_browser=fake)
+    out = rx.render_replay(tmp_path / "out", REPO / "instances/example-workshop", _recording(tmp_path),
+                           wait_ms=13000, open_browser=fake)
     names = [p.relative_to(tmp_path / "out").as_posix() for p in out]
-    variants = rx.wall_variants(LAYOUT)
-    assert names == [f"wall/2__{v}.png" for v in variants] + ["floor/2__full.png", "room/2__full.png"]
+    # mutant killed: room or floor left out, or a mid-transition sample replayed
+    assert names == [f"wall/2__{v}.png" for v in rx.wall_variants(LAYOUT)] + [
+        "floor/2__full.png", "room/2__full.png"]
     # mutant killed: the clock pinned after navigation (timers read the wrong remaining time)
     first_goto = next(i for i, e in enumerate(browser.log) if e[0] == "goto")
     assert browser.log[first_goto - 1] == ("clock", 1765000000500)
     assert ("wait", 13000) in browser.log
-    assert ("shot", "2__panorama.png", True) in browser.log
+    assert ("shot", "wall/2__panorama.png", True) in browser.log
     assert any("&wall=front" in e[1] for e in browser.log if e[0] == "goto")
 
 
 def test_unknown_checkpoint_exits_2(tmp_path, capsys):
-    code = rx.main([str(tmp_path / "out"), "--replay", str(_rows(tmp_path)), "--checkpoint", "nope"])
+    code = rx.main([str(tmp_path / "out"), "--replay", str(_recording(tmp_path)), "--checkpoint", "nope"])
     assert code == 2
     assert "nope" in capsys.readouterr().err
 ```
 
 - [ ] **Step 2: Run and confirm failure**
 
-Run: `python3 -m pytest -q tests/test_design_gate_replay.py`
-Expected: FAIL. `ModuleNotFoundError: No module named 'tools.design_gate.replay_source'`.
+Run: `python3 -m pytest -q tests/test_design_gate_recording.py tests/test_external_display_replay.py`
+Expected: FAIL. `ImportError: cannot import name 'recording' from 'tools.design_gate'` and `cannot import name 'replay' from 'surfaces.external_display'`.
 
-- [ ] **Step 3: Implement `tools/design_gate/replay_source.py`**
+- [ ] **Step 3: Implement `tools/design_gate/recording.py`** (shared)
 
 ```python
-# CoThinker — design gate: replay a recorded reference run into the new pages (issue #382)
+# CoThinker — design gate: read a recorded reference run (issue #382, shared with #381, #383)
 # Copyright (C) 2026 Birk Schmithuesen
 #
 # This program is free software: you can redistribute it and/or modify it
 # under the terms of the GNU Affero General Public License, version 3.
 # It is provided WITHOUT ANY WARRANTY. See LICENSE.
-"""The reference run recorded every poll of the previous pages (`behaviour.jsonl`, one JSON
-row per poll: checkpoint, source, kind, data). `RecordedDisplay` answers the new pages'
-polls with those bodies, so old and new render the same data. Port-only fields come from
-the instance layout: `cue_milestones`, the cue's hint line and the grid-fade flag. The
-recorded poster route `/wall/plakat/<nn>` becomes `/wall/poster/<nn>`, served as a
-placeholder image (the reference posters stay private)."""
+"""A reference run records every poll of the previous pages in `behaviour.jsonl`, one JSON row
+per poll (checkpoint, source, kind, data). This module only reads it; what a surface makes of
+the bodies is the surface's business."""
 from __future__ import annotations
 
 import json
-import re
 from pathlib import Path
+
+CUE_SOURCE = "cue.json"
+
+
+def load_recording(path: Path) -> dict:
+    """{checkpoint: {source: body}}: the last poll of each source at each checkpoint."""
+    out: dict = {}
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        row = json.loads(line)
+        if row.get("kind") == "poll":
+            out.setdefault(str(row.get("checkpoint")), {})[str(row.get("source"))] = row.get("data")
+    return out
+
+
+def recorded_checkpoints(rec: dict) -> list[str]:
+    """The checkpoints proper: those with a cue poll. Rows with a wall state alone are samples
+    taken while a transition ran."""
+    return [cp for cp, bodies in rec.items() if CUE_SOURCE in bodies]
+
+
+def checkpoint_clock_ms(wall_state):
+    """The recorded server clock in ms (the previous server wrote seconds)."""
+    at = wall_state.get("generated_at") if isinstance(wall_state, dict) else None
+    if isinstance(at, bool) or not isinstance(at, (int, float)):
+        return None
+    return round(at * 1000) if at < 1e11 else round(at)
+```
+
+- [ ] **Step 4: Implement `surfaces/external_display/replay.py`**
+
+```python
+# CoThinker — surfaces/external_display: the display answered from a recorded run (issue #382)
+# Copyright (C) 2026 Birk Schmithuesen
+#
+# This program is free software: you can redistribute it and/or modify it
+# under the terms of the GNU Affero General Public License, version 3.
+# It is provided WITHOUT ANY WARRANTY. See LICENSE.
+"""What `create_router` needs from a display, answered from one checkpoint of a recorded
+reference run, so the new pages draw the same data the previous pages drew. Port-only fields
+come from the instance layout: `cue_milestones`, the cue's hint line and the grid-fade flag.
+The recorded poster route `/wall/plakat/<nn>` becomes `/wall/poster/<nn>`, served as a
+placeholder image (the reference posters stay private)."""
+from __future__ import annotations
+
+import re
 
 from shared.surface import ViewIntent
 from surfaces.external_display import render as rnd
@@ -694,27 +861,6 @@ class ReplayError(Exception):
     """A checkpoint the recording cannot draw."""
 
 
-def load_recording(path: Path) -> dict:
-    """{checkpoint: {source: body}}: the last poll of each source at each checkpoint."""
-    out: dict = {}
-    for line in Path(path).read_text(encoding="utf-8").splitlines():
-        if not line.strip():
-            continue
-        row = json.loads(line)
-        if row.get("kind") != "poll":
-            continue
-        out.setdefault(str(row.get("checkpoint")), {})[str(row.get("source"))] = row.get("data")
-    return out
-
-
-def checkpoint_clock_ms(wall_state: dict):
-    """The recorded server clock in ms (the previous server wrote seconds)."""
-    at = wall_state.get("generated_at") if isinstance(wall_state, dict) else None
-    if isinstance(at, bool) or not isinstance(at, (int, float)):
-        return None
-    return round(at * 1000) if at < 1e11 else round(at)
-
-
 def _poster_src(poster):
     if isinstance(poster, dict) and isinstance(poster.get("src"), str):
         return {**poster, "src": OLD_POSTER.sub("/wall/poster/", poster["src"])}
@@ -722,13 +868,10 @@ def _poster_src(poster):
 
 
 class RecordedDisplay:
-    """What `create_router` needs from a display, answered from one checkpoint's bodies."""
-
     def __init__(self, bodies: dict, layout: Layout, *, poster_png: bytes, checkpoint: str = "") -> None:
         if not isinstance(bodies.get(WALL_SOURCE), dict):
             raise ReplayError(f"checkpoint {checkpoint!r}: no recorded wall state")
         self.layout, self._bodies, self._poster = layout, bodies, poster_png
-        self.colours: dict = {}
         index = (bodies.get("cue.json") or {}).get("index")
         if index is None:
             index = bodies[WALL_SOURCE].get("room_cue_index")
@@ -736,8 +879,7 @@ class RecordedDisplay:
         if not isinstance(index, int) or not 0 <= index < len(phases):
             raise ReplayError(f"checkpoint {checkpoint!r}: cue index {index!r} not in the layout's cue table")
         self._bar = [ViewIntent(id=rnd.PHASE_BAR, block="replay", kind="status", audience="room",
-                                payload={"current": phases[index],
-                                         "phases": [{"id": p} for p in phases]})]
+                                payload={"current": phases[index], "phases": [{"id": p} for p in phases]})]
 
     def wall_state(self) -> dict:
         state = dict(self._bodies[WALL_SOURCE])
@@ -783,9 +925,9 @@ class RecordedDisplay:
         return None
 ```
 
-`rnd.PHASE_BAR` is the phase-bar intent id already used by `render.cue_state`. Check its name with `grep -n "^PHASE_BAR" surfaces/external_display/render.py`. If the constant is named differently, use that name; do not add a second one.
+The private layout's cue table must list the twelve cues in the recorded order. The replay maps the recorded `cue.json` index onto `list(layout.cues)`, and a too-short table is a `ReplayError` (Task 17 Step 3 checks this).
 
-- [ ] **Step 4: Implement the renderer side** (in `render_external_display.py`)
+- [ ] **Step 5: Implement the renderer side** (in `render_external_display.py`; add `import sys`)
 
 ```python
 @contextmanager
@@ -821,35 +963,37 @@ def _shoot(browser, base: str, surface: str, variant: str, layout, path: Path, *
 
 
 PLACEHOLDER_POSTER = REPO / "surfaces" / "guest_view" / "static" / "states" / "poster-01.png"
+COMPARED = ("wall", "floor", "room")
 
 
-def render_replay(out_dir: Path, instance_dir: Path | None, recording: Path,
+def render_replay(out_dir: Path, instance_dir: Path | None, recording_path: Path,
                   checkpoints: list[str] | None = None, variants: list[str] | None = None,
                   wait_ms: int = SETTLE_MS, open_browser=_chromium) -> list[Path]:
-    """Every checkpoint of a recorded reference run, drawn by the new pages: the wall in
-    every variant, the floor and the room, as `<surface>/<checkpoint>__<variant>.png`."""
+    """Every checkpoint of a recorded reference run, drawn by the new pages: the wall in every
+    view, the floor and the room, as `<surface>/<checkpoint>__<view>.png`."""
     from shared import instance as instance_mod
     from surfaces.external_display import __main__ as launcher
     from surfaces.external_display.app import create_app
     from surfaces.external_display.layout import load_layout
-    from tools.design_gate import replay_source as rs
+    from surfaces.external_display.replay import RecordedDisplay, ReplayError, WALL_SOURCE
+    from tools.design_gate import recording
     from tools.design_gate.viewport import wall_variants
 
     instance = instance_mod.load(instance_dir) if instance_dir else None
     layout = load_layout(instance)
-    rec = rs.load_recording(recording)
-    wanted = checkpoints or list(rec)
+    rec = recording.load_recording(recording_path)
+    wanted = checkpoints or recording.recorded_checkpoints(rec)
     for cp in wanted:
         if cp not in rec:
-            raise rs.ReplayError(f"checkpoint {cp!r} is not in {recording}")
+            raise ReplayError(f"checkpoint {cp!r} is not in {recording_path}")
     icons = instance.root / "content" / "external-display" / "icons" if instance else None
     shots = [("wall", v) for v in (variants or wall_variants(layout))] + [("floor", "full"), ("room", "full")]
+    poster = PLACEHOLDER_POSTER.read_bytes()
     written = []
     with open_browser() as browser:
         for cp in wanted:
-            shown = rs.RecordedDisplay(rec[cp], layout, poster_png=PLACEHOLDER_POSTER.read_bytes(),
-                                       checkpoint=cp)
-            clock = rs.checkpoint_clock_ms(rec[cp][rs.WALL_SOURCE])
+            shown = RecordedDisplay(rec[cp], layout, poster_png=poster, checkpoint=cp)
+            clock = recording.checkpoint_clock_ms(rec[cp][WALL_SOURCE])
             app = create_app(shown, token=launcher.TOKEN, instance=instance, icons_dir=icons)
             with _serve(app) as base:
                 for surface, variant in shots:
@@ -859,49 +1003,55 @@ def render_replay(out_dir: Path, instance_dir: Path | None, recording: Path,
     return written
 ```
 
-In `main`, add these arguments and the branch before the states path:
+In `main`, add the arguments and the branch before the states path:
 
 ```python
     ap.add_argument("--replay", type=Path, help="a reference run's behaviour.jsonl: draw its recorded payloads")
     ap.add_argument("--checkpoint", action="append", help="replay only this checkpoint (repeatable)")
-    ap.add_argument("--variants", help="comma-separated wall variants (default: full, every segment, panorama)")
+    ap.add_argument("--variants", help="comma-separated wall views (default: full, every segment, panorama)")
     ap.add_argument("--old", type=Path, help="the reference run directory (manifest.json): write old|new sheets")
     ...
     if args.replay:
-        from tools.design_gate.replay_source import ReplayError
+        from surfaces.external_display.replay import ReplayError
+        from tools.design_gate import sheets
+        checkpoints = args.checkpoint
+        if not checkpoints and args.old:
+            checkpoints = sheets.manifest_checkpoints(args.old)     # the reference's own 28, in order
         try:
-            render_replay(args.out, args.instance, args.replay, args.checkpoint,
+            render_replay(args.out, args.instance, args.replay, checkpoints,
                           args.variants.split(",") if args.variants else None, args.wait_ms)
         except ReplayError as e:
             print(f"replay: {e}", file=sys.stderr)
             return 2
         if args.old:
-            result = pair_renders(args.old, args.out, args.out / "sheets")
+            views = [v for v in sheets.views_from_manifest(args.old, COMPARED)
+                     if not checkpoints or v[1] in checkpoints]
+            result = sheets.pair_renders(args.old, args.out, args.out / "sheets", views)
             print(f"wrote {len(result['pairs'])} sheets, {len(result['missing'])} without partner")
-            return sheet_exit_code(result)
+            return sheets.sheet_exit_code(result, COMPARED)
         return 0
 ```
 
-Add `import sys` at the top. Update the module docstring usage line:
+Update the module docstring usage line:
 
 ```
 python3 -m tools.design_gate.render_external_display [OUT_DIR] [--instance DIR]
-    [--state NAME ...] [--wait-ms N] [--no-sheet]
-    [--replay behaviour.jsonl [--checkpoint NAME ...] [--variants a,b] [--old RUN_DIR]]
+    [--state NAME ...] [--variants a,b] [--wait-ms N] [--no-sheet]
+    [--replay behaviour.jsonl [--checkpoint NAME ...] [--old RUN_DIR]]
 ```
 
-In `render_states`, change `page.screenshot(path=str(path))` to `page.screenshot(path=str(path), full_page=False)`, and update `tests/test_design_gate_render_wiring.py::_FakePage.screenshot` to `def screenshot(self, path, full_page=False): Path(path).write_bytes(b"png")`.
+In `render_states`, change `page.screenshot(path=str(path))` to `page.screenshot(path=str(path), full_page=False)`. Update `tests/test_design_gate_render_wiring.py::_FakePage.screenshot` to `def screenshot(self, path, full_page=False): Path(path).write_bytes(b"png")`.
 
-- [ ] **Step 5: Run and confirm pass**
+- [ ] **Step 6: Run and confirm pass**
 
-Run: `python3 -m pytest -q tests/test_design_gate_replay.py tests/test_design_gate_render_wiring.py tests/test_design_gate_sheets.py`
+Run: `python3 -m pytest -q tests/test_design_gate_recording.py tests/test_external_display_replay.py tests/test_design_gate_render_wiring.py tests/test_design_gate_sheets.py`
 Expected: PASS.
 
-- [ ] **Step 6: Commit**
+- [ ] **Step 7: Commit**
 
 ```bash
-git add tools/design_gate/replay_source.py tools/design_gate/render_external_display.py tests/test_design_gate_replay.py tests/test_design_gate_render_wiring.py
-git commit -s -m "design gate: replay a recorded reference run into the new pages, with old|new sheets (#382)"
+git add tools/design_gate/recording.py surfaces/external_display/replay.py tools/design_gate/render_external_display.py tests/test_design_gate_recording.py tests/test_external_display_replay.py tests/test_design_gate_render_wiring.py
+git commit -s -m "design gate: replay a recorded reference run into the new wall, floor and room (#382)"
 ```
 
 ---
@@ -1514,6 +1664,8 @@ In `tests/test_external_display.py:531-533`, change the expectations to:
     assert geometry["physical"]["back"]["door"] == {"s0": 3.2, "s1": 4.4}
 ```
 
+In the same test, `tests/test_external_display.py:534` becomes `geometry["floor"]["depth_m"] == 8.0` (six table positions, unchanged).
+
 - [ ] **Step 2: Run and confirm failure**
 
 Run: `python3 -m pytest -q tests/test_design_gate_viewport.py tests/test_external_display.py -k "viewport or listed_and_clean" surfaces/external_display/tests/test_external_display_wall_metres.py`
@@ -1564,6 +1716,210 @@ Do not change any other code to make such a test pass.
 ```bash
 git add instances/example-workshop/content/external-display/layout.json tests/test_design_gate_viewport.py tests/test_external_display.py surfaces/external_display/tests/test_external_display_wall_metres.py
 git commit -s -m "example instance: a reference-shaped room at 250 px/m (#382)"
+```
+
+---
+
+### Task 9b: Example states for all 28 checkpoints, on wall, floor and room
+
+Today `states.toml` declares one wall and one floor state per cue (12 + 12) and no room state. The reference run has 28 checkpoints: the cues plus their sub-states, i.e. the speakers at 1b, the exchange at 3, the later sort at 5, the finished posters at 6, the speaker queue and the feedback graph at 8. This task declares `wall-<cp>`, `floor-<cp>` and `room-<cp>` for every checkpoint, and the launcher sets each one up with invented content. Existing state names (`wall-0` … `floor-9`) stay valid.
+
+**Files:**
+- Modify: `surfaces/external_display/__main__.py:50-65` (`CUE_PLAN` → `CHECKPOINT_PLAN`), `:73-77` (`servable_states`), `:84-112` (`table_intents`), `:146-187` (`build`)
+- Modify: `surfaces/external_display/states.toml`
+- Modify: `tools/design_gate/render_external_display.py` (`render_states`: room page, optional `variants`)
+- Test: `tests/test_external_display_checkpoints.py` (new), `tests/test_external_display.py:536-543`
+
+**Interfaces:**
+- Produces:
+  - `CHECKPOINTS: tuple[str, ...]` (the 28 ids in run order);
+  - `CHECKPOINT_PLAN: dict[str, tuple[str, dict]]` (checkpoint → (cue, plan));
+  - `states.toml` rows `[setup."<page>-<cp>"]` with `page` (`wall`|`floor`|`room`) and `checkpoint`;
+  - `render_states(..., variants: list[str] | None = None)`, which, when given, writes `<surface>/<checkpoint>__<view>.png` (the layout Task 2's sheets read), so two public runs can be paired too.
+
+Plan keys:
+- `connected`;
+- `roles`: `active` | `introduce` | `done`;
+- `mic`: `allowed` | `blocked`;
+- `speaking`: `None` | `"all"` | `{"01": "P<n>"}`;
+- `terms`: `None` = all of the table's invented words, `0` = none, `k` = the first k;
+- `sort`, `prologue`, `feedback`;
+- `posters` (default True: forward the fixture's `poster:*`);
+- `keywords` (default True: forward `feedback:*`);
+- `queue` (a `queue:room` intent);
+- `elapsed_s` (the display clock runs this far ahead after the first draw).
+
+- [ ] **Step 1: Write the failing test** (`tests/test_external_display_checkpoints.py`)
+
+```python
+"""Every checkpoint of the reference run has a wall, floor and room state (#382)."""
+from __future__ import annotations
+
+import tomllib
+from pathlib import Path
+
+from shared.instance import load as load_instance
+from surfaces.external_display import __main__ as launcher
+
+REPO = Path(__file__).resolve().parents[1]
+CHECKPOINTS = ["0", "0b-open", "0b-login", "0b", "1", "1b", "1b-speak-P1", "1b-speak-P2",
+               "1b-speak-P3", "1b-speak-P4", "1b-speak-P5", "2", "3", "3-ask", "3-picked",
+               "3-answer", "3-listen", "3-terms", "4", "5", "5-nach-12", "6", "6-fertig", "7",
+               "8", "8-queue", "8-graph", "9"]
+
+
+def test_states_cover_every_checkpoint_on_every_page():
+    states = tomllib.loads((REPO / "surfaces/external_display/states.toml").read_text("utf-8"))
+    # mutant killed: one state per cue (the sub-states never rendered)
+    assert list(launcher.CHECKPOINTS) == CHECKPOINTS
+    for cp in CHECKPOINTS:
+        for page in ("wall", "floor", "room"):
+            assert states["setup"][f"{page}-{cp}"] == {"page": page, "checkpoint": cp}
+    assert set(states["states"]) == set(states["setup"]) == launcher.servable_states()
+
+
+def _built(state, tmp_path):
+    example = load_instance(REPO / "instances" / "example-workshop")
+    runtime, shown = launcher.build(state, example, tmp_path / state)
+    try:
+        return shown.wall_state(), shown.floor_seats(), shown.seat_qr_gate()
+    finally:
+        runtime.stop()
+
+
+def test_sub_states_differ_where_the_reference_differs(tmp_path):
+    open_, _, gate = _built("wall-0b-open", tmp_path)
+    assert gate["state"] == "open" and not any(g.get("persons") for g in open_["groups"])
+    p3, _, _ = _built("wall-1b-speak-P3", tmp_path)
+    assert [g["speaking_person"] for g in p3["groups"]] == ["P3", None, None]
+    ask, _, _ = _built("wall-3-ask", tmp_path)
+    terms, _, _ = _built("wall-3-terms", tmp_path)
+    assert 0 < len(ask["terms"]) < len(terms["terms"])
+    six, _, _ = _built("wall-6", tmp_path)
+    done, _, _ = _built("wall-6-fertig", tmp_path)
+    assert not any(g.get("poster") for g in six["groups"]) and any(g.get("poster") for g in done["groups"])
+    eight, _, _ = _built("wall-8", tmp_path)
+    queue, _, _ = _built("wall-8-queue", tmp_path)
+    graph, _, _ = _built("wall-8-graph", tmp_path)
+    assert "speak_queue" not in eight and "speak_queue" in queue
+    assert not eight["feedback_wall"]["terms"] and graph["feedback_wall"]["terms"]
+```
+
+- [ ] **Step 2: Run and confirm failure**
+
+Run: `python3 -m pytest -q tests/test_external_display_checkpoints.py`
+Expected: FAIL. `AttributeError: module 'surfaces.external_display.__main__' has no attribute 'CHECKPOINTS'`.
+
+- [ ] **Step 3: Implement the plan table** (replace `CUE_PLAN`)
+
+```python
+# The reference run's checkpoints in run order: a cue, or a cue's sub-state.
+CHECKPOINTS = ("0", "0b-open", "0b-login", "0b", "1", "1b", "1b-speak-P1", "1b-speak-P2",
+               "1b-speak-P3", "1b-speak-P4", "1b-speak-P5", "2", "3", "3-ask", "3-picked",
+               "3-answer", "3-listen", "3-terms", "4", "5", "5-nach-12", "6", "6-fertig", "7",
+               "8", "8-queue", "8-graph", "9")
+
+_IN = dict(connected=True, roles="done")
+CHECKPOINT_PLAN = {
+    "0": ("0", dict(connected=False)),
+    "0b-open": ("0b", dict(connected=False)),
+    "0b-login": ("0b", dict(connected=True, mic="blocked")),
+    "0b": ("0b", dict(connected=True)),
+    "1": ("1", dict(connected=True, roles="active")),
+    "1b": ("1b", dict(connected=True, roles="introduce")),
+    **{f"1b-speak-P{n}": ("1b", dict(connected=True, roles="introduce", speaking={"01": f"P{n}"}))
+       for n in range(1, 6)},
+    "2": ("2", dict(_IN, terms=0)),
+    "3": ("3", dict(_IN, speaking="all", terms=0)),
+    "3-ask": ("3", dict(_IN, speaking="all", terms=1)),
+    "3-picked": ("3", dict(_IN, speaking="all", terms=1)),
+    "3-answer": ("3", dict(_IN, speaking="all", terms=2)),
+    "3-listen": ("3", dict(_IN, speaking="all", terms=3)),
+    "3-terms": ("3", dict(_IN, speaking="all")),
+    "4": ("4", dict(_IN, speaking="all")),
+    "5": ("5", dict(_IN, sort=True)),
+    "5-nach-12": ("5", dict(_IN, sort=True, elapsed_s=720)),
+    "6": ("6", dict(_IN, sort=True, posters=False)),
+    "6-fertig": ("6", dict(_IN, sort=True)),
+    "7": ("7", dict(_IN, sort=True, prologue=True)),
+    "8": ("8", dict(_IN, sort=True, prologue=True, feedback=True, keywords=False)),
+    "8-queue": ("8", dict(_IN, sort=True, prologue=True, feedback=True, keywords=False, queue=True)),
+    "8-graph": ("8", dict(_IN, sort=True, prologue=True, feedback=True, queue=True)),
+    "9": ("9", dict(_IN, sort=True, prologue=True, feedback=True, queue=True)),
+}
+PAGES = ("wall", "floor", "room")
+```
+
+`servable_states()`:
+
+```python
+    return {name for name, row in setup.items()
+            if row.get("view") in VIEWS or row.get("checkpoint") in CHECKPOINT_PLAN}
+```
+
+`table_intents(plan)` changes:
+- `count` seats as before. `mic` is all `"blocked"` when `plan.get("mic") == "blocked"`, else the current alternation.
+- `terms` (`k = plan.get("terms")`): emit `terms:<nn>` when `k != 0`, with `TERMS[nn][:k]` (all when `k` is None).
+- Role finding:
+  - `"active"` → `{"active": True, "introduce": False}`;
+  - `"introduce"` → `{"active": False, "introduce": True}`;
+  - `"done"` → `{"active": False, "introduce": False}`.
+- `speaking`: `"P1"` at every table for `"all"`, `plan["speaking"].get(nn)` for a dict, else None.
+- `roles` is non-empty for any `roles` value.
+
+Then append, once, after the loop:
+
+```python
+    if plan.get("queue"):
+        out.append(_status("queue:room", {"speaking": {"pid": "01:P1", "name": "Ada"},
+                                          "waiting": [{"pid": "02:P2", "name": "Cleo"}]}, kind="queue"))
+```
+
+`queue` is a kind the display shows (`surfaces/external_display/display.py:47`).
+
+`build(state, …)`:
+- `cue, plan = CHECKPOINT_PLAN[setup["checkpoint"]]`;
+- advance to `cue`;
+- `table_intents(plan)`;
+- forward the scenario's intents, dropping `poster:*` when `plan.get("posters") is False` and `feedback:*` when `plan.get("keywords") is False`.
+
+For `elapsed_s`, attach the display with a shifted clock:
+
+```python
+    offset = [0.0]
+    shown = display_mod.attach(runtime, instance, clock=lambda: time.time() + offset[0],
+                               poster_source=scen.poster_bytes if scen is not None else None)
+    ...
+    runtime.render()
+    if not meeting and plan.get("elapsed_s"):
+        shown.wall_state()                      # the timer's t0 is taken now ...
+        offset[0] = float(plan["elapsed_s"])    # ... and the page sees the room this much later
+```
+
+`render_states` (in `render_external_display.py`):
+- Take the viewport from `variant_viewport(row["page"], "full", layout)` for `floor` and `room` (`page_viewport` raises for `room`).
+- With `variants`, render each wall state once per variant into `<surface>/<checkpoint>__<variant>.png`. A floor or room state is rendered once as `__full`.
+- Without `variants`, keep `<state>.png` at today's viewports.
+- `main` passes `--variants` through when `--replay` is absent.
+
+- [ ] **Step 4: Rewrite `states.toml`.** Generate the list and the setup rows from the 28 ids. Keep the comment header, changing its first line to "one wall, floor and room state per checkpoint of the reference run (cues and their sub-states)". Keep `wall-graph`/`wall-timer`. Write the file from this script and review the diff:
+
+```bash
+python3 -c "import sys;sys.path.insert(0,'.');from surfaces.external_display.__main__ import CHECKPOINTS as C;names=[f'{p}-{c}' for p in ('wall','floor','room') for c in C]+['wall-graph','wall-timer'];print('states = [' + ', '.join(repr(n).replace(chr(39),chr(34)) for n in names) + ']');[print(f'\n[setup.\"{p}-{c}\"]\npage = \"{p}\"\ncheckpoint = \"{c}\"') for p in ('wall','floor','room') for c in C]"
+```
+
+Paste its output below the header in place of the old `states` list and the per-cue rows. The `wall-graph` and `wall-timer` setup rows stay as they are.
+
+- [ ] **Step 5: Update the launcher pin in `tests/test_external_display.py:540-542`.** `launcher.build("wall-3", …)` still answers `cue() == {"index": 5, "hint": "interview"}`. At checkpoint 3 there are no terms yet, so the group count stays 3 and nothing else changes. Run the existing tests that build states:
+
+Run: `python3 -m pytest -q tests/test_external_display_checkpoints.py tests/test_external_display.py tests/test_design_gate_render_wiring.py tests/test_one_day_scenario.py surfaces/external_display/tests`
+Expected: PASS. `test_render_states_opens_every_page_at_its_declared_viewport` still uses `wall-0`, `floor-0` and `wall-graph`, which exist.
+
+- [ ] **Step 6: Commit**
+
+```bash
+git add surfaces/external_display/__main__.py surfaces/external_display/states.toml tools/design_gate/render_external_display.py tests/test_external_display_checkpoints.py tests/test_external_display.py
+git commit -s -m "external display: example states for all 28 checkpoints on wall, floor and room (#382)"
 ```
 
 ---
@@ -2278,62 +2634,118 @@ git commit -s -m "external display: every provenance row pinned to its file (#38
 
 ---
 
-### Task 17: Local acceptance run against the reference instance (never committed)
+### Task 17: The original content as an instance override — private instance repository, separate commit, not in this PR
 
-This produces the issue's acceptance evidence: one old|new sheet per cue and wall segment, plus the floor per cue. Everything in this task lives outside the repository and is not committed.
+**Private instance repository, separate commit, not in this PR.** Nothing in this task enters the public repository.
 
-**Inputs (local, private):**
-- the reference run directory (`manifest.json`, `behaviour.jsonl`, `wall/`, `floor/`, `room/` PNGs);
-- a private instance directory with `content/external-display/layout.json`, `strings.json` and icons.
+The new side is rendered with the original event's content, so a content difference can be told apart from a port loss. The mechanism is the renderer's existing `--instance DIR` flag (`tools/design_gate/render_external_display.py:127`). It reads an instance's `content/external-display/layout.json` (`surfaces/external_display/layout.py:33`), `content/external-display/strings.json` (`surfaces/external_display/strings.py:21`), `content/external-display/icons/` and `content/object_icons.json`. No public code change is needed for the override.
 
-- [ ] **Step 1: Write the private instance's `layout.json`** from the numbers in measurements §E, last paragraph:
-- `px_per_m` 233.3, `reference_h_px` 1050;
-- `walls_px` `[["strip",284,1000],["front",1635,1000],["right",3710,1050],["back",1920,1000],["left",3500,1050]]` (explicit heights, Task 6);
-- `walls_m` front 8.23 x 4.29, right 15.90 x 4.50, back 8.23 x 4.29 (door 3.515–4.715), left 15.00 x 4.50 (stairs 0–1.35, usable to 14.55);
-- eight groups (1 front 6.0, 2 right 5.47, 3 right 9.77, 4 right 14.07, 5 back 6.4725, 6 left 3.766, 7 left 7.573, 8 left 11.379);
-- hint 0.60;
-- group circle radius 0.50, disc 0.17, centre 2.35, seat angles −90, −18, 54, 126, 198;
-- timers front s 1.75 t 1.05, back s 1.7575 t 1.05;
-- floor 15.90 x 8.64 with the eight spots of measurements §C;
-- the previous cue table (measurements §E): cues 0, 0b, 1, 1b, 2, 3, 4, 5, 6, 7, 8, 9, in this order, with milestones `login` 0b, `qr_strict` 1, `grid_hidden` 2, `feedback_ring` 7, `feedback` 8, `goodbye` 9.
+Today the private instance repository (`<instance repo>`) has `content/external-display/icons/` and `content/object_icons.json`. It lacks `layout.json` and `strings.json`, so it loads the generic 100 px/m default room (checked 2026-12-09 with the command in Step 3).
 
-`strings.json` holds the reference words for the three transitions under the reference's label keys.
+**Files (all in `<instance repo>`):**
+- Create: `content/external-display/layout.json`
+- Create: `content/external-display/strings.json`
+- Keep: `content/external-display/icons/icon-object-*.svg`, `content/object_icons.json` (already there)
 
-- [ ] **Step 2: Check the layout loads**
+- [ ] **Step 1: Write `content/external-display/layout.json`** from measurements §E (last paragraph), §C and §1:
+  - `px_per_m` 233.3, `reference_h_px` 1050;
+  - `walls_px` `[["strip",284,1000],["front",1635,1000],["right",3710,1050],["back",1920,1000],["left",3500,1050]]` (explicit heights, Task 6);
+  - `physical_wall_segments` front = strip + front;
+  - `walls_m`:
+    - front 8.23 x 4.29;
+    - right 15.90 x 4.50;
+    - back 8.23 x 4.29 (door 3.515–4.715);
+    - left 15.00 x 4.50 (stairs 0–1.35, usable to 14.55);
+  - groups 1 front 6.0, 2 right 5.47, 3 right 9.77, 4 right 14.07, 5 back 6.4725, 6 left 3.766, 7 left 7.573, 8 left 11.379;
+  - `hint_line.t_m` 0.60;
+  - group circle radius 0.50, disc 0.17, centre 2.35, seat angles −90, −18, 54, 126, 198;
+  - timers front s 1.75 t 1.05, back s 1.7575 t 1.05;
+  - floor 15.90 x 8.64 with the eight spots of measurements §C;
+  - goodbye items: the original's two keys and URLs;
+  - cues: the previous cue table (measurements §E) in this order: `0, 0b, 1, 1b, 2, 3, 4, 5, 6, 7, 8, 9`. Each cue has its hint, step and timer key. The transitions sit on 2, 4 and 7 with the reference instance's label keys and colour tokens `transition-1/2/3`;
+  - milestones `login` 0b, `qr_strict` 1, `grid_hidden` 2, `feedback_ring` 7, `feedback` 8, `goodbye` 9.
 
-Run: `python3 -c "from shared import instance as i;from surfaces.external_display.layout import load_layout;g=load_layout(i.load(__import__('sys').argv[1])).page_geometry();print([(w['name'],w['width'],w['height']) for w in g['walls']])" <private-instance-dir>`
-Expected: `[('strip', 284, 1000), ('front', 1635, 1000), ('right', 3710, 1050), ('back', 1920, 1000), ('left', 3500, 1050)]`
+- [ ] **Step 2: Write `content/external-display/strings.json`.** It holds the original wall's words:
+  - each hint line (`wallHint.*`, including the goodbye line);
+  - for each of the three transitions, the word, sentence and icon under the reference label keys (`room.<key>`, `room.<key>Sentence`, `room.<key>Icon`);
+  - the goodbye headings.
 
-- [ ] **Step 3: Replay every checkpoint and compose the sheets**
+  Copy the text from the previous implementation's strings (the private, read-only reference material) or from the reference run's probes. Change no wording.
 
-Run (timeout 900000 ms, foreground): `python3 -m tools.design_gate.render_external_display <local-out-dir> --instance <private-instance-dir> --replay <reference-run>/behaviour.jsonl --old <reference-run>`
-Expected: `wrote <n> sheets, <m> without partner` and exit code 0. A non-zero exit lists, in `<local-out-dir>/sheets/pairs.json`, every old wall or floor render without a partner. Fix the cause (usually a variant name) and rerun.
+- [ ] **Step 3: Check the override is read** (run in the public checkout):
 
-- [ ] **Step 4: Check every sheet against the element inventory** (measurements §D), checkpoint by checkpoint:
-- wall: persons, lit person, timers F+B and their x (front ≈ 631.7, back ≈ 6039.0), hint line, transition overlay with word and sentence at full window size, terms, theme headings, posters, goodbye plates, grid on or off;
-- floor: rings, markers, QR at 0b-open, login lines, chair marks, big circle.
+Run: `python3 -c "import sys;from shared import instance as i;from surfaces.external_display.layout import load_layout;L=load_layout(i.load(sys.argv[1]));g=L.page_geometry();print(L.px_per_m,[(w['name'],w['width'],w['height']) for w in g['walls']],list(L.cues))" <instance repo>`
+Expected: `233.3 [('strip', 284, 1000), ('front', 1635, 1000), ('right', 3710, 1050), ('back', 1920, 1000), ('left', 3500, 1050)] ['0', '0b', '1', '1b', '2', '3', '4', '5', '6', '7', '8', '9']`
 
-Write one line per checkpoint into a local `acceptance.md`: "same", or the difference with its gate-list id. A difference that is neither on the gate list nor explained by the token look (G5) is a bug. File it under #382 as a comment; do not fix it outside a test-first task.
+- [ ] **Step 4: Commit in the private repository only**
 
-Also verify the chair-mark ANNAHME (measurements §C, last bullet) on the floor sheets at cues 5 and 6.
-
-- [ ] **Step 5: Attach the sheets to issue #382.** Upload `<local-out-dir>/sheets/*.png`, `pairs.json` and `acceptance.md` as attachments to a comment on #382. Do not add them to the repository. Run `git status --short`. Expected: no file under the local output paths.
+```bash
+git -C <instance repo> add content/external-display/layout.json content/external-display/strings.json
+git -C <instance repo> commit -s -m "external display: the original room and words as instance content (public #382)"
+```
 
 ---
 
-### Task 18: Final checks
+### Task 18: Local acceptance run, all 28 checkpoints x (7 wall views + floor + room), never committed
+
+**Inputs (local, private):**
+- the reference run directory `<reference run>` (`manifest.json`, `behaviour.jsonl`, `wall/`, `floor/`, `room/`; 196 wall PNGs, 28 floor and 28 room);
+- `<instance repo>` with Task 17's files.
+
+The output goes to a local directory outside the repository, `<local out>`.
+
+- [ ] **Step 1: Render the new side with the original content and compose the sheets**
+
+Run (timeout 900000 ms, foreground):
+
+```
+python3 -m tools.design_gate.render_external_display <local out> --instance <instance repo> --replay <reference run>/behaviour.jsonl --old <reference run>
+```
+
+Expected:
+- `wrote 252 sheets, 0 without partner` and exit code 0. That is 28 checkpoints × (7 wall views + floor + room).
+- `<local out>/sheets/pairs.json` lists 252 pairs, each with a `diff_ratio`. The sizes match with the original room, so no ratio is `null`.
+
+A non-zero exit lists the missing views; fix the cause and rerun.
+
+- [ ] **Step 2: Check every sheet against the per-checkpoint inventory** (measurements §D2), view by view.
+  - **Wall:** persons per segment, lit persons, timers (front x ≈ 631.7, back x ≈ 6039.0), hint line, transition overlay with word and sentence at full window size, terms and edges, theme anchors, posters per segment, goodbye plates, feedback graph, grid on or off.
+  - **Floor:** seat marks or QR per seat, gate, big ring, feedback circle, login lines, chair marks.
+  - **Room:** the image and the absent overlay.
+
+  Write one line per checkpoint and view into a local `acceptance.md`: "same", or the difference with its cause. The new side carries the original content, so every remaining difference is a **port loss** unless it is:
+  - the token look (G5);
+  - another gate-list item;
+  - the data source.
+
+  Venue wording cannot differ: it now comes from the same instance content. File each port loss as a comment on #382 and fix it in a new test-first task, never directly. Also verify the chair-mark ANNAHME (measurements §C, last bullet) on the floor sheets at 5 and 5-nach-12.
+
+- [ ] **Step 3: Attach the evidence to issue #382.** Upload `<local out>/sheets/*.png` (or a zip of them), `pairs.json` and `acceptance.md` as attachments to a comment on #382. Run `git status --short` in the public checkout. Expected: nothing from `<local out>` or `<instance repo>`.
+
+---
+
+### Task 19: Final checks
 
 - [ ] **Step 1: Full suite.** cc-run runs `python3 -m pytest -q` at the root once after the run. When working outside cc-run, run it yourself.
 Expected: all passed, skips only for the optional backends.
 
-- [ ] **Step 2: Publish check**
+- [ ] **Step 2: No stray build files.** Run `git checkout -- shared/__pycache__`, then `git status --short`. Expected: no `.pyc` file and nothing from `<local out>` or `<instance repo>`.
+
+- [ ] **Step 3: Publish check**
 
 Run: `python3 tools/publish_check.py`
-Expected: exit code 0, no finding.
+Expected: exit code 0, no finding. The check scans `git log --all`. In a shared clone that carries unrelated local refs, it can also report hits from those refs. In that case, run it against a single-branch clone of this branch (`git clone --single-branch --branch <branch> . <scratch dir>`, then `python3 tools/publish_check.py --repo <scratch dir>`). That clone must report `CLEAN`.
 
-- [ ] **Step 3: Hygiene grep** over this issue's documents
+- [ ] **Step 4: Hygiene grep** over this issue's documents
 
 Run: `grep -rnEi 't_[0-9a-f]{8}|fac[t]ory|arc[h]ive|kan[b]an|/m[n]t/|/ho[m]e/|so[f]ia|\.cc-con[t]ext' docs/superpowers/specs/2026-12-09-external-display-1to1-*.md docs/superpowers/plans/2026-12-09-external-display-1to1.md`
 Expected: no output (exit code 1). The bracketed letters match the same words as the issue's pattern, without matching this line itself.
 
-- [ ] **Step 4: Ask for review.** Open the pull request as a draft with `Closes #382`. Its body lists the gate list (G1–G12, plus G13 if Task 13 Step 6 added it) for the maintainer's decision, and links the acceptance comment of Task 17.
+- [ ] **Step 5: Shared files.** Rebase onto the newest main. For every file of the "Shared files" table: if a sibling chain (#381, #383) merged the same helper first, switch this branch to theirs and drop the duplicate, then rerun Steps 1–4.
+
+- [ ] **Step 6: Ask for review.** Open the pull request as a draft with `Closes #382`. Its body:
+  - lists the gate list (G1–G12, plus G13 if Task 13 Step 6 added it) for the maintainer's decision;
+  - names the shared files;
+  - links the acceptance comment of Task 18.
+
+  The private instance commit of Task 17 is mentioned by its purpose only, never by path or content.
