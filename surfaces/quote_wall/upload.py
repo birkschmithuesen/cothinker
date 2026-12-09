@@ -69,7 +69,7 @@ class MemoryUploadSink:
             if missing:
                 return missing
             self._closed.add(cid)
-            late = ledger.kept_in_order()
+            late = ledger.kept_in_order(below=count)
             ledger.forget_audio()
         self._on_complete(cid, count, late)
         return []

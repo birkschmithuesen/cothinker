@@ -110,3 +110,12 @@ def test_uploads_write_nothing_to_disk(tmp_path, monkeypatch):
     put(c, 0)
     c.post("/station/contributions/c-1/complete", json={"count": 1})
     assert list(tmp_path.iterdir()) == []
+
+
+def test_complete_hands_over_only_chunks_below_the_count():
+    sink, seen, c = setup()
+    sink.live("c-1", 0, pcm(0))
+    put(c, 1)
+    put(c, 5)
+    c.post("/station/contributions/c-1/complete", json={"count": 2})
+    assert seen["complete"] == [("c-1", 2, [1])]

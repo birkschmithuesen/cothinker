@@ -63,8 +63,8 @@ class ChunkLedger:
     def missing(self, count: int) -> list[int]:
         return [s for s in range(count) if s not in self._seen]
 
-    def kept_in_order(self) -> list[bytes]:
-        return [self._kept[s] for s in sorted(self._kept)]
+    def kept_in_order(self, below: int | None = None) -> list[bytes]:
+        return [self._kept[s] for s in sorted(self._kept) if below is None or s < below]
 
     def forget_audio(self) -> None:
         self._kept.clear()
