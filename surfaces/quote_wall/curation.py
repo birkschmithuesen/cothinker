@@ -6,8 +6,8 @@
 # It is provided WITHOUT ANY WARRANTY. See LICENSE.
 """Post-moderation (design spec Q16, Q17): every quote is live at once; staff
 list all of them, newest first, and deactivate or re-activate one at a
-time. `/curation/api/*` needs `Authorization: Bearer <password>`, compared
-in constant time; no configured password refuses everything (503). The page
+time. `/curation/api/*` needs a bearer token (the staff password in the
+`Authorization` request header), compared in constant time; no configured password refuses everything (503). The page
 itself is public and holds no data."""
 from __future__ import annotations
 
