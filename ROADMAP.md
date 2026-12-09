@@ -21,7 +21,7 @@ Order of work, top to bottom:
 | 2 | Speaker names out of the box (voice print / per-participant tracks) | partial | [#11](https://github.com/birkschmithuesen/cothinker/issues/11) | named speaker on every line of a replayed multi-speaker meeting |
 | 3 | Sentence cuts: end-of-utterance threshold | partial | [#192](https://github.com/birkschmithuesen/cothinker/issues/192) | measured cut rate on real meeting speech |
 | 4 | Transcript: one line per speaker turn, not per pause | open | [#375](https://github.com/birkschmithuesen/cothinker/issues/375) | replay test: one line per turn, new line on every speaker change |
-| 5 | Meet Dev template: only blocks that act on order, beside the continuous call lane (ADR 0031) | partial | [#376](https://github.com/birkschmithuesen/cothinker/issues/376) | template test + replay with zero unasked agent turns; chat orders still answered |
+| 5 | Meet Dev template: only blocks that act on order, beside the continuous call lane (ADR 0031) | works | [#376](https://github.com/birkschmithuesen/cothinker/issues/376) | `tests/test_meet_dev_template.py`, `tests/test_meet_dev_run.py` (replay: zero unasked agent turns) |
 
 ## Later
 
