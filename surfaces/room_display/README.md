@@ -30,3 +30,8 @@ Open `index.html?api=<contract base>/`. Keys: `M` menu, `1`-`6` choose a view, `
 
     python -m surfaces.contract.check --surface surfaces/room_display/index.html --out pr-shots/room_display/conformance
     python -m pytest -q surfaces/room_display/tests
+
+Layout `quote-wall` (issue #380): `index.html?api=<base>/&layout=quote-wall[&rotate_s=10]` shows only the
+quote wall from the snapshot's `quote_wall` field: the active posters as a carousel (newest first, a new
+poster jumps to the front, a deactivated one leaves at once) and a ticker of the current contribution.
+Try it without a host: `python -m surfaces.contract --fixtures quote_wall`. Code: `quote-wall.js`.
