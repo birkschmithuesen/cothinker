@@ -7,6 +7,10 @@
 """python3 -m pytest -q tests/test_quote_wall_host.py"""
 from __future__ import annotations
 
+import os
+import subprocess
+import sys
+
 import pytest
 from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
@@ -14,7 +18,7 @@ from starlette.websockets import WebSocketDisconnect
 from gateway.quote_wall_config import from_instance
 from gateway.quote_wall_host import STT_KEY_ENV, MissingSttKey, create_host_app, main
 from shared.instance import load
-from tests.quote_wall_harness import (AUTH, EXAMPLE, FIVE, OCTET, ONE_S, act, feed_ids, make_app, start,
+from tests.quote_wall_harness import (AUTH, EXAMPLE, FIVE, OCTET, ONE_S, REPO, act, feed_ids, make_app, start,
                                       stop_and_complete, stream, wait, wall)
 
 
@@ -100,10 +104,16 @@ def test_without_an_stt_key_the_host_is_not_built(tmp_path, monkeypatch):
         create_host_app(from_instance(load(EXAMPLE)), data_dir=tmp_path, stt_engine=None)
 
 
-def test_serve_without_a_key_and_without_the_fixture_flag_exits_2(tmp_path, monkeypatch, capsys):
-    monkeypatch.delenv(STT_KEY_ENV, raising=False)
-    assert main(["serve", "--instance", str(EXAMPLE), "--data-dir", str(tmp_path)]) == 2
-    assert STT_KEY_ENV in capsys.readouterr().err
+def test_serve_without_a_key_and_without_the_fixture_flag_exits_2(tmp_path):
+    env = {k: v for k, v in os.environ.items() if k != STT_KEY_ENV}
+    try:
+        done = subprocess.run([sys.executable, "-m", "gateway.quote_wall_host", "serve", "--instance", str(EXAMPLE),
+                               "--data-dir", str(tmp_path)], env=env, cwd=REPO, capture_output=True, text=True,
+                              timeout=60)
+    except subprocess.TimeoutExpired:
+        pytest.fail("serve kept running although there is no STT key and no fixture flag")
+    assert done.returncode == 2
+    assert STT_KEY_ENV in done.stderr
 
 
 def test_check_reports_ok_for_the_example(capsys):
