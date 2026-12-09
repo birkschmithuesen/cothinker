@@ -20,7 +20,8 @@ if str(REPO) not in sys.path:
 
 pytest.importorskip("playwright.sync_api")
 
-from surfaces.inscribe_production import design_gate  # noqa: E402
+from surfaces.inscribe_production import design_gate
+from surfaces.inscribe_production import page as surface_page
 
 STATES = tomllib.loads((REPO / "surfaces" / "inscribe_production" / "states.toml")
                        .read_text(encoding="utf-8"))
@@ -65,8 +66,27 @@ def test_a_listening_state_differs_from_its_chat_state(chromium, gate):
 
 
 
+# The room check starts only once the microphone is granted. This browser
+# hands the microphone over late, so a render that does not wait for the
+# room-check panel returns before the countdown shows.
+_SLOW_MICROPHONE = """
+(() => {
+  const devices = navigator.mediaDevices;
+  const open = devices.getUserMedia.bind(devices);
+  devices.getUserMedia = (constraints) =>
+    new Promise((resolve) => setTimeout(resolve, 1500)).then(() => open(constraints));
+})();
+"""
 
-from surfaces.inscribe_production import page as surface_page  # noqa: E402
+
+class _SlowMicrophone:
+    def __init__(self, browser):
+        self._browser = browser
+
+    def new_context(self, **options):
+        context = self._browser.new_context(**options)
+        context.add_init_script(_SLOW_MICROPHONE)
+        return context
 
 
 # A4: the frame phase's brainstorm listening runs the same room check as the terms phase.
@@ -74,7 +94,7 @@ from surfaces.inscribe_production import page as surface_page  # noqa: E402
 @pytest.mark.parametrize("state", ["group-terms-listening", "group-frame-listening"])
 def test_listening_state_shows_the_countdown(chromium, gate, state, viewport):
     countdown = surface_page.page_text("en")["js_chat"]["kal_stille"].split("{s}")[0]
-    page = gate.render(chromium, state, viewport)
+    page = gate.render(_SlowMicrophone(chromium), state, viewport)
     try:
         # no waiting here: the countdown must be on screen when render returns
         assert page.locator("#kalibrierung").is_visible()
