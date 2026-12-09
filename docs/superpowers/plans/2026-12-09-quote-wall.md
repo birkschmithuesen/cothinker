@@ -3922,4 +3922,868 @@ git commit -s -m "feat(offline-buffer): keep recording through a network drop, u
 
 Mutants killed: IndexedDB not cleared after upload -> `test_indexeddb_is_empty_after_the_upload`; offline chunks dropped instead of stored -> `test_offline_chunks_are_kept_in_indexeddb`; chunk order lost on late upload (iterating stored chunks unsorted) -> `test_after_reconnect_the_late_chunks_arrive_in_order` (with D1's server-side sort removed, the client order is what the server sees; both sides are tested); no completion after an offline stop -> `test_stopping_while_offline_completes_after_reconnect`; offline state not surfaced -> `test_the_page_shows_offline_while_the_network_is_down`; live path never completes -> `test_a_live_only_recording_completes_without_late_chunks`.
 
+---
+
+## Chain H — `quote-station` block, contract models, fixture scenario
+
+Branch `380-quote-wall-h-station-contract`. PR body `Part of #380`. Depends
+on nothing. Owns the hotspot `surfaces/contract/models.py` and is the first
+writer of the generated `openapi.json` / `asyncapi.yaml`.
+
+Interfaces (S§4.1, S§4.2, S§4.9, S§4.10): block `quote-station`
+(`blocks.quote_station.QuoteStationBlock`, `make_block()`, `STATE_INTENT =
+"station:state"`), pure helpers `blocks.quote_station.flow.crew_name`,
+`contribution_id`, `check_questions`; models in
+`surfaces.contract.quote_wall`; `StageStateSnapshot.quote_wall`;
+`QuoteWallIntent` in the `ViewIntent` union; fixture scenario `quote_wall`
+(`python -m surfaces.contract --fixtures quote_wall` serves it for any page
+author, no key needed).
+
+**Task order: H0, H2, H1** (H1's block test validates every emitted state
+against H2's `StationState`).
+
+### Task H0: rebase and verify
+
+- [ ] **Step 1:** `git fetch origin` then `git rebase origin/main`.
+- [ ] **Step 2:** Verify: `shared/session_runtime.py` `act()` dispatches `("action", asdict(UserAction))` (`:247-256`) and `advance(to, cause)` exists (`:231`); `shared/surface.py` `INTENT_KINDS` contains `"status"`; `surfaces/contract/models.py` `ViewIntent` is a `kind`-discriminated union and `StageStateSnapshot` has no `quote_wall` yet; `surfaces/contract/fixtures/__init__.py` `load_scenario` knows only `"meeting"`; `python3 -m surfaces.contract.generate_spec --check` exits 0 on main. On a mismatch: `FRAGE` in the PR.
+
+### Task H1: the station flow block
+
+**Files:**
+- Create: `blocks/quote_station/__init__.py`, `blocks/quote_station/flow.py`, `blocks/quote_station/README.md`
+- Test: `blocks/quote_station/tests/test_flow.py`, `blocks/quote_station/tests/test_quote_station_block.py`
+
+**Interfaces:**
+- Consumes: `shared.blocks.BlockContext`, `BLOCK_API_VERSION`, `BlockError`; `shared.modules.CoreEvent`; `shared.surface.ViewIntent`; the actions of S§4.2; host events `quota`, `contribution_closed`, `closed`; `quote-pick` events `quote_picked`, `quote_none`; `tick` events (the host calls `runtime.tick()` once a second, F).
+- Produces: `block_output` `{"from": "quote-station", "advance": <phase>}` and `{"from": "quote-station", "recording": {...}}` (S§4.1); `ViewIntent(id="station:state", block="quote-station", kind="status", audience="room", payload=<StationState dict>)` after every change; traces `station_crew_rejected` (`reason`).
+
+- [ ] **Step 1: Write the failing tests**
+
+```python
+# blocks/quote_station/tests/test_flow.py
+# CoThinker — tests for blocks/quote_station/flow.py (issue #380)
+"""python3 -m pytest -q blocks/quote_station/tests/test_flow.py"""
+from __future__ import annotations
+
+import pytest
+
+from blocks.quote_station.flow import check_questions, contribution_id, crew_name
+
+
+def test_a_crew_name_is_trimmed():
+    assert crew_name("  Blue Herons  ", 24) == "Blue Herons"
+
+
+def test_a_name_of_exactly_the_limit_is_accepted():
+    assert crew_name("a" * 24, 24) == "a" * 24
+
+
+def test_a_name_one_over_the_limit_is_rejected():
+    with pytest.raises(ValueError, match="too_long"):
+        crew_name("a" * 25, 24)
+
+
+def test_an_empty_name_is_rejected():
+    with pytest.raises(ValueError, match="empty"):
+        crew_name("   ", 24)
+
+
+def test_a_name_with_a_line_break_is_rejected():
+    with pytest.raises(ValueError, match="control_character"):
+        crew_name("Blue\nHerons", 24)
+
+
+def test_a_contribution_id_carries_milliseconds_and_the_counter():
+    assert contribution_id(1765280000.123, 2) == "c-1765280000123-2"
+
+
+def test_a_question_needs_an_id_and_a_text():
+    with pytest.raises(ValueError):
+        check_questions([{"id": "q1"}])
+
+
+def test_question_ids_are_unique():
+    with pytest.raises(ValueError):
+        check_questions([{"id": "q1", "text": "A?"}, {"id": "q1", "text": "B?"}])
+
+
+def test_at_least_one_question_is_needed():
+    with pytest.raises(ValueError):
+        check_questions([])
+```
+
+```python
+# blocks/quote_station/tests/test_quote_station_block.py
+# CoThinker — level-1 tests for the quote-station block (issue #380)
+"""python3 -m pytest -q blocks/quote_station/tests/test_quote_station_block.py
+
+Tests may import the contract models (the import boundary covers production
+code only, `tests/test_import_boundaries.py:62-65`): every emitted state is
+checked against `StationState`, so block and contract cannot drift apart."""
+from __future__ import annotations
+
+import pytest
+
+from blocks.quote_station import QuoteStationBlock
+from shared.blocks import BlockContext, BlockError
+from shared.modules import CoreEvent, StateStore
+from surfaces.contract.quote_wall import StationState
+
+QUESTIONS = [{"id": "q1", "text": "What should this place keep?"},
+             {"id": "q2", "text": "What would you change here first?"},
+             {"id": "q3", "text": "Who is missing from this place?"}]
+CONFIG = {"questions": QUESTIONS, "crew_max_chars": 24, "speak_s": 180, "poster_s": 20, "done_s": 8}
+
+
+class Station:
+    def __init__(self, tmp_path, config=CONFIG):
+        self.now = 1765280000.0
+        self.intents, self.traces = [], []
+        ctx = BlockContext(instance=None, session_dir=tmp_path, state=StateStore(tmp_path / "s"),
+                           agent=None, llm=None, language="en", clock=lambda: self.now,
+                           emit=self.intents.append, artefact=lambda n, t: None,
+                           trace=lambda event, fields: self.traces.append((event, dict(fields))))
+        self.block = QuoteStationBlock()
+        self.block.start(ctx, config)
+
+    def act(self, intent_id, kind, payload):
+        return self.out(CoreEvent("action", {"intent_id": intent_id, "kind": kind, "person": "station",
+                                             "payload": payload, "at": self.now}))
+
+    def host(self, **payload):
+        return self.out(CoreEvent("block_output", {"from": "quote-wall-host", **payload}))
+
+    def pick(self, **payload):
+        return self.out(CoreEvent("block_output", {"from": "quote-pick", **payload}))
+
+    def tick(self, after_s):
+        self.now += after_s
+        return self.out(CoreEvent("tick", {"at": self.now}))
+
+    def out(self, ev):
+        return [e.payload for e in self.block.on_event(ev)]
+
+    @property
+    def state(self):
+        return self.intents[-1].payload
+
+    def to_speak(self):
+        self.act("station:question", "choose", {"option": "q1"})
+        self.act("station:crew", "edit", {"text": "Blue Herons"})
+
+    def recording(self):
+        self.to_speak()
+        return self.act("station:record", "tap", {"op": "start"})[0]["recording"]["contribution_id"]
+
+
+def test_the_station_starts_in_choose_with_the_configured_questions(tmp_path):
+    s = Station(tmp_path)
+    assert (s.state["phase"], [q["id"] for q in s.state["questions"]]) == ("choose", ["q1", "q2", "q3"])
+
+
+def test_choosing_a_question_moves_to_name(tmp_path):
+    s = Station(tmp_path)
+    out = s.act("station:question", "choose", {"option": "q2"})
+    assert (out, s.state["question_id"]) == ([{"from": "quote-station", "advance": "name"}], "q2")
+
+
+def test_an_unknown_question_is_ignored(tmp_path):
+    s = Station(tmp_path)
+    assert (s.act("station:question", "choose", {"option": "q9"}), s.state["phase"]) == ([], "choose")
+
+
+def test_a_valid_crew_name_moves_to_speak(tmp_path):
+    s = Station(tmp_path)
+    s.act("station:question", "choose", {"option": "q1"})
+    out = s.act("station:crew", "edit", {"text": " Blue Herons "})
+    assert (out, s.state["crew"]) == ([{"from": "quote-station", "advance": "speak"}], "Blue Herons")
+
+
+def test_a_crew_name_over_the_limit_stays_in_name_and_is_logged(tmp_path):
+    s = Station(tmp_path)
+    s.act("station:question", "choose", {"option": "q1"})
+    s.act("station:crew", "edit", {"text": "x" * 25})
+    assert (s.state["phase"], s.traces) == ("name", [("station_crew_rejected", {"reason": "too_long"})])
+
+
+def test_start_opens_a_contribution_for_the_question_and_crew(tmp_path):
+    s = Station(tmp_path)
+    s.to_speak()
+    (out,) = s.act("station:record", "tap", {"op": "start"})
+    assert out["recording"] == {"op": "start", "contribution_id": "c-1765280000000-1", "question_id": "q1",
+                                "question": "What should this place keep?", "crew": "Blue Herons"}
+
+
+def test_start_while_the_quota_is_paused_is_refused(tmp_path):
+    s = Station(tmp_path)
+    s.to_speak()
+    s.host(quota={"state": "paused", "used_s": 60.0, "budget_s": 60.0})
+    assert (s.act("station:record", "tap", {"op": "start"}), s.state["recording"]) == ([], False)
+
+
+def test_a_paused_quota_shows_as_paused_quota(tmp_path):
+    s = Station(tmp_path)
+    s.host(quota={"state": "paused", "used_s": 60.0, "budget_s": 60.0})
+    assert (s.state["paused"], s.state["paused_reason"]) == (True, "quota")
+
+
+def test_stop_moves_to_a_pending_poster(tmp_path):
+    s = Station(tmp_path)
+    cid = s.recording()
+    out = s.act("station:record", "tap", {"op": "stop"})
+    assert out == [{"from": "quote-station", "recording": {"op": "stop", "contribution_id": cid}},
+                   {"from": "quote-station", "advance": "poster"}]
+    assert s.state["poster_state"] == "pending"
+
+
+def test_the_recording_stops_by_itself_after_speak_s(tmp_path):
+    s = Station(tmp_path)
+    s.recording()
+    s.tick(179)
+    assert s.state["recording"] is True
+    s.tick(1)
+    assert (s.state["recording"], s.state["phase"]) == (False, "poster")
+
+
+def test_completion_ends_a_recording_that_is_still_running(tmp_path):
+    s = Station(tmp_path)
+    cid = s.recording()
+    s.host(contribution_closed={"contribution_id": cid})
+    assert (s.state["recording"], s.state["phase"]) == (False, "poster")
+
+
+def test_the_quote_of_this_contribution_becomes_the_poster(tmp_path):
+    s = Station(tmp_path)
+    cid = s.recording()
+    s.act("station:record", "tap", {"op": "stop"})
+    s.pick(quote_picked={"contribution_id": cid, "quote": "The lake should stay open for everyone.",
+                         "crew": "Blue Herons", "question": "What should this place keep?"})
+    assert (s.state["poster_state"], s.state["poster"]) == ("ready", {
+        "quote": "The lake should stay open for everyone.", "crew": "Blue Herons",
+        "question": "What should this place keep?"})
+
+
+def test_a_quote_for_another_contribution_is_ignored(tmp_path):
+    s = Station(tmp_path)
+    s.recording()
+    s.act("station:record", "tap", {"op": "stop"})
+    s.pick(quote_picked={"contribution_id": "c-1-1", "quote": "Old.", "crew": "Night Owls", "question": "?"})
+    assert s.state["poster_state"] == "pending"
+
+
+def test_no_quote_shows_no_quote(tmp_path):
+    s = Station(tmp_path)
+    cid = s.recording()
+    s.act("station:record", "tap", {"op": "stop"})
+    s.pick(quote_none={"contribution_id": cid, "question_id": "q1", "reason": "empty_transcript"})
+    assert s.state["poster_state"] == "no_quote"
+
+
+def test_a_ready_poster_moves_to_done_after_poster_s(tmp_path):
+    s = Station(tmp_path)
+    cid = s.recording()
+    s.act("station:record", "tap", {"op": "stop"})
+    s.pick(quote_none={"contribution_id": cid, "question_id": "q1", "reason": "empty_transcript"})
+    s.tick(19)
+    assert s.state["phase"] == "poster"
+    assert s.tick(1) == [{"from": "quote-station", "advance": "done"}]
+
+
+def test_a_pending_poster_waits_past_poster_s(tmp_path):
+    s = Station(tmp_path)
+    s.recording()
+    s.act("station:record", "tap", {"op": "stop"})
+    s.tick(60)
+    assert s.state["phase"] == "poster"
+
+
+def test_next_from_done_resets_for_the_next_group(tmp_path):
+    s = Station(tmp_path)
+    s.recording()
+    s.act("station:record", "tap", {"op": "stop"})
+    s.act("station:next", "tap", {})
+    out = s.act("station:next", "tap", {})
+    assert out == [{"from": "quote-station", "advance": "choose"}]
+    assert (s.state["question_id"], s.state["crew"], s.state["contribution_id"], s.state["poster"]) == (
+        None, "", None, None)
+
+
+def test_done_returns_to_choose_after_done_s(tmp_path):
+    s = Station(tmp_path)
+    s.recording()
+    s.act("station:record", "tap", {"op": "stop"})
+    s.act("station:next", "tap", {})
+    assert s.tick(8) == [{"from": "quote-station", "advance": "choose"}]
+
+
+def test_closed_pauses_the_station_with_reason_closed(tmp_path):
+    s = Station(tmp_path)
+    s.host(closed={"reason": "closed"})
+    assert (s.state["paused"], s.state["paused_reason"]) == (True, "closed")
+
+
+def test_two_contributions_get_two_ids(tmp_path):
+    s = Station(tmp_path)
+    first = s.recording()
+    s.act("station:record", "tap", {"op": "stop"})
+    s.act("station:next", "tap", {})
+    s.act("station:next", "tap", {})
+    assert s.recording() != first
+
+
+def test_every_emitted_state_matches_the_contract_model(tmp_path):
+    s = Station(tmp_path)
+    cid = s.recording()
+    s.act("station:record", "tap", {"op": "stop"})
+    s.pick(quote_picked={"contribution_id": cid, "quote": "Q.", "crew": "Blue Herons", "question": "Q?"})
+    s.host(quota={"state": "paused", "used_s": 60.0, "budget_s": 60.0})
+    assert all(i.id == "station:state" and i.kind == "status" for i in s.intents)
+    for intent in s.intents:
+        assert StationState.model_validate(intent.payload).model_dump() == intent.payload
+
+
+def test_missing_questions_refuse_to_start(tmp_path):
+    with pytest.raises(BlockError):
+        Station(tmp_path, config={**CONFIG, "questions": []})
+```
+
+- [ ] **Step 2: Run to see it fail**
+
+Run: `python3 -m pytest -q blocks/quote_station/tests`
+Expected: `ModuleNotFoundError: No module named 'blocks.quote_station'`. (Do Task H2 before this task: the block test imports `StationState` from H2's `surfaces/contract/quote_wall.py`.)
+
+- [ ] **Step 3: Implement**
+
+```python
+# blocks/quote_station/flow.py
+# CoThinker — blocks/quote_station/flow.py: pure rules of the station flow (issue #380)
+"""Crew names (design spec Q24), contribution ids (S§4.9), question config."""
+from __future__ import annotations
+
+import unicodedata
+from typing import Mapping, Sequence
+
+PHASES = ("choose", "name", "speak", "poster", "done")
+CREW_MAX_CHARS = 24
+
+
+def crew_name(text: str, max_chars: int) -> str:
+    """The trimmed crew name, or ValueError with the reason token."""
+    name = (text or "").strip()
+    if not name:
+        raise ValueError("empty")
+    if any(unicodedata.category(ch).startswith("C") for ch in name):
+        raise ValueError("control_character")
+    if len(name) > max_chars:
+        raise ValueError("too_long")
+    return name
+
+
+def contribution_id(clock_s: float, n: int) -> str:
+    return f"c-{int(clock_s * 1000)}-{n}"
+
+
+def check_questions(questions: Sequence[Mapping]) -> list[dict]:
+    if not isinstance(questions, (list, tuple)) or not questions:
+        raise ValueError("at least one question is needed")
+    out, seen = [], set()
+    for q in questions:
+        qid, text = (q or {}).get("id"), (q or {}).get("text")
+        if not isinstance(qid, str) or not qid.strip() or not isinstance(text, str) or not text.strip():
+            raise ValueError("every question needs a non-empty `id` and `text`")
+        if qid in seen:
+            raise ValueError(f"duplicate question id {qid!r}")
+        seen.add(qid)
+        out.append({"id": qid, "text": text.strip()})
+    return out
+```
+
+```python
+# blocks/quote_station/__init__.py
+# CoThinker — blocks/quote_station/: the station's per-group flow (issue #380)
+"""Building block `quote-station` (issue #380, blocks 2-3; design spec Q9,
+S§4.1, S§4.2, S§4.9).
+
+A state machine over the phases choose -> name -> speak -> poster -> done,
+driven by user actions and ticks. It never touches audio: it tells the host
+to open a contribution (`recording` start) and to move the template's phase
+(`advance`), and shows its state as the `station:state` status intent (shape:
+`surfaces/contract/quote_wall.py::StationState`). State lives in memory: a
+restart starts at `choose`, which is what a station does after a power cut."""
+from __future__ import annotations
+
+from typing import Mapping, Optional, Sequence
+
+from shared.blocks import BLOCK_API_VERSION, BlockContext, BlockError
+from shared.modules import CoreEvent
+from shared.surface import ViewIntent
+
+from .flow import CREW_MAX_CHARS, check_questions, contribution_id, crew_name
+
+BLOCK_ID = "quote-station"
+STATE_INTENT = "station:state"
+HOST = "quote-wall-host"
+PICK = "quote-pick"
+
+
+class QuoteStationBlock:
+    id = BLOCK_ID
+    api_version = BLOCK_API_VERSION
+
+    def __init__(self) -> None:
+        self._ctx: Optional[BlockContext] = None
+        self._s: dict = {}
+        self._n = 0
+        self._since = 0.0
+        self._cfg: dict = {}
+
+    def start(self, ctx: BlockContext, config: Mapping[str, object]) -> None:
+        try:
+            questions = check_questions(config.get("questions"))
+        except ValueError as exc:
+            raise BlockError(f"quote-station: {exc}") from None
+        self._ctx = ctx
+        self._cfg = {"crew_max_chars": int(config.get("crew_max_chars", CREW_MAX_CHARS)),
+                     "speak_s": int(config.get("speak_s", 180)),
+                     "poster_s": int(config.get("poster_s", 20)),
+                     "done_s": int(config.get("done_s", 8))}
+        self._s = {"phase": "choose", "questions": questions, "question_id": None, "crew": "",
+                   "crew_max_chars": self._cfg["crew_max_chars"], "contribution_id": None,
+                   "recording": False, "speak_s": self._cfg["speak_s"], "started_at": None,
+                   "paused": False, "paused_reason": None, "poster_state": "none", "poster": None}
+        self._since = ctx.clock()
+        self._emit()
+
+    def stop(self) -> None:
+        pass
+
+    # -- dispatch -------------------------------------------------------------
+    def on_event(self, ev: CoreEvent) -> Sequence[CoreEvent]:
+        if ev.kind == "action":
+            out = self._on_action(ev.payload)
+        elif ev.kind == "tick":
+            out = self._on_tick()
+        elif ev.kind == "block_output" and ev.payload.get("from") == HOST:
+            out = self._on_host(ev.payload)
+        elif ev.kind == "block_output" and ev.payload.get("from") == PICK:
+            out = self._on_pick(ev.payload)
+        else:
+            return ()
+        if out is None:
+            return ()
+        self._emit()
+        return tuple(CoreEvent("block_output", {"from": BLOCK_ID, **o}) for o in out)
+
+    # -- actions ----------------------------------------------------------------
+    def _on_action(self, a: Mapping) -> Optional[list]:
+        intent, kind, payload = a.get("intent_id"), a.get("kind"), a.get("payload") or {}
+        phase = self._s["phase"]
+        if intent == "station:question" and kind == "choose" and phase == "choose":
+            if payload.get("option") not in {q["id"] for q in self._s["questions"]}:
+                return None
+            self._s["question_id"] = payload["option"]
+            return [self._go("name")]
+        if intent == "station:crew" and kind == "edit" and phase == "name":
+            try:
+                self._s["crew"] = crew_name(payload.get("text", ""), self._cfg["crew_max_chars"])
+            except ValueError as exc:
+                self._trace("station_crew_rejected", reason=str(exc))
+                return None
+            return [self._go("speak")]
+        if intent == "station:record" and kind == "tap" and phase == "speak":
+            if payload.get("op") == "start" and not self._s["recording"] and not self._s["paused"]:
+                return [self._start_recording()]
+            if payload.get("op") == "stop" and self._s["recording"]:
+                return self._stop_recording()
+            return None
+        if intent == "station:next" and kind == "tap" and phase in ("poster", "done"):
+            return [self._go("done")] if phase == "poster" else [self._reset()]
+        return None
+
+    def _start_recording(self) -> dict:
+        self._n += 1
+        cid = contribution_id(self._ctx.clock(), self._n)
+        question = next(q["text"] for q in self._s["questions"] if q["id"] == self._s["question_id"])
+        self._s.update(contribution_id=cid, recording=True, started_at=self._ctx.clock(),
+                       poster_state="none", poster=None)
+        return {"recording": {"op": "start", "contribution_id": cid, "question_id": self._s["question_id"],
+                              "question": question, "crew": self._s["crew"]}}
+
+    def _stop_recording(self) -> list:
+        self._s.update(recording=False, poster_state="pending")
+        return [{"recording": {"op": "stop", "contribution_id": self._s["contribution_id"]}},
+                self._go("poster")]
+
+    # -- time -------------------------------------------------------------------
+    def _on_tick(self) -> Optional[list]:
+        now, s = self._ctx.clock(), self._s
+        if s["phase"] == "speak" and s["recording"] and now - s["started_at"] >= self._cfg["speak_s"]:
+            return self._stop_recording()
+        if (s["phase"] == "poster" and s["poster_state"] in ("ready", "no_quote")
+                and now - self._since >= self._cfg["poster_s"]):
+            return [self._go("done")]
+        if s["phase"] == "done" and now - self._since >= self._cfg["done_s"]:
+            return [self._reset()]
+        return None
+
+    # -- host and quote-pick ------------------------------------------------------
+    def _on_host(self, p: Mapping) -> Optional[list]:
+        if isinstance(p.get("quota"), Mapping):
+            if self._s["paused_reason"] == "closed":
+                return []
+            paused = p["quota"].get("state") == "paused"
+            self._s.update(paused=paused, paused_reason="quota" if paused else None)
+            return []
+        if isinstance(p.get("closed"), Mapping):
+            self._s.update(paused=True, paused_reason="closed")
+            return []
+        closed = p.get("contribution_closed")
+        if isinstance(closed, Mapping) and closed.get("contribution_id") == self._s["contribution_id"]:
+            return self._stop_recording() if self._s["recording"] else []
+        return None
+
+    def _on_pick(self, p: Mapping) -> Optional[list]:
+        picked, none = p.get("quote_picked"), p.get("quote_none")
+        hit = picked if isinstance(picked, Mapping) else none if isinstance(none, Mapping) else None
+        if hit is None or hit.get("contribution_id") != self._s["contribution_id"]:
+            return None
+        if picked is hit:
+            self._s.update(poster_state="ready", poster={"quote": picked.get("quote", ""),
+                                                         "crew": picked.get("crew", ""),
+                                                         "question": picked.get("question", "")})
+        else:
+            self._s.update(poster_state="no_quote", poster=None)
+        self._since = self._ctx.clock()
+        return []
+
+    # -- helpers ----------------------------------------------------------------
+    def _go(self, phase: str) -> dict:
+        self._s["phase"] = phase
+        self._since = self._ctx.clock()
+        return {"advance": phase}
+
+    def _reset(self) -> dict:
+        self._s.update(question_id=None, crew="", contribution_id=None, recording=False,
+                       started_at=None, poster_state="none", poster=None)
+        return self._go("choose")
+
+    def _emit(self) -> None:
+        self._ctx.emit(ViewIntent(id=STATE_INTENT, block=BLOCK_ID, kind="status", audience="room",
+                                  payload=dict(self._s, questions=[dict(q) for q in self._s["questions"]])))
+
+    def _trace(self, event: str, **fields) -> None:
+        if self._ctx.trace is not None:
+            self._ctx.trace(event, fields)
+
+
+def make_block() -> QuoteStationBlock:
+    return QuoteStationBlock()
+```
+
+```markdown
+# blocks/quote_station/README.md
+# quote_station
+
+## What it does
+
+Runs one group at a time through the station: choose one of the configured questions, type a crew name (1-24 characters, one line), speak for up to `speak_s` seconds, see the poster, done. It never handles audio; it tells the host when a recording starts and stops, and shows its state on the `station:state` status intent.
+
+## API / entry points
+
+Block `quote-station` (`make_block()` in `__init__.py`). Actions: `station:question` choose `{option}`, `station:crew` edit `{text}`, `station:record` tap `{op: start|stop}`, `station:next` tap. Consumes host events `quota`, `contribution_closed`, `closed` and `quote-pick`'s `quote_picked` / `quote_none` for its own contribution; `tick` drives the timers. Answers `{"advance": <phase>}` and `{"recording": {...}}` (shapes: `docs/superpowers/specs/2026-12-09-quote-wall-design.md` §4.1). Config: `questions` (required, `[{id, text}]`), `crew_max_chars` (24), `speak_s` (180), `poster_s` (20), `done_s` (8). Trace: `station_crew_rejected` (`reason`).
+
+## Governing ADR
+
+[0008](../../docs/adr/0008-everything-that-works-is-a-block.md) (everything that works is a block), [0006](../../docs/adr/0006-surface-api-view-intents-user-actions.md) (view intents and user actions)
+
+## Run its tests
+
+```bash
+python3 -m pytest -q blocks/quote_station/tests
+```
+
+## Start here
+
+`blocks/quote_station/__init__.py`
+```
+
+- [ ] **Step 4: Run to see it pass**
+
+Run: `python3 -m pytest -q blocks/quote_station/tests tests/test_import_boundaries.py tests/test_components_have_tests.py`
+Expected: no `failed` (`9 + 22` block tests passed).
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add blocks/quote_station
+git commit -s -m "feat(quote-station): the station's per-group flow as a block"
+```
+
+Mutants killed: crew limit off by one -> `test_a_name_of_exactly_the_limit_is_accepted` + `test_a_name_one_over_the_limit_is_rejected`; multi-line names allowed -> `test_a_name_with_a_line_break_is_rejected`; recording allowed while paused -> `test_start_while_the_quota_is_paused_is_refused`; no speaking-time limit -> `test_the_recording_stops_by_itself_after_speak_s`; a late quote of an earlier group shown on this group's poster -> `test_a_quote_for_another_contribution_is_ignored`; poster skipped while pending -> `test_a_pending_poster_waits_past_poster_s`; crew name kept for the next group -> `test_next_from_done_resets_for_the_next_group`; block and contract drift -> `test_every_emitted_state_matches_the_contract_model`.
+
+### Task H2: contract models, fixture scenario, regenerated specs
+
+**Files:**
+- Create: `surfaces/contract/quote_wall.py`, `surfaces/contract/fixtures/quote_wall/__init__.py`
+- Modify: `surfaces/contract/models.py` (one import, one field on `StageStateSnapshot`, one union member), `surfaces/contract/fixtures/__init__.py` (one branch), `surfaces/contract/README.md` (one sentence)
+- Regenerate: `surfaces/contract/openapi.json`, `surfaces/contract/asyncapi.yaml`
+- Test: `tests/test_quote_wall_contract_models.py`
+
+**Interfaces:**
+- Produces: S§4.10 exactly; `load_scenario("quote_wall")`; `surfaces.contract.fixtures.quote_wall.build_frames(now=None)` with five frames (W's tests rely on: frame 3 adds poster `quote-c-1765280300000-2` in front; frame 4 drops poster `quote-c-1765280000000-1`; frame 5 pauses the station with reason `quota`).
+
+- [ ] **Step 1: Write the failing tests**
+
+```python
+# tests/test_quote_wall_contract_models.py
+# CoThinker — contract models and fixture scenario of the quote wall (issue #380)
+"""python3 -m pytest -q tests/test_quote_wall_contract_models.py"""
+from __future__ import annotations
+
+import pytest
+from fastapi.testclient import TestClient
+from pydantic import TypeAdapter, ValidationError
+
+from surfaces.contract.__main__ import build_app
+from surfaces.contract.fixtures import load_scenario
+from surfaces.contract.generate_spec import check_specs
+from surfaces.contract.models import StageStateSnapshot, ViewIntent
+from surfaces.contract.quote_wall import QuoteWallIntent, StationState, TickerLine
+
+
+def test_the_view_intent_union_accepts_the_quote_wall_kind():
+    intent = TypeAdapter(ViewIntent).validate_python({"kind": "quote_wall", "id": "quote_wall:room"})
+    assert isinstance(intent, QuoteWallIntent)
+
+
+def test_a_snapshot_without_quote_wall_still_validates():
+    frame = load_scenario("meeting")[0]
+    assert StageStateSnapshot.model_validate(frame.snapshot.model_dump()).quote_wall is None
+
+
+def test_station_state_rejects_an_unknown_phase():
+    with pytest.raises(ValidationError):
+        StationState(phase="dance", questions=[])
+
+
+def test_the_ticker_holds_at_most_six_lines():
+    with pytest.raises(ValidationError):
+        QuoteWallIntent(ticker=[TickerLine(text="x", at="2026-12-09T10:00:00Z")] * 7)
+
+
+def test_every_quote_wall_frame_pushes_its_full_snapshot():
+    for frame in load_scenario("quote_wall"):
+        (intent,) = [i for i in frame.view_intents if i.kind == "quote_wall"]
+        assert intent.model_dump(exclude={"kind", "id"}) == frame.snapshot.quote_wall.model_dump()
+
+
+def test_the_scenario_drops_a_poster_between_two_frames():
+    ids = [[p.id for p in f.snapshot.quote_wall.posters] for f in load_scenario("quote_wall")]
+    assert ["quote-c-1765280300000-2", "quote-c-1765280000000-1"] in ids and ["quote-c-1765280300000-2"] in ids
+
+
+def test_fixture_mode_serves_the_quote_wall_snapshot():
+    body = TestClient(build_app("quote_wall")).get("/snapshot").json()
+    assert body["quote_wall"]["station"]["phase"] == "choose"
+
+
+def test_the_committed_specs_match_the_models():
+    assert check_specs() == []
+```
+
+- [ ] **Step 2: Run to see it fail**
+
+Run: `python3 -m pytest -q tests/test_quote_wall_contract_models.py`
+Expected: `ModuleNotFoundError: No module named 'surfaces.contract.quote_wall'`.
+
+- [ ] **Step 3: Implement**
+
+```python
+# surfaces/contract/quote_wall.py
+# CoThinker — surfaces/contract/quote_wall.py: the quote wall's snapshot and push models (issue #380)
+"""`StageStateSnapshot.quote_wall` and the `quote_wall` view intent (design
+spec Q11, S§4.10). The host pushes the FULL state on every change, so a page
+never merges and loses nothing if one push is dropped."""
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+TICKER_MAX = 6
+POSTERS_MAX = 50
+
+
+class StationQuestion(BaseModel):
+    id: str = Field(description="The question's id.", examples=["q1"])
+    text: str = Field(description="The question as shown.", examples=["What should this place keep?"])
+
+
+class StationPoster(BaseModel):
+    quote: str = Field(description="The picked verbatim quote.", examples=["The lake should stay open for everyone."])
+    crew: str = Field(description="The crew name the group typed.", examples=["Blue Herons"])
+    question: str = Field(description="The question the group answered.", examples=["What should this place keep?"])
+
+
+class StationState(BaseModel):
+    """The `quote-station` block's `station:state` payload."""
+
+    phase: Literal["choose", "name", "speak", "poster", "done"] = Field(examples=["speak"])
+    questions: list[StationQuestion] = Field(description="The configured questions, in order.")
+    question_id: str | None = Field(default=None, description="The chosen question; `None` before the choice.", examples=["q1"])
+    crew: str = Field(default="", description="The crew name; empty before it is typed.", examples=["Blue Herons"])
+    crew_max_chars: int = Field(default=24, description="Longest accepted crew name.", examples=[24])
+    contribution_id: str | None = Field(default=None, description="The current recording's contribution.", examples=["c-1765280000000-1"])
+    recording: bool = Field(default=False, description="True while the microphone is open.", examples=[True])
+    speak_s: int = Field(default=180, description="Speaking-time limit in seconds.", examples=[180])
+    started_at: float | None = Field(default=None, description="Epoch seconds the recording started.", examples=[1765280000.0])
+    paused: bool = Field(default=False, description="True when no new recording may start.", examples=[False])
+    paused_reason: Literal["quota", "closed"] | None = Field(default=None, examples=[None])
+    poster_state: Literal["none", "pending", "ready", "no_quote"] = Field(default="none", examples=["ready"])
+    poster: StationPoster | None = Field(default=None, description="The group's poster once ready.")
+
+
+class TickerLine(BaseModel):
+    text: str = Field(description="One final line of the current contribution.", examples=["We met here every summer as children."])
+    at: str = Field(description="ISO-8601 UTC time of the line.", examples=["2026-12-09T10:00:05Z"])
+
+
+class QuotePoster(BaseModel):
+    id: str = Field(description="The published item id.", examples=["quote-c-1765280000000-1"])
+    quote: str = Field(examples=["The lake should stay open for everyone."])
+    crew: str = Field(examples=["Blue Herons"])
+    question_id: str = Field(examples=["q1"])
+    question: str = Field(examples=["What should this place keep?"])
+    published_at: str = Field(description="ISO-8601 UTC.", examples=["2026-12-09T10:03:10Z"])
+
+
+class QuoteWallSnapshot(BaseModel):
+    station: StationState | None = Field(default=None, description="The station; `None` before the host started it.")
+    ticker: list[TickerLine] = Field(default_factory=list, max_length=TICKER_MAX,
+                                     description="Finals of the current contribution, oldest first.")
+    posters: list[QuotePoster] = Field(default_factory=list, max_length=POSTERS_MAX,
+                                       description="Active quotes, newest first.")
+
+
+class QuoteWallIntent(QuoteWallSnapshot):
+    """`quote_wall:room`: the full quote-wall state, pushed on every change."""
+
+    kind: Literal["quote_wall"] = "quote_wall"
+    id: str = Field(default="quote_wall:room", description="Identity a user action refers back to.", examples=["quote_wall:room"])
+```
+
+Additions to `surfaces/contract/models.py` (H only, additive):
+
+```python
+# surfaces/contract/models.py  (modify: after `from pydantic import BaseModel, ConfigDict, Field`)
+from surfaces.contract.quote_wall import QuoteWallIntent, QuoteWallSnapshot
+```
+
+```python
+# surfaces/contract/models.py  (modify: last field of StageStateSnapshot, after `screens`)
+    quote_wall: QuoteWallSnapshot | None = Field(
+        default=None,
+        description="The quote wall: station state, live ticker and active"
+        " posters, from the quote-wall host (issue #380); `None` outside a"
+        " quote-wall session (key-absent-means-hidden).",
+    )
+```
+
+```python
+# surfaces/contract/models.py  (modify: the ViewIntent union, after `ScreenIntent,`)
+        QuoteWallIntent,
+```
+
+```python
+# surfaces/contract/fixtures/__init__.py  (modify: load_scenario, before the `raise`)
+    if name == "quote_wall":
+        from surfaces.contract.fixtures import quote_wall
+
+        return quote_wall.build_frames()
+```
+
+```python
+# surfaces/contract/fixtures/quote_wall/__init__.py
+# CoThinker — fixture scenario `quote_wall` (issue #380): invented data only
+"""Five frames: an idle station with one poster; a group speaking (ticker);
+their poster published in front; the older poster deactivated by staff; the
+speaking-time budget used up (station paused). Times anchored to `now`."""
+from __future__ import annotations
+
+import time
+from datetime import datetime, timezone
+
+from surfaces.contract.fixtures import Frame
+from surfaces.contract.models import StageMain, StageStateSnapshot
+from surfaces.contract.quote_wall import (QuotePoster, QuoteWallIntent, QuoteWallSnapshot, StationPoster,
+                                          StationQuestion, StationState, TickerLine)
+
+QUESTIONS = [StationQuestion(id="q1", text="What should this place keep?"),
+             StationQuestion(id="q2", text="What would you change here first?"),
+             StationQuestion(id="q3", text="Who is missing from this place?")]
+OLD = QuotePoster(id="quote-c-1765280000000-1", quote="We met here every summer as children.",
+                  crew="Night Owls", question_id="q1", question=QUESTIONS[0].text,
+                  published_at="2026-12-09T09:56:30Z")
+NEW = QuotePoster(id="quote-c-1765280300000-2", quote="The lake should stay open for everyone.",
+                  crew="Blue Herons", question_id="q1", question=QUESTIONS[0].text,
+                  published_at="2026-12-09T10:03:10Z")
+
+
+def _iso(ts: float) -> str:
+    return datetime.fromtimestamp(ts, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def build_frames(now: float | None = None) -> list[Frame]:
+    now = time.time() if now is None else now
+    t0 = _iso(now)
+
+    def frame(delay_s: float, qw: QuoteWallSnapshot) -> Frame:
+        snap = StageStateSnapshot(version=7, updated=t0, mirror="", main=StageMain(id="M0", markdown="", set_at=t0),
+                                  parked=0, age_visible_after_s=20, follow_up_after_s=300, quote_wall=qw)
+        return Frame(delay_s=delay_s, snapshot=snap, view_intents=[QuoteWallIntent(**qw.model_dump())])
+
+    idle = StationState(phase="choose", questions=QUESTIONS)
+    speaking = idle.model_copy(update={"phase": "speak", "question_id": "q1", "crew": "Blue Herons",
+                                       "contribution_id": "c-1765280300000-2", "recording": True,
+                                       "started_at": now + 1.0})
+    ticker = [TickerLine(text="We used to swim here before school.", at=_iso(now + 4.0)),
+              TickerLine(text="The lake should stay open for everyone.", at=_iso(now + 7.0))]
+    poster = speaking.model_copy(update={"phase": "poster", "recording": False, "poster_state": "ready",
+                                         "poster": StationPoster(quote=NEW.quote, crew=NEW.crew,
+                                                                 question=NEW.question)})
+    paused = idle.model_copy(update={"paused": True, "paused_reason": "quota"})
+    return [
+        frame(0.5, QuoteWallSnapshot(station=idle, posters=[OLD])),
+        frame(1.0, QuoteWallSnapshot(station=speaking, ticker=ticker, posters=[OLD])),
+        frame(1.0, QuoteWallSnapshot(station=poster, ticker=ticker, posters=[NEW, OLD])),
+        frame(1.0, QuoteWallSnapshot(station=poster, ticker=ticker, posters=[NEW])),
+        frame(1.0, QuoteWallSnapshot(station=paused, posters=[NEW])),
+    ]
+```
+
+`surfaces/contract/README.md`: after the existing sentence naming `--fixtures meeting`, add:
+"`python -m surfaces.contract --fixtures quote_wall` replays the quote wall (station, ticker, posters; issue #380) for page authors, with no key and no microphone."
+
+Then regenerate:
+
+Run: `python3 -m surfaces.contract.generate_spec`
+Expected: exit 0; `git diff --stat` shows `openapi.json` and `asyncapi.yaml` changed (new schemas `QuoteWallSnapshot`, `QuoteWallIntent`, `StationState`, ...).
+
+- [ ] **Step 4: Run to see it pass**
+
+Run: `python3 -m pytest -q tests/test_quote_wall_contract_models.py tests/test_surface_contract_models.py tests/test_surface_contract_fixture_mode.py`
+Expected: no `failed`.
+
+- [ ] **Step 5: Full suite, commit**
+
+Run: `python3 -m pytest -q`
+Expected: no `failed`.
+
+```bash
+git add surfaces/contract/quote_wall.py surfaces/contract/models.py surfaces/contract/fixtures/__init__.py surfaces/contract/fixtures/quote_wall surfaces/contract/README.md surfaces/contract/openapi.json surfaces/contract/asyncapi.yaml tests/test_quote_wall_contract_models.py
+git commit -s -m "feat(contract): quote-wall snapshot and push intent, fixture scenario quote_wall"
+```
+
+Mutants killed: intent not in the union (`dropped quote_wall` on every page) -> `test_the_view_intent_union_accepts_the_quote_wall_kind`; field made required (breaks every meeting snapshot) -> `test_a_snapshot_without_quote_wall_still_validates`; partial pushes (intent differs from snapshot) -> `test_every_quote_wall_frame_pushes_its_full_snapshot`; specs hand-edited or stale -> `test_the_committed_specs_match_the_models`; unbounded ticker -> `test_the_ticker_holds_at_most_six_lines`.
+
 <!-- PLAN-CONTINUES -->
