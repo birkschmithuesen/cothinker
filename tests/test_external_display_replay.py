@@ -30,6 +30,14 @@ def test_checkpoint_without_wall_state_is_an_error():
         replay.RecordedDisplay({"cue.json": {"index": 5}}, LAYOUT, poster_png=b"png", checkpoint="3")
 
 
+@pytest.mark.parametrize("body", [[], "x", 5, [{"index": 1}]])
+def test_recorded_cue_body_that_is_not_an_object_is_an_error(body):
+    # mutant killed: `.get` on a list or string crashing with AttributeError
+    bodies = {**BODIES, "cue.json": body}
+    with pytest.raises(replay.ReplayError, match="7"):
+        replay.RecordedDisplay(bodies, LAYOUT, poster_png=b"png", checkpoint="7")
+
+
 def test_recorded_display_serves_the_recorded_bodies_through_the_router():
     shown = replay.RecordedDisplay(BODIES, LAYOUT, poster_png=b"\x89PNG", checkpoint="2")
     client = TestClient(create_app(shown, token="tok"))
