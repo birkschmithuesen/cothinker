@@ -412,11 +412,14 @@ def create_host_app(cfg: QuoteWallConfig, *, data_dir: Path, stt_engine: Optiona
             await asyncio.sleep(TICK_S)
             await asyncio.to_thread(host.tick)
 
-    def purged() -> None:
-        # The purge already unlinked results.sqlite3; refuse writes at once, the
-        # thread then restores an empty schema (a late connect would otherwise
-        # create a tableless file and feed/curation would answer 500).
+    def closing() -> None:
+        # Before the purge deletes anything: a request between the deletion and
+        # the flag would otherwise recreate a tableless results.sqlite3.
         host.closed = True
+
+    def purged() -> None:
+        # `closed` is already set (see `closing`); this restores an empty schema
+        # so feed and curation answer empty lists instead of 500.
         threading.Thread(target=host.close_for_good, daemon=True, name="close-for-good").start()
 
     @asynccontextmanager
@@ -424,7 +427,8 @@ def create_host_app(cfg: QuoteWallConfig, *, data_dir: Path, stt_engine: Optiona
         async with contract_lifespan(inner_app):
             tasks = [asyncio.create_task(tick_loop()),
                      asyncio.create_task(retention_loop(host.data_dir, cfg.delete_after,
-                                                        today=today or cfg.today, on_purged=purged))]
+                                                        today=today or cfg.today, on_purged=purged,
+                                                        before_purge=closing))]
             try:
                 yield
             finally:

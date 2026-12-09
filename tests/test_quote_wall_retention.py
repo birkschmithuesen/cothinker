@@ -51,3 +51,22 @@ def test_a_closed_host_refuses_every_write(tmp_path, monkeypatch):
                  c.put(f"/station/contributions/{cid}/chunks/0", content=ONE_S, headers=OCTET).status_code,
                  c.post(f"/station/contributions/{cid}/complete", json={"count": 0}).status_code)
         assert codes == (409, 409, 409)
+
+
+def test_the_host_is_closed_before_the_purge_deletes_anything(tmp_path, monkeypatch):
+    import shared.retention as retention
+    seen = []
+    real = retention.purge
+    app_box = []
+
+    def spy(data_dir):
+        seen.append(app_box[0].state.host.closed)
+        return real(data_dir)
+
+    monkeypatch.setattr(retention, "purge", spy)
+    seed(tmp_path)
+    app = make_app(tmp_path, monkeypatch, today=DAY)
+    app_box.append(app)
+    with TestClient(app) as c:
+        wait(lambda: wall(c)["station"]["paused_reason"] == "closed")
+    assert seen == [True]
