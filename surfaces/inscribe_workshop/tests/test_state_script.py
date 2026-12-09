@@ -221,3 +221,23 @@ def test_the_old_turn_key_is_refused(tmp_path):
                                   "http://x")
     finally:
         room.stop()
+
+
+def _turn_after(tmp_path, state: str) -> dict:
+    import tomllib
+    data = tomllib.loads((_REPO / "surfaces" / "inscribe_workshop" / "states.toml").read_text())
+    room, tpl = _real_room(tmp_path, ("01",))
+    try:
+        _launcher.setup_state(room, tpl, data["setup"][state], ["01"], "http://x")
+        return room.table("01").runtime.get("interview-round")._turns.turn_payload()
+    finally:
+        room.stop()
+
+
+def test_listen_and_terms_end_on_the_next_turn_that_has_just_started(tmp_path):
+    # the reference shows the NEXT speaker already up (turn 5 at `3-listen`, the lap-2 turn of the
+    # first seat at `3-terms`), not the last answer still on screen
+    listen = _turn_after(tmp_path, "phone-3-listen")
+    assert (listen["state"], listen["person"]) == ("answering", "P5")
+    terms = _turn_after(tmp_path, "phone-3-terms")
+    assert (terms["state"], terms["person"]) == ("answering", "P1")
