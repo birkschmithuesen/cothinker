@@ -1,37 +1,67 @@
-# CoThinker — surfaces/guest_view design-gate state list (issue #111)
+# CoThinker — surfaces/guest_view design-gate state list (issue #381)
 #
 # `tools/design_gate/reference_diff.load_states` reads the `states` array
-# below; a later Design-Signoff task (not this one) binds reference PNGs
-# to these names in reference/manifest.toml. Each `[[state]]` row names a
-# static fixture a reviewer can point `tools/design_gate/render.py` at
-# directly as a `file://` URL from the repository root, e.g.:
+# below. Each `[[state]]` row names a static page generated from
+# fixtures/example.json by `python3 -m surfaces.guest_view.build_states`,
+# which a reviewer can point `tools/design_gate/render.py` at as a
+# `file://` URL from the repository root, e.g.:
 #
 #   python3 -m tools.design_gate.render \
-#       "file://$(pwd)/surfaces/guest_view/static/states/empty.html" out.png
+#       "file://$(pwd)/surfaces/guest_view/static/states/overview-all/index.html" out.png
 
-states = ["empty", "index", "story-01", "story-02", "story-03"]
-
-[[state]]
-id = "empty"
-url = "surfaces/guest_view/static/states/empty.html"
-note = "nothing released yet, or every table has been withdrawn"
+states = ["landing", "overview-empty", "overview-one", "overview-pending", "overview-all", "root-overview", "prologue-pending", "prologue", "graph", "graph-no-themes", "graph-empty"]
 
 [[state]]
-id = "index"
-url = "surfaces/guest_view/static/states/index.html"
-note = "responsive poster grid across every currently published table"
+id = "landing"
+url = "surfaces/guest_view/static/states/landing/index.html"
+note = "the landing page before the results open; stands for the old checkpoints 0-7"
 
 [[state]]
-id = "story-01"
-url = "surfaces/guest_view/static/states/story-01.html"
-note = "table 01's story open, the overlay a tap on its poster card shows"
+id = "overview-empty"
+url = "surfaces/guest_view/static/states/overview-empty/index.html"
+note = "the overview with no table released yet; stands for the old checkpoints 0-5-nach-12"
 
 [[state]]
-id = "story-02"
-url = "surfaces/guest_view/static/states/story-02.html"
-note = "table 02's story open, the overlay a tap on its poster card shows"
+id = "overview-one"
+url = "surfaces/guest_view/static/states/overview-one/index.html"
+note = "the overview with a single released table: one slide, no arrows or dots; no old render"
 
 [[state]]
-id = "story-03"
-url = "surfaces/guest_view/static/states/story-03.html"
-note = "table 03's story open, the overlay a tap on its poster card shows"
+id = "overview-pending"
+url = "surfaces/guest_view/static/states/overview-pending/index.html"
+note = "the overview with three tables released, posters still pending; stands for the old checkpoint 6"
+
+[[state]]
+id = "overview-all"
+url = "surfaces/guest_view/static/states/overview-all/index.html"
+note = "the overview carousel with all three posters; stands for the old checkpoints 6-fertig-9"
+
+[[state]]
+id = "root-overview"
+url = "surfaces/guest_view/static/states/root-overview/index.html"
+note = "the root address from phase 8 on, which leads to the overview; stands for the old checkpoints 8-9"
+
+[[state]]
+id = "prologue-pending"
+url = "surfaces/guest_view/static/states/prologue-pending/index.html"
+note = "a table's prologue page while its poster is pending; stands for the old checkpoint 6"
+
+[[state]]
+id = "prologue"
+url = "surfaces/guest_view/static/states/prologue/index.html"
+note = "a table's prologue page with its titled poster; stands for the old checkpoints 6-fertig-9"
+
+[[state]]
+id = "graph"
+url = "surfaces/guest_view/static/states/graph/index.html"
+note = "a table's thought map with themes and seats; stands for the old checkpoints 6-9"
+
+[[state]]
+id = "graph-no-themes"
+url = "surfaces/guest_view/static/states/graph-no-themes/index.html"
+note = "a thought map whose terms have no themes yet; no old render"
+
+[[state]]
+id = "graph-empty"
+url = "surfaces/guest_view/static/states/graph-empty/index.html"
+note = "a thought map with no terms: the empty message; no old render"
