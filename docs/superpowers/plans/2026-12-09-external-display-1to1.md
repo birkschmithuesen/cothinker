@@ -82,6 +82,7 @@ Each line: **deliberate, needs the maintainer's yes**. Nothing on this list is i
   The poster-title scrub (the other half of E-4) is Task 12. **Deliberate, needs the maintainer's yes.**
 - **G11 (C-10) Pixel line widths.** Line widths stay 4 px literals. They are equal at the reference scale (233.3 px/m) and relatively heavier only on a coarser room. **Deliberate, needs the maintainer's yes.**
 - **G12 Example fixture coverage.** The design (§5.4) wanted a poster at every example table. Table 03 keeps finishing without one: `tests/test_one_day_scenario.py:34` pins that case (issue #344). Cue 9's theme group with poster is pinned on tables 01 and 02. **Deliberate, needs the maintainer's yes.**
+- **G13 (E-6 at 1b)** The introduction round publishes no speaking seat: the interview block emits an active `turn` only from `enter()` at cue 3 (`blocks/interview_round/turns.py`), so the wall lights no speaker at cue 1b. **Deliberate, needs the maintainer's yes.**
 
 The drawn differences of the measurements map to tasks as follows. Everything else is identical code (measurements §A–§C "code-identical"), content (category c), or on the gate list.
 
