@@ -13,7 +13,6 @@ block writes (`progress.guide_of`); the headings shown are the page's own
 from __future__ import annotations
 
 import html
-from typing import Mapping
 
 from . import page
 from .progress import Guide
@@ -21,26 +20,20 @@ from .progress import Guide
 e = html.escape
 
 
-def _parts(guide: Guide, text: Mapping[str, str], bold: bool) -> list[str]:
-    def head(key: str) -> str:
-        return f"**{text[key]}**" if bold else text[key]
+def plain_text(guide: Guide, language: str) -> str:
+    text = page.page_text(language)["guide"]
     parts = []
     if guide.opening:
-        parts.append(f"{head('opening')}\n{guide.opening}")
-    parts.append("\n".join([head("questions"),
+        parts.append(f"{text['opening']}\n{guide.opening}")
+    parts.append("\n".join([text["questions"],
                             *(f"{n}. {q}" for n, q in enumerate(guide.questions, 1))]))
     if guide.closing:
-        parts.append(f"{head('closing')}\n{guide.closing}")
-    return parts
+        parts.append(f"{text['closing']}\n{guide.closing}")
+    return "\n\n".join(parts)
 
 
 def chat_text(guide: Guide, language: str) -> str:
-    text = page.page_text(language)["guide"]
-    return "\n\n".join([text["chat_head"], *_parts(guide, text, bold=True)])
-
-
-def plain_text(guide: Guide, language: str) -> str:
-    return "\n\n".join(_parts(guide, page.page_text(language)["guide"], bold=False))
+    return page.page_text(language)["guide"]["chat_head"] + "\n\n" + plain_text(guide, language)
 
 
 def workbench_block(guide: Guide, language: str) -> str:

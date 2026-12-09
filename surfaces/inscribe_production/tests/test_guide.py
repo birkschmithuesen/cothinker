@@ -109,6 +109,19 @@ def test_entering_the_interview_phase_posts_the_guide_once(setup):
     assert sum(t.startswith(head) for t in _bot_texts(client)) == 1
 
 
+def test_the_guide_bubble_is_plain_text_like_the_original(setup):
+    client, group, data = setup
+    _goto(client, group, data, "questions")
+    _phase(client, _recording_phase()["id"])
+    text = page.page_text("en")["guide"]
+    expected = (f"{text['chat_head']}\n\n{text['opening']}\n{data['guide_opening']}\n\n"
+                f"{text['questions']}\n"
+                + "\n".join(f"{n}. {q}" for n, q in enumerate(data["questions"], 1))
+                + f"\n\n{text['closing']}\n{data['guide_closing']}")
+    assert _bot_texts(client)[-1] == expected
+    assert "**" not in expected
+
+
 def test_without_a_guide_the_interview_phase_posts_none(setup):
     client, _group, _data = setup
     _phase(client, _recording_phase()["id"])
