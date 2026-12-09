@@ -116,7 +116,8 @@ def _bar(p: GroupProgress) -> str:
             + "".join(f'<li class="{state(i)}"></li>' for i in range(1, p.total + 1)) + "</ol>")
 
 
-def _card(p: GroupProgress, text: Mapping[str, str], workbench: Mapping[str, str]) -> str:
+def _card(p: GroupProgress, text: Mapping[str, str], workbench: Mapping[str, str],
+          group_href: Callable[[str], str] | None = None) -> str:
     sections = []
     if p.interviews:
         lines = "".join(
@@ -149,9 +150,12 @@ def _card(p: GroupProgress, text: Mapping[str, str], workbench: Mapping[str, str
            f'<ul class="monitor-phase-changes">{changes}</ul>'
            f'<ul class="monitor-tool-calls">{calls}</ul></details>')
     act = text["act"].format(number=p.number, total=p.total, name=p.phase_name)
+    title = e(p.group_id)
+    if p.link_token and group_href is not None:
+        title = f'<a href="{e(group_href(p.link_token), quote=True)}">{title}</a>'
     badge = f'<span class="monitor-badge">{e(text["interview_mode"])}</span>' if p.recording else ""
     return (f'<li class="monitor-card" data-group="{e(p.group_id, quote=True)}" data-act="{p.number}">'
-            f'<div class="monitor-head"><h2>{e(p.group_id)}</h2>{badge}</div>'
+            f'<div class="monitor-head"><h2>{title}</h2>{badge}</div>'
             f'<p class="monitor-act">{e(act)}</p>'
             f"{_bar(p)}{''.join(sections)}{log}</li>")
 
@@ -168,7 +172,8 @@ def _bots(progresses: Sequence[GroupProgress], text: Mapping[str, str]) -> str:
 
 def monitor_html(progresses: Sequence[GroupProgress], text: Mapping[str, str], as_of: str,
                  workbench: Mapping[str, str] | None = None, language: str = "en",
-                 ticker_href: str = "ticker") -> str:
+                 ticker_href: str = "ticker",
+                 group_href: Callable[[str], str] | None = None) -> str:
     workbench = workbench or page.page_text(language)["workbench"]
     heading = (f'{e(text["heading"])} <span class="monitor-as-of">{e(text["as_of"].format(time=as_of))}</span> '
                f'<a class="monitor-tab-ticker" href="{e(ticker_href, quote=True)}">{e(text["ticker_link"])}</a>')
@@ -176,7 +181,7 @@ def monitor_html(progresses: Sequence[GroupProgress], text: Mapping[str, str], a
     if not ordered:
         body = f'<p class="monitor-empty">{e(text["no_groups"])}</p>'
     else:
-        body = '<ul class="monitor-groups">' + "".join(_card(p, text, workbench) for p in ordered) + "</ul>"
+        body = '<ul class="monitor-groups">' + "".join(_card(p, text, workbench, group_href) for p in ordered) + "</ul>"
     body += _bots(ordered, text)
     return _shell(text["title"], heading, body, MONITOR_RELOAD_MS, language)
 
@@ -268,8 +273,10 @@ def _translation_block(operator_language: str | None, llm: LlmPort | None,
 
 def create_app(host: SessionHost, *, operator_language: str | None = None,
                llm: LlmPort | None = None, state: StateStore | None = None,
-               clock: Callable[[], float] = time.time) -> FastAPI:
-    """`operator_language`/`llm`/`state` are optional together: without all
+               clock: Callable[[], float] = time.time, group_base: str = "") -> FastAPI:
+    """`group_base` (no trailing slash) prefixes the card links `/g/<token>`, for a
+    monitor served apart from the group pages.
+    `operator_language`/`llm`/`state` are optional together: without all
     three, ticker text is served exactly as the group's blocks wrote it."""
     app = FastAPI(title="InScribe production operator monitor",
                   docs_url=None, redoc_url=None)
@@ -310,7 +317,8 @@ def create_app(host: SessionHost, *, operator_language: str | None = None,
         text = words()
         progresses = [progress.group_progress(g, language) for g in host.groups()]
         return html_response(monitor_html(progresses, text, _date_time_text(clock(), text["date_time"]),
-                                          language=language, ticker_href=f"/dashboard/{token}/ticker"))
+                                          language=language, ticker_href=f"/dashboard/{token}/ticker",
+                                          group_href=lambda t: f"{group_base}/g/{t}"))
 
     @app.get("/dashboard/{token}/ticker", response_class=HTMLResponse)
     def ticker(token: str):

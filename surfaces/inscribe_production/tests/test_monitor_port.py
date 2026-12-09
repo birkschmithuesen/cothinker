@@ -101,3 +101,21 @@ def test_recording_is_read_from_the_board(make_host):
                                          kind="status", audience="room",
                                          payload={"interview:recording": True}))
     assert '<span class="monitor-badge">Interview mode</span>' in _page(host)
+
+
+def test_card_title_links_to_the_group_page(make_host):
+    host = make_host()
+    host.start_group("group-a", "tok-a", language="en")
+    assert '<h2><a href="/g/tok-a">group-a</a></h2>' in _page(host)
+
+
+def test_group_base_prefixes_the_link(make_host):
+    host = make_host()
+    host.start_group("group-a", "tok-a", language="en")
+    app = dashboard.create_app(host, clock=lambda: NOW, group_base="https://example.test/p")
+    body = TestClient(app).get("/dashboard/operator-token").text
+    assert '<h2><a href="https://example.test/p/g/tok-a">group-a</a></h2>' in body
+
+
+def test_no_link_without_a_token():
+    assert "<h2>group-a</h2>" in _html(_progress())

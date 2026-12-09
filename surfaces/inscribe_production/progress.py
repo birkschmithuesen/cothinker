@@ -228,6 +228,7 @@ class GroupProgress:
     tool_calls: list
     bot: dict
     recording: bool = False
+    link_token: str = ""
 
 
 def room_intents(group) -> list[ViewIntent]:
@@ -260,4 +261,4 @@ def group_progress(group, language: str = "en") -> GroupProgress:
         phase_changes=changes, tool_calls=calls,
         bot={"role": AGENT_ROLE, "model": _model(group),
              "last_change": changes[0]["at"] if changes else None},
-        recording=is_recording(intents))
+        recording=is_recording(intents), link_token=group.link_token)

@@ -11,6 +11,8 @@ h1 .monitor-tab-ticker { font-size: var(--ct-size-sm); color: var(--ct-accent); 
 .monitor-head { display: flex; justify-content: space-between; align-items: center; gap: var(--ct-space-8);
   border-bottom: 1px solid var(--ct-rule); padding-bottom: var(--ct-space-4); margin-bottom: var(--ct-space-8); }
 .monitor-head h2 { margin: 0; }
+.monitor-head h2 a { color: var(--ct-ink); text-decoration: none; }
+.monitor-head h2 a:hover, .monitor-head h2 a:focus-visible { color: var(--ct-accent); text-decoration: underline; }
 .monitor-badge { font-size: var(--ct-size-xs); font-weight: 600; padding: 0 var(--ct-space-8);
   border-radius: var(--ct-radius-999); background: var(--ct-danger); color: var(--ct-sheet); white-space: nowrap; }
 .monitor-act { margin: 0 0 var(--ct-space-8); font-weight: 600; }
