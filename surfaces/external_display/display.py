@@ -51,6 +51,22 @@ START_INTENT = rnd.ROOM_START
 _log = logging.getLogger("external_display")
 
 
+def cue_payload(intents, layout) -> dict:
+    """`{"index", "hint"}`: the cue's place in the phase bar and its hint line ("" when the
+    layout maps it to none; no `hint` when the layout does not know the cue, so the page keeps
+    what the tables say). From the `goodbye` milestone on the headline is the goodbye line, as
+    on the previous page. `{}` without a phase bar."""
+    cue = rnd.cue_state(intents, layout)
+    if cue["cue_index"] is None:
+        return {}
+    out = {"index": cue["cue_index"]}
+    if cue["goodbye"]:
+        out["hint"] = "goodbye"
+    elif cue["mapped"]:
+        out["hint"] = cue["hint"] if isinstance(cue["hint"], str) else ""
+    return out
+
+
 class ExternalDisplay:
     name = NAME
     kinds = KINDS
@@ -148,17 +164,9 @@ class ExternalDisplay:
             return rnd.floor_seats(self.intents())
 
     def cue(self) -> dict:
-        """`{"index", "hint"}`: the cue's place in the phase bar and the hint line the layout
-        gives it ("" when it maps to none; no `hint` when the layout does not know the cue,
-        so the page keeps what the tables say). `{}` without a phase bar."""
+        """The cue poll (`cue_payload`)."""
         with self._lock:
-            cue = rnd.cue_state(self.intents(), self.layout)
-        if cue["cue_index"] is None:
-            return {}
-        out = {"index": cue["cue_index"]}
-        if cue["mapped"]:
-            out["hint"] = cue["hint"] if isinstance(cue["hint"], str) else ""
-        return out
+            return cue_payload(self.intents(), self.layout)
 
     def page_layout(self) -> dict:
         """The room the pages lay themselves out in (`Layout.page_geometry`)."""

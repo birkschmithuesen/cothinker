@@ -606,3 +606,15 @@ def test_the_grid_milestone_transition_carries_the_grid_fade():
     explicit = [_bar(phases, "2"), _intent("room:mode", "status",
                                            {"mode": "transition", "label_key": "room.other"})]
     assert "grid_fade" not in room_mode(explicit, example)    # a desk mode is not the cue's
+
+
+def test_cue_json_says_goodbye_from_the_goodbye_milestone():
+    from surfaces.external_display.display import cue_payload
+    example = load_layout(load_instance(REPO / "instances" / "example-workshop"))
+    phases = list(example.cues)
+    # mutant killed: the cue's own hint ("feedback") wins at cue 9 (reference render: "Goodbye")
+    assert cue_payload([_bar(phases, "9")], example) == {"index": phases.index("9"), "hint": "goodbye"}
+    assert cue_payload([_bar(phases, "8")], example)["hint"] == "feedback"
+    assert cue_payload([], example) == {}
+    shown = ExternalDisplay(lambda: [_bar(phases, "9")], example)
+    assert shown.cue()["hint"] == "goodbye"
