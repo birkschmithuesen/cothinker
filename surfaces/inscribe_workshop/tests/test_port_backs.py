@@ -67,3 +67,18 @@ def test_l5_confirmed_words_reach_the_phone_as_terms():
     words = ViewIntent(id="words", block="capture-terms", kind="artefact", audience="room",
                        payload={"words": []})
     assert wire.on_intent(words) == []          # the ranked word list is not the live transcript
+
+
+def test_l7_the_role_prompt_goes_to_its_own_seat_only(tmp_path):
+    # kills the mutant "role_prompt dropped" (today) and "role_prompt broadcast to the table"
+    room = room_at(tmp_path, "1")
+    try:
+        one, two = seat_socket(room, 1), seat_socket(room, 2)
+        room.inject(ViewIntent(id="role_prompt:P1", block="intro-round", kind="status",
+                               audience="person:P1",
+                               payload={"key": "roleDetected", "role": "Weaver"}), "01")
+        assert of(one, "role_prompt")[-1] == {**of(one, "role_prompt")[-1],
+                                              "key": "roleDetected", "role": "Weaver"}
+        assert of(two, "role_prompt") == []
+    finally:
+        room.stop()

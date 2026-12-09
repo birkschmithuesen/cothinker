@@ -259,10 +259,11 @@ WIRE: list[WireRule] = [
 # intro-round (issue #90): this block's own room-wide broadcasts -- straight
 # passthrough, no per-table state, so they need no WireRule of their own.
 # `role_finding_card`/`role_prompt` are NOT here: their audience is one
-# seat's own phone, not every phone at the table. `role_finding_card` has its
-# own prefix below (`SEAT_CARD_PREFIX`); `Table.handle_intent` sends it to the
-# one socket of that seat.
+# seat's own phone, not every phone at the table. Each has its own prefix
+# below (`SEAT_CARD_PREFIX`, `SEAT_PROMPT_PREFIX`); `Table.handle_intent` sends
+# it to the one socket of that seat.
 SEAT_CARD_PREFIX = "role_finding_card:"
+SEAT_PROMPT_PREFIX = "role_prompt:"   # the seat's own detection prompt (say / detected / not recognised)
 ROOM_BROADCAST_TYPES: dict[str, str] = {
     "vorstellen:room": "vorstellen",
     "vorstellen_points": "vorstellen_points",
@@ -398,6 +399,8 @@ class TableWire:
         elif intent.id.startswith(SEAT_CARD_PREFIX):
             # the seat's own role card: the `card` the phone's role-finding panel reads
             return [("role_finding_card", dict(intent.payload))]
+        elif intent.id.startswith(SEAT_PROMPT_PREFIX):
+            return [("role_prompt", dict(intent.payload))]
         elif intent.id in ROOM_BROADCAST_TYPES:
             # intro-round (issue #90): no per-table state to combine with --
             # every table's phones get the same payload, unchanged.
