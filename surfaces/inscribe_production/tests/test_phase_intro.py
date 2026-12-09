@@ -81,3 +81,34 @@ def test_the_intro_words_come_from_the_text_table(client, monkeypatch):
 def test_the_intro_head_renders_bold(client):
     state = client.get(f"/g/{TOKEN}/chat/state").json()
     assert state["nachrichten"][0]["html"].startswith("<b>Phase 1 of")
+
+
+def test_phase_suggestion_keys_equal_the_template_phase_ids():
+    text = tomllib.loads(page.PAGE_TEXT.read_text(encoding="utf-8"))
+    ids = [p["id"] for p in PHASES]
+    assert list(text["en"]["phase_suggestion"]) == ids
+    assert list(text["de"]["phase_suggestion"]) == ids
+
+
+@pytest.mark.parametrize("number,phase", list(enumerate(PHASES, 1)), ids=[p["id"] for p in PHASES])
+def test_each_phase_entry_adds_its_suggestion(client, number, phase):
+    _goto(client, phase["id"])
+    last = _bot_texts(client)[-1]
+    text = page.page_text("en")
+    offer = text["phase_intro"]["offer"]
+    suggestion = text["phase_suggestion"][phase["id"]]
+    needs = text["phase_intro"]["needs"].format(needs=text["phase_needs"][phase["id"]])
+    assert offer in last and suggestion in last
+    assert (last.index(phase["goal"]["en"]) < last.index(offer)
+            < last.index(suggestion) < last.index(needs))
+
+
+def test_a_phase_without_a_suggestion_keeps_the_short_intro():
+    from shared.phases import PhaseSpec
+    from surfaces.inscribe_production.intro import phase_intro
+    spec = PhaseSpec(id="other-phase", titles={"en": "Other"}, blocks=(), surfaces=(),
+                     goal={"en": "A goal."})
+    text = page.page_text("en")["phase_intro"]
+    head = text["head"].format(number=1, total=1, name="Other")
+    assert phase_intro([spec], "other-phase", "en") == (
+        f"**{head}**\n\nA goal.\n\n{text['needs'].format(needs='')}")
