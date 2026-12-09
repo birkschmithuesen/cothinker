@@ -144,3 +144,38 @@ def test_the_page_shows_offline_while_the_network_is_down(run):
     page, context, seen = run
     live_three_then_offline_three(page, context, seen)
     assert "offline" in page.evaluate("harness.states")
+
+
+def answer(page, suffix, status, body):
+    """Make the server answer every request ending in `suffix` with a fixed status."""
+    page.route(f"**/station/contributions/**{suffix}", lambda route: route.fulfill(
+        status=status, content_type="application/json", body=json.dumps(body)))
+
+
+def test_records_are_deleted_when_the_server_forgot_the_contribution(run):
+    page, context, seen = run
+    live_three_then_offline_three(page, context, seen)
+    answer(page, "/chunks/*", 404, {"detail": "unknown contribution"})
+    context.set_offline(False)
+    page.wait_for_function("harness.state() === 'failed'")
+    assert page.evaluate("harness.records()") == 0
+
+
+def test_records_are_deleted_when_complete_finds_no_contribution(run):
+    page, context, seen = run
+    live_three_then_offline_three(page, context, seen)
+    answer(page, "/complete", 404, {"detail": "unknown contribution"})
+    context.set_offline(False)
+    page.evaluate("harness.stop(); null")
+    page.wait_for_function("harness.state() === 'failed'")
+    assert page.evaluate("harness.records()") == 0
+
+
+def test_an_already_complete_contribution_is_settled_and_its_records_deleted(run):
+    page, context, seen = run
+    live_three_then_offline_three(page, context, seen)
+    answer(page, "/complete", 409, {"detail": "contribution already complete"})
+    context.set_offline(False)
+    page.evaluate("harness.stop(); null")
+    page.wait_for_function("harness.state() === 'sent'")
+    assert page.evaluate("harness.records()") == 0
