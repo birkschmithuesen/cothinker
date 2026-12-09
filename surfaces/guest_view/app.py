@@ -1,153 +1,192 @@
-# CoThinker — surfaces/guest_view/app.py: read-only guest results view
-# (issue #111)
+# CoThinker — surfaces/guest_view/app.py: the public results pages (issue #381)
 # Copyright (C) 2026 Birk Schmithuesen
 #
 # This program is free software: you can redistribute it and/or modify it
 # under the terms of the GNU Affero General Public License, version 3.
 # It is provided WITHOUT ANY WARRANTY. See LICENSE.
-"""The guest view (issue #111, issue #111 follow-up): a read-only surface
-that renders only what the operator has released through the `release`
-block (issue #102). A withdrawn or not-yet-released table never reaches
-the guest. There is nothing for a guest to act on here --
-`GuestViewSurface.actions()` always yields nothing, ported from the
-previous standalone results page, read-only by design.
-
-The `release` block now keeps one record per table (its own `ViewIntent`
-per table, `id=f"release:{table}"`), so this surface renders a poster
-grid across every currently published table -- `released_tables`
-collects the latest `artefact` intent payload for each table, drops any
-table whose latest record is withdrawn, and sorts the rest by table id.
-`render_index` is the poster grid page (ported from the previous
-one-day application's `render_list_page`/`render_entry`, closing
-screen); `render_story` is one table's story, forced open, for
-design-review fixtures that show the overlay content directly rather
-than relying on the tap gesture `static/guest_view.js` wires up.
-
-A surface never imports a block's package (see
-`tests/test_import_boundaries.py`) -- it only reads the `ViewIntent`
-payload shape the `release` block documents, never the block itself.
-"""
+"""Guest view (issue #381): the previous implementation's public results pages,
+ported 1:1 onto release records (ADR 0034) and the phase bar. Read-only: no write
+verb, no action. Paths: ADR 0035."""
 from __future__ import annotations
 
-from typing import Iterator, Mapping, Sequence
+import mimetypes
+import re
+from pathlib import Path
+from typing import Callable, Iterator, Sequence
+
+from fastapi import APIRouter
+from fastapi.responses import Response
 
 from shared.surface import UserAction, ViewIntent
 
-RELEASE_BLOCK_ID = "release"
+from .entries import entries, phase_reached, served_name
+from .landing import landing_photo, load_landing, render_landing
+from .pages import (render_results_graph_page, render_results_page, render_results_prologue_page,
+                    render_text)
+from .strings import Strings
 
-CLOSING_TITLE = "Danke! Das ist entstanden."
-CLOSING_TASK = "Tippe auf ein Plakat für die ganze Geschichte."
-STORY_HEADING = "Prolog"
-POSTER_PENDING = "Plakat kommt noch"
-BACK_LABEL = "Zurück"
-
-EMPTY_HTML = (
-    '<main class="guest-view guest-view--empty">\n'
-    '<p>Nothing has been released yet.</p>\n'
-    '</main>\n'
-)
-
-
-def released_tables(intents: Sequence[ViewIntent]) -> list[dict]:
-    """Every currently published table's released record: the latest
-    `artefact` intent payload the `release` block put for each table,
-    dropping any table whose latest record has been withdrawn, sorted by
-    table id."""
-    latest: dict[str, dict] = {}
-    for intent in intents:
-        if intent.block != RELEASE_BLOCK_ID or intent.kind != "artefact":
-            continue
-        released = intent.payload.get("released")
-        table = released.get("table") if released else None
-        if table is not None:
-            latest[table] = released
-    return sorted((r for r in latest.values() if _is_released(r)), key=lambda r: r["table"])
+HERE = Path(__file__).resolve().parent
+STATIC = {"guest_view.css": (HERE / "static" / "guest_view.css", "text/css; charset=utf-8"),
+          "results.js": (HERE / "static" / "results.js", "text/javascript; charset=utf-8"),
+          "results-graph.js": (HERE / "static" / "results-graph.js", "text/javascript; charset=utf-8"),
+          "tokens.css": (HERE / "tokens.css", "text/css; charset=utf-8")}
+FONT_RE = re.compile(r"^[a-z0-9-]+\.woff2$")
+NN = re.compile(r"^\d{2}$")
+TXT = re.compile(r"^(\d{2})\.txt$")
+POSTER = re.compile(r"^tisch-(\d{2})-v[A-Za-z0-9.]+-titled\.png$")
 
 
-def _is_released(released: Mapping) -> bool:
-    return released.get("withdrawn_at") is None
+def _html_headers(frame_ancestors: str) -> dict:
+    return {"Content-Security-Policy": (f"frame-ancestors {frame_ancestors}; default-src 'self'; img-src 'self'; "
+                                        "style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'"),
+            "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",
+            "X-Robots-Tag": "noindex, nofollow", "Referrer-Policy": "no-referrer"}
 
 
-def _table_label(nn: str) -> str:
-    return f"Tisch {nn}"
+def _plain(ctype: str) -> dict:
+    return {"Content-Type": ctype, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",
+            "X-Robots-Tag": "noindex, nofollow", "Referrer-Policy": "no-referrer"}
 
 
-def render_entry(table: Mapping, *, open: bool = False) -> str:
-    """One `<article>` per table (ported from the previous one-day
-    application's `render_entry`): the poster figure and caption always
-    visible, the `.app-story` div hidden by CSS until tapped -- `open`
-    forces it open instead, for a design-review fixture of one table's
-    story content."""
-    nn = table["table"]
-    poster = table.get("poster") or {}
-    artefact = poster.get("artefact")
-    title = poster.get("title") or ""
-    cls = "app-entry app-open" if open else "app-entry"
-    parts = [f'<article class="{cls}" data-table="{nn}">', '  <figure class="app-poster">']
-    if artefact:
-        alt = title or _table_label(nn)
-        parts.append(f'    <img class="app-poster-img" src="{artefact}" alt="{alt}" loading="lazy">')
-    else:
-        parts.append(f'    <div class="app-poster-placeholder" role="img" aria-label="{POSTER_PENDING}"></div>')
-    parts.append('  </figure>')
-    cap = [f'<span class="app-card-table">{_table_label(nn)}</span>']
-    if title:
-        cap.append(f'<span class="app-card-title">{title}</span>')
-    parts.append(f'  <figcaption class="app-card-cap">{"".join(cap)}</figcaption>')
-    parts.append('  <div class="app-story">')
-    parts.append(f'    <p class="app-story-kicker">{_table_label(nn)}</p>')
-    parts.append(f'    <h2 class="app-story-heading">{STORY_HEADING}</h2>')
-    parts.append(f'    <p class="app-narration">{table["prologue"]}</p>')
-    parts.append(f'    <blockquote class="app-quote">{table["quote"]}</blockquote>')
-    parts.append(f'    <button type="button" class="app-back" data-action="back">{BACK_LABEL}</button>')
-    parts.append('  </div>')
-    parts.append('</article>')
-    return "\n".join(parts)
+def _not_found() -> Response:
+    return Response(b"not found", status_code=404, headers=_plain("text/plain; charset=utf-8"))
 
 
-def render_index(tables: Sequence[Mapping]) -> str:
-    """The closing screen's poster grid (ported from the previous
-    one-day application's `render_list_page`): a header, then one entry
-    per currently published table. No published table at all -> the same
-    empty placeholder as a withdrawn or never-released result."""
-    if not tables:
-        return EMPTY_HTML
-    entries = "\n".join(render_entry(t) for t in tables)
-    return (
-        '<header class="app-header">\n'
-        f'<h1 class="app-title">{CLOSING_TITLE}</h1>\n'
-        f'<p class="app-task">{CLOSING_TASK}</p>\n'
-        '</header>\n'
-        '<main class="guest-view guest-view--index" id="entries" data-mode="list">\n'
-        f'{entries}\n'
-        '</main>\n'
-    )
+def _redirect(status: int, location: str) -> Response:
+    return Response(b"", status_code=status, headers={**_plain("text/plain; charset=utf-8"), "Location": location})
 
 
-def render_story(table: Mapping) -> str:
-    """One table's story, forced open -- the overlay `render_entry`
-    opens on tap, rendered directly for a design-review fixture."""
-    return (
-        '<main class="guest-view guest-view--story" id="entries" data-mode="list">\n'
-        f'{render_entry(table, open=True)}\n'
-        '</main>\n'
-    )
+def _file(path: Path, ctype: str) -> Response:
+    try:
+        data = path.read_bytes()
+    except OSError:
+        return _not_found()
+    return Response(data, headers=_plain(ctype))
 
 
-def render_page(intents: Sequence[ViewIntent]) -> str:
-    return render_index(released_tables(intents))
+def create_router(source: Callable[[], Sequence[ViewIntent]], *, instance_root: Path | None = None,
+                  language: str = "en", poster_source: Callable[[str], bytes | None] = lambda nn: None,
+                  icon_dir: Path | None = None, results_from_phase: str = "8",
+                  frame_ancestors: str = "'none'") -> APIRouter:
+    router = APIRouter()
+    strings = Strings(instance_root)
+
+    def html_page(body: str) -> Response:
+        return Response(body.encode("utf-8"), media_type="text/html; charset=utf-8",
+                        headers=_html_headers(frame_ancestors))
+
+    def entry_for(items: Sequence[ViewIntent], nn: str) -> dict | None:
+        return next((e for e in entries(items) if e["table"] == nn), None)
+
+    def icon(seat: int) -> str | None:
+        if icon_dir is None:
+            return None
+        try:
+            return (Path(icon_dir) / f"icon-object-{seat - 1}.svg").read_text(encoding="utf-8")
+        except OSError:
+            return None
+
+    @router.get("/")
+    def root() -> Response:
+        items = list(source())
+        landing = load_landing(instance_root)
+        if landing is None:
+            return _not_found()
+        if phase_reached(items, results_from_phase) and entries(items):
+            return _redirect(302, "/results/")
+        headers = {**_plain("text/html; charset=utf-8"), "Cache-Control": "no-cache"}
+        return Response(render_landing(landing).encode("utf-8"), headers=headers)
+
+    @router.get("/results")
+    def results_slash() -> Response:
+        return _redirect(301, "/results/")
+
+    @router.get("/results/")
+    @router.get("/results/index.html")
+    def overview() -> Response:
+        items = list(source())
+        return html_page(render_results_page(entries(items), strings.for_language(language), language))
+
+    @router.get("/results/tisch/{name}")
+    def table_or_text(name: str) -> Response:
+        items = list(source())
+        m = TXT.match(name)
+        if m:
+            entry = entry_for(items, m.group(1))
+            if entry is None:
+                return _not_found()
+            body = render_text(entry, strings.for_language(language)).encode("utf-8")
+            headers = {**_plain("text/plain; charset=utf-8"),
+                       "Content-Disposition": f'attachment; filename="prolog-tisch-{m.group(1)}.txt"'}
+            return Response(body, headers=headers)
+        if NN.match(name) and entry_for(items, name) is not None:
+            return _redirect(301, f"/results/tisch/{name}/")
+        return _not_found()
+
+    @router.get("/results/tisch/{nn}/")
+    @router.get("/results/tisch/{nn}/index.html")
+    def prologue(nn: str) -> Response:
+        entry = entry_for(list(source()), nn) if NN.match(nn) else None
+        if entry is None:
+            return _not_found()
+        return html_page(render_results_prologue_page(entry, strings.for_language(language), language))
+
+    @router.get("/results/tisch/{nn}/graph")
+    def graph_slash(nn: str) -> Response:
+        if not NN.match(nn) or entry_for(list(source()), nn) is None:
+            return _not_found()
+        return _redirect(301, f"/results/tisch/{nn}/graph/")
+
+    @router.get("/results/tisch/{nn}/graph/")
+    @router.get("/results/tisch/{nn}/graph/index.html")
+    def graph(nn: str) -> Response:
+        entry = entry_for(list(source()), nn) if NN.match(nn) else None
+        if entry is None:
+            return _not_found()
+        return html_page(render_results_graph_page(entry, strings.for_language(language), language, icon))
+
+    @router.get("/results/plakat/{name}")
+    def poster(name: str) -> Response:
+        m = POSTER.match(name)
+        entry = entry_for(list(source()), m.group(1)) if m else None
+        if entry is None or entry.get("poster") is None or entry["poster"]["served"] != name:
+            return _not_found()
+        data = poster_source(m.group(1))
+        if data is None:
+            return _not_found()
+        return Response(data, headers=_plain("image/png"))
+
+    @router.get("/results/fonts/{name}")
+    def font(name: str) -> Response:
+        if not FONT_RE.match(name):
+            return _not_found()
+        return _file(HERE / "fonts" / name, "font/woff2")
+
+    @router.get("/results/{name}")
+    def static_file(name: str) -> Response:
+        spec = STATIC.get(name)
+        return _file(*spec) if spec else _not_found()
+
+    @router.get("/{name}")
+    def photo(name: str) -> Response:
+        path = landing_photo(instance_root, name)
+        if path is None:
+            return _not_found()
+        ctype = mimetypes.guess_type(name)[0] or "application/octet-stream"
+        return _file(path, ctype)
+
+    return router
 
 
 class GuestViewSurface:
-    """A `Surface` (ADR 0006) over the current `IntentBoard`. Read-only:
-    `actions()` always yields nothing, since a guest has nothing to act
-    on here."""
+    """A `Surface` (ADR 0006) over the current intents. Read-only: `actions()`
+    always yields nothing."""
 
     name = "guest_view"
-    kinds = frozenset({"artefact"})
+    kinds = frozenset({"artefact", "status"})
 
     def render(self, intents: Sequence[ViewIntent]) -> str:
-        return render_page(intents)
+        return render_results_page(entries(intents), Strings(None).for_language("en"), "en")
 
     def actions(self) -> Iterator[UserAction]:
         return iter(())
