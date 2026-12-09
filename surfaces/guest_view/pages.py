@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import html
 
+from .graph_svg import render_svg
+
 
 def _img(entry: dict, prefix: str) -> str | None:
     p = entry.get("poster")
@@ -197,3 +199,36 @@ def render_text(entry: dict, s: dict) -> str:
     parts.append("")
     parts.append(s["txt_footer"])
     return "\n".join(parts) + "\n"
+
+
+def render_results_graph_page(entry: dict, s: dict, language: str, icon) -> str:
+    nn = entry["table"]
+    data = entry.get("graph") or {"terms": [], "themes": [], "persons": []}
+    label = s["results_graph"]
+    table = s["table"].format(nn=nn)
+    title = results_title(entry, s)
+    kicker = table if title == table else f"{table} · {title}"
+    head = results_head(f'{label} – {title} – {s["results_title"]}', language, "../../../")
+    if data.get("terms"):
+        svg = render_svg(data, f"{label} – {table}", icon)
+        body = (f'<div class="tg-frame" id="tg-frame">{svg}</div>'
+                f'<p class="tg-hint">{html.escape(s["results_graph_hint"])}</p>')
+    else:
+        body = f'<p class="rg-empty tg-empty">{html.escape(s["results_graph_empty"])}</p>'
+    return f'''{head}
+<body class="rg-prologue rg-graph">
+<nav class="rg-top"><a class="rg-back" href="../">← {html.escape(s["results_prologue"])}</a>
+<a class="rg-back" href="../../../#t-{nn}">{html.escape(s["results_back"])}</a></nav>
+<header class="rg-pheader">
+<p class="rg-kicker">{html.escape(kicker)}</p>
+<h1 class="rg-ptitle">{html.escape(label)}</h1>
+<p class="rg-intro tg-intro">{html.escape(s["results_graph_intro"])}</p>
+</header>
+<main class="tg-main">
+{body}
+</main>
+<footer class="rg-footer"><p>{html.escape(s["results_footer"])}</p></footer>
+<script src="../../../results-graph.js"></script>
+</body>
+</html>
+'''
