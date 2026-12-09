@@ -30,11 +30,13 @@ SAME_IN_BOTH = {
 GERMAN = re.compile(r"Zuh(oe|ö)ren|H(oe|ö)rt|Beenden|aufnehmen|Handy|bitte|nicht|noch|Gruppe|Seite|Rueckgaengig|Abkürzung|Schließen")
 
 NEW_KEYS = {
-    "phase_intro": {"head", "needs"},
+    "phase_intro": {"head", "needs", "offer"},
     "phase_needs": set(PRODUCTION_PHASES),
+    "phase_suggestion": set(PRODUCTION_PHASES),
     "workbench": {"hint", "empty", "interview_short", "interview_fallback", "place", "time",
-                  "cast", "scenes", "card"},
-    "script": {"heading", "empty", "downloads", "scenes"},
+                  "cast", "scenes", "card", "guide_label", "guide_link"},
+    "script": {"heading", "empty", "downloads", "scenes", "where_we_are", "print_hint"},
+    "guide": {"title", "chat_head", "opening", "questions", "closing", "empty", "back"},
     "monitor": {"heading", "as_of", "ticker_link", "act", "interviews", "terms", "questions",
                 "log", "counts", "phase_change", "tool_ok", "tool_failed", "bots", "bot_columns",
                 "no_model", "nothing_yet", "no_groups", "ticker_heading", "ticker_empty", "index"},
@@ -90,3 +92,26 @@ def test_interview_labels_follow_the_original_english_wording():
     assert en["js_chat"]["interview_fremd"] == "Interview open · this phone isn't recording"
     assert en["page"]["tab_workbench"] == "Workbench"
     assert en["page"]["tab_script"] == "Script"
+
+
+# ae/oe/ue transcriptions the new German values must not use (real umlauts instead)
+TRANSCRIBED = re.compile(r"\b(fuer|fuers|hoert|zurueck|Gross|woertlich|naechste|ueberarbeitet|fuehrt|schaerfen)\b")
+NEW_GERMAN = [("phase_intro", "offer"), ("cothinker", "questions_heading"),
+              ("cothinker", "questions_empty"), ("cothinker", "questions_open"),
+              ("workbench", "guide_label"), ("workbench", "guide_link"),
+              ("script", "where_we_are"), ("script", "print_hint")]
+
+
+def test_cothinker_questions_overview_words_exist_in_both_languages():
+    for language in ("de", "en"):
+        assert {"questions_heading", "questions_empty", "questions_open"} <= set(TEXT[language]["cothinker"])
+
+
+def test_new_german_values_use_real_umlauts():
+    values = [TEXT["de"][s][k] for s, k in NEW_GERMAN]
+    values += list(TEXT["de"]["phase_suggestion"].values()) + list(TEXT["de"]["guide"].values())
+    assert [v for v in values if TRANSCRIBED.search(v)] == []
+
+
+def test_room_check_countdown_follows_the_original_english_wording():
+    assert TEXT["en"]["js_chat"]["kal_stille"] == "Stay quiet — {s} s left, measuring the room …"

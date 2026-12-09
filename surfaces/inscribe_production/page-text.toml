@@ -86,6 +86,9 @@ selection_no = "Weg"
 selection_sharpen = "Umformulieren"
 selection_done = "Fertig sortiert – offene zählen als behalten"
 sharpening_counter = "{ja} dabei · {nein} weg · {offen} offen"
+questions_heading = "Eure Fragen"
+questions_empty = "Hier erscheinen eure Fragen, je Begriff."
+questions_open = "noch keine Frage"
 
 [de.cothinker_state]
 listens = "hört zu"
@@ -178,6 +181,7 @@ card_yes = "Yes, save card"
 [de.phase_intro]
 head = "Phase {number} von {total} · {name}"
 needs = "Was es braucht: {needs}"
+offer = "Mein Vorschlag für diese Phase - sagt gern, wenn ihr es anders wollt:"
 
 [de.phase_needs]
 terms = "die im Plenum gesammelten Begriffe"
@@ -187,6 +191,19 @@ frame = "die Auswertungen der Interviews"
 selection = "der Rahmen und die Auswertungen der Interviews"
 cards = "die Szenen des Rahmens"
 script = "die Szenenkarten"
+
+# The long suggestion paragraph of each phase intro, after the original build.
+# Phases 1, 5, 6, 7: its German text; phases 2-4 had no German original
+# (design A2), so they are faithful renderings of the English, with the
+# page's own German button labels.
+[de.phase_suggestion]
+terms = "Hier kommt eure Begriffsliste aus dem Plenum zu mir. Ihr schickt sie getippt oder als Sprachnachricht, so wie sie bei euch an der Wand steht. Ich halte sie fest, ordne sie und frage nach, wo ein Begriff noch zu groß ist. Am Ende stehen die Kernbegriffe, mit denen ihr weiterarbeitet."
+questions = "Jetzt schreibt ihr zuerst eure eigenen Interviewfragen zu euren Begriffen, als Gruppe, im Chat oder per Sprache. Wenn ihr genug habt, zeige ich euch Fragen, die ich zu denselben Begriffen vorschlagen würde, eine nach der anderen, jede markiert mit (eure) oder (KI), und ihr entscheidet Frage für Frage, was bleibt, was geht und was überarbeitet wird. Dann einigen wir uns, wie ihr ein Gespräch beginnt und beendet. Am Ende habt ihr einen Leitfaden zum Mitnehmen."
+interviews = "Jetzt führt ihr die Interviews - den Leitfaden habt ihr dabei. Tippt Interview aufnehmen, dann nimmt das Handy das Gespräch auf; mit ⏸ Pause und ▶ Weiter könnt ihr es unterbrechen. Ist das Interview vorbei, tippt ■ Beenden. Ich tippe alles ab und fasse das Interview selbst zusammen - die Themen und die wörtlichen Zitate, mit denen wir später arbeiten. Für die nächste Person tippt wieder Interview aufnehmen."
+frame = 'Ab hier erfinden wir - frei, ohne Material. Ihr entscheidet, wo euer Stück spielt (Ort, Zeit, Anlass), wer darin vorkommt und was passiert: die Geschichte im Umriss, wie sie endet, und die Abfolge der Szenen mit Titel, einem Satz, den Figuren und einer vorgeschlagenen Form. Wenn ihr wollt, helfe ich mit Vorschlägen. Gleich danach kommen die Interviews dazu und schärfen, was ihr gebaut habt. Zum Brainstormen drückt "Zuhören starten" - derselbe Knopf wie in Phase 1 - und redet einfach; der CoThinker-Tab zeigt ab und zu seine Gedanken. Drückt "Diskussion fertig", wenn ihr fertig seid.'
+selection = "Jetzt kommen die Interviews zurück: neben jede Szene lege ich die passenden Stellen mit ihrem wörtlichen Zitat, und ihr sortiert sie -- behalten oder weg. Mehr passiert in dieser Phase nicht. Wenn ihr fertig seid, tippt Done; danach baut ihr aus eurer Auswahl Szene für Szene eine Karte."
+cards = "Jetzt wird jede Szene zu einer Karte: worum es geht, wo, wer, was passiert, und die Interviewstellen, die sie tragen -- im Original. Eine Karte nach der anderen; ihr speichert sie oder sagt, was anders sein soll. Am Ende schaue ich einmal aufs Ganze, dann kommt das Stage Script."
+script = "Jetzt wird aus jeder Karte das Stage Script, in eurem Format -- Szene für Szene. Ihr lest sie im Script-Tab und speichert sie oder sagt, was anders sein soll."
 
 [de.workbench]
 hint = "Um etwas zu ändern, sagt es einfach dem Bot im Chat."
@@ -198,12 +215,26 @@ time = "Zeit"
 cast = "Figuren"
 scenes = "Szenen"
 card = "Karte {n} · {title}"
+guide_label = "Leitfaden"
+guide_link = "Groß und zum Ausdrucken"
 
 [de.script]
 heading = "{title} — Probenansicht"
 empty = "Noch keine Szene — das Stück erscheint hier, sobald es eine gibt."
 downloads = "Downloads"
 scenes = "Szenen"
+where_we_are = "‹ Arbeitsstand"
+print_hint = "Zum Ausdrucken: die Druckfunktion des Browsers — je Szene eine Seite, ohne Leisten und Farben."
+
+# The interview guide: chat bubble, Workbench block and page /g/<token>/guide.
+[de.guide]
+title = "Leitfaden — {title}"
+chat_head = "Euer Leitfaden fürs Interview:"
+opening = "So fangt ihr an:"
+questions = "Eure Fragen:"
+closing = "So hört ihr auf:"
+empty = "Der Leitfaden entsteht in Phase 2."
+back = "← zurück zum Arbeitsstand"
 
 [de.monitor]
 heading = "Fortschritt aller Gruppen"
@@ -301,6 +332,9 @@ selection_no = "Drop"
 selection_sharpen = "Rephrase"
 selection_done = "Done sorting – open ones count as kept"
 sharpening_counter = "{ja} in · {nein} dropped · {offen} open"
+questions_heading = "Your questions"
+questions_empty = "Your questions will appear here, term by term."
+questions_open = "no question yet"
 
 [en.cothinker_state]
 listens = "listening"
@@ -349,7 +383,7 @@ abkuerzung = "Shortcut:"
 undo = "Undo"
 kal_ankuendigung = "Put this phone in the middle of the table, where it will stay during the conversation. Sit the way you will sit while talking — do not lean in and do not speak into the phone. We test it exactly like the real situation. When you press the button below, please be completely quiet for 5 seconds — then one of you says a sentence at normal volume."
 kal_start_knopf = "Start measuring"
-kal_stille = "Quiet for {s} more seconds — we are measuring the room …"
+kal_stille = "Stay quiet — {s} s left, measuring the room …"
 kal_sprechen_ankuendigung = "Silence measured. Now one of you says a sentence at normal volume — ideally the person sitting furthest from the phone. Speak from your seat, at normal volume, not into the phone. Press the button, then start speaking."
 kal_sprechen_knopf = "Start speaking"
 kal_hoeren = "I am listening … start whenever you are ready."
@@ -393,6 +427,7 @@ card_yes = "Yes, save card"
 [en.phase_intro]
 head = "Phase {number} of {total} · {name}"
 needs = "What it takes: {needs}"
+offer = "My suggestion for this phase - tell me if you want it differently:"
 
 [en.phase_needs]
 terms = "the terms collected in the plenary"
@@ -402,6 +437,17 @@ frame = "the interview write-ups"
 selection = "the frame and the interview write-ups"
 cards = "the scenes of the frame"
 script = "the scene cards"
+
+# The long suggestion paragraph of each phase intro, verbatim from the
+# original build's long format (phases 5-7: its card variants).
+[en.phase_suggestion]
+terms = "This is where your list of terms from the plenary comes to me. Send it typed or as a voice message, just as it is on your wall. I keep it, sort it and ask where a term is still too big. At the end you have the core terms you will keep working with."
+questions = "Now you write your own interview questions for your terms first, as a group, in chat or by voice. Once you have enough, I show you questions I would suggest for the same terms, one at a time, each marked (yours) or (AI), and you decide question by question what stays, what goes and what gets reworked. Then we agree on how you open and close a conversation. At the end you have an interview guide to take with you."
+interviews = "Now you do the interviews - you have the guide with you. Tap Start interview and the phone records the conversation; with ⏸ Pause and ▶ Continue you can interrupt it. When the interview is over, tap ■ Stop. I type everything up and summarise the interview by myself - the themes and the word-for-word quotes we will work with later. For the next person, tap Start interview again."
+frame = 'From here on we invent - freely, without material. You decide where your play is set (place, time, occasion), who is in it, and what happens: the story in outline, how it ends, and the sequence of scenes with a title, one sentence, the characters and a suggested form. I help with suggestions if you want. Right after that the interviews come in and sharpen what you have built. To brainstorm, press "Start listening" - the same button as in phase 1 - and just talk; the CoThinker tab shows its thoughts from time to time. Press "Discussion done" when you are finished.'
+selection = "Now the interviews come back: next to every scene I place the passages that fit, with their word-for-word quote, and you sort them -- keep or drop. That is all this phase does. When you are done, tap Done; then you turn your selection into one card per scene."
+cards = "Now every scene becomes one card: what it is about, where, who, what happens, and the interview passages that carry it -- in the original. One card at a time; you save it or tell me what should change. At the end I take one look at the whole, then comes the Stage Script."
+script = "Now every card becomes the stage script, in your format -- scene by scene. You read each one in the Script tab and save it or tell me what should change."
 
 [en.workbench]
 hint = "To change something, just tell the bot in the chat."
@@ -413,12 +459,26 @@ time = "Time"
 cast = "Cast"
 scenes = "Scenes"
 card = "Card {n} · {title}"
+guide_label = "Interview guide"
+guide_link = "Large and printable"
 
 [en.script]
 heading = "{title} — rehearsal view"
 empty = "No scene yet — the play will be here as soon as there is one."
 downloads = "Downloads"
 scenes = "Scenes"
+where_we_are = "‹ Where we are"
+print_hint = "To print: use your browser's print function — one page per scene, without bars and colours."
+
+# The interview guide: chat bubble, Workbench block and page /g/<token>/guide.
+[en.guide]
+title = "Interview guide — {title}"
+chat_head = "Your interview guide:"
+opening = "How to start:"
+questions = "Your questions:"
+closing = "How to finish:"
+empty = "The interview guide is created in phase 2."
+back = "← back to where we are"
 
 [en.monitor]
 heading = "Progress of all groups"
