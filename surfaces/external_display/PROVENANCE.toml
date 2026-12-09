@@ -17,9 +17,9 @@ note = "ported; the panorama size is a parameter instead of the previous fixed r
 
 [[file]]
 path = "surfaces/external_display/render.py"
-sha256 = "ce7fad636ce559373401e4dd222628aa7faa0343bd32bbe64f42eafeeb211e02"
+sha256 = "a612f380a70187417c3328ee4c0f04e75fc43e6c4c1ec8d4d86be769f0d9afb2"
 reviewed = true
-note = "wall and floor view models computed from view intents instead of run-directory files; no HTTP server, no embedding merge, no themes round; a term without an id is identified by its lowercased, trimmed words where the previous implementation used a hash of them, which only changes the internal key, never what is drawn; grid fade keyed on the cue table; own-term slots in the poster box stay free (#382); group themes placed by the previous theme layout, poster slots skipped (#382)"
+note = "wall and floor view models computed from view intents instead of run-directory files; no HTTP server, no embedding merge, no themes round; a term without an id is identified by its lowercased, trimmed words where the previous implementation used a hash of them, which only changes the internal key, never what is drawn; grid fade keyed on the cue table; own-term slots in the poster box stay free (#382); group themes placed by the previous theme layout, poster slots skipped (#382); a poster title naming a seat placeholder is dropped (#382)"
 
 # Static pages and scripts: ported from the previous wall, floor and room pages. Comments that
 # named internal references or the venue were dropped; the venue's words and goodbye links moved

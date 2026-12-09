@@ -62,6 +62,8 @@ ROOM_MODE = "room:mode"
 SPEAK_QUEUE = "queue:room"
 THEMES_PREFIX = "themes:"
 POSTER_PREFIX = "poster:"
+# A seat placeholder (P1 … P5, also "P3s") never reaches the wall as text.
+PLACEHOLDER_RE = re.compile(r"\bP\d+")
 FEEDBACK_PREFIX = "feedback:"
 
 # A poster without its own size: the page only uses the ratio (`posterFitSize`), so these
@@ -109,6 +111,8 @@ def poster_view(nn: str, payload) -> Optional[dict]:
     if not (_positive_int(w) and _positive_int(h)):
         w, h = POSTER_FALLBACK_W, POSTER_FALLBACK_H
     title = p.get("title") if isinstance(p.get("title"), str) else ""
+    if PLACEHOLDER_RE.search(title):
+        title = ""
     return {"src": f"/wall/poster/{nn}?v={version}", "w": w, "h": h, "version": version,
             "title": title}
 
