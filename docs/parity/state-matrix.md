@@ -202,13 +202,92 @@ overview (operator) desk; origin `workshop`; port: surfaces/inscribe_workshop/st
 
 wall; origin `workshop`; port: surfaces/external_display (/wall)
 
+| fact | type | values | says | evidence |
+|---|---|---|---|---|
+| `wall.room_mode` | enum | `work`, `transition` | room mode; transition shows the overlay and hides hint, timers and legend | `original:workshop/static/wall.js:4527`, `original:workshop/hub.py:564`, `original:workshop/hub.py:621` |
+| `wall.room_phase` | enum | `none`, `welcome`, `time_travel`, `envision`, `feedback` | room-mode phase of the overlay | `original:workshop/hub.py:591` |
+| `wall.hint` | enum | `none`, `arrive`, `login`, `introduce`, `roleFinding`, `interview`, `sort`, `prologue`, `feedback`, `goodbye` | hint key the wall shows (cleared while someone speaks or the overlay is up) | `original:workshop/wall.py:965-1027`, `original:workshop/wall.py:1070`, `original:workshop/static/wall.js:574` |
+| `wall.empty` | bool |  | no terms seen yet (body data-wall-empty) | `original:workshop/static/wall.js:3213-3218` |
+| `wall.empty_groups` | count |  | groups drawn empty (class group-point-empty) | `original:workshop/static/wall.js:2569-2598`, `original:workshop/static/wall.js:1370` |
+| `wall.groups` | count |  | groups on the wall | `original:workshop/static/wall.js:2569-2598` |
+| `wall.terms` | count |  | term nodes on the wall | `original:workshop/static/wall.js:3213-3218` |
+| `wall.posters` | count |  | posters on the wall | `original:workshop/static/wall.js:2816` |
+| `wall.feedback` | bool |  | feedback wall active (quotes, posters, persons frozen) | `original:workshop/static/wall.js:1316`, `original:workshop/wall.py:2088` |
+| `wall.goodbye` | bool |  | goodbye hint and QR codes shown | `original:workshop/wall.py:2090`, `original:workshop/static/wall.js:3239`, `original:workshop/static/wall.js:3252` |
+| `wall.steps_band` | bool |  | steps band shown (body data-wall-step) | `original:workshop/static/wall.js:478` |
+| `wall.legend` | bool |  | legend started (latched) | `original:workshop/static/wall.js:3250` |
+| `wall.speaking` | count |  | persons highlighted as speaking | `original:workshop/static/wall.js:574` |
+
+| id | state | when | trigger | evidence | pinned by |
+|---|---|---|---|---|---|
+| `M-wall-room-mode-work` | work mode | `wall.room_mode`=work | room mode work | `original:workshop/static/wall.js:4527` | `workshop_room_mode_wall` |
+| `M-wall-room-mode-transition` | transition overlay | `wall.room_mode`=transition | room mode transition | `original:workshop/static/wall.js:4527` | `workshop_room_mode_wall` |
+| `M-wall-transition-welcome` | transition: welcome | `wall.room_mode`=transition, `wall.room_phase`=welcome | transition into the welcome phase | `original:workshop/hub.py:591` | `workshop_room_mode` |
+| `M-wall-transition-time-travel` | transition: time travel (grid latched hidden) | `wall.room_mode`=transition, `wall.room_phase`=time_travel | transition into time travel | `original:workshop/hub.py:591`, `original:workshop/static/wall.js:4527` | `workshop_wall_grid_transition_live` |
+| `M-wall-transition-envision` | transition: envision | `wall.room_mode`=transition, `wall.room_phase`=envision | transition into envision | `original:workshop/hub.py:591` | `workshop_room_mode` |
+| `M-wall-transition-feedback` | transition: feedback | `wall.room_mode`=transition, `wall.room_phase`=feedback | transition into feedback | `original:workshop/hub.py:591` | `wall_q8_transition` |
+| `M-wall-hint-arrive` | hint arrive | `wall.hint`=arrive | cue 0, before login | `original:workshop/static/wall-hint-timer.js:88-94` | `wall_hint_timer` |
+| `M-wall-hint-login` | hint login | `wall.hint`=login | cue 0b login | `original:workshop/static/wall-hint-timer.js:88-94` | `workshop_wall_q0b_prego` |
+| `M-wall-hint-introduce` | hint introduce | `wall.hint`=introduce | intro round at the highest-ranked table | `original:workshop/wall.py:965-1027` | `wall_hint_timer` |
+| `M-wall-hint-role-finding` | hint role finding | `wall.hint`=roleFinding | role finding | `original:workshop/wall.py:965-1027` | `wall_hint_timer` |
+| `M-wall-hint-interview` | hint interview | `wall.hint`=interview | interview step | `original:workshop/wall.py:965-1027` | `wall_hint_timer` |
+| `M-wall-hint-sort` | hint sort | `wall.hint`=sort | sort step | `original:workshop/wall.py:965-1027` | `wall_hint_timer` |
+| `M-wall-hint-prologue` | hint prologue | `wall.hint`=prologue | prologue step, or feedback without an active round | `original:workshop/wall.py:965-1027`, `original:workshop/static/wall-hint-timer.js:116` | `workshop_wall_prologue_hint` |
+| `M-wall-hint-feedback` | hint feedback | `wall.hint`=feedback | feedback round active | `original:workshop/static/wall-hint-timer.js:116` | `workshop_wall_feedback_hint` |
+| `M-wall-hint-none-speaking` | hint cleared while speaking | `wall.hint`=none, `wall.speaking`=>=1 | someone speaks | `original:workshop/static/wall.js:574` | `workshop_wall_speaking_browser` |
+| `M-wall-empty` | empty wall | `wall.empty`=True | no term seen yet | `original:workshop/static/wall.js:3213-3218` | `workshop_wall_page` |
+| `M-wall-terms` | terms on the wall | `wall.empty`=False, `wall.terms`=>=1 | first term arrived | `original:workshop/static/wall.js:3213-3218` | `workshop_terms` |
+| `M-wall-empty-groups` | some groups drawn empty | `wall.empty_groups`=>=1 | a group has no persons, terms, quote or poster (or feedback is active) | `original:workshop/static/wall.js:2569-2598` | `workshop_wall_empty_groups` |
+| `M-wall-no-empty-groups` | every group filled | `wall.empty_groups`===0, `wall.groups`=>=1 | every group has content (class removed again) | `original:workshop/static/wall.js:2569-2598` | `workshop_wall_empty_groups` |
+| `M-wall-posters` | posters on the wall | `wall.posters`=>=1 | a poster is done | `original:workshop/static/wall.js:2816` | `workshop_wall_poster_visible_timing` |
+| `M-wall-feedback` | feedback wall | `wall.feedback`=True | feedback wall active | `original:workshop/static/wall.js:1316` | `workshop_wall_feedback_step` |
+| `M-wall-goodbye` | goodbye | `wall.goodbye`=True | goodbye active | `original:workshop/wall.py:2090` | `workshop_wall_feedback_look` |
+| `M-wall-steps-band` | steps band | `wall.steps_band`=True | steps band shown | `original:workshop/static/wall.js:478` | `workshop_wall_steps` |
+| `M-wall-legend` | legend shown | `wall.legend`=True | legend started | `original:workshop/static/wall.js:3250` | `wall_legend` |
+
 ## floor
 
 floor; origin `workshop`; port: surfaces/external_display (/floor)
 
+| fact | type | values | says | evidence |
+|---|---|---|---|---|
+| `floor.seat_qr` | count |  | seats showing a QR code | `original:workshop/static/floor-markers.js:161`, `original:workshop/static/floor-markers.js:201` |
+| `floor.seat_marker` | count |  | seats showing a marker | `original:workshop/static/floor-markers.js:161` |
+| `floor.mic_badges` | count |  | seats with a connected-mic badge | `original:workshop/static/floor-markers.js:113` |
+| `floor.table_complete` | count |  | tables pulsing as complete | `original:workshop/static/floor-markers.js:211` |
+| `floor.qr_gate` | bool |  | seat QR gate open | `original:workshop/static/floor.js:831`, `original:workshop/static/floor.js:868`, `original:workshop/static/floor.js:891` |
+| `floor.grid_faded` | bool |  | grid faded by a room transition (no colour overlay on the floor) | `original:workshop/static/floor.js:993` |
+| `floor.blackout` | bool |  | blackout | `original:workshop/static/floor.js:791` |
+| `floor.testgrid` | bool |  | test grid | `original:workshop/static/floor.js:803` |
+| `floor.feedback_circle` | bool |  | feedback circle on | `original:workshop/static/floor.js:1080` |
+
+| id | state | when | trigger | evidence | pinned by |
+|---|---|---|---|---|---|
+| `M-floor-seat-qr` | seat QR codes | `floor.seat_qr`=>=1 | seat not logged in; strict from cue 2 (only seats that logged in before) | `original:workshop/static/floor-markers.js:201` | `workshop_floor_qrcode` |
+| `M-floor-no-seat-qr` | no seat QR codes | `floor.seat_qr`===0 | every seat logged in, or QR not allowed | `original:workshop/static/floor-markers.js:201` | `workshop_floor_qrcode` |
+| `M-floor-seat-marker` | seat markers | `floor.seat_marker`=>=1 | seat logged in (with grace after a disconnect) | `original:workshop/static/floor-markers.js:161` | `workshop_floor_markers` |
+| `M-floor-mic-badge` | mic badges | `floor.mic_badges`=>=1 | a seat's mic connected | `original:workshop/static/floor-markers.js:113` | `workshop_floor_markers_render` |
+| `M-floor-table-complete` | complete table pulse | `floor.table_complete`=>=1 | every seat of a table logged in | `original:workshop/static/floor-markers.js:211` | `workshop_floor_markers_render` |
+| `M-floor-qr-gate-open` | QR gate open | `floor.qr_gate`=True | desk or hub opened the seat QR gate | `original:workshop/static/floor.js:831` | `workshop_seat_qr_gate_hub` |
+| `M-floor-qr-gate-closed` | QR gate closed | `floor.qr_gate`=False | gate closed | `original:workshop/static/floor.js:831` | `workshop_seat_qr_gate_hub` |
+| `M-floor-grid-faded` | grid faded | `floor.grid_faded`=True | room transition | `original:workshop/static/floor.js:993` | `workshop_room_mode_floor` |
+| `M-floor-blackout` | blackout | `floor.blackout`=True | blackout switched on | `original:workshop/static/floor.js:791` | `workshop_floor_page` |
+| `M-floor-testgrid` | test grid | `floor.testgrid`=True | test grid switched on | `original:workshop/static/floor.js:803` | `workshop_floor_calibrate` |
+| `M-floor-feedback-circle` | feedback circle | `floor.feedback_circle`=True | feedback circle mode on | `original:workshop/static/floor.js:1080` | `workshop_floor_feedback_circle` |
+
 ## room
 
 room composite (/room); origin `workshop`; port: surfaces/external_display (/room)
+
+| fact | type | values | says | evidence |
+|---|---|---|---|---|
+| `room.mode` | enum | `projection`, `fit` | projection mode (?mode=projection) or fit to window; everything else comes from the embedded floor and wall frames | `original:workshop/static/room.js:20`, `original:workshop/static/room.js:67-78` |
+| `room.frames` | count |  | embedded frames (one floor plus four wall frames) | `original:workshop/static/room.js:20` |
+
+| id | state | when | trigger | evidence | pinned by |
+|---|---|---|---|---|---|
+| `M-room-projection` | projection | `room.mode`=projection | URL mode projection | `original:workshop/static/room.js:20` | `workshop_room_page` |
+| `M-room-fit` | fit to window | `room.mode`=fit | no mode parameter | `original:workshop/static/room.js:67-78` | `workshop_room_page` |
 
 ## results
 

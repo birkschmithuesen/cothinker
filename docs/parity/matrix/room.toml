@@ -1,0 +1,17 @@
+surface = "room"
+
+rows = [
+  { id = "M-room-projection", state = "projection", when = { "room.mode" = "projection" }, trigger = "URL mode projection", evidence = ["original:workshop/static/room.js:20"], pinned_by = ["workshop_room_page"] },
+  { id = "M-room-fit", state = "fit to window", when = { "room.mode" = "fit" }, trigger = "no mode parameter", evidence = ["original:workshop/static/room.js:67-78"], pinned_by = ["workshop_room_page"] },
+]
+
+[facts."room.mode"]
+type = "enum"
+values = ["projection", "fit"]
+says = "projection mode (?mode=projection) or fit to window; everything else comes from the embedded floor and wall frames"
+evidence = ["original:workshop/static/room.js:20", "original:workshop/static/room.js:67-78"]
+
+[facts."room.frames"]
+type = "count"
+says = "embedded frames (one floor plus four wall frames)"
+evidence = ["original:workshop/static/room.js:20"]
