@@ -9,6 +9,9 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import re
+
+_TABLE = re.compile(r"[0-9]{2}")
 
 
 def table_token(secret: str, nn: str) -> str:
@@ -23,4 +26,5 @@ def token_ok(t: str, table: str, room_token: str, secret: str) -> bool:
         return False
     if room_token and hmac.compare_digest(t.encode("utf-8"), room_token.encode("utf-8")):
         return True
-    return bool(secret) and hmac.compare_digest(t.encode("utf-8"), table_token(secret, table).encode("utf-8"))
+    # Validate the table (ASCII digits only) before any HMAC, so odd input is a plain refusal.
+    return bool(secret) and bool(_TABLE.fullmatch(table or "")) and hmac.compare_digest(t.encode("utf-8"), table_token(secret, table).encode("utf-8"))

@@ -78,3 +78,60 @@ def test_good_upload(client, tmp_path):
     assert r.status_code == 200 and r.json()["ok"] is True
     assert (tmp_path / r.json()["file"]).read_bytes() == b"abc"
     assert json.loads((tmp_path / "feedback" / "index.jsonl").read_text())["seat"] == 3
+
+
+ARABIC_TABLE = "%D9%A0%D9%A1"  # two Arabic-Indic digits, a Unicode \d match
+
+
+def test_non_ascii_table_with_wrong_token_is_the_plain_404_on_the_page(client):
+    r = client.get(f"/feedback/?t=zz&table={ARABIC_TABLE}&seat=1")
+    assert r.status_code == 404 and r.content == client.get("/feedback/nothing-here").content
+
+
+def test_non_ascii_table_with_wrong_token_is_the_plain_404_on_upload(client):
+    r = client.post(f"/feedback/upload?t=zz&table={ARABIC_TABLE}&seat=1", content=b"a")
+    assert r.status_code == 404
+
+
+def test_non_ascii_table_with_room_token_is_refused_and_creates_no_folder(client, tmp_path):
+    assert client.get(f"/feedback/?t=room&table={ARABIC_TABLE}&seat=1").status_code == 404
+    r = client.post(f"/feedback/upload?t=room&table={ARABIC_TABLE}&seat=1", content=b"a")
+    assert r.status_code in (400, 404)
+    assert not [p for p in tmp_path.rglob("*") if p.is_file()]
+
+
+def test_table_token_of_another_table_is_refused_on_upload_and_writes_nothing(client, tmp_path):
+    t = table_token("s3", "02")
+    r = client.post(f"/feedback/upload?t={t}&table=01&seat=1", content=b"a")
+    assert r.status_code == 404
+    assert not [p for p in tmp_path.rglob("*") if p.is_file()]
+
+
+def test_oversized_declared_length_never_reads_the_body(client, tmp_path, monkeypatch):
+    from starlette.requests import Request
+
+    async def boom(self):
+        raise AssertionError("body was read")
+    monkeypatch.setattr(Request, "body", boom)
+    big = str(MAX_UPLOAD_BYTES + 1)
+    r = client.post("/feedback/upload?t=room&table=01&seat=1", content=b"a", headers={"Content-Length": big})
+    assert r.status_code == 400
+    assert not [p for p in tmp_path.rglob("*") if p.is_file()]
+
+
+@pytest.mark.parametrize("method", ["post", "put", "delete", "patch", "options"])
+@pytest.mark.parametrize("path", ["/feedback/", "/feedback/feedback.js", "/feedback/fonts/x.woff2"])
+def test_other_methods_on_get_paths_are_the_plain_404(client, method, path):
+    r = getattr(client, method)(path + "?t=room&table=01&seat=1")
+    assert r.status_code == 404 and r.content == b"not found" and "allow" not in r.headers
+
+
+def test_get_on_upload_is_the_plain_404(client):
+    r = client.get("/feedback/upload?t=room&table=01&seat=1")
+    assert r.status_code == 404 and r.content == b"not found"
+
+
+def test_static_assets_need_no_token_because_the_page_links_them_without_one(client):
+    # The original served one page behind the token; the port splits script and style
+    # out of it, and a browser requests them without the query string.
+    assert client.get("/feedback/feedback.js").status_code == 200
