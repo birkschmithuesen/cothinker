@@ -26,7 +26,7 @@ SAME_IN_BOTH = {
     ("js_chat", "sprache_text"), ("js_chat", "uhr"),
     ("js_effects", "naechste_phase"), ("workbench", "interview_fallback"),
     ("monitor", "ticker_link"), ("monitor", "phase_change"), ("monitor", "tool_ok"),
-    ("monitor", "no_time"),
+    ("monitor", "no_time"), ("monitor", "title"), ("monitor", "ticker_title"),
 }
 GERMAN = re.compile(r"Zuh(oe|ö)ren|H(oe|ö)rt|Beenden|aufnehmen|Handy|bitte|nicht|noch|Gruppe|Seite|Rueckgaengig|Abkürzung|Schließen")
 
@@ -41,7 +41,8 @@ NEW_KEYS = {
     "monitor": {"heading", "as_of", "ticker_link", "act", "interviews", "terms", "questions",
                 "log", "counts", "phase_change", "tool_ok", "tool_failed", "bots", "bot_columns",
                 "no_model", "nothing_yet", "no_groups", "ticker_heading", "ticker_empty", "index",
-                "date_time", "last_update", "just_now", "minutes_ago", "no_time"},
+                "date_time", "last_update", "just_now", "minutes_ago", "no_time",
+                "title", "ticker_title"},
 }
 
 

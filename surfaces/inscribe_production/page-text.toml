@@ -237,6 +237,8 @@ empty = "Der Leitfaden entsteht in Phase 2."
 back = "← zurück zum Arbeitsstand"
 
 [de.monitor]
+title = "CoThinker — Dashboard"
+ticker_title = "CoThinker — Ticker"
 heading = "Fortschritt aller Gruppen"
 as_of = "Stand {time}"
 ticker_link = "Ticker"
@@ -486,6 +488,8 @@ empty = "The interview guide is created in phase 2."
 back = "← back to where we are"
 
 [en.monitor]
+title = "CoThinker — Dashboard"
+ticker_title = "CoThinker — Ticker"
 heading = "Progress of all groups"
 as_of = "As of {time}"
 ticker_link = "Ticker"

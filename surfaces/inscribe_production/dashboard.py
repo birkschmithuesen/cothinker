@@ -98,12 +98,13 @@ def _css() -> str:
             + (PACKAGE / "monitor.css").read_text(encoding="utf-8"))
 
 
-def _shell(title: str, body: str, reload_ms: int, language: str) -> str:
+def _shell(title: str, heading_html: str, body: str, reload_ms: int, language: str) -> str:
+    viewport = (PACKAGE / "static" / "viewport-meta.html").read_text(encoding="utf-8").strip()
     return ("<!doctype html>\n"
             f'<html lang="{e(language, quote=True)}"><head><meta charset="utf-8">\n'
-            '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+            f"{viewport}\n"
             f"<title>{e(title)}</title>\n<style>{_css()}</style></head>\n"
-            f'<body data-reload-ms="{reload_ms}">\n<h1>{e(title)}</h1>\n{body}\n'
+            f'<body data-reload-ms="{reload_ms}">\n<h1>{heading_html}</h1>\n{body}\n'
             f"<script>{(PACKAGE / 'monitor.js').read_text(encoding='utf-8')}</script>\n"
             "</body></html>\n")
 
@@ -168,15 +169,15 @@ def monitor_html(progresses: Sequence[GroupProgress], text: Mapping[str, str], a
                  workbench: Mapping[str, str] | None = None, language: str = "en",
                  ticker_href: str = "ticker") -> str:
     workbench = workbench or page.page_text(language)["workbench"]
-    meta = (f'<p class="monitor-meta">{e(text["as_of"].format(time=as_of))} · '
-            f'<a href="{e(ticker_href, quote=True)}">{e(text["ticker_link"])}</a></p>')
+    heading = (f'{e(text["heading"])} <span class="monitor-as-of">{e(text["as_of"].format(time=as_of))}</span> '
+               f'<a class="monitor-tab-ticker" href="{e(ticker_href, quote=True)}">{e(text["ticker_link"])}</a>')
     if not progresses:
-        body = meta + f'<p class="monitor-empty">{e(text["no_groups"])}</p>'
+        body = f'<p class="monitor-empty">{e(text["no_groups"])}</p>'
     else:
         ordered = sorted(progresses, key=lambda p: p.group_id)
-        body = (meta + '<ul class="monitor-groups">'
+        body = ('<ul class="monitor-groups">'
                 + "".join(_card(p, text, workbench) for p in ordered) + "</ul>" + _bots(ordered, text))
-    return _shell(text["heading"], body, MONITOR_RELOAD_MS, language)
+    return _shell(text["title"], heading, body, MONITOR_RELOAD_MS, language)
 
 
 @dataclass(frozen=True)
@@ -245,7 +246,7 @@ def ticker_html(entries: Sequence[TickerEntry], text: Mapping[str, str], now: fl
                 + "".join(f'<details class="ticker-old" data-key="{e(x.key, quote=True)}">'
                           f'<summary class="ticker-head">{_ticker_head(x, now, text)}</summary>'
                           f"<p>{e(x.text)}</p></details>" for x in older))
-    return _shell(text["ticker_heading"], body, TICKER_RELOAD_MS, language)
+    return _shell(text["ticker_title"], e(text["ticker_heading"]), body, TICKER_RELOAD_MS, language)
 
 
 def _translation_block(operator_language: str | None, llm: LlmPort | None,
@@ -292,7 +293,7 @@ def create_app(host: SessionHost, *, operator_language: str | None = None,
     @app.get("/", response_class=HTMLResponse)
     def index():
         text = words()
-        return html_response(_shell(text["heading"], f'<p>{e(text["index"])}</p>', 0, language))
+        return html_response(_shell(text["title"], e(text["heading"]), f'<p>{e(text["index"])}</p>', 0, language))
 
     # The inlined tokens.css names `fonts/<flat-name>.woff2`, which a browser
     # resolves next to the page: /dashboard/fonts/ for the monitor and

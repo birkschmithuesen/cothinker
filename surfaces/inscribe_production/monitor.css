@@ -1,8 +1,8 @@
 body { margin: 0; padding: var(--ct-space-16); background: var(--ct-surface); color: var(--ct-ink);
        font-family: var(--ct-font-sans); font-size: var(--ct-size-md); }
 h1 { font-size: var(--ct-size-xl); margin: 0 0 var(--ct-space-4); }
-.monitor-meta { color: var(--ct-muted); font-size: var(--ct-size-sm); margin: 0 0 var(--ct-space-16); }
-.monitor-meta a { color: var(--ct-accent); }
+h1 .monitor-as-of { font-weight: normal; font-size: var(--ct-size-sm); color: var(--ct-muted); white-space: nowrap; }
+h1 .monitor-tab-ticker { font-size: var(--ct-size-sm); color: var(--ct-accent); }
 .monitor-groups { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--ct-space-16);
                   grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); }
 .monitor-card { background: var(--ct-sheet); border: 1px solid var(--ct-rule);

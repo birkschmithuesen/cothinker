@@ -1,0 +1,57 @@
+# CoThinker — InScribe production monitor: 1:1 port of the original build
+# Copyright (C) 2026 the CoThinker contributors
+#
+# This program is free software: you can redistribute it and/or modify it
+# under the terms of the GNU Affero General Public License, version 3.
+# It is provided WITHOUT ANY WARRANTY. See LICENSE.
+"""Issue #359 (scope update): the monitor shows what the original build's
+dashboard showed, in its structure and words; only data source and look differ.
+
+python3 -m pytest -q surfaces/inscribe_production/tests/test_monitor_port.py
+"""
+from __future__ import annotations
+
+import time
+
+from fastapi.testclient import TestClient
+
+from shared.surface import ViewIntent
+from surfaces.inscribe_production import dashboard, page
+from surfaces.inscribe_production.progress import GroupProgress
+
+NOW = time.mktime((2026, 12, 7, 14, 5, 0, 0, 0, -1))
+TEXT = page.page_text("en")["monitor"]
+
+
+def _progress(**over) -> GroupProgress:
+    base = dict(group_id="group-a", number=3, total=7, phase_name="Interviews", interviews=[],
+                terms=[], questions=[], phase_changes=[], tool_calls=[],
+                bot={"role": "main", "model": None, "last_change": None})
+    base.update(over)
+    return GroupProgress(**base)
+
+
+def _html(*progresses, **kw) -> str:
+    return dashboard.monitor_html(list(progresses), TEXT, "2026-12-07 14:05", **kw)
+
+
+def _page(host, path: str = "/dashboard/operator-token") -> str:
+    return TestClient(dashboard.create_app(host, clock=lambda: NOW)).get(path).text
+
+
+def test_as_of_and_ticker_link_sit_in_the_heading():
+    body = _html(_progress(), ticker_href="/dashboard/t/ticker")
+    assert ('<h1>Progress of all groups <span class="monitor-as-of">As of 2026-12-07 14:05</span> '
+            '<a class="monitor-tab-ticker" href="/dashboard/t/ticker">Ticker</a></h1>') in body
+    assert "monitor-meta" not in body
+
+
+def test_page_titles_follow_the_original():
+    assert "<title>CoThinker — Dashboard</title>" in _html(_progress())
+    assert "<title>CoThinker — Ticker</title>" in dashboard.ticker_html([], TEXT, NOW)
+    assert "<h1>Director's ticker</h1>" in dashboard.ticker_html([], TEXT, NOW)
+
+
+def test_viewport_meta_is_the_original():
+    assert ('<meta name="viewport" content="width=device-width, initial-scale=1, '
+            'viewport-fit=cover, interactive-widget=resizes-content">') in _html(_progress())
