@@ -188,6 +188,9 @@ block:capture-terms          block — capture terms (table mode: words, history
 block:dramaturgy-checks      block — dramaturgy checks: deterministic (mechanics, card fidelity, quote evidence), judge-model, whole-piece
 block:intro-round            block — intro round (mic check, role finding, introductions)
 block:export                 block — export (stage script, needs list, interview transcripts)
+block:quote-pick             block — quote pick (spoken statement -> one verbatim quote from the speaker's own words)
+block:quote-station          block — quote station (station recording flow: upload, speaking quota, pick, result)
+surface:quote-wall           surface — quote wall (station page, curation page, feed, uploads, gateway host)
 retire                       dropped by the target (decision 25 engines)
 ```
 
@@ -242,6 +245,17 @@ blocks/graph/session_graph.py                                                   
 blocks/graph/results.py                                                           block:graph
 blocks/release/__init__.py                                                       block:release
 blocks/release/logic.py                                                          block:release
+blocks/quote_pick/__init__.py                                                    block:quote-pick
+blocks/quote_pick/pick.py                                                        block:quote-pick
+blocks/quote_pick/reply.py                                                       block:quote-pick
+blocks/quote_station/__init__.py                                                 block:quote-station
+blocks/quote_station/flow.py                                                     block:quote-station
+gateway/quote_wall_config.py                                                     surface:quote-wall
+gateway/quote_wall_fixture_engine.py                                             surface:quote-wall
+gateway/quote_wall_host.py                                                       surface:quote-wall
+shared/results_store.py                                                          core:session
+shared/retention.py                                                              core:session
+shared/speaking_quota.py                                                         block:quote-station
 blocks/piece_model/__init__.py                                                   block:piece-model
 blocks/piece_model/cards.py                                                      block:piece-model
 blocks/piece_model/events.py                                                     block:piece-model
@@ -434,6 +448,17 @@ surfaces/contract/app.py                                                        
 surfaces/contract/check.py                                                       core:surface-api
 surfaces/contract/fixtures/__init__.py                                           core:surface-api
 surfaces/contract/fixtures/meeting/__init__.py                                   core:surface-api
+surfaces/contract/fixtures/quote_wall/__init__.py                                surface:quote-wall
+surfaces/contract/quote_curation.py                                              surface:quote-wall
+surfaces/contract/quote_feed.py                                                  surface:quote-wall
+surfaces/contract/quote_wall.py                                                  surface:quote-wall
+surfaces/contract/station_upload.py                                              surface:quote-wall
+surfaces/quote_wall/__init__.py                                                  surface:quote-wall
+surfaces/quote_wall/chunks.py                                                    surface:quote-wall
+surfaces/quote_wall/curation.py                                                  surface:quote-wall
+surfaces/quote_wall/feed.py                                                      surface:quote-wall
+surfaces/quote_wall/late.py                                                      surface:quote-wall
+surfaces/quote_wall/upload.py                                                    surface:quote-wall
 surfaces/contract/generate_spec.py                                               core:surface-api
 surfaces/contract/live_player.py                                                 core:surface-api
 surfaces/contract/models.py                                                      core:surface-api
