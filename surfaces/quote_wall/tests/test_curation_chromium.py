@@ -14,7 +14,7 @@ from surfaces.quote_wall.curation import create_curation_router
 PASSWORD = "correct horse"  # pragma: allowlist secret
 STATIC = Path(__file__).resolve().parents[1] / "static"
 FORBIDDEN = re.compile(
-    r"#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(|font-family:\s*(?!var\()"
+    r"#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(|font-family:\s*+(?!var\()"
     r"|(?<![\w.-])(?!1px\b)\d*\.?\d+(?:px|rem|em|pt|vh|vw)\b")
 
 
@@ -88,5 +88,5 @@ def test_deactivating_a_row_reaches_the_server_and_marks_the_row(page_and_store)
     page, store = page_and_store
     login(page, PASSWORD)
     page.click('#list li[data-item="quote-c-1"] button')
-    page.wait_for_selector('#list li[data-item="quote-c-1"][data-active="false"]')
+    page.wait_for_selector('#list li[data-item="quote-c-1"][data-active="false"]', timeout=3000)  # under the 10 s auto-refresh
     assert store.items["quote-c-1"]["active"] is False

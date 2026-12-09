@@ -3,7 +3,7 @@
 body {
   margin: 0; padding: var(--ct-space-32);
   background: var(--ct-surface); color: var(--ct-ink);
-  font-family:var(--ct-font-sans); font-size: var(--ct-size-md);
+  font-family: var(--ct-font-sans); font-size: var(--ct-size-md);
 }
 h1 { font-size: var(--ct-size-xl); margin: 0 0 var(--ct-space-16); }
 form { display: flex; gap: var(--ct-space-12); align-items: center; flex-wrap: wrap; }
