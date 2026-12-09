@@ -30,8 +30,10 @@
 - Every code block that becomes or changes a file starts with a location line
   `# <repo path>`. Suffixes: `(append)` = add at the end of the file;
   `(insert after: <exact existing line>)`; `(replace: <exact existing line or block>)`.
-  The location line is not part of the file content (in a Python file it may
-  stay as the first comment line of a new file).
+  In JavaScript, CSS and HTML blocks the same line is wrapped in that
+  language's comment: `// # <path>`, `/* # <path> */`, `<!-- # <path> -->`.
+  The location line is never part of the file content (in a Python file it
+  may stay as the first comment line of a new file).
 - New Python files start with the project header:
   `# CoThinker — <path>: <purpose>` / `# Copyright (C) 2026 the CoThinker contributors` /
   AGPL-3.0 lines as in `shared/text_match.py:1-6`. The code blocks below show
@@ -1873,5 +1875,954 @@ git commit -s -m "feat(quota): per-instance budget of streamed audio seconds"
 ```
 
 Mutants killed: 80 % event fired twice (flag not set) -> `test_the_warning_fires_only_once`; 80 % event never (threshold `>` 1.0 or wrong ratio) -> `test_the_warning_fires_at_eighty_percent`; 100 % not refused (`<=` in `may_start`) -> `test_recording_is_refused_at_the_budget`; refusal too early -> `test_recording_is_allowed_below_the_budget`; counter not persisted -> `test_the_counter_survives_a_restart`; warned flag not persisted -> `test_the_warning_is_not_repeated_after_a_restart`; wall-clock instead of audio seconds is excluded by the interface (`add(seconds)` is only called with `seconds_of_pcm`, tested in F's `test_quote_wall_quota.py`).
+
+---
+
+## Chain C — curation surface and the `release` generalisation
+
+Branch `380-quote-wall-c-curation`. PR body `Part of #380`; names ADR 0034
+(proposed) as its decision record and states: "the per-table release shape
+and its golden files are unchanged". Depends on B for Task C4 only; C1-C3 run
+in parallel with everything.
+
+Interfaces (S§4.1-4.3, S§4.7): `blocks.release.logic.build_item`,
+`with_active`, `state_of`; release config `mode = "items"`, `store`,
+`publish_from`; action `release:item`; intent `release:item:<id>`;
+`surfaces.quote_wall.curation.create_curation_router`; models
+`CurationItem`, `CurationList`, `ActiveChange`.
+
+Token rule used by this chain's CSS test (written into the test file; the
+same six lines appear in S and W on purpose, as test-local code):
+
+```python
+FORBIDDEN = re.compile(
+    r"#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(|font-family:\s*(?!var\()"
+    r"|(?<![\w.-])(?!1px\b)\d*\.?\d+(?:px|rem|em|pt|vh|vw)\b")
+
+
+def literals(css: str) -> list[str]:
+    return [m.group(0) for m in FORBIDDEN.finditer(re.sub(r"/\*.*?\*/", "", css, flags=re.S))]
+```
+
+### Task C0: rebase and verify
+
+- [ ] **Step 1:** `git fetch origin` then `git rebase origin/main`.
+- [ ] **Step 2:** Verify: `blocks/release/logic.py` still has `build_release`, `build_withdrawal`, `state_of` with the shapes in M:P2; `blocks/release/tests/test_release.py` is green unchanged; `surfaces/operator/auth.py` `check_token(candidate, expected)` exists (M:P11); `python -m surfaces.design.build --out-dir <dir>` writes `tokens.css`. If B is merged: `shared/results_store.ResultsStore` matches S§4.4. If `surfaces/quote_wall/__init__.py` exists it matches the hotspot content. On a mismatch: `FRAGE` in the PR.
+
+### Task C1: the published-item shape in `release/logic.py`
+
+**Files:**
+- Modify: `blocks/release/logic.py` (append two functions; replace `state_of`)
+- Test: `blocks/release/tests/test_release_items.py`
+
+**Interfaces:**
+- Produces: `build_item(*, item_id, kind, payload, at_ms) -> dict`; `with_active(item, active, at_ms) -> dict`; `state_of(record) -> "none"|"released"|"withdrawn"` for both shapes.
+
+- [ ] **Step 1: Write the failing tests**
+
+```python
+# blocks/release/tests/test_release_items.py
+# CoThinker — tests for the release block's published items (issue #380, ADR 0034)
+"""python3 -m pytest -q blocks/release/tests/test_release_items.py"""
+from __future__ import annotations
+
+from blocks.release.logic import build_item, build_release, state_of, with_active
+
+
+def quote_item(at=1000):
+    return build_item(item_id="quote-c-1", kind="quote", payload={"quote": "Q."}, at_ms=at)
+
+
+def test_a_new_item_is_active_and_stamped():
+    assert quote_item() == {"id": "quote-c-1", "kind": "quote", "active": True,
+                            "published_at": 1000, "changed_at": 1000, "payload": {"quote": "Q."}}
+
+
+def test_deactivating_keeps_the_publish_time_and_the_payload():
+    off = with_active(quote_item(), False, 2000)
+    assert (off["active"], off["published_at"], off["changed_at"], off["payload"]) == (False, 1000, 2000, {"quote": "Q."})
+
+
+def test_an_active_item_is_released():
+    assert state_of(quote_item()) == "released"
+
+
+def test_an_inactive_item_is_withdrawn():
+    assert state_of(with_active(quote_item(), False, 2)) == "withdrawn"
+
+
+def test_a_table_record_keeps_its_old_state_rule():
+    released = build_release(version="v1", quote="q", prologue="p", table="01", poster={}, at_ms=1)
+    assert state_of(released) == "released"
+
+
+def test_nothing_is_none():
+    assert state_of(None) == "none"
+```
+
+- [ ] **Step 2: Run to see it fail**
+
+Run: `python3 -m pytest -q blocks/release/tests/test_release_items.py`
+Expected: `ImportError: cannot import name 'build_item'`.
+
+- [ ] **Step 3: Implement**
+
+```python
+# blocks/release/logic.py (replace: def state_of(released: Optional[dict]) -> str:
+#     if released is None:
+#         return "none"
+#     return "withdrawn" if released.get("withdrawn_at") is not None else "released")
+def state_of(released: Optional[Mapping]) -> str:
+    """`none`, `released` or `withdrawn` -- for a per-table record (by
+    `withdrawn_at`) and for a published item (by `active`, ADR 0034)."""
+    if released is None:
+        return "none"
+    if "active" in released:
+        return "released" if released["active"] else "withdrawn"
+    return "withdrawn" if released.get("withdrawn_at") is not None else "released"
+
+
+def build_item(*, item_id: str, kind: str, payload: Mapping, at_ms: int) -> dict:
+    """A published item (ADR 0034): live at once (post-moderation)."""
+    return {"id": item_id, "kind": kind, "active": True, "published_at": at_ms,
+            "changed_at": at_ms, "payload": dict(payload)}
+
+
+def with_active(item: Mapping, active: bool, at_ms: int) -> dict:
+    return {**item, "active": bool(active), "changed_at": at_ms}
+```
+
+Also extend the module docstring's first paragraph with one sentence: "`build_item`/`with_active` build the general shape, a published item with an active flag (issue #380, ADR 0034); the per-table shape above stays as it is."
+
+- [ ] **Step 4: Run to see it pass**
+
+Run: `python3 -m pytest -q blocks/release`
+Expected: `10 passed` (4 existing + 6 new).
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add blocks/release/logic.py blocks/release/tests/test_release_items.py
+git commit -s -m "feat(release): the published-item shape with an active flag"
+```
+
+Mutants killed: new item inactive -> `test_a_new_item_is_active_and_stamped`; `published_at` overwritten on toggle -> `test_deactivating_keeps_the_publish_time_and_the_payload`; `state_of` ignores `active` -> `test_an_inactive_item_is_withdrawn`; old rule broken -> `test_a_table_record_keeps_its_old_state_rule`.
+
+### Task C2: curation API (password-protected)
+
+**Files:**
+- Create: `surfaces/contract/quote_curation.py`, `surfaces/quote_wall/__init__.py` (hotspot content, if not on main yet), `surfaces/quote_wall/curation.py`
+- Test: `surfaces/quote_wall/tests/test_curation.py`
+
+**Interfaces:**
+- Consumes: `surfaces.operator.auth.check_token`.
+- Produces: `create_curation_router(*, list_items, set_active, password) -> APIRouter` (S§4.7); `to_curation_item(item: Mapping) -> CurationItem`; `STATIC_DIR`; `PAGE_ASSETS`.
+
+- [ ] **Step 1: Write the failing tests**
+
+```python
+# surfaces/quote_wall/tests/test_curation.py
+# CoThinker — level-1 tests for the curation API (issue #380, block 2)
+"""python3 -m pytest -q surfaces/quote_wall/tests/test_curation.py"""
+from __future__ import annotations
+
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+from surfaces.quote_wall.curation import create_curation_router
+
+PASSWORD = "correct horse"
+
+
+def item(n, active=True):
+    return {"id": f"quote-c-{n}", "kind": "quote", "active": active, "published_at": 1765280190000,
+            "changed_at": 1765280190000, "payload": {"quote": f"Quote {n}.", "question_id": "q1",
+                                                     "question": "Q?", "crew": "Blue Herons"}}
+
+
+class FakeStore:
+    def __init__(self):
+        self.items = {"quote-c-2": item(2), "quote-c-1": item(1)}
+        self.calls = []
+
+    def list_items(self):
+        return list(self.items.values())
+
+    def set_active(self, item_id, active):
+        self.calls.append((item_id, active))
+        if item_id not in self.items:
+            return None
+        self.items[item_id] = {**self.items[item_id], "active": active}
+        return self.items[item_id]
+
+
+def client(password=PASSWORD):
+    store = FakeStore()
+    app = FastAPI()
+    app.include_router(create_curation_router(list_items=store.list_items, set_active=store.set_active,
+                                              password=password))
+    return store, TestClient(app)
+
+
+AUTH = {"Authorization": f"Bearer {PASSWORD}"}
+
+
+def test_the_list_needs_a_password():
+    _, c = client()
+    assert c.get("/curation/api/items").status_code == 401
+
+
+def test_a_wrong_password_is_refused():
+    _, c = client()
+    assert c.get("/curation/api/items", headers={"Authorization": "Bearer nope"}).status_code == 401
+
+
+def test_a_change_needs_a_password():
+    store, c = client()
+    c.post("/curation/api/items/quote-c-1/active", json={"active": False})
+    assert store.calls == []
+
+
+def test_without_a_configured_password_everything_is_refused():
+    _, c = client(password=None)
+    assert c.get("/curation/api/items", headers=AUTH).status_code == 503
+
+
+def test_an_empty_configured_password_is_no_password():
+    _, c = client(password="")
+    assert c.get("/curation/api/items", headers={"Authorization": "Bearer "}).status_code == 503
+
+
+def test_the_list_shows_every_item_including_inactive_ones():
+    store, c = client()
+    store.items["quote-c-1"]["active"] = False
+    assert [i["id"] for i in c.get("/curation/api/items", headers=AUTH).json()["items"]] == ["quote-c-2", "quote-c-1"]
+
+
+def test_an_item_shows_its_times_as_iso_utc():
+    _, c = client()
+    first = c.get("/curation/api/items", headers=AUTH).json()["items"][0]
+    assert first["published_at"] == "2025-12-09T11:36:30Z"
+
+
+def test_deactivating_passes_the_item_and_the_flag():
+    store, c = client()
+    r = c.post("/curation/api/items/quote-c-1/active", json={"active": False}, headers=AUTH)
+    assert (r.status_code, store.calls, r.json()["active"]) == (200, [("quote-c-1", False)], False)
+
+
+def test_reactivating_passes_true():
+    store, c = client()
+    c.post("/curation/api/items/quote-c-1/active", json={"active": True}, headers=AUTH)
+    assert store.calls == [("quote-c-1", True)]
+
+
+def test_an_unknown_item_is_404():
+    _, c = client()
+    assert c.post("/curation/api/items/nope/active", json={"active": False}, headers=AUTH).status_code == 404
+
+
+def test_the_page_itself_loads_without_a_password():
+    _, c = client()
+    r = c.get("/curation/")
+    assert r.status_code == 200 and "text/html" in r.headers["content-type"]
+
+
+def test_only_the_page_assets_are_served():
+    _, c = client()
+    assert c.get("/curation/offline-buffer.js").status_code == 404
+```
+
+- [ ] **Step 2: Run to see it fail**
+
+Run: `python3 -m pytest -q surfaces/quote_wall/tests/test_curation.py`
+Expected: `ModuleNotFoundError: No module named 'surfaces.quote_wall.curation'` (or `surfaces.quote_wall`).
+
+- [ ] **Step 3: Implement**
+
+```python
+# surfaces/contract/quote_curation.py
+# CoThinker — surfaces/contract/quote_curation.py: the curation API's wire models (issue #380)
+from __future__ import annotations
+
+from pydantic import BaseModel, Field
+
+
+class CurationItem(BaseModel):
+    id: str = Field(description="Published item id.", examples=["quote-c-1765280000000-1"])
+    quote: str = Field(description="The verbatim quote.", examples=["The lake should stay open for everyone."])
+    crew: str = Field(description="Crew name (a pseudonym).", examples=["Blue Herons"])
+    question_id: str = Field(description="Question id.", examples=["q1"])
+    question: str = Field(description="Question text.", examples=["What should this place keep?"])
+    published_at: str = Field(description="Went live, ISO-8601 UTC.", examples=["2026-12-09T09:56:30Z"])
+    changed_at: str = Field(description="Last activation change, ISO-8601 UTC.", examples=["2026-12-09T09:56:30Z"])
+    active: bool = Field(description="Shown on the wall and in the feed.", examples=[True])
+
+
+class CurationList(BaseModel):
+    items: list[CurationItem] = Field(description="Every published quote, newest first.")
+
+
+class ActiveChange(BaseModel):
+    active: bool = Field(description="True re-activates, False deactivates.", examples=[False])
+```
+
+```python
+# surfaces/quote_wall/curation.py
+# CoThinker — surfaces/quote_wall/curation.py: staff view of every published quote (issue #380)
+"""Post-moderation (design spec Q16, Q17): every quote is live at once; staff
+list all of them, newest first, and deactivate or re-activate one at a
+time. `/curation/api/*` needs `Authorization: Bearer <password>`, compared
+in constant time; no configured password refuses everything (503). The page
+itself is public and holds no data."""
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Callable, Mapping, Optional
+
+from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.responses import FileResponse
+
+from shared.results_store import iso_utc
+from surfaces.contract.quote_curation import ActiveChange, CurationItem, CurationList
+from surfaces.operator.auth import check_token
+
+STATIC_DIR = Path(__file__).resolve().parent / "static"
+PAGE_ASSETS = {"curation.js": "text/javascript", "curation.css": "text/css",
+               "curation-texts.js": "text/javascript", "tokens.css": "text/css"}
+
+
+def to_curation_item(item: Mapping) -> CurationItem:
+    p = item["payload"]
+    return CurationItem(id=item["id"], quote=p["quote"], crew=p["crew"], question_id=p["question_id"],
+                        question=p["question"], published_at=iso_utc(item["published_at"]),
+                        changed_at=iso_utc(item["changed_at"]), active=bool(item["active"]))
+
+
+def create_curation_router(*, list_items: Callable[[], list[dict]],
+                           set_active: Callable[[str, bool], Optional[dict]],
+                           password: Optional[str]) -> APIRouter:
+    def require_password(request: Request) -> None:
+        if not password:
+            raise HTTPException(status_code=503, detail="curation password not configured")
+        header = request.headers.get("authorization", "")
+        candidate = header[len("Bearer "):] if header.startswith("Bearer ") else None
+        if not check_token(candidate, password):
+            raise HTTPException(status_code=401, detail="missing or invalid curation password")
+
+    router = APIRouter()
+
+    @router.get("/curation/", include_in_schema=False)
+    def page() -> FileResponse:
+        return FileResponse(STATIC_DIR / "curation.html", media_type="text/html")
+
+    @router.get("/curation/{asset}", include_in_schema=False)
+    def asset(asset: str) -> FileResponse:
+        if asset not in PAGE_ASSETS:
+            raise HTTPException(status_code=404, detail="not found")
+        return FileResponse(STATIC_DIR / asset, media_type=PAGE_ASSETS[asset])
+
+    @router.get("/curation/api/items", response_model=CurationList, tags=["curation"],
+                dependencies=[Depends(require_password)])
+    def items() -> CurationList:
+        """Every published quote, active or not, newest first."""
+        return CurationList(items=[to_curation_item(i) for i in list_items()])
+
+    @router.post("/curation/api/items/{item_id}/active", response_model=CurationItem, tags=["curation"],
+                 dependencies=[Depends(require_password)])
+    def change(item_id: str, body: ActiveChange) -> CurationItem:
+        """Deactivate (`false`) or re-activate (`true`) one quote."""
+        changed = set_active(item_id, body.active)
+        if changed is None:
+            raise HTTPException(status_code=404, detail="unknown item")
+        return to_curation_item(changed)
+
+    return router
+```
+
+`test_the_page_itself_loads_without_a_password` needs the page file; create
+the minimal page now (completed in C3):
+
+```html
+<!-- # surfaces/quote_wall/static/curation.html -->
+<!DOCTYPE html>
+<html lang="en" data-theme="display">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Curation</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="curation.css">
+  <script type="module" src="curation.js"></script>
+</head>
+<body>
+  <header><h1 id="title"></h1><p id="status" role="status"></p></header>
+  <form id="login">
+    <label for="password" id="password-label"></label>
+    <input id="password" type="password" autocomplete="current-password">
+    <button id="login-button" type="submit"></button>
+    <p id="login-error" role="alert" hidden></p>
+  </form>
+  <ol id="list" hidden></ol>
+</body>
+</html>
+```
+
+- [ ] **Step 4: Run to see it pass**
+
+Run: `python3 -m pytest -q surfaces/quote_wall/tests/test_curation.py`
+Expected: `12 passed`.
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add surfaces/contract/quote_curation.py surfaces/quote_wall/__init__.py surfaces/quote_wall/curation.py surfaces/quote_wall/static/curation.html surfaces/quote_wall/tests/test_curation.py
+git commit -s -m "feat(curation): password-protected list and activation of published quotes"
+```
+
+Mutants killed: curation reachable without password (dependency dropped on the list) -> `test_the_list_needs_a_password`; on the change route -> `test_a_change_needs_a_password`; password compared loosely (prefix/`in`) -> `test_a_wrong_password_is_refused`; unset password treated as "no auth" (fail open) -> `test_without_a_configured_password_everything_is_refused` and `test_an_empty_configured_password_is_no_password`; list filtered to active -> `test_the_list_shows_every_item_including_inactive_ones`; flag inverted -> `test_deactivating_passes_the_item_and_the_flag`; static route serves any file -> `test_only_the_page_assets_are_served`.
+
+### Task C3: the curation page
+
+**Files:**
+- Modify: `surfaces/quote_wall/static/curation.html` (as in C2, unchanged)
+- Create: `surfaces/quote_wall/static/curation.js`, `curation.css`, `curation-texts.js`; generate `surfaces/quote_wall/static/tokens.css` (hotspot)
+- Test: `surfaces/quote_wall/tests/test_curation_chromium.py`
+
+**Interfaces:**
+- Consumes: the API of C2. Page URL `/curation/`; API base: same origin (`/`).
+
+- [ ] **Step 1: Generate the tokens file**
+
+Run: `python -m surfaces.design.build --out-dir surfaces/quote_wall/static`
+Expected: `surfaces/quote_wall/static/tokens.css` exists and starts with the generated marker.
+
+- [ ] **Step 2: Write the failing Chromium test**
+
+```python
+# surfaces/quote_wall/tests/test_curation_chromium.py
+# CoThinker — the curation page in headless Chromium (issue #380)
+"""python3 -m pytest -q surfaces/quote_wall/tests/test_curation_chromium.py"""
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+import pytest
+from fastapi import FastAPI
+
+from surfaces.contract.check import _ServerThread
+from surfaces.quote_wall.curation import create_curation_router
+
+PASSWORD = "correct horse"
+STATIC = Path(__file__).resolve().parents[1] / "static"
+FORBIDDEN = re.compile(
+    r"#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(|font-family:\s*(?!var\()"
+    r"|(?<![\w.-])(?!1px\b)\d*\.?\d+(?:px|rem|em|pt|vh|vw)\b")
+
+
+def literals(css: str) -> list[str]:
+    return [m.group(0) for m in FORBIDDEN.finditer(re.sub(r"/\*.*?\*/", "", css, flags=re.S))]
+
+
+def test_curation_css_uses_tokens_only():
+    assert literals((STATIC / "curation.css").read_text(encoding="utf-8")) == []
+
+
+class Store:
+    def __init__(self):
+        self.items = {f"quote-c-{n}": {"id": f"quote-c-{n}", "kind": "quote", "active": True,
+                                       "published_at": 1765280190000 + n, "changed_at": 1765280190000 + n,
+                                       "payload": {"quote": f"Quote number {n} stays.", "question_id": "q1",
+                                                   "question": "Q?", "crew": "Blue Herons"}} for n in (1, 2)}
+
+    def list_items(self):
+        return sorted(self.items.values(), key=lambda i: -i["published_at"])
+
+    def set_active(self, item_id, active):
+        if item_id not in self.items:
+            return None
+        self.items[item_id] = {**self.items[item_id], "active": active}
+        return self.items[item_id]
+
+
+@pytest.fixture
+def page_and_store():
+    sync_api = pytest.importorskip("playwright.sync_api")
+    store = Store()
+    app = FastAPI()
+    app.include_router(create_curation_router(list_items=store.list_items, set_active=store.set_active,
+                                              password=PASSWORD))
+    server = _ServerThread(app)
+    base = server.start()
+    with sync_api.sync_playwright() as p:
+        try:
+            browser = p.chromium.launch(headless=True)
+        except Exception as exc:  # noqa: BLE001
+            pytest.skip(f"chromium unavailable: {exc}")
+        page = browser.new_page()
+        page.goto(f"{base}/curation/")
+        yield page, store
+        browser.close()
+    server.stop()
+
+
+def login(page, password):
+    page.fill("#password", password)
+    page.click("#login-button")
+
+
+def test_a_wrong_password_shows_the_error_and_no_list(page_and_store):
+    page, _ = page_and_store
+    login(page, "nope")
+    page.wait_for_selector("#login-error:not([hidden])")
+    assert page.is_hidden("#list")
+
+
+def test_the_right_password_lists_the_quotes_newest_first(page_and_store):
+    page, _ = page_and_store
+    login(page, PASSWORD)
+    page.wait_for_selector("#list li")
+    assert page.eval_on_selector_all("#list li", "els => els.map(e => e.dataset.item)") == ["quote-c-2", "quote-c-1"]
+
+
+def test_deactivating_a_row_reaches_the_server_and_marks_the_row(page_and_store):
+    page, store = page_and_store
+    login(page, PASSWORD)
+    page.click('#list li[data-item="quote-c-1"] button')
+    page.wait_for_selector('#list li[data-item="quote-c-1"][data-active="false"]')
+    assert store.items["quote-c-1"]["active"] is False
+```
+
+- [ ] **Step 3: Run to see it fail**
+
+Run: `python3 -m pytest -q surfaces/quote_wall/tests/test_curation_chromium.py`
+Expected: `test_curation_css_uses_tokens_only` FAILS (`FileNotFoundError` for `curation.css`); the browser tests fail (timeouts) or skip without Chromium.
+
+- [ ] **Step 4: Implement**
+
+```js
+// # surfaces/quote_wall/static/curation-texts.js
+// Every string of the curation page (issue #380). An instance replaces the page, not these strings.
+export const TEXT = {
+  title: "Published quotes",
+  passwordLabel: "Staff password",
+  login: "Open",
+  wrongPassword: "Wrong password.",
+  unavailable: "Curation is not available (no password configured on the server).",
+  failed: "Could not reach the server.",
+  deactivate: "Deactivate",
+  activate: "Activate again",
+  inactive: "inactive",
+  empty: "No quotes published yet.",
+};
+```
+
+```js
+// # surfaces/quote_wall/static/curation.js
+// The curation page (issue #380): list every published quote, newest first, and
+// deactivate or re-activate one at a time. API: /curation/api/* with a Bearer password.
+import { TEXT } from "./curation-texts.js";
+
+const KEY = "cothinker-curation-password";
+const REFRESH_MS = 10000;
+const $ = (id) => document.getElementById(id);
+
+function el(tag, text, attrs = {}) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  return node;
+}
+
+async function call(path, options = {}) {
+  const headers = { ...(options.headers || {}), Authorization: `Bearer ${sessionStorage.getItem(KEY) || ""}` };
+  return fetch(`/curation/api/${path}`, { ...options, headers });
+}
+
+function showLogin(message) {
+  $("login").hidden = false;
+  $("list").hidden = true;
+  $("login-error").textContent = message || "";
+  $("login-error").hidden = !message;
+}
+
+function row(item) {
+  const li = el("li", undefined, { "data-item": item.id, "data-active": String(item.active) });
+  li.append(el("blockquote", item.quote));
+  li.append(el("p", `${item.crew} · ${item.question} · ${new Date(item.published_at).toLocaleString()}`,
+    { class: "meta" }));
+  if (!item.active) li.append(el("span", TEXT.inactive, { class: "badge" }));
+  const button = el("button", item.active ? TEXT.deactivate : TEXT.activate, { type: "button" });
+  button.addEventListener("click", () => toggle(item, li));
+  li.append(button);
+  return li;
+}
+
+async function toggle(item, li) {
+  const response = await call(`items/${encodeURIComponent(item.id)}/active`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ active: !item.active }),
+  });
+  if (response.status === 401) return showLogin(TEXT.wrongPassword);
+  if (!response.ok) { $("status").textContent = TEXT.failed; return; }
+  li.replaceWith(row(await response.json()));
+}
+
+async function load() {
+  let response;
+  try { response = await call("items"); } catch { $("status").textContent = TEXT.failed; return; }
+  if (response.status === 401) return showLogin(TEXT.wrongPassword);
+  if (response.status === 503) return showLogin(TEXT.unavailable);
+  if (!response.ok) { $("status").textContent = TEXT.failed; return; }
+  const { items } = await response.json();
+  $("login").hidden = true;
+  $("list").hidden = false;
+  $("list").replaceChildren(...items.map(row));
+  $("status").textContent = items.length ? "" : TEXT.empty;
+}
+
+$("title").textContent = TEXT.title;
+$("password-label").textContent = TEXT.passwordLabel;
+$("login-button").textContent = TEXT.login;
+$("login").addEventListener("submit", (event) => {
+  event.preventDefault();
+  sessionStorage.setItem(KEY, $("password").value);
+  load();
+});
+if (sessionStorage.getItem(KEY)) load();
+setInterval(() => { if (!$("list").hidden) load(); }, REFRESH_MS);
+```
+
+```css
+/* # surfaces/quote_wall/static/curation.css */
+/* Curation page (issue #380): every value from tokens.css (ADR 0023). */
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: var(--ct-space-32);
+  background: var(--ct-surface); color: var(--ct-ink);
+  font-family: var(--ct-font-sans); font-size: var(--ct-size-md);
+}
+h1 { font-size: var(--ct-size-xl); margin: 0 0 var(--ct-space-16); }
+form { display: flex; gap: var(--ct-space-12); align-items: center; flex-wrap: wrap; }
+input, button { font: inherit; padding: var(--ct-space-8) var(--ct-space-12); border-radius: var(--ct-radius-6); }
+input { border: 1px solid var(--ct-rule); background: var(--ct-sheet); color: var(--ct-ink); }
+button { border: 1px solid var(--ct-accent); background: var(--ct-sheet); color: var(--ct-accent); cursor: pointer; }
+#login-error { color: var(--ct-danger); flex-basis: 100%; margin: 0; }
+#status { color: var(--ct-muted); }
+ol { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--ct-space-16); }
+li {
+  background: var(--ct-sheet); border: 1px solid var(--ct-rule); border-radius: var(--ct-radius-8);
+  padding: var(--ct-space-16); display: grid; gap: var(--ct-space-8);
+}
+li[data-active="false"] { color: var(--ct-muted); }
+blockquote { margin: 0; font-size: var(--ct-size-lg); }
+.meta { margin: 0; color: var(--ct-muted); font-size: var(--ct-size-sm); }
+.badge { color: var(--ct-warn); font-size: var(--ct-size-sm); }
+```
+
+- [ ] **Step 5: Run to see it pass**
+
+Run: `python3 -m pytest -q surfaces/quote_wall/tests/test_curation_chromium.py surfaces/design/tests/test_no_hardcoded_colors.py`
+Expected: no `failed` (`4 passed` for the curation file with Chromium; with no Chromium the three browser tests skip and the CSS test passes).
+
+- [ ] **Step 6: Commit**
+
+```bash
+git add surfaces/quote_wall/static/curation.js surfaces/quote_wall/static/curation.css surfaces/quote_wall/static/curation-texts.js surfaces/quote_wall/static/tokens.css surfaces/quote_wall/tests/test_curation_chromium.py
+git commit -s -m "feat(curation): the staff page, look from tokens only"
+```
+
+Mutants killed: page shows the list after a 401 -> `test_a_wrong_password_shows_the_error_and_no_list`; toggle not sent / row not refreshed -> `test_deactivating_a_row_reaches_the_server_and_marks_the_row`; colour or size literal in CSS -> `test_curation_css_uses_tokens_only`.
+
+### Task C4: `release` in items mode (after B is merged)
+
+**Files:**
+- Modify: `blocks/release/__init__.py` (full new content below), `blocks/release/README.md`
+- Test: `blocks/release/tests/test_release_items.py` (append)
+
+**Interfaces:**
+- Consumes: `shared.results_store.ResultsStore` (B1); `build_item`, `with_active` (C1).
+- Produces: `ITEM_INTENT_ID = "release:item"`; items-mode behaviour of S§4.1 (`published`, `active_changed` outputs; `release:item:<id>` artefact intents).
+
+- [ ] **Step 1: Rebase onto newest `origin/main`** (B must be there): `git fetch origin`, `git rebase origin/main`, then `python3 -c "from shared.results_store import ResultsStore"` must succeed.
+
+- [ ] **Step 2: Write the failing tests**
+
+```python
+# blocks/release/tests/test_release_items.py (append)
+import pytest
+
+from blocks.release import ITEM_INTENT_ID, ReleaseBlock
+from shared.blocks import BlockContext, BlockError
+from shared.modules import CoreEvent, StateStore
+from shared.results_store import ResultsStore
+
+
+def items_block(tmp_path, **extra):
+    emitted = []
+    ctx = BlockContext(instance=None, session_dir=tmp_path, state=StateStore(tmp_path / ".blocks" / "release"),
+                       agent=None, llm=None, language="en", clock=lambda: 1765280190.0,
+                       emit=emitted.append, artefact=lambda n, t: None)
+    block = ReleaseBlock()
+    block.start(ctx, {"mode": "items", "store": str(tmp_path / "results.sqlite3"), **extra})
+    return block, emitted, ResultsStore(tmp_path / "results.sqlite3")
+
+
+def picked(cid="c-1", sender="quote-pick"):
+    return CoreEvent("block_output", {"from": sender, "quote_picked": {
+        "contribution_id": cid, "question_id": "q1", "question": "Q?", "crew": "Blue Herons",
+        "quote": "The lake should stay open for everyone.", "span": {"start": 38, "end": 77},
+        "sentences": [1, 1], "words": 7, "source": "model"}})
+
+
+def curation(kind, item="quote-c-1"):
+    return CoreEvent("action", {"intent_id": ITEM_INTENT_ID, "kind": kind, "person": "curation",
+                                "payload": {"item": item}, "at": 1765280200.0})
+
+
+def test_a_picked_quote_is_published_at_once(tmp_path):
+    block, _, store = items_block(tmp_path)
+    block.on_event(picked())
+    assert store.get("quote-c-1")["active"] is True
+
+
+def test_the_published_item_carries_quote_crew_and_question(tmp_path):
+    block, _, store = items_block(tmp_path)
+    block.on_event(picked())
+    p = store.get("quote-c-1")["payload"]
+    assert (p["quote"], p["crew"], p["question_id"], p["language"]) == (
+        "The lake should stay open for everyone.", "Blue Herons", "q1", "en")
+
+
+def test_publishing_emits_the_item_intent(tmp_path):
+    block, emitted, _ = items_block(tmp_path)
+    block.on_event(picked())
+    assert (emitted[-1].id, emitted[-1].kind, emitted[-1].payload["item"]["active"]) == (
+        "release:item:quote-c-1", "artefact", True)
+
+
+def test_a_quote_from_another_block_is_not_published(tmp_path):
+    block, _, store = items_block(tmp_path)
+    block.on_event(picked(sender="someone-else"))
+    assert store.items() == []
+
+
+def test_a_reject_action_deactivates_the_item(tmp_path):
+    block, _, store = items_block(tmp_path)
+    block.on_event(picked())
+    block.on_event(curation("reject"))
+    assert store.get("quote-c-1")["active"] is False
+
+
+def test_deactivation_is_pushed_as_an_intent(tmp_path):
+    block, emitted, _ = items_block(tmp_path)
+    block.on_event(picked())
+    block.on_event(curation("reject"))
+    assert (emitted[-1].id, emitted[-1].payload["item"]["active"]) == ("release:item:quote-c-1", False)
+
+
+def test_an_accept_action_reactivates_the_item(tmp_path):
+    block, _, store = items_block(tmp_path)
+    block.on_event(picked())
+    block.on_event(curation("reject"))
+    block.on_event(curation("accept"))
+    assert store.get("quote-c-1")["active"] is True
+
+
+def test_an_action_on_an_unknown_item_does_nothing(tmp_path):
+    block, emitted, _ = items_block(tmp_path)
+    assert block.on_event(curation("reject", item="nope")) == () and emitted == []
+
+
+def test_items_mode_needs_a_store(tmp_path):
+    ctx = BlockContext(instance=None, session_dir=tmp_path, state=StateStore(tmp_path / "s"), agent=None,
+                       llm=None, language="en", clock=lambda: 0.0, emit=lambda i: None, artefact=lambda n, t: None)
+    with pytest.raises(BlockError):
+        ReleaseBlock().start(ctx, {"mode": "items"})
+
+
+def test_an_unknown_mode_is_refused(tmp_path):
+    ctx = BlockContext(instance=None, session_dir=tmp_path, state=StateStore(tmp_path / "s"), agent=None,
+                       llm=None, language="en", clock=lambda: 0.0, emit=lambda i: None, artefact=lambda n, t: None)
+    with pytest.raises(BlockError):
+        ReleaseBlock().start(ctx, {"mode": "queue"})
+```
+
+- [ ] **Step 3: Run to see it fail**
+
+Run: `python3 -m pytest -q blocks/release/tests/test_release_items.py`
+Expected: `ImportError: cannot import name 'ITEM_INTENT_ID'`.
+
+- [ ] **Step 4: Implement** (full new `blocks/release/__init__.py`; the tables-mode code is the existing code, moved into `_on_table_event` unchanged)
+
+```python
+# blocks/release/__init__.py
+# CoThinker — blocks/release/: publish a session's results to guests
+# (issue #102; published items: issue #380, ADR 0034)
+# Copyright (C) 2026 Birk Schmithuesen
+#
+# This program is free software: you can redistribute it and/or modify it
+# under the terms of the GNU Affero General Public License, version 3.
+# It is provided WITHOUT ANY WARRANTY. See LICENSE.
+"""The release block (issue #102, issue #111 follow-up; issue #380).
+
+Mode `tables` (the default, unchanged): only an `action` event naming
+`RELEASE_INTENT_ID` (the operator's own gesture, `kind` `"accept"` to release
+or `"reject"` to withdraw) builds and publishes a per-table release
+(`blocks.release.logic`); without a configured `target` the action is a
+no-op. One record per table, one `ViewIntent` `release:{table}` each.
+
+Mode `items` (ADR 0034, post-moderation): every `quote_picked` output of the
+block named by `publish_from` (default `quote-pick`) is published at once as
+a published item, kept in the results store at config `store` (a path the
+host injects, never instance content). An `action` on `ITEM_INTENT_ID`
+re-activates (`accept`) or deactivates (`reject`) the item named in
+`payload.item`. Every change emits `ViewIntent` `release:item:<id>`
+(kind `artefact`, payload `{"item": ...}`) and returns `published` or
+`active_changed`.
+
+A surface never imports this package; it reads only the payload shapes
+documented here.
+"""
+from __future__ import annotations
+
+from typing import Mapping, Optional, Sequence
+
+from shared.blocks import BLOCK_API_VERSION, BlockContext, BlockError
+from shared.modules import CoreEvent
+from shared.results_store import ResultsStore
+from shared.surface import ViewIntent
+
+from .logic import build_item, build_release, build_withdrawal
+
+RELEASE_INTENT_ID = "release:control"
+ITEM_INTENT_ID = "release:item"
+MODES = ("tables", "items")
+
+
+class ReleaseBlock:
+    id = "release"
+    api_version = BLOCK_API_VERSION
+
+    def __init__(self) -> None:
+        self._ctx: Optional[BlockContext] = None
+        self._target: Optional[str] = None
+        self._released: dict[str, dict] = {}
+        self._mode = "tables"
+        self._store: Optional[ResultsStore] = None
+        self._publish_from = "quote-pick"
+
+    def start(self, ctx: BlockContext, config: Mapping[str, object]) -> None:
+        self._ctx = ctx
+        self._target = config.get("target")
+        self._mode = str(config.get("mode", "tables"))
+        if self._mode not in MODES:
+            raise BlockError(f"release: unknown mode {self._mode!r}")
+        if self._mode == "items":
+            if not config.get("store"):
+                raise BlockError("release: mode 'items' needs a `store` path")
+            self._store = ResultsStore(config["store"])
+            self._publish_from = str(config.get("publish_from", "quote-pick"))
+
+    def on_event(self, ev: CoreEvent) -> Sequence[CoreEvent]:
+        if self._mode == "items":
+            return self._on_item_event(ev)
+        return self._on_table_event(ev)
+
+    def stop(self) -> None:
+        pass
+
+    # -- mode items (ADR 0034) ---------------------------------------------
+    def _now_ms(self) -> int:
+        return int(self._ctx.clock() * 1000)
+
+    def _on_item_event(self, ev: CoreEvent) -> Sequence[CoreEvent]:
+        if ev.kind == "block_output" and ev.payload.get("from") == self._publish_from:
+            q = ev.payload.get("quote_picked")
+            if not isinstance(q, Mapping):
+                return ()
+            item = build_item(item_id=f"quote-{q['contribution_id']}", kind="quote", at_ms=self._now_ms(),
+                              payload={"quote": q["quote"], "question_id": q["question_id"],
+                                       "question": q.get("question") or "", "crew": q.get("crew") or "",
+                                       "contribution_id": q["contribution_id"], "span": q.get("span"),
+                                       "language": self._ctx.language})
+            return self._changed("published", self._store.publish(item))
+        if ev.kind == "action" and ev.payload.get("intent_id") == ITEM_INTENT_ID \
+                and ev.payload.get("kind") in ("accept", "reject"):
+            item_id = (ev.payload.get("payload") or {}).get("item")
+            if not isinstance(item_id, str):
+                return ()
+            changed = self._store.set_active(item_id, ev.payload["kind"] == "accept", self._now_ms())
+            return self._changed("active_changed", changed) if changed is not None else ()
+        return ()
+
+    def _changed(self, key: str, item: dict) -> Sequence[CoreEvent]:
+        self._ctx.emit(ViewIntent(id=f"release:item:{item['id']}", block=self.id, kind="artefact",
+                                  audience="room", payload={"item": item}))
+        return (CoreEvent("block_output", {"from": self.id, key: item}),)
+
+    # -- mode tables (issue #102, unchanged) -------------------------------
+    def _on_table_event(self, ev: CoreEvent) -> Sequence[CoreEvent]:
+        if ev.kind != "action" or ev.payload.get("intent_id") != RELEASE_INTENT_ID:
+            return ()
+        if not self._target:
+            return ()
+        at_ms = self._now_ms()
+        kind = ev.payload.get("kind")
+        payload = ev.payload.get("payload") or {}
+        table = payload.get("table")
+        if kind == "accept":
+            released = build_release(
+                version=payload.get("version"), quote=payload.get("quote"),
+                prologue=payload.get("prologue"), table=table,
+                poster=payload.get("poster"), at_ms=at_ms)
+        elif kind == "reject" and table in self._released:
+            released = build_withdrawal(self._released[table], at_ms)
+        else:
+            return ()
+        self._released[table] = released
+        self._ctx.emit(ViewIntent(
+            id=f"release:{table}", block=self.id, kind="artefact", audience="room",
+            payload={"target": self._target, "released": released}))
+        return (CoreEvent("block_output", {"from": self.id, "released": released}),)
+
+
+def make_block() -> ReleaseBlock:
+    return ReleaseBlock()
+```
+
+README: replace the "What it does" paragraph and the "API / entry points"
+line with:
+
+```markdown
+# blocks/release/README.md (replace: the two sections "What it does" and "API / entry points")
+## What it does
+
+Publishes results. Mode `tables` (default): the operator releases or withdraws one table's result; reaching the goodbye cue never releases anything by itself. Mode `items` (ADR 0034, post-moderation): every picked quote is published at once as a published item with an active flag, kept in the per-instance results store; staff deactivate or re-activate items one at a time.
+
+## API / entry points
+
+Block class exported from `__init__.py`, following the block contract in `shared/blocks.py`; logic in `logic.py`. Tables mode consumes the `release:control` action. Items mode: config `mode = "items"`, `store` (path, injected by the host), `publish_from` (default `quote-pick`); consumes `block_output.quote_picked` and the `release:item` action (`accept`/`reject`, `payload.item`); emits `release:item:<id>` artefact intents and returns `published` / `active_changed`.
+```
+
+and add `[0034](../../docs/adr/0034-published-items-post-moderation.md) (published items, post-moderation)` to "Governing ADR".
+
+- [ ] **Step 5: Run to see it pass**
+
+Run: `python3 -m pytest -q blocks/release surfaces/guest_view tests/test_inscribe_workshop_format.py`
+Expected: no `failed`; `blocks/release` shows `20 passed`.
+
+- [ ] **Step 6: Full suite, commit**
+
+Run: `python3 -m pytest -q`
+Expected: no `failed`.
+
+```bash
+git add blocks/release
+git commit -s -m "feat(release): items mode -- publish picked quotes at once, toggle them per item"
+```
+
+Mutants killed: pre-approval (item published inactive) -> `test_a_picked_quote_is_published_at_once`; deactivation not propagated to the wall (no intent on toggle) -> `test_deactivation_is_pushed_as_an_intent`; flag inverted -> `test_a_reject_action_deactivates_the_item`; one-way toggle -> `test_an_accept_action_reactivates_the_item`; any sender publishes -> `test_a_quote_from_another_block_is_not_published`; missing store silently ignored -> `test_items_mode_needs_a_store`; tables mode broken -> existing `blocks/release/tests/test_release.py` goldens.
 
 <!-- PLAN-CONTINUES -->
