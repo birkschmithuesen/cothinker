@@ -84,6 +84,14 @@ def test_fallback_breaks_a_length_tie_by_the_earlier_unit():
     assert fallback(text).start == 0
 
 
+def test_fallback_keeps_a_five_word_unit():
+    assert fallback(words(5)).text == words(5)
+
+
+def test_fallback_keeps_a_twenty_five_word_unit():
+    assert fallback(words(25)).text == words(25)
+
+
 def test_fallback_without_any_unit_in_bounds_is_none():
     assert fallback(words(3)) is None
 
