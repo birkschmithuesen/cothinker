@@ -478,6 +478,16 @@ def test_unrenderable_kind_logged_once():
     assert shown.floor_seats() == {}
 
 
+def test_every_provenance_row_matches_its_file():
+    provenance = tomllib.loads((SURFACE / "PROVENANCE.toml").read_text(encoding="utf-8"))
+    for row in provenance["file"]:
+        path = REPO / row["path"]
+        # mutant killed: a ported file changed without its provenance row
+        assert path.is_file(), row["path"]
+        assert row["sha256"] == hashlib.sha256(path.read_bytes()).hexdigest(), row["path"]
+        assert row["reviewed"] is True and row["note"].strip(), row["path"]
+
+
 def test_static_files_listed_and_clean(tmp_path):
     provenance = tomllib.loads((SURFACE / "PROVENANCE.toml").read_text(encoding="utf-8"))
     rows = {row["path"]: row for row in provenance["file"]
