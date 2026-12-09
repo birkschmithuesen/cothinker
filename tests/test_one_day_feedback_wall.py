@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from shared.surface import ViewIntent
-from surfaces.external_display import layout as lay
 from surfaces.external_display.layout import default_layout
 from surfaces.external_display.render import WallState, keyword_slug
 
@@ -39,44 +38,40 @@ def test_terms_links_across_tables_and_posters():
     fw = state["feedback_wall"]
     assert fw["active"] is True and fw["version"] == 1 and fw["contrasts"] == []
     terms = {t["id"]: t for t in fw["terms"]}
-    assert set(terms) == {"f01_lantern", "f01_bridge", "f02_lantern", "f02_harbour", "f03_bridge"}
-    assert terms["f01_lantern"]["label"] == "Lantern" and terms["f01_lantern"]["weight"] == 2
-    assert terms["f02_harbour"]["weight"] == 1 and terms["f02_harbour"]["table"] == "02"
+    assert set(terms) == {"f_lantern", "f_bridge", "f_harbour"}
+    assert terms["f_lantern"]["label"] == "Lantern" and terms["f_lantern"]["weight"] == 2
+    assert terms["f_harbour"]["weight"] == 1 and terms["f_harbour"]["table"] == "02"
+    assert terms["f_bridge"]["tables"] == ["01", "03"]
     assert all(set(t["pos"]) == {"u", "v"} for t in fw["terms"])
-    assert fw["links"] == [{"a": "f01_bridge", "b": "f03_bridge"},
-                           {"a": "f01_lantern", "b": "f02_lantern"}]
+    assert fw["links"] == []     # similarity links stay a gate (G8)
     assert [p["table"] for p in fw["posters"]] == ["01"]
     assert fw["posters"][0]["src"] == "/wall/poster/01?v=1"
     assert all("persons" not in g and "poster" not in g for g in state["groups"])
 
 
-def test_links_never_join_one_table_and_respect_the_cap():
+def test_one_keyword_at_many_tables_is_one_node_with_no_links():
     many = {f"{n:02d}": ["lantern"] for n in range(1, 6)}
     wall = WallState(default_layout())
     fw = wall.update(_feedback_tables(many, posters=()), now_ms=1)["feedback_wall"]
-    tables = {t["id"]: t["table"] for t in fw["terms"]}
-    assert fw["links"] and all(tables[ln["a"]] != tables[ln["b"]] for ln in fw["links"])
-    deg: dict = {}
-    for ln in fw["links"]:
-        for end in (ln["a"], ln["b"]):
-            deg[end] = deg.get(end, 0) + 1
-    assert max(deg.values()) <= lay.SIM_EDGES_PER_TERM
+    assert [(t["id"], t["weight"]) for t in fw["terms"]] == [("f_lantern", 5)]
+    assert fw["links"] == []
 
 
 def test_group_themes_carry_over_by_matching_words():
     wall = WallState(default_layout())
     work = [_vi("terms:01", "artefact", {"terms": [{"term": "lantern", "persons": ["P1"]},
-                                                   {"term": "river", "persons": ["P1"]}]}),
+                                                   {"term": "river", "persons": ["P1"]},
+                                                   {"term": "map", "persons": ["P1"]}]}),
             _vi("table:01", "status", {"sort": True}),
             _vi("themes:01", "graph", {"themes": [{"id": "01-t1", "name": "Light",
-                                                   "term_ids": ["lantern", "river"]}],
+                                                   "term_ids": ["lantern", "river", "map"]}],
                                        "contrasts": []})]
     wall.update(work, now_ms=1)
     feedback = [i for i in work if i.id != "table:01"] + _feedback_tables(
-        {"01": ["lantern"], "02": ["Lantern", "map"]}, posters=())
+        {"01": ["lantern", "river"], "02": ["Lantern", "map"]}, posters=())
     fw = wall.update(feedback, now_ms=2)["feedback_wall"]
     assert fw["themes"] == [{"id": "fb-01-t1", "name": "Light",
-                             "term_ids": ["f01_lantern", "f02_lantern"],
+                             "term_ids": ["f_lantern", "f_river", "f_map"],
                              "pos": fw["themes"][0]["pos"]}]
 
 

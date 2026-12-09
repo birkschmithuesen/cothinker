@@ -122,6 +122,8 @@ def _dict(value) -> dict:
 
 
 FEEDBACK_SLUG_RE = re.compile(r"[\W_]+")
+FEEDBACK_LABEL_MAX = 80          # a feedback term's label is cut here, as before
+FEEDBACK_THEME_MIN_TERMS = 3     # no heading for fewer terms, as before
 
 
 def keyword_slug(word: str) -> str:
@@ -821,34 +823,21 @@ class WallState:
         terms, a link between the same keyword at two different tables (at most
         `SIM_EDGES_PER_TERM` per term), the groups' themes carried over by matching words,
         and every finished table's poster frozen in place. No group and no person node."""
-        entries: list[tuple[str, str, str]] = []
+        labels: dict[str, str] = {}
         tables_of: dict[str, set] = {}
         for nn in tables:
             words = _dict(feedback_in.get(nn)).get("keywords")
-            seen: set = set()
             for word in words if isinstance(words, list) else []:
+                if not isinstance(word, str) or PLACEHOLDER_RE.search(word):
+                    continue
                 slug = keyword_slug(word)
-                if not slug or slug in seen:
+                if not slug:
                     continue
-                seen.add(slug)
-                entries.append((nn, slug, word.strip()))
+                labels.setdefault(slug, word.strip()[:FEEDBACK_LABEL_MAX])
                 tables_of.setdefault(slug, set()).add(nn)
-        terms = [{"id": f"f{nn}_{slug}", "label": label, "weight": len(tables_of[slug]),
-                  "table": nn} for nn, slug, label in entries]
-        links: list[dict] = []
-        degree: dict[str, int] = {}
-        cap = lay.SIM_EDGES_PER_TERM
-        for i, (a_nn, a_slug, _a) in enumerate(entries):
-            for b_nn, b_slug, _b in entries[i + 1:]:
-                a, b = f"f{a_nn}_{a_slug}", f"f{b_nn}_{b_slug}"
-                # a_nn == b_nn is a guard: slugs are de-duplicated per table, so it never fires today
-                if a_slug != b_slug or a_nn == b_nn:
-                    continue
-                if degree.get(a, 0) >= cap or degree.get(b, 0) >= cap:
-                    continue
-                links.append({"a": a, "b": b})
-                degree[a], degree[b] = degree.get(a, 0) + 1, degree.get(b, 0) + 1
-        links.sort(key=lambda ln: (ln["a"], ln["b"]))
+        terms = [{"id": f"f_{slug}", "label": labels[slug], "weight": len(tables_of[slug]),
+                  "table": min(tables_of[slug]), "tables": sorted(tables_of[slug])} for slug in labels]
+        links: list[dict] = []      # similarity links need data the intents do not carry (gate G8)
         placed: set = set()
         themes: list[dict] = []
         for nn in tables:
@@ -856,12 +845,12 @@ class WallState:
                 slugs = {keyword_slug(self.terms[t].label) for t in th["term_ids"] if t in self.terms}
                 ids = [t["id"] for t in terms
                        if keyword_slug(t["label"]) in slugs and t["id"] not in placed]
-                if ids:
+                if len(ids) >= FEEDBACK_THEME_MIN_TERMS:
                     placed.update(ids)
                     themes.append({"id": f"fb-{th['id']}", "name": th["name"], "term_ids": ids})
         posters = [dict(view, table=nn) for nn in tables if nn in posters_in
                    for view in [poster_view(nn, posters_in[nn])] if view is not None]
-        group_us = [(angles.get(p["table"], 0.0) % 360.0) / 360.0 for p in posters]
+        group_us = [(angles.get(nn, 0.0) % 360.0) / 360.0 for nn in tables]
         sig = json.dumps([[(t["id"], t["label"], t["weight"]) for t in terms], themes, group_us],
                          sort_keys=True)
         if sig != self._fb_sig:
