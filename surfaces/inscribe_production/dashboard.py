@@ -83,6 +83,12 @@ def _clock_text(at: float | None) -> str:
     return time.strftime("%H:%M", time.localtime(at)) if at is not None else ""
 
 
+def _date_time_text(at: float | None, fmt: str) -> str:
+    """Date and time in the language's `[*.monitor] date_time` format; the
+    original build's monitor showed both everywhere it showed a time."""
+    return time.strftime(fmt, time.localtime(at)) if at is not None else ""
+
+
 def _css() -> str:
     return ((PACKAGE / "tokens.css").read_text(encoding="utf-8") + "\n/* monitor.css */\n"
             + (PACKAGE / "monitor.css").read_text(encoding="utf-8"))
@@ -126,12 +132,12 @@ def _card(p: GroupProgress, text: Mapping[str, str], workbench: Mapping[str, str
                                    questions=len(p.questions))
     changes = "".join(
         "<li>" + e(text["phase_change"].format_map({
-            "time": _clock_text(c["at"]), "from": c["from"] or "", "to": c["to"],
+            "time": _date_time_text(c["at"], text["date_time"]), "from": c["from"] or "", "to": c["to"],
             "cause": c["cause"] or ""})) + "</li>"
         for c in p.phase_changes)
     calls = "".join(
         "<li>" + e(text["tool_ok" if c["ok"] else "tool_failed"].format(
-            time=_clock_text(c["at"]), tool=c["tool"], block=c["block"])) + "</li>"
+            time=_date_time_text(c["at"], text["date_time"]), tool=c["tool"], block=c["block"])) + "</li>"
         for c in p.tool_calls)
     log = (f'<details class="monitor-log"><summary>{e(text["log"])}</summary>'
            f'<p class="monitor-counts">{e(counts)}</p>'
@@ -149,7 +155,7 @@ def _bots(progresses: Sequence[GroupProgress], text: Mapping[str, str]) -> str:
     rows = "".join(
         f"<tr><td>{e(p.group_id)}</td><td>{e(p.bot['role'])}</td>"
         f"<td>{e(p.bot['model'] or text['no_model'])}</td>"
-        f"<td>{e(_clock_text(p.bot['last_change']))}</td></tr>" for p in progresses)
+        f"<td>{e(_date_time_text(p.bot['last_change'], text['date_time']))}</td></tr>" for p in progresses)
     return (f'<details class="monitor-bots"><summary>{e(text["bots"])}</summary>'
             f"<table><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table></details>")
 
@@ -256,8 +262,9 @@ def create_app(host: SessionHost, *, operator_language: str | None = None,
     @app.get("/dashboard/{token}", response_class=HTMLResponse)
     def dashboard(token: str):
         require_operator(token)
+        text = words()
         progresses = [progress.group_progress(g, language) for g in host.groups()]
-        return html_response(monitor_html(progresses, words(), _clock_text(clock()),
+        return html_response(monitor_html(progresses, text, _date_time_text(clock(), text["date_time"]),
                                           language=language, ticker_href=f"/dashboard/{token}/ticker"))
 
     @app.get("/dashboard/{token}/ticker", response_class=HTMLResponse)

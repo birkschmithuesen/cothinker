@@ -257,6 +257,7 @@ no_groups = "Noch keine Gruppe gestartet."
 ticker_heading = "Regie-Ticker"
 ticker_empty = "Noch keine Einträge."
 index = "Der Monitor liegt unter seinem eigenen Token."
+date_time = "%d.%m.%Y %H:%M"
 
 [en.chat]
 title = "Chat with the theatre bot"
@@ -501,3 +502,4 @@ no_groups = "No group has started yet."
 ticker_heading = "Director's ticker"
 ticker_empty = "No entries yet."
 index = "The operator monitor is at its own token."
+date_time = "%Y-%m-%d %H:%M"

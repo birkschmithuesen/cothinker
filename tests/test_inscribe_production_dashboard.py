@@ -112,7 +112,7 @@ def test_monitor_shows_as_of_from_the_clock(tmp_path):
     host = _host(tmp_path)
     fixed = time.mktime((2026, 12, 7, 14, 5, 0, 0, 0, -1))
     body = TestClient(dashboard.create_app(host, clock=lambda: fixed)).get(f"/dashboard/{OPERATOR_TOKEN}").text
-    assert "As of 14:05" in body
+    assert "As of 2026-12-07 14:05" in body
 
 
 def test_ticker_is_newest_first_and_operator_only(tmp_path):
