@@ -33,11 +33,14 @@ def purge(data_dir: Path) -> int:
 
 async def retention_loop(data_dir: Path, delete_after: Optional[date], *,
                          today: Callable[[], date], on_purged: Callable[[], None],
+                         before_purge: Optional[Callable[[], None]] = None,
                          interval_s: float = 600.0,
                          sleep: Callable[[float], Awaitable[None]] = asyncio.sleep) -> None:
     if delete_after is None:
         return
     while not is_due(delete_after, today()):
         await sleep(interval_s)
+    if before_purge is not None:
+        before_purge()
     purge(Path(data_dir))
     on_purged()
