@@ -2734,7 +2734,7 @@ Expected: all passed, skips only for the optional backends.
 - [ ] **Step 3: Publish check**
 
 Run: `python3 tools/publish_check.py`
-Expected: exit code 0, no finding. The check scans `git log --all`. In a shared clone that carries unrelated local refs, it can also report hits from those refs. In that case, run it against a single-branch clone of this branch (`git clone --single-branch --branch <branch> . <scratch dir>`, then `python3 tools/publish_check.py --repo <scratch dir>`). That clone must report `CLEAN`.
+Expected: exit code 0, no finding. The check scans `git log --all`. In a shared clone that carries unrelated local refs, it can also report hits from those refs. In that case, run it against a single-branch clone of this branch (`git clone --no-tags --single-branch --branch <branch> . <scratch dir>`, then `python3 tools/publish_check.py --repo <scratch dir>`). That clone must report `CLEAN`. Without `--no-tags` the clone still carries the shared clone's unrelated tags and reports DIRTY (measured on this plan's branch: DIRTY with tags, `CLEAN: 0 hits, 2 lists` with `--no-tags`).
 
 - [ ] **Step 4: Hygiene grep** over this issue's documents
 
