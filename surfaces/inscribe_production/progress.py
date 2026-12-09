@@ -91,8 +91,16 @@ def question_list(intents: Sequence[ViewIntent]) -> dict | None:
 
 
 def questions_of(intents: Sequence[ViewIntent]) -> list[str]:
-    listing = question_list(intents)
-    return [r["text"] for g in listing["groups"] for r in g["rows"]] if listing else []
+    """Every question row that was not rejected (the Workbench's rule; the monitor
+    uses `question_list`, which also hides open rows while sorting)."""
+    listing = _by_id(intents, QUESTIONS)
+    out: list[str] = []
+    for group in _payload(listing).get("groups") or [] if listing else []:
+        for row in group.get("rows") or [] if isinstance(group, Mapping) else []:
+            if (isinstance(row, Mapping) and row.get("state") != "rejected"
+                    and isinstance(row.get("text"), str)):
+                out.append(row["text"])
+    return out
 
 
 def term_details_of(intents: Sequence[ViewIntent]) -> list[dict]:
@@ -338,7 +346,7 @@ def group_progress(group, language: str = "en", now: float | None = None) -> Gro
     return GroupProgress(
         group_id=group.group_id, number=[p.id for p in phases].index(current.id) + 1,
         total=len(phases), phase_name=_title(current.titles, language),
-        interviews=interviews_of(intents), terms=terms_of(intents), questions=questions_of(intents),
+        interviews=interviews_of(intents), terms=terms_of(intents), questions=[r["text"] for g in listing["groups"] for r in g["rows"]],
         phase_changes=changes, tool_calls=calls,
         bot={"role": AGENT_ROLE, "model": _model(group),
              "last_change": changes[0]["at"] if changes else None},

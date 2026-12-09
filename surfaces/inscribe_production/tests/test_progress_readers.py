@@ -45,9 +45,16 @@ def test_questions_keep_order_and_drop_rejected_rows():
     assert progress.questions_of([intent]) == ["Who opens?", "When?"]
 
 
-def test_questions_while_sorting_are_only_the_kept_rows():
+def test_questions_while_sorting_the_workbench_still_lists_open_rows():
     intent = _questions([("Who opens?", "accepted"), ("Why?", "rejected"), ("When?", "open")])
-    assert progress.questions_of([intent]) == ["Who opens?"]
+    assert progress.questions_of([intent]) == ["Who opens?", "When?"]
+
+
+def test_the_monitor_question_list_hides_open_rows_while_sorting():
+    intent = _questions([("Who opens?", "accepted"), ("Why?", "rejected"), ("When?", "open")])
+    listing = progress.question_list([intent])
+    assert listing["sorting"] is True
+    assert [r["text"] for g in listing["groups"] for r in g["rows"]] == ["Who opens?"]
 
 
 def test_interviews_read_the_list_and_the_older_single_shape():
