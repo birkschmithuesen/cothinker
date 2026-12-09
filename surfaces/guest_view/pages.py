@@ -101,3 +101,99 @@ def render_results_page(entries: list[dict], s: dict, language: str) -> str:
 </body>
 </html>
 '''
+
+
+def wrap_verbatim(text: str, ranges) -> str:
+    valid = []
+    for r in ranges or []:
+        if isinstance(r, list) and len(r) == 2 and all(isinstance(x, int) and not isinstance(x, bool) for x in r):
+            a, b = r
+            if 0 <= a < b <= len(text):
+                valid.append((a, b))
+    valid.sort()
+    accepted, last_end = [], -1
+    for a, b in valid:
+        if a >= last_end:
+            accepted.append((a, b))
+            last_end = b
+    out, pos = [], 0
+    for a, b in accepted:
+        out.append(html.escape(text[pos:a]))
+        out.append('<span class="app-verbatim">' + html.escape(text[a:b]) + "</span>")
+        pos = b
+    out.append(html.escape(text[pos:]))
+    return "".join(out)
+
+
+def render_entry(entry: dict, s: dict, page_language: str, link_prefix: str, img_src: str | None) -> str:
+    nn = entry["table"]
+    lang = html.escape(entry.get("language") or page_language)
+    table_label = html.escape(s["table"].format(nn=nn))
+    poster = entry.get("poster")
+    parts = [f'<article class="app-entry" id="tisch-{nn}" data-table="{nn}" lang="{lang}">',
+             '  <figure class="app-poster">']
+    if poster:
+        alt = html.escape(poster.get("title") or s["table"].format(nn=nn))
+        parts.append(f'    <img class="app-poster-img" src="{html.escape(img_src)}" alt="{alt}" loading="lazy">')
+    else:
+        pending = html.escape(s["poster_pending"])
+        parts.append(f'    <div class="app-poster-placeholder" role="img" aria-label="{pending}"></div>')
+    parts.append("  </figure>")
+    cap = [f'<span class="app-card-table">{table_label}</span>']
+    if poster and poster.get("title"):
+        cap.append(f'<span class="app-card-title">{html.escape(poster["title"])}</span>')
+    parts.append(f'  <figcaption class="app-card-cap">{"".join(cap)}</figcaption>')
+    parts.append('  <div class="app-story">')
+    parts.append(f'    <p class="app-story-kicker">{table_label}</p>')
+    parts.append(f'    <h2 class="app-story-heading">{html.escape(s["story_heading"])}</h2>')
+    parts.append(f'    <p class="app-narration">{wrap_verbatim(entry["narration"], None)}</p>')
+    for ln in entry["lines"]:
+        parts.append(f'    <p class="app-line"><span class="app-role">{html.escape(ln["role"])}:</span> '
+                     f'{wrap_verbatim(ln["text"], ln.get("verbatim"))}</p>')
+    parts.append(f'    <p class="app-ending">{wrap_verbatim(entry["ending"], None)}</p>')
+    parts.append(f'    <p class="app-actions"><a href="{link_prefix}{nn}.txt" download>{html.escape(s["save"])}</a></p>')
+    parts.append(f'    <button type="button" class="app-back" data-action="back">{html.escape(s["back"])}</button>')
+    parts.append("  </div>")
+    parts.append("</article>")
+    return "\n".join(parts)
+
+
+def render_results_prologue_page(entry: dict, s: dict, language: str) -> str:
+    nn = entry["table"]
+    article = render_entry(entry, s, language, link_prefix="../", img_src=_img(entry, "../../"))
+    title = results_title(entry, s)
+    poster = entry.get("poster")
+    cls = " rg-titled" if poster and poster.get("titled") else ""
+    back = html.escape(s["results_back"])
+    head = results_head(f'{title} – {s["results_title"]}', language, "../../")
+    return f'''{head}
+<body class="rg-prologue{cls}">
+<nav class="rg-top"><a class="rg-back" href="../../#t-{nn}">← {back}</a>
+<a class="rg-back rg-graph-link" href="graph/">{html.escape(s["results_graph"])} →</a></nav>
+<header class="rg-pheader">
+<p class="rg-kicker">{html.escape(s["table"].format(nn=nn))} · {html.escape(s["story_heading"])}</p>
+<h1 class="rg-ptitle">{html.escape(title)}</h1>
+</header>
+<main id="entries" data-mode="single">
+{article}
+</main>
+<nav class="rg-bottom"><a class="rg-back" href="../../#t-{nn}">← {back}</a></nav>
+<footer class="rg-footer"><p>{html.escape(s["results_footer"])}</p></footer>
+</body>
+</html>
+'''
+
+
+def render_text(entry: dict, s: dict) -> str:
+    nn = entry["table"]
+    parts = [s["txt_heading"].format(nn=nn), "", entry["narration"], ""]
+    parts.extend(f'{ln["role"]}: {ln["text"]}' for ln in entry["lines"])
+    parts.append("")
+    parts.append(entry["ending"])
+    poster = entry.get("poster")
+    if poster and poster.get("title"):
+        parts.append("")
+        parts.append(s["txt_poster_title"].format(title=poster["title"]))
+    parts.append("")
+    parts.append(s["txt_footer"])
+    return "\n".join(parts) + "\n"
