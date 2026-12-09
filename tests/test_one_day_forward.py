@@ -125,3 +125,16 @@ def test_malformed_confirmed_words_are_skipped_but_valid_ones_stay():
 def test_no_terms_intent_without_confirmed_words_or_theme_ids():
     room = _Room({"01": _Table([_vi("words-confirmed", payload={"confirmed": [{"word": 5}]})])})
     assert _terms(room) is None
+
+
+def test_the_running_turn_lights_its_speaker():
+    turn = _vi("turn", payload={"state": "answering", "person": "P2"})
+    room = _Room({"01": _Table([turn])})
+    table = next(i for i in room_source.room_intents(room) if i.id == "table:01")
+    # mutant killed: no `speaking` (no lit person on the wall)
+    assert table.payload["speaking"] == "P2"
+    idle = _Room({"01": _Table([_vi("turn", payload={"state": "ready", "person": "P2"})])})
+    table = next(i for i in room_source.room_intents(idle) if i.id == "table:01")
+    assert "speaking" not in table.payload
+    assert room_source.table_speaker([_vi("turn", audience="person:P2",
+                                          payload={"state": "answering", "person": "P2"})]) is None

@@ -1006,6 +1006,9 @@ class WallState:
             wall_hint = cue["hint"]
         phase_key = room_phase_key(
             table_phase_key(role_finding[nn], sort[nn], prologue[nn], released[nn]) for nn in tables)
+        cue_key = cue["master_timer_phase_key"]
+        if isinstance(cue_key, str) and PHASE_KEY_RANK.get(cue_key, -1) > PHASE_KEY_RANK.get(phase_key, -1):
+            phase_key = cue_key      # the cue table's timer key moves the timer on (one-way)
         if feedback_mode:
             phase_key = "feedback"
         if phase_key != self._phase_started_key:
