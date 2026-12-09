@@ -12,7 +12,7 @@ from surfaces.feedback_recorder.tokens import table_token
 @pytest.fixture
 def client(tmp_path):
     a = FastAPI()
-    a.include_router(create_router(tmp_path, token="room", secret="s3"))
+    a.include_router(create_router(tmp_path, token="room", secret="s3"))  # pragma: allowlist secret
     return TestClient(a)
 
 
