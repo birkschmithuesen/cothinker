@@ -14,6 +14,8 @@ R4 the card's terms are exactly that group's terms
 R5 the card's questions are exactly that group's questions, in order
 R6 chat/state offers the record button in `interviews` and nowhere else,
    and the page carries #interview labelled "Start interview"
+R7 the card's interview lines are exactly that group's interviews
+   ("<name> <short> · <short>"), from the interviews phase on, none before
 
 Each mutant breaks exactly one rule and must fire only that rule.
 
@@ -53,7 +55,7 @@ class _Monitor(HTMLParser):
         a = dict(attrs)
         cls = a.get("class") or ""
         if tag == "li" and cls == "monitor-card":
-            self._card = {"act": "", "bar": [], "terms": [], "questions": []}
+            self._card = {"act": "", "bar": [], "terms": [], "questions": [], "interviews": []}
             self.cards[a["data-group"]] = self._card
             self.order.append(a["data-group"])
         elif self._card is None:
@@ -68,6 +70,9 @@ class _Monitor(HTMLParser):
             self._field = "terms"
         elif tag == "li" and self._section == "monitor-questions":
             self._field = "question"
+        elif tag == "li" and self._section == "monitor-interviews":
+            self._card["interviews"].append("")
+            self._field = "interview"
 
     def handle_endtag(self, tag):
         if tag in ("p", "li"):
@@ -84,6 +89,8 @@ class _Monitor(HTMLParser):
             self._card["terms"] = [t for t in data.split(", ") if t]
         elif self._field == "question":
             self._card["questions"].append(data)
+        elif self._field == "interview":
+            self._card["interviews"][-1] += data
 
 
 def check_monitor(html: str, expected: Mapping[str, Mapping]) -> list[str]:
@@ -106,6 +113,9 @@ def check_monitor(html: str, expected: Mapping[str, Mapping]) -> list[str]:
             out.append(f"R4 {group_id}: terms {card['terms']}")
         if card["questions"] != list(want["questions"]):
             out.append(f"R5 {group_id}: questions {card['questions']}")
+        lines = [" ".join(x.split()) for x in card["interviews"]]
+        if lines != list(want["interviews"]):
+            out.append(f"R7 {group_id}: interviews {lines}")
     return out
 
 
@@ -123,11 +133,18 @@ def check_record_offer(client, token: str, phase_id: str, phase_ids: Sequence[st
 
 # -- fixtures -------------------------------------------------------------------
 
+def _interview_line(iv):
+    shorts = [f["short"] for f in iv["findings"] if f.get("short")][:3]
+    return " ".join(f"{iv['name']} {' · '.join(shorts)}".split())
+
+
 def _expected(group_id, phase, data):
     upto = PHASES.index(phase)
     return {"number": upto + 1, "name": NAMES[upto],
             "terms": data["terms"],
-            "questions": data["questions"] if upto >= PHASES.index("questions") else []}
+            "questions": data["questions"] if upto >= PHASES.index("questions") else [],
+            "interviews": ([_interview_line(iv) for iv in data["interviews"]]
+                           if upto >= PHASES.index("interviews") else [])}
 
 
 @pytest.fixture
@@ -221,6 +238,22 @@ def test_mutant_extra_current_segment_fires_r3_only(board):
     html, expected = _monitor(host, groups, data, "interviews")
     mutated = html.replace('<li class="open"></li>', '<li class="current"></li>', 1)
     assert _rules(check_monitor(mutated, expected)) == ["R3"]
+
+
+def test_mutant_interviews_swapped_fires_r7_only(board):
+    host, groups, data = board
+    html, expected = _monitor(host, groups, data, "interviews")
+    a, b = _first_and_second(r'<section class="monitor-interviews">.*?</section>', html)
+    swapped = html.replace(a, "\0").replace(b, a).replace("\0", b)
+    assert _rules(check_monitor(swapped, expected)) == ["R7"]
+
+
+def test_mutant_interviews_dropped_fires_r7_only(board):
+    host, groups, data = board
+    html, expected = _monitor(host, groups, data, "frame")
+    cut = re.sub(r'<section class="monitor-interviews">.*?</section>', "", html, count=1, flags=re.S)
+    assert cut != html
+    assert _rules(check_monitor(cut, expected)) == ["R7"]
 
 
 def _offer_violations(make_host, offer):
