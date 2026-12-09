@@ -632,3 +632,13 @@ def test_slots_in_the_poster_box_stay_free():
     assert not set(slots) & {2, 7, 15}
     assert slots == [i for i in range(lay.GROUP_TERM_CAP) if i not in (2, 7, 15)][:13]
     assert sum(1 for t in state["terms"] if t["slot"] is None) == 1    # 13 slots, 14 terms
+
+
+def test_a_poster_title_with_a_person_placeholder_is_dropped():
+    from surfaces.external_display.render import poster_view
+    offer = {"artefact": "a.png", "version": 2, "w": 3, "h": 4}
+    # mutant killed: the title shown as given (a seat placeholder on the wall)
+    assert poster_view("01", {**offer, "title": "P3s workshop"})["title"] == ""
+    assert poster_view("01", {**offer, "title": "With P2 at the river"})["title"] == ""
+    assert poster_view("01", {**offer, "title": "Pier 4"})["title"] == "Pier 4"
+    assert poster_view("01", {**offer, "title": "MP3 player"})["title"] == "MP3 player"
