@@ -57,7 +57,7 @@ def render_landing(data: dict) -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
+<meta name="robots" content="noindex, nofollow, noarchive">
 <title>{e(data.get("title_tag") or "")}</title>
 <link rel="stylesheet" href="/results/tokens.css">
 <link rel="stylesheet" href="/results/guest_view.css">
