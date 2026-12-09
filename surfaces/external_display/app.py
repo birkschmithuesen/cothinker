@@ -11,8 +11,8 @@ path): `/wall`, `/floor`, `/room`. `/wall?view=timer` and `/wall?view=graph` sho
 timer or graph instead of the workshop wall. Their polls, from the room runtime's intents:
 `/wall/state.json`, `/wall/layout.json`, `/wall/cue.json`, `/wall/room_mode.json`, `/wall/projection.json`,
 `/wall/poster/<nn>` (a table's composed poster PNG, 404 until it exists),
-`/floor/seats.json`, and empty-object stand-ins for the desk-driven `/wall/control.json`,
-`/wall/seat_qr_gate.json`, `/wall/room-look.json`. `POST /wall/start?t=...` is the operator's
+`/floor/seats.json`, `/wall/control.json` and `/wall/room-look.json` (empty unless the display
+provides them) and `/wall/seat_qr_gate.json` (open from the room start). `POST /wall/start?t=...` is the operator's
 start: it becomes a `UserAction` on `room:start`.
 
 Assets (`/wall/static/`, `/floor/static/`, `/room/static/`, no token): the surface's own
@@ -192,10 +192,11 @@ def create_router(display: ExternalDisplay, *, token: str, instance=None,
         "/wall/room_mode.json": display.room_mode,
         "/wall/projection.json": display.projection,
         "/floor/seats.json": display.floor_seats,
-        # Driven from the desk; nothing here writes them, so the pages keep their defaults.
-        "/wall/control.json": dict,
-        "/wall/seat_qr_gate.json": dict,
-        "/wall/room-look.json": dict,
+        # Driven from the desk; a display that knows them answers, else the pages keep
+        # their defaults.
+        "/wall/control.json": getattr(display, "control", dict),
+        "/wall/seat_qr_gate.json": getattr(display, "seat_qr_gate", dict),
+        "/wall/room-look.json": getattr(display, "room_look", dict),
     }
 
     def poll(path: str, produce):
