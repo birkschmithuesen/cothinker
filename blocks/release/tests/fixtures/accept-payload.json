@@ -1,0 +1,29 @@
+{
+  "board": {
+    "write-text:scene_state": {
+      "state": "ready",
+      "version": 3,
+      "prologue": {"narration": "At dawn the harbour lights are still on.",
+                   "lines": [{"role": "KEEPER", "text": "Someone will come.", "verbatim": [[0, 18]]},
+                             {"role": "WEAVER", "text": "Then we wait together.", "verbatim": []}],
+                   "ending": "…"}
+    },
+    "poster:01": {"artefact": "poster-01.png", "title": "The Lake Keeps Its Names", "w": 768, "h": 1088, "version": 3},
+    "words-confirmed": {"confirmed": [{"word": "Harbour", "persons": ["P5", "Eli"], "mentions": 2}]},
+    "graph:wall-themes": {"themes": [{"id": "x", "name": "Waiting", "term_ids": ["harbour"]}]}
+  },
+  "language": "en",
+  "payload": {
+    "version": 3,
+    "quote": null,
+    "prologue": {"narration": "At dawn the harbour lights are still on.",
+                 "lines": [{"role": "KEEPER", "text": "Someone will come.", "verbatim": [[0, 18]]},
+                           {"role": "WEAVER", "text": "Then we wait together.", "verbatim": []}],
+                 "ending": "…"},
+    "table": "01",
+    "language": "en",
+    "poster": {"artefact": "poster-01.png", "title": "The Lake Keeps Its Names", "w": 768, "h": 1088, "version": 3},
+    "graph": {"words": [{"word": "Harbour", "persons": ["P5", "Eli"], "mentions": 2}],
+              "themes": {"themes": [{"id": "x", "name": "Waiting", "term_ids": ["harbour"]}]}}
+  }
+}
