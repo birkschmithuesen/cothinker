@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import tempfile
 from contextlib import contextmanager
+from dataclasses import dataclass
 import threading
 import time
 import tomllib
@@ -74,15 +75,65 @@ def _chromium():
             browser.close()
 
 
-def render_states(out_dir: Path, instance_dir: Path | None, states: list[str] | None = None,
-                  wait_ms: int = 3000, browser_factory=_chromium) -> list[Path]:
+def _render_one(browser, state: str, setup, *, instance, template, tables: list[str], viewport: dict,
+                dsf: int, path: Path, wait_ms: int, serve: bool) -> Path:
+    """One state in a fresh room and server: the page opened (before the cue moves when the
+    table is seated), the state set up, the Allow tap, the poster line, the screenshot.
+    `serve` is false for a test's fake browser (no server is started)."""
     import uvicorn
 
-    from shared import instance as instance_mod
-    from shared.templates import load_template
-    from surfaces.inscribe_workshop.__main__ import TEMPLATE_FORMAT, TEMPLATE_NAME, setup_state
+    from surfaces.inscribe_workshop.__main__ import setup_state
     from surfaces.inscribe_workshop.app import create_app
     from surfaces.inscribe_workshop.room import Room
+
+    with tempfile.TemporaryDirectory(prefix="design-gate-phone-") as run:
+        port = _free_port()
+        base = f"http://127.0.0.1:{port}"
+        room = Room(template=template, run_dir=Path(run), tables=tables, instance=instance,
+                    token=TOKEN, base_url=base, log=lambda line: None)
+        room.start()
+        server = None
+        try:
+            server = uvicorn.Server(uvicorn.Config(create_app(room), host="127.0.0.1",
+                                                   port=port, log_level="warning"))
+            if serve:
+                threading.Thread(target=server.run, daemon=True).start()
+                while not server.started:
+                    time.sleep(0.05)
+            page = browser.new_page(viewport=dict(viewport), device_scale_factor=dsf)
+            opened: list[str] = []
+
+            def attach(url: str) -> None:
+                # the interview turn is sent only to phones connected when it starts
+                page.goto(url)
+                page.wait_for_timeout(1000)
+                opened.append(url)
+
+            url = setup_state(room, template, setup, tables, base, attach=attach)
+            if not opened:
+                page.goto(url)
+            page.wait_for_timeout(wait_ms)
+            if setup.get("mic") == "allow":
+                page.evaluate(ALLOW_MIC)
+                page.wait_for_timeout(wait_ms)
+            line = poster_resolution_line(page.evaluate(POSTER_PROBE))
+            if line:
+                print(f"{state}: {line}", flush=True)
+            page.screenshot(path=str(path))
+            page.close()
+            print(f"wrote {path}", flush=True)
+            return path
+        finally:
+            if server is not None:
+                server.should_exit = True
+            room.stop()
+
+
+def render_states(out_dir: Path, instance_dir: Path | None, states: list[str] | None = None,
+                  wait_ms: int = 3000, browser_factory=_chromium) -> list[Path]:
+    from shared import instance as instance_mod
+    from shared.templates import load_template
+    from surfaces.inscribe_workshop.__main__ import TEMPLATE_FORMAT, TEMPLATE_NAME
 
     data = tomllib.loads(STATES.read_text(encoding="utf-8"))
     wanted = [s for s in data["states"] if s.startswith(("phone-", "desk-")) and (not states or s in states)]
@@ -92,49 +143,67 @@ def render_states(out_dir: Path, instance_dir: Path | None, states: list[str] | 
     written: list[Path] = []
     with browser_factory() as browser:
         for state in wanted:
-            with tempfile.TemporaryDirectory(prefix="design-gate-phone-") as run:
-                port = _free_port()
-                base = f"http://127.0.0.1:{port}"
-                room = Room(template=template, run_dir=Path(run), tables=TABLES, instance=instance,
-                            token=TOKEN, base_url=base, log=lambda line: None)
-                room.start()
-                server = None
-                try:
-                    server = uvicorn.Server(uvicorn.Config(create_app(room), host="127.0.0.1",
-                                                           port=port, log_level="warning"))
-                    if browser_factory is _chromium:
-                        threading.Thread(target=server.run, daemon=True).start()
-                        while not server.started:
-                            time.sleep(0.05)
-                    page = browser.new_page(viewport=dict(DESK_VIEWPORT if state.startswith("desk-") else VIEWPORT))
-                    opened: list[str] = []
-
-                    def attach(url: str, page=page, opened=opened) -> None:
-                        # the interview turn is sent only to phones connected when it starts
-                        page.goto(url)
-                        page.wait_for_timeout(1000)
-                        opened.append(url)
-
-                    url = setup_state(room, template, data["setup"][state], TABLES, base, attach=attach)
-                    if not opened:
-                        page.goto(url)
-                    page.wait_for_timeout(wait_ms)
-                    if data["setup"][state].get("mic") == "allow":
-                        page.evaluate(ALLOW_MIC)
-                        page.wait_for_timeout(wait_ms)
-                    line = poster_resolution_line(page.evaluate(POSTER_PROBE))
-                    if line:
-                        print(f"{state}: {line}", flush=True)
-                    path = out_dir / f"{state}.png"
-                    page.screenshot(path=str(path))
-                    page.close()
-                    written.append(path)
-                    print(f"wrote {path}", flush=True)
-                finally:
-                    if server is not None:
-                        server.should_exit = True
-                    room.stop()
+            written.append(_render_one(
+                browser, state, data["setup"][state], instance=instance, template=template,
+                tables=TABLES, viewport=DESK_VIEWPORT if state.startswith("desk-") else VIEWPORT,
+                dsf=1, path=out_dir / f"{state}.png", wait_ms=wait_ms,
+                serve=browser_factory is _chromium))
     return written
+
+
+COMPARE_VIEWPORTS = {"phone": ({"width": 390, "height": 844}, 2),
+                     "desk": ({"width": 1440, "height": 900}, 1),
+                     "god": ({"width": 1920, "height": 1080}, 1)}
+REFERENCE_SURFACE = {"phone": "phone", "desk": "desk", "god": "gp-desk"}
+COMPARE_WAIT_MS = 13000      # longer than the longest page motion, so no shot is caught mid-fade
+
+
+@dataclass(frozen=True)
+class Shot:
+    state: str
+    surface: str
+    checkpoint: str
+    variant: str
+    path: Path
+
+
+def checkpoint_of(state: str, setup) -> str:
+    return setup.get("checkpoint") or state.partition("-")[2]
+
+
+def compare_setup(data, state: str) -> dict:
+    return {**data["setup"][state], **(data.get("compare", {}).get(state) or {})}
+
+
+def render_compare(out_dir: Path, instance_dir: Path, *, tables: list[str], states: list[str] | None = None,
+                   seats=(1, 2, 3, 4, 5), wait_ms: int = COMPARE_WAIT_MS,
+                   open_browser=_chromium) -> list[Shot]:
+    """Every state (or `states`) under the reference capture conditions: the reference
+    viewports, every phone state once per seat, the overview desk included."""
+    from shared import instance as instance_mod
+    from shared.templates import load_template
+    from surfaces.inscribe_workshop.__main__ import TEMPLATE_FORMAT, TEMPLATE_NAME
+    data = tomllib.loads(STATES.read_text(encoding="utf-8"))
+    wanted = [s for s in data["states"] if not states or s in states]
+    instance = instance_mod.load(instance_dir)
+    template = load_template(REPO / "templates" / TEMPLATE_NAME / "template.toml", TEMPLATE_FORMAT)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    shots: list[Shot] = []
+    with open_browser() as browser:
+        for state in wanted:
+            page = state.partition("-")[0]
+            viewport, dsf = COMPARE_VIEWPORTS[page]
+            setup = compare_setup(data, state)
+            variants = ([(f"seat{k}", {**setup, "seat": k}) for k in seats] if page == "phone"
+                        else [("tisch-01" if page == "desk" else "base", setup)])
+            for variant, s in variants:
+                path = out_dir / "new" / f"{state}__{variant}.png"
+                path.parent.mkdir(parents=True, exist_ok=True)
+                _render_one(browser, state, s, instance=instance, template=template, tables=tables,
+                            viewport=viewport, dsf=dsf, path=path, wait_ms=wait_ms,
+                            serve=open_browser is _chromium)
+                shots.append(Shot(state, REFERENCE_SURFACE[page], checkpoint_of(state, s), variant, path))
+    return shots
 
 
 def main(argv: list[str] | None = None) -> int:

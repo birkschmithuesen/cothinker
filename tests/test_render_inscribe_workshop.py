@@ -34,7 +34,7 @@ def test_render_states_opens_the_seat_url_per_state(tmp_path):
     @contextmanager
     def fake():
         class B:
-            def new_page(self, viewport):
+            def new_page(self, viewport, device_scale_factor=1):
                 seen.append(viewport)
                 return _Page(seen)
         yield B()
@@ -64,7 +64,7 @@ def _recording_browser(seen):
     @contextmanager
     def fake():
         class B:
-            def new_page(self, viewport):
+            def new_page(self, viewport, device_scale_factor=1):
                 return P(seen)
         yield B()
     return fake
@@ -117,7 +117,7 @@ def test_a_desk_state_is_drawn_at_the_desk_size_and_opened_once(tmp_path):
     @contextmanager
     def fake():
         class B:
-            def new_page(self, viewport):
+            def new_page(self, viewport, device_scale_factor=1):
                 seen.append(viewport)
                 return _Page(seen)
         yield B()
@@ -127,3 +127,48 @@ def test_a_desk_state_is_drawn_at_the_desk_size_and_opened_once(tmp_path):
     assert [p.name for p in out] == ["phone-5.png", "desk-3.png"]       # the order of states.toml
     assert {"width": 1280, "height": 800} in seen and {"width": 390, "height": 844} in seen
     assert len([s for s in seen if isinstance(s, str) and "/desk" in s]) == 1
+
+
+def _viewport_browser(seen):
+    @contextmanager
+    def fake():
+        class B:
+            def new_page(self, viewport, device_scale_factor=1):
+                seen.append(("page", viewport, device_scale_factor))
+                return _Page(seen)
+        yield B()
+    return fake
+
+
+def test_compare_uses_the_reference_viewports_and_seat_variants(tmp_path):
+    # kills the mutants "phone at dsf 1", "desk at 1280x800", "god not drawn", "one seat only"
+    seen: list = []
+    shots = tool.render_compare(tmp_path, REPO / "instances" / "example-workshop",
+                                tables=["01", "02"], states=["phone-2", "desk-2", "god-2"],
+                                seats=(1, 2), wait_ms=0, open_browser=_viewport_browser(seen))
+    pages = [s for s in seen if isinstance(s, tuple) and s[0] == "page"]
+    assert ("page", {"width": 390, "height": 844}, 2) in pages
+    assert ("page", {"width": 1440, "height": 900}, 1) in pages
+    assert ("page", {"width": 1920, "height": 1080}, 1) in pages
+    assert [(s.surface, s.checkpoint, s.variant) for s in shots] == [
+        ("phone", "2", "seat1"), ("phone", "2", "seat2"), ("desk", "2", "tisch-01"), ("gp-desk", "2", "base")]
+
+
+def test_compare_merges_the_compare_section_for_signed_god_states():
+    data = tool.tomllib.loads(tool.STATES.read_text(encoding="utf-8"))
+    merged = tool.compare_setup(data, "god-5")
+    assert merged["others"] == "held" and merged["scenario_upto"] == "4"
+    assert data["setup"]["god-5"].get("others") is None          # the signed setup itself is unchanged
+
+
+def test_checkpoint_of_strips_the_page_prefix():
+    assert tool.checkpoint_of("phone-5-nach-12", {}) == "5-nach-12"
+    assert tool.checkpoint_of("god-1b-speak-P3", {}) == "1b-speak-P3"
+    assert tool.checkpoint_of("desk-3", {"checkpoint": "3-ask"}) == "3-ask"
+
+
+def test_the_plain_gate_still_skips_god_states(tmp_path):
+    seen: list = []
+    out = tool.render_states(tmp_path, REPO / "instances" / "example-workshop", ["god-2", "phone-2"],
+                             0, _viewport_browser(seen))             # wait_ms, browser (positional)
+    assert [p.name for p in out] == ["phone-2.png"]
