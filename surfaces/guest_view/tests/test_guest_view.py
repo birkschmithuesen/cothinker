@@ -41,7 +41,7 @@ def test_only_published_tables_are_shown():
     assert app.render_page([]) == app.EMPTY_HTML
 
     released = build_release(
-        version="v1", quote="Ada's line holds.", prologue="Ben's opening line.",
+        version="v1", quote="Ada's line holds.", prologue={"narration": "Ben's opening line.", "lines": [], "ending": ""},
         table="01", poster={"artefact": "poster-01.png", "title": "Ada's Line"},
         at_ms=1700000000000)
     live_html = app.render_page([_artefact_intent(released)])
@@ -56,11 +56,11 @@ def test_only_published_tables_are_shown():
 
 def test_withdrawing_one_table_leaves_other_tables_on_the_index():
     first = build_release(
-        version="v1", quote="Ada's line holds.", prologue="Ben's opening line.",
+        version="v1", quote="Ada's line holds.", prologue={"narration": "Ben's opening line.", "lines": [], "ending": ""},
         table="01", poster={"artefact": "poster-01.png", "title": "Ada's Line"},
         at_ms=1700000000000)
     second = build_release(
-        version="v1", quote="Cora's bridge still stands.", prologue="Don's closing line.",
+        version="v1", quote="Cora's bridge still stands.", prologue={"narration": "Don's closing line.", "lines": [], "ending": ""},
         table="02", poster={"artefact": "poster-02.png", "title": "Cora's Bridge"},
         at_ms=1700000010000)
     withdrawn_first = build_withdrawal(first, at_ms=1700000020000)
