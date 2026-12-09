@@ -33,6 +33,8 @@ STATIC = {"guest_view.css": (HERE / "static" / "guest_view.css", "text/css; char
 FONT_RE = re.compile(r"^[a-z0-9-]+\.woff2$")
 NN = re.compile(r"^\d{2}$")
 TXT = re.compile(r"^(\d{2})\.txt$")
+OTHER_METHODS = ["POST", "PUT", "DELETE", "PATCH", "OPTIONS"]
+PHOTO_SUFFIXES = (".jpg", ".jpeg", ".png", ".webp")
 POSTER = re.compile(r"^tisch-(\d{2})-v[A-Za-z0-9.]+-titled\.png$")
 
 
@@ -69,6 +71,18 @@ def create_router(source: Callable[[], Sequence[ViewIntent]], *, instance_root: 
                   icon_dir: Path | None = None, results_from_phase: str = "8",
                   frame_ancestors: str = "'none'") -> APIRouter:
     router = APIRouter()
+
+    def other_method() -> Response:
+        return _not_found()
+
+    def get(path: str):
+        """GET and HEAD; every other method on the path is a plain 404."""
+        def deco(fn):
+            router.add_api_route(path, fn, methods=["GET", "HEAD"])
+            router.add_api_route(path, other_method, methods=OTHER_METHODS, include_in_schema=False)
+            return fn
+        return deco
+
     strings = Strings(instance_root)
 
     def html_page(body: str) -> Response:
@@ -86,7 +100,7 @@ def create_router(source: Callable[[], Sequence[ViewIntent]], *, instance_root: 
         except OSError:
             return None
 
-    @router.get("/")
+    @get("/")
     def root() -> Response:
         items = list(source())
         landing = load_landing(instance_root)
@@ -94,20 +108,26 @@ def create_router(source: Callable[[], Sequence[ViewIntent]], *, instance_root: 
             return _not_found()
         if phase_reached(items, results_from_phase) and entries(items):
             return _redirect(302, "/results/")
-        headers = {**_plain("text/html; charset=utf-8"), "Cache-Control": "no-cache"}
+        headers = {**_plain("text/html; charset=utf-8"), "Cache-Control": "no-cache",
+                   "X-Robots-Tag": "noindex, nofollow, noarchive"}
         return Response(render_landing(landing).encode("utf-8"), headers=headers)
 
-    @router.get("/results")
+    @get("/results")
     def results_slash() -> Response:
         return _redirect(301, "/results/")
 
-    @router.get("/results/")
-    @router.get("/results/index.html")
+    @get("/results/")
+    @get("/results/index.html")
     def overview() -> Response:
         items = list(source())
         return html_page(render_results_page(entries(items), strings.for_language(language), language))
 
-    @router.get("/results/tisch/{name}")
+    @get("/results/tisch")
+    @get("/results/tisch/")
+    def table_prefix() -> Response:
+        return _not_found()
+
+    @get("/results/tisch/{name}")
     def table_or_text(name: str) -> Response:
         items = list(source())
         m = TXT.match(name)
@@ -123,29 +143,29 @@ def create_router(source: Callable[[], Sequence[ViewIntent]], *, instance_root: 
             return _redirect(301, f"/results/tisch/{name}/")
         return _not_found()
 
-    @router.get("/results/tisch/{nn}/")
-    @router.get("/results/tisch/{nn}/index.html")
+    @get("/results/tisch/{nn}/")
+    @get("/results/tisch/{nn}/index.html")
     def prologue(nn: str) -> Response:
         entry = entry_for(list(source()), nn) if NN.match(nn) else None
         if entry is None:
             return _not_found()
         return html_page(render_results_prologue_page(entry, strings.for_language(language), language))
 
-    @router.get("/results/tisch/{nn}/graph")
+    @get("/results/tisch/{nn}/graph")
     def graph_slash(nn: str) -> Response:
         if not NN.match(nn) or entry_for(list(source()), nn) is None:
             return _not_found()
         return _redirect(301, f"/results/tisch/{nn}/graph/")
 
-    @router.get("/results/tisch/{nn}/graph/")
-    @router.get("/results/tisch/{nn}/graph/index.html")
+    @get("/results/tisch/{nn}/graph/")
+    @get("/results/tisch/{nn}/graph/index.html")
     def graph(nn: str) -> Response:
         entry = entry_for(list(source()), nn) if NN.match(nn) else None
         if entry is None:
             return _not_found()
         return html_page(render_results_graph_page(entry, strings.for_language(language), language, icon))
 
-    @router.get("/results/plakat/{name}")
+    @get("/results/plakat/{name}")
     def poster(name: str) -> Response:
         m = POSTER.match(name)
         entry = entry_for(list(source()), m.group(1)) if m else None
@@ -156,24 +176,29 @@ def create_router(source: Callable[[], Sequence[ViewIntent]], *, instance_root: 
             return _not_found()
         return Response(data, headers=_plain("image/png"))
 
-    @router.get("/results/fonts/{name}")
+    @get("/results/fonts/{name}")
     def font(name: str) -> Response:
         if not FONT_RE.match(name):
             return _not_found()
         return _file(HERE / "fonts" / name, "font/woff2")
 
-    @router.get("/results/{name}")
+    @get("/results/{name}")
     def static_file(name: str) -> Response:
         spec = STATIC.get(name)
         return _file(*spec) if spec else _not_found()
 
-    @router.get("/{name}")
-    def photo(name: str) -> Response:
-        path = landing_photo(instance_root, name)
-        if path is None:
-            return _not_found()
-        ctype = mimetypes.guess_type(name)[0] or "application/octet-stream"
-        return _file(path, ctype)
+    def photo_route(suffix: str) -> None:
+        @get("/{stem}" + suffix)
+        def photo(stem: str) -> Response:
+            name = stem + suffix
+            path = landing_photo(instance_root, name)
+            if path is None:
+                return _not_found()
+            ctype = mimetypes.guess_type(name)[0] or "application/octet-stream"
+            return _file(path, ctype)
+
+    for suffix in PHOTO_SUFFIXES:
+        photo_route(suffix)
 
     return router
 

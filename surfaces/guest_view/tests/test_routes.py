@@ -96,4 +96,38 @@ def test_html_headers():
 
 
 def test_no_write_method():
-    assert client(intents()).post("/results/").status_code in (404, 405)
+    c = client(intents("8", rec("01")))
+    for path in ("/", "/results/", "/results/tisch/01/"):
+        for method in ("POST", "PUT", "DELETE", "PATCH"):
+            assert c.request(method, path).status_code == 404, (method, path)
+
+
+def test_head_answers_like_get_without_body():
+    c = client(intents("8", rec("01")))
+    for path in ("/results/", "/results/tisch/01/"):
+        g, h = c.get(path), c.head(path)
+        assert h.status_code == g.status_code == 200 and h.content == b""
+        assert h.headers["content-security-policy"] == g.headers["content-security-policy"]
+        assert h.headers["x-robots-tag"] == g.headers["x-robots-tag"]
+
+
+def test_landing_robots_header_has_noarchive():
+    r = client(intents()).get("/")
+    assert r.status_code == 200 and r.headers["x-robots-tag"] == "noindex, nofollow, noarchive"
+
+
+def test_table_prefix_without_table_is_plain_404():
+    for path in ("/results/tisch/", "/results/tisch"):
+        assert client(intents("8", rec("01"))).get(path).status_code == 404
+
+
+def test_included_app_keeps_later_single_segment_routes():
+    app = FastAPI()
+    app.include_router(create_router(lambda: [], instance_root=EXAMPLE))
+
+    @app.get("/other")
+    def other():
+        return {"ok": True}
+
+    r = TestClient(app, follow_redirects=False).get("/other")
+    assert r.status_code == 200 and r.json() == {"ok": True}
