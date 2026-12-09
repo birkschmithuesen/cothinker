@@ -119,6 +119,12 @@ def _bar(p: GroupProgress) -> str:
 def _card(p: GroupProgress, text: Mapping[str, str], workbench: Mapping[str, str],
           group_href: Callable[[str], str] | None = None) -> str:
     sections = []
+    if p.setting:
+        sections.append(f'<section class="monitor-setting"><h3>{e(text["setting"])}</h3>'
+                        f"<p>{e(p.setting)}</p></section>")
+    if p.characters:
+        sections.append(f'<section class="monitor-characters"><h3>{e(text["characters"])}</h3><p>'
+                        + " · ".join(f"<b>{e(c)}</b>" for c in p.characters) + "</p></section>")
     if p.interviews:
         lines = "".join(
             f"<li><b>{e(progress.interview_label(iv, n, workbench))}</b> "

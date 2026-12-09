@@ -140,3 +140,26 @@ def test_no_link_without_a_token():
 def test_interview_line_shows_every_short_form():
     iv = {"name": "Interview 1", "findings": [{"short": s} for s in ("a", "b", "c", "d")]}
     assert "<li><b>Interview 1</b> a · b · c · d</li>" in _html(_progress(interviews=[iv]))
+
+
+def test_setting_and_characters_come_before_the_interviews():
+    iv = {"name": "Interview 1", "findings": [{"short": "x"}]}
+    body = _html(_progress(setting="a quay, before dawn", characters=["Ada", "Ben"], interviews=[iv]))
+    assert '<section class="monitor-setting"><h3>Setting</h3><p>a quay, before dawn</p></section>' in body
+    assert ('<section class="monitor-characters"><h3>Characters</h3>'
+            '<p><b>Ada</b> · <b>Ben</b></p></section>') in body
+    assert body.index("monitor-setting") < body.index("monitor-characters") < body.index("monitor-interviews")
+
+
+def test_piece_fields_are_read_from_the_board(make_host):
+    from surfaces.inscribe_production import fixture
+    host = make_host()
+    group = host.start_group("group-a", "tok-a", language="en")
+    fixture.seed(group, "frame", fixture.load()["group-a"])
+    body = _page(host)
+    assert "<p>a quay, before dawn</p>" in body and "<p><b>Ada</b> · <b>Ben</b></p>" in body
+
+
+def test_no_piece_no_sections():
+    body = _html(_progress())
+    assert "monitor-setting" not in body and "monitor-characters" not in body

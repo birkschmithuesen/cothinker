@@ -12,7 +12,7 @@ interview-questions block writes. Nothing here writes to the board."""
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Mapping, Sequence
 
@@ -149,6 +149,21 @@ def piece_of(intents: Sequence[ViewIntent]) -> Mapping | None:
     return None
 
 
+def piece_fields(intents: Sequence[ViewIntent]) -> dict:
+    """Setting, character names and scene count of the piece on the board
+    (all empty without one)."""
+    piece = piece_of(intents) or {}
+    frame = piece.get("frame")
+    setting = ", ".join(str(v).strip() for v in (frame.values() if isinstance(frame, Mapping) else ())
+                        if str(v).strip())
+    cast = piece.get("cast")
+    scenes = piece.get("scenes")
+    return {"setting": setting,
+            "characters": [c["name"] for c in (cast if isinstance(cast, list) else [])
+                           if isinstance(c, Mapping) and isinstance(c.get("name"), str) and c["name"].strip()],
+            "scenes": len(scenes) if isinstance(scenes, list) else 0}
+
+
 @dataclass(frozen=True)
 class ScriptFile:
     language: str
@@ -229,6 +244,9 @@ class GroupProgress:
     bot: dict
     recording: bool = False
     link_token: str = ""
+    setting: str = ""
+    characters: list = field(default_factory=list)
+    scenes: int = 0
 
 
 def room_intents(group) -> list[ViewIntent]:
@@ -261,4 +279,5 @@ def group_progress(group, language: str = "en") -> GroupProgress:
         phase_changes=changes, tool_calls=calls,
         bot={"role": AGENT_ROLE, "model": _model(group),
              "last_change": changes[0]["at"] if changes else None},
-        recording=is_recording(intents), link_token=group.link_token)
+        recording=is_recording(intents), link_token=group.link_token,
+        **piece_fields(intents))
