@@ -100,3 +100,41 @@ def test_module_list_counts():
     workshop = [m for m in doc["modules"] if not m.startswith("interview:")]
     interview = [m for m in doc["modules"] if m.startswith("interview:")]
     assert (len(workshop), len(interview)) == (259, 47)
+
+
+import subprocess
+import sys
+from pathlib import Path
+
+from tools.parity import matrix_md
+
+REPO = Path(__file__).resolve().parents[1]
+
+
+def test_md_twin_has_no_drift():
+    md = (REPO / "docs" / "parity" / "state-matrix.md").read_text(encoding="utf-8")
+    assert md == matrix_md.render(matrix.load())
+
+
+def test_md_lists_every_row_id():
+    doc = minimal()
+    out = matrix_md.render(doc)
+    assert "| `M-phone-panel-board` |" in out
+    assert "## phone" in out
+
+
+def test_cli_matrix_check_ok():
+    r = subprocess.run([sys.executable, "-m", "tools.parity", "matrix-check"], cwd=REPO,
+                       capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert r.stdout.startswith("matrix ok: ")
+
+
+def test_cli_matrix_check_reports_rules(tmp_path):
+    head = tmp_path / "state-matrix.toml"
+    head.write_text('schema = "x/1"\ninclude = []\n', encoding="utf-8")
+    (tmp_path / "original-test-modules.txt").write_text("", encoding="utf-8")
+    r = subprocess.run([sys.executable, "-m", "tools.parity", "matrix-check", "--head", str(head)],
+                       cwd=REPO, capture_output=True, text=True)
+    assert r.returncode == 1
+    assert r.stdout.splitlines() == ["FAIL R-schema"]
