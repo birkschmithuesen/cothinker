@@ -1002,7 +1002,7 @@ Expected: exit 0.
 
 ## Addendum (2026-12-09): 1:1 port of remaining original elements
 
-**Scope update (maintainer, binding, overrides the "not ported" decisions in the summary above):** this is a 1:1 port of the original build's operator monitor and ticker, not a redesign. Structure, text, flow and scripts come from the original as they are; only the data source (the group boards, read through `progress.py`) and the look (`var(--ct-*)` tokens, ADR 0023) change. Nothing the original shows in any phase is dropped. Where a source is missing on `main`, the difference is kept minimal and listed under "Deliberate differences / QUESTIONS FOR BIRK" at the end.
+**Scope update (maintainer, binding, overrides the "not ported" decisions in the summary above):** this is a 1:1 port of the original build's operator monitor and ticker, not a redesign. Structure, text, flow and scripts come from the original as they are; only the data source (the group boards, read through `progress.py`) and the look (`var(--ct-*)` tokens, ADR 0023) change. Nothing the original shows in any phase is dropped. Where a source is missing on `main`, the difference is kept minimal and listed under "Deliberate differences / QUESTIONS FOR THE MAINTAINER" at the end.
 
 Numbering continues after the existing Task 8 (final verification), so the addendum starts at Task 9. Task 0's rebase rules and the Global Constraints above still hold, with one change: the "not ported" items are now in scope, and a word that the port no longer uses may be removed from `page-text.toml` (together with its `NEW_KEYS` / `SAME_IN_BOTH` entry).
 
@@ -1818,7 +1818,7 @@ def test_a_changed_page_keeps_scroll_and_the_open_log(chromium, make_host, monke
 
 ### Task 24: The ticker reloads fully every 60 s (gated on Q10)
 
-*Integration-heavy.* Start only once Birk has answered Q10; if he keeps the soft reload, skip this task and record the difference in the comparison file.
+*Integration-heavy.* Start only once the maintainer has answered Q10; if the maintainer keeps the soft reload, skip this task and record the difference in the comparison file.
 
 **Files:**
 - Modify: `surfaces/inscribe_production/dashboard.py` (`_shell(..., script=None)`, `ticker_html`, `TICKER_RELOAD_MS` removed or kept as `TICKER_RELOAD_MS = 60_000` used in the script)
@@ -1847,7 +1847,7 @@ def test_the_ticker_reloads_fully_every_minute(make_host):
 
 ### Task 25: Card text in the operator language (gated on Q12)
 
-*Integration-heavy.* Start only once Birk has answered Q12 (model calls in the request path, or a cache-only lookup added to `blocks/translation` first).
+*Integration-heavy.* Start only once the maintainer has answered Q12 (model calls in the request path, or a cache-only lookup added to `blocks/translation` first).
 
 **Files:**
 - Modify: `surfaces/inscribe_production/dashboard.py` (`monitor_html(..., translate=None)`, `_card`, `create_app.dashboard`)
@@ -1933,7 +1933,7 @@ def test_fixture_marks_group_b_recording_from_the_interviews_phase(make_host):
 - [ ] **Step 5:** `python3 tools/publish_check.py` — exit 0.
 - [ ] **Step 6:** PR body: "Closes #359", the comparison file, the answered questions and every remaining deliberate difference.
 
-### Deliberate differences / QUESTIONS FOR BIRK
+### Deliberate differences / QUESTIONS FOR THE MAINTAINER
 
 Deliberate differences kept (no visible effect beyond the look):
 - Class names are English (`monitor-*`, `ticker-*`); the card uses `section`/`h3` where the original used `dt`/`dd`, and the act bar is `ol`/`li` where the original used `i` segments.
@@ -1941,7 +1941,7 @@ Deliberate differences kept (no visible effect beyond the look):
 - Calls are counted per UTC day, as in the original.
 - The German date format keeps the original's trailing " · " ("Stand 07.12.2026 14:05 · ").
 
-QUESTIONS FOR BIRK:
+QUESTIONS FOR THE MAINTAINER:
 - **Q1** Page titles: "CoThinker — Dashboard" / "CoThinker — Ticker" in place of the original product name. OK?
 - **Q2** Title link (Task 13): the monitor shows each group's link token in its card link, as the original did behind its dashboard token; the base is a new `create_app(group_base=…)` option, default same-origin `/g/<token>`. OK?
 - **Q3** Story, core theme, main conflict and the theme as card title have no field in the piece payload yet. Name the keys in #352 and port them there, or now?
