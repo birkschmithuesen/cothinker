@@ -44,17 +44,17 @@ def violations(cue: str, s: dict) -> set[str]:
     if cue == "8":
         if fw.get("active") is not True:
             out.add("R8-active")
-        table_of = {t["id"]: t.get("table") for t in fw.get("terms") or []}
-        if not any(table_of.get(ln["a"]) and table_of.get(ln["b"])
-                   and table_of[ln["a"]] != table_of[ln["b"]] for ln in fw.get("links") or []):
-            out.add("R8-links")
+        # one keyword named at two tables is one node; the similarity links stay a gate (G8)
+        if not any(len(t.get("tables") or []) >= 2 and t.get("weight") == len(t["tables"])
+                   for t in fw.get("terms") or []):
+            out.add("R8-folded")
         if any("persons" in g for g in groups) \
                 or not all(str(t.get("id", "")).startswith("f") for t in fw.get("terms") or []):
             out.add("R8-no-group-circles")
     if cue == "9":
         if {p.get("table") for p in fw.get("posters") or [] if _poster_ok(p)} != FINISHED:
             out.add("R9-posters")
-        if not fw.get("themes"):
+        if any(len(th.get("term_ids") or []) < 3 for th in fw.get("themes") or []):
             out.add("R9-themes")
     return out
 
@@ -100,12 +100,12 @@ MUTANTS = [
     ("6", "R67-posters", lambda s: _g(s, "03").update(poster=copy.deepcopy(_g(s, "01")["poster"]))),
     ("7", "R67-posters", lambda s: _g(s, "02").update(poster=None)),
     ("8", "R8-active", lambda s: s["feedback_wall"].update(active=False)),
-    ("8", "R8-links", lambda s: s["feedback_wall"].update(links=[
-        ln for ln in s["feedback_wall"]["links"]
-        if ln["a"].split("_")[0] == ln["b"].split("_")[0]])),
+    ("8", "R8-folded", lambda s: [t.update(tables=t["tables"][:1], weight=1)
+                                  for t in s["feedback_wall"]["terms"]]),
     ("8", "R8-no-group-circles", lambda s: _g(s, "01").update(persons=[{"person": "P1"}])),
     ("9", "R9-posters", lambda s: s["feedback_wall"].update(posters=s["feedback_wall"]["posters"][:1])),
-    ("9", "R9-themes", lambda s: s["feedback_wall"].update(themes=[])),
+    ("9", "R9-themes", lambda s: s["feedback_wall"].update(
+        themes=[{"id": "fb-x", "name": "Two", "term_ids": ["f_lantern", "f_bridge"]}])),
 ]
 
 

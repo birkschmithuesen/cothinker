@@ -662,3 +662,49 @@ def test_the_1b_timer_starts_at_the_go_into_1b():
     three = dict(one, cue_index=phases.index("3"))
     later = wall.update(_wall_intents(three, phases), now_ms=500000)
     assert (later["phase_key"], later["phase_started_at_ms"]) == ("interview", 500000)
+
+
+def test_feedback_wall_folds_keywords_across_tables():
+    layout = default_layout()
+    wall = WallState(layout)
+    long_word = "x" * 90
+    intents = [_bar(PHASES, "8"),
+               _intent("table:01", "status", {"feedback": True}),
+               _intent("table:02", "status", {"feedback": True}),
+               _intent("feedback:01", "status", {"keywords": ["Trust", "time", "P2 said", long_word]}),
+               _intent("feedback:02", "status", {"keywords": ["trust", "space"]}),
+               _intent("poster:01", "artefact", {"artefact": "a.png", "w": 3, "h": 4})]
+    fw = wall.update(intents, now_ms=1)["feedback_wall"]
+    labels = sorted(t["label"] for t in fw["terms"])
+    # mutants killed: one node per table and keyword; placeholder kept; label not cut
+    assert labels == sorted(["Trust", "time", "space", "x" * 80])
+    trust = next(t for t in fw["terms"] if t["label"] == "Trust")
+    assert trust["weight"] == 2
+    assert fw["links"] == []
+
+
+def test_feedback_themes_need_three_terms_and_every_group_leaves_a_gap(monkeypatch):
+    from surfaces.external_display import layout as lay
+    seen = {}
+
+    class _Spy(lay.FeedbackLayout):
+        def layout(self, terms, themes, group_us, prev=None):
+            seen["themes"], seen["group_us"] = themes, group_us
+            return {"terms": {}, "themes": {}}
+    monkeypatch.setattr(lay, "FeedbackLayout", _Spy)
+    wall = WallState(default_layout())
+    words = [{"term": w, "persons": [], "mentions": 1} for w in ("alder", "birch")]
+    before = [_intent("terms:01", "artefact", {"terms": words}),
+              _intent("table:02", "status", {}),
+              _intent("themes:01", "graph", {"themes": [
+                  {"id": "t1", "name": "Trees", "term_ids": ["alder", "birch"]}]})]
+    wall.update(before, now_ms=1)                     # the table's theme round: two terms
+    feedback = [_intent("terms:01", "artefact", {"terms": words}),
+                _intent("table:01", "status", {"feedback": True}),
+                _intent("table:02", "status", {"feedback": True}),
+                _intent("feedback:01", "status", {"keywords": ["alder", "birch"]})]
+    wall.update(feedback, now_ms=2)
+    # mutant killed: gaps only for groups with a poster (none here)
+    assert len(seen["group_us"]) == 2
+    # mutant killed: a heading over two terms (the previous wall needed three)
+    assert seen["themes"] == []
