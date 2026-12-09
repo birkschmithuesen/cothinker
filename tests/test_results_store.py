@@ -87,3 +87,11 @@ def test_the_schema_version_is_recorded(tmp_path):
 
 def test_iso_utc_formats_epoch_milliseconds():
     assert iso_utc(1765280190000) == "2025-12-09T11:36:30Z"
+
+
+def test_republishing_keeps_a_deactivated_item_inactive(tmp_path):
+    store = ResultsStore(tmp_path / "results.sqlite3")
+    store.publish(item(1, at=1000))
+    store.set_active("quote-c-1", False, 2000)
+    again = store.publish(item(1, at=9000))
+    assert (again["active"], again["published_at"]) == (False, 1000)
