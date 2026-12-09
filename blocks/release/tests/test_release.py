@@ -194,3 +194,8 @@ def test_contract_fixture_matches_the_golden_input():
     assert fx["board"]["write-text:scene_state"]["prologue"] == case["prologue"]
     assert fx["board"]["words-confirmed"]["confirmed"] == case["graph"]["words"]
     assert fx["board"]["graph:wall-themes"] == case["graph"]["themes"]
+
+
+def test_poster_keeps_only_the_adr_0034_keys():
+    poster = {"artefact": "poster-01.png", "title": "T", "w": 1, "h": 2, "version": 3, "path": "/x", "extra": 1}
+    assert _accept(poster=poster)["poster"] == {"artefact": "poster-01.png", "title": "T", "w": 1, "h": 2, "version": 3}
