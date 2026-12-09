@@ -41,6 +41,7 @@ from typing import Any, Iterable, Mapping, Optional, Sequence
 
 from shared.surface import ViewIntent
 from surfaces.external_display import layout as lay
+from surfaces.external_display import theme_layout
 from surfaces.external_display.layout import Layout
 
 SCHEMA = 1
@@ -452,15 +453,6 @@ def speak_queue_view(payload) -> Optional[dict]:
                            if i is not None]}
 
 
-def _circular_mean_u(us: Sequence[float]) -> float:
-    """The mean of positions on the wrap-around strip (u in [0, 1))."""
-    x = sum(math.cos(2.0 * math.pi * u) for u in us)
-    y = sum(math.sin(2.0 * math.pi * u) for u in us)
-    if not us or (abs(x) < 1e-12 and abs(y) < 1e-12):
-        return us[0] if us else 0.0
-    return (math.atan2(y, x) / (2.0 * math.pi)) % 1.0
-
-
 def person_pos(group_u: float, i: int, n: int) -> tuple[float, float]:
     """A person's node on a ring around the group's point, evenly spaced among the `n`
     persons shown there; an anchor the page's own overlap pass refines."""
@@ -540,6 +532,7 @@ class WallState:
         self._themes_sig: dict[str, tuple] = {}
         self._themes_version: dict[str, int] = {}
         self._group_themes_now: dict[str, list] = {}
+        self._angles: dict = {}
         self._fb_sig: Optional[str] = None
         self._fb_result: dict = {"terms": {}, "themes": {}}
         self._fb_version = 0
@@ -767,11 +760,12 @@ class WallState:
     def _group_themes(self, nn: str, payload) -> dict:
         """`themes`, `theme_contrasts`, `themes_version` of group `nn` from its `themes:<nn>`
         payload. A theme keeps only member terms shown on the wall and is dropped without any;
-        its anchor is the members' mean position."""
+        its anchor and its members are placed by the previous theme layout (theme_layout.py)."""
         p = _dict(payload)
         # shown = holding a slot; a queued (over-cap) term is not on the wall as a node
         shown = {t for t in self._table_terms.get(nn, []) if self.terms[t].slot is not None}
         themes: list[dict] = []
+        orders: dict[str, list[str]] = {}
         for th in p.get("themes") if isinstance(p.get("themes"), list) else []:
             if not isinstance(th, dict) or not isinstance(th.get("id"), str) \
                     or not isinstance(th.get("name"), str) or not th["name"].strip():
@@ -783,11 +777,13 @@ class WallState:
                     ids.append(tid)
             if not ids:
                 continue
-            us = [self.terms[t].pos["u"] for t in ids]
-            vs = [self.terms[t].pos["v"] for t in ids]
-            themes.append({"id": th["id"], "name": th["name"].strip(), "term_ids": ids,
-                           "pos": {"u": round(_circular_mean_u(us), 6),
-                                   "v": round(sum(vs) / len(vs), 6)}})
+            order: list[str] = []
+            for hub in th.get("term_ids") if isinstance(th.get("term_ids"), list) else []:
+                tid = self._wall_id(nn, hub)
+                if tid is not None and tid not in order:
+                    order.append(tid)
+            themes.append({"id": th["id"], "name": th["name"].strip(), "term_ids": ids})
+            orders[th["id"]] = order
         contrasts: list[dict] = []
         for c in p.get("contrasts") if isinstance(p.get("contrasts"), list) else []:
             if not isinstance(c, dict):
@@ -795,6 +791,17 @@ class WallState:
             a, b = self._wall_id(nn, c.get("a")), self._wall_id(nn, c.get("b"))
             if a is not None and b is not None and a != b and a in shown and b in shown:
                 contrasts.append({"a": a, "b": b})
+        if themes:
+            placed = theme_layout.layout_scope(
+                themes, contrasts, orders, half_u=lay.cloud_half_u(), half_v=lay.CLOUD_HALF_V,
+                ref_w=self.layout.reference_w_px, ref_h=self.layout.reference_h_px)
+            gu = (self._angles.get(nn, 0.0) % 360.0) / 360.0
+            for tid, (du, dv) in placed.terms.items():
+                if tid in shown:
+                    self.terms[tid].pos = {"u": round((gu + du) % 1.0, 6), "v": round(lay.GROUP_V + dv, 6)}
+            for th in themes:
+                du, dv = placed.anchors[th["id"]]
+                th["pos"] = {"u": round((gu + du) % 1.0, 6), "v": round(lay.GROUP_V + dv, 6)}
         sig = tuple((th["id"], th["name"], tuple(th["term_ids"])) for th in themes)
         if sig != self._themes_sig.get(nn):
             self._themes_sig[nn] = sig
@@ -979,6 +986,7 @@ class WallState:
                 self._assign_or_queue(nn, tid)
 
         links = self._build_links(tables, table_steps)
+        self._angles = angles
         self._place_terms(tables, roles, seats, angles)
         groups = self._build_groups(tables, angles, homes, table_steps, roles, now_ms, prologue,
                                     speaking, logins, seats, role_finding, feedback_mode,
