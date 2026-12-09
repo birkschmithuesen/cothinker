@@ -54,16 +54,19 @@ def _chromium():
 
 
 def render_states(out_dir: Path, instance_dir: Path | None, states: list[str] | None = None,
-                  wait_ms: int = SETTLE_MS, extra_query: str = "", browser_factory=_chromium) -> list[Path]:
+                  wait_ms: int = SETTLE_MS, extra_query: str = "", browser_factory=_chromium,
+                  variants: list[str] | None = None) -> list[Path]:
     """`browser_factory` is a context manager yielding an object with `new_page(viewport=...)`;
-    tests pass a fake that records the viewports."""
+    tests pass a fake that records the viewports. With `variants`, a wall state is rendered
+    once per variant as `<surface>/<checkpoint>__<variant>.png` (a floor or room state once as
+    `__full`), the layout the sheets read; without, `<state>.png` at the page's own viewport."""
     import uvicorn
 
     from shared import instance as instance_mod
     from surfaces.external_display import __main__ as launcher
     from surfaces.external_display.app import create_app
     from surfaces.external_display.layout import load_layout
-    from tools.design_gate.viewport import page_viewport
+    from tools.design_gate.viewport import page_viewport, variant_viewport
 
     instance = instance_mod.load(instance_dir) if instance_dir else None
     layout = load_layout(instance)
@@ -87,16 +90,27 @@ def render_states(out_dir: Path, instance_dir: Path | None, states: list[str] | 
                     time.sleep(0.05)
                 try:
                     view = row.get("view")
-                    query = f"?t={launcher.TOKEN}" + (f"&view={view}" if view else "") + extra_query
-                    width, height = page_viewport(row["page"], layout, view)
-                    page = browser.new_page(viewport={"width": width, "height": height})
-                    page.goto(f"http://127.0.0.1:{port}/{row['page']}{query}")
-                    page.wait_for_timeout(wait_ms)
-                    path = out_dir / f"{state}.png"
-                    page.screenshot(path=str(path), full_page=False)
-                    page.close()
-                    written.append(path)
-                    print(f"wrote {path} ({width}x{height})", flush=True)
+                    base = f"?t={launcher.TOKEN}" + (f"&view={view}" if view else "") + extra_query
+                    if variants and row.get("checkpoint"):
+                        shots = [(v, *variant_viewport("wall", v, layout)) for v in variants] \
+                            if row["page"] == "wall" else \
+                            [("full", *variant_viewport(row["page"], "full", layout))]
+                        paths = [out_dir / row["page"] / f"{row['checkpoint']}__{v}.png" for v, *_ in shots]
+                    elif row["page"] == "wall" or view:
+                        width, height = page_viewport(row["page"], layout, view)
+                        shots, paths = [("", width, height, False, "")], [out_dir / f"{state}.png"]
+                    else:
+                        width, height, full, extra = variant_viewport(row["page"], "full", layout)
+                        shots, paths = [("", width, height, full, extra)], [out_dir / f"{state}.png"]
+                    for (_, width, height, full, extra), path in zip(shots, paths):
+                        page = browser.new_page(viewport={"width": width, "height": height})
+                        page.goto(f"http://127.0.0.1:{port}/{row['page']}{base}{extra}")
+                        page.wait_for_timeout(wait_ms)
+                        path.parent.mkdir(parents=True, exist_ok=True)
+                        page.screenshot(path=str(path), full_page=full)
+                        page.close()
+                        written.append(path)
+                        print(f"wrote {path} ({width}x{height})", flush=True)
                 finally:
                     server.should_exit = True
                     thread.join(timeout=10)
@@ -231,7 +245,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"wrote {len(result['pairs'])} sheets, {len(result['missing'])} without partner")
             return sheets.sheet_exit_code(result, COMPARED)
         return 0
-    pngs = render_states(args.out, args.instance, args.state, args.wait_ms)
+    pngs = render_states(args.out, args.instance, args.state, args.wait_ms,
+                         variants=args.variants.split(",") if args.variants else None)
     if pngs and not args.no_sheet:
         print(f"wrote {contact_sheet(pngs, args.out / 'contact-sheet.png')}")
     return 0
