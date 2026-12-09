@@ -324,7 +324,7 @@ Routes (prefix `/station`):
 |---|---|---|
 | `GET /station/health` | - | `204` (reachability probe for the module) |
 | `PUT /station/contributions/{cid}/chunks/{seq}` | `application/octet-stream`, 1..32000 bytes, even | `200 ChunkAck{contribution_id, seq, duplicate}`; `404` unknown cid; `409` already complete; `413` too large; `422` odd/empty/seq out of range |
-| `POST /station/contributions/{cid}/complete` | `CompleteRequest{count}` | `202 CompleteResult{contribution_id, count, late_chunks}`; `409 MissingChunks{missing}` |
+| `POST /station/contributions/{cid}/complete` | `CompleteRequest{count}` (0..600) | `202 CompleteResult{contribution_id, count}`; `409 MissingChunks{missing}`; `404` unknown cid; `409` already complete |
 
 Models in `surfaces/contract/station_upload.py`. No route writes a file.
 
@@ -335,15 +335,18 @@ dependency):
 export const CHUNK_BYTES = 32000;
 export const DB_NAME = "cothinker-offline-audio";
 export function createStationAudio({ baseUrl, contributionId, onState,
+                                     live = true, count = null,
                                      WebSocketImpl = WebSocket, fetchImpl = fetch,
-                                     indexedDBImpl = indexedDB }) -> {
+                                     indexedDBImpl = indexedDB, windowImpl = window }) -> {
   pushPcm(arrayBuffer),   // s16le 16 kHz frames of any length; chunked to 1 s inside
-  stop(),                 // end of recording: flushes the last partial chunk, then completes
+  stop(),                 // end of recording: flushes the last partial chunk, completes; returns `done`
   done: Promise<void>,    // resolves after 202 on complete and after the IndexedDB records are deleted
   state(),                // "live" | "offline" | "uploading" | "sent" | "failed"
+  pendingAcks(),          // number of live chunks sent but not yet acknowledged
 }
-export async function pendingContributions(indexedDBImpl = indexedDB) -> string[]  // ids still buffered
-export async function resumePending({ baseUrl, onState, ... })                     // after a reload
+// live = false: upload-only (no socket), for buffered contributions after a reload; `count` = final count
+export async function countRecords(indexedDBImpl = indexedDB) -> number      // records in both stores
+export async function resumePending({ baseUrl, onState, fetchImpl, indexedDBImpl }) -> void  // after a reload
 ```
 
 IndexedDB `cothinker-offline-audio` version 1: store `chunks` (keyPath

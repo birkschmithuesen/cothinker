@@ -2825,4 +2825,1101 @@ git commit -s -m "feat(release): items mode -- publish picked quotes at once, to
 
 Mutants killed: pre-approval (item published inactive) -> `test_a_picked_quote_is_published_at_once`; deactivation not propagated to the wall (no intent on toggle) -> `test_deactivation_is_pushed_as_an_intent`; flag inverted -> `test_a_reject_action_deactivates_the_item`; one-way toggle -> `test_an_accept_action_reactivates_the_item`; any sender publishes -> `test_a_quote_from_another_block_is_not_published`; missing store silently ignored -> `test_items_mode_needs_a_store`; tables mode broken -> existing `blocks/release/tests/test_release.py` goldens.
 
+---
+
+## Chain D — offline buffer, chunk upload, late transcription
+
+Branch `380-quote-wall-d-offline-buffer`. PR body `Part of #380`; includes the
+R1 measurement result of Task D0. Depends on nothing.
+
+Interfaces (S:Q18-Q21, S§4.8): `surfaces.quote_wall.chunks` (`CHUNK_BYTES`,
+`MAX_CHUNKS`, `seconds_of`, `check_chunk`, `parse_frame`, `ChunkLedger`),
+`surfaces.quote_wall.upload` (`ContributionClosed`, `UploadSink`,
+`MemoryUploadSink`, `create_upload_router`), `surfaces.quote_wall.late.transcribe_late`,
+models `ChunkAck`, `CompleteRequest`, `CompleteResult`, `MissingChunks`, and the
+browser module `surfaces/quote_wall/static/offline-buffer.js`
+(`createStationAudio`, `countRecords`, `resumePending`, `CHUNK_BYTES`, `DB_NAME`).
+Live WebSocket protocol (implemented server-side by F, by a test server here):
+binary message = 4-byte big-endian `seq` + PCM; reply text `{"type":"ack","seq":n}`.
+
+### Task D0: rebase, verify, measure R1
+
+- [ ] **Step 1:** `git fetch origin` then `git rebase origin/main`.
+- [ ] **Step 2:** Verify: `shared/stt.py` `SttAudioSession` has `send_pcm`, `flush(timeout_s)`, `events()`, `close()` (M:P6); `shared/stt_inprocess.py` sends finals produced during `flush` only to the flush result and all other finals to `events()` (`stt_inprocess.py:526-533`), and `events()` ends after `close()`. If `surfaces/quote_wall/__init__.py` exists it matches the hotspot content. On a mismatch: `FRAGE` in the PR.
+- [ ] **Step 3 (measurement, not committed):** in a Python shell with Playwright, open any page with an open WebSocket to a local server, call `context.set_offline(True)`, and record (a) whether the socket's `close` event fires within 2 s, (b) whether `window` receives `offline`. Write both answers into the PR body. The module below does not depend on (a): it closes the socket itself on `offline` (S§9 R1). If (b) is "no", stop with `FRAGE` (the acceptance test could not simulate the drop).
+
+### Task D1: chunk ledger and upload router
+
+**Files:**
+- Create: `surfaces/quote_wall/__init__.py` (hotspot content, if not on main), `surfaces/quote_wall/chunks.py`, `surfaces/quote_wall/upload.py`, `surfaces/contract/station_upload.py`
+- Test: `surfaces/quote_wall/tests/test_chunks.py`, `surfaces/quote_wall/tests/test_upload.py`
+
+**Interfaces:**
+- Produces: as listed in the chain header; `MemoryUploadSink(*, on_chunk, on_complete)` with `open(cid)`, `known(cid)`, `live(cid, seq, pcm) -> bool`, `put_chunk(cid, seq, pcm) -> bool`, `complete(cid, count) -> list[int]`; routes of S§4.8.
+
+- [ ] **Step 1: Write the failing tests**
+
+```python
+# surfaces/quote_wall/tests/test_chunks.py
+# CoThinker — tests for surfaces/quote_wall/chunks.py (issue #380)
+"""python3 -m pytest -q surfaces/quote_wall/tests/test_chunks.py"""
+from __future__ import annotations
+
+import struct
+
+import pytest
+
+from surfaces.quote_wall.chunks import CHUNK_BYTES, ChunkLedger, parse_frame, seconds_of
+
+
+def pcm(seq: int, n: int = CHUNK_BYTES) -> bytes:
+    return bytes([seq % 256]) * n
+
+
+def test_a_full_chunk_is_one_second():
+    assert seconds_of(pcm(0)) == 1.0
+
+
+def test_a_frame_is_a_big_endian_seq_and_its_pcm():
+    assert parse_frame(struct.pack(">I", 7) + pcm(7, 4)) == (7, pcm(7, 4))
+
+
+def test_a_frame_without_pcm_is_malformed():
+    with pytest.raises(ValueError):
+        parse_frame(struct.pack(">I", 7))
+
+
+def test_an_odd_length_chunk_is_malformed():
+    with pytest.raises(ValueError):
+        parse_frame(struct.pack(">I", 1) + b"\x00\x01\x02")
+
+
+def test_a_chunk_larger_than_one_second_is_malformed():
+    with pytest.raises(ValueError):
+        parse_frame(struct.pack(">I", 1) + pcm(1, CHUNK_BYTES + 2))
+
+
+def test_a_repeated_seq_is_not_new():
+    ledger = ChunkLedger()
+    ledger.add(0, pcm(0), keep=True)
+    assert ledger.add(0, pcm(0), keep=True) is False
+
+
+def test_missing_names_every_absent_seq_below_the_count():
+    ledger = ChunkLedger()
+    for seq in (0, 2):
+        ledger.add(seq, pcm(seq), keep=False)
+    assert ledger.missing(4) == [1, 3]
+
+
+def test_contiguous_counts_the_prefix():
+    ledger = ChunkLedger()
+    for seq in (0, 1, 3):
+        ledger.add(seq, pcm(seq), keep=False)
+    assert ledger.contiguous() == 2
+
+
+def test_kept_chunks_come_back_in_seq_order_whatever_the_arrival_order():
+    ledger = ChunkLedger()
+    for seq in (5, 3, 4):
+        ledger.add(seq, pcm(seq), keep=True)
+    assert [c[0] for c in ledger.kept_in_order()] == [3, 4, 5]
+
+
+def test_live_chunks_are_recorded_but_not_kept():
+    ledger = ChunkLedger()
+    ledger.add(0, pcm(0), keep=False)
+    assert (ledger.has(0), ledger.kept_in_order()) == (True, [])
+
+
+def test_forget_audio_drops_every_kept_buffer():
+    ledger = ChunkLedger()
+    ledger.add(0, pcm(0), keep=True)
+    ledger.forget_audio()
+    assert ledger.kept_in_order() == []
+```
+
+```python
+# surfaces/quote_wall/tests/test_upload.py
+# CoThinker — level-1 tests for the late-upload routes (issue #380, block 4)
+"""python3 -m pytest -q surfaces/quote_wall/tests/test_upload.py"""
+from __future__ import annotations
+
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+from surfaces.quote_wall.chunks import CHUNK_BYTES
+from surfaces.quote_wall.upload import MemoryUploadSink, create_upload_router
+
+OCTET = {"Content-Type": "application/octet-stream"}
+
+
+def pcm(seq: int, n: int = CHUNK_BYTES) -> bytes:
+    return bytes([seq % 256]) * n
+
+
+def setup():
+    seen = {"chunks": [], "complete": []}
+    sink = MemoryUploadSink(on_chunk=lambda c, s, p: seen["chunks"].append((c, s)),
+                            on_complete=lambda c, n, late: seen["complete"].append((c, n, [x[0] for x in late])))
+    app = FastAPI()
+    app.include_router(create_upload_router(sink))
+    sink.open("c-1")
+    return sink, seen, TestClient(app)
+
+
+def put(client, seq, body=None, cid="c-1"):
+    return client.put(f"/station/contributions/{cid}/chunks/{seq}", content=pcm(seq) if body is None else body,
+                      headers=OCTET)
+
+
+def test_health_answers_no_content():
+    _, _, c = setup()
+    assert c.get("/station/health").status_code == 204
+
+
+def test_a_new_chunk_is_acknowledged_as_new():
+    _, _, c = setup()
+    assert put(c, 0).json() == {"contribution_id": "c-1", "seq": 0, "duplicate": False}
+
+
+def test_a_repeated_chunk_is_acknowledged_as_duplicate_and_counted_once():
+    _, seen, c = setup()
+    put(c, 0)
+    r = put(c, 0)
+    assert (r.json()["duplicate"], seen["chunks"]) == (True, [("c-1", 0)])
+
+
+def test_a_chunk_for_an_unknown_contribution_is_404():
+    _, _, c = setup()
+    assert put(c, 0, cid="c-9").status_code == 404
+
+
+def test_a_chunk_over_one_second_is_413():
+    _, _, c = setup()
+    assert put(c, 0, body=pcm(0, CHUNK_BYTES + 2)).status_code == 413
+
+
+def test_an_odd_chunk_is_422():
+    _, _, c = setup()
+    assert put(c, 0, body=b"\x00\x01\x02").status_code == 422
+
+
+def test_complete_with_a_gap_names_the_missing_chunks():
+    sink, _, c = setup()
+    sink.live("c-1", 0, pcm(0))
+    put(c, 2)
+    r = c.post("/station/contributions/c-1/complete", json={"count": 3})
+    assert (r.status_code, r.json()) == (409, {"missing": [1]})
+
+
+def test_complete_hands_over_the_late_chunks_in_seq_order():
+    sink, seen, c = setup()
+    sink.live("c-1", 0, pcm(0))
+    put(c, 2)
+    put(c, 1)
+    assert c.post("/station/contributions/c-1/complete", json={"count": 3}).status_code == 202
+    assert seen["complete"] == [("c-1", 3, [1, 2])]
+
+
+def test_live_chunks_are_not_handed_over_as_late():
+    sink, seen, c = setup()
+    sink.live("c-1", 0, pcm(0))
+    c.post("/station/contributions/c-1/complete", json={"count": 1})
+    assert seen["complete"] == [("c-1", 1, [])]
+
+
+def test_a_chunk_after_complete_is_refused():
+    sink, _, c = setup()
+    sink.live("c-1", 0, pcm(0))
+    c.post("/station/contributions/c-1/complete", json={"count": 1})
+    assert put(c, 1).status_code == 409
+
+
+def test_completing_twice_is_refused():
+    _, _, c = setup()
+    c.post("/station/contributions/c-1/complete", json={"count": 0})
+    assert c.post("/station/contributions/c-1/complete", json={"count": 0}).status_code == 409
+
+
+def test_uploads_write_nothing_to_disk(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    sink, _, c = setup()
+    put(c, 0)
+    c.post("/station/contributions/c-1/complete", json={"count": 1})
+    assert list(tmp_path.iterdir()) == []
+```
+
+- [ ] **Step 2: Run to see it fail**
+
+Run: `python3 -m pytest -q surfaces/quote_wall/tests/test_chunks.py surfaces/quote_wall/tests/test_upload.py`
+Expected: `ModuleNotFoundError: No module named 'surfaces.quote_wall.chunks'` (or `surfaces.quote_wall`).
+
+- [ ] **Step 3: Implement**
+
+```python
+# surfaces/quote_wall/chunks.py
+# CoThinker — surfaces/quote_wall/chunks.py: numbered one-second audio chunks, in memory only (issue #380)
+"""A contribution's audio is a run of numbered chunks: 1.0 s = 32 000 bytes of
+s16le mono 16 kHz, `seq` from 0 (design spec Q18). The ledger remembers which
+seqs arrived; it keeps the PCM only of chunks that still need transcribing
+(late uploads) and forgets it on demand. Nothing here touches a file."""
+from __future__ import annotations
+
+import struct
+
+CHUNK_BYTES = 32000
+MAX_CHUNKS = 600
+_SEQ = struct.Struct(">I")
+
+
+def seconds_of(pcm: bytes) -> float:
+    return len(pcm) / CHUNK_BYTES
+
+
+def check_chunk(seq: int, pcm: bytes) -> None:
+    if not 0 <= seq < MAX_CHUNKS:
+        raise ValueError("seq out of range")
+    if not pcm or len(pcm) > CHUNK_BYTES or len(pcm) % 2:
+        raise ValueError("a chunk is 2..32000 bytes of whole 16-bit samples")
+
+
+def parse_frame(message: bytes) -> tuple[int, bytes]:
+    if len(message) <= _SEQ.size:
+        raise ValueError("frame carries no audio")
+    seq = _SEQ.unpack_from(message)[0]
+    pcm = bytes(message[_SEQ.size:])
+    check_chunk(seq, pcm)
+    return seq, pcm
+
+
+class ChunkLedger:
+    def __init__(self) -> None:
+        self._seen: set[int] = set()
+        self._kept: dict[int, bytes] = {}
+
+    def add(self, seq: int, pcm: bytes, *, keep: bool) -> bool:
+        check_chunk(seq, pcm)
+        if seq in self._seen:
+            return False
+        self._seen.add(seq)
+        if keep:
+            self._kept[seq] = bytes(pcm)
+        return True
+
+    def has(self, seq: int) -> bool:
+        return seq in self._seen
+
+    def contiguous(self) -> int:
+        k = 0
+        while k in self._seen:
+            k += 1
+        return k
+
+    def missing(self, count: int) -> list[int]:
+        return [s for s in range(count) if s not in self._seen]
+
+    def kept_in_order(self) -> list[bytes]:
+        return [self._kept[s] for s in sorted(self._kept)]
+
+    def forget_audio(self) -> None:
+        self._kept.clear()
+```
+
+```python
+# surfaces/contract/station_upload.py
+# CoThinker — surfaces/contract/station_upload.py: late-upload wire models (issue #380)
+from __future__ import annotations
+
+from pydantic import BaseModel, Field
+
+MAX_CHUNKS = 600
+
+
+class ChunkAck(BaseModel):
+    contribution_id: str = Field(description="The contribution.", examples=["c-1765280000000-1"])
+    seq: int = Field(description="The chunk's number, from 0.", examples=[12])
+    duplicate: bool = Field(description="True if the server already had this chunk.", examples=[False])
+
+
+class CompleteRequest(BaseModel):
+    count: int = Field(ge=0, le=MAX_CHUNKS, description="Number of chunks of the whole recording.", examples=[180])
+
+
+class CompleteResult(BaseModel):
+    contribution_id: str = Field(description="The contribution.", examples=["c-1765280000000-1"])
+    count: int = Field(description="Accepted chunk count.", examples=[180])
+
+
+class MissingChunks(BaseModel):
+    missing: list[int] = Field(description="Seqs below `count` the server has not got.", examples=[[57, 58]])
+```
+
+```python
+# surfaces/quote_wall/upload.py
+# CoThinker — surfaces/quote_wall/upload.py: late upload of buffered audio chunks (issue #380, block 4)
+"""Routes under `/station` (design spec §4.8). The sink decides what a chunk
+means (the host counts it against the quota and transcribes it later);
+`MemoryUploadSink` is the reference sink over `ChunkLedger`. A contribution
+ends only through `complete` (design spec Q21). No route writes a file."""
+from __future__ import annotations
+
+import threading
+from typing import Callable, Protocol
+
+from fastapi import APIRouter, HTTPException, Request, Response
+from fastapi.responses import JSONResponse
+
+from surfaces.contract.station_upload import ChunkAck, CompleteRequest, CompleteResult, MissingChunks
+from surfaces.quote_wall.chunks import CHUNK_BYTES, ChunkLedger, check_chunk
+
+
+class ContributionClosed(Exception):
+    pass
+
+
+class UploadSink(Protocol):
+    def known(self, cid: str) -> bool: ...
+    def put_chunk(self, cid: str, seq: int, pcm: bytes) -> bool: ...
+    def complete(self, cid: str, count: int) -> list[int]: ...
+
+
+class MemoryUploadSink:
+    def __init__(self, *, on_chunk: Callable[[str, int, bytes], None],
+                 on_complete: Callable[[str, int, list[bytes]], None]) -> None:
+        self._on_chunk, self._on_complete = on_chunk, on_complete
+        self._ledgers: dict[str, ChunkLedger] = {}
+        self._closed: set[str] = set()
+        self._lock = threading.Lock()
+
+    def open(self, cid: str) -> None:
+        with self._lock:
+            self._ledgers.setdefault(cid, ChunkLedger())
+
+    def known(self, cid: str) -> bool:
+        return cid in self._ledgers
+
+    def live(self, cid: str, seq: int, pcm: bytes) -> bool:
+        return self._add(cid, seq, pcm, keep=False)
+
+    def put_chunk(self, cid: str, seq: int, pcm: bytes) -> bool:
+        return self._add(cid, seq, pcm, keep=True)
+
+    def _add(self, cid: str, seq: int, pcm: bytes, *, keep: bool) -> bool:
+        with self._lock:
+            if cid in self._closed:
+                raise ContributionClosed(cid)
+            new = self._ledgers[cid].add(seq, pcm, keep=keep)
+        if new:
+            self._on_chunk(cid, seq, pcm)
+        return new
+
+    def complete(self, cid: str, count: int) -> list[int]:
+        with self._lock:
+            if cid in self._closed:
+                raise ContributionClosed(cid)
+            ledger = self._ledgers[cid]
+            missing = ledger.missing(count)
+            if missing:
+                return missing
+            self._closed.add(cid)
+            late = ledger.kept_in_order()
+            ledger.forget_audio()
+        self._on_complete(cid, count, late)
+        return []
+
+
+def create_upload_router(sink: UploadSink) -> APIRouter:
+    router = APIRouter(prefix="/station")
+
+    @router.get("/health", status_code=204, tags=["station"])
+    def health() -> Response:
+        """Reachability probe of the offline buffer."""
+        return Response(status_code=204)
+
+    @router.put("/contributions/{cid}/chunks/{seq}", response_model=ChunkAck, tags=["station"])
+    async def put_chunk(cid: str, seq: int, request: Request) -> ChunkAck:
+        """One buffered chunk (raw s16le mono 16 kHz, at most 1 s). Idempotent."""
+        pcm = await request.body()
+        if len(pcm) > CHUNK_BYTES:
+            raise HTTPException(status_code=413, detail="chunk larger than one second")
+        if not sink.known(cid):
+            raise HTTPException(status_code=404, detail="unknown contribution")
+        try:
+            check_chunk(seq, pcm)
+            new = sink.put_chunk(cid, seq, pcm)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from None
+        except ContributionClosed:
+            raise HTTPException(status_code=409, detail="contribution already complete") from None
+        return ChunkAck(contribution_id=cid, seq=seq, duplicate=not new)
+
+    @router.post("/contributions/{cid}/complete", status_code=202, response_model=CompleteResult,
+                 responses={409: {"model": MissingChunks}}, tags=["station"])
+    def complete(cid: str, body: CompleteRequest):
+        """End of the recording: every chunk below `count` must be there."""
+        if not sink.known(cid):
+            raise HTTPException(status_code=404, detail="unknown contribution")
+        try:
+            missing = sink.complete(cid, body.count)
+        except ContributionClosed:
+            raise HTTPException(status_code=409, detail="contribution already complete") from None
+        if missing:
+            return JSONResponse(status_code=409, content=MissingChunks(missing=missing).model_dump())
+        return CompleteResult(contribution_id=cid, count=body.count)
+
+    return router
+```
+
+- [ ] **Step 4: Run to see it pass**
+
+Run: `python3 -m pytest -q surfaces/quote_wall/tests/test_chunks.py surfaces/quote_wall/tests/test_upload.py`
+Expected: `23 passed`.
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add surfaces/quote_wall/__init__.py surfaces/quote_wall/chunks.py surfaces/quote_wall/upload.py surfaces/contract/station_upload.py surfaces/quote_wall/tests/test_chunks.py surfaces/quote_wall/tests/test_upload.py
+git commit -s -m "feat(station-upload): numbered audio chunks, idempotent late upload, explicit completion"
+```
+
+Mutants killed: chunk order lost on late upload (`kept_in_order` in arrival order) -> `test_kept_chunks_come_back_in_seq_order_whatever_the_arrival_order` and `test_complete_hands_over_the_late_chunks_in_seq_order`; gaps accepted -> `test_complete_with_a_gap_names_the_missing_chunks`; duplicates counted twice (quota) -> `test_a_repeated_chunk_is_acknowledged_as_duplicate_and_counted_once`; live chunks transcribed twice -> `test_live_chunks_are_not_handed_over_as_late`; audio written to disk -> `test_uploads_write_nothing_to_disk`; contribution reopened after completion -> `test_a_chunk_after_complete_is_refused`.
+
+### Task D2: late transcription
+
+**Files:**
+- Create: `surfaces/quote_wall/late.py`
+- Test: `surfaces/quote_wall/tests/test_late.py`
+
+**Interfaces:**
+- Consumes: `shared.stt.SttAudioSession`, `shared.stt.TranscriptEvent`; `chunks.seconds_of`.
+- Produces: `transcribe_late(chunks, open_session, *, pace=1.0, sleep=time.sleep, flush_timeout_s=10.0) -> list[str]`.
+
+- [ ] **Step 1: Write the failing tests**
+
+```python
+# surfaces/quote_wall/tests/test_late.py
+# CoThinker — tests for surfaces/quote_wall/late.py (issue #380)
+"""python3 -m pytest -q surfaces/quote_wall/tests/test_late.py"""
+from __future__ import annotations
+
+import queue
+
+import pytest
+
+from shared.stt import TranscriptEvent
+from surfaces.quote_wall.chunks import CHUNK_BYTES
+from surfaces.quote_wall.late import transcribe_late
+
+
+class FakeSession:
+    """Emits one final per chunk on `events()`, and a tail final on `flush()`."""
+
+    def __init__(self, fail_on: int | None = None):
+        self.sent, self.closed, self._q, self._fail_on = [], False, queue.Queue(), fail_on
+
+    def send_pcm(self, pcm):
+        if self._fail_on is not None and len(self.sent) == self._fail_on:
+            raise RuntimeError("engine down")
+        self.sent.append(pcm)
+        self._q.put(TranscriptEvent(type="partial", text="ignored"))
+        self._q.put(TranscriptEvent(type="final", text=f"Sentence {pcm[0]}."))
+
+    def events(self):
+        while (ev := self._q.get()) is not None:
+            yield ev
+
+    def flush(self, timeout_s=2.0):
+        return [TranscriptEvent(type="final", text="Tail."), TranscriptEvent(type="final", text="  ")]
+
+    def close(self):
+        self.closed = True
+        self._q.put(None)
+
+
+def chunk(seq: int) -> bytes:
+    return bytes([seq]) * CHUNK_BYTES
+
+
+def test_chunks_are_sent_in_the_given_order():
+    session = FakeSession()
+    transcribe_late([chunk(3), chunk(4)], lambda: session, pace=0)
+    assert [p[0] for p in session.sent] == [3, 4]
+
+
+def test_finals_come_back_in_order_with_the_flushed_tail():
+    assert transcribe_late([chunk(1), chunk(2)], FakeSession, pace=0) == ["Sentence 1.", "Sentence 2.", "Tail."]
+
+
+def test_pacing_waits_one_second_per_chunk_between_chunks():
+    waits = []
+    transcribe_late([chunk(1), chunk(2), chunk(3)], FakeSession, pace=1.0, sleep=waits.append)
+    assert waits == [1.0, 1.0]
+
+
+def test_pace_zero_never_waits():
+    waits = []
+    transcribe_late([chunk(1), chunk(2)], FakeSession, pace=0, sleep=waits.append)
+    assert waits == []
+
+
+def test_the_session_is_closed_even_when_the_engine_fails():
+    session = FakeSession(fail_on=1)
+    with pytest.raises(RuntimeError):
+        transcribe_late([chunk(1), chunk(2)], lambda: session, pace=0)
+    assert session.closed is True
+
+
+def test_no_chunks_open_no_session():
+    opened = []
+    assert transcribe_late([], lambda: opened.append(1), pace=0) == [] and opened == []
+```
+
+- [ ] **Step 2: Run to see it fail**
+
+Run: `python3 -m pytest -q surfaces/quote_wall/tests/test_late.py`
+Expected: `ModuleNotFoundError: No module named 'surfaces.quote_wall.late'`.
+
+- [ ] **Step 3: Implement**
+
+```python
+# surfaces/quote_wall/late.py
+# CoThinker — surfaces/quote_wall/late.py: transcribe buffered audio after reconnect (issue #380)
+"""Late transcription through the same STT seam (design spec Q20, ADR 0028:
+one configured engine, never another one). A fresh session gets the chunks
+in the order given (the caller passes them in seq order), paced at
+`pace` x realtime because the in-process seam is realtime-only (M:P6), then
+`flush`. Finals that arrive while sending come from `events()` on a reader
+thread; finals produced by the flush come from `flush()` (as
+`shared/stt_inprocess.py` splits them)."""
+from __future__ import annotations
+
+import threading
+import time
+from typing import Callable, Sequence
+
+from shared.stt import SttAudioSession
+from surfaces.quote_wall.chunks import seconds_of
+
+READER_JOIN_S = 5.0
+
+
+def transcribe_late(chunks: Sequence[bytes], open_session: Callable[[], SttAudioSession], *,
+                    pace: float = 1.0, sleep: Callable[[float], None] = time.sleep,
+                    flush_timeout_s: float = 10.0) -> list[str]:
+    if not chunks:
+        return []
+    session = open_session()
+    streamed: list = []
+    reader = threading.Thread(target=lambda: streamed.extend(session.events()),
+                              name="stt-late-reader", daemon=True)
+    reader.start()
+    flushed: list = []
+    try:
+        for i, pcm in enumerate(chunks):
+            session.send_pcm(pcm)
+            if pace > 0 and i < len(chunks) - 1:
+                sleep(seconds_of(pcm) * pace)
+        flushed = session.flush(flush_timeout_s)
+    finally:
+        session.close()
+        reader.join(READER_JOIN_S)
+    return [ev.text.strip() for ev in [*streamed, *flushed]
+            if ev.type == "final" and (ev.text or "").strip()]
+```
+
+- [ ] **Step 4: Run to see it pass**
+
+Run: `python3 -m pytest -q surfaces/quote_wall/tests/test_late.py`
+Expected: `6 passed`.
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add surfaces/quote_wall/late.py surfaces/quote_wall/tests/test_late.py
+git commit -s -m "feat(station-upload): late transcription through the configured STT seam"
+```
+
+Mutants killed: chunk order changed (sorted by content, reversed) -> `test_chunks_are_sent_in_the_given_order`; flushed tail lost -> `test_finals_come_back_in_order_with_the_flushed_tail`; no pacing / wrong pacing -> `test_pacing_waits_one_second_per_chunk_between_chunks`; session leaked on failure -> `test_the_session_is_closed_even_when_the_engine_fails`.
+
+### Task D3: the browser module `offline-buffer.js`
+
+**Files:**
+- Create: `surfaces/quote_wall/static/offline-buffer.js`, `surfaces/quote_wall/tests/offline_harness.html`
+- Test: `surfaces/quote_wall/tests/test_offline_buffer_chromium.py`
+
+**Interfaces:**
+- Consumes: the routes of D1 and the live protocol (chain header).
+- Produces: the module API of S§4.8 (`createStationAudio`, `countRecords`, `resumePending`, `CHUNK_BYTES`, `DB_NAME`).
+
+- [ ] **Step 1: Write the harness page and the failing Chromium test**
+
+```html
+<!-- # surfaces/quote_wall/tests/offline_harness.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>offline buffer harness</title></head>
+<body>
+<script type="module">
+  // Test harness only: drives the module with synthetic PCM whose bytes equal
+  // the chunk number (mod 256), so the server can check the order.
+  import { createStationAudio, countRecords, CHUNK_BYTES } from "/static/offline-buffer.js";
+  let audio = null;
+  let pushed = 0;
+  const states = [];
+  window.harness = {
+    start(cid) { audio = createStationAudio({ baseUrl: "/", contributionId: cid, onState: (s) => states.push(s) }); },
+    push(n) { for (let i = 0; i < n; i++) audio.pushPcm(new Uint8Array(CHUNK_BYTES).fill(pushed++ % 256).buffer); },
+    stop() { return audio.stop(); },
+    state() { return audio.state(); },
+    pendingAcks() { return audio.pendingAcks(); },
+    states,
+    records() { return countRecords(); },
+  };
+  window.harnessReady = true;
+</script>
+</body>
+</html>
+```
+
+```python
+# surfaces/quote_wall/tests/test_offline_buffer_chromium.py
+# CoThinker — the offline buffer module in headless Chromium with context.set_offline (issue #380)
+"""python3 -m pytest -q surfaces/quote_wall/tests/test_offline_buffer_chromium.py
+
+A test server speaks the live protocol (the host's, design spec Q18) and mounts
+the real upload router over a `MemoryUploadSink`."""
+from __future__ import annotations
+
+import json
+import time
+from pathlib import Path
+
+import pytest
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi.staticfiles import StaticFiles
+
+from surfaces.contract.check import _ServerThread
+from surfaces.quote_wall.chunks import parse_frame
+from surfaces.quote_wall.upload import MemoryUploadSink, create_upload_router
+
+HERE = Path(__file__).resolve().parent
+STATIC = HERE.parent / "static"
+
+
+def make_app(seen):
+    sink = MemoryUploadSink(on_chunk=lambda c, s, p: seen["chunks"].append(s),
+                            on_complete=lambda c, n, late: seen["complete"].append((c, n, [x[0] for x in late])))
+    app = FastAPI()
+    app.include_router(create_upload_router(sink))
+
+    @app.websocket("/station/audio")
+    async def audio(ws: WebSocket, contribution: str):
+        await ws.accept()
+        sink.open(contribution)
+        try:
+            while True:
+                seq, pcm = parse_frame(await ws.receive_bytes())
+                sink.live(contribution, seq, pcm)
+                await ws.send_text(json.dumps({"type": "ack", "seq": seq}))
+        except WebSocketDisconnect:
+            pass
+
+    app.mount("/static", StaticFiles(directory=STATIC), name="static")
+    app.mount("/harness", StaticFiles(directory=HERE), name="harness")
+    return app
+
+
+@pytest.fixture
+def run():
+    sync_api = pytest.importorskip("playwright.sync_api")
+    seen = {"chunks": [], "complete": []}
+    server = _ServerThread(make_app(seen))
+    base = server.start()
+    with sync_api.sync_playwright() as p:
+        try:
+            browser = p.chromium.launch(headless=True)
+        except Exception as exc:  # noqa: BLE001
+            pytest.skip(f"chromium unavailable: {exc}")
+        context = browser.new_context()
+        page = context.new_page()
+        page.goto(f"{base}/harness/offline_harness.html")
+        page.wait_for_function("window.harnessReady === true")
+        yield page, context, seen
+        browser.close()
+    server.stop()
+
+
+def wait_until(predicate, timeout_s=10.0):
+    end = time.monotonic() + timeout_s
+    while time.monotonic() < end:
+        if predicate():
+            return
+        time.sleep(0.05)
+    raise AssertionError("condition not reached")
+
+
+def live_three_then_offline_three(page, context, seen):
+    page.evaluate("harness.start('c-1')")
+    page.evaluate("harness.push(3)")
+    wait_until(lambda: len(seen["chunks"]) == 3)
+    page.wait_for_function("harness.pendingAcks() === 0")
+    context.set_offline(True)
+    page.wait_for_function("harness.state() === 'offline'")
+    page.evaluate("harness.push(3)")
+
+
+def test_offline_chunks_are_kept_in_indexeddb(run):
+    page, context, seen = run
+    live_three_then_offline_three(page, context, seen)
+    wait_until(lambda: page.evaluate("harness.records()") == 4)  # 3 chunks + 1 contribution record
+    assert seen["chunks"] == [0, 1, 2]
+
+
+def test_after_reconnect_the_late_chunks_arrive_in_order(run):
+    page, context, seen = run
+    live_three_then_offline_three(page, context, seen)
+    context.set_offline(False)
+    page.evaluate("harness.stop()")
+    assert seen["complete"] == [("c-1", 6, [3, 4, 5])]
+
+
+def test_indexeddb_is_empty_after_the_upload(run):
+    page, context, seen = run
+    live_three_then_offline_three(page, context, seen)
+    context.set_offline(False)
+    page.evaluate("harness.stop()")
+    assert page.evaluate("harness.records()") == 0
+
+
+def test_stopping_while_offline_completes_after_reconnect(run):
+    page, context, seen = run
+    live_three_then_offline_three(page, context, seen)
+    page.evaluate("harness.stop(); null")
+    context.set_offline(False)
+    page.wait_for_function("harness.state() === 'sent'", timeout=15000)
+    assert seen["complete"] == [("c-1", 6, [3, 4, 5])]
+
+
+def test_a_live_only_recording_completes_without_late_chunks(run):
+    page, _, seen = run
+    page.evaluate("harness.start('c-1')")
+    page.evaluate("harness.push(2)")
+    page.evaluate("harness.stop()")
+    assert (seen["complete"], page.evaluate("harness.records()")) == ([("c-1", 2, [])], 0)
+
+
+def test_the_page_shows_offline_while_the_network_is_down(run):
+    page, context, seen = run
+    live_three_then_offline_three(page, context, seen)
+    assert "offline" in page.evaluate("harness.states")
+```
+
+- [ ] **Step 2: Run to see it fail**
+
+Run: `python3 -m pytest -q surfaces/quote_wall/tests/test_offline_buffer_chromium.py`
+Expected: every test fails (the module `/static/offline-buffer.js` is 404, `harnessReady` never set -> timeout), or all skip without Chromium.
+
+- [ ] **Step 3: Implement the module**
+
+```js
+// # surfaces/quote_wall/static/offline-buffer.js
+// Offline buffer for browser mic capture (issue #380, block 4; design spec Q18-Q21).
+// Self-contained ES module, no dependency: an external station page includes it as is.
+//
+// Live: every 1 s chunk goes over the WebSocket as <4-byte big-endian seq><PCM>
+// and stays in memory until the server acknowledges it. On a drop (socket
+// close/error or the window "offline" event) the module closes the socket,
+// moves every unacknowledged chunk and every further chunk of this
+// contribution into IndexedDB, and never returns to the live socket for it.
+// After reconnect it PUTs the stored chunks (idempotent), deleting each one
+// after its 200, and on stop() POSTs complete; after 202 nothing is left.
+export const CHUNK_BYTES = 32000;
+export const DB_NAME = "cothinker-offline-audio";
+const DB_VERSION = 1;
+const PROBE_MS = 3000;
+const ACK_WAIT_MS = 10000;
+
+class HttpError extends Error {}
+
+function request(req) {
+  return new Promise((resolve, reject) => {
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function finished(tx) {
+  return new Promise((resolve, reject) => {
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error);
+  });
+}
+
+function openDb(idb) {
+  const req = idb.open(DB_NAME, DB_VERSION);
+  req.onupgradeneeded = () => {
+    const db = req.result;
+    if (!db.objectStoreNames.contains("chunks")) db.createObjectStore("chunks", { keyPath: ["contribution_id", "seq"] });
+    if (!db.objectStoreNames.contains("contributions")) db.createObjectStore("contributions", { keyPath: "contribution_id" });
+  };
+  return request(req);
+}
+
+const range = (cid) => IDBKeyRange.bound([cid, 0], [cid, Number.MAX_SAFE_INTEGER]);
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function storedChunks(db, cid) {
+  return request(db.transaction("chunks").objectStore("chunks").getAll(range(cid)));
+}
+
+export async function countRecords(indexedDBImpl = indexedDB) {
+  const db = await openDb(indexedDBImpl);
+  const tx = db.transaction(["chunks", "contributions"]);
+  const counts = await Promise.all([request(tx.objectStore("chunks").count()),
+    request(tx.objectStore("contributions").count())]);
+  db.close();
+  return counts[0] + counts[1];
+}
+
+function frame(seq, pcm) {
+  const out = new Uint8Array(4 + pcm.byteLength);
+  new DataView(out.buffer).setUint32(0, seq, false);
+  out.set(new Uint8Array(pcm), 4);
+  return out.buffer;
+}
+
+function socketUrl(baseUrl, cid) {
+  const url = new URL(`${baseUrl}station/audio`, location.href);
+  url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
+  url.searchParams.set("contribution", cid);
+  return url.href;
+}
+
+export function createStationAudio({ baseUrl, contributionId, onState = () => {}, live = true, count = null,
+  WebSocketImpl = WebSocket, fetchImpl = (...args) => fetch(...args), indexedDBImpl = indexedDB,
+  windowImpl = window }) {
+  const cid = contributionId;
+  const path = `${baseUrl}station/contributions/${encodeURIComponent(cid)}`;
+  let state = live ? "live" : "offline";
+  let nextSeq = 0;
+  let pending = new Uint8Array(0);
+  const unacked = new Map();
+  let stopped = !live;
+  let finalCount = live ? null : count;
+  let liveFinished = false;
+  let draining = null;
+  let probe = null;
+  let writes = Promise.resolve();
+  const dbReady = openDb(indexedDBImpl);
+  let resolveDone;
+  let rejectDone;
+  const done = new Promise((resolve, reject) => { resolveDone = resolve; rejectDone = reject; });
+  done.catch(() => {});
+
+  const setState = (next) => { if (state !== next) { state = next; onState(next); } };
+  const byseq = () => [...unacked.entries()].sort((a, b) => a[0] - b[0]);
+
+  let socket = null;
+  if (live) {
+    socket = new WebSocketImpl(socketUrl(baseUrl, cid));
+    socket.binaryType = "arraybuffer";
+    socket.onopen = () => { for (const [seq, pcm] of byseq()) socket.send(frame(seq, pcm)); };
+    socket.onmessage = (m) => {
+      if (typeof m.data !== "string") return;
+      const msg = JSON.parse(m.data);
+      if (msg.type === "ack") unacked.delete(msg.seq);
+    };
+    socket.onclose = () => { if (!liveFinished) goOffline(); };
+    socket.onerror = () => { if (!liveFinished) goOffline(); };
+  }
+  const onOffline = () => (state === "live" ? goOffline() : unreachable());
+  const onOnline = () => kick();
+  windowImpl.addEventListener("offline", onOffline);
+  windowImpl.addEventListener("online", onOnline);
+
+  function persist(fn) {
+    writes = writes.then(async () => {
+      const db = await dbReady;
+      const tx = db.transaction(["chunks", "contributions"], "readwrite");
+      fn(tx);
+      tx.objectStore("contributions").put({ contribution_id: cid, count: finalCount });
+      await finished(tx);
+    });
+    return writes;
+  }
+
+  const store = (seq, pcm) => persist((tx) => tx.objectStore("chunks").put({ contribution_id: cid, seq, pcm }));
+
+  function goOffline() {
+    if (state !== "live") return;
+    setState("offline");
+    try { socket.close(); } catch (err) { /* already closed */ }
+    for (const [seq, pcm] of byseq()) store(seq, pcm);
+    unacked.clear();
+    startProbe();
+  }
+
+  function unreachable() {
+    if (state === "sent" || state === "failed") return;
+    setState("offline");
+    startProbe();
+  }
+
+  function startProbe() {
+    if (probe) return;
+    probe = setInterval(async () => {
+      try {
+        const r = await fetchImpl(`${baseUrl}station/health`, { cache: "no-store" });
+        if (r.status === 204) kick();
+      } catch (err) { /* still offline */ }
+    }, PROBE_MS);
+  }
+
+  function stopProbe() { clearInterval(probe); probe = null; }
+
+  function send(seq, pcm) {
+    if (state === "live") {
+      unacked.set(seq, pcm);
+      if (socket.readyState === 1) socket.send(frame(seq, pcm));
+    } else {
+      store(seq, pcm);
+      kick();
+    }
+  }
+
+  function cut(final) {
+    while (pending.byteLength >= CHUNK_BYTES || (final && pending.byteLength >= 2)) {
+      const n = Math.min(CHUNK_BYTES, pending.byteLength - (pending.byteLength % 2));
+      const pcm = pending.slice(0, n).buffer;
+      pending = pending.slice(n);
+      send(nextSeq++, pcm);
+    }
+  }
+
+  function pushPcm(buffer) {
+    if (stopped) return;
+    const add = new Uint8Array(buffer);
+    const merged = new Uint8Array(pending.byteLength + add.byteLength);
+    merged.set(pending);
+    merged.set(add, pending.byteLength);
+    pending = merged;
+    cut(false);
+  }
+
+  function kick() {
+    if (state === "live" || state === "sent" || state === "failed" || draining) return;
+    draining = drain().finally(() => { draining = null; });
+  }
+
+  async function drain() {
+    setState("uploading");
+    try {
+      await writes;
+      const db = await dbReady;
+      let batch = await storedChunks(db, cid);
+      while (batch.length) {
+        for (const rec of batch) {
+          const r = await fetchImpl(`${path}/chunks/${rec.seq}`, {
+            method: "PUT", headers: { "Content-Type": "application/octet-stream" }, body: rec.pcm });
+          if (!r.ok) throw new HttpError(`chunk ${rec.seq}: ${r.status}`);
+          const tx = db.transaction("chunks", "readwrite");
+          tx.objectStore("chunks").delete([cid, rec.seq]);
+          await finished(tx);
+        }
+        await writes;
+        batch = await storedChunks(db, cid);
+      }
+      stopProbe();
+      if (stopped) await complete();
+    } catch (err) {
+      if (err instanceof HttpError) fail(err); else unreachable();
+    }
+  }
+
+  async function complete() {
+    const r = await fetchImpl(`${path}/complete`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ count: finalCount }) });
+    if (r.status !== 202) throw new HttpError(`complete: ${r.status}`);
+    await writes;
+    const db = await dbReady;
+    const tx = db.transaction(["chunks", "contributions"], "readwrite");
+    tx.objectStore("chunks").delete(range(cid));
+    tx.objectStore("contributions").delete(cid);
+    await finished(tx);
+    cleanup();
+    setState("sent");
+    resolveDone();
+  }
+
+  function cleanup() {
+    stopProbe();
+    windowImpl.removeEventListener("offline", onOffline);
+    windowImpl.removeEventListener("online", onOnline);
+  }
+
+  function fail(err) {
+    cleanup();
+    setState("failed");
+    rejectDone(err);
+  }
+
+  async function stop() {
+    if (stopped && live) return done;
+    stopped = true;
+    cut(true);
+    finalCount = nextSeq;
+    if (state === "live") {
+      const start = Date.now();
+      while (unacked.size && state === "live" && Date.now() - start < ACK_WAIT_MS) await sleep(50);
+      if (state === "live" && unacked.size) goOffline();
+    }
+    if (state === "live") {
+      liveFinished = true;
+      socket.close();
+      setState("uploading");
+      try { await complete(); } catch (err) { if (err instanceof HttpError) fail(err); else unreachable(); }
+    } else {
+      await persist(() => {});
+      kick();
+    }
+    return done;
+  }
+
+  if (!live) kick();
+  return { pushPcm, stop, done, state: () => state, pendingAcks: () => unacked.size };
+}
+
+export async function resumePending({ baseUrl, onState = () => {}, fetchImpl, indexedDBImpl = indexedDB } = {}) {
+  const db = await openDb(indexedDBImpl);
+  const records = await request(db.transaction("contributions").objectStore("contributions").getAll());
+  for (const rec of records) {
+    const chunks = await storedChunks(db, rec.contribution_id);
+    const count = rec.count ?? (chunks.length ? chunks[chunks.length - 1].seq + 1 : 0);
+    const audio = createStationAudio({ baseUrl, contributionId: rec.contribution_id, onState, live: false, count,
+      ...(fetchImpl ? { fetchImpl } : {}), indexedDBImpl });
+    await audio.done.catch(() => {});
+  }
+  db.close();
+}
+```
+
+- [ ] **Step 4: Run to see it pass**
+
+Run: `python3 -m pytest -q surfaces/quote_wall/tests/test_offline_buffer_chromium.py`
+Expected: `6 passed` (or `6 skipped` without Chromium; CI has Chromium, `.github/workflows/tests.yml:17`).
+
+- [ ] **Step 5: Full suite, commit**
+
+Run: `python3 -m pytest -q`
+Expected: no `failed`.
+
+```bash
+git add surfaces/quote_wall/static/offline-buffer.js surfaces/quote_wall/tests/offline_harness.html surfaces/quote_wall/tests/test_offline_buffer_chromium.py
+git commit -s -m "feat(offline-buffer): keep recording through a network drop, upload after reconnect"
+```
+
+Mutants killed: IndexedDB not cleared after upload -> `test_indexeddb_is_empty_after_the_upload`; offline chunks dropped instead of stored -> `test_offline_chunks_are_kept_in_indexeddb`; chunk order lost on late upload (iterating stored chunks unsorted) -> `test_after_reconnect_the_late_chunks_arrive_in_order` (with D1's server-side sort removed, the client order is what the server sees; both sides are tested); no completion after an offline stop -> `test_stopping_while_offline_completes_after_reconnect`; offline state not surfaced -> `test_the_page_shows_offline_while_the_network_is_down`; live path never completes -> `test_a_live_only_recording_completes_without_late_chunks`.
+
 <!-- PLAN-CONTINUES -->
