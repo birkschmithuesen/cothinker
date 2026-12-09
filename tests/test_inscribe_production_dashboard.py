@@ -95,7 +95,7 @@ def test_monitor_shows_one_card_per_group_in_id_order(tmp_path):
 
 def test_monitor_without_groups(tmp_path):
     body = TestClient(dashboard.create_app(_host(tmp_path))).get(f"/dashboard/{OPERATOR_TOKEN}").text
-    assert "No group has started yet." in body
+    assert "No group has written yet." in body
 
 
 def test_monitor_reads_room_intents_never_acts(tmp_path, monkeypatch):

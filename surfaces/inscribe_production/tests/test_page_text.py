@@ -40,7 +40,7 @@ NEW_KEYS = {
     "guide": {"title", "chat_head", "opening", "questions", "closing", "empty", "back"},
     "monitor": {"heading", "as_of", "ticker_link", "act", "interviews", "terms", "questions",
                 "log", "counts", "phase_change", "tool_ok", "tool_failed", "bots", "bot_columns",
-                "no_model", "nothing_yet", "no_groups", "ticker_heading", "ticker_empty", "index",
+                "no_model", "nothing_yet", "no_groups", "ticker_heading", "ticker_empty",
                 "date_time", "last_update", "just_now", "minutes_ago", "no_time",
                 "title", "ticker_title"},
 }

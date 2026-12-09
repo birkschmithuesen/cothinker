@@ -171,12 +171,12 @@ def monitor_html(progresses: Sequence[GroupProgress], text: Mapping[str, str], a
     workbench = workbench or page.page_text(language)["workbench"]
     heading = (f'{e(text["heading"])} <span class="monitor-as-of">{e(text["as_of"].format(time=as_of))}</span> '
                f'<a class="monitor-tab-ticker" href="{e(ticker_href, quote=True)}">{e(text["ticker_link"])}</a>')
-    if not progresses:
+    ordered = sorted(progresses, key=lambda p: p.group_id)
+    if not ordered:
         body = f'<p class="monitor-empty">{e(text["no_groups"])}</p>'
     else:
-        ordered = sorted(progresses, key=lambda p: p.group_id)
-        body = ('<ul class="monitor-groups">'
-                + "".join(_card(p, text, workbench) for p in ordered) + "</ul>" + _bots(ordered, text))
+        body = '<ul class="monitor-groups">' + "".join(_card(p, text, workbench) for p in ordered) + "</ul>"
+    body += _bots(ordered, text)
     return _shell(text["title"], heading, body, MONITOR_RELOAD_MS, language)
 
 
@@ -289,11 +289,6 @@ def create_app(host: SessionHost, *, operator_language: str | None = None,
     def require_operator(token: str) -> None:
         if not host.verify_operator_token(token):
             raise HTTPException(status_code=404, detail="not found")
-
-    @app.get("/", response_class=HTMLResponse)
-    def index():
-        text = words()
-        return html_response(_shell(text["title"], e(text["heading"]), f'<p>{e(text["index"])}</p>', 0, language))
 
     # The inlined tokens.css names `fonts/<flat-name>.woff2`, which a browser
     # resolves next to the page: /dashboard/fonts/ for the monitor and

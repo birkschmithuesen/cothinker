@@ -55,3 +55,13 @@ def test_page_titles_follow_the_original():
 def test_viewport_meta_is_the_original():
     assert ('<meta name="viewport" content="width=device-width, initial-scale=1, '
             'viewport-fit=cover, interactive-widget=resizes-content">') in _html(_progress())
+
+
+def test_no_groups_uses_the_original_sentence_and_keeps_the_bot_table(make_host):
+    body = _page(make_host())
+    assert '<p class="monitor-empty">No group has written yet.</p>' in body
+    assert body.count('<details class="monitor-bots">') == 1
+
+
+def test_root_answers_404(make_host):
+    assert TestClient(dashboard.create_app(make_host())).get("/").status_code == 404
