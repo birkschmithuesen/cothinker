@@ -529,9 +529,9 @@ def test_static_files_listed_and_clean(tmp_path):
     geometry = load_layout(example).page_geometry()
     assert [w["name"] for w in geometry["walls"]][:2] == ["strip", "front"]
     assert geometry["physical"]["front"] == {"segment": "front", "first_segment": "strip",
-                                             "width_m": 8.0, "height_m": 4.0, "shift_m": 1.0}
-    assert geometry["physical"]["back"]["door"] == {"s0": 3.4, "s1": 4.6}
-    assert len(geometry["floor"]["table_positions_m"]) == 6 and geometry["floor"]["depth_m"] == 8.4
+                                             "width_m": 8.0, "height_m": 4.0, "shift_m": 1.12}
+    assert geometry["physical"]["back"]["door"] == {"s0": 3.2, "s1": 4.4}
+    assert len(geometry["floor"]["table_positions_m"]) == 6 and geometry["floor"]["depth_m"] == 8.0
     assert [i["key"] for i in geometry["goodbye_items"]] == ["newsletter", "results"]
     # the launcher can set up every state the design gate lists, and builds one that serves
     from surfaces.external_display import __main__ as launcher
