@@ -1,0 +1,68 @@
+# docs/parity/matrix/tdesk.toml
+surface = "tdesk"
+
+rows = [
+  { id = "M-tdesk-layout-seats", state = "seat iframes", when = { "tdesk.layout" = "seats" }, trigger = "default desk URL", evidence = ["original:workshop/static/desk.js:30"], pinned_by = ["workshop_desk"] },
+  { id = "M-tdesk-layout-views", state = "fixed views", when = { "tdesk.layout" = "views" }, trigger = "desk URL with seats=0", evidence = ["original:workshop/static/desk.js:30"], pinned_by = ["workshop_desk"] },
+  { id = "M-tdesk-size-phone", state = "phone-size tiles", when = { "tdesk.size" = "phone" }, trigger = "narrow window", evidence = ["original:workshop/static/desk.js:110"], pinned_by = ["workshop_desk"] },
+  { id = "M-tdesk-size-big", state = "big tiles", when = { "tdesk.size" = "big" }, trigger = "wide window", evidence = ["original:workshop/static/desk.js:110"], pinned_by = ["workshop_desk"] },
+  { id = "M-tdesk-phase-bar-hidden", state = "phase bar hidden", when = { "tdesk.phase_bar" = "hidden" }, trigger = "no desk state received yet", evidence = ["original:workshop/static/desk.js:168-190"], pinned_by = ["workshop_desk_control"] },
+  { id = "M-tdesk-phase-bar", state = "phase bar, manual", when = { "tdesk.phase_bar" = "manual" }, trigger = "desk state received, manual phases", evidence = ["original:workshop/static/desk.js:168-190"], pinned_by = ["workshop_manual_phases"] },
+  { id = "M-tdesk-phase-bar-auto", state = "phase bar, auto", when = { "tdesk.phase_bar" = "auto" }, trigger = "desk state received, automatic phases", evidence = ["original:workshop/static/desk.js:168-190"], pinned_by = ["workshop_manual_phases"] },
+  { id = "M-tdesk-timer-over", state = "phase timer over", when = { "tdesk.timer_over" = true }, trigger = "elapsed time past the phase limit", evidence = ["original:workshop/static/desk.js:168-190"], pinned_by = ["workshop_desk_control"] },
+  { id = "M-tdesk-pending", state = "next step due", when = { "tdesk.pending" = true }, trigger = "desk state carries a pending step", evidence = ["original:workshop/static/desk.js:168-190"], pinned_by = ["workshop_desk_control"] },
+  { id = "M-tdesk-demo", state = "demo banner", when = { "tdesk.demo" = true }, trigger = "jump or next_step answered with demo material", evidence = ["original:workshop/static/desk.js:225"], pinned_by = ["workshop_desk_control"] },
+  { id = "M-tdesk-solo", state = "solo mode", when = { "tdesk.solo" = true }, trigger = "solo on: next-question button shown", evidence = ["original:workshop/static/desk.js:236-239"], pinned_by = ["workshop_desk"] },
+  { id = "M-tdesk-stt-live", state = "STT live", when = { "tdesk.stt" = "live" }, trigger = "socket open, live STT", evidence = ["original:workshop/static/desk.js:267-271"], pinned_by = ["workshop_fallback"] },
+  { id = "M-tdesk-stt-fallback", state = "STT fallback", when = { "tdesk.stt" = "fallback" }, trigger = "fallback toggled on", evidence = ["original:workshop/static/desk.js:267-271"], pinned_by = ["workshop_fallback"] },
+  { id = "M-tdesk-stt-disabled", state = "STT toggle disabled", when = { "tdesk.stt" = "disabled" }, trigger = "socket not open", evidence = ["original:workshop/static/desk.js:267-271"], pinned_by = ["workshop_fallback"] },
+]
+
+[facts."tdesk.layout"]
+type = "enum"
+values = ["seats", "views"]
+says = "five seat iframes, or five fixed views (?seats=0)"
+evidence = ["original:workshop/static/desk.js:30"]
+
+[facts."tdesk.size"]
+type = "enum"
+values = ["phone", "big"]
+says = "size key of the desk tiles"
+evidence = ["original:workshop/static/desk.js:110"]
+
+[facts."tdesk.phase_bar"]
+type = "enum"
+values = ["hidden", "manual", "auto"]
+says = "phase bar: hidden until the first desk state, then with manual or auto suffix"
+evidence = ["original:workshop/static/desk.js:168-190"]
+
+[facts."tdesk.timer_over"]
+type = "bool"
+says = "phase timer past its limit (class over)"
+evidence = ["original:workshop/static/desk.js:168-190"]
+
+[facts."tdesk.pending"]
+type = "bool"
+says = "pending label shown, next button due"
+evidence = ["original:workshop/static/desk.js:168-190"]
+
+[facts."tdesk.demo"]
+type = "bool"
+says = "demo banner after jump/next_step with demo material"
+evidence = ["original:workshop/static/desk.js:225", "original:workshop/static/desk.js:234"]
+
+[facts."tdesk.solo"]
+type = "bool"
+says = "solo mode: next-question button visible"
+evidence = ["original:workshop/static/desk.js:236-239"]
+
+[facts."tdesk.stt"]
+type = "enum"
+values = ["live", "fallback", "disabled"]
+says = "STT fallback toggle; disabled while the socket is not open"
+evidence = ["original:workshop/static/desk.js:267-271"]
+
+[facts."tdesk.header"]
+type = "text"
+says = "state header line (step, lap, turn state, asker -> interviewee); compared as presence"
+evidence = ["original:workshop/static/desk.js:208"]

@@ -90,9 +90,113 @@ seat phone; origin `workshop`; port: surfaces/inscribe_workshop/static/table.htm
 
 table desk (/table/NN/desk); origin `workshop`; port: surfaces/inscribe_workshop/static/desk.html
 
+| fact | type | values | says | evidence |
+|---|---|---|---|---|
+| `tdesk.layout` | enum | `seats`, `views` | five seat iframes, or five fixed views (?seats=0) | `original:workshop/static/desk.js:30` |
+| `tdesk.size` | enum | `phone`, `big` | size key of the desk tiles | `original:workshop/static/desk.js:110` |
+| `tdesk.phase_bar` | enum | `hidden`, `manual`, `auto` | phase bar: hidden until the first desk state, then with manual or auto suffix | `original:workshop/static/desk.js:168-190` |
+| `tdesk.timer_over` | bool |  | phase timer past its limit (class over) | `original:workshop/static/desk.js:168-190` |
+| `tdesk.pending` | bool |  | pending label shown, next button due | `original:workshop/static/desk.js:168-190` |
+| `tdesk.demo` | bool |  | demo banner after jump/next_step with demo material | `original:workshop/static/desk.js:225`, `original:workshop/static/desk.js:234` |
+| `tdesk.solo` | bool |  | solo mode: next-question button visible | `original:workshop/static/desk.js:236-239` |
+| `tdesk.stt` | enum | `live`, `fallback`, `disabled` | STT fallback toggle; disabled while the socket is not open | `original:workshop/static/desk.js:267-271` |
+| `tdesk.header` | text |  | state header line (step, lap, turn state, asker -> interviewee); compared as presence | `original:workshop/static/desk.js:208` |
+
+| id | state | when | trigger | evidence | pinned by |
+|---|---|---|---|---|---|
+| `M-tdesk-layout-seats` | seat iframes | `tdesk.layout`=seats | default desk URL | `original:workshop/static/desk.js:30` | `workshop_desk` |
+| `M-tdesk-layout-views` | fixed views | `tdesk.layout`=views | desk URL with seats=0 | `original:workshop/static/desk.js:30` | `workshop_desk` |
+| `M-tdesk-size-phone` | phone-size tiles | `tdesk.size`=phone | narrow window | `original:workshop/static/desk.js:110` | `workshop_desk` |
+| `M-tdesk-size-big` | big tiles | `tdesk.size`=big | wide window | `original:workshop/static/desk.js:110` | `workshop_desk` |
+| `M-tdesk-phase-bar-hidden` | phase bar hidden | `tdesk.phase_bar`=hidden | no desk state received yet | `original:workshop/static/desk.js:168-190` | `workshop_desk_control` |
+| `M-tdesk-phase-bar` | phase bar, manual | `tdesk.phase_bar`=manual | desk state received, manual phases | `original:workshop/static/desk.js:168-190` | `workshop_manual_phases` |
+| `M-tdesk-phase-bar-auto` | phase bar, auto | `tdesk.phase_bar`=auto | desk state received, automatic phases | `original:workshop/static/desk.js:168-190` | `workshop_manual_phases` |
+| `M-tdesk-timer-over` | phase timer over | `tdesk.timer_over`=True | elapsed time past the phase limit | `original:workshop/static/desk.js:168-190` | `workshop_desk_control` |
+| `M-tdesk-pending` | next step due | `tdesk.pending`=True | desk state carries a pending step | `original:workshop/static/desk.js:168-190` | `workshop_desk_control` |
+| `M-tdesk-demo` | demo banner | `tdesk.demo`=True | jump or next_step answered with demo material | `original:workshop/static/desk.js:225` | `workshop_desk_control` |
+| `M-tdesk-solo` | solo mode | `tdesk.solo`=True | solo on: next-question button shown | `original:workshop/static/desk.js:236-239` | `workshop_desk` |
+| `M-tdesk-stt-live` | STT live | `tdesk.stt`=live | socket open, live STT | `original:workshop/static/desk.js:267-271` | `workshop_fallback` |
+| `M-tdesk-stt-fallback` | STT fallback | `tdesk.stt`=fallback | fallback toggled on | `original:workshop/static/desk.js:267-271` | `workshop_fallback` |
+| `M-tdesk-stt-disabled` | STT toggle disabled | `tdesk.stt`=disabled | socket not open | `original:workshop/static/desk.js:267-271` | `workshop_fallback` |
+
 ## odesk
 
 overview (operator) desk; origin `workshop`; port: surfaces/inscribe_workshop/static/gp-desk.html
+
+| fact | type | values | says | evidence |
+|---|---|---|---|---|
+| `odesk.tile` | enum | `idle`, `ok`, `amber`, `red` | table tile status from alertLevel | `original:workshop/static/gp-desk.js:863`, `original:workshop/static/gp-desk.js:1622`, `original:workshop/static/gp-desk.js:2129` |
+| `odesk.mic_gate_line` | enum | `dash`, `ok`, `blocked`, `override` | mic gate line text kind | `original:workshop/static/gp-desk.js:1590`, `original:workshop/hub.py:4930-4932` |
+| `odesk.force_start` | bool |  | force-start button visible (gate not ok and no override) | `original:workshop/static/gp-desk.js:1600` |
+| `odesk.ring_mic_ok` | count |  | seat-ring badges with mic ok | `original:workshop/static/gp-desk.js:1087-1103` |
+| `odesk.ring_mic_missing` | count |  | seat-ring badges with mic missing | `original:workshop/static/gp-desk.js:1087-1103` |
+| `odesk.room_chip` | enum | `idle`, `held`, `live` | room-wide mic chip | `original:workshop/static/gp-desk.js:712` |
+| `odesk.status_line` | enum | `no-seats`, `interview`, `sort`, `prologue`, `feedback`, `vorstellen` | status line branch | `original:workshop/static/gp-desk.js:1176` |
+| `odesk.prologue_stage` | enum | `none`, `writing`, `done`, `poster` | prologue stage shown on the tile | `original:workshop/static/gp-desk.js:1154`, `original:workshop/static/gp-desk.js:1163` |
+| `odesk.live` | bool |  | table connected; all controls disabled when false | `original:workshop/static/gp-desk.js:2301-2315` |
+| `odesk.vorstellen_skip` | bool |  | skip button of the intro round visible | `original:workshop/static/gp-desk.js:1058` |
+| `odesk.retry_poster` | bool |  | retry-poster button visible | `original:workshop/static/gp-desk.js:1609` |
+| `odesk.next_due` | bool |  | next button marked due | `original:workshop/static/gp-desk.js:2301-2315` |
+| `odesk.pass_due` | bool |  | pass-turn button marked due (turn stuck) | `original:workshop/static/gp-desk.js:2277`, `original:workshop/static/gp-desk.js:2301-2315` |
+| `odesk.offline` | bool |  | offline bar shown | `original:workshop/static/gp-desk.js:1968`, `original:workshop/static/gp-desk.js:2010` |
+| `odesk.go_due` | bool |  | cue list Go marked due | `original:workshop/static/gp-desk.js:2011`, `original:workshop/static/gp-desk.js:2735` |
+| `odesk.q0_ready` | bool |  | arrival cue ready to start | `original:workshop/static/gp-desk.js:546` |
+| `odesk.qr_gate_open` | bool |  | seat QR gate open | `original:workshop/static/gp-desk.js:2549` |
+| `odesk.alert_mic_missing` | enum | `none`, `amber`, `red` | mic-missing alert: red when the speaking seat is blocked, amber after 20 s blocked | `original:workshop/static/gp-desk.js:732-733`, `original:workshop/static/gp-desk.js:832-841` |
+| `odesk.alert_turn_stuck` | bool |  | turn-stuck alert (red) | `original:workshop/static/gp-desk.js:741-860` |
+| `odesk.alert_turn_no_ack` | bool |  | turn not acknowledged (amber) | `original:workshop/static/gp-desk.js:741-860` |
+| `odesk.alert_seat_conflict` | count |  | seat-conflict alerts, one per seat, with a release action | `original:workshop/static/gp-desk.js:741-860` |
+| `odesk.alert_seats_missing` | enum | `none`, `info`, `amber` | seats not connected: amber in the interview, info otherwise | `original:workshop/static/gp-desk.js:741-860` |
+| `odesk.alert_not_recognised` | bool |  | turn not recognised alert | `original:workshop/static/gp-desk.js:741-860` |
+| `odesk.alert_prologue_late` | bool |  | prologue late alert | `original:workshop/static/gp-desk.js:741-860` |
+| `odesk.alert_poster_refused` | bool |  | poster refused alert | `original:workshop/static/gp-desk.js:741-860` |
+| `odesk.alert_reconnects` | bool |  | reconnects alert | `original:workshop/static/gp-desk.js:741-860` |
+| `odesk.alert_stt_lag` | bool |  | STT lag alert | `original:workshop/static/gp-desk.js:741-860` |
+| `odesk.alert_asker_without_phone` | bool |  | asker without phone alert | `original:workshop/static/gp-desk.js:741-860` |
+
+| id | state | when | trigger | evidence | pinned by |
+|---|---|---|---|---|---|
+| `M-odesk-tile-idle` | tile idle | `odesk.tile`=idle | table not started | `original:workshop/static/gp-desk.js:1622` | `gp_desk_room_wide_strips` |
+| `M-odesk-tile-ok` | tile ok | `odesk.tile`=ok | no alert | `original:workshop/static/gp-desk.js:863` | `gp_desk_room_wide_strips` |
+| `M-odesk-tile-amber` | tile amber | `odesk.tile`=amber | highest alert amber | `original:workshop/static/gp-desk.js:863` | `gp_desk_mic_gate` |
+| `M-odesk-tile-red` | tile red | `odesk.tile`=red | highest alert red | `original:workshop/static/gp-desk.js:863` | `gp_desk_mic_gate` |
+| `M-odesk-mic-gate-dash` | mic gate: no desk state | `odesk.mic_gate_line`=dash | no desk state yet | `original:workshop/static/gp-desk.js:1590` | `gp_desk_mic_gate` |
+| `M-odesk-mic-gate-ok` | mic gate ok | `odesk.mic_gate_line`=ok | every seated mic allowed | `original:workshop/static/gp-desk.js:1590`, `original:workshop/login_gate.py:67` | `gp_desk_mic_gate`, `hub_login_gate` |
+| `M-odesk-mic-gate-blocked` | mic gate blocked seats | `odesk.mic_gate_line`=blocked | a seat is blocked, busy or pending | `original:workshop/static/gp-desk.js:1590`, `original:workshop/login_gate.py:61` | `gp_desk_mic_gate`, `hub_login_gate` |
+| `M-odesk-mic-gate-override` | mic gate override | `odesk.mic_gate_line`=override | force start given; the override stays visible | `original:workshop/static/gp-desk.js:1590`, `original:workshop/login_gate.py:70` | `gp_desk_mic_gate` |
+| `M-odesk-force-start` | force start offered | `odesk.force_start`=True | gate not ok and no override | `original:workshop/static/gp-desk.js:1600` | `gp_desk_mic_gate` |
+| `M-odesk-ring-mic-missing` | seat ring shows a missing mic | `odesk.ring_mic_missing`=>=1 | a seated phone has no allowed mic | `original:workshop/static/gp-desk.js:1087-1103` | `gp_desk_mic_gate` |
+| `M-odesk-ring-all-mic-ok` | seat ring all mics ok | `odesk.ring_mic_ok`=>=1, `odesk.ring_mic_missing`===0 | every seated phone allowed its mic | `original:workshop/static/gp-desk.js:1087-1103` | `gp_desk_mic_gate` |
+| `M-odesk-room-chip-idle` | room chip idle | `odesk.room_chip`=idle | nobody holds the room mic | `original:workshop/static/gp-desk.js:712` | `gp_desk_room_wide_strips` |
+| `M-odesk-room-chip-held` | room chip held | `odesk.room_chip`=held | room mic held, not speaking | `original:workshop/static/gp-desk.js:712` | `gp_desk_room_wide_strips` |
+| `M-odesk-room-chip-live` | room chip live | `odesk.room_chip`=live | room mic speaking | `original:workshop/static/gp-desk.js:712` | `gp_desk_room_wide_strips` |
+| `M-odesk-status-no-seats` | status: no seats | `odesk.status_line`=no-seats | seats unknown | `original:workshop/static/gp-desk.js:1176` | `workshop_ops_state` |
+| `M-odesk-status-interview` | status: interview | `odesk.status_line`=interview | step null (interview) | `original:workshop/static/gp-desk.js:1176` | `workshop_ops_state` |
+| `M-odesk-status-sort` | status: sort | `odesk.status_line`=sort | step sort | `original:workshop/static/gp-desk.js:1176` | `workshop_ops_state` |
+| `M-odesk-status-prologue` | status: prologue | `odesk.status_line`=prologue | step prologue | `original:workshop/static/gp-desk.js:1176` | `workshop_ops_state` |
+| `M-odesk-status-feedback` | status: feedback | `odesk.status_line`=feedback | step feedback | `original:workshop/static/gp-desk.js:1176` | `workshop_ops_state` |
+| `M-odesk-status-vorstellen` | status: intro round | `odesk.status_line`=vorstellen | intro round running | `original:workshop/static/gp-desk.js:1176` | `workshop_ops_state` |
+| `M-odesk-prologue-writing` | prologue writing | `odesk.prologue_stage`=writing | prologue requested | `original:workshop/static/gp-desk.js:1163` | `gp_desk_retry_poster` |
+| `M-odesk-prologue-done` | prologue done | `odesk.prologue_stage`=done | prologue released | `original:workshop/static/gp-desk.js:1163` | `gp_desk_retry_poster` |
+| `M-odesk-prologue-poster` | poster stage | `odesk.prologue_stage`=poster | poster running or done | `original:workshop/static/gp-desk.js:1163` | `gp_desk_retry_poster` |
+| `M-odesk-not-live` | table offline, controls disabled | `odesk.live`=False | table not connected | `original:workshop/static/gp-desk.js:2301-2315` | `workshop_desk_control` |
+| `M-odesk-vorstellen-skip` | intro skip offered | `odesk.vorstellen_skip`=True | an intro speaker is current | `original:workshop/static/gp-desk.js:1058` | `hub_seat_after_skip_roles` |
+| `M-odesk-retry-poster` | retry poster offered | `odesk.retry_poster`=True | poster failed or refused | `original:workshop/static/gp-desk.js:1609` | `gp_desk_retry_poster` |
+| `M-odesk-next-due` | next due | `odesk.next_due`=True | something pending | `original:workshop/static/gp-desk.js:2301-2315` | `workshop_desk_control` |
+| `M-odesk-pass-due` | pass turn due | `odesk.pass_due`=True | turn stuck; pass sends pass_turn | `original:workshop/static/gp-desk.js:2277` | `hub_pass_turn` |
+| `M-odesk-offline` | offline bar | `odesk.offline`=True | desk socket lost | `original:workshop/static/gp-desk.js:1968` | `workshop_desk_control` |
+| `M-odesk-go-due` | Go due | `odesk.go_due`=True | next cue due (room transition on) | `original:workshop/static/gp-desk.js:2011`, `original:workshop/static/gp-desk.js:2735` | `workshop_cue_pointer_hub` |
+| `M-odesk-q0-ready` | arrival cue ready | `odesk.q0_ready`=True | arrival timer ready to start | `original:workshop/static/gp-desk.js:546` | `workshop_start_from_desk` |
+| `M-odesk-qr-gate-open` | seat QR gate open | `odesk.qr_gate_open`=True | desk opened the seat QR gate | `original:workshop/static/gp-desk.js:2549` | `workshop_seat_qr_gate_hub` |
+| `M-odesk-alert-mic-missing-amber` | mic missing (amber) | `odesk.alert_mic_missing`=amber | a seat blocked for at least 20 s | `original:workshop/static/gp-desk.js:732-733` | `gp_desk_mic_gate` |
+| `M-odesk-alert-mic-speaking-red` | mic missing for the speaker (red) | `odesk.alert_mic_missing`=red | the speaking seat is blocked | `original:workshop/static/gp-desk.js:832-841` | `gp_desk_mic_gate` |
+| `M-odesk-alert-turn-stuck` | turn stuck (red) | `odesk.alert_turn_stuck`=True | ops reports a stuck turn | `original:workshop/static/gp-desk.js:741-860` | `hub_ops_metrics` |
+| `M-odesk-alert-turn-no-ack` | turn not acknowledged (amber) | `odesk.alert_turn_no_ack`=True | turn sent, no ack | `original:workshop/static/gp-desk.js:741-860` | `hub_ops_metrics` |
+| `M-odesk-alert-seat-conflict` | seat conflict alert | `odesk.alert_seat_conflict`=>=1 | a seat claim was refused (seat taken) | `original:workshop/static/gp-desk.js:741-860` | `hub_seat_wins` |
+| `M-odesk-alert-seats-missing-amber` | seats missing in the interview | `odesk.alert_seats_missing`=amber | interview running with seats not connected | `original:workshop/static/gp-desk.js:741-860` | `hub_interview_connected_ring` |
+| `M-odesk-alert-not-recognised` | not recognised alert | `odesk.alert_not_recognised`=True | turn state not_recognised | `original:workshop/static/gp-desk.js:741-860` | `hub_seat_label_filter` |
+| `M-odesk-alert-prologue-late` | prologue late alert | `odesk.alert_prologue_late`=True | prologue late | `original:workshop/static/gp-desk.js:741-860` | `workshop_prologue_time` |
+| `M-odesk-alert-reconnects` | reconnects alert | `odesk.alert_reconnects`=True | phones reconnecting repeatedly | `original:workshop/static/gp-desk.js:741-860` | `hub_ops_metrics` |
 
 ## wall
 
