@@ -24,4 +24,11 @@ export const TEXT = {
   memoryQuery: "On topic:",
   mode: { rest: "Live", auto: "Auto ·", pinned: "Pinned ·" },
   menu: "Choose view (M)",
+  quoteWall: {
+    empty: "The first quotes appear here soon.",
+    station: {
+      none: "", open: "Station open: choose a question and speak.", recording: "A group is speaking now.",
+      paused: "The station is paused.", closed: "The station is closed.",
+    },
+  },
 };

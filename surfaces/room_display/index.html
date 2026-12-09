@@ -43,6 +43,15 @@
     <p id="mode" class="mode"></p>
     <button id="menu-button" class="menu-button" type="button" aria-haspopup="dialog" aria-keyshortcuts="M"></button>
   </main>
+  <section id="quote-wall" class="quote-wall" aria-live="polite">
+    <figure id="qw-poster" class="qw-poster" hidden>
+      <blockquote></blockquote>
+      <figcaption><span class="qw-crew"></span><span class="qw-question"></span></figcaption>
+    </figure>
+    <p class="empty" data-empty="quote-wall"></p>
+    <ol id="qw-ticker" class="qw-ticker"></ol>
+    <p id="qw-station" class="qw-station" role="status"></p>
+  </section>
   <dialog id="menu"><h2></h2><ol id="menu-list"></ol></dialog>
 </body>
 </html>
