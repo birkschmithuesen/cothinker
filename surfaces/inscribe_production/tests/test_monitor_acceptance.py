@@ -213,8 +213,8 @@ def test_mutant_questions_reordered_fires_r5_only(board):
     host, groups, data = board
     html, expected = _monitor(host, groups, data, "interviews")
     q = data["group-a"]["questions"]
-    block = "".join(f'<li value="{n}">{x}</li>' for n, x in enumerate(q, 1))
-    mutated = html.replace(block, "".join(f'<li value="{n}">{x}</li>' for n, x in enumerate(reversed(q), 1)), 1)
+    first, second = (f">{q[0]}</li>", f">{q[1]}</li>")  # questions sit in per-term lists
+    mutated = html.replace(first, "\0", 1).replace(second, first, 1).replace("\0", second, 1)
     assert mutated != html
     assert _rules(check_monitor(mutated, expected)) == ["R5"]
 
