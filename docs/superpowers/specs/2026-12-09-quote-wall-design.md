@@ -58,7 +58,7 @@ ADR the choice stays inside.
 | Q12 | What is a room-display "layout"? | A URL parameter `layout` (`meeting` default, `quote-wall`) chooses which top-level region of `index.html` is shown and which renderer runs; the meeting views and switcher are untouched. | `room_display` has no layout concept yet (M:P3); the issue and ADR 0012 ask for a layout, not a new surface. |
 | Q13 | How is `release` generalised? | `blocks/release/logic.py` gains the general shape "published item" `{id, kind, active, published_at, changed_at, payload}` with `build_item` / `with_active` / `state_of` accepting both shapes. A new block config `mode = "items"` makes the block publish every `quote_picked` output at once (post-moderation), persist it in the results store, and toggle `active` on `release:item` actions. Default `mode = "tables"` keeps today's behaviour and golden files byte-identical. | The issue asks to generalise, not replace (D2); InScribe and the guest view keep working unchanged. Recorded in ADR 0034 (§7). |
 | Q14 | Store technology and shape? | One SQLite file per instance data dir (`results.sqlite3`), stdlib `sqlite3`, WAL mode, one connection per call. Tables `items` and `contributions` (§4.4). | The issue names SQLite; stdlib, no maintained tool needed beyond it (D13). One connection per call keeps it thread-safe without a pool. |
-| Q15 | Feed mechanism and freshness? | `GET /feed/v1/quotes`, read from the store on every request, `Cache-Control: public, max-age=2`; served by a mounted sub-app with its own `CORSMiddleware` (`allow_origins` from config, `allow_methods=["GET"]`, no credentials). | A sub-app keeps the CORS allow-list on the feed only; curation and station stay same-origin. Two seconds of cache keep "gone within 5 s" true. |
+| Q15 | Feed mechanism and freshness? | `GET /feed/v1/quotes`, read from the store on every request, `Cache-Control: public, max-age=2`; served by a mounted sub-app with its own `CORSMiddleware` (`allow_origins` from config, `allow_methods=["GET"]`, no credentials). | A sub-app keeps the CORS allow-list on the feed only; curation and station stay same-origin. Two seconds of cache keep "gone within 5 s" true. **R2 (review round 1):** "same-origin" is not a safe premise, because a page author may serve their own pages from another origin; the host therefore has a second, separate allow-list `api_cors_origins` for `/snapshot`, `/events`, `/station/*`, `/curation/api/*` and the audio WebSocket (§4.11). Empty keeps the same-origin behaviour; the feed's list is unchanged. |
 | Q16 | How does deactivation reach the wall within 5 s? | Push: the curation call becomes a `release:item` action; the release block updates the store and emits its item intent; the host turns every `release` intent into a fresh `QuoteWallIntent` on `/events` within the same request. The room display also re-reads `/snapshot` on every intent (`app.js:107-140`). Bound tested end-to-end at 5 s. | No poll interval to tune; SSE is already there. |
 | Q17 | Curation auth? | `Authorization: Bearer <password>` on `/curation/api/*`, compared with `surfaces/operator/auth.check_token` (constant time). The password is the value of the environment variable named by `[secrets] curation_password` in `instance.toml`. Unset or empty -> every API call 503 (fail closed). The page asks for the password and keeps it in `sessionStorage`. | Same mechanism as the operator console (M:P11); secrets as names (`instances/README.md`). |
 | Q18 | How is audio numbered and sent? | One chunk = 1.0 s = 32 000 bytes of s16le mono 16 kHz (last chunk shorter, even length, > 0); `seq` counts from 0 per contribution. Live: a WebSocket binary message is a 4-byte big-endian `seq` followed by the PCM; the server answers `{"type":"ack","seq":n}`. | Numbered chunks are what the issue asks for; 1 s granularity keeps IndexedDB writes and upload requests few. The capture worklet is reused unchanged (M:P4). |
@@ -430,18 +430,31 @@ def create_host_app(cfg: QuoteWallConfig, *, data_dir: Path,
 Static pages sit under `/pages/` so that no `StaticFiles` mount shadows an API
 route under `/station/` or `/curation/`.
 
+**R2 (review round 1): pages on another origin.** The host adds one
+`CORSMiddleware` with `allow_origins = api_cors_origins` (exactly the
+configured list, never `*`), `allow_methods = ["GET", "POST", "PUT"]`,
+`allow_headers = ["Content-Type", "Authorization"]`, no credentials. It covers
+`/snapshot`, `/events`, `/station/*` and `/curation/api/*`; the `/feed` sub-app
+keeps its own middleware over `feed_cors_origins` and is not affected. The
+WebSocket `/station/audio` checks the `Origin` header before it accepts: no
+`Origin`, the host's own origin (same scheme-less host as the `Host` header),
+or an origin in `api_cors_origins` is allowed; any other origin is closed with
+code `1008` and no audio is read. An empty list is today's behaviour:
+same-origin pages only.
+
 ### 4.12 Configuration keys (single source: `gateway/quote_wall_config.py`, F)
 
 `instance.toml`:
 
 ```toml
 [secrets]
-curation_password = "EXAMPLE_CURATION_PASSWORD"   # env variable NAME
+curation_password = "EXAMPLE_CURATION_PASSWORD"   # env variable NAME  # pragma: allowlist secret
 
 [quote_wall]
 delete_after = 2030-06-30          # TOML date, required
 quota_hours = 20.0                 # > 0, required
 feed_cors_origins = ["https://www.example.org"]   # list of origins, may be empty
+api_cors_origins = []              # R2 (review round 1): origins of pages served elsewhere; empty = same-origin only
 late_pace = 1.0                    # optional, >= 0
 wall_posters_max = 50              # optional, >= 1
 
@@ -500,7 +513,7 @@ Chains (detail and the file ownership table in the plan):
 
 | chain | content | depends on |
 |---|---|---|
-| ADR | ADR 0034 "Published items with an active flag in a per-instance store (post-moderation)" | - |
+| ADR | ADR 0034 "Published items with an active flag in a per-instance store (post-moderation)"; PR opens on day 1, status `proposed` | - (nothing waits for its merge) |
 | A | `quote_pick` block | - |
 | B | results store, public feed, retention | - |
 | C | curation router + page, `release` generalisation | B (last task only) |
@@ -527,8 +540,12 @@ Changes against D3, with reasons:
 store exclude alternatives (per-table in-memory records; JSON state files) and
 no accepted ADR covers them (AGENTS.md rule 3). ADR 0034 records Q13, Q14,
 Q15 and the post-moderation rule. No code chain imports or links anything
-that only exists in the ADR PR; B and C name "ADR 0034 (proposed)" in their PR
-text, and the maintainer merges the ADR PR before B and C.
+that only exists in the ADR PR. **R3 (review round 1):** the ADR PR opens on
+day 1 with status `proposed`; B and C name "ADR 0034 (proposed, PR #<n>)" in
+their PR body and do not wait for its merge (AGENTS.md rule 3 asks for the ADR
+in its own PR when the decision is made, not for it to be merged before the
+code; rule 4 makes its merge a maintainer go, which stays off the critical
+path). The ADR keeps status `proposed` until the maintainer accepts it.
 
 Hotspots (files two chains touch) and their order:
 
