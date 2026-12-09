@@ -1,0 +1,68 @@
+# Parity state matrix (issue #384): the head. One file per surface under matrix/.
+# Rows hold ids, identifiers from the original's code, counts and conditions only --
+# never text of the original content.
+schema = "cothinker-parity-matrix/1"
+include = []
+
+[origins.workshop]
+title = "the original workshop build"
+commit = "2da3bf02"
+
+[origins.interview]
+title = "the interview-theater build, original of the InScribe Production surfaces"
+commit = "a4485ce7"
+
+[surfaces.phone]
+title = "seat phone"
+origin = "workshop"
+port = "surfaces/inscribe_workshop/static/table.html"
+
+[surfaces.tdesk]
+title = "table desk (/table/NN/desk)"
+origin = "workshop"
+port = "surfaces/inscribe_workshop/static/desk.html"
+
+[surfaces.odesk]
+title = "overview (operator) desk"
+origin = "workshop"
+port = "surfaces/inscribe_workshop/static/gp-desk.html"
+
+[surfaces.wall]
+title = "wall"
+origin = "workshop"
+port = "surfaces/external_display (/wall)"
+
+[surfaces.floor]
+title = "floor"
+origin = "workshop"
+port = "surfaces/external_display (/floor)"
+
+[surfaces.room]
+title = "room composite (/room)"
+origin = "workshop"
+port = "surfaces/external_display (/room)"
+
+[surfaces.results]
+title = "public results pages"
+origin = "workshop"
+port = "surfaces/guest_view"
+
+[surfaces.feedback]
+title = "feedback recorder phone page"
+origin = "workshop"
+port = "none on main yet (issue #381)"
+
+[surfaces.group]
+title = "InScribe Production group page"
+origin = "interview"
+port = "surfaces/inscribe_production (/g/{token}/)"
+
+[surfaces.monitor]
+title = "InScribe Production operator monitor"
+origin = "interview"
+port = "surfaces/inscribe_production/dashboard.py (/dashboard/{token})"
+
+[surfaces.ticker]
+title = "InScribe Production operator ticker"
+origin = "interview"
+port = "surfaces/inscribe_production/dashboard.py (/dashboard/{token}/ticker)"
