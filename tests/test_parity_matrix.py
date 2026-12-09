@@ -46,6 +46,7 @@ CASES = [
     ("R-origin", broken(lambda d: d["surfaces"]["phone"].update(origin="nope"))),
     ("R-fact-type", broken(lambda d: d["facts"]["phone.turns"].update(type="float"))),
     ("R-event-dir", broken(lambda d: d["events"]["ev.seat.hello"].update(dir="up"))),
+    ("R-event-dir", broken(lambda d: d["events"]["ev.seat.hello"].update(count_stable="yes"))),
     ("R-id-grammar", broken(lambda d: d["rows"][0].update(id="M-wall-panel-board"))),
     ("R-id-unique", broken(lambda d: _second_row(d, id="M-phone-panel-board"))),
     ("R-when-nonempty", broken(lambda d: d["rows"][0].update(when={}))),
@@ -63,7 +64,7 @@ def test_minimal_matrix_is_valid():
     assert matrix.validate(minimal()) == set()
 
 
-@pytest.mark.parametrize("rule, make", CASES, ids=[c[0] for c in CASES])
+@pytest.mark.parametrize("rule, make", CASES, ids=[f"{c[0]}-{i}" for i, c in enumerate(CASES)])
 def test_each_rule_fails_alone(rule, make):
     assert matrix.validate(make()) == {rule}
 

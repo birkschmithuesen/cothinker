@@ -66,3 +66,218 @@ port = "surfaces/inscribe_production/dashboard.py (/dashboard/{token})"
 title = "InScribe Production operator ticker"
 origin = "interview"
 port = "surfaces/inscribe_production/dashboard.py (/dashboard/{token}/ticker)"
+
+[events."ev.seat.hello"]
+dir = "c2s"
+surface = "phone"
+says = "a phone claims a seat"
+evidence = ["original:workshop/hub.py:1969"]
+
+[events."ev.seat.assigned"]
+dir = "s2c"
+surface = "phone"
+says = "seat list / seat assignment sent to the table"
+evidence = ["original:workshop/hub.py:1969"]
+count_stable = false
+
+[events."ev.seat.refused"]
+dir = "s2c"
+surface = "phone"
+says = "seat claim refused (seat taken); payload fact reason"
+evidence = ["original:workshop/hub.py:1969", "original:workshop/hub.py:1994", "original:workshop/hub.py:4657"]
+facts = ["reason"]
+
+[events."ev.seat.released"]
+dir = "c2s"
+surface = "odesk"
+says = "desk releases a seat"
+evidence = ["original:workshop/hub.py:4657"]
+
+[events."ev.view.assign"]
+dir = "s2c"
+surface = "phone"
+says = "view_state for this socket (view, mic)"
+evidence = ["original:workshop/static/table-state.js:1123"]
+count_stable = false
+
+[events."ev.step.changed"]
+dir = "s2c"
+surface = "phone"
+says = "step message"
+evidence = ["original:workshop/static/table-state.js:1088"]
+count_stable = false
+
+[events."ev.turn.state"]
+dir = "s2c"
+surface = "phone"
+says = "turn state message"
+evidence = ["original:workshop/hub.py:1082"]
+count_stable = false
+
+[events."ev.turn.picked"]
+dir = "s2c"
+surface = "phone"
+says = "a question card was picked"
+evidence = ["original:workshop/hub.py:2360"]
+
+[events."ev.speak.queue"]
+dir = "s2c"
+surface = "phone"
+says = "speaking queue update"
+evidence = ["original:workshop/static/table-state.js:190-200"]
+count_stable = false
+
+[events."ev.speak.request"]
+dir = "c2s"
+surface = "phone"
+says = "phone asks to speak"
+evidence = ["original:workshop/static/table-state.js:190-200"]
+
+[events."ev.speak.done"]
+dir = "c2s"
+surface = "phone"
+says = "phone finishes speaking"
+evidence = ["original:workshop/static/table-state.js:190-200"]
+
+[events."ev.mic.permission"]
+dir = "c2s"
+surface = "phone"
+says = "phone reports its mic permission"
+evidence = ["original:workshop/login_gate.py:34-38"]
+
+[events."ev.mic.off"]
+dir = "s2c"
+surface = "phone"
+says = "hub switches mics off after the poster"
+evidence = ["original:workshop/mic_off.py:95-109"]
+
+[events."ev.intro.state"]
+dir = "s2c"
+surface = "phone"
+says = "intro round state"
+evidence = ["original:workshop/static/table.js:1962"]
+count_stable = false
+
+[events."ev.questions"]
+dir = "s2c"
+surface = "phone"
+says = "question cards sent"
+evidence = ["original:workshop/hub.py:2360"]
+
+[events."ev.release"]
+dir = "s2c"
+surface = "phone"
+says = "prologue release state"
+evidence = ["original:workshop/static/table.js:3321-3335"]
+count_stable = false
+
+[events."ev.goodbye"]
+dir = "s2c"
+surface = "phone"
+says = "goodbye switched"
+evidence = ["original:workshop/static/table.js:825-827"]
+
+[events."ev.room.mode"]
+dir = "s2c"
+surface = "phone"
+says = "room mode broadcast"
+evidence = ["original:workshop/static/table.js:1473-1475"]
+
+[events."ev.feedback.mode"]
+dir = "s2c"
+surface = "phone"
+says = "feedback mode broadcast"
+evidence = ["original:workshop/static/table-state.js:1290-1295"]
+
+[events."ev.speech.final"]
+dir = "s2c"
+surface = "phone"
+says = "a final transcript line reached the table (payload fact sha8 of the text)"
+evidence = ["original:workshop/hub.py:2340"]
+facts = ["text_sha8"]
+
+[events."ev.cue.index"]
+dir = "poll"
+surface = "odesk"
+says = "room cue index changed"
+evidence = ["original:workshop/static/gp-desk.js:2011"]
+
+[events."ev.desk.state"]
+dir = "s2c"
+surface = "odesk"
+says = "desk state message"
+evidence = ["original:workshop/hub.py:4930-4932"]
+count_stable = false
+
+[events."ev.desk.control"]
+dir = "c2s"
+surface = "odesk"
+says = "desk control action; payload fact action"
+evidence = ["original:workshop/hub.py:3736", "original:workshop/hub.py:3762"]
+facts = ["action"]
+
+[events."ev.desk.result"]
+dir = "s2c"
+surface = "odesk"
+says = "result of a desk control action; payload fact ok"
+evidence = ["original:workshop/hub.py:4693"]
+facts = ["ok"]
+
+[events."ev.poster.state"]
+dir = "poll"
+surface = "wall"
+says = "poster state changed"
+evidence = ["original:workshop/static/wall.js:2816"]
+
+[events."ev.wall.state"]
+dir = "poll"
+surface = "wall"
+says = "wall state JSON changed"
+evidence = ["original:workshop/wall.py:3286"]
+count_stable = false
+
+[events."ev.floor.seats"]
+dir = "poll"
+surface = "floor"
+says = "floor seats JSON changed"
+evidence = ["original:workshop/wall.py:3352"]
+count_stable = false
+
+[events."ev.qr.gate"]
+dir = "poll"
+surface = "floor"
+says = "seat QR gate changed"
+evidence = ["original:workshop/wall.py:3324"]
+
+[events."ev.chat.message"]
+dir = "s2c"
+surface = "group"
+says = "chat message streamed to the group page"
+evidence = ["original:interview_theater/web_vereint.py:2855"]
+count_stable = false
+
+[events."ev.chat.phase"]
+dir = "c2s"
+surface = "group"
+says = "phase change requested"
+evidence = ["original:interview_theater/web_vereint.py:2896"]
+
+[events."ev.chat.stream"]
+dir = "s2c"
+surface = "group"
+says = "stream (re)opened"
+evidence = ["original:interview_theater/web_vereint.py:2855"]
+count_stable = false
+
+[events."ev.interview.mode"]
+dir = "s2c"
+surface = "group"
+says = "interview mode switched"
+evidence = ["original:interview_theater/web_daten.py:2435"]
+
+[events."ev.ticker.entry"]
+dir = "poll"
+surface = "ticker"
+says = "ticker entry added"
+evidence = ["original:interview_theater/web.py:2550"]
+count_stable = false

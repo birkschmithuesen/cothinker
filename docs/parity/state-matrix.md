@@ -86,6 +86,28 @@ seat phone; origin `workshop`; port: surfaces/inscribe_workshop/static/table.htm
 | `M-phone-scene-failed` | prologue failed | `phone.scene`=failed | prologue run failed | `original:workshop/static/table.js:3321-3335` | `workshop_writing_scene` |
 | `M-phone-scene-ready` | prologue ready | `phone.scene`=ready | prologue released for the table | `original:workshop/static/table.js:3321-3335` | `workshop_release` |
 
+| event | dir | says | evidence |
+|---|---|---|---|
+| `ev.seat.hello` | c2s | a phone claims a seat | `original:workshop/hub.py:1969` |
+| `ev.seat.assigned` | s2c | seat list / seat assignment sent to the table | `original:workshop/hub.py:1969` |
+| `ev.seat.refused` | s2c | seat claim refused (seat taken); payload fact reason | `original:workshop/hub.py:1969`, `original:workshop/hub.py:1994`, `original:workshop/hub.py:4657` |
+| `ev.view.assign` | s2c | view_state for this socket (view, mic) | `original:workshop/static/table-state.js:1123` |
+| `ev.step.changed` | s2c | step message | `original:workshop/static/table-state.js:1088` |
+| `ev.turn.state` | s2c | turn state message | `original:workshop/hub.py:1082` |
+| `ev.turn.picked` | s2c | a question card was picked | `original:workshop/hub.py:2360` |
+| `ev.speak.queue` | s2c | speaking queue update | `original:workshop/static/table-state.js:190-200` |
+| `ev.speak.request` | c2s | phone asks to speak | `original:workshop/static/table-state.js:190-200` |
+| `ev.speak.done` | c2s | phone finishes speaking | `original:workshop/static/table-state.js:190-200` |
+| `ev.mic.permission` | c2s | phone reports its mic permission | `original:workshop/login_gate.py:34-38` |
+| `ev.mic.off` | s2c | hub switches mics off after the poster | `original:workshop/mic_off.py:95-109` |
+| `ev.intro.state` | s2c | intro round state | `original:workshop/static/table.js:1962` |
+| `ev.questions` | s2c | question cards sent | `original:workshop/hub.py:2360` |
+| `ev.release` | s2c | prologue release state | `original:workshop/static/table.js:3321-3335` |
+| `ev.goodbye` | s2c | goodbye switched | `original:workshop/static/table.js:825-827` |
+| `ev.room.mode` | s2c | room mode broadcast | `original:workshop/static/table.js:1473-1475` |
+| `ev.feedback.mode` | s2c | feedback mode broadcast | `original:workshop/static/table-state.js:1290-1295` |
+| `ev.speech.final` | s2c | a final transcript line reached the table (payload fact sha8 of the text) | `original:workshop/hub.py:2340` |
+
 ## tdesk
 
 table desk (/table/NN/desk); origin `workshop`; port: surfaces/inscribe_workshop/static/desk.html
@@ -198,6 +220,14 @@ overview (operator) desk; origin `workshop`; port: surfaces/inscribe_workshop/st
 | `M-odesk-alert-prologue-late` | prologue late alert | `odesk.alert_prologue_late`=True | prologue late | `original:workshop/static/gp-desk.js:741-860` | `workshop_prologue_time` |
 | `M-odesk-alert-reconnects` | reconnects alert | `odesk.alert_reconnects`=True | phones reconnecting repeatedly | `original:workshop/static/gp-desk.js:741-860` | `hub_ops_metrics` |
 
+| event | dir | says | evidence |
+|---|---|---|---|
+| `ev.seat.released` | c2s | desk releases a seat | `original:workshop/hub.py:4657` |
+| `ev.cue.index` | poll | room cue index changed | `original:workshop/static/gp-desk.js:2011` |
+| `ev.desk.state` | s2c | desk state message | `original:workshop/hub.py:4930-4932` |
+| `ev.desk.control` | c2s | desk control action; payload fact action | `original:workshop/hub.py:3736`, `original:workshop/hub.py:3762` |
+| `ev.desk.result` | s2c | result of a desk control action; payload fact ok | `original:workshop/hub.py:4693` |
+
 ## wall
 
 wall; origin `workshop`; port: surfaces/external_display (/wall)
@@ -245,6 +275,11 @@ wall; origin `workshop`; port: surfaces/external_display (/wall)
 | `M-wall-steps-band` | steps band | `wall.steps_band`=True | steps band shown | `original:workshop/static/wall.js:478` | `workshop_wall_steps` |
 | `M-wall-legend` | legend shown | `wall.legend`=True | legend started | `original:workshop/static/wall.js:3250` | `wall_legend` |
 
+| event | dir | says | evidence |
+|---|---|---|---|
+| `ev.poster.state` | poll | poster state changed | `original:workshop/static/wall.js:2816` |
+| `ev.wall.state` | poll | wall state JSON changed | `original:workshop/wall.py:3286` |
+
 ## floor
 
 floor; origin `workshop`; port: surfaces/external_display (/floor)
@@ -274,6 +309,11 @@ floor; origin `workshop`; port: surfaces/external_display (/floor)
 | `M-floor-blackout` | blackout | `floor.blackout`=True | blackout switched on | `original:workshop/static/floor.js:791` | `workshop_floor_page` |
 | `M-floor-testgrid` | test grid | `floor.testgrid`=True | test grid switched on | `original:workshop/static/floor.js:803` | `workshop_floor_calibrate` |
 | `M-floor-feedback-circle` | feedback circle | `floor.feedback_circle`=True | feedback circle mode on | `original:workshop/static/floor.js:1080` | `workshop_floor_feedback_circle` |
+
+| event | dir | says | evidence |
+|---|---|---|---|
+| `ev.floor.seats` | poll | floor seats JSON changed | `original:workshop/wall.py:3352` |
+| `ev.qr.gate` | poll | seat QR gate changed | `original:workshop/wall.py:3324` |
 
 ## room
 
@@ -381,6 +421,13 @@ InScribe Production group page; origin `interview`; port: surfaces/inscribe_prod
 | `M-group-interview-button` | interview button offered | `group.interview_button`=True | interview possible in this phase | `original:interview_theater/web_daten.py:2448` | `interview:web_vereint` |
 | `M-group-discussion-button` | discussion button offered | `group.discussion_button`=True | discussion possible | `original:interview_theater/web_daten.py:2467` | `interview:web_vereint` |
 
+| event | dir | says | evidence |
+|---|---|---|---|
+| `ev.chat.message` | s2c | chat message streamed to the group page | `original:interview_theater/web_vereint.py:2855` |
+| `ev.chat.phase` | c2s | phase change requested | `original:interview_theater/web_vereint.py:2896` |
+| `ev.chat.stream` | s2c | stream (re)opened | `original:interview_theater/web_vereint.py:2855` |
+| `ev.interview.mode` | s2c | interview mode switched | `original:interview_theater/web_daten.py:2435` |
+
 ## monitor
 
 InScribe Production operator monitor; origin `interview`; port: surfaces/inscribe_production/dashboard.py (/dashboard/{token})
@@ -423,3 +470,7 @@ InScribe Production operator ticker; origin `interview`; port: surfaces/inscribe
 | `M-ticker-aged` | entries with age | `ticker.aged`=>=1 | entries older than the age threshold | `original:interview_theater/web.py:2591` | `interview:web_ticker` |
 | `M-ticker-status-running` | status running | `ticker.status`=running | ticker source running | `original:interview_theater/web.py:2627` | `interview:ticker_status_lauf` |
 | `M-ticker-status-stopped` | status stopped | `ticker.status`=stopped | ticker source stopped | `original:interview_theater/web.py:2627` | `interview:ticker_status_lauf` |
+
+| event | dir | says | evidence |
+|---|---|---|---|
+| `ev.ticker.entry` | poll | ticker entry added | `original:interview_theater/web.py:2550` |

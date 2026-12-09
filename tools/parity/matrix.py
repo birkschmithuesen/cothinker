@@ -105,6 +105,8 @@ def validate(doc: dict) -> set[str]:
             failed.add("R-surface-known")
         if e.get("dir") not in EVENT_DIRS:
             failed.add("R-event-dir")
+        if "count_stable" in e and not isinstance(e["count_stable"], bool):
+            failed.add("R-event-dir")
         if not _evidence_ok(e):
             failed.add("R-evidence")
     seen: set[str] = set()
