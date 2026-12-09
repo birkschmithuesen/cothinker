@@ -75,8 +75,67 @@ def _chromium():
             browser.close()
 
 
+SCROLL_PROBE = """() => {
+  const el = document.getElementById("page-scroll");
+  return el ? {scrollHeight: el.scrollHeight, clientHeight: el.clientHeight} : null;
+}"""
+SCROLL_TO = """(y) => { const el = document.getElementById("page-scroll"); if (el) el.scrollTop = y; }"""
+PROLOGUE_TEXT = """() => {
+  const el = document.getElementById("prologue-lines");
+  return el && el.offsetParent !== null ? el.innerText : null;
+}"""
+
+
+def scroll_offsets(scroll_height: int, client_height: int) -> list[int]:
+    if client_height <= 0 or scroll_height <= client_height:
+        return [0]
+    offsets = list(range(0, scroll_height - client_height, client_height))
+    offsets.append(scroll_height - client_height)
+    return offsets
+
+
+def stitch(tiles: list[Path], *, client_height_px: int, last_visible_px: int, out: Path) -> Path:
+    from PIL import Image
+    ims = [Image.open(t).convert("RGB") for t in tiles]
+    width = ims[0].width
+    parts = ims[:-1] + [ims[-1].crop((0, ims[-1].height - last_visible_px, width, ims[-1].height))]
+    sheet = Image.new("RGB", (width, sum(p.height for p in parts)))
+    y = 0
+    for p in parts:
+        sheet.paste(p, (0, y))
+        y += p.height
+    sheet.save(out)
+    return out
+
+
+def _capture_scroll(page, dsf: int, path: Path) -> tuple[Path | None, str | None]:
+    """The phone's whole `#page-scroll`, tile by tile at the unchanged viewport, stitched next
+    to `path` as `<stem>__scroll.png`; plus the prologue's text. (None, None) on a page
+    without the container (or a test's fake page)."""
+    probe = page.evaluate(SCROLL_PROBE)
+    if not probe:
+        return None, None
+    offsets = scroll_offsets(int(probe["scrollHeight"]), int(probe["clientHeight"]))
+    client_px = int(probe["clientHeight"]) * dsf
+    with tempfile.TemporaryDirectory(prefix="design-gate-scroll-") as tmp:
+        tiles = []
+        for i, y in enumerate(offsets):
+            page.evaluate(SCROLL_TO, y)
+            page.wait_for_timeout(300)
+            tile = Path(tmp) / f"{i}.png"
+            page.screenshot(path=str(tile))
+            tiles.append(tile)
+        last = (offsets[-1] - offsets[-2]) * dsf if len(offsets) > 1 else client_px
+        out = stitch(tiles, client_height_px=client_px, last_visible_px=last,
+                     out=path.with_name(f"{path.stem}__scroll.png"))
+    text = page.evaluate(PROLOGUE_TEXT)
+    page.evaluate(SCROLL_TO, 0)
+    return out, text
+
+
 def _render_one(browser, state: str, setup, *, instance, template, tables: list[str], viewport: dict,
-                dsf: int, path: Path, wait_ms: int, serve: bool) -> Path:
+                dsf: int, path: Path, wait_ms: int, serve: bool,
+                scroll: bool = False) -> tuple[Path, Path | None, str | None]:
     """One state in a fresh room and server: the page opened (before the cue moves when the
     table is seated), the state set up, the Allow tap, the poster line, the screenshot.
     `serve` is false for a test's fake browser (no server is started)."""
@@ -120,9 +179,10 @@ def _render_one(browser, state: str, setup, *, instance, template, tables: list[
             if line:
                 print(f"{state}: {line}", flush=True)
             page.screenshot(path=str(path))
+            scroll_path, text = _capture_scroll(page, dsf, path) if scroll else (None, None)
             page.close()
             print(f"wrote {path}", flush=True)
-            return path
+            return path, scroll_path, text
         finally:
             if server is not None:
                 server.should_exit = True
@@ -147,7 +207,7 @@ def render_states(out_dir: Path, instance_dir: Path | None, states: list[str] | 
                 browser, state, data["setup"][state], instance=instance, template=template,
                 tables=TABLES, viewport=DESK_VIEWPORT if state.startswith("desk-") else VIEWPORT,
                 dsf=1, path=out_dir / f"{state}.png", wait_ms=wait_ms,
-                serve=browser_factory is _chromium))
+                serve=browser_factory is _chromium)[0])
     return written
 
 
@@ -165,6 +225,8 @@ class Shot:
     checkpoint: str
     variant: str
     path: Path
+    scroll: Path | None = None
+    text: str | None = None
 
 
 def checkpoint_of(state: str, setup) -> str:
@@ -199,10 +261,12 @@ def render_compare(out_dir: Path, instance_dir: Path, *, tables: list[str], stat
             for variant, s in variants:
                 path = out_dir / "new" / f"{state}__{variant}.png"
                 path.parent.mkdir(parents=True, exist_ok=True)
-                _render_one(browser, state, s, instance=instance, template=template, tables=tables,
-                            viewport=viewport, dsf=dsf, path=path, wait_ms=wait_ms,
-                            serve=open_browser is _chromium)
-                shots.append(Shot(state, REFERENCE_SURFACE[page], checkpoint_of(state, s), variant, path))
+                _, scroll, text = _render_one(
+                    browser, state, s, instance=instance, template=template, tables=tables,
+                    viewport=viewport, dsf=dsf, path=path, wait_ms=wait_ms,
+                    serve=open_browser is _chromium, scroll=page == "phone")
+                shots.append(Shot(state, REFERENCE_SURFACE[page], checkpoint_of(state, s), variant, path,
+                                  scroll, text))
     return shots
 
 

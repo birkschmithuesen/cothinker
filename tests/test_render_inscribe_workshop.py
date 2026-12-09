@@ -172,3 +172,22 @@ def test_the_plain_gate_still_skips_god_states(tmp_path):
     out = tool.render_states(tmp_path, REPO / "instances" / "example-workshop", ["god-2", "phone-2"],
                              0, _viewport_browser(seen))             # wait_ms, browser (positional)
     assert [p.name for p in out] == ["phone-2.png"]
+
+
+def test_scroll_offsets_cover_the_whole_container():
+    assert tool.scroll_offsets(800, 800) == [0]
+    assert tool.scroll_offsets(2000, 800) == [0, 800, 1200]        # the last one is clamped to the end
+    assert tool.scroll_offsets(0, 800) == [0]
+
+
+def test_stitch_stacks_tiles_and_crops_the_overlap(tmp_path):
+    from PIL import Image
+    tiles = []
+    for i, colour in enumerate(["red", "green", "blue"]):
+        p = tmp_path / f"t{i}.png"
+        Image.new("RGB", (10, 100), colour).save(p)
+        tiles.append(p)
+    out = tool.stitch(tiles, client_height_px=100, last_visible_px=40, out=tmp_path / "s.png")
+    im = Image.open(out)
+    assert im.size == (10, 240)
+    assert im.getpixel((5, 239)) == (0, 0, 255)
