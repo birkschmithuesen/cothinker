@@ -51,7 +51,8 @@ from .session_host import Group, SessionHost
 
 PACKAGE = Path(__file__).resolve().parent
 MONITOR_RELOAD_MS = 10_000
-TICKER_RELOAD_MS = 60_000
+#: The ticker reloads the whole page, as the original build did.
+TICKER_SCRIPT = "setInterval(function () { location.reload(); }, 60000);"
 #: The original build's fixed ticker rhythm: the next update is expected this
 #: many minutes after the newest entry, and the ticker counts as stuck beyond
 #: `TICKER_STALE_MIN` minutes without one.
@@ -108,14 +109,18 @@ def _css() -> str:
             + (PACKAGE / "monitor.css").read_text(encoding="utf-8"))
 
 
-def _shell(title: str, heading_html: str, body: str, reload_ms: int, language: str) -> str:
+def _shell(title: str, heading_html: str, body: str, language: str, reload_ms: int | None = None) -> str:
+    """The page frame. With `reload_ms` the monitor's soft-reload script runs
+    (and the body carries the interval); without it, the ticker's full reload."""
+    attr = f' data-reload-ms="{reload_ms}"' if reload_ms else ""
+    script = ((PACKAGE / "monitor.js").read_text(encoding="utf-8") if reload_ms else TICKER_SCRIPT)
     viewport = (PACKAGE / "static" / "viewport-meta.html").read_text(encoding="utf-8").strip()
     return ("<!doctype html>\n"
             f'<html lang="{e(language, quote=True)}"><head><meta charset="utf-8">\n'
             f"{viewport}\n"
             f"<title>{e(title)}</title>\n<style>{_css()}</style></head>\n"
-            f'<body data-reload-ms="{reload_ms}">\n<h1>{heading_html}</h1>\n{body}\n'
-            f"<script>{(PACKAGE / 'monitor.js').read_text(encoding='utf-8')}</script>\n"
+            f"<body{attr}>\n<h1>{heading_html}</h1>\n{body}\n"
+            f"<script>{script}</script>\n"
             "</body></html>\n")
 
 
@@ -224,7 +229,7 @@ def monitor_html(progresses: Sequence[GroupProgress], text: Mapping[str, str], a
     else:
         body = '<ul class="monitor-groups">' + "".join(_card(p, text, workbench, group_href) for p in ordered) + "</ul>"
     body += _bots(ordered, text)
-    return _shell(text["title"], heading, body, MONITOR_RELOAD_MS, language)
+    return _shell(text["title"], heading, body, language, MONITOR_RELOAD_MS)
 
 
 @dataclass(frozen=True)
@@ -232,7 +237,6 @@ class TickerEntry:
     group_id: str
     text: str
     at: float | None
-    key: str
     tech: str | None = None
     #: Further notes written at the same time; the original build showed
     #: them as one entry.
@@ -259,7 +263,6 @@ def ticker_entries(groups: Sequence[Group], translate) -> list[TickerEntry]:
             text = intent.payload.get("text")
             if isinstance(text, str) and text.strip():
                 entries.append(TickerEntry(group.group_id, translate(text), _note_time(intent.payload),
-                                           f"{group.group_id}/{intent.id}",
                                            tech if isinstance(tech := intent.payload.get("tech"), str) else None))
     entries.reverse()
     timed = sorted((x for x in entries if x.at is not None), key=lambda x: x.at, reverse=True)
@@ -306,7 +309,7 @@ def _ticker_tech(entry: TickerEntry, text: Mapping[str, str]) -> str:
         light, label = "ticker-tech-ok", text["tech_ok"]
     items = ("".join(f'<li class="ticker-warning">{e(line)}</li>' if line.startswith("\u26a0")
                      else f"<li>{e(line)}</li>" for line in lines) if lines else f"<li>{e(text['tech_ok'])}</li>")
-    return (f'<details class="ticker-tech" data-key="{e(entry.key + "/tech", quote=True)}"><summary class="{light}">{e(label)}</summary>'
+    return (f'<details class="ticker-tech"><summary class="{light}">{e(label)}</summary>'
             f"<ul>{items}</ul></details>")
 
 
@@ -334,7 +337,7 @@ def _ticker_status(newest: TickerEntry, now: float, text: Mapping[str, str]) -> 
 def ticker_html(entries: Sequence[TickerEntry], text: Mapping[str, str], now: float,
                 language: str = "en") -> str:
     """The newest entry open as an `<article>`, every older one a closed
-    `<details>` keyed for `monitor.js`; above them a status line with the last
+    `<details>`; above them a status line with the last
     update, the expected next one and, when stale, the stuck warning."""
     if not entries:
         body = f'<p class="monitor-empty">{e(text["ticker_empty"])}</p>'
@@ -343,11 +346,11 @@ def ticker_html(entries: Sequence[TickerEntry], text: Mapping[str, str], now: fl
         body = (_ticker_status(newest, now, text) + '<div class="ticker-list">'
                 + f'<article class="ticker-new"><div class="ticker-head">{_ticker_head(newest, now, text)}</div>'
                   f"{_ticker_body(newest, text)}</article>"
-                + "".join(f'<details class="ticker-old" data-key="{e(x.key, quote=True)}">'
+                + "".join(f'<details class="ticker-old">'
                           f'<summary class="ticker-head">{_ticker_head(x, now, text)}</summary>'
                           f"{_ticker_body(x, text)}</details>" for x in older)
                 + "</div>")
-    return _shell(text["ticker_title"], e(text["ticker_heading"]), body, TICKER_RELOAD_MS, language)
+    return _shell(text["ticker_title"], e(text["ticker_heading"]), body, language)
 
 
 def _translation_block(operator_language: str | None, llm: LlmPort | None,

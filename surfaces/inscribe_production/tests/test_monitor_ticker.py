@@ -61,8 +61,8 @@ def _interleaved(make_host):
 
 def test_entries_are_ordered_by_their_time_not_by_group(make_host):
     host = _interleaved(make_host)
-    keys = [x.key for x in dashboard.ticker_entries(host.groups(), lambda t: t)]
-    assert keys == ["group-a/note:2", "group-b/note:1", "group-a/note:1"]
+    keys = [(x.group_id, x.text) for x in dashboard.ticker_entries(host.groups(), lambda t: t)]
+    assert keys == [("group-a", "a second"), ("group-b", "b first"), ("group-a", "a first")]
 
 
 def test_each_head_carries_its_time_and_age(make_host):
@@ -108,22 +108,9 @@ def _tech(group, tech):
 def test_tech_lines_fold_into_a_traffic_light(make_host):
     host, a, _ = _groups(make_host)
     _tech(a, "\u26a0 mic 2 silent\nrecorder ok")
-    assert ('<details class="ticker-tech" data-key="group-a/note:1/tech"><summary class="ticker-tech-suspect">\u25cf Tech: suspicion (1)</summary>'
+    assert ('<details class="ticker-tech"><summary class="ticker-tech-suspect">\u25cf Tech: suspicion (1)</summary>'
             '<ul><li class="ticker-warning">\u26a0 mic 2 silent</li><li>recorder ok</li></ul></details>'
             in _ticker(host))
-
-
-def test_each_tech_light_has_its_own_key_also_when_merged(make_host):
-    host, a, b = _groups(make_host)
-    for group, note_id in ((a, "note:1"), (b, "note:2"), (a, "note:3")):
-        at = NOW - (60 if note_id == "note:3" else 600)
-        group.runtime.intents.put(ViewIntent(id=note_id, block="demo", kind="prompt", audience="operator",
-                                             payload={"text": "x", "at": at, "tech": "recorder ok"}))
-    b.runtime.intents.put(ViewIntent(id="note:4", block="demo", kind="prompt", audience="operator",
-                                     payload={"text": "y", "at": NOW - 600, "tech": "mic <b>"}))
-    keys = re.findall(r'<details class="ticker-tech" data-key="([^"]*)">', _ticker(host))
-    assert sorted(keys) == ["group-a/note:1/tech", "group-a/note:3/tech",
-                            "group-b/note:2/tech", "group-b/note:4/tech"]
 
 
 def test_empty_tech_is_all_clear(make_host):
@@ -160,9 +147,11 @@ def test_only_the_newest_entry_is_open(make_host):
     assert body.index("a second") < body.index("b first")
 
 
-def test_older_entries_carry_a_stable_key(make_host):
+def test_the_ticker_reloads_fully_every_minute(make_host):
     body = _ticker(_interleaved(make_host))
-    assert '<details class="ticker-old" data-key="group-b/note:1">' in body
+    assert "<script>setInterval(function () { location.reload(); }, 60000);</script>" in body
+    assert "data-key" not in body and "data-reload-ms" not in body
+    assert "X-Reload" not in body
 
 
 def test_the_status_line_names_the_newest_entry(make_host):

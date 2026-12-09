@@ -1,8 +1,8 @@
 // CoThinker — InScribe production monitor: soft reload (issues #347, #359).
 // The ported reload script of the original build: every data-reload-ms it
 // re-fetches the page and swaps <body> only when the fetched body changed,
-// then reopens every <details> that was open, matched by its data-key or else
-// its summary text (a ticker summary carries an age), and restores the scroll
+// then reopens every <details> that was open, matched by its summary text, and
+// restores the scroll
 // position. It skips hidden tabs, overlapping fetches and open edit fields.
 (function () {
   var ms = parseInt(document.body.getAttribute('data-reload-ms'), 10);
@@ -14,7 +14,7 @@
   var running = false;
   function keyOf(d) {
     var s = d.querySelector(':scope > summary');
-    return d.getAttribute('data-key') || (s ? s.textContent.trim() : '');
+    return s ? s.textContent.trim() : '';
   }
   function open() {
     var o = {};
