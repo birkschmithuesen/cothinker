@@ -52,6 +52,11 @@ from .session_host import Group, SessionHost
 PACKAGE = Path(__file__).resolve().parent
 MONITOR_RELOAD_MS = 10_000
 TICKER_RELOAD_MS = 60_000
+#: The original build's fixed ticker rhythm: the next update is expected this
+#: many minutes after the newest entry, and the ticker counts as stuck beyond
+#: `TICKER_STALE_MIN` minutes without one.
+TICKER_INTERVAL_MIN = 10
+TICKER_STALE_MIN = 15
 #: The kind of an operator note (a facilitator remark), the ticker's content.
 NOTE_KIND = "prompt"
 #: The payload key of a note's time (epoch seconds), written by the note's writer.
@@ -269,20 +274,33 @@ def _ticker_head(entry: TickerEntry, now: float, text: Mapping[str, str]) -> str
     return f'{when} <span class="ticker-group">{e(entry.group_id)}</span>'
 
 
+def _ticker_status(newest: TickerEntry, now: float, text: Mapping[str, str]) -> str:
+    """The status line: last update, expected next update, and a warning once
+    the newest entry is older than `TICKER_STALE_MIN` minutes."""
+    if newest.at is None:
+        shown, age, following = "\u2014", "", "\u2014"
+    else:
+        shown, age = _clock_text(newest.at), _age_text(newest.at, now, text)
+        following = _clock_text(newest.at + TICKER_INTERVAL_MIN * 60)
+    spans = (f"<span>{e(text['last_update'].format(time=shown, age=age))}</span>"
+             f"<span>{e(text['next_update'].format(time=following))}</span>")
+    if newest.at is not None:
+        minutes = max(0, int((now - newest.at) // 60))
+        if minutes > TICKER_STALE_MIN:
+            spans += f'<span class="ticker-stale">{e(text["stuck"].format(minutes=minutes))}</span>'
+    return f'<div class="ticker-status">{spans}</div>'
+
+
 def ticker_html(entries: Sequence[TickerEntry], text: Mapping[str, str], now: float,
                 language: str = "en") -> str:
     """The newest entry open as an `<article>`, every older one a closed
-    `<details>` keyed for `monitor.js`; a status line when the newest has a
-    time. The original's "Next ~HH:MM" is not shown: it came from a periodic
-    writer's interval, and no such writer exists (issue #359)."""
+    `<details>` keyed for `monitor.js`; above them a status line with the last
+    update, the expected next one and, when stale, the stuck warning."""
     if not entries:
         body = f'<p class="monitor-empty">{e(text["ticker_empty"])}</p>'
     else:
         newest, older = entries[0], entries[1:]
-        status = ("" if newest.at is None else
-                  '<p class="ticker-status">' + e(text["last_update"].format(
-                      time=_clock_text(newest.at), age=_age_text(newest.at, now, text))) + "</p>")
-        body = (status
+        body = (_ticker_status(newest, now, text)
                 + f'<article class="ticker-new"><p class="ticker-head">{_ticker_head(newest, now, text)}</p>'
                   f"<p>{e(newest.text)}</p></article>"
                 + "".join(f'<details class="ticker-old" data-key="{e(x.key, quote=True)}">'

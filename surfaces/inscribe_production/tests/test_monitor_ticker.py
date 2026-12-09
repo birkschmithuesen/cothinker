@@ -90,13 +90,33 @@ def test_older_entries_carry_a_stable_key(make_host):
 
 
 def test_the_status_line_names_the_newest_entry(make_host):
-    assert '<p class="ticker-status">Last update: 14:01 (4 min ago)</p>' in _ticker(_interleaved(make_host))
+    assert ('<div class="ticker-status"><span>Last update: 14:01 (4 min ago)</span>'
+            '<span>Next ~14:11</span></div>') in _ticker(_interleaved(make_host))
 
 
 def test_a_note_written_this_minute_is_just_now(make_host):
     host, a, _ = _groups(make_host)
     _note(a, "note:1", "fresh", 0)
-    assert '<p class="ticker-status">Last update: 14:05 (just now)</p>' in _ticker(host)
+    assert "<span>Last update: 14:05 (just now)</span>" in _ticker(host)
+
+
+def test_the_status_warns_when_the_ticker_is_stuck(make_host):
+    host, a, _ = _groups(make_host)
+    _note(a, "note:1", "old", 16)
+    assert ('<span>Next ~13:59</span><span class="ticker-stale">\u26a0 Ticker stuck for 16 min</span>'
+            '</div>') in _ticker(host)
+
+
+def test_fifteen_minutes_is_not_stuck(make_host):
+    host, a, _ = _groups(make_host)
+    _note(a, "note:1", "old", 15)
+    assert "class=\"ticker-stale\"" not in _ticker(host)
+
+
+def test_an_untimed_newest_still_has_a_status_line(make_host):
+    host, a, _ = _groups(make_host)
+    _note(a, "note:1", "untimed")
+    assert '<div class="ticker-status"><span>Last update: \u2014 ()</span><span>Next ~\u2014</span></div>' in _ticker(host)
 
 
 def test_a_note_without_time_comes_last_and_shows_a_dash(make_host):
@@ -106,12 +126,6 @@ def test_a_note_without_time_comes_last_and_shows_a_dash(make_host):
     heads = _heads(_ticker(host))
     assert heads[0] == {"time": "14:03", "age": "2 min ago", "group": "group-b"}
     assert heads[1] == {"time": "—", "group": "group-a"}
-
-
-def test_no_status_line_when_the_newest_has_no_time(make_host):
-    host, a, _ = _groups(make_host)
-    _note(a, "note:1", "untimed")
-    assert 'class="ticker-status"' not in _ticker(host)
 
 
 def test_seeded_notes_carry_their_time(make_host):
