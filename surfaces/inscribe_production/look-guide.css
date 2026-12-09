@@ -1,0 +1,28 @@
+/* The interview guide page (/g/<token>/guide): large, high contrast, one
+ * block per question, printable. The layout and the print rules are the
+ * original's; colour and font come from the page tokens only. */
+body { background: var(--grund); color: var(--text); font-family: var(--schrift-lesen);
+       font-size: 1.25rem; max-width: 34rem; margin: 0 auto;
+       padding: 1.2rem 1.2rem 4rem; line-height: 1.5; }
+h1 { font-size: 1.35rem; margin: 0 0 1.4rem; font-weight: 600; }
+h2 { font-size: 1.05rem; margin: 2rem 0 .5rem; text-transform: uppercase;
+     letter-spacing: .06em; border: 0; opacity: .65; }
+.block { border-top: 3px solid var(--text); padding-top: .8rem; margin-top: 1.6rem; }
+.frage { border-top: 2px solid var(--text); padding: 1rem 0 .2rem; margin-top: 1.4rem; }
+.frage .nummer { font-size: .95rem; font-weight: 700; opacity: .55;
+                 display: block; margin-bottom: .3rem; }
+.frage p { margin: 0; font-size: 1.35rem; }
+.sagen { font-size: 1.2rem; white-space: pre-wrap; margin: 0; }
+.leer { font-size: 1.15rem; opacity: .7; color: var(--text-leise); }
+.zurueck { display: block; margin-top: 3rem; font-size: .95rem; opacity: .6;
+           color: var(--signal); }
+@media print {
+  /* On paper the sheet belongs to the group: no navigation, no grey veil,
+   * and every question stays together on one page. */
+  body { background: transparent; color: CanvasText; font-size: 12pt;
+         max-width: none; padding: 0; }
+  .zurueck { display: none; }
+  h2, .frage .nummer { opacity: 1; }
+  .block, .frage { border-color: CanvasText; }
+  .frage, .block { page-break-inside: avoid; }
+}

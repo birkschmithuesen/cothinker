@@ -50,13 +50,15 @@ def test_guide_page_shows_opening_questions_closing_and_back_link(setup):
     body = r.text
     assert f"<title>{e(text['title'].format(title='group-a'))}</title>" in body
     assert "<h1>group-a</h1>" in body
-    assert (f'<section class="guide-opening"><h2>{e(text["opening"])}</h2>'
-            f'<p>{e(data["guide_opening"])}</p></section>') in body
-    assert (f'<h2>{e(text["questions"])}</h2><ol class="guide-questions">'
-            + "".join(f"<li>{e(q)}</li>" for q in data["questions"]) + "</ol>") in body
-    assert (f'<section class="guide-closing"><h2>{e(text["closing"])}</h2>'
-            f'<p>{e(data["guide_closing"])}</p></section>') in body
-    assert f'<a class="guide-back" href="./">{e(text["back"])}</a>' in body
+    assert (f'<div class="block"><h2>{e(text["opening"])}</h2>'
+            f'<p class="sagen">{e(data["guide_opening"])}</p></div>') in body
+    assert f'<h2>{e(text["questions"])}</h2>' in body
+    for n, q in enumerate(data["questions"], 1):
+        assert f'<div class="frage"><span class="nummer">{n}</span><p>{e(q)}</p></div>' in body
+    assert (f'<div class="block"><h2>{e(text["closing"])}</h2>'
+            f'<p class="sagen">{e(data["guide_closing"])}</p></div>') in body
+    assert f'<a class="zurueck" href="./">{e(text["back"])}</a>' in body
+    assert "<main" not in body and '<p><a class="zurueck"' not in body
     assert e(text["empty"]) not in body
 
 
@@ -66,9 +68,9 @@ def test_guide_page_before_the_guide_says_so(setup):
     r = client.get(f"/g/{TOKEN}/guide")
     assert r.status_code == 200
     text = page.page_text("en")["guide"]
-    assert f'<p class="guide-empty">{e(text["empty"])}</p>' in r.text
-    assert 'class="guide-questions"' not in r.text
-    assert f'<a class="guide-back" href="./">{e(text["back"])}</a>' in r.text
+    assert f'<p class="leer">{e(text["empty"])}</p>' in r.text
+    assert 'class="frage"' not in r.text
+    assert f'<a class="zurueck" href="./">{e(text["back"])}</a>' in r.text
 
 
 def test_guide_page_of_an_unknown_token_is_404(setup):
@@ -80,7 +82,16 @@ def test_guide_page_takes_its_look_from_the_page_tokens(setup):
     client, _group, _data = setup
     body = client.get(f"/g/{TOKEN}/guide").text
     assert page.look_dark_css() in body
-    assert '<main class="guide">' in body
+    assert "<main" not in body
+
+
+def test_guide_page_prints_without_the_back_link_and_keeps_blocks_together(setup):
+    client, _group, _data = setup
+    body = client.get(f"/g/{TOKEN}/guide").text
+    assert "@media print" in body
+    printed = body.split("@media print", 1)[1]
+    assert ".zurueck" in printed and "display: none" in printed
+    assert "page-break-inside: avoid" in printed
 
 
 def _bot_texts(client):

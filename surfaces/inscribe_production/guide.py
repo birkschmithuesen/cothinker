@@ -49,18 +49,20 @@ def workbench_block(guide: Guide, language: str) -> str:
 def page_html(title: str, guide: Guide | None, language: str) -> str:
     text = page.page_text(language)["guide"]
     if guide is None:
-        content = f'<p class="guide-empty">{e(text["empty"])}</p>'
+        pieces = [f'<p class="leer">{e(text["empty"])}</p>']
     else:
-        content = ""
+        pieces = []
         if guide.opening:
-            content += (f'<section class="guide-opening"><h2>{e(text["opening"])}</h2>'
-                        f'<p>{e(guide.opening)}</p></section>')
-        content += (f'<h2>{e(text["questions"])}</h2><ol class="guide-questions">'
-                    + "".join(f"<li>{e(q)}</li>" for q in guide.questions) + "</ol>")
+            pieces.append(f'<div class="block"><h2>{e(text["opening"])}</h2>'
+                          f'<p class="sagen">{e(guide.opening)}</p></div>')
+        pieces.append(f'<h2>{e(text["questions"])}</h2>')
+        pieces += [f'<div class="frage"><span class="nummer">{n}</span><p>{e(q)}</p></div>'
+                   for n, q in enumerate(guide.questions, 1)]
         if guide.closing:
-            content += (f'<section class="guide-closing"><h2>{e(text["closing"])}</h2>'
-                        f'<p>{e(guide.closing)}</p></section>')
-    body = (f'<main class="guide"><h1>{e(title)}</h1>{content}'
-            f'<p><a class="guide-back" href="./">{e(text["back"])}</a></p></main>')
-    css = page._tokens_css() + page.static_text("look-b-base.css") + page.look_dark_css()
+            pieces.append(f'<div class="block"><h2>{e(text["closing"])}</h2>'
+                          f'<p class="sagen">{e(guide.closing)}</p></div>')
+    body = (f"<h1>{e(title)}</h1>\n" + "\n".join(pieces)
+            + f'\n<a class="zurueck" href="./">{e(text["back"])}</a>')
+    css = (page._tokens_css() + page.static_text("look-b-base.css") + page.look_dark_css()
+           + (page.PACKAGE / "look-guide.css").read_text(encoding="utf-8"))
     return page._shell(text["title"].format(title=title), css, body, "", language)
