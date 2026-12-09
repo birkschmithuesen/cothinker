@@ -1,0 +1,42 @@
+surface = "results"
+
+rows = [
+  { id = "M-results-landing", state = "landing page", when = { "results.page" = "landing" }, trigger = "cue before results_from_cue, or retention expired, or no entries", evidence = ["original:workshop/conference_app.py:813"], pinned_by = ["workshop_results"] },
+  { id = "M-results-redirect", state = "root redirects to results", when = { "results.http" = "302" }, trigger = "cue at or past results_from_cue, retention valid, entries exist", evidence = ["original:workshop/conference_app.py:813"], pinned_by = ["workshop_results"] },
+  { id = "M-results-index-empty", state = "gallery empty", when = { "results.page" = "index", "results.entries" = "==0" }, trigger = "no released entry", evidence = ["original:workshop/conference_app.py:474"], pinned_by = ["workshop_results"] },
+  { id = "M-results-index", state = "gallery with entries", when = { "results.page" = "index", "results.entries" = ">=1" }, trigger = "at least one released table", evidence = ["original:workshop/conference_app.py:494"], pinned_by = ["workshop_release"] },
+  { id = "M-results-table", state = "table page", when = { "results.page" = "table", "results.http" = "200" }, trigger = "table released", evidence = ["original:workshop/conference_app.py:192-225"], pinned_by = ["workshop_release"] },
+  { id = "M-results-table-404", state = "table page not found", when = { "results.page" = "not-found", "results.http" = "404" }, trigger = "table not released, withdrawn, invalid or wrong", evidence = ["original:workshop/conference_app.py:192-225"], pinned_by = ["workshop_release"] },
+  { id = "M-results-poster-absent", state = "table page without poster", when = { "results.page" = "table", "results.poster" = false }, trigger = "poster not ok, version mismatch, file missing or placeholder title", evidence = ["original:workshop/conference_app.py:159"], pinned_by = ["workshop_poster"] },
+  { id = "M-results-graph", state = "graph page", when = { "results.page" = "graph", "results.graph_empty" = false }, trigger = "graph with terms", evidence = ["original:workshop/conference_app.py:546"], pinned_by = ["workshop_results"] },
+  { id = "M-results-graph-empty", state = "empty graph", when = { "results.page" = "graph", "results.graph_empty" = true }, trigger = "graph without terms", evidence = ["original:workshop/conference_app.py:546"], pinned_by = ["workshop_results"] },
+  { id = "M-results-gone", state = "gone (410)", when = { "results.page" = "gone", "results.http" = "410" }, trigger = "retention expired", evidence = ["original:workshop/conference_app.py:714", "original:workshop/conference_app.py:788"], pinned_by = ["workshop_results"] },
+  { id = "M-results-list-empty", state = "app list empty", when = { "results.page" = "list", "results.entries" = "==0" }, trigger = "token list view without entries", evidence = ["original:workshop/conference_app.py:344", "original:workshop/conference_app.py:361"], pinned_by = ["workshop_app"] },
+]
+
+[facts."results.page"]
+type = "enum"
+values = ["landing", "index", "table", "graph", "list", "gone", "not-found"]
+says = "which results page answered"
+evidence = ["original:workshop/conference_app.py:813", "original:workshop/conference_app.py:714", "original:workshop/conference_app.py:788"]
+
+[facts."results.http"]
+type = "enum"
+values = ["200", "302", "404", "410"]
+says = "HTTP status of the page"
+evidence = ["original:workshop/conference_app.py:192-225", "original:workshop/conference_app.py:714"]
+
+[facts."results.entries"]
+type = "count"
+says = "released table entries in the gallery"
+evidence = ["original:workshop/conference_app.py:474", "original:workshop/conference_app.py:494"]
+
+[facts."results.poster"]
+type = "bool"
+says = "poster block present"
+evidence = ["original:workshop/conference_app.py:159"]
+
+[facts."results.graph_empty"]
+type = "bool"
+says = "empty-graph state"
+evidence = ["original:workshop/conference_app.py:546"]

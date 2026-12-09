@@ -5,7 +5,8 @@ from tools.parity import matrix
 
 DOC = matrix.load()
 IDS = {r["id"] for r in DOC["rows"]}
-MINIMUM = {"phone": 45, "tdesk": 12, "odesk": 30, "wall": 20, "floor": 10, "room": 2}
+MINIMUM = {"phone": 45, "tdesk": 12, "odesk": 30, "wall": 20, "floor": 10, "room": 2,
+           "results": 9, "feedback": 7}
 
 NAMED = {
     "phone": ["M-phone-mic-resume-suspended", "M-phone-mic-resume-busy", "M-phone-mic-resume-blocked",
@@ -21,6 +22,9 @@ NAMED = {
              "M-wall-goodbye", "M-wall-hint-interview", "M-wall-hint-prologue"],
     "floor": ["M-floor-seat-qr", "M-floor-seat-marker", "M-floor-qr-gate-open", "M-floor-grid-faded"],
     "room": ["M-room-projection", "M-room-fit"],
+    "results": ["M-results-landing", "M-results-redirect", "M-results-gone", "M-results-table-404"],
+    "feedback": ["M-feedback-idle", "M-feedback-recording", "M-feedback-saved", "M-feedback-failed",
+                 "M-feedback-denied"],
 }
 
 

@@ -293,9 +293,47 @@ room composite (/room); origin `workshop`; port: surfaces/external_display (/roo
 
 public results pages; origin `workshop`; port: surfaces/guest_view
 
+| fact | type | values | says | evidence |
+|---|---|---|---|---|
+| `results.page` | enum | `landing`, `index`, `table`, `graph`, `list`, `gone`, `not-found` | which results page answered | `original:workshop/conference_app.py:813`, `original:workshop/conference_app.py:714`, `original:workshop/conference_app.py:788` |
+| `results.http` | enum | `200`, `302`, `404`, `410` | HTTP status of the page | `original:workshop/conference_app.py:192-225`, `original:workshop/conference_app.py:714` |
+| `results.entries` | count |  | released table entries in the gallery | `original:workshop/conference_app.py:474`, `original:workshop/conference_app.py:494` |
+| `results.poster` | bool |  | poster block present | `original:workshop/conference_app.py:159` |
+| `results.graph_empty` | bool |  | empty-graph state | `original:workshop/conference_app.py:546` |
+
+| id | state | when | trigger | evidence | pinned by |
+|---|---|---|---|---|---|
+| `M-results-landing` | landing page | `results.page`=landing | cue before results_from_cue, or retention expired, or no entries | `original:workshop/conference_app.py:813` | `workshop_results` |
+| `M-results-redirect` | root redirects to results | `results.http`=302 | cue at or past results_from_cue, retention valid, entries exist | `original:workshop/conference_app.py:813` | `workshop_results` |
+| `M-results-index-empty` | gallery empty | `results.page`=index, `results.entries`===0 | no released entry | `original:workshop/conference_app.py:474` | `workshop_results` |
+| `M-results-index` | gallery with entries | `results.page`=index, `results.entries`=>=1 | at least one released table | `original:workshop/conference_app.py:494` | `workshop_release` |
+| `M-results-table` | table page | `results.page`=table, `results.http`=200 | table released | `original:workshop/conference_app.py:192-225` | `workshop_release` |
+| `M-results-table-404` | table page not found | `results.page`=not-found, `results.http`=404 | table not released, withdrawn, invalid or wrong | `original:workshop/conference_app.py:192-225` | `workshop_release` |
+| `M-results-poster-absent` | table page without poster | `results.page`=table, `results.poster`=False | poster not ok, version mismatch, file missing or placeholder title | `original:workshop/conference_app.py:159` | `workshop_poster` |
+| `M-results-graph` | graph page | `results.page`=graph, `results.graph_empty`=False | graph with terms | `original:workshop/conference_app.py:546` | `workshop_results` |
+| `M-results-graph-empty` | empty graph | `results.page`=graph, `results.graph_empty`=True | graph without terms | `original:workshop/conference_app.py:546` | `workshop_results` |
+| `M-results-gone` | gone (410) | `results.page`=gone, `results.http`=410 | retention expired | `original:workshop/conference_app.py:714`, `original:workshop/conference_app.py:788` | `workshop_results` |
+| `M-results-list-empty` | app list empty | `results.page`=list, `results.entries`===0 | token list view without entries | `original:workshop/conference_app.py:344`, `original:workshop/conference_app.py:361` | `workshop_app` |
+
 ## feedback
 
 feedback recorder phone page; origin `workshop`; port: none on main yet (issue #381)
+
+| fact | type | values | says | evidence |
+|---|---|---|---|---|
+| `feedback.state` | enum | `idle`, `recording`, `uploading`, `saved`, `failed`, `denied`, `unsupported` | feedback recorder page state | `original:workshop/static/feedback.html:83`, `original:workshop/static/feedback.html:120-122` |
+| `feedback.http` | enum | `200`, `400`, `404` | status of the page or its upload | `original:workshop/feedback_rec.py:177-205` |
+
+| id | state | when | trigger | evidence | pinned by |
+|---|---|---|---|---|---|
+| `M-feedback-idle` | idle | `feedback.state`=idle | page loaded, speak button visible | `original:workshop/static/feedback.html:120-122` | `workshop_feedback_rec` |
+| `M-feedback-recording` | recording | `feedback.state`=recording | speak tapped, mic granted | `original:workshop/static/feedback.html:120-122` | `workshop_feedback_rec` |
+| `M-feedback-uploading` | uploading | `feedback.state`=uploading | stop tapped, upload running | `original:workshop/static/feedback.html:83` | `workshop_feedback_rec` |
+| `M-feedback-saved` | saved | `feedback.state`=saved | upload accepted | `original:workshop/static/feedback.html:92` | `workshop_feedback_rec` |
+| `M-feedback-failed` | upload failed, retry | `feedback.state`=failed | upload refused (bad table or seat, length, size) or network error | `original:workshop/static/feedback.html:95-96`, `original:workshop/feedback_rec.py:181-205` | `workshop_feedback_rec` |
+| `M-feedback-denied` | mic denied | `feedback.state`=denied | mic permission refused | `original:workshop/static/feedback.html:106` | `workshop_feedback_rec` |
+| `M-feedback-unsupported` | unsupported browser | `feedback.state`=unsupported | no recorder support, speak disabled | `original:workshop/static/feedback.html:132-133` | `workshop_feedback_rec` |
+| `M-feedback-404` | token refused | `feedback.http`=404 | wrong token | `original:workshop/feedback_rec.py:177` | `workshop_feedback_rec` |
 
 ## group
 
