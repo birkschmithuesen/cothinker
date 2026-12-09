@@ -25,7 +25,7 @@ REPO = Path(__file__).resolve().parents[1]
 class _FakePage:
     def goto(self, url): pass
     def wait_for_timeout(self, ms): pass
-    def screenshot(self, path): Path(path).write_bytes(b"png")
+    def screenshot(self, path, full_page=False): Path(path).write_bytes(b"png")
     def close(self): pass
 
 
