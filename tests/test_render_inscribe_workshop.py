@@ -92,20 +92,16 @@ def test_the_page_opens_once_and_before_the_cue_moves(tmp_path, monkeypatch):
 
 def test_the_login_state_shows_the_connect_button_untapped(tmp_path):
     seen: list = []
-    tool.render_states(tmp_path, REPO / "instances" / "example-workshop", ["phone-0b", "phone-5"],
+    tool.render_states(tmp_path, REPO / "instances" / "example-workshop", ["phone-0b-login", "phone-5"],
                        wait_ms=0, browser_factory=_recording_browser(seen))
     taps = [s for s in seen if isinstance(s, tuple) and "login-mic-allow" in s[1]]
     assert taps == []                          # 0b is drawn before the browser grants the mic
 
 
-def test_a_state_with_mic_allow_taps_allow_for_the_microphone(tmp_path, monkeypatch):
-    states = tmp_path / "states.toml"
-    states.write_text(tool.STATES.read_text(encoding="utf-8").replace(
-        'phase = "0b"\n', 'phase = "0b"\nmic = "allow"\n', 1), encoding="utf-8")
-    monkeypatch.setattr(tool, "STATES", states)
+def test_a_state_with_mic_allow_taps_allow_for_the_microphone(tmp_path):
     seen: list = []
     tool.render_states(tmp_path, REPO / "instances" / "example-workshop", ["phone-0b", "phone-5"],
-                       wait_ms=0, browser_factory=_recording_browser(seen))
+                       0, _recording_browser(seen))                  # wait_ms, browser (positional)
     taps = [s for s in seen if isinstance(s, tuple) and "login-mic-allow" in s[1]]
     assert len(taps) == 1                      # only the state that asks for it
 

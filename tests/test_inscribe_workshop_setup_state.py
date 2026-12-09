@@ -46,7 +46,9 @@ def test_phone_zero_and_the_other_tables_stay_untouched(tmp_path):
     try:
         setup_state(room, template, SETUP["phone-0"], TABLES, "http://x")
         assert room.table("01").seats_payload()["connected"] == []
-        setup_state(room, template, SETUP["phone-1"], TABLES, "http://x")
+        # `others = "connected"` seats one table; `"held"` (every checkpoint state) seats them all
+        setup_state(room, template, {"phase": "1", "seat": 1, "others": "connected"}, TABLES,
+                    "http://x")
         assert room.table("02").seats_payload()["connected"] == []
     finally:
         room.stop()
@@ -106,8 +108,8 @@ def test_the_interview_turn_starts_after_the_driver_phone_attached(tmp_path):
     room, template = _room(tmp_path)
     got: list[dict] = []
     try:
-        setup_state(room, template, SETUP["phone-3"], TABLES, "http://x",
-                    attach=lambda url: _phone(room, got))
+        setup_state(room, template, {**SETUP["phone-3"], "script": [{"turn": "start"}, {"pick": 1}]},
+                    TABLES, "http://x", attach=lambda url: _phone(room, got))
         turns = [m for m in got if m["type"] == "turn"]
         assert turns and turns[-1]["state"] == "answering" and turns[-1]["person"] == "P1"
         questions = [m for m in got if m["type"] == "questions"]
@@ -150,7 +152,9 @@ def test_the_desk_page_is_opened_first_and_its_five_seat_frames_hear_the_turn(tm
             table.on_text(conn, json.dumps({"type": "hello", "seat": seat, "device": f"f{seat}"}))
 
     try:
-        setup_state(room, template, SETUP["desk-3"], TABLES, "http://x", attach=attach)
+        setup_state(room, template, {**SETUP["desk-3"], "others": "desk",
+                                     "script": [{"turn": "start"}, {"pick": 1}]},
+                    TABLES, "http://x", attach=attach)
         for seat, log in logs.items():
             assert [m["state"] for m in log if m["type"] == "turn"][-1] == "answering", seat
     finally:

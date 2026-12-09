@@ -775,24 +775,39 @@ def test_websocket_receives_view_state_on_connect_matches_golden(tmp_path):
     assert got == expected
 
 
-def test_states_toml_declares_every_cue_phone_state():
+CHECKPOINTS = ["0", "0b-open", "0b-login", "0b", "1", "1b", "1b-speak-P1", "1b-speak-P2",
+               "1b-speak-P3", "1b-speak-P4", "1b-speak-P5", "2", "3", "3-ask", "3-picked",
+               "3-answer", "3-listen", "3-terms", "4", "5", "5-nach-12", "6", "6-fertig", "7",
+               "8", "8-queue", "8-graph", "9"]
+PHONE_CHECKPOINTS = [c for c in CHECKPOINTS if c not in ("0", "0b-open")]
+SIGNED_GOD = [f"god-{p}" for p in ("0", "0b", "1", "1b", "2", "3", "4", "5", "6", "7", "8", "9")]
+
+
+def test_states_toml_declares_every_reference_checkpoint():
+    from surfaces.inscribe_workshop.state_script import check_setup
     surface = REPO / "surfaces" / "inscribe_workshop"
     doc = tomllib.loads((surface / "states.toml").read_text(encoding="utf-8"))
     assert load_states(surface / "states.toml") == frozenset(doc["states"])
     phases = _phase_ids()
-    assert doc["states"] == [f"{kind}-{p}" for kind in ("phone", "desk", "god") for p in phases]
+    want = (["phone-0"] + [f"phone-{c}" for c in PHONE_CHECKPOINTS]
+            + [f"desk-{c}" for c in CHECKPOINTS] + [f"god-{c}" for c in CHECKPOINTS])
+    assert sorted(doc["states"]) == sorted(want)
     assert set(doc["setup"]) == set(doc["states"])
     for state, setup in doc["setup"].items():
-        kind, _, phase = state.partition("-")
-        assert setup["phase"] == phase
+        kind, _, checkpoint = state.partition("-")
+        check_setup(setup, phases)
+        assert setup["phase"] == checkpoint.split("-")[0]      # "0b-login" -> "0b", "5-nach-12" -> "5"
         assert setup.get("page") == {"phone": None, "desk": "desk", "god": "god"}[kind]
-        assert setup["phase"] in phases
         assert 1 <= setup["seat"] <= 5
-    # Only the signed-off overview-desk states carry a reference image so far; every
-    # manifest entry must name a declared state and an existing PNG.
+    # the signed-off overview desk states keep their setup; only [compare.*] may differ
+    signed = {s: doc["setup"][s] for s in SIGNED_GOD}
+    assert all(set(v) <= {"phase", "page", "seat"} for v in signed.values())
+    assert set(doc.get("compare", {})) <= set(SIGNED_GOD)
+    for state, extra in doc.get("compare", {}).items():
+        check_setup({**doc["setup"][state], **extra}, phases)
     from tools.design_gate import reference_diff
     entries = reference_diff.load_manifest(surface / "reference" / "manifest.toml")
-    assert {e.state for e in entries} == {s for s in doc["states"] if s.startswith("god-")}
+    assert {e.state for e in entries} == set(SIGNED_GOD)     # new god states get no reference
     assert all(e.reference.is_file() for e in entries)
     on_disk = {p.resolve() for p in surface.rglob("*")
                if p.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp", ".gif"}}

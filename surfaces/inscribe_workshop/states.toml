@@ -1,210 +1,132 @@
-# InScribe Workshop: phone, operator-desk and room-overview-desk states for the design gate,
-# one per cue of the workshop format.
-# Reference images are added only by a Design-Signoff change (not here).
-# [setup.<state>]: `phase` is the cue the room is advanced to, `seat` the seat the
-# phone logs in as (launcher: `--state <state>`). `page` names the page the launcher
-# prints the URL of: absent = the phone, "desk" = the first table's operator desk,
-# "god" = the room overview desk. `others = "connected"` logs the other four seats in (mic
-# allowed, every seat present) before the cue, as a seated table is; `others = "desk"`: the desk page's five seat frames are the seats, the page is opened before the cue moves; `script` is a list of actions run
-# after the cue (`turn = "start"` opens the interview's first turn, `pick = 1` has the asker pick the
-# first question card); `mic = "allow"` has the
-# driver tap "Allow" on the login panel (the browser grants a fake microphone).
-states = ["phone-0", "phone-0b", "phone-1", "phone-1b", "phone-2", "phone-3",
-          "phone-4", "phone-5", "phone-6", "phone-7", "phone-8", "phone-9",
-          "desk-0", "desk-0b", "desk-1", "desk-1b", "desk-2", "desk-3",
-          "desk-4", "desk-5", "desk-6", "desk-7", "desk-8", "desk-9",
-          "god-0", "god-0b", "god-1", "god-1b", "god-2", "god-3",
-          "god-4", "god-5", "god-6", "god-7", "god-8", "god-9"]
+# InScribe Workshop: phone, table-desk and overview-desk states for the design gate -- one per
+# checkpoint of the previous workshop (issue #383), named <page>-<checkpoint>.
+# Reference images are added only by a Design-Signoff change (not here); only god-0 ... god-9 have one.
+# Keys of [setup.<state>] (surfaces/inscribe_workshop/state_script.py):
+#   phase          the cue the room is advanced to
+#   seat           the seat the phone page logs in as (also the asker/listener the state shows)
+#   page           absent = the phone, "desk" = table 01's desk, "god" = the overview desk
+#   others         "held": every seat of every table is held by an in-process phone (a phone page
+#                  spares its own seat); "connected" / "desk" as before (one table)
+#   mic            "allow": the driver taps Allow on the page; "pending": nobody grants the microphone
+#   frames         "off": the table desk opens with no seat frame logged in
+#   scenario_upto  the instance fixture scenario plays only up to this cue (default: phase)
+#   script         ordered actions: {intro = k, op = "speak"|"done"}, {turn = "start"|"done"},
+#                  {pick = n}, {say = "<speech fixture key>"}, {speak = k, op = "request"|"done"}
+# [compare.<state>] keys are merged over the setup only under the renderer's --compare.
+states = [
+  "phone-0", "phone-0b-login", "phone-0b", "phone-1", "phone-1b",
+  "phone-1b-speak-P1", "phone-1b-speak-P2", "phone-1b-speak-P3", "phone-1b-speak-P4", "phone-1b-speak-P5",
+  "phone-2", "phone-3", "phone-3-ask", "phone-3-picked", "phone-3-answer", "phone-3-listen", "phone-3-terms",
+  "phone-4", "phone-5", "phone-5-nach-12", "phone-6", "phone-6-fertig", "phone-7",
+  "phone-8", "phone-8-queue", "phone-8-graph", "phone-9",
+  "desk-0", "desk-0b-open", "desk-0b-login", "desk-0b", "desk-1", "desk-1b",
+  "desk-1b-speak-P1", "desk-1b-speak-P2", "desk-1b-speak-P3", "desk-1b-speak-P4", "desk-1b-speak-P5",
+  "desk-2", "desk-3", "desk-3-ask", "desk-3-picked", "desk-3-answer", "desk-3-listen", "desk-3-terms",
+  "desk-4", "desk-5", "desk-5-nach-12", "desk-6", "desk-6-fertig", "desk-7",
+  "desk-8", "desk-8-queue", "desk-8-graph", "desk-9",
+  "god-0", "god-0b-open", "god-0b-login", "god-0b", "god-1", "god-1b",
+  "god-1b-speak-P1", "god-1b-speak-P2", "god-1b-speak-P3", "god-1b-speak-P4", "god-1b-speak-P5",
+  "god-2", "god-3", "god-3-ask", "god-3-picked", "god-3-answer", "god-3-listen", "god-3-terms",
+  "god-4", "god-5", "god-5-nach-12", "god-6", "god-6-fertig", "god-7",
+  "god-8", "god-8-queue", "god-8-graph", "god-9",
+]
 
-[setup."phone-0"]
-phase = "0"
-seat = 1
+[setup]
+"phone-0" = { phase = "0", seat = 1 }
+"phone-0b-login" = { phase = "0b", seat = 1, others = "held", mic = "pending" }
+"phone-0b" = { phase = "0b", seat = 1, others = "held", mic = "allow" }
+"phone-1" = { phase = "1", seat = 1, others = "held" }
+"phone-1b" = { phase = "1b", seat = 1, others = "held" }
+"phone-1b-speak-P1" = { phase = "1b", seat = 1, others = "held", script = [{intro = 1, op = "speak"}] }
+"phone-1b-speak-P2" = { phase = "1b", seat = 1, others = "held", script = [{intro = 1, op = "speak"}, {intro = 1, op = "done"}, {intro = 2, op = "speak"}] }
+"phone-1b-speak-P3" = { phase = "1b", seat = 1, others = "held", script = [{intro = 1, op = "speak"}, {intro = 1, op = "done"}, {intro = 2, op = "speak"}, {intro = 2, op = "done"}, {intro = 3, op = "speak"}] }
+"phone-1b-speak-P4" = { phase = "1b", seat = 1, others = "held", script = [{intro = 1, op = "speak"}, {intro = 1, op = "done"}, {intro = 2, op = "speak"}, {intro = 2, op = "done"}, {intro = 3, op = "speak"}, {intro = 3, op = "done"}, {intro = 4, op = "speak"}] }
+"phone-1b-speak-P5" = { phase = "1b", seat = 1, others = "held", script = [{intro = 1, op = "speak"}, {intro = 1, op = "done"}, {intro = 2, op = "speak"}, {intro = 2, op = "done"}, {intro = 3, op = "speak"}, {intro = 3, op = "done"}, {intro = 4, op = "speak"}, {intro = 4, op = "done"}, {intro = 5, op = "speak"}] }
+"phone-2" = { phase = "2", seat = 1, others = "held" }
+"phone-3" = { phase = "3", seat = 1, others = "held" }
+"phone-3-ask" = { phase = "3", seat = 1, others = "held", script = [{turn = "start"}, {pick = 1}, {say = "q3-turn1"}, {turn = "done"}, {turn = "start"}] }
+"phone-3-picked" = { phase = "3", seat = 1, others = "held", script = [{turn = "start"}, {pick = 1}, {say = "q3-turn1"}, {turn = "done"}, {turn = "start"}, {pick = 1}] }
+"phone-3-answer" = { phase = "3", seat = 1, others = "held", script = [{turn = "start"}, {pick = 1}, {say = "q3-turn1"}, {turn = "done"}, {turn = "start"}, {pick = 1}, {say = "q3-turn2"}, {turn = "done"}, {turn = "start"}, {pick = 1}, {say = "q3-turn3-partial"}] }
+"phone-3-listen" = { phase = "3", seat = 1, others = "held", script = [{turn = "start"}, {pick = 1}, {say = "q3-turn1"}, {turn = "done"}, {turn = "start"}, {pick = 1}, {say = "q3-turn2"}, {turn = "done"}, {turn = "start"}, {pick = 1}, {say = "q3-turn3"}, {turn = "done"}, {turn = "start"}, {pick = 1}, {say = "q3-turn4"}, {turn = "done"}] }
+"phone-3-terms" = { phase = "3", seat = 1, others = "held", script = [{turn = "start"}, {pick = 1}, {say = "q3-turn1"}, {turn = "done"}, {turn = "start"}, {pick = 1}, {say = "q3-turn2"}, {turn = "done"}, {turn = "start"}, {pick = 1}, {say = "q3-turn3"}, {turn = "done"}, {turn = "start"}, {pick = 1}, {say = "q3-turn4"}, {turn = "done"}, {turn = "start"}, {pick = 1}, {say = "q3-turn5"}, {turn = "done"}] }
+"phone-4" = { phase = "4", seat = 1, others = "held" }
+"phone-5" = { phase = "5", seat = 1, others = "held", scenario_upto = "4" }
+"phone-5-nach-12" = { phase = "5", seat = 1, others = "held", script = [{say = "q5-discussion"}] }
+"phone-6" = { phase = "6", seat = 1, others = "held", scenario_upto = "5", script = [{say = "prologue-writing"}] }
+"phone-6-fertig" = { phase = "6", seat = 1, others = "held" }
+"phone-7" = { phase = "7", seat = 1, others = "held" }
+"phone-8" = { phase = "8", seat = 1, others = "held", scenario_upto = "7" }
+"phone-8-queue" = { phase = "8", seat = 1, others = "held", scenario_upto = "7", script = [{speak = 3, op = "request"}, {speak = 1, op = "request"}] }
+"phone-8-graph" = { phase = "8", seat = 1, others = "held" }
+"phone-9" = { phase = "9", seat = 1, others = "held" }
+"desk-0" = { phase = "0", seat = 1, page = "desk", frames = "off" }
+"desk-0b-open" = { phase = "0b", seat = 1, page = "desk", frames = "off" }
+"desk-0b-login" = { phase = "0b", seat = 1, page = "desk", others = "held", mic = "pending" }
+"desk-0b" = { phase = "0b", seat = 1, page = "desk", others = "held" }
+"desk-1" = { phase = "1", seat = 1, page = "desk", others = "held" }
+"desk-1b" = { phase = "1b", seat = 1, page = "desk", others = "held" }
+"desk-1b-speak-P1" = { phase = "1b", seat = 1, page = "desk", others = "held", script = [{intro = 1, op = "speak"}] }
+"desk-1b-speak-P2" = { phase = "1b", seat = 1, page = "desk", others = "held", script = [{intro = 1, op = "speak"}, {intro = 1, op = "done"}, {intro = 2, op = "speak"}] }
+"desk-1b-speak-P3" = { phase = "1b", seat = 1, page = "desk", others = "held", script = [{intro = 1, op = "speak"}, {intro = 1, op = "done"}, {intro = 2, op = "speak"}, {intro = 2, op = "done"}, {intro = 3, op = "speak"}] }
+"desk-1b-speak-P4" = { phase = "1b", seat = 1, page = "desk", others = "held", script = [{intro = 1, op = "speak"}, {intro = 1, op = "done"}, {intro = 2, op = "speak"}, {intro = 2, op = "done"}, {intro = 3, op = "speak"}, {intro = 3, op = "done"}, {intro = 4, op = "speak"}] }
+"desk-1b-speak-P5" = { phase = "1b", seat = 1, page = "desk", others = "held", script = [{intro = 1, op = "speak"}, {intro = 1, op = "done"}, {intro = 2, op = "speak"}, {intro = 2, op = "done"}, {intro = 3, op = "speak"}, {intro = 3, op = "done"}, {intro = 4, op = "speak"}, {intro = 4, op = "done"}, {intro = 5, op = "speak"}] }
+"desk-2" = { phase = "2", seat = 1, page = "desk", others = "held" }
+"desk-3" = { phase = "3", seat = 1, page = "desk", others = "held" }
+"desk-3-ask" = { phase = "3", seat = 1, page = "desk", others = "held", script = [{turn = "start"}, {pick = 1}, {say = "q3-turn1"}, {turn = "done"}, {turn = "start"}] }
+"desk-3-picked" = { phase = "3", seat = 1, page = "desk", others = "held", script = [{turn = "start"}, {pick = 1}, {say = "q3-turn1"}, {turn = "done"}, {turn = "start"}, {pick = 1}] }
+"desk-3-answer" = { phase = "3", seat = 1, page = "desk", others = "held", script = [{turn = "start"}, {pick = 1}, {say = "q3-turn1"}, {turn = "done"}, {turn = "start"}, {pick = 1}, {say = "q3-turn2"}, {turn = "done"}, {turn = "start"}, {pick = 1}, {say = "q3-turn3-partial"}] }
+"desk-3-listen" = { phase = "3", seat = 1, page = "desk", others = "held", script = [{turn = "start"}, {pick = 1}, {say = "q3-turn1"}, {turn = "done"}, {turn = "start"}, {pick = 1}, {say = "q3-turn2"}, {turn = "done"}, {turn = "start"}, {pick = 1}, {say = "q3-turn3"}, {turn = "done"}, {turn = "start"}, {pick = 1}, {say = "q3-turn4"}, {turn = "done"}] }
+"desk-3-terms" = { phase = "3", seat = 1, page = "desk", others = "held", script = [{turn = "start"}, {pick = 1}, {say = "q3-turn1"}, {turn = "done"}, {turn = "start"}, {pick = 1}, {say = "q3-turn2"}, {turn = "done"}, {turn = "start"}, {pick = 1}, {say = "q3-turn3"}, {turn = "done"}, {turn = "start"}, {pick = 1}, {say = "q3-turn4"}, {turn = "done"}, {turn = "start"}, {pick = 1}, {say = "q3-turn5"}, {turn = "done"}] }
+"desk-4" = { phase = "4", seat = 1, page = "desk", others = "held" }
+"desk-5" = { phase = "5", seat = 1, page = "desk", others = "held", scenario_upto = "4" }
+"desk-5-nach-12" = { phase = "5", seat = 1, page = "desk", others = "held", script = [{say = "q5-discussion"}] }
+"desk-6" = { phase = "6", seat = 1, page = "desk", others = "held", scenario_upto = "5", script = [{say = "prologue-writing"}] }
+"desk-6-fertig" = { phase = "6", seat = 1, page = "desk", others = "held" }
+"desk-7" = { phase = "7", seat = 1, page = "desk", others = "held" }
+"desk-8" = { phase = "8", seat = 1, page = "desk", others = "held", scenario_upto = "7" }
+"desk-8-queue" = { phase = "8", seat = 1, page = "desk", others = "held", scenario_upto = "7", script = [{speak = 3, op = "request"}, {speak = 1, op = "request"}] }
+"desk-8-graph" = { phase = "8", seat = 1, page = "desk", others = "held" }
+"desk-9" = { phase = "9", seat = 1, page = "desk", others = "held" }
+"god-0" = { phase = "0", page = "god", seat = 1 }
+"god-0b-open" = { phase = "0b", page = "god", seat = 1 }
+"god-0b-login" = { phase = "0b", page = "god", seat = 1, others = "held", mic = "pending" }
+"god-0b" = { phase = "0b", page = "god", seat = 1 }
+"god-1" = { phase = "1", page = "god", seat = 1 }
+"god-1b" = { phase = "1b", page = "god", seat = 1 }
+"god-1b-speak-P1" = { phase = "1b", page = "god", seat = 1, others = "held", script = [{intro = 1, op = "speak"}] }
+"god-1b-speak-P2" = { phase = "1b", page = "god", seat = 1, others = "held", script = [{intro = 1, op = "speak"}, {intro = 1, op = "done"}, {intro = 2, op = "speak"}] }
+"god-1b-speak-P3" = { phase = "1b", page = "god", seat = 1, others = "held", script = [{intro = 1, op = "speak"}, {intro = 1, op = "done"}, {intro = 2, op = "speak"}, {intro = 2, op = "done"}, {intro = 3, op = "speak"}] }
+"god-1b-speak-P4" = { phase = "1b", page = "god", seat = 1, others = "held", script = [{intro = 1, op = "speak"}, {intro = 1, op = "done"}, {intro = 2, op = "speak"}, {intro = 2, op = "done"}, {intro = 3, op = "speak"}, {intro = 3, op = "done"}, {intro = 4, op = "speak"}] }
+"god-1b-speak-P5" = { phase = "1b", page = "god", seat = 1, others = "held", script = [{intro = 1, op = "speak"}, {intro = 1, op = "done"}, {intro = 2, op = "speak"}, {intro = 2, op = "done"}, {intro = 3, op = "speak"}, {intro = 3, op = "done"}, {intro = 4, op = "speak"}, {intro = 4, op = "done"}, {intro = 5, op = "speak"}] }
+"god-2" = { phase = "2", page = "god", seat = 1 }
+"god-3" = { phase = "3", page = "god", seat = 1 }
+"god-3-ask" = { phase = "3", page = "god", seat = 1, others = "held", script = [{turn = "start"}, {pick = 1}, {say = "q3-turn1"}, {turn = "done"}, {turn = "start"}] }
+"god-3-picked" = { phase = "3", page = "god", seat = 1, others = "held", script = [{turn = "start"}, {pick = 1}, {say = "q3-turn1"}, {turn = "done"}, {turn = "start"}, {pick = 1}] }
+"god-3-answer" = { phase = "3", page = "god", seat = 1, others = "held", script = [{turn = "start"}, {pick = 1}, {say = "q3-turn1"}, {turn = "done"}, {turn = "start"}, {pick = 1}, {say = "q3-turn2"}, {turn = "done"}, {turn = "start"}, {pick = 1}, {say = "q3-turn3-partial"}] }
+"god-3-listen" = { phase = "3", page = "god", seat = 1, others = "held", script = [{turn = "start"}, {pick = 1}, {say = "q3-turn1"}, {turn = "done"}, {turn = "start"}, {pick = 1}, {say = "q3-turn2"}, {turn = "done"}, {turn = "start"}, {pick = 1}, {say = "q3-turn3"}, {turn = "done"}, {turn = "start"}, {pick = 1}, {say = "q3-turn4"}, {turn = "done"}] }
+"god-3-terms" = { phase = "3", page = "god", seat = 1, others = "held", script = [{turn = "start"}, {pick = 1}, {say = "q3-turn1"}, {turn = "done"}, {turn = "start"}, {pick = 1}, {say = "q3-turn2"}, {turn = "done"}, {turn = "start"}, {pick = 1}, {say = "q3-turn3"}, {turn = "done"}, {turn = "start"}, {pick = 1}, {say = "q3-turn4"}, {turn = "done"}, {turn = "start"}, {pick = 1}, {say = "q3-turn5"}, {turn = "done"}] }
+"god-4" = { phase = "4", page = "god", seat = 1 }
+"god-5" = { phase = "5", page = "god", seat = 1 }
+"god-5-nach-12" = { phase = "5", page = "god", seat = 1, others = "held", script = [{say = "q5-discussion"}] }
+"god-6" = { phase = "6", page = "god", seat = 1 }
+"god-6-fertig" = { phase = "6", page = "god", seat = 1, others = "held" }
+"god-7" = { phase = "7", page = "god", seat = 1 }
+"god-8" = { phase = "8", page = "god", seat = 1 }
+"god-8-queue" = { phase = "8", page = "god", seat = 1, others = "held", scenario_upto = "7", script = [{speak = 3, op = "request"}, {speak = 1, op = "request"}] }
+"god-8-graph" = { phase = "8", page = "god", seat = 1, others = "held" }
+"god-9" = { phase = "9", page = "god", seat = 1 }
 
-[setup."phone-0b"]
-phase = "0b"
-others = "connected"
-seat = 1
-
-[setup."phone-1"]
-phase = "1"
-others = "connected"
-seat = 1
-
-[setup."phone-1b"]
-phase = "1b"
-others = "connected"
-seat = 1
-
-[setup."phone-2"]
-phase = "2"
-others = "connected"
-seat = 1
-
-[setup."phone-3"]
-phase = "3"
-others = "connected"
-script = [{turn = "start"}, {pick = 1}]
-seat = 1
-
-[setup."phone-4"]
-phase = "4"
-others = "connected"
-seat = 1
-
-[setup."phone-5"]
-phase = "5"
-others = "connected"
-seat = 1
-
-[setup."phone-6"]
-phase = "6"
-others = "connected"
-seat = 1
-
-[setup."phone-7"]
-phase = "7"
-others = "connected"
-seat = 1
-
-[setup."phone-8"]
-phase = "8"
-others = "connected"
-seat = 1
-
-[setup."phone-9"]
-phase = "9"
-others = "connected"
-seat = 1
-
-[setup."desk-0"]
-phase = "0"
-page = "desk"
-others = "desk"
-seat = 1
-
-[setup."desk-0b"]
-phase = "0b"
-page = "desk"
-others = "desk"
-seat = 1
-
-[setup."desk-1"]
-phase = "1"
-page = "desk"
-others = "desk"
-seat = 1
-
-[setup."desk-1b"]
-phase = "1b"
-page = "desk"
-others = "desk"
-seat = 1
-
-[setup."desk-2"]
-phase = "2"
-page = "desk"
-others = "desk"
-seat = 1
-
-[setup."desk-3"]
-phase = "3"
-page = "desk"
-others = "desk"
-script = [{turn = "start"}, {pick = 1}]
-seat = 1
-
-[setup."desk-4"]
-phase = "4"
-page = "desk"
-others = "desk"
-seat = 1
-
-[setup."desk-5"]
-phase = "5"
-page = "desk"
-others = "desk"
-seat = 1
-
-[setup."desk-6"]
-phase = "6"
-page = "desk"
-others = "desk"
-seat = 1
-
-[setup."desk-7"]
-phase = "7"
-page = "desk"
-others = "desk"
-seat = 1
-
-[setup."desk-8"]
-phase = "8"
-page = "desk"
-others = "desk"
-seat = 1
-
-[setup."desk-9"]
-phase = "9"
-page = "desk"
-others = "desk"
-seat = 1
-
-[setup."god-0"]
-phase = "0"
-page = "god"
-seat = 1
-
-[setup."god-0b"]
-phase = "0b"
-page = "god"
-seat = 1
-
-[setup."god-1"]
-phase = "1"
-page = "god"
-seat = 1
-
-[setup."god-1b"]
-phase = "1b"
-page = "god"
-seat = 1
-
-[setup."god-2"]
-phase = "2"
-page = "god"
-seat = 1
-
-[setup."god-3"]
-phase = "3"
-page = "god"
-seat = 1
-
-[setup."god-4"]
-phase = "4"
-page = "god"
-seat = 1
-
-[setup."god-5"]
-phase = "5"
-page = "god"
-seat = 1
-
-[setup."god-6"]
-phase = "6"
-page = "god"
-seat = 1
-
-[setup."god-7"]
-phase = "7"
-page = "god"
-seat = 1
-
-[setup."god-8"]
-phase = "8"
-page = "god"
-seat = 1
-
-[setup."god-9"]
-phase = "9"
-page = "god"
-seat = 1
+# The signed-off overview desk states keep their own setup (and reference). Under --compare they
+# run under the reference conditions: every seat held, the fixture withheld at 5, 6 and 8.
+[compare]
+"god-0b" = { others = "held" }
+"god-1" = { others = "held" }
+"god-1b" = { others = "held" }
+"god-2" = { others = "held" }
+"god-3" = { others = "held" }
+"god-4" = { others = "held" }
+"god-5" = { others = "held", scenario_upto = "4" }
+"god-6" = { others = "held", scenario_upto = "5", script = [{say = "prologue-writing"}] }
+"god-7" = { others = "held" }
+"god-8" = { others = "held", scenario_upto = "7" }
+"god-9" = { others = "held" }
