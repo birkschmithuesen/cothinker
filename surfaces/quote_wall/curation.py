@@ -56,6 +56,14 @@ def create_curation_router(*, list_items: Callable[[], list[dict]],
             raise HTTPException(status_code=404, detail="not found")
         return FileResponse(STATIC_DIR / asset, media_type=PAGE_ASSETS[asset])
 
+    @router.get("/curation/fonts/{name}", include_in_schema=False)
+    def font(name: str) -> FileResponse:
+        # Only the .woff2 files that tokens.css names; the name is a bare file name.
+        path = STATIC_DIR / "fonts" / name
+        if not name.endswith(".woff2") or "/" in name or not path.is_file():
+            raise HTTPException(status_code=404, detail="not found")
+        return FileResponse(path, media_type="font/woff2")
+
     @router.get("/curation/api/items", response_model=CurationList, tags=["curation"],
                 dependencies=[Depends(require_password)])
     def items() -> CurationList:

@@ -112,3 +112,10 @@ def test_the_page_itself_loads_without_a_password():
 def test_only_the_page_assets_are_served():
     _, c = client()
     assert c.get("/curation/offline-buffer.js").status_code == 404
+
+
+def test_a_font_named_by_the_tokens_is_served_and_nothing_else_from_that_directory():
+    _, c = client()
+    ok = c.get("/curation/fonts/archivo-400-latin.woff2")
+    assert (ok.status_code, ok.headers["content-type"], c.get("/curation/fonts/PROVENANCE.json").status_code,
+            c.get("/curation/fonts/..%2Ftokens.css").status_code) == (200, "font/woff2", 404, 404)
