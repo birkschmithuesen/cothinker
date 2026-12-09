@@ -131,6 +131,18 @@ def _attention(p: GroupProgress, text: Mapping[str, str]) -> str:
             f"<ul><li>{e(line)}</li></ul></div>")
 
 
+def _numbers(p: GroupProgress, text: Mapping[str, str]) -> str:
+    """The original's numbers row: recordings, summaries, scenes, last activity."""
+    parts = [f'{e(text["status_done"])}: <b>{len(p.interviews)}</b>']
+    if p.recording:
+        parts.append(f'{e(text["status_running"])}: <b>1</b>')
+    listing = ", ".join(parts) if p.interviews or p.recording else f'<span class="monitor-none">{e(text["none"])}</span>'
+    return (f'<span>{e(text["recordings"]).format(list=listing)}</span>'
+            f'<span>{e(text["summaries"]).format(count=f"<b>{len(p.interviews)}</b>")}</span>'
+            f'<span>{e(text["scenes"]).format(count=f"<b>{int(p.scenes)}</b>")}</span>'
+            f'<span>{e(text["last_activity"]).format(time=e(_date_time_text(p.last_activity, text["date_time"])))}</span>')
+
+
 def _card(p: GroupProgress, text: Mapping[str, str], workbench: Mapping[str, str],
           group_href: Callable[[str], str] | None = None) -> str:
     sections = []
@@ -159,21 +171,8 @@ def _card(p: GroupProgress, text: Mapping[str, str], workbench: Mapping[str, str
         sections.append(f'<section class="monitor-questions"><h3>{e(text["questions"])}</h3>{body}{line}</section>')
     if not sections:
         sections.append(f'<p class="monitor-empty">{e(text["nothing_yet"])}</p>')
-    counts = text["counts"].format(interviews=len(p.interviews), terms=len(p.terms),
-                                   questions=len(p.questions))
-    changes = "".join(
-        "<li>" + e(text["phase_change"].format_map({
-            "time": _date_time_text(c["at"], text["date_time"]), "from": c["from"] or "", "to": c["to"],
-            "cause": c["cause"] or ""})) + "</li>"
-        for c in p.phase_changes)
-    calls = "".join(
-        "<li>" + e(text["tool_ok" if c["ok"] else "tool_failed"].format(
-            time=_date_time_text(c["at"], text["date_time"]), tool=c["tool"], block=c["block"])) + "</li>"
-        for c in p.tool_calls)
     log = (f'<details class="monitor-log"><summary>{e(text["log"])}</summary>'
-           f'<p class="monitor-counts">{e(counts)}</p>'
-           f'<ul class="monitor-phase-changes">{changes}</ul>'
-           f'<ul class="monitor-tool-calls">{calls}</ul></details>')
+           f'<div class="monitor-numbers">{_numbers(p, text)}</div></details>')
     act = text["act"].format(number=p.number, total=p.total, name=p.phase_name)
     title = e(p.group_id)
     if p.link_token and group_href is not None:

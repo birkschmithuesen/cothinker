@@ -11,6 +11,7 @@ python3 -m pytest -q surfaces/inscribe_production/tests/test_monitor_times.py
 """
 from __future__ import annotations
 
+import dataclasses
 import time
 
 from fastapi.testclient import TestClient
@@ -40,12 +41,10 @@ def test_as_of_carries_date_and_time(make_host):
     assert "As of 2026-12-07 14:05" in body
 
 
-def test_a_phase_change_in_the_log_carries_the_date():
-    assert "<li>2026-12-07 14:05 terms → questions (test)</li>" in _html()
-
-
-def test_a_tool_call_in_the_log_carries_the_date():
-    assert "<li>2026-12-07 14:05 note (demo) ok</li>" in _html()
+def test_last_activity_in_the_log_carries_the_date():
+    html = dashboard.monitor_html([dataclasses.replace(_progress(), last_activity=AT)],
+                                  page.page_text("en")["monitor"], "x")
+    assert "<span>Last activity: 2026-12-07 14:05</span>" in html
 
 
 def test_the_bot_table_carries_the_date():
@@ -60,7 +59,7 @@ def test_german_bot_table_timestamp_has_no_separator():
     assert "<td>07.12.2026 14:05</td>" in _html_de()
 
 
-def test_german_log_lines_have_no_separator():
-    body = _html_de()
-    assert "07.12.2026 14:05 · " not in body.split("monitor-log", 1)[-1]
-    assert "07.12.2026 14:05 note" in body
+def test_german_last_activity_has_no_separator():
+    html = dashboard.monitor_html([dataclasses.replace(_progress(), last_activity=AT)],
+                                  page.page_text("de")["monitor"], "x", language="de")
+    assert "<span>zuletzt: 07.12.2026 14:05</span>" in html

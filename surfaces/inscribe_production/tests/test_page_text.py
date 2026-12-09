@@ -25,7 +25,7 @@ SAME_IN_BOTH = {
     ("workbench", "interview_short"), ("monitor", "no_model"),
     ("js_chat", "sprache_text"), ("js_chat", "uhr"),
     ("js_effects", "naechste_phase"), ("workbench", "interview_fallback"),
-    ("monitor", "ticker_link"), ("monitor", "phase_change"), ("monitor", "tool_ok"),
+    ("monitor", "ticker_link"),
     ("monitor", "no_time"), ("monitor", "title"), ("monitor", "ticker_title"),
     ("monitor", "log"), ("monitor", "setting"),
 }
@@ -40,7 +40,8 @@ NEW_KEYS = {
     "script": {"heading", "empty", "downloads", "scenes", "where_we_are", "print_hint"},
     "guide": {"title", "chat_head", "opening", "questions", "closing", "empty", "back"},
     "monitor": {"heading", "as_of", "ticker_link", "act", "setting", "characters", "interviews", "terms", "questions", "sorting",
-                "log", "counts", "phase_change", "tool_ok", "tool_failed", "bots", "bot_columns",
+                "log", "recordings", "none", "status_done", "status_running", "summaries", "scenes",
+                "last_activity", "bots", "bot_columns",
                 "no_model", "nothing_yet", "no_groups", "ticker_heading", "ticker_empty", "interview_mode",
                 "date_time", "last_update", "just_now", "minutes_ago", "no_time",
                 "title", "ticker_title", "attention", "failed_one", "failed_many"},

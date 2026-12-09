@@ -242,3 +242,22 @@ def test_a_non_finite_clock_does_not_break_the_page(make_host):
     host.start_group("group-a", "tok-a", language="en")
     app = dashboard.create_app(host, clock=lambda: float("nan"))
     assert TestClient(app).get("/dashboard/operator-token").status_code == 200
+
+
+def test_log_numbers_follow_the_original():
+    iv = {"name": "Interview 1", "findings": [{"short": "x"}]}
+    body = _html(_progress(interviews=[iv, iv], recording=True, scenes=3, last_activity=NOW))
+    assert ('<details class="monitor-log"><summary>Log</summary><div class="monitor-numbers">'
+            '<span>Recordings — done: <b>2</b>, running: <b>1</b></span>'
+            '<span>Summaries: <b>2</b></span><span>Scenes: <b>3</b></span>'
+            '<span>Last activity: 2026-12-07 14:05</span></div>') in body
+
+
+def test_log_without_recordings_says_none():
+    assert '<span>Recordings — <span class="monitor-none">none</span></span>' in _html(_progress())
+
+
+def test_log_has_no_phase_change_or_tool_call_list():
+    body = _html(_progress())
+    assert "monitor-phase-changes" not in body and "monitor-tool-calls" not in body
+    assert "monitor-counts" not in body

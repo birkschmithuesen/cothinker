@@ -276,6 +276,7 @@ class GroupProgress:
     sorting: bool = False
     kept: int = 0
     failed_recent: int = 0
+    last_activity: float | None = None
 
 
 def room_intents(group) -> list[ViewIntent]:
@@ -300,6 +301,14 @@ def _failed_recent(runtime, now: float | None) -> int:
                if isinstance(c, Mapping) and not c.get("ok"))
 
 
+def _last_activity(changes: list, calls: list) -> float | None:
+    """The newest time across phase changes and tool calls; None when there is none."""
+    times = [c.get("at") for c in (*changes, *calls)]
+    times = [t for t in times if isinstance(t, (int, float)) and not isinstance(t, bool)
+             and math.isfinite(t)]
+    return max(times) if times else None
+
+
 def group_progress(group, language: str = "en", now: float | None = None) -> GroupProgress:
     runtime = group.runtime
     phases = runtime.cfg.template.phases
@@ -319,4 +328,5 @@ def group_progress(group, language: str = "en", now: float | None = None) -> Gro
              "last_change": changes[0]["at"] if changes else None},
         recording=is_recording(intents), link_token=group.link_token,
         question_groups=listing["groups"], sorting=listing["sorting"], kept=listing["kept"],
-        failed_recent=_failed_recent(runtime, now), **piece_fields(intents))
+        failed_recent=_failed_recent(runtime, now),
+        last_activity=_last_activity(changes, calls), **piece_fields(intents))
