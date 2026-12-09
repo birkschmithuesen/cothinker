@@ -37,7 +37,10 @@ class RecordedDisplay:
         if not isinstance(bodies.get(WALL_SOURCE), dict):
             raise ReplayError(f"checkpoint {checkpoint!r}: no recorded wall state")
         self.layout, self._bodies, self._poster = layout, bodies, poster_png
-        index = (bodies.get("cue.json") or {}).get("index")
+        cue_body = {} if bodies.get("cue.json") is None else bodies["cue.json"]
+        if not isinstance(cue_body, dict):
+            raise ReplayError(f"checkpoint {checkpoint!r}: the recorded cue is not a JSON object")
+        index = cue_body.get("index")
         if index is None:
             index = bodies[WALL_SOURCE].get("room_cue_index")
         phases = list(layout.cues)
