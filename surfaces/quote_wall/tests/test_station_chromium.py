@@ -1,0 +1,163 @@
+# CoThinker — the station reference page in headless Chromium (issue #380)
+# Copyright (C) 2026 the CoThinker contributors
+#
+# This program is free software: you can redistribute it and/or modify it
+# under the terms of the GNU Affero General Public License, version 3.
+# It is provided WITHOUT ANY WARRANTY. See LICENSE.
+"""python3 -m pytest -q surfaces/quote_wall/tests/test_station_chromium.py
+
+The page runs against the contract's fixture mode (chain H's models) on one
+origin, as the host serves it (`/pages/station/`). Actions are captured by
+Playwright route interception; the microphone is replaced by the page's test
+seam `window.__stationOpenMic`."""
+from __future__ import annotations
+
+import re
+import time
+from pathlib import Path
+
+import pytest
+from fastapi.staticfiles import StaticFiles
+
+from surfaces.contract.app import create_app
+from surfaces.contract.check import _ServerThread
+from surfaces.contract.fixtures import Frame
+from surfaces.contract.fixtures.quote_wall import build_frames
+from surfaces.contract.player import ScenarioPlayer
+from surfaces.contract.quote_wall import QuoteWallIntent
+
+STATIC = Path(__file__).resolve().parents[1] / "static"
+FORBIDDEN = re.compile(
+    r"#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(|font-family:\s*+(?!var\()"
+    r"|(?<![\w.-])(?!1px\b)\d*\.?\d+(?:px|rem|em|pt|vh|vw)\b")
+FAKE_MIC = """
+window.__stationOpenMic = async (onPcm) => {
+  const timer = setInterval(() => onPcm(new Uint8Array(3200).buffer), 100);
+  return { stop() { clearInterval(timer); } };
+};
+"""
+
+_frames = build_frames()
+IDLE = _frames[0].snapshot.quote_wall.station
+NAME = IDLE.model_copy(update={"phase": "name", "question_id": "q1"})
+SPEAK = NAME.model_copy(update={"phase": "speak", "crew": "BLUE"})
+POSTER = _frames[2].snapshot.quote_wall.station
+
+
+def literals(css: str) -> list[str]:
+    return [m.group(0) for m in FORBIDDEN.finditer(re.sub(r"/\*.*?\*/", "", css, flags=re.S))]
+
+
+def frames_with(*stations, delays=None):
+    base = _frames[0].snapshot
+    out = []
+    for i, station in enumerate(stations):
+        qw = base.quote_wall.model_copy(update={"station": station})
+        out.append(Frame(delay_s=delays[i] if delays else 0.0, snapshot=base.model_copy(update={"quote_wall": qw}),
+                         view_intents=[QuoteWallIntent(**qw.model_dump())]))
+    return out
+
+
+@pytest.fixture
+def station():
+    sync_api = pytest.importorskip("playwright.sync_api")
+    servers = []
+    with sync_api.sync_playwright() as p:
+        try:
+            browser = p.chromium.launch(headless=True)
+        except Exception as exc:  # noqa: BLE001
+            pytest.skip(f"chromium unavailable: {exc}")
+
+        def open_page(frames):
+            app = create_app(ScenarioPlayer(frames, frames[0].snapshot))
+            app.mount("/pages/station", StaticFiles(directory=STATIC), name="station")
+            server = _ServerThread(app)
+            servers.append(server)
+            base = server.start()
+            page = browser.new_page()
+            page.add_init_script(FAKE_MIC)
+            posted = []
+
+            def capture(route):
+                posted.append(route.request.post_data_json)
+                route.fulfill(status=202, json={"accepted": True})
+
+            page.route("**/station/actions", capture)
+            page.goto(f"{base}/pages/station/station.html?api=/")
+            page.wait_for_selector("html[data-phase]")
+            return page, posted
+
+        yield open_page
+        browser.close()
+    for server in servers:
+        server.stop()
+
+
+def wait_posted(posted, timeout_s=5.0):
+    end = time.monotonic() + timeout_s
+    while not posted and time.monotonic() < end:
+        time.sleep(0.05)
+    return posted
+
+
+def test_choose_shows_one_button_per_question(station):
+    page, _ = station(frames_with(IDLE))
+    assert page.eval_on_selector_all("#questions button", "bs => bs.map(b => b.dataset.option)") == ["q1", "q2", "q3"]
+
+
+def test_tapping_a_question_posts_a_choose_action(station):
+    page, posted = station(frames_with(IDLE))
+    page.click('#questions button[data-option="q2"]')
+    assert wait_posted(posted) == [{"kind": "choose", "intent_id": "station:question", "option": "q2"}]
+
+
+def test_the_keyboard_types_into_the_crew_field(station):
+    page, _ = station(frames_with(NAME))
+    for key in "BLUE":
+        page.click(f'#keyboard button[data-key="{key}"]')
+    assert page.input_value("#crew") == "BLUE"
+
+
+def test_the_crew_field_stops_at_the_limit(station):
+    page, _ = station(frames_with(NAME))
+    for _ in range(30):
+        page.click('#keyboard button[data-key="A"]')
+    assert len(page.input_value("#crew")) == 24
+
+
+def test_ok_posts_the_crew_name(station):
+    page, posted = station(frames_with(NAME))
+    for key in "BLUE":
+        page.click(f'#keyboard button[data-key="{key}"]')
+    page.click("#crew-ok")
+    assert wait_posted(posted) == [{"kind": "edit", "intent_id": "station:crew", "text": "BLUE"}]
+
+
+def test_start_posts_a_record_tap(station):
+    page, posted = station(frames_with(SPEAK))
+    page.click("#record")
+    assert wait_posted(posted) == [{"kind": "tap", "intent_id": "station:record", "target": "record",
+                                    "payload": {"op": "start"}}]
+
+
+def test_an_unreachable_audio_socket_shows_offline_will_be_sent_later(station):
+    recording = SPEAK.model_copy(update={"recording": True, "contribution_id": "c-1765280300000-2",
+                                         "started_at": time.time() + 4.0})
+    page, _ = station(frames_with(SPEAK, recording, delays=[0.0, 4.0]))
+    page.click("#record")
+    page.wait_for_selector('html[data-net="offline"]', state="attached", timeout=15000)
+    assert page.inner_text("#net") == "Offline: your recording is kept and sent later."
+
+
+def test_the_poster_shows_the_quote(station):
+    page, _ = station(frames_with(POSTER))
+    assert page.inner_text("#poster blockquote") == "The lake should stay open for everyone."
+
+
+def test_a_paused_station_shows_paused_and_disables_start(station):
+    page, _ = station(frames_with(SPEAK.model_copy(update={"paused": True, "paused_reason": "quota"})))
+    assert (page.is_visible("#paused"), page.is_disabled("#record")) == (True, True)
+
+
+def test_station_css_uses_tokens_only():
+    assert literals((STATIC / "station.css").read_text(encoding="utf-8")) == []
