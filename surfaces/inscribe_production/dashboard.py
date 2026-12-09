@@ -29,6 +29,7 @@ generated `tokens.css` plus `monitor.css`, which reads `var(--ct-*)` only.
 from __future__ import annotations
 
 import html
+import logging
 import math
 import re
 import threading
@@ -390,6 +391,11 @@ def _translation_block(operator_language: str | None, llm: LlmPort | None,
     return block
 
 
+_LOG = logging.getLogger(__name__)
+MAX_CALLS_PER_PASS = 20
+MAX_BACKOFF_S = 600.0
+
+
 def _same_language(a: str, b: str) -> bool:
     return a.strip().lower().split("-")[0] == b.strip().lower().split("-")[0]
 
@@ -412,30 +418,38 @@ def _note_texts(group: Group) -> list[str]:
 
 
 def fill_operator_cache(host: SessionHost, translation: Block, operator_language: str,
-                        language: str, now: float, log: Callable[[str], None] = lambda m: None) -> int:
+                        language: str, now: float,
+                        log: logging.Logger | None = None) -> tuple[int, bool]:
     """The only writer of the operator-text cache, run off the page requests:
     translates every card text and ticker note of a group that works in another
-    language than the operator and is not cached yet. A failing model call is
-    logged and skipped; the text stays original and is tried again next time.
-    Returns the number of texts translated."""
-    done = 0
+    language than the operator and is not cached yet, at most
+    MAX_CALLS_PER_PASS model calls per pass. The pass stops at the first model
+    failure (logged as a warning); the text stays original and is tried again
+    next pass. Returns (texts translated, whether a model call failed)."""
+    log = log or logging.getLogger(__name__)
+    done = calls = 0
     for group in host.groups():
-        if _same_language(group.language, operator_language):
-            continue
         try:
+            if _same_language(str(group.language or ""), operator_language):
+                continue
             texts = _card_texts(progress.group_progress(group, language, now)) + _note_texts(group)
         except Exception as exc:  # noqa: BLE001 -- one group must not stop the others
-            log(f"operator-text fill: group {group.group_id}: {type(exc).__name__}: {exc}")
+            log.warning("operator-text fill: group %s: %s: %s",
+                        getattr(group, "group_id", "?"), type(exc).__name__, exc)
             continue
         for text in dict.fromkeys(texts):
             if translation.cached_operator_text(text, operator_language) is not None:
                 continue
+            if calls >= MAX_CALLS_PER_PASS:
+                return done, False
+            calls += 1
             try:
                 translation.translate_operator_text(text, operator_language)
                 done += 1
             except Exception as exc:  # noqa: BLE001 -- model/cache trouble stays off the page
-                log(f"operator-text fill: {type(exc).__name__}: {exc}")
-    return done
+                log.warning("operator-text fill: %s: %s", type(exc).__name__, exc)
+                return done, True
+    return done, False
 
 
 def create_app(host: SessionHost, *, operator_language: str | None = None,
@@ -447,36 +461,45 @@ def create_app(host: SessionHost, *, operator_language: str | None = None,
     `operator_language`/`llm`/`state` are optional together: without all
     three, ticker text is served exactly as the group's blocks wrote it.
     With translation configured, a background thread (started with the app,
-    never inside a page request) fills the cache every `fill_interval_s`;
+    never inside a page request) fills the cache every `fill_interval_s`,
+    backing off exponentially after a failed pass;
     `app.state.fill_operator_cache()` runs one pass."""
     base = group_base.rstrip("/")
     translation = _translation_block(operator_language, llm, state)
     language = operator_language or "en"
-    stop = threading.Event()
+
+    def fill_pass() -> tuple[int, bool]:
+        if translation is None:
+            return 0, False
+        return fill_operator_cache(host, translation, operator_language, language, clock(), _LOG)
 
     def fill() -> int:
-        if translation is None:
-            return 0
-        return fill_operator_cache(host, translation, operator_language, language, clock())
+        return fill_pass()[0]
 
-    def loop() -> None:
+    def loop(stop: threading.Event) -> None:
+        delay = fill_interval_s
         while not stop.is_set():
             try:
-                fill()
+                failed = fill_pass()[1]
             except Exception:  # noqa: BLE001 -- the writer never dies
-                pass
-            stop.wait(fill_interval_s)
+                _LOG.exception("operator-text fill: pass failed")
+                failed = True
+            delay = min(max(delay * 2, fill_interval_s), MAX_BACKOFF_S) if failed else fill_interval_s
+            stop.wait(delay)
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
+        stop = threading.Event()
         worker = None
         if translation is not None:
-            worker = threading.Thread(target=loop, name="operator-text-fill", daemon=True)
+            worker = threading.Thread(target=loop, args=(stop,), name="operator-text-fill", daemon=True)
             worker.start()
         try:
             yield
         finally:
             stop.set()
+            if worker is not None:
+                worker.join(timeout=5)
     app = FastAPI(title="InScribe production operator monitor",
                   docs_url=None, redoc_url=None, lifespan=lifespan)
     app.state.fill_operator_cache = fill

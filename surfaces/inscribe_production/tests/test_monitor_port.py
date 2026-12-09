@@ -11,6 +11,8 @@ python3 -m pytest -q surfaces/inscribe_production/tests/test_monitor_port.py
 """
 from __future__ import annotations
 
+import logging
+import threading
 import time
 
 from fastapi.testclient import TestClient
@@ -433,7 +435,58 @@ def test_a_failing_model_does_not_break_the_fill(make_host, tmp_path):
     app = dashboard.create_app(host, operator_language="en", llm=llm,
                                state=_seeded_state(tmp_path, {}), clock=lambda: NOW)
     app.state.fill_operator_cache()
-    assert llm.calls == 2
+    assert llm.calls == 1
+
+
+def test_a_failing_model_is_logged_and_stops_the_pass_at_the_first_failure(make_host, tmp_path, caplog):
+    host = _filled_host(make_host)
+    llm = _SwitchLlm()
+    llm.raising = True
+    app = dashboard.create_app(host, operator_language="en", llm=llm,
+                               state=_seeded_state(tmp_path, {}), clock=lambda: NOW)
+    with caplog.at_level(logging.WARNING):
+        app.state.fill_operator_cache()
+    assert llm.calls == 1
+    assert any("operator-text fill" in r.getMessage() for r in caplog.records)
+
+
+def test_a_pass_makes_at_most_max_calls_per_pass(make_host, tmp_path, monkeypatch):
+    monkeypatch.setattr(dashboard, "MAX_CALLS_PER_PASS", 3)
+    host = make_host()
+    group = host.start_group("group-a", "tok-a", language="de")
+    group.runtime.intents.put(ViewIntent(id="terms:board", block="demo", kind="choice_list",
+                                         audience="room",
+                                         payload={"terms": [{"term": f"T{i}"} for i in range(8)]}))
+    llm = _SwitchLlm()
+    app = dashboard.create_app(host, operator_language="en", llm=llm,
+                               state=_seeded_state(tmp_path, {}), clock=lambda: NOW)
+    app.state.fill_operator_cache()
+    assert llm.calls == 3
+
+
+def test_a_group_without_a_usable_language_does_not_abort_the_pass(make_host, tmp_path):
+    host = make_host()
+    bad = host.start_group("group-0", "tok-0", language="de")
+    bad.language = None
+    good = _terms_group(host)
+    llm = _SwitchLlm()
+    app = dashboard.create_app(host, operator_language="en", llm=llm,
+                               state=_seeded_state(tmp_path, {}), clock=lambda: NOW)
+    app.state.fill_operator_cache()
+    assert llm.calls == 1
+
+
+def test_the_lifespan_starts_one_filler_thread_and_stops_it(make_host, tmp_path):
+    host = _filled_host(make_host)
+    app = dashboard.create_app(host, operator_language="en", llm=_SwitchLlm(),
+                               state=_seeded_state(tmp_path, {}), clock=lambda: NOW,
+                               fill_interval_s=0.05)
+    def fillers():
+        return [t for t in threading.enumerate() if t.name == "operator-text-fill"]
+    assert fillers() == []
+    with TestClient(app):
+        assert len(fillers()) == 1
+    assert fillers() == []
 
 
 def test_the_fill_skips_a_group_already_in_the_operator_language(make_host, tmp_path):
