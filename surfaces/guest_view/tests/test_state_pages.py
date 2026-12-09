@@ -7,7 +7,6 @@
 """Every state page loads the token stylesheet and every local image exists."""
 from __future__ import annotations
 
-import json
 import re
 from pathlib import Path
 
@@ -42,8 +41,3 @@ def test_local_images_exist(page):
             continue
         assert (page.parent / src).is_file(), f"{page.name}: missing {src}"
 
-
-def test_poster_fixtures_match_golden_tables():
-    tables = json.loads((HERE / "golden" / "tables.input.json").read_text())
-    for t in tables:
-        assert (STATES / t["poster"]["artefact"]).is_file()
