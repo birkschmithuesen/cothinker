@@ -101,6 +101,7 @@ marked **HS** (see next section).
 | `surfaces/quote_wall/static/curation.css` | C | create |
 | `surfaces/quote_wall/static/curation-texts.js` | C | create |
 | `surfaces/quote_wall/static/tokens.css` | **HS** C, S | generate, byte-identical |
+| `surfaces/design/tests/test_no_hardcoded_colors.py` | C | edit (one entry in `GENERATED_SURFACE_COPIES`) |
 | `surfaces/quote_wall/tests/test_curation.py` | C | create |
 | `surfaces/quote_wall/tests/test_curation_chromium.py` | C | create |
 | `surfaces/quote_wall/chunks.py` | D | create |
@@ -118,7 +119,8 @@ marked **HS** (see next section).
 | `blocks/quote_station/__init__.py` | H | create |
 | `blocks/quote_station/flow.py` | H | create |
 | `blocks/quote_station/README.md` | H | create |
-| `blocks/quote_station/tests/test_quote_station.py` | H | create |
+| `blocks/quote_station/tests/test_flow.py` | H | create |
+| `blocks/quote_station/tests/test_quote_station_block.py` | H | create |
 | `surfaces/contract/quote_wall.py` | H | create |
 | `surfaces/contract/models.py` | **HS** H only | edit (additive) |
 | `surfaces/contract/fixtures/quote_wall/__init__.py` | H | create |
@@ -131,6 +133,7 @@ marked **HS** (see next section).
 | `surfaces/room_display/quote-wall.js` | W | create |
 | `surfaces/room_display/style.css` | W | edit (append) |
 | `surfaces/room_display/texts.js` | W | edit |
+| `surfaces/room_display/README.md` | W | edit (append) |
 | `surfaces/room_display/tests/test_room_display_quote_wall.py` | W | create |
 | `surfaces/quote_wall/static/station.html` | S | create |
 | `surfaces/quote_wall/static/station.js` | S | create |
@@ -2297,6 +2300,14 @@ Mutants killed: curation reachable without password (dependency dropped on the l
 Run: `python -m surfaces.design.build --out-dir surfaces/quote_wall/static`
 Expected: `surfaces/quote_wall/static/tokens.css` exists and starts with the generated marker.
 
+Register the new copy with the existing drift check (it compares every listed copy with a fresh build):
+
+```python
+# surfaces/design/tests/test_no_hardcoded_colors.py  (replace: GENERATED_SURFACE_COPIES = ...)
+GENERATED_SURFACE_COPIES = ("room_display", "operator_console", "meeting_chat", "meet_dev", "guest_view", "screens",
+                            "inscribe_production", "external_display/static", "quote_wall/static")
+```
+
 - [ ] **Step 2: Write the failing Chromium test**
 
 ```python
@@ -2529,7 +2540,7 @@ Expected: no `failed` (`4 passed` for the curation file with Chromium; with no C
 - [ ] **Step 6: Commit**
 
 ```bash
-git add surfaces/quote_wall/static/curation.js surfaces/quote_wall/static/curation.css surfaces/quote_wall/static/curation-texts.js surfaces/quote_wall/static/tokens.css surfaces/quote_wall/tests/test_curation_chromium.py
+git add surfaces/quote_wall/static/curation.js surfaces/quote_wall/static/curation.css surfaces/quote_wall/static/curation-texts.js surfaces/quote_wall/static/tokens.css surfaces/design/tests/test_no_hardcoded_colors.py surfaces/quote_wall/tests/test_curation_chromium.py
 git commit -s -m "feat(curation): the staff page, look from tokens only"
 ```
 
@@ -4525,7 +4536,7 @@ Mutants killed: crew limit off by one -> `test_a_name_of_exactly_the_limit_is_ac
 
 **Files:**
 - Create: `surfaces/contract/quote_wall.py`, `surfaces/contract/fixtures/quote_wall/__init__.py`
-- Modify: `surfaces/contract/models.py` (one import, one field on `StageStateSnapshot`, one union member), `surfaces/contract/fixtures/__init__.py` (one branch), `surfaces/contract/README.md` (one sentence)
+- Modify: `surfaces/contract/models.py` (one import, one field on `StageStateSnapshot`, one union member), `surfaces/contract/fixtures/__init__.py` (one branch)
 - Regenerate: `surfaces/contract/openapi.json`, `surfaces/contract/asyncapi.yaml`
 - Test: `tests/test_quote_wall_contract_models.py`
 
@@ -4761,8 +4772,7 @@ def build_frames(now: float | None = None) -> list[Frame]:
     ]
 ```
 
-`surfaces/contract/README.md`: after the existing sentence naming `--fixtures meeting`, add:
-"`python -m surfaces.contract --fixtures quote_wall` replays the quote wall (station, ticker, posters; issue #380) for page authors, with no key and no microphone."
+(The README sentence about `--fixtures quote_wall` is written by F, the single owner of `surfaces/contract/README.md`; the PR body of H names the command.)
 
 Then regenerate:
 
@@ -4780,10 +4790,320 @@ Run: `python3 -m pytest -q`
 Expected: no `failed`.
 
 ```bash
-git add surfaces/contract/quote_wall.py surfaces/contract/models.py surfaces/contract/fixtures/__init__.py surfaces/contract/fixtures/quote_wall surfaces/contract/README.md surfaces/contract/openapi.json surfaces/contract/asyncapi.yaml tests/test_quote_wall_contract_models.py
+git add surfaces/contract/quote_wall.py surfaces/contract/models.py surfaces/contract/fixtures/__init__.py surfaces/contract/fixtures/quote_wall surfaces/contract/openapi.json surfaces/contract/asyncapi.yaml tests/test_quote_wall_contract_models.py
 git commit -s -m "feat(contract): quote-wall snapshot and push intent, fixture scenario quote_wall"
 ```
 
 Mutants killed: intent not in the union (`dropped quote_wall` on every page) -> `test_the_view_intent_union_accepts_the_quote_wall_kind`; field made required (breaks every meeting snapshot) -> `test_a_snapshot_without_quote_wall_still_validates`; partial pushes (intent differs from snapshot) -> `test_every_quote_wall_frame_pushes_its_full_snapshot`; specs hand-edited or stale -> `test_the_committed_specs_match_the_models`; unbounded ticker -> `test_the_ticker_holds_at_most_six_lines`.
+
+---
+
+## Chain W — `room_display` layout `quote-wall`
+
+Branch `380-quote-wall-w-wall-layout`. PR body `Part of #380`; states "the
+meeting layout is unchanged: without `?layout=` the page is byte-for-byte the
+same DOM, and an unknown intent kind is still only logged". Depends on H
+(models and fixture scenario `quote_wall`).
+
+Interfaces (S:Q11, S:Q12): URL `index.html?api=<base>/&layout=quote-wall[&rotate_s=<n>]`;
+`<html data-layout="meeting"|"quote-wall">`; DOM hooks used by tests and by
+the e2e of F: `#quote-wall[data-posters="<id> <id> ..."]`,
+`#quote-wall[data-station="none"|"open"|"recording"|"paused"|"closed"]`,
+`#qw-poster[data-current="<id>"]`, `#qw-ticker li`.
+
+### Task W0: rebase and verify
+
+- [ ] **Step 1:** `git fetch origin` then `git rebase origin/main`.
+- [ ] **Step 2:** Verify: H is merged (`surfaces/contract/fixtures/quote_wall/__init__.py` exists, `load_scenario("quote_wall")` returns 5 frames, frame 4 drops `quote-c-1765280000000-1`); `surfaces/room_display/app.js` still reads `api` from the URL at its top line and keeps `HANDLED` as a `Set` (`app.js:8-13`); `surfaces/room_display/tests/conftest.py` provides `contract`, `surface_url`, `page`. On a mismatch: `FRAGE` in the PR.
+
+### Task W1: the layout
+
+**Files:**
+- Create: `surfaces/room_display/quote-wall.js`
+- Modify: `surfaces/room_display/app.js`, `surfaces/room_display/index.html`, `surfaces/room_display/texts.js`, `surfaces/room_display/style.css` (append), `surfaces/room_display/README.md`
+- Test: `surfaces/room_display/tests/test_room_display_quote_wall.py`
+
+**Interfaces:**
+- Consumes: `StageStateSnapshot.quote_wall` and `QuoteWallIntent` (H); fixture frames `surfaces.contract.fixtures.quote_wall.build_frames`.
+- Produces: `createQuoteWall({ root, rotateS, now }) -> { render(quoteWall|null), rotate() }` in `quote-wall.js`; the DOM hooks of the chain header.
+
+- [ ] **Step 1: Write the failing tests**
+
+```python
+# surfaces/room_display/tests/test_room_display_quote_wall.py
+# CoThinker — the room display's quote-wall layout (issue #380)
+"""python3 -m pytest -q surfaces/room_display/tests/test_room_display_quote_wall.py
+
+Frames come from the contract's fixture scenario `quote_wall` (chain H); the
+fixture server replays them once, so every wait targets the final state of
+the frames handed in."""
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+from surfaces.contract.fixtures import Frame
+from surfaces.contract.fixtures.quote_wall import build_frames
+
+SURFACE_DIR = Path(__file__).resolve().parents[1]
+OLD, NEW = "quote-c-1765280000000-1", "quote-c-1765280300000-2"
+MARKER = "/* quote-wall layout (issue #380) */"
+FORBIDDEN = re.compile(
+    r"#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(|font-family:\s*(?!var\()"
+    r"|(?<![\w.-])(?!1px\b)\d*\.?\d+(?:px|rem|em|pt|vh|vw)\b")
+
+
+def literals(css: str) -> list[str]:
+    return [m.group(0) for m in FORBIDDEN.finditer(re.sub(r"/\*.*?\*/", "", css, flags=re.S))]
+
+
+def open_wall(contract, surface_url, page, frames, extra=""):
+    api = contract(frames)
+    page.goto(f"{surface_url}?api={api}/&layout=quote-wall{extra}")
+    page.wait_for_selector('html[data-layout="quote-wall"]')
+
+
+def test_the_wall_layout_shows_only_the_wall(contract, surface_url, page):
+    open_wall(contract, surface_url, page, build_frames())
+    assert (page.is_visible("#quote-wall"), page.is_visible("header.top"), page.is_visible("aside.left")) == (
+        True, False, False)
+
+
+def test_a_deactivated_poster_leaves_the_wall(contract, surface_url, page):
+    open_wall(contract, surface_url, page, build_frames())
+    page.wait_for_selector(f'#quote-wall[data-posters="{NEW}"]', state="attached", timeout=10000)
+    assert page.get_attribute("#qw-poster", "data-current") == NEW
+
+
+def test_the_newest_poster_is_shown_first(contract, surface_url, page):
+    frames = build_frames()
+    open_wall(contract, surface_url, page, [frames[2]])
+    page.wait_for_selector(f'#quote-wall[data-posters="{NEW} {OLD}"]', state="attached", timeout=10000)
+    assert page.inner_text("#qw-poster blockquote") == "The lake should stay open for everyone."
+
+
+def test_posters_rotate(contract, surface_url, page):
+    open_wall(contract, surface_url, page, [build_frames()[2]], "&rotate_s=1")
+    page.wait_for_selector(f'#qw-poster[data-current="{OLD}"]', timeout=10000)
+
+
+def test_the_ticker_shows_the_current_contribution(contract, surface_url, page):
+    open_wall(contract, surface_url, page, [build_frames()[1]])
+    page.wait_for_function("document.querySelectorAll('#qw-ticker li').length === 2", timeout=10000)
+    assert page.inner_text("#qw-ticker li:last-child") == "The lake should stay open for everyone."
+
+
+def test_a_paused_station_is_shown(contract, surface_url, page):
+    open_wall(contract, surface_url, page, build_frames())
+    page.wait_for_selector('#quote-wall[data-station="paused"]', state="attached", timeout=10000)
+    assert page.inner_text("#qw-station") == "The station is paused."
+
+
+def test_without_posters_the_wall_shows_its_empty_text(contract, surface_url, page):
+    first = build_frames()[0]
+    empty = first.snapshot.model_copy(update={"quote_wall": first.snapshot.quote_wall.model_copy(
+        update={"posters": []})})
+    open_wall(contract, surface_url, page, [Frame(delay_s=0.0, snapshot=empty, view_intents=[])])
+    page.wait_for_selector('[data-empty="quote-wall"]:not([hidden])')
+    assert page.is_hidden("#qw-poster")
+
+
+def test_the_meeting_layout_is_unchanged(contract, surface_url, page):
+    api = contract(build_frames())
+    with page.expect_console_message(lambda m: m.text == "dropped quote_wall", timeout=10000):
+        page.goto(f"{surface_url}?api={api}/")
+    assert (page.get_attribute("html", "data-layout"), page.is_hidden("#quote-wall"),
+            page.is_visible("aside.left")) == ("meeting", True, True)
+
+
+def test_the_wall_css_uses_tokens_only():
+    css = (SURFACE_DIR / "style.css").read_text(encoding="utf-8")
+    assert MARKER in css
+    assert literals(css.split(MARKER, 1)[1]) == []
+```
+
+- [ ] **Step 2: Run to see it fail**
+
+Run: `python3 -m pytest -q surfaces/room_display/tests/test_room_display_quote_wall.py`
+Expected: every test fails (`html[data-layout=...]` never appears -> timeout; the CSS test fails on the missing marker).
+
+- [ ] **Step 3: Implement**
+
+```js
+// # surfaces/room_display/quote-wall.js
+// The room display's quote-wall layout (issue #380, block 5): a live ticker of the
+// current contribution and a carousel of the active posters, newest first.
+// Renders only the snapshot's `quote_wall` field (surfaces/contract/quote_wall.py).
+// A new poster jumps to the front; a deactivated one leaves at the next render.
+import { TEXT } from "./texts.js";
+
+export function createQuoteWall({ root = document.getElementById("quote-wall"), rotateS = 10, now = () => Date.now() } = {}) {
+  const posterEl = root.querySelector("#qw-poster");
+  const emptyEl = root.querySelector('[data-empty="quote-wall"]');
+  const tickerEl = root.querySelector("#qw-ticker");
+  const stationEl = root.querySelector("#qw-station");
+  let posters = [];
+  let currentId = null;
+  let newestSeen = null;
+  let shownAt = now();
+
+  function show(poster) {
+    currentId = poster ? poster.id : null;
+    shownAt = now();
+    posterEl.hidden = !poster;
+    emptyEl.hidden = !!poster;
+    posterEl.dataset.current = currentId || "";
+    if (!poster) return;
+    posterEl.querySelector("blockquote").textContent = poster.quote;
+    posterEl.querySelector(".qw-crew").textContent = poster.crew;
+    posterEl.querySelector(".qw-question").textContent = poster.question;
+  }
+
+  function stationKey(station) {
+    if (!station) return "none";
+    if (station.paused) return station.paused_reason === "closed" ? "closed" : "paused";
+    return station.recording ? "recording" : "open";
+  }
+
+  function render(quoteWall) {
+    const state = quoteWall || { station: null, ticker: [], posters: [] };
+    posters = state.posters || [];
+    root.dataset.posters = posters.map((p) => p.id).join(" ");
+    const newest = posters.length ? posters[0].id : null;
+    if (newest !== newestSeen) {
+      newestSeen = newest;
+      show(posters[0] || null);
+    } else if (!posters.some((p) => p.id === currentId)) {
+      show(posters[0] || null);
+    }
+    tickerEl.replaceChildren(...(state.ticker || []).map((line) => {
+      const li = document.createElement("li");
+      li.textContent = line.text;
+      return li;
+    }));
+    root.dataset.station = stationKey(state.station);
+    stationEl.textContent = TEXT.quoteWall.station[root.dataset.station];
+  }
+
+  function rotate() {
+    if (posters.length < 2 || now() - shownAt < rotateS * 1000) return;
+    const index = posters.findIndex((p) => p.id === currentId);
+    show(posters[(index + 1) % posters.length]);
+  }
+
+  emptyEl.textContent = TEXT.quoteWall.empty;
+  show(null);
+  return { render, rotate };
+}
+```
+
+```js
+// # surfaces/room_display/app.js  (replace: const api = new URLSearchParams(location.search).get("api") || "/";)
+import { createQuoteWall } from "./quote-wall.js";
+
+const params = new URLSearchParams(location.search);
+const api = params.get("api") || "/";
+// Layout (issue #380): `meeting` (default, unchanged) or `quote-wall`.
+const layout = params.get("layout") === "quote-wall" ? "quote-wall" : "meeting";
+document.documentElement.dataset.layout = layout;
+```
+
+Move the new `import` line up to the other two imports at the top of the file (ES module imports must be top-level; keeping them together is the file's style).
+
+```js
+// # surfaces/room_display/app.js  (insert after: the closing `]);` of `const HANDLED = new Set([...`)
+const quoteWall = layout === "quote-wall" ? createQuoteWall({ rotateS: Number(params.get("rotate_s")) || 10 }) : null;
+if (quoteWall) HANDLED.add("quote_wall");
+```
+
+```js
+// # surfaces/room_display/app.js  (insert after: `  views.renderMemory(snapshot.knowledge);` inside renderAll)
+  if (quoteWall) quoteWall.render(snapshot.quote_wall || null);
+```
+
+```js
+// # surfaces/room_display/app.js  (replace: `  } else if (intent.kind === "voice") {` -> add a branch before it)
+  } else if (intent.kind === "quote_wall") {
+    snapshot.quote_wall = { station: intent.station, ticker: intent.ticker, posters: intent.posters };
+  } else if (intent.kind === "voice") {
+```
+
+```js
+// # surfaces/room_display/app.js  (insert after: `  views.showView(switcher.current(), switcher.mode(), switcher.remainingMs());` inside setInterval)
+  if (quoteWall) quoteWall.rotate();
+```
+
+```html
+<!-- # surfaces/room_display/index.html  (insert after: `  </main>`) -->
+  <section id="quote-wall" class="quote-wall" aria-live="polite">
+    <figure id="qw-poster" class="qw-poster" hidden>
+      <blockquote></blockquote>
+      <figcaption><span class="qw-crew"></span><span class="qw-question"></span></figcaption>
+    </figure>
+    <p class="empty" data-empty="quote-wall"></p>
+    <ol id="qw-ticker" class="qw-ticker"></ol>
+    <p id="qw-station" class="qw-station" role="status"></p>
+  </section>
+```
+
+```js
+// # surfaces/room_display/texts.js  (replace: `  menu: "Choose view (M)",`)
+  menu: "Choose view (M)",
+  quoteWall: {
+    empty: "The first quotes appear here soon.",
+    station: {
+      none: "", open: "Station open: choose a question and speak.", recording: "A group is speaking now.",
+      paused: "The station is paused.", closed: "The station is closed.",
+    },
+  },
+```
+
+```css
+/* # surfaces/room_display/style.css  (append) */
+/* quote-wall layout (issue #380) */
+#quote-wall { display: none; }
+[data-layout="quote-wall"] body { grid-template: "wall" 1fr / 1fr; }
+[data-layout="quote-wall"] body > :not(#quote-wall) { display: none; }
+[data-layout="quote-wall"] #quote-wall {
+  grid-area: wall; display: grid; grid-template-rows: 1fr auto auto; gap: var(--ct-space-32); min-height: 0;
+}
+.qw-poster {
+  margin: 0; align-self: center; background: var(--ct-sheet); border: 1px solid var(--ct-rule);
+  border-radius: var(--ct-radius-16); padding: var(--ct-space-64);
+}
+.qw-poster blockquote { margin: 0 0 var(--ct-space-32); font-size: var(--ct-display-main); line-height: 1.2; }
+.qw-crew { display: block; color: var(--ct-accent); font-size: var(--ct-display-agenda); }
+.qw-question { display: block; color: var(--ct-muted); font-size: var(--ct-display-note); margin-top: var(--ct-space-12); }
+.qw-ticker { display: flex; flex-direction: column; gap: var(--ct-space-8); color: var(--ct-muted); }
+.qw-ticker li:last-child { color: var(--ct-ink); }
+.qw-station { font-family: var(--ct-font-mono); font-size: var(--ct-display-note); color: var(--ct-muted); }
+#quote-wall[data-station="paused"] .qw-station, #quote-wall[data-station="closed"] .qw-station { color: var(--ct-warn); }
+```
+
+`surfaces/room_display/README.md`, section "Details", append:
+
+```markdown
+Layout `quote-wall` (issue #380): `index.html?api=<base>/&layout=quote-wall[&rotate_s=10]` shows only the
+quote wall from the snapshot's `quote_wall` field: the active posters as a carousel (newest first, a new
+poster jumps to the front, a deactivated one leaves at once) and a ticker of the current contribution.
+Try it without a host: `python -m surfaces.contract --fixtures quote_wall`. Code: `quote-wall.js`.
+```
+
+- [ ] **Step 4: Run to see it pass**
+
+Run: `python3 -m pytest -q surfaces/room_display`
+Expected: no `failed` (the 9 new tests pass; every existing room-display test, including `test_room_display_conformance.py`, stays green).
+
+- [ ] **Step 5: Full suite, commit**
+
+Run: `python3 -m pytest -q`
+Expected: no `failed`.
+
+```bash
+git add surfaces/room_display/quote-wall.js surfaces/room_display/app.js surfaces/room_display/index.html surfaces/room_display/texts.js surfaces/room_display/style.css surfaces/room_display/README.md surfaces/room_display/tests/test_room_display_quote_wall.py
+git commit -s -m "feat(room-display): quote-wall layout with poster carousel and live ticker"
+```
+
+Mutants killed: a deactivated poster stays in the carousel -> `test_a_deactivated_poster_leaves_the_wall`; new poster appended at the back -> `test_the_newest_poster_is_shown_first`; no rotation -> `test_posters_rotate`; ticker not rendered -> `test_the_ticker_shows_the_current_contribution`; paused not shown -> `test_a_paused_station_is_shown`; wall shown in the meeting layout or meeting layout handling `quote_wall` -> `test_the_meeting_layout_is_unchanged`; colour or size literal -> `test_the_wall_css_uses_tokens_only`.
 
 <!-- PLAN-CONTINUES -->
