@@ -26,7 +26,16 @@ def test_floor_viewport_is_the_floor_canvas_not_a_fixed_1280x800():
 
 def test_floor_viewport_follows_the_instance_floor():
     layout = load_layout(instance_mod.load(REPO / "instances" / "example-workshop"))
-    assert page_viewport("floor", layout) == (1500, 840)
+    assert page_viewport("floor", layout) == (3600, 2000)
+
+
+def test_example_wall_has_the_reference_room_structure():
+    layout = load_layout(instance_mod.load(REPO / "instances" / "example-workshop"))
+    walls = [(w["name"], w["width"], w["height"]) for w in layout.page_geometry()["walls"]]
+    # mutant killed: the 4500 x 400 band (titles and timers a fifth of the reference size)
+    assert walls == [("strip", 280, 1000.0), ("front", 1640, 1000.0), ("right", 3600, 1050.0),
+                     ("back", 1920, 1000.0), ("left", 3360, 1050.0)]
+    assert page_viewport("wall", layout) == (10800, 1050)
 
 
 def test_wall_viewport_is_the_whole_panorama():

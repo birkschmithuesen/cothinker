@@ -77,3 +77,15 @@ def test_no_page_subtracts_a_strip_shift_any_more():
     for name in ("wall-config.js", "room-grid.js", "page-layout.js"):
         text = (STATIC / name).read_text(encoding="utf-8")
         assert "shiftM" not in text and "zoneShifted" not in text, name
+
+
+def test_example_front_timer_spans_the_front_segment():
+    from shared import instance as instance_mod
+    from surfaces.external_display.layout import load_layout
+    repo = Path(__file__).resolve().parents[3]
+    geometry = load_layout(instance_mod.load(repo / "instances" / "example-workshop")).page_geometry()
+    script = (f'import {{ wallBoxes }} from "{(STATIC / "wall-metres.js").as_uri()}";'
+              f"console.log(JSON.stringify(wallBoxes({json.dumps(geometry)}).timerBoxes[0]));")
+    box = json.loads(subprocess.run(["node", "--input-type=module", "-e", script],
+                                    capture_output=True, text=True, check=True).stdout)
+    assert (box["x"], box["y"]) == pytest.approx((638.75, 262.5), abs=0.01)
