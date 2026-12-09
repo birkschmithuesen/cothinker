@@ -36,8 +36,12 @@ import contextlib
 import dataclasses
 from typing import Callable
 
-from blocks.interview_round.turns import TURN_ACTIVE_STATES
 from shared.surface import ViewIntent
+
+# The `turn` intent's `state` values that mean a seat is held. Mirrors
+# `blocks.interview_round.turns.TURN_ACTIVE_STATES` (a surface must not import a block);
+# tests/test_external_display_turn_states_sync.py pins the two equal.
+TURN_ACTIVE_STATES = frozenset({"listening", "detected", "not_recognised", "answering"})
 
 SORT_STEPS = ("sort", "prologue", "feedback")
 PROLOGUE_STEPS = ("prologue", "feedback")
