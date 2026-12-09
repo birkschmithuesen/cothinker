@@ -546,7 +546,9 @@ surfaces/external_display/app.py                                                
 surfaces/external_display/display.py                                             surface:external-display
 surfaces/external_display/layout.py                                              surface:external-display
 surfaces/external_display/render.py                                              surface:external-display
+surfaces/external_display/replay.py                                              surface:external-display
 surfaces/external_display/scenario.py                                            surface:external-display
 surfaces/external_display/room_source.py                                         surface:external-display
 surfaces/external_display/strings.py                                             surface:external-display
+surfaces/external_display/theme_layout.py                                        surface:external-display
 ```
