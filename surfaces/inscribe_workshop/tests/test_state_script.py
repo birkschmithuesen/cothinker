@@ -124,3 +124,100 @@ def test_say_plays_the_fixture_key():
             played.append(key)
     run_script(_Room(), "01", parse_script([{"say": "q3-turn1"}]), speech=_Speech())
     assert played == ["q3-turn1"]
+
+
+import json as _json
+from pathlib import Path as _Path
+
+from shared import instance as _instance_mod
+from shared.templates import load_template as _load_template
+from surfaces.inscribe_workshop import __main__ as _launcher
+from surfaces.inscribe_workshop.room import Connection as _Conn, Room as _RoomReal
+
+_REPO = _Path(__file__).resolve().parents[3]
+_EXAMPLE = _REPO / "instances" / "example-workshop"
+
+
+def _real_room(tmp_path, tables=("01", "02")):
+    tpl = _load_template(_REPO / "templates" / "inscribe" / "template.toml", "workshop")
+    room = _RoomReal(template=tpl, run_dir=tmp_path, tables=list(tables),
+                     instance=_instance_mod.load(_EXAMPLE), token="t",
+                     base_url="http://x", log=lambda line: None)
+    room.start()
+    return room, tpl
+
+
+def test_held_seats_every_table_but_the_driver_seat_of_a_phone(tmp_path):
+    room, tpl = _real_room(tmp_path)
+    try:
+        _launcher.setup_state(room, tpl, {"phase": "1", "seat": 1, "others": "held"},
+                              ["01", "02"], "http://x")
+        assert sorted(room.table("01").seats_payload()["connected"]) == [2, 3, 4, 5]
+        assert sorted(room.table("02").seats_payload()["connected"]) == [1, 2, 3, 4, 5]
+    finally:
+        room.stop()
+
+
+def test_held_desk_holds_the_driver_seat_too(tmp_path):
+    # the reference desk frames show "seat already taken": every seat is held by another phone
+    room, tpl = _real_room(tmp_path)
+    try:
+        url = _launcher.setup_state(room, tpl, {"phase": "1", "seat": 1, "page": "desk",
+                                                "others": "held"}, ["01", "02"], "http://x")
+        assert sorted(room.table("01").seats_payload()["connected"]) == [1, 2, 3, 4, 5]
+        assert "/table/01/desk?t=" in url and "&on=" not in url
+    finally:
+        room.stop()
+
+
+def test_frames_off_opens_the_desk_without_seat_frames(tmp_path):
+    room, tpl = _real_room(tmp_path)
+    try:
+        url = _launcher.setup_state(room, tpl, {"phase": "0", "seat": 1, "page": "desk",
+                                                "frames": "off"}, ["01"], "http://x")
+        assert url.endswith("&on=")
+    finally:
+        room.stop()
+
+
+def test_mic_pending_leaves_the_in_process_seats_ungranted(tmp_path):
+    room, tpl = _real_room(tmp_path)
+    try:
+        _launcher.setup_state(room, tpl, {"phase": "0b", "seat": 1, "others": "held",
+                                          "mic": "pending"}, ["01"], "http://x")
+        payload = room.table("01").seats_payload()
+        assert sorted(payload["connected"]) == [2, 3, 4, 5]      # the seats are held ...
+        assert payload["mic"][1:] == [None, None, None, None]    # ... and none granted the mic
+    finally:
+        room.stop()
+
+
+def _discussion_evals(tmp_path, setup):
+    room, tpl = _real_room(tmp_path)
+    sent = []
+    try:
+        def attach(url):
+            conn = _Conn(lambda data: sent.append(_json.loads(data)) or True)
+            room.table("01").connect(conn)
+            room.table("01").on_text(conn, _json.dumps({"type": "hello", "seat": 1, "device": "d"}))
+        _launcher.setup_state(room, tpl, setup, ["01"], "http://x", attach=attach)
+        return [m for m in sent if m["type"] == "discussion_eval"]
+    finally:
+        room.stop()
+
+
+def test_scenario_upto_withholds_the_cues_after_it(tmp_path):
+    # kills the mutant "scenario always plays up to the phase": state 5 must not show the W-answers yet
+    base = {"phase": "5", "seat": 1, "others": "connected"}
+    assert _discussion_evals(tmp_path / "a", base)                       # the fixture's cue 5 shows them
+    assert not _discussion_evals(tmp_path / "b", {**base, "scenario_upto": "4"})
+
+
+def test_the_old_turn_key_is_refused(tmp_path):
+    room, tpl = _real_room(tmp_path)
+    try:
+        with pytest.raises(ValueError):
+            _launcher.setup_state(room, tpl, {"phase": "3", "seat": 1, "turn": "start"}, ["01"],
+                                  "http://x")
+    finally:
+        room.stop()

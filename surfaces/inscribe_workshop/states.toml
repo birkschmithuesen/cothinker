@@ -5,8 +5,9 @@
 # phone logs in as (launcher: `--state <state>`). `page` names the page the launcher
 # prints the URL of: absent = the phone, "desk" = the first table's operator desk,
 # "god" = the room overview desk. `others = "connected"` logs the other four seats in (mic
-# allowed, every seat present) before the cue, as a seated table is; `others = "desk"`: the desk page's five seat frames are the seats, the page is opened before the cue moves; `turn = "start"` starts the
-# interview's first turn ("answer": and the asker picks the first question card); `mic = "allow"` has the
+# allowed, every seat present) before the cue, as a seated table is; `others = "desk"`: the desk page's five seat frames are the seats, the page is opened before the cue moves; `script` is a list of actions run
+# after the cue (`turn = "start"` opens the interview's first turn, `pick = 1` has the asker pick the
+# first question card); `mic = "allow"` has the
 # driver tap "Allow" on the login panel (the browser grants a fake microphone).
 states = ["phone-0", "phone-0b", "phone-1", "phone-1b", "phone-2", "phone-3",
           "phone-4", "phone-5", "phone-6", "phone-7", "phone-8", "phone-9",
@@ -42,7 +43,7 @@ seat = 1
 [setup."phone-3"]
 phase = "3"
 others = "connected"
-turn = "answer"
+script = [{turn = "start"}, {pick = 1}]
 seat = 1
 
 [setup."phone-4"]
@@ -109,7 +110,7 @@ seat = 1
 phase = "3"
 page = "desk"
 others = "desk"
-turn = "answer"
+script = [{turn = "start"}, {pick = 1}]
 seat = 1
 
 [setup."desk-4"]
