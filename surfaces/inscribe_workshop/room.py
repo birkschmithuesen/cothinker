@@ -59,6 +59,7 @@ REPLAY_STEPS: dict[str, tuple[str, ...]] = {
     "feedback_keywords": ("feedback",), "feedback_talk_share": ("feedback",),
 }
 REPLAY_TYPES = tuple(REPLAY_STEPS)
+INTERVIEW_REPLAY = ("turn", "questions", "picked")    # kept while the step is None (the interview)
 SPEAK_KINDS = ("speak_request", "speak_done", "speak_takeover")
 SPEAK_OPS = {"speak_request": "request", "speak_done": "done"}
 VORSTELLEN_KINDS = ("vorstellen_speak", "vorstellen_done")
@@ -95,6 +96,7 @@ class Table:
         self.intro_words: dict[str, int] = {}         # words per person in the intro round (desk)
         self.desk_conns: list[Connection] = []      # sockets whose hello said `client: desk`
         self.phase_t0_ms = room.wall_ms()           # when the table last entered a step
+        self.interview_t0_ms: float | None = None    # when the first interview turn arrived
         self.seats = SeatState(roles=load_seat_roles(room.instance, language),
                                icons=room.object_icons, passive_view=room.passive_view)
         self.runtime = SessionRuntime(
@@ -197,6 +199,12 @@ class Table:
             for typ, payload in self.wire.on_intent(intent):
                 if typ in REPLAY_STEPS and conn is None:
                     self._replay[typ] = payload
+                if typ in INTERVIEW_REPLAY and conn is None and self.wire.step is None:
+                    self._replay[typ] = payload
+                    if typ == "turn" and self.interview_t0_ms is None:
+                        self.interview_t0_ms = self.room.wall_ms()
+                if typ == "vorstellen" and conn is None:
+                    self._replay["vorstellen_live"] = payload
                 if conn is not None:          # a per-seat intent: the one socket, never a broadcast
                     self.emit_to(conn, typ, payload, cause=cause)
                 elif intent.audience == "room":
@@ -205,7 +213,11 @@ class Table:
                     self._send_panels(cause)
             if self.wire.step != before:
                 self._replay = {t: p for t, p in self._replay.items()
-                                if self.wire.step in REPLAY_STEPS[t]}
+                                if t in REPLAY_STEPS and self.wire.step in REPLAY_STEPS[t]
+                                or t in INTERVIEW_REPLAY and self.wire.step is None
+                                or t == "vorstellen_live"}
+                if self.wire.step is not None:
+                    self.interview_t0_ms = None
                 self.phase_t0_ms = self.room.wall_ms()
                 if self.room.desk is not None:
                     self.room.desk.send_states([self])
@@ -343,7 +355,7 @@ class Table:
             snapshot = self.wire.speak_queue_snapshot()
             self.emit_to(conn, "speak_queue", snapshot, cause=cause)
             self.wire.note_speak_queue_sent(snapshot)
-            for typ in REPLAY_TYPES:
+            for typ in REPLAY_TYPES + INTERVIEW_REPLAY:
                 if typ in self._replay:
                     self.emit_to(conn, typ, self._replay[typ], cause=cause)
 

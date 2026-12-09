@@ -28,7 +28,8 @@ from __future__ import annotations
 from typing import Callable, Mapping, Sequence
 
 from shared.surface import UserAction, ViewIntent
-from surfaces.inscribe_workshop.room import Connection, Room, Table
+from surfaces.inscribe_workshop.room import (INTERVIEW_REPLAY, REPLAY_TYPES, Connection, Room,
+                                            Table)
 from surfaces.inscribe_workshop.seats import ALLOWED
 from surfaces.inscribe_workshop.wire import (DESK_ROOM_LOOK_KEYS, ROOM_MODE_TRANSITIONS,
                                              desk_messages, desk_result_payload,
@@ -151,9 +152,23 @@ class Desk:
         seat = None
         if step == "feedback" and holder and holder.startswith(f"{nn}:P"):
             seat = int(holder[len(nn) + 2:])
+        turn = table._replay.get("turn") or {}
+        if step is None and turn.get("state") == "answering" and str(turn.get("person", "")).startswith("P"):
+            seat = int(turn["person"][1:])
+        live = table._replay.get("vorstellen_live")
+        vorstellen = None
+        if live:
+            vorstellen = dict(live)
+            seen = list(live.get("done") or []) + ([live["speaking"]] if live.get("speaking") else [])
+            vorstellen["stt"] = {p: (f"STT ok ({table.intro_words[p]} words)"
+                                     if table.intro_words.get(p, 0) > 0 else "no text") for p in seen}
+            vorstellen["stt_tick"] = {p: "·" for p in seen}
+        poster_title = table._replay.get("mic_off")
+        poster = ({"status": "ok", "title": poster_title.get("title"), "title_notes": []}
+                  if poster_title else {"status": None, "title": None, "title_notes": []})
         return desk_state_payload(
             manual=self.manual_phases, pending=None, step=step,
-            phase_t0=round(table.phase_t0_ms, 1), interview_t0=None, block_s=self.block_s,
+            phase_t0=round(table.phase_t0_ms, 1), interview_t0=table.interview_t0_ms, block_s=self.block_s,
             interview_max_s=self.interview_max_s, room_started=started, cue_index=cue_index,
             reset_at=resets[-1]["at"] * 1000.0 if resets else None, anchor_ms=anchor,
             actual_start_ms={str(k): v for k, v in actual.items()},
@@ -162,10 +177,10 @@ class Desk:
             projected_end_ms=projected_end_ms(cue_index, anchor, actual, cumulative, now_ms),
             probe_mode=False, demo_active=False, seat_qr_gate_open=started,
             room_look=dict.fromkeys(DESK_ROOM_LOOK_KEYS), reading_s=self.reading_s,
-            vorstellen=None, ops=ops_snapshot(len(connected), table.seats.ring_size),
+            vorstellen=vorstellen, ops=ops_snapshot(len(connected), table.seats.ring_size),
             mic_gate={"ok": not blocked, "blocked": blocked, "override": False},
             speaking_seat=seat, mic_live=False, asker_without_phone=False,
-            textfile_errors=[], poster={"status": None, "title": None, "title_notes": []})
+            textfile_errors=[], poster=poster)
 
     # --- sockets -------------------------------------------------------------
     def attach(self, nn: str, conn: Connection) -> None:
@@ -189,6 +204,9 @@ class Desk:
             table.emit_to(conn, "start_lock", table.wire.start_lock_payload())
             self.send_state(table.nn, conn)
             table.emit_to(conn, "seats", table.seats_payload())
+            for typ in REPLAY_TYPES + INTERVIEW_REPLAY:
+                if typ in table._replay:
+                    table.emit_to(conn, typ, table._replay[typ])
 
     def send_state(self, nn: str, conn: Connection) -> None:
         intent = ViewIntent(id="desk:state", block="desk", kind="status", audience="operator",

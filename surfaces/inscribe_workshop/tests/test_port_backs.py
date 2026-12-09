@@ -104,3 +104,65 @@ def test_l8_a_phone_pick_and_done_move_the_interview(tmp_path):
         assert len(of(sent, "turn")) > turns_before
     finally:
         room.stop()
+
+
+from surfaces.inscribe_workshop.app import create_app
+
+
+def desk_socket(room: Room, nn: str = "01") -> list[dict]:
+    create_app(room)
+    sent: list[dict] = []
+    conn = Connection(lambda data: sent.append(json.loads(data)) or True)
+    room.table(nn).connect(conn)
+    room.table(nn).on_text(conn, json.dumps({"type": "hello", "client": "desk"}))
+    return sent
+
+
+def test_l6_a_reloaded_phone_and_desk_get_the_interview_state(tmp_path):
+    # kills the mutant "hello replays no turn/questions" (today)
+    room = room_at(tmp_path, "3")
+    try:
+        room.act_table("01", UserAction("turn:control", "tap", "operator", {"op": "start"}, 1.0))
+        late_phone = seat_socket(room, 4)
+        late_desk = desk_socket(room)
+        for sent in (late_phone, late_desk):
+            assert of(sent, "turn") and of(sent, "questions")
+    finally:
+        room.stop()
+
+
+def test_l9_desk_state_carries_intro_speaker_interview_and_poster(tmp_path):
+    # kills the mutants "vorstellen None", "speaking_seat only in feedback", "poster status None"
+    room = room_at(tmp_path, "1b")
+    try:
+        for seat in range(1, 6):
+            seat_socket(room, seat)
+        room.vorstellen_tap("01", 1, "vorstellen_speak")
+        room.feed_final("01", {"speaker": "P1", "text": "I weave cloth", "turn_id": "i1"})
+        desk = desk_socket(room)
+        v = of(desk, "desk_state")[-1]["vorstellen"]
+        assert v and v["stt"]["P1"] == "STT ok (3 words)" and v["stt_tick"]["P1"] == "·"
+    finally:
+        room.stop()
+    room = room_at(tmp_path / "b", "3")
+    try:
+        room.act_table("01", UserAction("turn:control", "tap", "operator", {"op": "start"}, 1.0))
+        create_app(room)
+        state = room.desk.state("01")
+        assert state["interview_t0"] is not None
+        turn = room.table("01")._replay.get("turn") or {}
+        if turn.get("state") == "answering":         # the turn's person holds the mic
+            assert state["speaking_seat"] == int(turn["person"][1:])
+        else:
+            assert state["speaking_seat"] is None
+    finally:
+        room.stop()
+    room = room_at(tmp_path / "c", "6")
+    try:
+        room.inject(ViewIntent(id="poster:01", block="poster", kind="artefact", audience="room",
+                               payload={"artefact": "poster-01.png", "title": "Bridge",
+                                        "w": 900, "h": 1200, "version": 1}), "01")
+        create_app(room)
+        assert room.desk.state("01")["poster"]["status"] == "ok"
+    finally:
+        room.stop()

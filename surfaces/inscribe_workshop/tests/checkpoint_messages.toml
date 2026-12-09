@@ -27,6 +27,7 @@ desk = ["speak_queue", "room_mode", "goodbye", "start_lock", "desk_state", "seat
 [desk]
 "desk-1b" = ["vorstellen", "vorstellen_points"]
 "desk-3-ask" = ["turn", "questions", "picked", "words", "words_confirmed"]
+"desk-6-fertig" = ["release", "mic_off"]
 "god-3-terms" = ["turn"]
 "god-6-fertig" = ["scene_state"]
 "god-8-queue" = ["speak_queue"]
