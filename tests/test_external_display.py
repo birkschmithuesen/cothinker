@@ -594,3 +594,15 @@ def test_a_segment_may_state_its_own_pixel_height():
     data["walls_px"][0] = ["front", 800, "tall"]
     with pytest.raises(LayoutError):
         Layout.from_dict(data)
+
+
+def test_the_grid_milestone_transition_carries_the_grid_fade():
+    example = load_layout(load_instance(REPO / "instances" / "example-workshop"))
+    phases = list(example.cues)
+    at = lambda p: room_mode([_bar(phases, p)], example)  # noqa: E731
+    # mutant killed: no flag, so the pages fall back to a label literal the example never uses
+    assert at("2")["grid_fade"] is True and at("2")["label_key"] == "room.crossing"
+    assert "grid_fade" not in at("4") and "grid_fade" not in at("7")
+    explicit = [_bar(phases, "2"), _intent("room:mode", "status",
+                                           {"mode": "transition", "label_key": "room.other"})]
+    assert "grid_fade" not in room_mode(explicit, example)    # a desk mode is not the cue's

@@ -11,9 +11,9 @@ note = "room geometry, cue table and Room Look limits read from instance content
 
 [[file]]
 path = "surfaces/external_display/render.py"
-sha256 = "29bc96acac225de354b411749c52ef41be4a30f0865b1dcdabe5e74b7f013c24"
+sha256 = "71833dbeb1c293650c980df89aa78fba7077bebd9b7f528b7f1f5b913fb3e0c4"
 reviewed = true
-note = "wall and floor view models computed from view intents instead of run-directory files; no HTTP server, no embedding merge, no themes round; a term without an id is identified by its lowercased, trimmed words where the previous implementation used a hash of them, which only changes the internal key, never what is drawn"
+note = "wall and floor view models computed from view intents instead of run-directory files; no HTTP server, no embedding merge, no themes round; a term without an id is identified by its lowercased, trimmed words where the previous implementation used a hash of them, which only changes the internal key, never what is drawn; grid fade keyed on the cue table (#382)"
 
 # Static pages and scripts: ported from the previous wall, floor and room pages. Comments that
 # named internal references or the venue were dropped; the venue's words and goodbye links moved
@@ -58,9 +58,9 @@ note = "ported; comments with internal references dropped, instance wording move
 
 [[file]]
 path = "surfaces/external_display/static/floor.js"
-sha256 = "ad32dd44f00f9594df017bf37fa241e19bd40180e0668206b9e471bc60e8b01a"
+sha256 = "0570c9818d504a134cfd447d919048997ff674d0ea606cdef47586c1a2e7a8a1"
 reviewed = true
-note = "ported; comments with internal references dropped, instance wording moved to content"
+note = "ported; comments with internal references dropped, instance wording moved to content; grid fade keyed on the cue table (#382)"
 
 [[file]]
 path = "surfaces/external_display/static/login-line.js"
@@ -115,6 +115,12 @@ path = "surfaces/external_display/static/room-config.js"
 sha256 = "a67fd845d8ddcff89b71ee2f8b67e6e04d15be9d8d526e04030500fa568e95c6"
 reviewed = true
 note = "ported; comments with internal references dropped, instance wording moved to content"
+
+[[file]]
+path = "surfaces/external_display/static/room-mode-cues.js"
+sha256 = "8220a7812c86b494dcfadea5bb58747ceaf48cf12ed7c2635e9ca7d6d7509d7b"
+reviewed = true
+note = "which transition fades the grid: the cue table's grid milestone, not an instance label (#382)"
 
 [[file]]
 path = "surfaces/external_display/static/room-grid.js"
@@ -220,9 +226,9 @@ note = "ported; comments with internal references dropped, instance wording move
 
 [[file]]
 path = "surfaces/external_display/static/wall.js"
-sha256 = "38a3fd686519cd9e207dab27f8299eb823c8ae6e2b61429b59d6b4e2cf34d82d"
+sha256 = "bcf62d80f02b5be41e13f500dce4a911f9bce6803d452ed8c15ff8b29419a71f"
 reviewed = true
-note = "ported; comments with internal references dropped, instance wording moved to content"
+note = "ported; comments with internal references dropped, instance wording moved to content; grid fade keyed on the cue table (#382)"
 
 [[file]]
 path = "surfaces/external_display/static/page-layout.js"

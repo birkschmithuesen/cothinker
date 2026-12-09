@@ -19,6 +19,7 @@ import { formatCountdown, effectiveWallHint, effectiveWorkshopStep,
         wifiQrVisible, inQ0Window, q0WallHint, milestoneReached } from "./wall-hint-timer.js";
 import { paintSky, colorWithAlpha } from "./wall-sky.js";
 import { cssVar } from "./token-colors.js";
+import { isGridFadeMode } from "./room-mode-cues.js";
 import { fitHintElement } from "./wall-hint-fit.js";
 import { loginLineProgress, createLoginLineTracker, lerpPoint, seatFromPersonId, ROLE_COLORS,
         loginLineEligible, loginLineStrokeWidthPx, loginLineRetract } from "./login-line.js";
@@ -3157,7 +3158,7 @@ function hexToRgba(hex, alpha) {
 let gridFaded = false;
 function fadeGridOnTimeTravel(mode) {
   if (cueGridAuthority) return;
-  if (gridFaded || !mode || mode.mode !== "transition" || mode.label_key !== "room.timeTravel") return;
+  if (gridFaded || !isGridFadeMode(mode)) return;
   gridFaded = true;
   scheduleGridHideForTimeTravel();
 }
@@ -3212,8 +3213,7 @@ function applyRoomMode(mode) {
     roomModeEl.style.backgroundColor = hexToRgba(mode.colour || BG_COLOR, ROOM_MODE_BACKDROP_ALPHA);
     roomModeWordEl.textContent = roomModeText(mode.label_key);
     roomModeSentenceEl.textContent = roomModeSentence(mode.label_key);
-    const key = roomModeKey(mode.label_key);
-    if (key === "timeTravel") hideGridPastTimeTravel();
+    if (isGridFadeMode(mode)) hideGridPastTimeTravel();
     const iconId = roomModeIconId(mode.label_key);
     const iconPath = iconId && ROOM_MODE_ICON_PATHS[iconId];
     roomModeIconEl.innerHTML = iconPath || "";
