@@ -14,7 +14,7 @@ Instance content (private repository): `content/guest-view/strings.json` (venue 
 - Design gate pages: `python -m surfaces.guest_view.build_states`, listed in `states.toml`.
 - `static/` (CSS and the carousel and pan/zoom scripts), `tokens.css` (generated).
 
-## Governing ADRs
+## Governing ADR
 
 [0006](../../docs/adr/0006-surface-api-view-intents-user-actions.md) (surface API), [0023](../../docs/adr/0023-design-tokens.md) (design tokens), [0033](../../docs/adr/0033-dark-default-look-light-theme.md) (dark default look, light theme), 0034 (release record v2) and 0035 (guest view and feedback paths).
 
