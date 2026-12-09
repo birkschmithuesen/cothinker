@@ -166,3 +166,30 @@ def test_l9_desk_state_carries_intro_speaker_interview_and_poster(tmp_path):
         assert room.desk.state("01")["poster"]["status"] == "ok"
     finally:
         room.stop()
+
+
+def test_l2_the_cue_sheet_comes_from_the_instance(tmp_path):
+    # kills the mutant "static cue sheet only" (today: the desk always shows the example's cue sheet)
+    import shutil
+
+    from fastapi.testclient import TestClient
+
+    from surfaces.inscribe_workshop.app import create_app
+    inst_dir = tmp_path / "inst"
+    shutil.copytree(EXAMPLE, inst_dir)
+    sheet = json.loads((inst_dir / "content" / "cue-sheet.json").read_text(encoding="utf-8"))
+    sheet["title"] = "Another invented title"
+    (inst_dir / "content" / "cue-sheet.json").write_text(json.dumps(sheet), encoding="utf-8")
+    tpl = load_template(REPO / "templates" / "inscribe" / "template.toml", "workshop")
+    room = Room(template=tpl, run_dir=tmp_path / "run", tables=["01"],
+                instance=instance_mod.load(inst_dir), token="t", base_url="http://x",
+                log=lambda line: None)
+    room.start()
+    try:
+        client = TestClient(create_app(room))
+        body = client.get("/desk/cue-sheet-data.js").text
+        assert body.startswith("export const CUE_SHEET = ") and "Another invented title" in body
+        assert "Another invented title" in client.get("/table/01/cue-sheet-data.js").text
+    finally:
+        room.stop()
+
