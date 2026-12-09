@@ -163,3 +163,52 @@ def test_piece_fields_are_read_from_the_board(make_host):
 def test_no_piece_no_sections():
     body = _html(_progress())
     assert "monitor-setting" not in body and "monitor-characters" not in body
+
+
+def _questions(groups):
+    payload = {"groups": [{"heading": h, "rows": [{"id": f"{h}-{i}", "text": t, "state": s}
+                                                  for i, (t, s) in enumerate(rows)]}
+                          for h, rows in groups]}
+    return ViewIntent(id="choices:questions", block="demo", kind="choice_list", audience="room",
+                      payload=payload)
+
+
+def test_while_sorting_only_kept_rows_by_term_and_the_progress_line(make_host):
+    host = make_host()
+    group = host.start_group("group-a", "tok-a", language="en")
+    group.runtime.intents.put(_questions([
+        ("harbour", [("Who opens the gate?", "accepted"), ("Why?", "open")]),
+        ("waiting", [("How long?", "edited"), ("No.", "rejected")])]))
+    assert ('<section class="monitor-questions"><h3>Questions</h3>'
+            '<h4 class="monitor-question-term">harbour</h4><ol><li value="1">Who opens the gate?</li></ol>'
+            '<h4 class="monitor-question-term">waiting</h4><ol><li value="2">How long?</li></ol>'
+            '<p class="monitor-sorting">Sorting in progress · 2 kept so far</p></section>') in _page(host)
+
+
+def test_a_closed_list_has_no_progress_line_and_no_empty_heading(make_host):
+    host = make_host()
+    group = host.start_group("group-a", "tok-a", language="en")
+    group.runtime.intents.put(_questions([("", [("A?", "accepted"), ("B?", "rejected"), ("C?", "edited")])]))
+    body = _page(host)
+    assert ('<section class="monitor-questions"><h3>Questions</h3>'
+            '<ol><li value="1">A?</li><li value="2">C?</li></ol></section>') in body
+    assert "class=\"monitor-sorting\"" not in body
+
+
+def test_sorting_with_nothing_kept_shows_no_questions(make_host):
+    host = make_host()
+    group = host.start_group("group-a", "tok-a", language="en")
+    group.runtime.intents.put(_questions([("harbour", [("Why?", "open")])]))
+    assert "monitor-questions" not in _page(host)
+
+
+def test_malformed_question_data_does_not_break_the_page(make_host):
+    host = make_host()
+    group = host.start_group("group-a", "tok-a", language="en")
+    group.runtime.intents.put(ViewIntent(id="choices:questions", block="demo", kind="choice_list",
+                                         audience="room",
+                                         payload={"groups": [None, {"heading": 5, "rows": [None, {"text": 3}]},
+                                                             {"heading": "<b>", "rows": [{"text": "<i>?", "state": "accepted"}]}]}))
+    body = _page(host)
+    assert '<h4 class="monitor-question-term">&lt;b&gt;</h4>' in body
+    assert "<li value=\"1\">&lt;i&gt;?</li>" in body

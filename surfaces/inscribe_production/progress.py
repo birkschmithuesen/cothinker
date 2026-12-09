@@ -61,15 +61,36 @@ def terms_of(intents: Sequence[ViewIntent]) -> list[str]:
     return []
 
 
-def questions_of(intents: Sequence[ViewIntent]) -> list[str]:
+def question_list(intents: Sequence[ViewIntent]) -> dict | None:
+    """The question list as the room sees it: while rows are still open (sorting)
+    only kept rows count, afterwards every row that was not rejected. Numbers run
+    across the groups; None when nothing is shown."""
     listing = _by_id(intents, QUESTIONS)
-    out: list[str] = []
-    for group in _payload(listing).get("groups") or [] if listing else []:
-        for row in group.get("rows") or [] if isinstance(group, Mapping) else []:
-            if (isinstance(row, Mapping) and row.get("state") != "rejected"
-                    and isinstance(row.get("text"), str)):
-                out.append(row["text"])
-    return out
+    raw = _payload(listing).get("groups") if listing else None
+    parsed = []
+    for group in raw if isinstance(raw, list) else []:
+        if not isinstance(group, Mapping):
+            continue
+        rows = [r for r in group.get("rows") or [] if isinstance(r, Mapping)
+                and isinstance(r.get("text"), str)] if isinstance(group.get("rows"), list) else []
+        heading = group.get("heading")
+        parsed.append((heading.strip() if isinstance(heading, str) else "", rows))
+    sorting = any(r.get("state") == "open" for _, rows in parsed for r in rows)
+    shown = ("accepted", "edited")
+    groups, n = [], 0
+    for heading, rows in parsed:
+        kept = [r["text"] for r in rows
+                if (r.get("state") in shown if sorting else r.get("state") != "rejected")]
+        if kept:
+            groups.append({"heading": heading,
+                           "rows": [{"n": n + i, "text": t} for i, t in enumerate(kept, 1)]})
+            n += len(kept)
+    return {"sorting": sorting, "kept": n, "groups": groups} if n else None
+
+
+def questions_of(intents: Sequence[ViewIntent]) -> list[str]:
+    listing = question_list(intents)
+    return [r["text"] for g in listing["groups"] for r in g["rows"]] if listing else []
 
 
 def term_details_of(intents: Sequence[ViewIntent]) -> list[dict]:
@@ -247,6 +268,9 @@ class GroupProgress:
     setting: str = ""
     characters: list = field(default_factory=list)
     scenes: int = 0
+    question_groups: list = field(default_factory=list)
+    sorting: bool = False
+    kept: int = 0
 
 
 def room_intents(group) -> list[ViewIntent]:
@@ -272,6 +296,7 @@ def group_progress(group, language: str = "en") -> GroupProgress:
                for c in reversed(runtime.phases.history())][:LOG_LIMIT]
     calls = [{"tool": c.get("tool"), "block": c.get("block"), "ok": bool(c.get("ok")), "at": c.get("at")}
              for c in reversed(runtime.tool_calls_since(0))][:LOG_LIMIT]
+    listing = question_list(intents) or {"sorting": False, "kept": 0, "groups": []}
     return GroupProgress(
         group_id=group.group_id, number=[p.id for p in phases].index(current.id) + 1,
         total=len(phases), phase_name=_title(current.titles, language),
@@ -280,4 +305,5 @@ def group_progress(group, language: str = "en") -> GroupProgress:
         bot={"role": AGENT_ROLE, "model": _model(group),
              "last_change": changes[0]["at"] if changes else None},
         recording=is_recording(intents), link_token=group.link_token,
+        question_groups=listing["groups"], sorting=listing["sorting"], kept=listing["kept"],
         **piece_fields(intents))

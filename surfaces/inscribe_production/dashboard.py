@@ -135,9 +135,13 @@ def _card(p: GroupProgress, text: Mapping[str, str], workbench: Mapping[str, str
     if p.terms:
         sections.append(f'<section class="monitor-terms"><h3>{e(text["terms"])}</h3>'
                         f"<p>{e(', '.join(p.terms))}</p></section>")
-    if p.questions:
-        sections.append(f'<section class="monitor-questions"><h3>{e(text["questions"])}</h3><ol>'
-                        + "".join(f"<li>{e(q)}</li>" for q in p.questions) + "</ol></section>")
+    if p.question_groups:
+        body = "".join((f'<h4 class="monitor-question-term">{e(g["heading"])}</h4>' if g["heading"] else "")
+                       + "<ol>" + "".join(f'<li value="{int(r["n"])}">{e(r["text"])}</li>' for r in g["rows"])
+                       + "</ol>" for g in p.question_groups)
+        line = (f'<p class="monitor-sorting">{e(text["sorting"].format(kept=p.kept))}</p>'
+                if p.sorting else "")
+        sections.append(f'<section class="monitor-questions"><h3>{e(text["questions"])}</h3>{body}{line}</section>')
     if not sections:
         sections.append(f'<p class="monitor-empty">{e(text["nothing_yet"])}</p>')
     counts = text["counts"].format(interviews=len(p.interviews), terms=len(p.terms),

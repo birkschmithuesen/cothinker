@@ -39,7 +39,7 @@ NEW_KEYS = {
                   "cast", "scenes", "card", "guide_label", "guide_link"},
     "script": {"heading", "empty", "downloads", "scenes", "where_we_are", "print_hint"},
     "guide": {"title", "chat_head", "opening", "questions", "closing", "empty", "back"},
-    "monitor": {"heading", "as_of", "ticker_link", "act", "setting", "characters", "interviews", "terms", "questions",
+    "monitor": {"heading", "as_of", "ticker_link", "act", "setting", "characters", "interviews", "terms", "questions", "sorting",
                 "log", "counts", "phase_change", "tool_ok", "tool_failed", "bots", "bot_columns",
                 "no_model", "nothing_yet", "no_groups", "ticker_heading", "ticker_empty", "interview_mode",
                 "date_time", "last_update", "just_now", "minutes_ago", "no_time",

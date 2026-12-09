@@ -41,8 +41,13 @@ def test_terms_fall_back_to_the_confirmed_words_then_to_nothing():
 
 
 def test_questions_keep_order_and_drop_rejected_rows():
-    intent = _questions([("Who opens?", "accepted"), ("Why?", "rejected"), ("When?", "open")])
+    intent = _questions([("Who opens?", "accepted"), ("Why?", "rejected"), ("When?", "accepted")])
     assert progress.questions_of([intent]) == ["Who opens?", "When?"]
+
+
+def test_questions_while_sorting_are_only_the_kept_rows():
+    intent = _questions([("Who opens?", "accepted"), ("Why?", "rejected"), ("When?", "open")])
+    assert progress.questions_of([intent]) == ["Who opens?"]
 
 
 def test_interviews_read_the_list_and_the_older_single_shape():
