@@ -353,14 +353,14 @@ expect = { odesk = ["M-odesk-alert-mic-missing-amber"] }
 
 | `do` | fields | port target | original target |
 |---|---|---|---|
-| `cue` | `cue` | `Room.advance` through the overview desk's Go control (the `cue_advance` desk action), so the desk path is exercised | `rig:drive.py:180` `go_to` (the Go button) |
+| `cue` | `cue` | a desk wire client sends the desk page's own frame `{"type": "desk_control", "action": "cue_advance"}` until `Room.current_phase()` is the cue, so the server's desk path runs (`desk.py:69-78`) | `rig:drive.py:180` `go_to` (the Go button) |
 | `join` | `table, seat, mic` | browser seat: open `/table/NN/?t=`, mic shim mode, claim the seat; wire seat: `hello` + `mic_permission` | browser seat: rig's phone page; wire seat: `SeatPhones.connect` + `allow_mic`/`set_mic` |
 | `leave` | `table, seat` | close page / socket | same |
 | `reconnect` | `table, seat, after_s` | close, wait, reopen with the same device id | same |
 | `mic` | `table, seat, state` (`allowed`, `blocked`, `busy`, `hang`, `suspended`, `resume`) | mic shim (§6.1) | mic shim (the same file) |
 | `say` | `table, seat, line, speaker` (`speaker = "unknown"` for an unknown voice) | scripted STT engine (§6.2) | `rig:fake_stt.py` `ReactiveStt.say` |
 | `tap` | `table, seat, control` (`pick`, `speak`, `done`, `enroll`, `start`, `queue`) | Playwright click on the port's control | rig conductor taps |
-| `desk` | `action` (`skip_roles`, `pass_turn`, `next_step`, `back`, `room_transition`, `force_start`, `release_seat`) | `Desk.apply` through the desk page | operator desk button through the page |
+| `desk` | `action` (`skip_roles`, `pass_turn`, `next_step`, `back`, `room_transition`, `force_start`, `release_seat`) | the same desk wire client sends `desk_control` with the action (handled by `Desk.apply`, `desk.py:226`); an action the port has no handler for comes back as `desk_control_result` with an error and is recorded as `unsupported-action` | operator desk button through the page |
 | `stt` | `table, event` (`drop`, `restore`) | scripted engine ends or resumes its stream | rig fake STT server closes or accepts |
 | `wait` | `seconds` or `until` (named) | test clock or real wait | real wait (rig `PACE` patched values) |
 | `checkpoint` | none | snapshot only | snapshot only |
@@ -442,11 +442,12 @@ test arrives in Part B with the scenarios; Part A has no dependency on it.
 
 ### 6.2 Replayed speech
 
-- **Port:** `tools/parity/fakes/scripted_stt.py` `ScriptedEngine` implements
-  the engine surface that `shared.stt.open_stt` accepts (`start()`,
-  `send_pcm(chunk)`, `events()`, `close()`). It is given to the port's `Room`
-  through its `open_stt` test seam (`surfaces/inscribe_workshop/room.py:343`)
-  as `ScriptedStt(lines)`. Like `rig:fake_stt.py`, it releases one word per
+- **Port:** `tools/parity/fakes/scripted_stt.py` `ScriptedSession`
+  implements `shared.stt.SttAudioSession` (`state`, `send_pcm`, `flush`,
+  `events`, `close`; `shared/stt.py:106-117`) and runs the config's
+  `stages` like the real session. `ScriptedStt.open(cfg)` is passed to the
+  port's `Room` as `open_stt`, together with a non-`None` `stt_config`
+  (`surfaces/inscribe_workshop/room.py:342-343`, `:108-111`). Like `rig:fake_stt.py`, it releases one word per
   `word_s` of PCM actually received. Speech therefore depends on the phone
   really streaming, and a blocked or suspended mic yields no words on both
   builds.
