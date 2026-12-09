@@ -95,3 +95,12 @@ def test_republishing_keeps_a_deactivated_item_inactive(tmp_path):
     store.set_active("quote-c-1", False, 2000)
     again = store.publish(item(1, at=9000))
     assert (again["active"], again["published_at"]) == (False, 1000)
+
+
+def test_republishing_replaces_the_payload(tmp_path):
+    store = ResultsStore(tmp_path / "results.sqlite3")
+    store.publish(item(1, at=1000))
+    changed = item(1, at=9000)
+    changed["payload"] = {"quote": "A new wording.", "crew": "Blue Herons"}
+    again = store.publish(changed)
+    assert (again["payload"], again["changed_at"]) == (changed["payload"], 9000)
