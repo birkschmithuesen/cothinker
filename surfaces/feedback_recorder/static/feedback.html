@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feedback</title>
+<link rel="stylesheet" href="/feedback/tokens.css">
+<link rel="stylesheet" href="/feedback/feedback.css">
+</head>
+<body {{data}}>
+  <p id="info">{{info}}</p>
+  <button id="speak">{{speak}}</button>
+  <button id="done" hidden>{{done}}</button>
+  <p id="status"></p>
+  <p id="saved">{{saved}}</p>
+  <button id="retry" hidden>{{retry}}</button>
+  <video id="wake-video" muted loop playsinline></video>
+  <script src="/feedback/feedback.js"></script>
+</body>
+</html>

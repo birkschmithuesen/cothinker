@@ -1,0 +1,15 @@
+{
+  "en": {
+    "info": "Table {table} · Seat {seat}",
+    "speak": "Speak",
+    "done": "Done",
+    "saved": "Saved ({n})",
+    "retry": "Retry upload",
+    "uploading": "Uploading…",
+    "saved_ok": "Saved.",
+    "upload_failed": "Upload failed – kept on this phone, tap Retry.",
+    "recording": "Recording…",
+    "mic_denied": "Microphone access denied.",
+    "unsupported": "Recording is not supported on this device."
+  }
+}
