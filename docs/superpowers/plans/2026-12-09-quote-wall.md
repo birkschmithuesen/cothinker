@@ -165,6 +165,10 @@ marked **HS** (see next section).
 | `tests/test_quote_wall_retention.py` | F | create |
 | `tests/test_quote_wall_e2e.py` | F | create |
 | `tests/test_quote_wall_offline_chromium.py` | F | create |
+| `tests/quote_wall_harness.py` | F | create (shared test helpers, not a test file) |
+| `instances/example-quote-wall/instance.toml` | F | create |
+| `tests/test_quote_wall_contract_models.py` | F | edit (append one test in F7, after H is merged) |
+| `surfaces/contract/openapi.json`, `surfaces/contract/asyncapi.yaml` | F | regenerate in F7 (hotspot, after H) |
 
 ## Hotspots and merge order
 
