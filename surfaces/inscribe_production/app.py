@@ -238,7 +238,8 @@ def create_app(host: SessionHost, *, template_dir: Path | str | None = None,
         artefact_dir = Path(runtime.cfg.session_dir) / "artefacts"
         return workbench.workbench_html(
             group.group_id, runtime.cfg.template.phases, runtime.phases.current().id,
-            group.language, view.visible_intents(), lambda n: (artefact_dir / n).is_file())
+            group.language, view.visible_intents(), lambda n: (artefact_dir / n).is_file(),
+            guide=progress.guide_of(runtime.cfg.session_dir, group.language))
 
     def script_body(group: Group, view: GroupView) -> str:
         view.sync()

@@ -132,3 +132,44 @@ def test_a_phase_id_outside_the_sections_shows_the_empty_text():
     phase = PhaseSpec(id="unknown-phase", titles={"en": "Unknown"}, blocks=(), surfaces=())
     html = workbench.workbench_html("group-a", [phase], "unknown-phase", "en", [], lambda _id: False)
     assert page.page_text("en")["workbench"]["empty"] in html
+
+
+# surfaces/inscribe_production/tests/test_tabs_workbench.py (appended)
+import html  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+from surfaces.inscribe_production import guide as guide_views  # noqa: E402
+from surfaces.inscribe_production import page, progress  # noqa: E402
+
+
+def test_workbench_phase_one_shows_term_details(setup):
+    client, group, data = setup
+    _goto(client, group, data, "terms")
+    body = client.get(f"/g/{TOKEN}/parts/stand").text
+    assert '<dl class="wb-begriffe">' in body
+    for d in data["term_details"]:
+        assert f"<dt>{html.escape(d['term'])}</dt>" in body
+        if d["reason"]:
+            assert f"<dd>{html.escape(d['reason'])}</dd>" in body
+        if d["double_meaning"]:
+            assert f'<dd class="zeit">{html.escape(d["double_meaning"])}</dd>' in body
+
+
+def test_workbench_phase_two_links_the_guide(setup):
+    client, group, data = setup
+    _goto(client, group, data, "questions")
+    body = client.get(f"/g/{TOKEN}/parts/stand").text
+    text = page.page_text("en")["workbench"]
+    guide = progress.guide_of(Path(group.runtime.cfg.session_dir), "en")
+    assert guide is not None
+    assert f'<dl class="wb-guide"><dt>{html.escape(text["guide_label"])}</dt>' in body
+    assert f'<pre class="leitfaden">{html.escape(guide_views.plain_text(guide, "en"))}</pre>' in body
+    assert f'<a href="guide">{html.escape(text["guide_link"])}</a>' in body
+    phase_two = body.split('data-phase="2"', 1)[1].split('data-phase="3"', 1)[0]
+    assert 'class="wb-guide"' in phase_two
+
+
+def test_workbench_before_the_guide_has_no_guide_block(setup):
+    client, group, data = setup
+    _goto(client, group, data, "terms")
+    assert 'class="wb-guide"' not in client.get(f"/g/{TOKEN}/parts/stand").text
