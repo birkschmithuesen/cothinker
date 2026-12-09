@@ -89,3 +89,71 @@ def test_fixture_llm_quotes_the_first_segment():
         "system", json.dumps({"segments": [{"id": 1, "text": "We open the harbour gate at five every morning"}]})))
     assert reply["findings"][0]["quote"] == "We open the harbour gate at"
     assert reply["summary"]
+
+
+import tomllib  # noqa: E402
+
+from blocks.interview_questions.long import build_guide  # noqa: E402
+from blocks.interview_questions.selection import build_choice_groups  # noqa: E402
+
+REPO = Path(__file__).resolve().parents[3]
+
+
+def _block_view(questions):
+    groups = build_choice_groups(questions)
+    items = {q["id"]: {"text": q["text"], "state": "accepted"} for q in questions}
+    return build_view("questions", {
+        "title": "Questions",
+        "groups": [{"heading": g["heading"], "items": [i["id"] for i in g["items"]]} for g in groups],
+        "items": items, "allow_edit": True, "done_label": "Done"})
+
+
+def test_questions_payload_by_term_is_the_block_grouping():
+    data = fixture.load()["group-a"]
+    qs, terms = data["questions"], data["question_terms"]
+    questions = [{"id": f"q{n}", "term": t, "text": q} for n, (q, t) in enumerate(zip(qs, terms), 1)]
+    assert fixture.questions_payload(qs, terms) == _block_view(questions)
+
+
+def test_a_question_without_a_term_goes_under_the_block_heading():
+    questions = [{"id": "q1", "term": "harbour", "text": "x?"}, {"id": "q2", "term": None, "text": "y?"}]
+    assert fixture.questions_payload(["x?", "y?"], ["harbour", ""]) == _block_view(questions)
+
+
+def test_guide_markdown_is_the_block_guide():
+    data = fixture.load()["group-a"]
+    qs, opening, closing = data["questions"], data["guide_opening"], data["guide_closing"]
+    for o, c in ((opening, closing), ("", closing), (opening, "")):
+        assert fixture.guide_markdown(qs, o, c) == build_guide([{"text": q} for q in qs], o, c)
+
+
+def test_the_questions_block_is_the_template_block_of_the_questions_phase():
+    template = tomllib.loads((REPO / "templates" / "inscribe" / "template.toml").read_text(encoding="utf-8"))
+    production = [b["id"] for b in template["blocks"] if b.get("format") == "production"]
+    questions = next(p for p in template["phases"] if p["format"] == "production" and p["id"] == "questions")
+    assert progress.QUESTIONS_BLOCK in production
+    assert progress.QUESTIONS_BLOCK in questions["blocks"]
+
+
+def test_seed_writes_the_guide_from_the_questions_phase_on(make_host):
+    host = make_host()
+    group = host.start_group("group-a", "tok-a", language="en")
+    data = fixture.load()["group-a"]
+    session = group.runtime.cfg.session_dir
+    fixture.seed(group, "terms", data)
+    assert not progress.guide_path(session, "en").exists()
+    fixture.seed(group, "questions", data)
+    assert progress.guide_of(session, "en") == progress.Guide(
+        data["guide_opening"], tuple(data["questions"]), data["guide_closing"])
+    fixture.seed(group, "terms", data)
+    assert not progress.guide_path(session, "en").exists()
+
+
+def test_seed_puts_the_term_details_on_the_board(make_host):
+    host = make_host()
+    group = host.start_group("group-a", "tok-a", language="en")
+    data = fixture.load()["group-a"]
+    fixture.seed(group, "terms", data)
+    expected = [{"term": d["term"], "reason": d["reason"], "double_meaning": d["double_meaning"]}
+                for d in data["term_details"] if d["reason"] or d["double_meaning"]]
+    assert expected and progress.term_details_of(group.runtime.intents.current()) == expected

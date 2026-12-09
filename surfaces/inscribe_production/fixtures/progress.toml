@@ -4,6 +4,13 @@
 ["group-a"]
 terms = ["harbour", "night shift", "waiting", "handover"]
 questions = ["What does a normal night look like?", "Who do you hand over to?", "What do you wait for?"]
+question_terms = ["night shift", "handover", "waiting"]
+guide_opening = "We say who we are and what the interview is for."
+guide_closing = "We thank them and ask whether we may quote them."
+term_details = [
+  { term = "night shift", reason = "it came up in every story on the wall", double_meaning = "a shift at night and a shift in how you see things" },
+  { term = "waiting", reason = "the longest part of every night", double_meaning = "" },
+]
 notes = ["group-a has finished its question list.", "group-a asks for a second phone."]
 script_md = """**Scene 1 — Arrival**
 
@@ -43,6 +50,9 @@ scenes = [
 ["group-b"]
 terms = ["market", "early light", "bargaining"]
 questions = ["When does your day start?", "What do people argue about?"]
+question_terms = ["early light", "bargaining"]
+guide_opening = "We ask whether now is a good moment to talk."
+guide_closing = "We leave a way to reach us for anything they want to add."
 notes = ["group-b is recording its first interview."]
 script_md = """**Scene 1 — Stalls**
 

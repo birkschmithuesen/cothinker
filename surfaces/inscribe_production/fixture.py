@@ -28,6 +28,10 @@ FIXTURE = Path(__file__).resolve().parent / "fixtures" / "progress.toml"
 FIXTURE_BLOCK = "fixture"
 QUESTIONS_LIST_ID = "questions"
 PIECE_INTENT = "piece:summary"
+#: the interview-questions block's heading for questions without a term
+OTHER_HEADING = "Other"
+#: the headings of the interview-questions block's guide file (build_guide)
+GUIDE_HEADINGS = ("How you start:", "Your questions:", "How you close:")
 #: Section of the fixture -> the production phase that produces it.
 SECTION_PHASE = {"terms": "terms", "questions": "questions", "interviews": "interviews",
                  "piece": "frame", "script": "script"}
@@ -37,17 +41,50 @@ def load(path: Path = FIXTURE) -> dict:
     return tomllib.loads(Path(path).read_text(encoding="utf-8"))
 
 
-def terms_payload(terms: Sequence[str]) -> dict:
-    return {"terms": [{"term": t} for t in terms], "selectable": False}
+def terms_payload(terms: Sequence[str], details: Sequence[Mapping] = ()) -> dict:
+    extra = {d["term"]: {k: d[k] for k in ("reason", "double_meaning") if d.get(k)}
+             for d in details}
+    return {"terms": [{"term": t, **extra.get(t, {})} for t in terms], "selectable": False}
 
 
-def questions_payload(questions: Sequence[str]) -> dict:
+def questions_payload(questions: Sequence[str], terms: Sequence[str] | None = None) -> dict:
+    """Without `terms` one untitled group; with them, the interview-questions
+    block's grouping: by term in order of first appearance, then the
+    questions without a term under `OTHER_HEADING`."""
     rows = [{"id": f"q{n}", "text": q, "state": "accepted"} for n, q in enumerate(questions, 1)]
-    return {"list_id": QUESTIONS_LIST_ID, "title": "Questions",
-            "groups": [{"heading": "", "rows": rows}],
+    if terms is None:
+        groups = [{"heading": "", "rows": rows}]
+    else:
+        order: list[str] = []
+        by_term: dict[str, list] = {}
+        other: list = []
+        for row, term in zip(rows, terms, strict=True):
+            if term:
+                if term not in by_term:
+                    by_term[term] = []
+                    order.append(term)
+                by_term[term].append(row)
+            else:
+                other.append(row)
+        groups = [{"heading": t, "rows": by_term[t]} for t in order]
+        if other:
+            groups.append({"heading": OTHER_HEADING, "rows": other})
+    return {"list_id": QUESTIONS_LIST_ID, "title": "Questions", "groups": groups,
             "counter": {"open": 0, "accepted": len(rows), "rejected": 0, "edited": 0,
                         "total": len(rows)},
             "allow_edit": True, "done_label": "Done"}
+
+
+def guide_markdown(questions: Sequence[str], opening: str = "", closing: str = "") -> str:
+    """The guide file the interview-questions block writes (its build_guide)."""
+    parts = []
+    if opening:
+        parts.append(f"## {GUIDE_HEADINGS[0]}\n{opening}")
+    parts.append("\n".join([f"## {GUIDE_HEADINGS[1]}",
+                            *(f"{n}. {q}" for n, q in enumerate(questions, 1))]))
+    if closing:
+        parts.append(f"## {GUIDE_HEADINGS[2]}\n{closing}")
+    return "\n\n".join(parts)
 
 
 def interviews_payload(interviews: Sequence[Mapping]) -> dict:
@@ -87,8 +124,10 @@ def seed(group, phase_id: str, data: Mapping) -> None:
     language = group.language
     artefacts = Path(group.runtime.cfg.session_dir) / "artefacts"
     sections = {
-        "terms": (progress.TERMS_BOARD, "choice_list", lambda: terms_payload(data["terms"])),
-        "questions": (progress.QUESTIONS, "choice_list", lambda: questions_payload(data["questions"])),
+        "terms": (progress.TERMS_BOARD, "choice_list",
+                  lambda: terms_payload(data["terms"], data.get("term_details", ()))),
+        "questions": (progress.QUESTIONS, "choice_list",
+                      lambda: questions_payload(data["questions"], data.get("question_terms"))),
         "interviews": (progress.INTERVIEWS, "artefact", lambda: interviews_payload(data["interviews"])),
         "piece": (PIECE_INTENT, "artefact", lambda: piece_payload(data["piece"])),
         "script": (f"{progress.SCRIPT_PREFIX}{language}:md", "artefact", lambda: script_payload(language)),
@@ -105,6 +144,13 @@ def seed(group, phase_id: str, data: Mapping) -> None:
         script_file.write_text(data["script_md"], encoding="utf-8")
     elif script_file.exists():
         script_file.unlink()
+    guide_file = progress.guide_path(group.runtime.cfg.session_dir, language)
+    if _phase_index(group, SECTION_PHASE["questions"]) <= upto:
+        guide_file.parent.mkdir(parents=True, exist_ok=True)
+        guide_file.write_text(guide_markdown(data["questions"], data.get("guide_opening", ""),
+                                             data.get("guide_closing", "")), encoding="utf-8")
+    elif guide_file.exists():
+        guide_file.unlink()
 
 
 def seed_notes(group, notes: Sequence[str]) -> None:
