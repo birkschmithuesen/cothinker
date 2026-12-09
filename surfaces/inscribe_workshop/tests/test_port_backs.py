@@ -51,3 +51,19 @@ def test_l3_a_final_reaches_every_phone_as_the_live_transcript(tmp_path):
         assert len(of(sent, "words")) == 1                      # a blank final sends nothing
     finally:
         room.stop()
+
+
+from surfaces.inscribe_workshop.wire import TableWire
+
+
+def test_l5_confirmed_words_reach_the_phone_as_terms():
+    # kills the mutant "no rule for words-confirmed" (today's code)
+    tpl = load_template(REPO / "templates" / "inscribe" / "template.toml", "workshop")
+    wire = TableWire("01", [p.id for p in tpl.phases], start_from_desk=True)
+    intent = ViewIntent(id="words-confirmed", block="capture-terms", kind="artefact", audience="room",
+                        payload={"confirmed": [{"word": "bridge", "mentions": 2, "persons": ["P1", "P2"],
+                                                "confirmed": True}, {"mentions": 1}]})
+    assert wire.on_intent(intent) == [("terms", {"terms": [{"term": "bridge", "persons": ["P1", "P2"]}]})]
+    words = ViewIntent(id="words", block="capture-terms", kind="artefact", audience="room",
+                       payload={"words": []})
+    assert wire.on_intent(words) == []          # the ranked word list is not the live transcript

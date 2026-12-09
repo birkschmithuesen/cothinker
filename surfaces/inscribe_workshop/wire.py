@@ -218,6 +218,16 @@ def _talk_share_rule(intent: ViewIntent, wire: "TableWire") -> dict | None:
             "participants": count if isinstance(count, int) and not isinstance(count, bool) else 0}
 
 
+def _terms_rule(intent: ViewIntent, wire: "TableWire") -> dict | None:
+    """capture-terms' confirmed words, in the previous implementation's `terms` shape
+    (`{terms: [{term, persons}]}`; the phone lists those named by two or more persons)."""
+    if intent.id != "words-confirmed":
+        return None
+    rows = intent.payload.get("confirmed") or []
+    return {"terms": [{"term": r["word"], "persons": list(r.get("persons") or [])}
+                      for r in rows if isinstance(r, Mapping) and isinstance(r.get("word"), str)]}
+
+
 # Append-only: later issues add their rules here. One rule per message type.
 WIRE: list[WireRule] = [
     WireRule("phase:bar", "step", _step_rule),
@@ -242,6 +252,8 @@ WIRE: list[WireRule] = [
     WireRule("poster:", "mic_off", _poster_title_rule),
     WireRule("feedback-round:status", "feedback_keywords", _feedback_keywords_rule),
     WireRule("talk:feedback", "feedback_talk_share", _talk_share_rule),
+    # issue #383: the confirmed terms of the interview and discussion (capture-terms).
+    WireRule("words-confirmed", "terms", _terms_rule),
 ]
 
 # intro-round (issue #90): this block's own room-wide broadcasts -- straight
