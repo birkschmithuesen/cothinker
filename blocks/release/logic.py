@@ -13,6 +13,8 @@ table's poster (`poster`, the dict shape `blocks.poster` emits: at least
 `artefact` and `title`); a withdrawal sets `withdrawn_at` and nulls
 `quote`/`prologue`, keeping the rest (including `table`/`poster`, so the
 withdrawn record still identifies which table it was).
+`build_item`/`with_active` build the general shape, a published item with an
+active flag (issue #380, ADR 0034); the per-table shape above stays as it is.
 """
 from __future__ import annotations
 
@@ -30,7 +32,21 @@ def build_withdrawal(released: dict, at_ms: int) -> dict:
     return {**released, "withdrawn_at": at_ms, "quote": None, "prologue": None}
 
 
-def state_of(released: Optional[dict]) -> str:
+def state_of(released: Optional[Mapping]) -> str:
+    """`none`, `released` or `withdrawn` -- for a per-table record (by
+    `withdrawn_at`) and for a published item (by `active`, ADR 0034)."""
     if released is None:
         return "none"
+    if "active" in released:
+        return "released" if released["active"] else "withdrawn"
     return "withdrawn" if released.get("withdrawn_at") is not None else "released"
+
+
+def build_item(*, item_id: str, kind: str, payload: Mapping, at_ms: int) -> dict:
+    """A published item (ADR 0034): live at once (post-moderation)."""
+    return {"id": item_id, "kind": kind, "active": True, "published_at": at_ms,
+            "changed_at": at_ms, "payload": dict(payload)}
+
+
+def with_active(item: Mapping, active: bool, at_ms: int) -> dict:
+    return {**item, "active": bool(active), "changed_at": at_ms}
