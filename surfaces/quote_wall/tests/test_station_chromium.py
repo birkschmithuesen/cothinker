@@ -12,7 +12,9 @@ Playwright route interception; the microphone is replaced by the page's test
 seam `window.__stationOpenMic`."""
 from __future__ import annotations
 
+import asyncio
 import re
+import threading
 import time
 from pathlib import Path
 
@@ -33,6 +35,7 @@ FORBIDDEN = re.compile(
 FAKE_MIC = """
 window.__stationOpenMic = async (onPcm) => {
   const timer = setInterval(() => onPcm(new Uint8Array(3200).buffer), 100);
+  window.__micOpen = true;
   return { stop() { clearInterval(timer); } };
 };
 """
@@ -42,6 +45,23 @@ IDLE = _frames[0].snapshot.quote_wall.station
 NAME = IDLE.model_copy(update={"phase": "name", "question_id": "q1"})
 SPEAK = NAME.model_copy(update={"phase": "speak", "crew": "BLUE"})
 POSTER = _frames[2].snapshot.quote_wall.station
+
+
+class GatedPlayer(ScenarioPlayer):
+    """Plays the first frame at once and every later frame only after `gate` is set,
+    so a test releases a frame on a real condition instead of after a wall-clock delay."""
+
+    def __init__(self, frames, initial_snapshot, gate: threading.Event):
+        super().__init__(frames, initial_snapshot)
+        self._gate = gate
+
+    async def run(self) -> None:
+        for i, frame in enumerate(self._frames):
+            if i:
+                await asyncio.to_thread(self._gate.wait)
+            self.snapshot = frame.snapshot
+            for intent in frame.view_intents:
+                await self._publish(intent)
 
 
 def literals(css: str) -> list[str]:
@@ -68,8 +88,9 @@ def station():
         except Exception as exc:  # noqa: BLE001
             pytest.skip(f"chromium unavailable: {exc}")
 
-        def open_page(frames):
-            app = create_app(ScenarioPlayer(frames, frames[0].snapshot))
+        def open_page(frames, gate=None):
+            player = GatedPlayer(frames, frames[0].snapshot, gate) if gate else ScenarioPlayer(frames, frames[0].snapshot)
+            app = create_app(player)
             app.mount("/pages/station", StaticFiles(directory=STATIC), name="station")
             server = _ServerThread(app)
             servers.append(server)
@@ -142,9 +163,15 @@ def test_start_posts_a_record_tap(station):
 
 def test_an_unreachable_audio_socket_shows_offline_will_be_sent_later(station):
     recording = SPEAK.model_copy(update={"recording": True, "contribution_id": "c-1765280300000-2",
-                                         "started_at": time.time() + 4.0})
-    page, _ = station(frames_with(SPEAK, recording, delays=[0.0, 4.0]))
+                                         "started_at": time.time()})
+    gate = threading.Event()
+    page, posted = station(frames_with(SPEAK, recording), gate=gate)
     page.click("#record")
+    # The server pushes the recording state only once the start tap was posted and the
+    # microphone is open, however slow the machine is (a fixed delay raced the click).
+    assert wait_posted(posted)[0]["payload"] == {"op": "start"}
+    page.wait_for_function("window.__micOpen === true")
+    gate.set()
     page.wait_for_selector('html[data-net="offline"]', state="attached", timeout=15000)
     assert page.inner_text("#net") == "Offline: your recording is kept and sent later."
 
