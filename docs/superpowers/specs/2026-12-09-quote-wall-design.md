@@ -69,7 +69,7 @@ ADR the choice stays inside.
 | Q23 | Retention? | `[quote_wall] delete_after` (TOML date). A host lifespan task checks every 600 s whether the instance-local date is on or after it; then it deletes everything inside the data dir (store, quota, events, station state) and closes the host: station `paused` reason `closed`, feed empty, every write `409`. | "A scheduled job deletes all instance data at that date". An asyncio lifespan task is the existing periodic mechanism (M:P9); no scheduler dependency. `[instance] expires` is not reused: it is read nowhere today and its meaning was never defined, while the issue names `delete_after`. |
 | Q24 | Crew name? | Free text from the on-screen keyboard, trimmed, 1 to `crew_max_chars` (default 24) characters, one line, no control characters; checked in the `quote-station` block. | D6. |
 | Q25 | The 3-minute sample? | `de-parl-01.opus` (166.51 s) followed by the first 13.49 s of `de-parl-02.opus`, decoded with `ffmpeg` into the test's temporary directory, streamed as 180 chunks. The fixture engine emits the clips' `ref.txt` sentences in proportion to the audio seconds received. Nothing new is committed. | No clip is 3 minutes (M:P12); the clips are CC0. The fixture engine is needed because no in-process engine yields text without a key (M:P13). |
-| Q26 | Fixture engine? | `gateway/quote_wall_fixture_engine.py`: an engine object with the surface `open_stt(..., engine_factory=)` expects, chosen only by the explicit host flag `--fixture-engine <ref.txt ...>`. Without the flag and without the STT key the host exits with code 2 naming the missing variable. | The designer gets a zero-key fixture server; ADR 0028's "never by fallback" holds. |
+| Q26 | Fixture engine? | `gateway/quote_wall_fixture_engine.py`: an engine object with the surface the engine seam of `open_stt` (`shared/stt.py:263`) expects, chosen only by the explicit host flag `--fixture-engine <ref.txt ...>`. Without the flag and without the STT key the host exits with code 2 naming the missing variable. | The designer gets a zero-key fixture server; ADR 0028's "never by fallback" holds. |
 
 ## 4. Interfaces fixed before any chain starts (D4)
 
@@ -409,7 +409,7 @@ python3 -m gateway.quote_wall_host check DIR      # exit 0 "ok", 1 with one erro
 
 ```python
 def create_host_app(cfg: QuoteWallConfig, *, data_dir: Path,
-                    engine_factory: Callable | None,      # None -> real engine from STT config
+                    stt_engine: Callable | None,          # open_stt's engine seam; None -> real engine
                     llm_for: Callable[[str], object | None],
                     clock: Callable[[], float] = time.time,
                     today: Callable[[], date] | None = None) -> FastAPI
@@ -574,6 +574,7 @@ Acceptance mapping:
 - **R3** The CI runner may lack `ffmpeg`. F Task 0 checks; if missing, F adds
   an install step to `.github/workflows/tests.yml`. The e2e skips with an
   explicit reason only when run locally without `ffmpeg`.
-- **R4** `open_stt` accepts only `"speechmatics-eu"` in-process (M:P6); the
-  host passes that engine name with the fixture engine factory in fixture
-  mode, and logs "fixture engine" at start so the operator never mistakes it.
+- **R4** `open_stt` accepts only its one in-process engine name (M:P6); the
+  host passes that default engine name with the injected fixture engine in
+  fixture mode, and logs "fixture engine" at start so the operator never
+  mistakes it.
