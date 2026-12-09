@@ -4,7 +4,7 @@ h1 { font-size: var(--ct-size-xl); margin: 0 0 var(--ct-space-4); }
 .monitor-meta { color: var(--ct-muted); font-size: var(--ct-size-sm); margin: 0 0 var(--ct-space-16); }
 .monitor-meta a { color: var(--ct-accent); }
 .monitor-groups { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--ct-space-16);
-                  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); }
+                  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); }
 .monitor-card { background: var(--ct-sheet); border: 1px solid var(--ct-rule);
                 border-radius: var(--ct-radius-8); padding: var(--ct-space-16); }
 .monitor-card h2 { font-size: var(--ct-size-lg); margin: 0 0 var(--ct-space-8); }
