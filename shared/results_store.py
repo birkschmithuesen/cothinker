@@ -67,7 +67,11 @@ class ResultsStore:
 
     def publish(self, item: Mapping) -> dict:
         with self._connect() as conn:
-            conn.execute(f"INSERT OR IGNORE INTO items ({_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?)",
+            # Upsert: new content replaces the old, moderation state (active,
+            # published_at) of an existing row is kept.
+            conn.execute(f"INSERT INTO items ({_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?) "
+                         "ON CONFLICT(id) DO UPDATE SET kind = excluded.kind, "
+                         "changed_at = excluded.changed_at, payload = excluded.payload",
                          (item["id"], item["kind"], int(bool(item["active"])), item["published_at"],
                           item["changed_at"], json.dumps(item["payload"], ensure_ascii=False)))
         return self.get(item["id"])
