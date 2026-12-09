@@ -246,7 +246,8 @@ def room_mode(intents: Sequence[ViewIntent], layout: Layout,
     """`{"mode", "label_key", "colour"}`: a transition announcement, or plain work. An
     explicit `room:mode` intent wins; without one the layout's cue table says whether the
     current phase is a transition, its colour a literal or a design token. A malformed
-    intent reads as no transition."""
+    intent reads as no transition. `grid_fade` is set at the cue that is the layout's
+    `grid_hidden` milestone."""
     explicit = _intent(intents, ROOM_MODE)
     if explicit is not None:
         payload = explicit.payload
@@ -261,6 +262,8 @@ def room_mode(intents: Sequence[ViewIntent], layout: Layout,
     if cue["phase"] is not None:
         found = _transition(layout.cue_for(cue["phase"]).get("room_mode"), colours)
         if found is not None:
+            if cue["phase"] == layout.milestone("grid_hidden"):
+                found["grid_fade"] = True      # the pages fade the grid at this transition
             return found
     return dict(ROOM_MODE_WORK)
 
