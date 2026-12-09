@@ -43,7 +43,7 @@ NEW_KEYS = {
                 "log", "recordings", "none", "status_done", "status_running", "summaries", "scenes",
                 "last_activity", "call_columns", "no_calls", "bots", "bot_columns",
                 "no_model", "nothing_yet", "no_groups", "ticker_heading", "ticker_empty", "interview_mode",
-                "date_time", "last_update", "next_update", "stuck", "just_now", "minutes_ago", "no_time",
+                "date_time", "last_update", "next_update", "stuck", "tech_ok", "tech_suspect", "just_now", "minutes_ago", "no_time",
                 "title", "ticker_title", "attention", "failed_one", "failed_many"},
 }
 

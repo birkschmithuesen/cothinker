@@ -32,7 +32,7 @@ import html
 import math
 import re
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Callable, Mapping, Sequence
 
@@ -233,6 +233,10 @@ class TickerEntry:
     text: str
     at: float | None
     key: str
+    tech: str | None = None
+    #: Further notes written at the same time; the original build showed
+    #: them as one entry.
+    more: tuple["TickerEntry", ...] = ()
 
 
 def _note_time(payload: Mapping) -> float | None:
@@ -245,7 +249,8 @@ def _note_time(payload: Mapping) -> float | None:
 def ticker_entries(groups: Sequence[Group], translate) -> list[TickerEntry]:
     """Operator notes of every group, newest first by the note's own time
     (`payload["at"]`, set by whoever wrote the note). Notes without a time
-    follow, in reverse board order across groups in `host.groups()` order."""
+    follow, in reverse board order across groups in `host.groups()` order.
+    Notes with the same time are one entry (the first, with the rest in `more`)."""
     entries = []
     for group in groups:
         for intent in _operator_intents(group):
@@ -254,10 +259,17 @@ def ticker_entries(groups: Sequence[Group], translate) -> list[TickerEntry]:
             text = intent.payload.get("text")
             if isinstance(text, str) and text.strip():
                 entries.append(TickerEntry(group.group_id, translate(text), _note_time(intent.payload),
-                                           f"{group.group_id}/{intent.id}"))
+                                           f"{group.group_id}/{intent.id}",
+                                           tech if isinstance(tech := intent.payload.get("tech"), str) else None))
     entries.reverse()
     timed = sorted((x for x in entries if x.at is not None), key=lambda x: x.at, reverse=True)
-    return timed + [x for x in entries if x.at is None]
+    merged: list[TickerEntry] = []
+    for entry in timed:
+        if merged and merged[-1].at == entry.at:
+            merged[-1] = replace(merged[-1], more=merged[-1].more + (entry,))
+        else:
+            merged.append(entry)
+    return merged + [x for x in entries if x.at is None]
 
 
 def _age_text(at: float, now: float, text: Mapping[str, str]) -> str:
@@ -266,12 +278,40 @@ def _age_text(at: float, now: float, text: Mapping[str, str]) -> str:
 
 
 def _ticker_head(entry: TickerEntry, now: float, text: Mapping[str, str]) -> str:
+    """Time and age only; the group stands in the content."""
     if entry.at is None:
-        when = f'<span class="ticker-time">{e(text["no_time"])}</span>'
+        return f'<span class="ticker-time">{e(text["no_time"])}</span> <span class="ticker-age"></span>'
+    return (f'<span class="ticker-time">{e(_clock_text(entry.at))}</span> '
+            f'<span class="ticker-age">{e(_age_text(entry.at, now, text))}</span>')
+
+
+def _ticker_content(entry: TickerEntry) -> str:
+    """The group heading over the note's lines as a list."""
+    lines = [line for raw in entry.text.splitlines()
+             if (line := raw.strip().removeprefix("\u2022").strip())]
+    inner = ("<ul>" + "".join(f"<li>{e(line)}</li>" for line in lines) + "</ul>" if lines
+             else '<p class="monitor-empty">\u2013</p>')
+    return f'<div class="ticker-content"><h3>{e(entry.group_id)}</h3>{inner}</div>'
+
+
+def _ticker_tech(entry: TickerEntry, text: Mapping[str, str]) -> str:
+    """The note's tech lines as a traffic light that stays closed."""
+    if entry.tech is None:
+        return ""
+    lines = [line for raw in entry.tech.splitlines() if (line := raw.strip())]
+    warnings = sum(1 for line in lines if line.startswith("\u26a0"))
+    if warnings:
+        light, label = "ticker-tech-suspect", text["tech_suspect"].format(count=warnings)
     else:
-        when = (f'<span class="ticker-time">{e(_clock_text(entry.at))}</span> '
-                f'<span class="ticker-age">{e(_age_text(entry.at, now, text))}</span>')
-    return f'{when} <span class="ticker-group">{e(entry.group_id)}</span>'
+        light, label = "ticker-tech-ok", text["tech_ok"]
+    items = ("".join(f'<li class="ticker-warning">{e(line)}</li>' if line.startswith("\u26a0")
+                     else f"<li>{e(line)}</li>" for line in lines) if lines else f"<li>{e(text['tech_ok'])}</li>")
+    return (f'<details class="ticker-tech"><summary class="{light}">{e(label)}</summary>'
+            f"<ul>{items}</ul></details>")
+
+
+def _ticker_body(entry: TickerEntry, text: Mapping[str, str]) -> str:
+    return "".join(_ticker_content(x) + _ticker_tech(x, text) for x in (entry, *entry.more))
 
 
 def _ticker_status(newest: TickerEntry, now: float, text: Mapping[str, str]) -> str:
@@ -300,12 +340,13 @@ def ticker_html(entries: Sequence[TickerEntry], text: Mapping[str, str], now: fl
         body = f'<p class="monitor-empty">{e(text["ticker_empty"])}</p>'
     else:
         newest, older = entries[0], entries[1:]
-        body = (_ticker_status(newest, now, text)
-                + f'<article class="ticker-new"><p class="ticker-head">{_ticker_head(newest, now, text)}</p>'
-                  f"<p>{e(newest.text)}</p></article>"
+        body = (_ticker_status(newest, now, text) + '<div class="ticker-list">'
+                + f'<article class="ticker-new"><div class="ticker-head">{_ticker_head(newest, now, text)}</div>'
+                  f"{_ticker_body(newest, text)}</article>"
                 + "".join(f'<details class="ticker-old" data-key="{e(x.key, quote=True)}">'
                           f'<summary class="ticker-head">{_ticker_head(x, now, text)}</summary>'
-                          f"<p>{e(x.text)}</p></details>" for x in older))
+                          f"{_ticker_body(x, text)}</details>" for x in older)
+                + "</div>")
     return _shell(text["ticker_title"], e(text["ticker_heading"]), body, TICKER_RELOAD_MS, language)
 
 

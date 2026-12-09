@@ -22,8 +22,9 @@ from shared.surface import ViewIntent
 from surfaces.inscribe_production import dashboard
 
 NOW = time.mktime((2026, 12, 7, 14, 5, 0, 0, 0, -1))
-HEAD = re.compile(r'class="ticker-head">(.*?)</(?:p|summary)>', re.S)
-SPAN = re.compile(r'<span class="ticker-(time|age|group)">(.*?)</span>')
+HEAD = re.compile(r'class="ticker-head">(.*?)</(?:div|summary)>', re.S)
+SPAN = re.compile(r'<span class="ticker-(time|age)">(.*?)</span>')
+CONTENT_GROUP = re.compile(r'<div class="ticker-content"><h3>(.*?)</h3>')
 
 
 def _note(group, note_id, text, minutes_ago=None):
@@ -71,9 +72,71 @@ def test_each_head_carries_its_time_and_age(make_host):
 
 
 def test_each_head_carries_its_own_group(make_host):
-    heads = _heads(_ticker(_interleaved(make_host)))
-    assert [h["group"] for h in heads] == ["group-a", "group-b", "group-a"]
-    assert len({h["group"] for h in heads[1:]}) == 2
+    assert CONTENT_GROUP.findall(_ticker(_interleaved(make_host))) == ["group-a", "group-b", "group-a"]
+
+
+def test_the_head_is_time_and_age_only(make_host):
+    body = _ticker(_interleaved(make_host))
+    assert ('<article class="ticker-new"><div class="ticker-head"><span class="ticker-time">14:01</span> '
+            '<span class="ticker-age">4 min ago</span></div>') in body
+    assert 'class="ticker-group"' not in body
+
+
+def test_entries_sit_in_one_list(make_host):
+    body = _ticker(_interleaved(make_host))
+    assert body.count('<div class="ticker-list">') == 1
+
+
+def test_note_lines_become_a_list_under_the_group(make_host):
+    host, a, _ = _groups(make_host)
+    _note(a, "note:1", "\u2022 first\n\n\u2022 second", 4)
+    assert ('<div class="ticker-content"><h3>group-a</h3><ul><li>first</li><li>second</li></ul></div>'
+            in _ticker(host))
+
+
+def test_a_note_with_no_line_shows_an_en_dash(make_host):
+    host, a, _ = _groups(make_host)
+    _note(a, "note:1", "\u2022\n \u2022 ", 4)
+    assert '<h3>group-a</h3><p class="monitor-empty">\u2013</p>' in _ticker(host)
+
+
+def _tech(group, tech):
+    group.runtime.intents.put(ViewIntent(id="note:1", block="demo", kind="prompt", audience="operator",
+                                         payload={"text": "x", "at": NOW - 60, "tech": tech}))
+
+
+def test_tech_lines_fold_into_a_traffic_light(make_host):
+    host, a, _ = _groups(make_host)
+    _tech(a, "\u26a0 mic 2 silent\nrecorder ok")
+    assert ('<details class="ticker-tech"><summary class="ticker-tech-suspect">\u25cf Tech: suspicion (1)</summary>'
+            '<ul><li class="ticker-warning">\u26a0 mic 2 silent</li><li>recorder ok</li></ul></details>'
+            in _ticker(host))
+
+
+def test_empty_tech_is_all_clear(make_host):
+    host, a, _ = _groups(make_host)
+    _tech(a, "")
+    assert ('<summary class="ticker-tech-ok">\u25cf Tech: all clear</summary>'
+            '<ul><li>\u25cf Tech: all clear</li></ul>') in _ticker(host)
+
+
+def test_tech_text_is_escaped(make_host):
+    host, a, _ = _groups(make_host)
+    _tech(a, "<script>x</script>")
+    assert "<script>x</script>" not in _ticker(host)
+
+
+def test_no_tech_block_without_tech(make_host):
+    assert 'class="ticker-tech"' not in _ticker(_interleaved(make_host))
+
+
+def test_notes_with_the_same_time_are_one_entry(make_host):
+    host, a, b = _groups(make_host)
+    _note(a, "note:1", "from a", 4)
+    _note(b, "note:1", "from b", 4)
+    body = _ticker(host)
+    assert body.count('<article class="ticker-new">') == 1 and 'class="ticker-old"' not in body
+    assert sorted(CONTENT_GROUP.findall(body)) == ["group-a", "group-b"]
 
 
 def test_only_the_newest_entry_is_open(make_host):
@@ -123,9 +186,11 @@ def test_a_note_without_time_comes_last_and_shows_a_dash(make_host):
     host, a, b = _groups(make_host)
     _note(a, "note:1", "untimed")
     _note(b, "note:1", "timed", 2)
-    heads = _heads(_ticker(host))
-    assert heads[0] == {"time": "14:03", "age": "2 min ago", "group": "group-b"}
-    assert heads[1] == {"time": "—", "group": "group-a"}
+    body = _ticker(host)
+    heads = _heads(body)
+    assert heads[0] == {"time": "14:03", "age": "2 min ago"}
+    assert heads[1] == {"time": "—", "age": ""}
+    assert CONTENT_GROUP.findall(body) == ["group-b", "group-a"]
 
 
 def test_seeded_notes_carry_their_time(make_host):
@@ -144,8 +209,7 @@ def test_the_fixture_ticker_shows_two_groups_in_the_older_rows(make_host):
     for group in (a, b):
         fixture.seed_notes(group, data[group.group_id]["notes"],
                            ages_min=data[group.group_id]["note_ages_min"], now=NOW)
-    heads = _heads(_ticker(host))
-    assert [h["group"] for h in heads] == ["group-a", "group-b", "group-a"]
+    assert CONTENT_GROUP.findall(_ticker(host)) == ["group-a", "group-b", "group-a"]
 
 
 def test_a_malformed_note_time_is_treated_as_untimed(make_host):
@@ -158,7 +222,7 @@ def test_a_malformed_note_time_is_treated_as_untimed(make_host):
     response = client.get("/dashboard/operator-token/ticker")
     assert response.status_code == 200
     heads = _heads(response.text)
-    assert heads[0] == {"time": "14:03", "age": "2 min ago", "group": "group-b"}
+    assert heads[0] == {"time": "14:03", "age": "2 min ago"}
     assert all(h["time"] == "—" for h in heads[1:]) and len(heads) == 6
 
 
