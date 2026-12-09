@@ -1,9 +1,11 @@
 {
   "released_at": 1700000000000,
   "withdrawn_at": 1700000500000,
-  "version": "v1",
+  "version": 3,
+  "table": "01",
+  "language": "en",
   "quote": null,
   "prologue": null,
-  "table": "01",
-  "poster": {"artefact": "poster-01.png", "title": "The Lake Keeps Its Names"}
+  "poster": {"artefact": "poster-01.png", "title": "The Lake Keeps Its Names", "w": 768, "h": 1088, "version": 3},
+  "graph": null
 }
