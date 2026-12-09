@@ -1,0 +1,26 @@
+# An invented example instance for the quote wall (issue #380). A real
+# installation keeps its own instance.toml in its private repository.
+[instance]
+name = "example-quote-wall"
+timezone = "UTC"
+languages = ["en"]
+app_format = "example-app/1"
+poster_format = "example-poster/1"
+
+[secrets]
+curation_password = "EXAMPLE_CURATION_PASSWORD"  # pragma: allowlist secret
+
+[quote_wall]
+delete_after = 2030-06-30
+quota_hours = 20.0
+feed_cors_origins = ["https://www.example.org"]
+api_cors_origins = []       # origins of pages served elsewhere; empty = same-origin only
+late_pace = 1.0
+wall_posters_max = 50
+
+[blocks.quote-station]
+questions = [
+  { id = "q1", text = "What should this place keep?" },
+  { id = "q2", text = "What would you change here first?" },
+  { id = "q3", text = "Who is missing from this place?" },
+]
