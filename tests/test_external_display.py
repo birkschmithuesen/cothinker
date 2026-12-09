@@ -642,3 +642,23 @@ def test_a_poster_title_with_a_person_placeholder_is_dropped():
     assert poster_view("01", {**offer, "title": "With P2 at the river"})["title"] == ""
     assert poster_view("01", {**offer, "title": "Pier 4"})["title"] == "Pier 4"
     assert poster_view("01", {**offer, "title": "MP3 player"})["title"] == "MP3 player"
+
+
+def test_the_1b_timer_starts_at_the_go_into_1b():
+    case = _input("wall_state_interview")
+    layout = Layout.from_dict(json.loads(
+        (REPO / "instances/example-workshop/content/external-display/layout.json").read_text("utf-8")))
+    phases = list(layout.cues)
+    tables = {nn: dict(t, role_finding={"active": True, "introduce": False}, sort=False,
+                       prologue=False, released=False) for nn, t in case["tables"].items()}
+    wall = WallState(layout)
+    one = dict(case, tables=tables, cue_index=phases.index("1"))
+    wall.update(_wall_intents(one, phases), now_ms=1000)
+    oneb = dict(one, cue_index=phases.index("1b"))
+    state = wall.update(_wall_intents(oneb, phases), now_ms=181000)
+    # mutant killed: t0 kept at cue 1 (the 6 min count about 3 min low)
+    assert state["phase_key"] == "introduce"
+    assert state["phase_started_at_ms"] == 181000
+    three = dict(one, cue_index=phases.index("3"))
+    later = wall.update(_wall_intents(three, phases), now_ms=500000)
+    assert (later["phase_key"], later["phase_started_at_ms"]) == ("interview", 500000)
