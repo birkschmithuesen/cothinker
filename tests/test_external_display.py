@@ -556,3 +556,27 @@ def test_static_files_listed_and_clean(tmp_path):
 def test_no_demo_scripts_left():
     for name in ("build-wall-demo.py", "render-floor-spot-png.py"):
         assert not (REPO / "scripts" / name).exists()
+
+
+def test_seat_qr_gate_opens_with_the_room_start():
+    shown = ExternalDisplay(None, default_layout())
+    client = TestClient(create_app(shown, token=TOKEN))
+    # mutant killed: the gate served as {} (the floor then never shows a seat QR at cue 0b)
+    assert client.get(f"/wall/seat_qr_gate.json?t={TOKEN}").json() == {"schema": 1, "state": "closed"}
+    shown.start()
+    assert client.get(f"/wall/seat_qr_gate.json?t={TOKEN}").json() == {"schema": 1, "state": "open"}
+    assert client.get(f"/wall/control.json?t={TOKEN}").json() == {}
+    assert client.get(f"/wall/room-look.json?t={TOKEN}").json() == {}
+
+
+def test_router_takes_desk_polls_from_a_display_that_has_them():
+    class _Desk(ExternalDisplay):
+        def control(self):
+            return {"blackout": {"floor": True}}
+
+        def room_look(self):
+            return {"floor": {"grid": 1}}
+    client = TestClient(create_app(_Desk(None, default_layout()), token=TOKEN))
+    # mutant killed: the router hard-codes `dict` for the desk-driven polls
+    assert client.get(f"/wall/control.json?t={TOKEN}").json() == {"blackout": {"floor": True}}
+    assert client.get(f"/wall/room-look.json?t={TOKEN}").json() == {"floor": {"grid": 1}}

@@ -185,6 +185,12 @@ class ExternalDisplay:
         with self._lock:
             return rnd.room_mode(self.intents(), self.layout, self._colours)
 
+    def seat_qr_gate(self) -> dict:
+        """The floor's seat QR codes show from the room start on, as the previous desk
+        opened its gate with the start (measurements C-4)."""
+        started = any(i.id == START_INTENT for i in self.intents())
+        return {"schema": 1, "state": "open" if started else "closed"}
+
     def projection(self) -> dict:
         """A meeting's graph and timer (and side notes) as the projection page draws them:
         `{"timer": payload|None, "graph": {"nodes", "edges"}|None, "status": [..],
