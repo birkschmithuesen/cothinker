@@ -191,3 +191,52 @@ def test_stitch_stacks_tiles_and_crops_the_overlap(tmp_path):
     im = Image.open(out)
     assert im.size == (10, 240)
     assert im.getpixel((5, 239)) == (0, 0, 255)
+
+
+def _manifest(*rows):
+    return {"states": [{"surface": s, "state": c, "variant": v, "png": f"{s}/{c}__{v}.png",
+                        "viewport": {"width": 1, "height": 1, "device_scale_factor": 1}} for s, c, v in rows]}
+
+
+def test_pair_matches_surface_checkpoint_variant_and_lists_the_rest():
+    shots = [tool.Shot("phone-3-ask", "phone", "3-ask", "seat1", Path("n.png"))]
+    pairs, unpaired = tool.pair(_manifest(("phone", "3-ask", "seat1"), ("desk", "3-ask", "tisch-01"),
+                                          ("feedback", "8", "seat1-phone"), ("wall", "8", "full")), shots)
+    assert [(p["surface"], p["checkpoint"], p["variant"]) for p in pairs] == [("phone", "3-ask", "seat1")]
+    reasons = {u["surface"]: u["reason"] for u in unpaired}
+    assert reasons["desk"] == "no new render for this checkpoint"
+    assert "G-19" in reasons["feedback"] and "#382" in reasons["wall"]
+
+
+def test_write_sheets_exits_1_on_an_unpaired_desk_and_0_otherwise(tmp_path):
+    from PIL import Image
+    old = tmp_path / "old"
+    for rel in ("phone/2__seat1.png", "desk/2__tisch-01.png"):
+        (old / rel).parent.mkdir(parents=True, exist_ok=True)
+        Image.new("RGB", (20, 40), "white").save(old / rel)
+    new = tmp_path / "n.png"
+    Image.new("RGB", (20, 40), "black").save(new)
+    (old / "manifest.json").write_text(tool.json.dumps(_manifest(("phone", "2", "seat1"),
+                                                                 ("desk", "2", "tisch-01"))))
+    shots = [tool.Shot("phone-2", "phone", "2", "seat1", new)]
+    assert tool.write_sheets(old, shots, tmp_path / "out") == 1
+    data = tool.json.loads((tmp_path / "out" / "pairs.json").read_text())
+    assert len(data["pairs"]) == 1 and data["unpaired"][0]["surface"] == "desk"
+    assert (tmp_path / "out" / "phone__2__seat1.png").is_file()
+    shots.append(tool.Shot("desk-2", "desk", "2", "tisch-01", new))
+    assert tool.write_sheets(old, shots, tmp_path / "out2") == 0
+
+
+def test_side_by_side_puts_the_original_left_at_the_same_height(tmp_path):
+    from PIL import Image
+    a, b = tmp_path / "a.png", tmp_path / "b.png"
+    Image.new("RGB", (100, 200), "white").save(a)
+    Image.new("RGB", (50, 100), "black").save(b)
+    out = tool.side_by_side(a, b, "phone · 3-ask · seat1", tmp_path / "s.png")
+    im = Image.open(out)
+    assert im.height > 200 and im.getpixel((10, im.height - 10)) == (255, 255, 255)
+
+
+def test_a_broken_manifest_exits_2(tmp_path):
+    (tmp_path / "manifest.json").write_text("{}")
+    assert tool.write_sheets(tmp_path, [], tmp_path / "out") == 2

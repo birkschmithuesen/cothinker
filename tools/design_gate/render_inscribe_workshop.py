@@ -15,6 +15,7 @@ reviewer, never by the test suite (headless Chromium is not a test dependency).
 from __future__ import annotations
 
 import argparse
+import json
 import tempfile
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -270,6 +271,77 @@ def render_compare(out_dir: Path, instance_dir: Path, *, tables: list[str], stat
     return shots
 
 
+COMPARED = ("phone", "desk", "gp-desk")
+NO_COUNTERPART = {"feedback": "no counterpart surface (gate list G-19)"}
+OTHER_ISSUE = {"wall": "#382", "floor": "#382", "room": "#382", "results": "#381"}
+HEADER_H = 28
+
+
+def pair(manifest: dict, shots: list[Shot]):
+    by_key = {(s.surface, s.checkpoint, s.variant): s for s in shots}
+    pairs, unpaired = [], []
+    for row in manifest["states"]:
+        key = (row["surface"], row["state"], row["variant"])
+        item = {"surface": key[0], "checkpoint": key[1], "variant": key[2], "original": row["png"]}
+        if key[0] in OTHER_ISSUE:
+            unpaired.append({**item, "reason": f"out of scope, compared in {OTHER_ISSUE[key[0]]}"})
+        elif key[0] in NO_COUNTERPART:
+            unpaired.append({**item, "reason": NO_COUNTERPART[key[0]]})
+        elif key in by_key:
+            s = by_key[key]
+            pairs.append({**item, "state": s.state, "new": str(s.path),
+                          "new_scroll": str(s.scroll) if getattr(s, "scroll", None) else None,
+                          "new_text": getattr(s, "text", None)})
+        else:
+            unpaired.append({**item, "reason": "no new render for this checkpoint"})
+    return pairs, unpaired
+
+
+def side_by_side(original: Path, new: Path, header: str, out: Path, scroll: Path | None = None) -> Path:
+    from PIL import Image, ImageDraw
+    left = Image.open(original).convert("RGB")
+    h = left.height
+    cols = [left] + [Image.open(p).convert("RGB") for p in ([new] + ([scroll] if scroll else []))]
+    cols = [cols[0]] + [c.resize((max(1, round(c.width * h / c.height)), h)) if c is not cols[-1] or not scroll
+                        else c.resize((max(1, round(c.width * (h * 3) / c.height)), h * 3)) for c in cols[1:]]
+    height = max(c.height for c in cols) + HEADER_H
+    sheet = Image.new("RGB", (sum(c.width for c in cols) + 8 * (len(cols) - 1), height), "#444")
+    ImageDraw.Draw(sheet).text((6, 8), header, fill="white")
+    x = 0
+    for c in cols:
+        sheet.paste(c, (x, HEADER_H))
+        x += c.width + 8
+    out.parent.mkdir(parents=True, exist_ok=True)
+    sheet.save(out)
+    return out
+
+
+def write_sheets(old_dir: Path, shots: list[Shot], out_dir: Path) -> int:
+    try:
+        manifest = json.loads((old_dir / "manifest.json").read_text(encoding="utf-8"))
+        rows = manifest["states"]
+        if not all("png" in r and "viewport" in r for r in rows):
+            raise KeyError("png/viewport")
+    except (OSError, ValueError, KeyError) as e:
+        print(f"reference manifest unusable: {e}", flush=True)
+        return 2
+    pairs, unpaired = pair(manifest, shots)
+    for p in pairs:
+        vp = next(r["viewport"] for r in rows if r["png"] == p["original"])
+        header = (f"{p['surface']} · {p['checkpoint']} · {p['variant']} · original | new ({p['state']}) · "
+                  f"{vp['width']}x{vp['height']} dsf {vp.get('device_scale_factor', 1)}")
+        side_by_side(old_dir / p["original"], Path(p["new"]), header,
+                     out_dir / f"{p['surface']}__{p['checkpoint']}__{p['variant']}.png",
+                     scroll=Path(p["new_scroll"]) if p["new_scroll"] else None)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "pairs.json").write_text(json.dumps({"pairs": pairs, "unpaired": unpaired}, indent=1),
+                                        encoding="utf-8")
+    missing = [u for u in unpaired if u["surface"] in COMPARED]
+    for u in missing:
+        print(f"UNPAIRED {u['surface']} {u['checkpoint']} {u['variant']}: {u['reason']}", flush=True)
+    return 1 if missing else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("out", type=Path, nargs="?", default=Path(tempfile.gettempdir()) / "design-gate" / "inscribe-workshop",
@@ -278,7 +350,21 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--state", action="append")
     ap.add_argument("--wait-ms", type=int, default=3000)
     ap.add_argument("--no-sheet", action="store_true")
+    ap.add_argument("--compare", action="store_true", help="render every state under the reference conditions")
+    ap.add_argument("--old", type=Path, help="reference render directory with its manifest.json (needs --compare)")
+    ap.add_argument("--tables", default="01-03", help="table range for --compare, e.g. 01-08")
+    ap.add_argument("--seats", default="1-5")
     a = ap.parse_args(argv)
+    if a.compare:
+        from surfaces.inscribe_workshop.links import parse_tables
+        lo, _, hi = a.seats.partition("-")
+        shots = render_compare(a.out, a.instance, tables=list(parse_tables(a.tables)), states=a.state,
+                               seats=range(int(lo), int(hi or lo) + 1))
+        if a.old:
+            return write_sheets(a.old, shots, a.out / "sheets")
+        if shots and not a.no_sheet:
+            print(f"wrote {contact_sheet([s.path for s in shots], a.out / 'contact-sheet.png')}")
+        return 0
     pngs = render_states(a.out, a.instance, a.state, a.wait_ms)
     if pngs and not a.no_sheet:
         print(f"wrote {contact_sheet(pngs, a.out / 'contact-sheet.png')}")
