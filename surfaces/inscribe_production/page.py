@@ -636,17 +636,45 @@ def extension_asset_tags(extension_id: str, asset_names: Sequence[str]) -> str:
     return "".join(tags)
 
 
+def questions_overview_html(entries: Sequence[tuple[str, Sequence[str]]],
+                            cothinker: Mapping[str, str]) -> str:
+    """The questions-phase CoThinker view (issue #358): per term its
+    questions, or that it has none yet; the original's markup, so the
+    byte-pinned look-b-cothinker.css styles it."""
+    e = html.escape
+    if not entries:
+        return ('<div id="buehne-panel" data-ansicht="fragen">'
+                f'<p class="buehne-leer">{e(cothinker["questions_empty"])}</p></div>')
+    items = []
+    for term, questions in entries:
+        attrs = f' data-begriff="{e(term, quote=True)}"' if term else ""
+        head = f'<span class="begriff">{e(term)}</span>' if term else ""
+        if questions:
+            inner = '<ul class="fragen">' + "".join(f"<li>{e(q)}</li>" for q in questions) + "</ul>"
+        else:
+            attrs += ' data-offen="1"'
+            inner = f'<p class="fragen-offen">{e(cothinker["questions_open"])}</p>'
+        items.append(f"<li{attrs}>{head}{inner}</li>")
+    return ('<div id="buehne-panel" data-ansicht="fragen">'
+            f'<h2 class="fragen-kopf">{e(cothinker["questions_heading"])}</h2>'
+            f'<ol class="fragenuebersicht">{"".join(items)}</ol></div>')
+
+
 def cothinker_panel(cards: Sequence[ViewIntent], lists: Sequence[ViewIntent],
                     statuses: Sequence[ViewIntent], artefacts: Sequence[str],
                     extension_fragments: Sequence[str], extension_assets: str,
-                    cothinker: Mapping[str, str], states: Mapping[str, str]) -> str:
+                    cothinker: Mapping[str, str], states: Mapping[str, str],
+                    overview: str = "") -> str:
     """The co-thinker board: status line, then a selection list if there is
-    one, else the newest card with history navigation; downloads and
-    extension fragments (plus their `<link>`/`<script>` assets) below."""
+    one, else the phase's `overview` (the questions overview) if given, else
+    the newest card with history navigation; downloads and extension
+    fragments (plus their `<link>`/`<script>` assets) below."""
     e = html.escape
     status_html = "".join(status_line_html(s, states) for s in statuses)
     if lists:
         body = selection_list_html(lists[0], cothinker)
+    elif overview:
+        body = overview
     else:
         newest_first = [c for c in cards if str(c.payload.get("text") or "").strip()][::-1]
         parts = []

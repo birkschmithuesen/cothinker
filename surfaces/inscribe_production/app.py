@@ -229,8 +229,13 @@ def create_app(host: SessionHost, *, template_dir: Path | str | None = None,
                 lists.append(intent)
         asset_tags = "".join(page.extension_asset_tags(e.id, e.asset_names)
                              for e in used_extensions.values())
+        runtime = group.runtime
+        current = next(p for p in runtime.cfg.template.phases if p.id == runtime.phases.current().id)
+        overview = (page.questions_overview_html(progress.questions_by_term(view.visible_intents()),
+                                                 text["cothinker"])
+                    if progress.QUESTIONS_BLOCK in current.blocks else "")
         return page.cothinker_panel(cards, lists, statuses, files, fragments, asset_tags,
-                                    text["cothinker"], text["cothinker_state"])
+                                    text["cothinker"], text["cothinker_state"], overview=overview)
 
     def workbench_body(group: Group, view: GroupView) -> str:
         view.sync()
