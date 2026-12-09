@@ -1,0 +1,30 @@
+surface = "ticker"
+
+rows = [
+  { id = "M-ticker-empty", state = "no entries", when = { "ticker.entries" = "==0" }, trigger = "ticker file empty or not configured", evidence = ["original:interview_theater/web.py:2723", "original:interview_theater/web.py:2735"], pinned_by = ["interview:web_ticker"] },
+  { id = "M-ticker-newest", state = "newest entry marked", when = { "ticker.entries" = ">=1", "ticker.newest" = true }, trigger = "entries exist; the first is the newest", evidence = ["original:interview_theater/web.py:2746"], pinned_by = ["interview:web_ticker"] },
+  { id = "M-ticker-aged", state = "entries with age", when = { "ticker.aged" = ">=1" }, trigger = "entries older than the age threshold", evidence = ["original:interview_theater/web.py:2591"], pinned_by = ["interview:web_ticker"] },
+  { id = "M-ticker-status-running", state = "status running", when = { "ticker.status" = "running" }, trigger = "ticker source running", evidence = ["original:interview_theater/web.py:2627"], pinned_by = ["interview:ticker_status_lauf"] },
+  { id = "M-ticker-status-stopped", state = "status stopped", when = { "ticker.status" = "stopped" }, trigger = "ticker source stopped", evidence = ["original:interview_theater/web.py:2627"], pinned_by = ["interview:ticker_status_lauf"] },
+]
+
+[facts."ticker.entries"]
+type = "count"
+says = "ticker entries"
+evidence = ["original:interview_theater/web.py:2550"]
+
+[facts."ticker.newest"]
+type = "bool"
+says = "first entry marked newest"
+evidence = ["original:interview_theater/web.py:2746"]
+
+[facts."ticker.aged"]
+type = "count"
+says = "entries shown with an age"
+evidence = ["original:interview_theater/web.py:2591", "original:interview_theater/web.py:2599"]
+
+[facts."ticker.status"]
+type = "enum"
+values = ["none", "running", "stopped"]
+says = "ticker status line"
+evidence = ["original:interview_theater/web.py:2627"]

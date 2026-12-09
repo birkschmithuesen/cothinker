@@ -339,10 +339,87 @@ feedback recorder phone page; origin `workshop`; port: none on main yet (issue #
 
 InScribe Production group page; origin `interview`; port: surfaces/inscribe_production (/g/{token}/)
 
+| fact | type | values | says | evidence |
+|---|---|---|---|---|
+| `group.phase` | enum | `pre`, `1`, `2`, `3`, `4`, `5`, `6`, `7`, `post` | working phase of the group | `original:interview_theater/web_vereint.py:2649-2652` |
+| `group.tab` | enum | `chat`, `stand`, `textbuch`, `buehne` | active tab (chat, workbench, script, CoThinker) | `original:interview_theater/web_vereint.py:2609` |
+| `group.tab_cothinker` | bool |  | CoThinker tab visible (discussion active or cards in the CoThinker) | `original:interview_theater/web_vereint.py:2649-2652` |
+| `group.chat` | bool |  | chat present | `original:interview_theater/web_vereint.py:2635` |
+| `group.workbench_editable` | bool |  | workbench editable | `original:interview_theater/web_vereint.py:2631` |
+| `group.workbench_content` | enum | `none`, `terms`, `questions`, `interviews`, `frame` | workbench content branch by phase number | `original:interview_theater/web.py:3961`, `original:interview_theater/web.py:3973`, `original:interview_theater/web.py:3980`, `original:interview_theater/web.py:3986` |
+| `group.workbench_phase` | enum | `open`, `active`, `done` | workbench phase marker | `original:interview_theater/web.py:4137-4139` |
+| `group.interview_mode` | bool |  | interview mode on (since a timestamp) | `original:interview_theater/web_daten.py:2435`, `original:interview_theater/web_daten.py:2444` |
+| `group.interview_button` | bool |  | interview button shown in the chat footer | `original:interview_theater/web_daten.py:2448` |
+| `group.discussion_button` | bool |  | discussion button shown in the chat footer | `original:interview_theater/web_daten.py:2467` |
+| `group.stepper` | count |  | phase stepper segments | `original:interview_theater/web_vereint.py:2633` |
+
+| id | state | when | trigger | evidence | pinned by |
+|---|---|---|---|---|---|
+| `M-group-phase-pre` | before the first phase | `group.phase`=pre | group created, no phase started | `original:interview_theater/web_vereint.py:2649-2652` | `interview:roadmap` |
+| `M-group-phase-1` | phase 1 | `group.phase`=1 | phase 1 active | `original:interview_theater/web_vereint.py:2649-2652` | `interview:roadmap` |
+| `M-group-phase-2` | phase 2 | `group.phase`=2 | phase 2 active | `original:interview_theater/web_vereint.py:2649-2652` | `interview:roadmap` |
+| `M-group-phase-3` | phase 3 | `group.phase`=3 | phase 3 active | `original:interview_theater/web_vereint.py:2649-2652` | `interview:roadmap` |
+| `M-group-phase-4` | phase 4 | `group.phase`=4 | phase 4 active | `original:interview_theater/web_vereint.py:2649-2652` | `interview:roadmap` |
+| `M-group-phase-5` | phase 5 | `group.phase`=5 | phase 5 active | `original:interview_theater/web_vereint.py:2649-2652` | `interview:roadmap` |
+| `M-group-phase-6` | phase 6 | `group.phase`=6 | phase 6 active | `original:interview_theater/web_vereint.py:2649-2652` | `interview:roadmap` |
+| `M-group-phase-7` | phase 7 | `group.phase`=7 | phase 7 active | `original:interview_theater/web_vereint.py:2649-2652` | `interview:roadmap` |
+| `M-group-phase-post` | after the last phase | `group.phase`=post | all phases done | `original:interview_theater/web_vereint.py:2649-2652` | `interview:roadmap` |
+| `M-group-tab-cothinker-visible` | CoThinker tab visible | `group.tab_cothinker`=True | discussion active or cards in the CoThinker | `original:interview_theater/web_vereint.py:2649-2652` | `interview:web_vereint_cothinker_status` |
+| `M-group-tab-cothinker-hidden` | CoThinker tab hidden | `group.tab_cothinker`=False | no discussion and no cards | `original:interview_theater/web_vereint.py:2649-2652` | `interview:web_vereint_cothinker_status` |
+| `M-group-tab-chat` | chat tab | `group.tab`=chat | default tab | `original:interview_theater/web_vereint.py:2609` | `interview:web_vereint` |
+| `M-group-tab-workbench` | workbench tab | `group.tab`=stand | workbench tab chosen | `original:interview_theater/web.py:4119` | `interview:werkbank_vereint` |
+| `M-group-tab-script` | script tab | `group.tab`=textbuch | script tab chosen | `original:interview_theater/web.py:5391` | `interview:web_textbuch` |
+| `M-group-tab-cothinker` | CoThinker tab | `group.tab`=buehne | CoThinker tab chosen | `original:interview_theater/web.py:3654` | `interview:buehne_nav_js` |
+| `M-group-no-chat` | no chat | `group.chat`=False | no chat for the group | `original:interview_theater/web_vereint.py:2635` | `interview:web_vereint` |
+| `M-group-workbench-editable` | workbench editable | `group.workbench_editable`=True | the phase allows editing | `original:interview_theater/web_vereint.py:2631` | `interview:werkbank_schalter` |
+| `M-group-workbench-readonly` | workbench read-only | `group.workbench_editable`=False | the phase forbids editing | `original:interview_theater/web_vereint.py:2631` | `interview:werkbank_schalter` |
+| `M-group-workbench-terms` | workbench: terms | `group.workbench_content`=terms | phase number selects terms | `original:interview_theater/web.py:3961` | `interview:begriffsboard_web` |
+| `M-group-workbench-questions` | workbench: questions | `group.workbench_content`=questions | phase number selects questions | `original:interview_theater/web.py:3973` | `interview:fragen_sortieren` |
+| `M-group-workbench-interviews` | workbench: interviews | `group.workbench_content`=interviews | phase number selects interviews | `original:interview_theater/web.py:3980` | `interview:werkbank_web` |
+| `M-group-workbench-frame` | workbench: frame | `group.workbench_content`=frame | phase number selects the frame | `original:interview_theater/web.py:3986` | `interview:werkbank_web` |
+| `M-group-interview-mode` | interview mode | `group.interview_mode`=True | interview mode switched on | `original:interview_theater/web_daten.py:2435` | `interview:web_vereint_strom_js` |
+| `M-group-interview-button` | interview button offered | `group.interview_button`=True | interview possible in this phase | `original:interview_theater/web_daten.py:2448` | `interview:web_vereint` |
+| `M-group-discussion-button` | discussion button offered | `group.discussion_button`=True | discussion possible | `original:interview_theater/web_daten.py:2467` | `interview:web_vereint` |
+
 ## monitor
 
 InScribe Production operator monitor; origin `interview`; port: surfaces/inscribe_production/dashboard.py (/dashboard/{token})
 
+| fact | type | values | says | evidence |
+|---|---|---|---|---|
+| `monitor.groups` | count |  | group cards on the monitor | `original:interview_theater/web.py:2379` |
+| `monitor.progress` | enum | `pre`, `1`, `2`, `3`, `4`, `5`, `6`, `7`, `post` | progress marker of the first group card | `original:interview_theater/web.py:2487`, `original:interview_theater/web.py:2768` |
+| `monitor.interview_badge` | count |  | group cards showing the interview badge | `original:interview_theater/web.py:2413` |
+| `monitor.attention` | count |  | group cards showing an attention marker | `original:interview_theater/web.py:2790` |
+| `monitor.log_collapsed` | bool |  | log collapsed by profile switch | `original:interview_theater/web.py:2398` |
+| `monitor.designed` | bool |  | designed look by profile switch | `original:interview_theater/web.py:2401` |
+| `monitor.translated` | bool |  | English translation by profile switch | `original:interview_theater/web.py:2405` |
+
+| id | state | when | trigger | evidence | pinned by |
+|---|---|---|---|---|---|
+| `M-monitor-groups` | group cards | `monitor.groups`=>=1 | groups exist | `original:interview_theater/web.py:2379` | `interview:web_dashboard_gestalt` |
+| `M-monitor-no-groups` | no group cards | `monitor.groups`===0 | no group | `original:interview_theater/web.py:2379` | `interview:web_dashboard_gestalt` |
+| `M-monitor-interview-badge` | interview badge | `monitor.interview_badge`=>=1 | a group is in interview mode | `original:interview_theater/web.py:2413` | `interview:dashboard_interviews_voll` |
+| `M-monitor-attention` | attention marker | `monitor.attention`=>=1 | a group needs attention | `original:interview_theater/web.py:2790` | `interview:web_dashboard_fragen` |
+| `M-monitor-log-collapsed` | log collapsed | `monitor.log_collapsed`=True | profile collapses the log | `original:interview_theater/web.py:2398` | `interview:web_dashboard_gestalt` |
+| `M-monitor-translated` | translated | `monitor.translated`=True | profile translates to English | `original:interview_theater/web.py:2405` | `interview:web_dashboard_uebersetzung` |
+| `M-monitor-progress-post` | progress after the last phase | `monitor.progress`=post | group finished | `original:interview_theater/web.py:2768` | `interview:web_dashboard_gestalt` |
+
 ## ticker
 
 InScribe Production operator ticker; origin `interview`; port: surfaces/inscribe_production/dashboard.py (/dashboard/{token}/ticker)
+
+| fact | type | values | says | evidence |
+|---|---|---|---|---|
+| `ticker.entries` | count |  | ticker entries | `original:interview_theater/web.py:2550` |
+| `ticker.newest` | bool |  | first entry marked newest | `original:interview_theater/web.py:2746` |
+| `ticker.aged` | count |  | entries shown with an age | `original:interview_theater/web.py:2591`, `original:interview_theater/web.py:2599` |
+| `ticker.status` | enum | `none`, `running`, `stopped` | ticker status line | `original:interview_theater/web.py:2627` |
+
+| id | state | when | trigger | evidence | pinned by |
+|---|---|---|---|---|---|
+| `M-ticker-empty` | no entries | `ticker.entries`===0 | ticker file empty or not configured | `original:interview_theater/web.py:2723`, `original:interview_theater/web.py:2735` | `interview:web_ticker` |
+| `M-ticker-newest` | newest entry marked | `ticker.entries`=>=1, `ticker.newest`=True | entries exist; the first is the newest | `original:interview_theater/web.py:2746` | `interview:web_ticker` |
+| `M-ticker-aged` | entries with age | `ticker.aged`=>=1 | entries older than the age threshold | `original:interview_theater/web.py:2591` | `interview:web_ticker` |
+| `M-ticker-status-running` | status running | `ticker.status`=running | ticker source running | `original:interview_theater/web.py:2627` | `interview:ticker_status_lauf` |
+| `M-ticker-status-stopped` | status stopped | `ticker.status`=stopped | ticker source stopped | `original:interview_theater/web.py:2627` | `interview:ticker_status_lauf` |
