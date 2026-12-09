@@ -75,6 +75,7 @@ def _wall_intents(case: dict, phases: list[str]) -> list[ViewIntent]:
         out.append(_bar(phases, phases[case["cue_index"]]))
     if case["room_started_at"] is not None:
         out.append(_intent("room:start", "status", {"at": case["room_started_at"]}))
+    out += [_intent(e["id"], e["kind"], e["payload"]) for e in case.get("extra_intents", [])]
     return out
 
 
@@ -87,7 +88,8 @@ PHASES = _input("cue_and_room_mode")["phases"]
 
 
 def test_wall_state_from_intents_matches_golden():
-    for name in ("wall_state_start", "wall_state_interview", "wall_state_feedback"):
+    for name in ("wall_state_start", "wall_state_interview", "wall_state_feedback",
+                 "wall_state_goodbye"):
         case = _input(name)
         expected = _expected(name)
         wall = _wall(case)
@@ -162,6 +164,7 @@ def test_cue_and_room_mode_from_phase_bar():
         assert cue["goodbye"] is row["goodbye"]
         assert cue["master_timer_phase_key"] == row["master_timer_phase_key"]
         assert room_mode(intents, layout)["label_key"] == row["room_mode_label"]
+        assert room_mode(intents, layout).get("grid_fade", False) is row["grid_fade"]
         wall = WallState(layout, roles=case["roles"], object_icons=case["object_icons"])
         state = wall.update(intents, now_ms=1)
         assert state["wall_hint"] == row["wall_hint"]

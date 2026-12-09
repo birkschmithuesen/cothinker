@@ -163,7 +163,7 @@
    "1b": {
     "hint": "introduce",
     "step": 0,
-    "master_timer": "vorstellen"
+    "master_timer": "introduce"
    },
    "2": {
     "hint": "introduce",
@@ -191,14 +191,14 @@
    },
    "6": {
     "hint": "prologue",
-    "step": 2,
-    "room_mode": {
-     "label_key": "room.return"
-    }
+    "step": 2
    },
    "7": {
     "hint": "prologue",
-    "step": 3
+    "step": 3,
+    "room_mode": {
+     "label_key": "room.return"
+    }
    },
    "8": {
     "hint": "feedback",
