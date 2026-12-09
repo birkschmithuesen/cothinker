@@ -819,10 +819,10 @@ class WallState:
 
     def _feedback_wall(self, tables: list[str], angles: dict, feedback_in: dict,
                        posters_in: dict) -> dict:
-        """The closing feedback round's room-wide graph: each table's feedback keywords as
-        terms, a link between the same keyword at two different tables (at most
-        `SIM_EDGES_PER_TERM` per term), the groups' themes carried over by matching words,
-        and every finished table's poster frozen in place. No group and no person node."""
+        """The closing feedback round's room-wide graph: one term per keyword (folded by
+        slug across all tables, naming the lowest table and every table that said it), no
+        links (today's intents carry no cross-table similarity), the groups' themes carried
+        over by matching words, and every finished table's poster frozen in place. No group and no person node."""
         labels: dict[str, str] = {}
         tables_of: dict[str, set] = {}
         for nn in tables:
@@ -997,7 +997,8 @@ class WallState:
             table_phase_key(role_finding[nn], sort[nn], prologue[nn], released[nn]) for nn in tables)
         cue_key = cue["master_timer_phase_key"]
         if isinstance(cue_key, str) and PHASE_KEY_RANK.get(cue_key, -1) > PHASE_KEY_RANK.get(phase_key, -1):
-            phase_key = cue_key      # the cue table's timer key moves the timer on (one-way)
+            phase_key = cue_key      # the cue table's timer key replaces a lower one; it is not latched, so a later cue without
+            # a timer key falls back to the tables' own key (and the timer's start resets)
         if feedback_mode:
             phase_key = "feedback"
         if phase_key != self._phase_started_key:

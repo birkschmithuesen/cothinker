@@ -17,9 +17,9 @@ note = "ported; the panorama size is a parameter instead of the previous fixed r
 
 [[file]]
 path = "surfaces/external_display/render.py"
-sha256 = "66944a1aaaf8ff42b60b51679ac855c7d11ffa56ea32f6b7fb86a150c4536a0c"
+sha256 = "c6596c210dd0550f1b327f89e0521cff3387fed59e83b273d6f71074195e1b65"
 reviewed = true
-note = "wall and floor view models computed from view intents instead of run-directory files; no HTTP server, no embedding merge, no themes round; a term without an id is identified by its lowercased, trimmed words where the previous implementation used a hash of them, which only changes the internal key, never what is drawn; grid fade keyed on the cue table; own-term slots in the poster box stay free (#382); group themes placed by the previous theme layout, poster slots skipped (#382); a poster title naming a seat placeholder is dropped (#382); the timer key rises to the cue table's key, one-way (#382); feedback wall folds one keyword across tables, labels cut at 80, no heading below three terms, a gap for every group (#382)"
+note = "wall and floor view models computed from view intents instead of run-directory files; no HTTP server, no embedding merge, no themes round; a term without an id is identified by its lowercased, trimmed words where the previous implementation used a hash of them, which only changes the internal key, never what is drawn; grid fade keyed on the cue table; own-term slots in the poster box stay free and group themes are placed by the previous theme layout (#382); a poster title naming a seat placeholder is dropped (#382); the timer key rises to the cue table's key while the cue has one, not latched (#382); feedback wall folds one keyword across tables, labels cut at 80, no heading below three terms, a gap for every group (#382)"
 
 # Static pages and scripts: ported from the previous wall, floor and room pages. Comments that
 # named internal references or the venue were dropped; the venue's words and goodbye links moved
@@ -66,7 +66,7 @@ note = "ported; comments with internal references dropped, instance wording move
 path = "surfaces/external_display/static/floor.js"
 sha256 = "0570c9818d504a134cfd447d919048997ff674d0ea606cdef47586c1a2e7a8a1"
 reviewed = true
-note = "ported; comments with internal references dropped, instance wording moved to content; grid fade keyed on the cue table; own-term slots in the poster box stay free (#382)"
+note = "ported; comments with internal references dropped, instance wording moved to content; grid fade keyed on the cue table; the feedback-circle (`backPresent`) path removed (#382)"
 
 [[file]]
 path = "surfaces/external_display/static/login-line.js"
@@ -234,7 +234,7 @@ note = "ported; comments with internal references dropped, instance wording move
 path = "surfaces/external_display/static/wall.js"
 sha256 = "bcf62d80f02b5be41e13f500dce4a911f9bce6803d452ed8c15ff8b29419a71f"
 reviewed = true
-note = "ported; comments with internal references dropped, instance wording moved to content; grid fade keyed on the cue table; own-term slots in the poster box stay free (#382)"
+note = "ported; comments with internal references dropped, instance wording moved to content; grid fade keyed on the cue table (#382)"
 
 [[file]]
 path = "surfaces/external_display/static/page-layout.js"
