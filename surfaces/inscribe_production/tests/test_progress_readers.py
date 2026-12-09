@@ -172,7 +172,7 @@ def test_questions_by_term_follows_the_term_order_and_keeps_open_terms():
         ("harbour", []),
         ("night shift", ["What is a normal night?"]),
         ("waiting", ["What do you wait for?"]),
-        ("Other", ["Anything else?"])]
+        ("", ["Anything else?"])]
 
 
 def test_questions_by_term_without_anything_is_empty():

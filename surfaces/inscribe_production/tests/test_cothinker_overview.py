@@ -59,6 +59,13 @@ def test_questions_phase_shows_questions_per_term(setup):
     assert positions == sorted(positions)
 
 
+def test_questions_without_a_term_have_no_head_but_keep_the_attribute():
+    text = page.page_text("en")["cothinker"]
+    out = page.questions_overview_html([("harbour", ["Q1?"]), ("", ["Anything else?"])], text)
+    assert ('<li data-begriff=""><ul class="fragen"><li>Anything else?</li></ul></li>') in out
+    assert out.count('class="begriff"') == 1
+
+
 def test_questions_phase_without_terms_or_questions_says_so(setup):
     client, _group, _data = setup
     _phase(client, "questions")

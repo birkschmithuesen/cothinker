@@ -90,7 +90,8 @@ def term_details_of(intents: Sequence[ViewIntent]) -> list[dict]:
 
 def questions_by_term(intents: Sequence[ViewIntent]) -> list[tuple[str, list[str]]]:
     """Every term in board order with its kept questions (the choice-list
-    group headed by that term), then every other group that has questions."""
+    group headed by that term), then one trailing term-less entry (`""`)
+    holding the questions of every other group."""
     listing = _by_id(intents, QUESTIONS)
     order: list[str] = []
     rows_of: dict[str, list[str]] = {}
@@ -105,8 +106,8 @@ def questions_by_term(intents: Sequence[ViewIntent]) -> list[tuple[str, list[str
                              if isinstance(row, Mapping) and row.get("state") != "rejected"
                              and isinstance(row.get("text"), str)]
     terms = terms_of(intents)
-    return ([(t, rows_of.get(t, [])) for t in terms]
-            + [(h, rows_of[h]) for h in order if h not in terms and rows_of[h]])
+    rest = [q for h in order if h not in terms for q in rows_of[h]]
+    return [(t, rows_of.get(t, [])) for t in terms] + ([("", rest)] if rest else [])
 
 
 def _interview(entry: Mapping) -> dict:

@@ -647,7 +647,7 @@ def questions_overview_html(entries: Sequence[tuple[str, Sequence[str]]],
                 f'<p class="buehne-leer">{e(cothinker["questions_empty"])}</p></div>')
     items = []
     for term, questions in entries:
-        attrs = f' data-begriff="{e(term, quote=True)}"' if term else ""
+        attrs = f' data-begriff="{e(term, quote=True)}"'
         head = f'<span class="begriff">{e(term)}</span>' if term else ""
         if questions:
             inner = '<ul class="fragen">' + "".join(f"<li>{e(q)}</li>" for q in questions) + "</ul>"
