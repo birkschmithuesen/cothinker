@@ -43,7 +43,7 @@ NEW_KEYS = {
                 "log", "counts", "phase_change", "tool_ok", "tool_failed", "bots", "bot_columns",
                 "no_model", "nothing_yet", "no_groups", "ticker_heading", "ticker_empty", "interview_mode",
                 "date_time", "last_update", "just_now", "minutes_ago", "no_time",
-                "title", "ticker_title"},
+                "title", "ticker_title", "attention", "failed_one", "failed_many"},
 }
 
 

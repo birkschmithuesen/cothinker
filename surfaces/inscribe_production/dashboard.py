@@ -90,7 +90,12 @@ def _clock_text(at: float | None) -> str:
 def _date_time_text(at: float | None, fmt: str) -> str:
     """Date and time in the language's `[*.monitor] date_time` format; the
     original build's monitor showed both everywhere it showed a time."""
-    return time.strftime(fmt, time.localtime(at)) if at is not None else ""
+    if not isinstance(at, (int, float)) or isinstance(at, bool):
+        return ""
+    try:
+        return time.strftime(fmt, time.localtime(at))
+    except (ValueError, OverflowError, OSError):
+        return ""
 
 
 def _css() -> str:
@@ -114,6 +119,16 @@ def _bar(p: GroupProgress) -> str:
         return "done" if i < p.number else ("current" if i == p.number else "open")
     return ('<ol class="monitor-bar" aria-hidden="true">'
             + "".join(f'<li class="{state(i)}"></li>' for i in range(1, p.total + 1)) + "</ol>")
+
+
+def _attention(p: GroupProgress, text: Mapping[str, str]) -> str:
+    """The original's "needs attention" hint; of its triggers only failed model calls
+    have a data source here (issue #359)."""
+    if p.failed_recent < 1:
+        return ""
+    line = text["failed_one" if p.failed_recent == 1 else "failed_many"].format(count=p.failed_recent)
+    return (f'<div class="monitor-attention" role="status"><b>{e(text["attention"])}</b>'
+            f"<ul><li>{e(line)}</li></ul></div>")
 
 
 def _card(p: GroupProgress, text: Mapping[str, str], workbench: Mapping[str, str],
@@ -167,7 +182,7 @@ def _card(p: GroupProgress, text: Mapping[str, str], workbench: Mapping[str, str
     return (f'<li class="monitor-card" data-group="{e(p.group_id, quote=True)}" data-act="{p.number}">'
             f'<div class="monitor-head"><h2>{title}</h2>{badge}</div>'
             f'<p class="monitor-act">{e(act)}</p>'
-            f"{_bar(p)}{''.join(sections)}{log}</li>")
+            f"{_bar(p)}{_attention(p, text)}{''.join(sections)}{log}</li>")
 
 
 def _bots(progresses: Sequence[GroupProgress], text: Mapping[str, str]) -> str:
@@ -326,8 +341,9 @@ def create_app(host: SessionHost, *, operator_language: str | None = None,
     def dashboard(token: str):
         require_operator(token)
         text = words()
-        progresses = [progress.group_progress(g, language) for g in host.groups()]
-        return html_response(monitor_html(progresses, text, _date_time_text(clock(), text["date_time"]),
+        now = clock()
+        progresses = [progress.group_progress(g, language, now) for g in host.groups()]
+        return html_response(monitor_html(progresses, text, _date_time_text(now, text["date_time"]),
                                           language=language, ticker_href=f"/dashboard/{token}/ticker",
                                           group_href=lambda t: f"{base}/g/{t}/"))
 

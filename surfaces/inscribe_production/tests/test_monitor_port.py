@@ -212,3 +212,33 @@ def test_malformed_question_data_does_not_break_the_page(make_host):
     body = _page(host)
     assert '<h4 class="monitor-question-term">&lt;b&gt;</h4>' in body
     assert "<li value=\"1\">&lt;i&gt;?</li>" in body
+
+
+def test_attention_hint_names_failed_calls():
+    one = _html(_progress(failed_recent=1))
+    assert ('<div class="monitor-attention" role="status"><b>Needs attention</b>'
+            '<ul><li>1 failed model call in the last 2 hours</li></ul></div>') in one
+    assert "<li>3 failed model calls in the last 2 hours</li>" in _html(_progress(failed_recent=3))
+    assert "<div class=\"monitor-attention\"" not in _html(_progress())
+
+
+def test_attention_hint_sits_between_bar_and_content():
+    body = _html(_progress(failed_recent=1, terms=["x"]))
+    assert body.index("<ol class=\"monitor-bar\"") < body.index("<div class=\"monitor-attention\"") < body.index("<section class=\"monitor-terms\"")
+
+
+def test_only_failures_of_the_last_two_hours_count(make_host, monkeypatch):
+    host = make_host()
+    group = host.start_group("group-a", "tok-a", language="en")
+    calls = [{"tool": "t", "block": "b", "ok": False, "at": NOW - 60},
+             {"tool": "t", "block": "b", "ok": False, "at": NOW - 3 * 3600},
+             {"tool": "t", "block": "b", "ok": True, "at": NOW - 60}]
+    monkeypatch.setattr(group.runtime, "tool_calls_since", lambda t: [c for c in calls if c["at"] >= t])
+    assert "<li>1 failed model call in the last 2 hours</li>" in _page(host)
+
+
+def test_a_non_finite_clock_does_not_break_the_page(make_host):
+    host = make_host()
+    host.start_group("group-a", "tok-a", language="en")
+    app = dashboard.create_app(host, clock=lambda: float("nan"))
+    assert TestClient(app).get("/dashboard/operator-token").status_code == 200

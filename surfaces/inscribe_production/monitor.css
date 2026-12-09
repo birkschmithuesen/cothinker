@@ -39,3 +39,6 @@ h1 .monitor-tab-ticker { font-size: var(--ct-size-sm); color: var(--ct-accent); 
 
 .monitor-question-term { font-size: var(--ct-size-xs); text-transform: uppercase; letter-spacing: .08em; color: var(--ct-muted); margin: var(--ct-space-8) 0 0; }
 .monitor-sorting { color: var(--ct-muted); font-style: italic; font-size: var(--ct-size-sm); }
+.monitor-attention { margin: 0 0 var(--ct-space-12); padding: var(--ct-space-8) var(--ct-space-12); border: 1px solid var(--ct-rule); border-left: var(--ct-space-4) solid var(--ct-danger); border-radius: var(--ct-radius-4); }
+.monitor-attention b { font-size: var(--ct-size-xs); text-transform: uppercase; background: var(--ct-danger); color: var(--ct-sheet); padding: 0 var(--ct-space-8); border-radius: var(--ct-radius-4); }
+.monitor-attention ul { margin: var(--ct-space-4) 0 0; }

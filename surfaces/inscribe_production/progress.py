@@ -11,7 +11,9 @@ questions or interviews. `guide_of` reads the interview guide file the
 interview-questions block writes. Nothing here writes to the board."""
 from __future__ import annotations
 
+import math
 import re
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Mapping, Sequence
@@ -248,6 +250,8 @@ def guide_of(session_dir: Path | str, language: str) -> Guide | None:
 
 
 LOG_LIMIT = 20
+#: Failed model calls older than this no longer call for attention (the original's incident window).
+ATTENTION_WINDOW_S = 7200
 AGENT_ROLE = "main"
 
 
@@ -271,6 +275,7 @@ class GroupProgress:
     question_groups: list = field(default_factory=list)
     sorting: bool = False
     kept: int = 0
+    failed_recent: int = 0
 
 
 def room_intents(group) -> list[ViewIntent]:
@@ -287,7 +292,15 @@ def _model(group) -> str | None:
     return value if isinstance(value, str) and value else None
 
 
-def group_progress(group, language: str = "en") -> GroupProgress:
+def _failed_recent(runtime, now: float | None) -> int:
+    moment = time.time() if now is None else now
+    if not isinstance(moment, (int, float)) or not math.isfinite(moment):
+        return 0
+    return sum(1 for c in runtime.tool_calls_since(moment - ATTENTION_WINDOW_S)
+               if isinstance(c, Mapping) and not c.get("ok"))
+
+
+def group_progress(group, language: str = "en", now: float | None = None) -> GroupProgress:
     runtime = group.runtime
     phases = runtime.cfg.template.phases
     current = runtime.phases.current()
@@ -306,4 +319,4 @@ def group_progress(group, language: str = "en") -> GroupProgress:
              "last_change": changes[0]["at"] if changes else None},
         recording=is_recording(intents), link_token=group.link_token,
         question_groups=listing["groups"], sorting=listing["sorting"], kept=listing["kept"],
-        **piece_fields(intents))
+        failed_recent=_failed_recent(runtime, now), **piece_fields(intents))
