@@ -240,3 +240,34 @@ def test_side_by_side_puts_the_original_left_at_the_same_height(tmp_path):
 def test_a_broken_manifest_exits_2(tmp_path):
     (tmp_path / "manifest.json").write_text("{}")
     assert tool.write_sheets(tmp_path, [], tmp_path / "out") == 2
+
+
+def test_capture_scroll_shows_each_pinned_zone_once(tmp_path):
+    """The tiles are full-viewport screenshots, so a pinned (fixed) header or action zone would
+    repeat in every tile and cover the content under it: the header stays in the first tile, the
+    action zone in the last, and the tiles between show neither."""
+    calls: list = []
+
+    class Page:
+        def evaluate(self, script, arg=None):
+            if script is tool.SCROLL_PROBE:
+                return {"scrollHeight": 2500, "clientHeight": 1000}
+            if script is tool.PINNED_SHOW:
+                calls.append(("pin", tuple(arg)))
+            elif script is tool.SCROLL_TO:
+                calls.append(("scroll", arg))
+            return None
+
+        def wait_for_timeout(self, ms):
+            pass
+
+        def screenshot(self, path):
+            from PIL import Image
+            Image.new("RGB", (10, 1000), "red").save(path)
+            calls.append(("shot",))
+
+    out, _ = tool._capture_scroll(Page(), 1, tmp_path / "x.png")
+    shots = [c for c in calls if c != ("shot",) and c[0] == "pin"]
+    # three tiles (0, 1000, 1500): first keeps the top, middle none, last the bottom; then all restored
+    assert [c[1] for c in shots] == [("top",), (), ("bottom",), ("top", "bottom")]
+    assert out is not None

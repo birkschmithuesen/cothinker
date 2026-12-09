@@ -81,6 +81,17 @@ SCROLL_PROBE = """() => {
   return el ? {scrollHeight: el.scrollHeight, clientHeight: el.clientHeight} : null;
 }"""
 SCROLL_TO = """(y) => { const el = document.getElementById("page-scroll"); if (el) el.scrollTop = y; }"""
+# Pinned (position: fixed) elements -- the frame header on top, the action zone at the bottom --
+# are viewport-anchored, so in full-viewport tiles they would repeat in every tile and cover the
+# content under them. `keep` names the zones ("top", "bottom") left visible in this tile.
+PINNED_SHOW = """(keep) => {
+  for (const el of document.querySelectorAll("body *")) {
+    if (getComputedStyle(el).position !== "fixed") continue;
+    const r = el.getBoundingClientRect();
+    const zone = r.top + r.height / 2 < innerHeight / 2 ? "top" : "bottom";
+    el.style.visibility = keep.includes(zone) ? "" : "hidden";
+  }
+}"""
 PROLOGUE_TEXT = """() => {
   const el = document.getElementById("prologue-lines");
   return el && el.offsetParent !== null ? el.innerText : null;
@@ -96,6 +107,11 @@ def scroll_offsets(scroll_height: int, client_height: int) -> list[int]:
 
 
 def stitch(tiles: list[Path], *, client_height_px: int, last_visible_px: int, out: Path) -> Path:
+    # Decision (acceptance run): tiles are full-viewport screenshots and `#page-scroll` fills the
+    # viewport, so the scroll step (`clientHeight`) equals the tile height: whole tiles stack with
+    # no overlap and no gap, and only the last one is cropped to its new rows.
+    # `client_height_px` therefore needs no arithmetic here; the fixed header and action zone are
+    # hidden per tile by `PINNED_SHOW` instead (they used to repeat in every tile).
     from PIL import Image
     ims = [Image.open(t).convert("RGB") for t in tiles]
     width = ims[0].width
@@ -121,6 +137,10 @@ def _capture_scroll(page, dsf: int, path: Path) -> tuple[Path | None, str | None
     with tempfile.TemporaryDirectory(prefix="design-gate-scroll-") as tmp:
         tiles = []
         for i, y in enumerate(offsets):
+            # tile height == the container's clientHeight, so consecutive tiles neither overlap
+            # nor leave a gap; the pinned header shows in the first tile only, the action zone
+            # in the last (a single tile shows both)
+            page.evaluate(PINNED_SHOW, (["top"] if i == 0 else []) + (["bottom"] if i == len(offsets) - 1 else []))
             page.evaluate(SCROLL_TO, y)
             page.wait_for_timeout(300)
             tile = Path(tmp) / f"{i}.png"
@@ -129,6 +149,7 @@ def _capture_scroll(page, dsf: int, path: Path) -> tuple[Path | None, str | None
         last = (offsets[-1] - offsets[-2]) * dsf if len(offsets) > 1 else client_px
         out = stitch(tiles, client_height_px=client_px, last_visible_px=last,
                      out=path.with_name(f"{path.stem}__scroll.png"))
+    page.evaluate(PINNED_SHOW, ["top", "bottom"])
     text = page.evaluate(PROLOGUE_TEXT)
     page.evaluate(SCROLL_TO, 0)
     return out, text
