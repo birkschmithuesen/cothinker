@@ -162,14 +162,14 @@ def test_workbench_phase_two_links_the_guide(setup):
     text = page.page_text("en")["workbench"]
     guide = progress.guide_of(Path(group.runtime.cfg.session_dir), "en")
     assert guide is not None
-    assert f'<dl class="wb-guide"><dt>{html.escape(text["guide_label"])}</dt>' in body
-    assert f'<pre class="leitfaden">{html.escape(guide_views.plain_text(guide, "en"))}</pre>' in body
-    assert f'<a href="guide">{html.escape(text["guide_link"])}</a>' in body
+    assert (f'<dl><dt>{html.escape(text["guide_label"])}</dt>'
+            f'<dd><pre class="leitfaden">{html.escape(guide_views.plain_text(guide, "en"))}</pre>'
+            f'<div class="zeit"><a href="guide">{html.escape(text["guide_link"])}</a></div></dd></dl>') in body
     phase_two = body.split('data-phase="2"', 1)[1].split('data-phase="3"', 1)[0]
-    assert 'class="wb-guide"' in phase_two
+    assert '<pre class="leitfaden">' in phase_two
 
 
 def test_workbench_before_the_guide_has_no_guide_block(setup):
     client, group, data = setup
     _goto(client, group, data, "terms")
-    assert 'class="wb-guide"' not in client.get(f"/g/{TOKEN}/parts/stand").text
+    assert 'class="leitfaden"' not in client.get(f"/g/{TOKEN}/parts/stand").text

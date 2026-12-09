@@ -41,9 +41,9 @@ def workbench_block(guide: Guide, language: str) -> str:
     in-recording guide panel from the first `pre.leitfaden` of the page;
     `href="guide"` resolves against /g/<token>/ to the guide page."""
     text = page.page_text(language)["workbench"]
-    return (f'<dl class="wb-guide"><dt>{e(text["guide_label"])}</dt>'
+    return (f'<dl><dt>{e(text["guide_label"])}</dt>'
             f'<dd><pre class="leitfaden">{e(plain_text(guide, language))}</pre>'
-            f'<p class="zeit"><a href="guide">{e(text["guide_link"])}</a></p></dd></dl>')
+            f'<div class="zeit"><a href="guide">{e(text["guide_link"])}</a></div></dd></dl>')
 
 
 def page_html(title: str, guide: Guide | None, language: str) -> str:
