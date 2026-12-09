@@ -122,7 +122,7 @@ def _card(p: GroupProgress, text: Mapping[str, str], workbench: Mapping[str, str
     if p.interviews:
         lines = "".join(
             f"<li><b>{e(progress.interview_label(iv, n, workbench))}</b> "
-            f"{e(' · '.join(progress.short_forms(iv)))}</li>"
+            f"{e(' · '.join(progress.short_forms(iv, limit=None)))}</li>"
             for n, iv in enumerate(p.interviews, 1))
         sections.append(f'<section class="monitor-interviews"><h3>{e(text["interviews"])}</h3>'
                         f"<ul>{lines}</ul></section>")

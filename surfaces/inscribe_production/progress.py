@@ -136,7 +136,7 @@ def interview_label(entry: Mapping, index: int, text: Mapping[str, str]) -> str:
     return name if isinstance(name, str) and name else text["interview_fallback"].format(n=index)
 
 
-def short_forms(entry: Mapping, limit: int = 3) -> list[str]:
+def short_forms(entry: Mapping, limit: int | None = 3) -> list[str]:
     return [f["short"] for f in entry.get("findings") or []
             if isinstance(f, Mapping) and f.get("short")][:limit]
 

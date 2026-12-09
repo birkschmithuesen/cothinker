@@ -135,3 +135,8 @@ def test_token_is_escaped_in_the_href(make_host):
 
 def test_no_link_without_a_token():
     assert "<h2>group-a</h2>" in _html(_progress())
+
+
+def test_interview_line_shows_every_short_form():
+    iv = {"name": "Interview 1", "findings": [{"short": s} for s in ("a", "b", "c", "d")]}
+    assert "<li><b>Interview 1</b> a · b · c · d</li>" in _html(_progress(interviews=[iv]))

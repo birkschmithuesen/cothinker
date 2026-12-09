@@ -134,7 +134,7 @@ def check_record_offer(client, token: str, phase_id: str, phase_ids: Sequence[st
 # -- fixtures -------------------------------------------------------------------
 
 def _interview_line(iv):
-    shorts = [f["short"] for f in iv["findings"] if f.get("short")][:3]
+    shorts = [f["short"] for f in iv["findings"] if f.get("short")]
     return " ".join(f"{iv['name']} {' · '.join(shorts)}".split())
 
 
