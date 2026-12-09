@@ -64,6 +64,10 @@ ALLOWLIST = frozenset({
     "blocks/research",  # issue #153 -- issue #50's own acceptance criterion
                             # names the repo-level tests/test_research.py path;
                             # its tests live there, same pattern as write_text.
+    "templates/quote-wall",  # issue #380 -- TOML only, and no *.py may live under
+                            # templates/; its tests live at the repo-level
+                            # tests/test_quote_wall_template.py, same pattern
+                            # as templates/meet-dev above.
 })
 
 
