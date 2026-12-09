@@ -112,3 +112,23 @@ def test_no_status_line_when_the_newest_has_no_time(make_host):
     host, a, _ = _groups(make_host)
     _note(a, "note:1", "untimed")
     assert 'class="ticker-status"' not in _ticker(host)
+
+
+def test_seeded_notes_carry_their_time(make_host):
+    from surfaces.inscribe_production import fixture
+    host, a, _ = _groups(make_host)
+    fixture.seed_notes(a, ["one", "two"], ages_min=[14, 4], now=NOW)
+    at = {i.id: i.payload[dashboard.NOTE_AT] for i in a.runtime.intents.current()
+          if i.id.startswith("note:")}
+    assert at == {"note:1": NOW - 14 * 60, "note:2": NOW - 4 * 60}
+
+
+def test_the_fixture_ticker_shows_two_groups_in_the_older_rows(make_host):
+    from surfaces.inscribe_production import fixture
+    host, a, b = _groups(make_host)
+    data = fixture.load()
+    for group in (a, b):
+        fixture.seed_notes(group, data[group.group_id]["notes"],
+                           ages_min=data[group.group_id]["note_ages_min"], now=NOW)
+    heads = _heads(_ticker(host))
+    assert [h["group"] for h in heads] == ["group-a", "group-b", "group-a"]

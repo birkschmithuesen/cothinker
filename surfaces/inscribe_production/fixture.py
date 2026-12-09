@@ -15,6 +15,7 @@ without a model."""
 from __future__ import annotations
 
 import json
+import time
 import tomllib
 from pathlib import Path
 from typing import Callable, Mapping, Sequence
@@ -153,10 +154,17 @@ def seed(group, phase_id: str, data: Mapping) -> None:
         guide_file.unlink()
 
 
-def seed_notes(group, notes: Sequence[str]) -> None:
+def seed_notes(group, notes: Sequence[str], ages_min: Sequence[float] = (),
+               now: float | None = None) -> None:
+    """Operator notes. With `ages_min` (one per note, minutes before `now`)
+    each note carries its writer's time `at`, the ticker's time source."""
+    stamp = time.time() if now is None else now
     for n, text in enumerate(notes, 1):
+        payload = {"text": text}
+        if ages_min:
+            payload["at"] = stamp - ages_min[n - 1] * 60
         group.runtime.intents.put(ViewIntent(id=f"note:{n}", block=FIXTURE_BLOCK, kind="prompt",
-                                             audience="operator", payload={"text": text}))
+                                             audience="operator", payload=payload))
 
 
 class FixtureLlm:
