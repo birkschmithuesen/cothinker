@@ -22,6 +22,7 @@ from .public_graph import public_graph
 
 TABLE_RE = re.compile(r"^\d{2}$")
 LANG_RE = re.compile(r"^[A-Za-z]{2,3}$")
+POSTER_KEYS = ("artefact", "title", "w", "h", "version")  # the record's poster, ADR 0034
 
 
 def _valid_prologue(p: object) -> bool:
@@ -53,7 +54,8 @@ def build_release(*, version, quote, prologue, table, poster, at_ms: int,
     return {"released_at": at_ms, "withdrawn_at": None, "version": version, "table": table,
             "language": language if isinstance(language, str) and LANG_RE.match(language) else None,
             "quote": quote, "prologue": _public_prologue(prologue),
-            "poster": dict(poster) if isinstance(poster, Mapping) else None,
+            "poster": ({k: poster[k] for k in POSTER_KEYS if k in poster}
+                       if isinstance(poster, Mapping) else None),
             "graph": public_graph(graph)}
 
 
