@@ -62,11 +62,23 @@ def run():
             pytest.skip(f"chromium unavailable: {exc}")
         context = browser.new_context()
         page = context.new_page()
+        # Bounded waits: a lost completion must fail a test, not hang the run.
+        page.set_default_timeout(20000)
         page.goto(f"{base}/harness/offline_harness.html")
         page.wait_for_function("window.harnessReady === true")
         yield page, context, seen
         browser.close()
     server.stop()
+
+
+def stop_bounded(page, limit_ms=20000):
+    """harness.stop(), but a stop() that never resolves fails instead of hanging."""
+    page.evaluate(
+        "limit => Promise.race([harness.stop(), new Promise((_, reject) =>"
+        " setTimeout(() => reject(new Error('stop() did not resolve')), limit))])"
+        ".then(() => null)",
+        limit_ms,
+    )
 
 
 def wait_until(predicate, timeout_s=10.0):
@@ -99,7 +111,7 @@ def test_after_reconnect_the_late_chunks_arrive_in_order(run):
     page, context, seen = run
     live_three_then_offline_three(page, context, seen)
     context.set_offline(False)
-    page.evaluate("harness.stop()")
+    stop_bounded(page)
     assert seen["complete"] == [("c-1", 6, [3, 4, 5])]
 
 
@@ -107,7 +119,7 @@ def test_indexeddb_is_empty_after_the_upload(run):
     page, context, seen = run
     live_three_then_offline_three(page, context, seen)
     context.set_offline(False)
-    page.evaluate("harness.stop()")
+    stop_bounded(page)
     assert page.evaluate("harness.records()") == 0
 
 
@@ -124,7 +136,7 @@ def test_a_live_only_recording_completes_without_late_chunks(run):
     page, _, seen = run
     page.evaluate("harness.start('c-1')")
     page.evaluate("harness.push(2)")
-    page.evaluate("harness.stop()")
+    stop_bounded(page)
     assert (seen["complete"], page.evaluate("harness.records()")) == ([("c-1", 2, [])], 0)
 
 
