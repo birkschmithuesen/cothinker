@@ -5106,4 +5106,573 @@ git commit -s -m "feat(room-display): quote-wall layout with poster carousel and
 
 Mutants killed: a deactivated poster stays in the carousel -> `test_a_deactivated_poster_leaves_the_wall`; new poster appended at the back -> `test_the_newest_poster_is_shown_first`; no rotation -> `test_posters_rotate`; ticker not rendered -> `test_the_ticker_shows_the_current_contribution`; paused not shown -> `test_a_paused_station_is_shown`; wall shown in the meeting layout or meeting layout handling `quote_wall` -> `test_the_meeting_layout_is_unchanged`; colour or size literal -> `test_the_wall_css_uses_tokens_only`.
 
+---
+
+## Chain S — station reference page
+
+Branch `380-quote-wall-s-station-page`. PR body `Part of #380`; names the
+reference page as one possible station page: "an external page author wires
+their own page to the same contract (README of `surfaces/quote_wall/`)".
+Depends on D (`offline-buffer.js`) and H (models, fixture scenario).
+
+Interfaces (S:Q10, S§4.2, S§4.8, S§4.11): page `station.html?api=<base>/[&capture=<path>/]`,
+served by the host at `/pages/station/station.html` (F); capture worklet
+from `<capture>` (default `../capture/`, i.e. `/pages/capture/`, F serves the
+four reused files); posts the contract's `ChooseAction` / `EditAction` /
+`TapAction` to `POST <api>station/actions`; renders
+`StageStateSnapshot.quote_wall.station` from `/snapshot` and every
+`quote_wall` intent on `/events`. DOM hooks for tests (and F's e2e):
+`html[data-phase]`, `html[data-net="online"|"offline"|"uploading"|"sent"|"failed"]`,
+`#questions button[data-option]`, `#crew`, `#keyboard button[data-key]`,
+`#crew-ok`, `#record`, `#poster blockquote`, `#net`, `#paused`.
+Test seam: `window.__stationOpenMic(onPcm) -> Promise<{stop()}>` replaces the
+microphone when defined (set only by tests through `add_init_script`).
+
+### Task S0: rebase and verify
+
+- [ ] **Step 1:** `git fetch origin` then `git rebase origin/main`.
+- [ ] **Step 2:** Verify: D and H are merged (`surfaces/quote_wall/static/offline-buffer.js` exports `createStationAudio` and `resumePending`; `load_scenario("quote_wall")` works); `surfaces/inscribe_workshop/static/audio-worklet.js` still registers `"table-capture"` and posts `{kind: "pcm", buf}` (`:50-55`), importing only `./vad.js`, `./gain-calibration.js`, `./pcm.js`. If `surfaces/quote_wall/__init__.py` or `static/tokens.css` exist they match the hotspot rules. On a mismatch: `FRAGE` in the PR.
+
+### Task S1: the station page
+
+**Files:**
+- Create: `surfaces/quote_wall/static/station.html`, `station.js`, `station.css`, `station-texts.js`, `keyboard.js`, `surfaces/quote_wall/README.md`; generate `surfaces/quote_wall/static/tokens.css` (hotspot); `surfaces/quote_wall/__init__.py` (hotspot content, if not on main)
+- Test: `surfaces/quote_wall/tests/test_station_chromium.py`
+
+**Interfaces:**
+- Consumes: `createStationAudio`, `resumePending` (D); `StationState` (H); the action models of `surfaces/contract/models.py`.
+- Produces: the page and DOM hooks of the chain header; `createKeyboard(container, { onKey, labels })` in `keyboard.js`.
+
+- [ ] **Step 1: Generate the tokens file**
+
+Run: `python -m surfaces.design.build --out-dir surfaces/quote_wall/static`
+Expected: `surfaces/quote_wall/static/tokens.css` exists, starts with the generated marker, and (if C landed first) is unchanged (`git status` shows no diff for it).
+
+- [ ] **Step 2: Write the failing Chromium test**
+
+```python
+# surfaces/quote_wall/tests/test_station_chromium.py
+# CoThinker — the station reference page in headless Chromium (issue #380)
+"""python3 -m pytest -q surfaces/quote_wall/tests/test_station_chromium.py
+
+The page runs against the contract's fixture mode (chain H's models) on one
+origin, as the host serves it (`/pages/station/`). Actions are captured by
+Playwright route interception; the microphone is replaced by the page's test
+seam `window.__stationOpenMic`."""
+from __future__ import annotations
+
+import re
+import time
+from pathlib import Path
+
+import pytest
+from fastapi.staticfiles import StaticFiles
+
+from surfaces.contract.app import create_app
+from surfaces.contract.check import _ServerThread
+from surfaces.contract.fixtures import Frame
+from surfaces.contract.fixtures.quote_wall import build_frames
+from surfaces.contract.player import ScenarioPlayer
+from surfaces.contract.quote_wall import QuoteWallIntent
+
+STATIC = Path(__file__).resolve().parents[1] / "static"
+FORBIDDEN = re.compile(
+    r"#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(|font-family:\s*(?!var\()"
+    r"|(?<![\w.-])(?!1px\b)\d*\.?\d+(?:px|rem|em|pt|vh|vw)\b")
+FAKE_MIC = """
+window.__stationOpenMic = async (onPcm) => {
+  const timer = setInterval(() => onPcm(new Uint8Array(3200).buffer), 100);
+  return { stop() { clearInterval(timer); } };
+};
+"""
+
+_frames = build_frames()
+IDLE = _frames[0].snapshot.quote_wall.station
+NAME = IDLE.model_copy(update={"phase": "name", "question_id": "q1"})
+SPEAK = NAME.model_copy(update={"phase": "speak", "crew": "BLUE"})
+POSTER = _frames[2].snapshot.quote_wall.station
+
+
+def literals(css: str) -> list[str]:
+    return [m.group(0) for m in FORBIDDEN.finditer(re.sub(r"/\*.*?\*/", "", css, flags=re.S))]
+
+
+def frames_with(*stations, delays=None):
+    base = _frames[0].snapshot
+    out = []
+    for i, station in enumerate(stations):
+        qw = base.quote_wall.model_copy(update={"station": station})
+        out.append(Frame(delay_s=delays[i] if delays else 0.0, snapshot=base.model_copy(update={"quote_wall": qw}),
+                         view_intents=[QuoteWallIntent(**qw.model_dump())]))
+    return out
+
+
+@pytest.fixture
+def station():
+    sync_api = pytest.importorskip("playwright.sync_api")
+    servers = []
+    with sync_api.sync_playwright() as p:
+        try:
+            browser = p.chromium.launch(headless=True)
+        except Exception as exc:  # noqa: BLE001
+            pytest.skip(f"chromium unavailable: {exc}")
+
+        def open_page(frames):
+            app = create_app(ScenarioPlayer(frames, frames[0].snapshot))
+            app.mount("/pages/station", StaticFiles(directory=STATIC), name="station")
+            server = _ServerThread(app)
+            servers.append(server)
+            base = server.start()
+            page = browser.new_page()
+            page.add_init_script(FAKE_MIC)
+            posted = []
+
+            def capture(route):
+                posted.append(route.request.post_data_json)
+                route.fulfill(status=202, json={"accepted": True})
+
+            page.route("**/station/actions", capture)
+            page.goto(f"{base}/pages/station/station.html?api=/")
+            page.wait_for_selector("html[data-phase]")
+            return page, posted
+
+        yield open_page
+        browser.close()
+    for server in servers:
+        server.stop()
+
+
+def wait_posted(posted, timeout_s=5.0):
+    end = time.monotonic() + timeout_s
+    while not posted and time.monotonic() < end:
+        time.sleep(0.05)
+    return posted
+
+
+def test_choose_shows_one_button_per_question(station):
+    page, _ = station(frames_with(IDLE))
+    assert page.eval_on_selector_all("#questions button", "bs => bs.map(b => b.dataset.option)") == ["q1", "q2", "q3"]
+
+
+def test_tapping_a_question_posts_a_choose_action(station):
+    page, posted = station(frames_with(IDLE))
+    page.click('#questions button[data-option="q2"]')
+    assert wait_posted(posted) == [{"kind": "choose", "intent_id": "station:question", "option": "q2"}]
+
+
+def test_the_keyboard_types_into_the_crew_field(station):
+    page, _ = station(frames_with(NAME))
+    for key in "BLUE":
+        page.click(f'#keyboard button[data-key="{key}"]')
+    assert page.input_value("#crew") == "BLUE"
+
+
+def test_the_crew_field_stops_at_the_limit(station):
+    page, _ = station(frames_with(NAME))
+    for _ in range(30):
+        page.click('#keyboard button[data-key="A"]')
+    assert len(page.input_value("#crew")) == 24
+
+
+def test_ok_posts_the_crew_name(station):
+    page, posted = station(frames_with(NAME))
+    for key in "BLUE":
+        page.click(f'#keyboard button[data-key="{key}"]')
+    page.click("#crew-ok")
+    assert wait_posted(posted) == [{"kind": "edit", "intent_id": "station:crew", "text": "BLUE"}]
+
+
+def test_start_posts_a_record_tap(station):
+    page, posted = station(frames_with(SPEAK))
+    page.click("#record")
+    assert wait_posted(posted) == [{"kind": "tap", "intent_id": "station:record", "target": "record",
+                                    "payload": {"op": "start"}}]
+
+
+def test_an_unreachable_audio_socket_shows_offline_will_be_sent_later(station):
+    recording = SPEAK.model_copy(update={"recording": True, "contribution_id": "c-1765280300000-2",
+                                         "started_at": time.time() + 4.0})
+    page, _ = station(frames_with(SPEAK, recording, delays=[0.0, 4.0]))
+    page.click("#record")
+    page.wait_for_selector('html[data-net="offline"]', state="attached", timeout=15000)
+    assert page.inner_text("#net") == "Offline: your recording is kept and sent later."
+
+
+def test_the_poster_shows_the_quote(station):
+    page, _ = station(frames_with(POSTER))
+    assert page.inner_text("#poster blockquote") == "The lake should stay open for everyone."
+
+
+def test_a_paused_station_shows_paused_and_disables_start(station):
+    page, _ = station(frames_with(SPEAK.model_copy(update={"paused": True, "paused_reason": "quota"})))
+    assert (page.is_visible("#paused"), page.is_disabled("#record")) == (True, True)
+
+
+def test_station_css_uses_tokens_only():
+    assert literals((STATIC / "station.css").read_text(encoding="utf-8")) == []
+```
+
+- [ ] **Step 3: Run to see it fail**
+
+Run: `python3 -m pytest -q surfaces/quote_wall/tests/test_station_chromium.py`
+Expected: `test_station_css_uses_tokens_only` FAILS (`FileNotFoundError`); the browser tests fail (404 for `station.html`, timeout on `html[data-phase]`) or skip without Chromium.
+
+- [ ] **Step 4: Implement**
+
+```js
+// # surfaces/quote_wall/static/station-texts.js
+// Every string of the station reference page (issue #380). A deployment that wants
+// other words replaces this file or builds its own page against the same contract.
+export const TEXT = {
+  title: "Quote station",
+  choose: "Choose a question",
+  name: "Your crew name",
+  nameHint: (max) => `1 to ${max} characters`,
+  ok: "OK",
+  space: "Space",
+  backspace: "Delete",
+  speak: "Speak about your question",
+  start: "Start",
+  stop: "Stop",
+  posterPending: "Picking your quote …",
+  noQuote: "No sentence fit on a poster this time. Thank you for speaking!",
+  next: "Next",
+  thanks: "Thank you! Your quote goes on the wall.",
+  paused: { quota: "The station is paused.", closed: "The station is closed." },
+  net: {
+    online: "", sent: "", offline: "Offline: your recording is kept and sent later.",
+    uploading: "Sending your recording …", failed: "Your recording could not be sent.",
+  },
+  unreachable: "The station cannot reach the server.",
+};
+```
+
+```js
+// # surfaces/quote_wall/static/keyboard.js
+// On-screen keyboard for the kiosk station (issue #380, block 2): no system keyboard,
+// one button per key. Calls onKey(<character>) or onKey("Backspace").
+const ROWS = ["1234567890", "QWERTYUIOP", "ASDFGHJKL-", "ZXCVBNM"];
+
+export function createKeyboard(container, { onKey, labels }) {
+  const rows = ROWS.map((row) => [...row]);
+  rows.push([" ", "Backspace"]);
+  container.replaceChildren(...rows.map((row) => {
+    const line = document.createElement("div");
+    line.className = "key-row";
+    for (const key of row) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.key = key;
+      button.textContent = key === " " ? labels.space : key === "Backspace" ? labels.backspace : key;
+      button.addEventListener("click", () => onKey(key));
+      line.append(button);
+    }
+    return line;
+  }));
+}
+```
+
+```html
+<!-- # surfaces/quote_wall/static/station.html -->
+<!DOCTYPE html>
+<!--
+  CoThinker quote station, reference page (issue #380). Talks only to the
+  documented contract: GET /snapshot, GET /events, POST /station/actions,
+  WS /station/audio and the upload routes (surfaces/quote_wall/README.md).
+-->
+<html lang="en" data-theme="display" data-net="online">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quote station</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="station.css">
+  <script type="module" src="station.js"></script>
+</head>
+<body>
+  <main id="station">
+    <section data-phase="choose" hidden><h1 data-text="choose"></h1><div id="questions" class="questions"></div></section>
+    <section data-phase="name" hidden>
+      <h1 data-text="name"></h1>
+      <p class="question" data-question></p>
+      <div class="crew-line"><input id="crew" readonly inputmode="none" autocomplete="off"><span id="crew-count" class="hint"></span></div>
+      <div id="keyboard" class="keyboard"></div>
+      <button id="crew-ok" type="button" class="primary" data-text="ok"></button>
+    </section>
+    <section data-phase="speak" hidden>
+      <h1 data-text="speak"></h1>
+      <p class="question" data-question></p>
+      <p id="countdown" class="countdown"></p>
+      <button id="record" type="button" class="primary"></button>
+    </section>
+    <section data-phase="poster" hidden>
+      <figure id="poster" class="poster"><blockquote></blockquote><figcaption></figcaption></figure>
+      <p id="poster-status" class="hint"></p>
+      <button id="next-poster" type="button" data-text="next"></button>
+    </section>
+    <section data-phase="done" hidden>
+      <h1 data-text="thanks"></h1>
+      <button id="next-done" type="button" data-text="next"></button>
+    </section>
+    <p id="net" class="net" role="status"></p>
+    <div id="paused" class="paused" hidden><p id="paused-text"></p></div>
+  </main>
+</body>
+</html>
+```
+
+```js
+// # surfaces/quote_wall/static/station.js
+// The quote station's reference page (issue #380, blocks 2-4). State comes only from
+// the snapshot's `quote_wall.station` (surfaces/contract/quote_wall.py) and its push;
+// taps go to POST <api>station/actions; audio goes through offline-buffer.js.
+import { TEXT } from "./station-texts.js";
+import { createKeyboard } from "./keyboard.js";
+import { createStationAudio, resumePending } from "./offline-buffer.js";
+
+const params = new URLSearchParams(location.search);
+const api = params.get("api") || "/";
+const capture = params.get("capture") || "../capture/";
+const $ = (id) => document.getElementById(id);
+const root = document.documentElement;
+
+let station = null;
+let mic = null;
+let pcmBeforeId = [];
+let audio = null;
+let audioFor = null;
+
+async function act(body) {
+  try {
+    await fetch(`${api}station/actions`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  } catch (err) {
+    $("net").textContent = TEXT.unreachable;
+  }
+}
+
+function setNet(state) {
+  root.dataset.net = state;
+  $("net").textContent = TEXT.net[state] || "";
+}
+
+async function openMic(onPcm) {
+  if (window.__stationOpenMic) return window.__stationOpenMic(onPcm);   // test seam
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: {
+    channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  const ctx = new AudioContext();
+  await ctx.audioWorklet.addModule(`${capture}audio-worklet.js`);
+  const node = new AudioWorkletNode(ctx, "table-capture", { numberOfInputs: 1, numberOfOutputs: 0 });
+  node.port.onmessage = (e) => { if (e.data && e.data.kind === "pcm") onPcm(e.data.buf); };
+  ctx.createMediaStreamSource(stream).connect(node);
+  await ctx.resume();
+  return { stop() { stream.getTracks().forEach((t) => t.stop()); ctx.close(); } };
+}
+
+function onPcm(buf) {
+  if (audio) audio.pushPcm(buf); else pcmBeforeId.push(buf);
+}
+
+async function startRecording() {
+  pcmBeforeId = [];
+  act({ kind: "tap", intent_id: "station:record", target: "record", payload: { op: "start" } });
+  mic = await openMic(onPcm);
+}
+
+function attachAudio(cid) {
+  audioFor = cid;
+  audio = createStationAudio({ baseUrl: api, contributionId: cid, onState: setNet });
+  for (const buf of pcmBeforeId) audio.pushPcm(buf);
+  pcmBeforeId = [];
+}
+
+function endRecording() {
+  if (mic) mic.stop();
+  mic = null;
+  if (audio) audio.stop();
+  audio = null;
+}
+
+function renderQuestions(st) {
+  $("questions").replaceChildren(...st.questions.map((q) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.option = q.id;
+    button.textContent = q.text;
+    button.addEventListener("click", () => act({ kind: "choose", intent_id: "station:question", option: q.id }));
+    return button;
+  }));
+}
+
+function renderPoster(st) {
+  const fig = $("poster");
+  fig.hidden = st.poster_state !== "ready";
+  if (st.poster) {
+    fig.querySelector("blockquote").textContent = st.poster.quote;
+    fig.querySelector("figcaption").textContent = `${st.poster.crew} · ${st.poster.question}`;
+  }
+  $("poster-status").textContent = st.poster_state === "pending" ? TEXT.posterPending
+    : st.poster_state === "no_quote" ? TEXT.noQuote : "";
+}
+
+function render(st) {
+  if (!st) return;
+  const entered = !station || station.phase !== st.phase;
+  station = st;
+  root.dataset.phase = st.phase;
+  for (const section of document.querySelectorAll("section[data-phase]")) section.hidden = section.dataset.phase !== st.phase;
+  const question = st.questions.find((q) => q.id === st.question_id);
+  for (const el of document.querySelectorAll("[data-question]")) el.textContent = question ? question.text : "";
+  $("paused").hidden = !st.paused;
+  $("paused-text").textContent = st.paused ? TEXT.paused[st.paused_reason] : "";
+  if (st.phase === "choose") renderQuestions(st);
+  if (st.phase === "name") {
+    $("crew").maxLength = st.crew_max_chars;
+    if (entered) $("crew").value = "";
+    $("crew-count").textContent = TEXT.nameHint(st.crew_max_chars);
+  }
+  $("record").textContent = st.recording ? TEXT.stop : TEXT.start;
+  $("record").disabled = st.paused && !st.recording;
+  if (st.phase === "poster") renderPoster(st);
+  if (st.recording && st.contribution_id && audioFor !== st.contribution_id && mic) attachAudio(st.contribution_id);
+  if (!st.recording && (mic || audio)) endRecording();
+}
+
+function onKey(key) {
+  const input = $("crew");
+  if (key === "Backspace") input.value = input.value.slice(0, -1);
+  else if (input.value.length < input.maxLength) input.value += key;
+}
+
+async function refresh() {
+  try {
+    const response = await fetch(`${api}snapshot`);
+    const snapshot = await response.json();
+    render(snapshot.quote_wall && snapshot.quote_wall.station);
+  } catch (err) {
+    $("net").textContent = TEXT.unreachable;
+  }
+}
+
+function tickCountdown() {
+  if (!station || !station.recording || station.started_at == null) { $("countdown").textContent = ""; return; }
+  const left = Math.max(0, Math.round(station.speak_s - (Date.now() / 1000 - station.started_at)));
+  $("countdown").textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+}
+
+document.title = TEXT.title;
+for (const el of document.querySelectorAll("[data-text]")) el.textContent = TEXT[el.dataset.text];
+createKeyboard($("keyboard"), { onKey, labels: { space: TEXT.space, backspace: TEXT.backspace } });
+$("crew-ok").addEventListener("click", () => act({ kind: "edit", intent_id: "station:crew", text: $("crew").value }));
+$("record").addEventListener("click", () => {
+  if (station && station.recording) act({ kind: "tap", intent_id: "station:record", target: "record", payload: { op: "stop" } });
+  else startRecording();
+});
+for (const id of ["next-poster", "next-done"]) {
+  $(id).addEventListener("click", () => act({ kind: "tap", intent_id: "station:next", target: "next", payload: {} }));
+}
+const events = new EventSource(`${api}events`);
+events.addEventListener("open", refresh);
+events.addEventListener("view-intent", (event) => {
+  const intent = JSON.parse(event.data);
+  if (intent.kind === "quote_wall") render(intent.station);
+});
+setInterval(tickCountdown, 250);
+resumePending({ baseUrl: api, onState: setNet }).catch(() => {});
+refresh();
+```
+
+```css
+/* # surfaces/quote_wall/static/station.css */
+/* Quote station reference page (issue #380): every value from tokens.css (ADR 0023). */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--ct-surface); color: var(--ct-ink); font-family: var(--ct-font-sans);
+  font-size: var(--ct-display-side);
+}
+main { height: 100%; padding: var(--ct-space-48); display: flex; flex-direction: column; gap: var(--ct-space-32); }
+section { display: flex; flex-direction: column; gap: var(--ct-space-32); flex: 1; }
+[hidden] { display: none !important; }
+h1 { margin: 0; font-size: var(--ct-display-agenda); font-weight: 400; }
+.question { margin: 0; color: var(--ct-accent); font-size: var(--ct-display-agenda); }
+.questions { display: grid; gap: var(--ct-space-24); }
+button {
+  font: inherit; color: var(--ct-ink); background: var(--ct-sheet); border: 1px solid var(--ct-rule);
+  border-radius: var(--ct-radius-16); padding: var(--ct-space-24); cursor: pointer;
+}
+button.primary { border-color: var(--ct-accent); color: var(--ct-accent); }
+button:disabled { color: var(--ct-muted); border-color: var(--ct-rule); cursor: default; }
+.crew-line { display: flex; gap: var(--ct-space-16); align-items: baseline; }
+#crew {
+  font: inherit; flex: 1; background: var(--ct-sheet); color: var(--ct-ink);
+  border: 1px solid var(--ct-accent); border-radius: var(--ct-radius-8); padding: var(--ct-space-16);
+}
+.keyboard { display: flex; flex-direction: column; gap: var(--ct-space-8); }
+.key-row { display: flex; gap: var(--ct-space-8); justify-content: center; }
+.key-row button { min-width: var(--ct-space-64); padding: var(--ct-space-16); }
+.hint, .net { margin: 0; color: var(--ct-muted); font-size: var(--ct-display-note); }
+[data-net="offline"] .net, [data-net="failed"] .net { color: var(--ct-warn); }
+.countdown { margin: 0; font-family: var(--ct-font-mono); font-size: var(--ct-display-value); }
+.poster { margin: 0; background: var(--ct-sheet); border: 1px solid var(--ct-rule); border-radius: var(--ct-radius-16); padding: var(--ct-space-48); }
+.poster blockquote { margin: 0 0 var(--ct-space-24); font-size: var(--ct-display-main); }
+.poster figcaption { color: var(--ct-muted); font-size: var(--ct-display-note); }
+.paused {
+  position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: var(--ct-surface); color: var(--ct-warn); font-size: var(--ct-display-agenda);
+}
+```
+
+```markdown
+# surfaces/quote_wall/README.md
+# quote_wall
+
+## What it does
+
+The quote wall's network pieces and reference pages (issue #380): the public quote feed, the password-protected curation page, the late-upload routes for audio buffered offline, the browser offline buffer, and the station reference page. The host (`gateway/quote_wall_host.py`) mounts them; the room display shows the wall (`surfaces/room_display`, `?layout=quote-wall`).
+
+## API / entry points
+
+- `feed.py`: `GET /feed/v1/quotes` (public JSON, CORS from config).
+- `curation.py`: `/curation/` page and `/curation/api/*` (Bearer password).
+- `upload.py`, `chunks.py`, `late.py`: `/station/health`, `PUT /station/contributions/{cid}/chunks/{seq}`, `POST /station/contributions/{cid}/complete`; late transcription through the configured STT seam.
+- `static/offline-buffer.js`: `createStationAudio`, `countRecords`, `resumePending` (self-contained ES module).
+- `static/station.html`: the reference station page.
+
+### Building your own station page
+
+A page needs only the contract: read `GET /snapshot` (`quote_wall.station`, model `StationState` in `surfaces/contract/quote_wall.py`) and listen to `GET /events` for `quote_wall` intents; send `POST /station/actions` with `ChooseAction` (`station:question`), `EditAction` (`station:crew`), `TapAction` (`station:record` with `{"op": "start"|"stop"}`, `station:next`). When the state shows `recording: true` with a `contribution_id`, create `createStationAudio({ baseUrl, contributionId })` from `static/offline-buffer.js`, feed it s16le mono 16 kHz PCM with `pushPcm`, and call `stop()` when the state ends the recording. The module keeps recording through a network drop and uploads afterwards; call `resumePending({ baseUrl })` once on page load. Try everything without a host: `python -m surfaces.contract --fixtures quote_wall`.
+
+## Governing ADR
+
+[0019](../../docs/adr/0019-surface-contract-for-external-designers.md) (surface contract), [0023](../../docs/adr/0023-design-tokens.md) (design tokens), [0017](../../docs/adr/0017-network-seams-fastapi-blocks-in-process.md) (network seams on FastAPI)
+
+## Run its tests
+
+```bash
+python3 -m pytest -q surfaces/quote_wall/tests
+```
+
+## Start here
+
+`surfaces/quote_wall/static/station.js`
+```
+
+- [ ] **Step 5: Run to see it pass**
+
+Run: `python3 -m pytest -q surfaces/quote_wall/tests/test_station_chromium.py surfaces/design/tests/test_no_hardcoded_colors.py`
+Expected: no `failed` (`10 passed` with Chromium).
+
+- [ ] **Step 6: Full suite, commit**
+
+Run: `python3 -m pytest -q`
+Expected: no `failed`.
+
+```bash
+git add surfaces/quote_wall/__init__.py surfaces/quote_wall/README.md surfaces/quote_wall/static/station.html surfaces/quote_wall/static/station.js surfaces/quote_wall/static/station.css surfaces/quote_wall/static/station-texts.js surfaces/quote_wall/static/keyboard.js surfaces/quote_wall/static/tokens.css surfaces/quote_wall/tests/test_station_chromium.py
+git commit -s -m "feat(station-page): reference station page with on-screen keyboard and offline notice"
+```
+
+Mutants killed: a wrong action shape (the host would answer 422) -> `test_tapping_a_question_posts_a_choose_action`, `test_ok_posts_the_crew_name`, `test_start_posts_a_record_tap`; the crew field longer than the limit -> `test_the_crew_field_stops_at_the_limit`; offline state not shown to the group -> `test_an_unreachable_audio_socket_shows_offline_will_be_sent_later`; start allowed while paused -> `test_a_paused_station_shows_paused_and_disables_start`; poster not rendered -> `test_the_poster_shows_the_quote`; colour or size literal -> `test_station_css_uses_tokens_only`.
+
 <!-- PLAN-CONTINUES -->
