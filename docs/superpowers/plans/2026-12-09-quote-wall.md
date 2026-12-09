@@ -1794,7 +1794,7 @@ import threading
 from pathlib import Path
 from typing import Callable
 
-BYTES_PER_S = 32000          # s16le mono 16 kHz, as shared/speechmatics.py
+BYTES_PER_S = 32000          # s16le mono 16 kHz, as the in-process STT engine
 FILE_VERSION = 1
 
 
@@ -4670,9 +4670,9 @@ class QuotePoster(BaseModel):
 
 class QuoteWallSnapshot(BaseModel):
     station: StationState | None = Field(default=None, description="The station; `None` before the host started it.")
-    ticker: list[TickerLine] = Field(default_factory=list, max_length=TICKER_MAX,
+    ticker: list[TickerLine] = Field(default=[], max_length=TICKER_MAX,   # pydantic copies list defaults
                                      description="Finals of the current contribution, oldest first.")
-    posters: list[QuotePoster] = Field(default_factory=list, max_length=POSTERS_MAX,
+    posters: list[QuotePoster] = Field(default=[], max_length=POSTERS_MAX,
                                        description="Active quotes, newest first.")
 
 
@@ -5686,7 +5686,7 @@ R1 and R3 results. Depends on A, B, C, D, E, H, W, S (all merged).
 Interfaces (S§4.11, S§4.12): `gateway.quote_wall_config` (`QuoteWallConfig`,
 `QuoteWallConfigError`, `from_instance`, `check`, `curation_password`);
 `gateway.quote_wall_fixture_engine` (`FixtureEngine`, `load_sentences`,
-`fixture_factory`); `gateway.quote_wall_host` (`create_host_app`,
+`fixture_engine_for`); `gateway.quote_wall_host` (`create_host_app`,
 `QuoteWallHost`, `QuoteWallPlayer`, `MissingSttKey`, `main`);
 `gateway.block_host_wiring.default_llm_for("quote-pick")`; template
 `templates/quote-wall/`; example instance `instances/example-quote-wall/`;
@@ -5989,7 +5989,7 @@ Mutants killed: password value accepted in the file -> `test_a_password_value_in
 
 **Interfaces:**
 - Consumes: `shared.speechmatics.SttEvent`, `BYTES_PER_S`; the engine surface `shared/stt_inprocess.py:24-27`.
-- Produces: `load_sentences(paths) -> list[str]`; `FixtureEngine(sentences, *, words_per_s=2.5)`; `fixture_factory(sentences, *, words_per_s=2.5) -> Callable[[speakers], FixtureEngine]` for `open_stt(..., engine_factory=)`.
+- Produces: `load_sentences(paths) -> list[str]`; `FixtureEngine(sentences, *, words_per_s=2.5)`; `fixture_engine_for(sentences, *, words_per_s=2.5) -> Callable[[speakers], FixtureEngine]` for the engine seam of `open_stt` (its existing keyword argument, `shared/stt.py:263`).
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -6003,7 +6003,7 @@ import asyncio
 
 import pytest
 
-from gateway.quote_wall_fixture_engine import FixtureEngine, fixture_factory, load_sentences
+from gateway.quote_wall_fixture_engine import FixtureEngine, fixture_engine_for, load_sentences
 from shared.stt import SttConfig, open_stt
 from surfaces.quote_wall.late import transcribe_late
 
@@ -6048,7 +6048,7 @@ def test_an_empty_reference_is_an_error(tmp_path):
 
 def test_the_engine_works_through_the_real_seam():
     session = lambda: open_stt(SttConfig(transport="inprocess", url="", language="en"),  # noqa: E731
-                               engine_factory=fixture_factory([FIVE, SECOND]))
+                               engine_factory=fixture_engine_for([FIVE, SECOND]))
     assert transcribe_late([ONE_S] * 4, session, pace=0) == [FIVE, SECOND]
 ```
 
@@ -6125,8 +6125,8 @@ class FixtureEngine:
         await self._q.put(None)
 
 
-def fixture_factory(sentences: Sequence[str], *, words_per_s: float = 2.5) -> Callable:
-    """`engine_factory(speakers)` for `shared.stt.open_stt`: a fresh engine per session."""
+def fixture_engine_for(sentences: Sequence[str], *, words_per_s: float = 2.5) -> Callable:
+    """The engine seam of `shared.stt.open_stt` (a callable of `speakers`): a fresh engine per session."""
     def make(speakers):
         return FixtureEngine(sentences, words_per_s=words_per_s)
     return make
@@ -6516,4 +6516,1217 @@ git commit -s -m "feat(quote-wall-template): station phases with quote-station, 
 
 Mutants killed: a block not active in a phase (the station freezes there) -> `test_every_block_is_active_in_every_phase`; release left in tables mode (nothing published) -> `test_a_station_run_publishes_the_picked_quote`; instance override ignored -> `test_an_instance_overrides_the_questions`.
 
-<!-- PLAN-CONTINUES -->
+### Task F5: the host
+
+**Files:**
+- Create: `gateway/quote_wall_host.py`, `tests/quote_wall_harness.py` (shared test helpers, not a test file)
+- Test: `tests/test_quote_wall_host.py`, `tests/test_quote_wall_quota.py`, `tests/test_quote_wall_retention.py`
+
+**Interfaces:**
+- Consumes: everything F0 Step 2 imports; F1-F4.
+- Produces: `create_host_app(cfg, *, data_dir, stt_engine, llm_for=default_llm_for, clock=time.time, today=None) -> FastAPI` (`stt_engine` is passed to `open_stt`'s engine seam; raises `MissingSttKey` when `stt_engine` is None and the in-process engine's key variable is unset); `app.state.host` is the `QuoteWallHost`; CLI `main(argv) -> int` (`serve` exit 2 without key and without `--fixture-engine`; `check` exit 0/1); routes of S§4.11.
+
+Mechanisms (each named in S and tested below):
+- **Wall push (Q16, D5):** every `station:state` and `release:item:*` intent the runtime emits calls `push()`, which rebuilds `QuoteWallSnapshot` from the store and the station state, sets the contract player's snapshot and publishes a full `QuoteWallIntent` on `/events`, inside the same request that caused it. Curation therefore removes a poster from `/snapshot`, `/events` and the feed before its HTTP answer returns.
+- **One lock for block calls:** `runtime.act`, `runtime.tick` and host dispatches run under one `RLock`, because `SessionRuntime.dispatch` takes no lock (`shared/session_runtime.py:20-24`). Calls that may wait on it from the event loop go through `asyncio.to_thread`, so a slow model call never stalls the WebSocket acks or SSE.
+- **Contribution lifecycle (Q19-Q21):** `recording start` output -> `sink.open(cid)` + live STT session + reader thread (finals -> ticker); WebSocket frames -> `sink.live` (quota) -> `send_pcm`; `complete` -> `contribution_closed` to the station, then a worker thread: flush + close the live session, `transcribe_late` over the uploaded chunks, store the contribution, dispatch `contribution_ready`.
+- **Quota (Q22, D8):** every new chunk (live or uploaded) adds its seconds; a state change dispatches `quota` to the station; the 80 % callback writes trace `quota_warning` (`duration_s` used, `count` budget) once and publishes a `StatusIntent` (`id="quota:warning"`, severity `warning`) on `/events`; `station:record start` at 100 % is `409 paused`.
+- **Retention (Q23):** `retention_loop` in the lifespan; on purge the host closes for good: an empty store schema again (feed and curation answer empty lists), station `paused`/`closed`, every action/upload/frame refused.
+
+- [ ] **Step 1: Write the shared test helpers and the failing tests**
+
+```python
+# tests/quote_wall_harness.py
+# CoThinker — shared helpers for the quote-wall host tests (issue #380); not a test file
+from __future__ import annotations
+
+import struct
+import time
+from dataclasses import replace
+from datetime import date
+from pathlib import Path
+
+from gateway.quote_wall_config import from_instance
+from gateway.quote_wall_fixture_engine import fixture_engine_for
+from gateway.quote_wall_host import create_host_app
+from shared.instance import load
+
+REPO = Path(__file__).resolve().parents[1]
+EXAMPLE = REPO / "instances" / "example-quote-wall"
+PASSWORD = "correct horse"
+AUTH = {"Authorization": f"Bearer {PASSWORD}"}
+OCTET = {"Content-Type": "application/octet-stream"}
+FIVE = "One two three four five."
+ONE_S = bytes(32000)
+BEFORE = date(2030, 6, 29)
+DAY = date(2030, 6, 30)
+
+
+def make_app(tmp_path, monkeypatch, *, password=PASSWORD, quota_hours=None, today=BEFORE, late_pace=0.0,
+             sentences=(FIVE,) * 40, data_dir=None):
+    cfg = from_instance(load(EXAMPLE))
+    cfg = replace(cfg, late_pace=late_pace, quota_hours=quota_hours or cfg.quota_hours)
+    if password is None:
+        monkeypatch.delenv(cfg.curation_password_env, raising=False)
+    else:
+        monkeypatch.setenv(cfg.curation_password_env, password)
+    return create_host_app(cfg, data_dir=data_dir or tmp_path / "data",
+                           stt_engine=fixture_engine_for(list(sentences)), llm_for=lambda block_id: None,
+                           today=lambda: today)
+
+
+def frame(seq: int, pcm: bytes = ONE_S) -> bytes:
+    return struct.pack(">I", seq) + pcm
+
+
+def act(client, body):
+    return client.post("/station/actions", json=body)
+
+
+def start(client, crew="Blue Herons") -> str:
+    act(client, {"kind": "choose", "intent_id": "station:question", "option": "q1"})
+    act(client, {"kind": "edit", "intent_id": "station:crew", "text": crew})
+    assert act(client, {"kind": "tap", "intent_id": "station:record", "target": "record",
+                        "payload": {"op": "start"}}).status_code == 202
+    return wall(client)["station"]["contribution_id"]
+
+
+def stream(client, cid, n, first=0):
+    with client.websocket_connect(f"/station/audio?contribution={cid}") as ws:
+        for seq in range(first, first + n):
+            ws.send_bytes(frame(seq))
+            assert ws.receive_json() == {"type": "ack", "seq": seq}
+
+
+def stop_and_complete(client, cid, count):
+    act(client, {"kind": "tap", "intent_id": "station:record", "target": "record", "payload": {"op": "stop"}})
+    return client.post(f"/station/contributions/{cid}/complete", json={"count": count})
+
+
+def wall(client) -> dict:
+    return client.get("/snapshot").json()["quote_wall"]
+
+
+def feed_ids(client) -> list[str]:
+    return [q["id"] for q in client.get("/feed/v1/quotes").json()["quotes"]]
+
+
+def wait(predicate, timeout_s=15.0):
+    end = time.monotonic() + timeout_s
+    while time.monotonic() < end:
+        value = predicate()
+        if value:
+            return value
+        time.sleep(0.05)
+    raise AssertionError("condition not reached in time")
+```
+
+```python
+# tests/test_quote_wall_host.py
+# CoThinker — tests for gateway/quote_wall_host.py (issue #380)
+"""python3 -m pytest -q tests/test_quote_wall_host.py"""
+from __future__ import annotations
+
+import pytest
+from fastapi.testclient import TestClient
+from starlette.websockets import WebSocketDisconnect
+
+from gateway.quote_wall_config import from_instance
+from gateway.quote_wall_host import STT_KEY_ENV, MissingSttKey, create_host_app, main
+from shared.instance import load
+from tests.quote_wall_harness import (AUTH, EXAMPLE, FIVE, OCTET, ONE_S, act, feed_ids, make_app, start,
+                                      stop_and_complete, stream, wait, wall)
+
+
+@pytest.fixture
+def client(tmp_path, monkeypatch):
+    with TestClient(make_app(tmp_path, monkeypatch)) as c:
+        yield c
+
+
+def test_the_snapshot_carries_the_station_in_choose(client):
+    assert wall(client)["station"]["phase"] == "choose"
+
+
+def test_an_action_moves_the_station_and_the_template_phase(client):
+    act(client, {"kind": "choose", "intent_id": "station:question", "option": "q1"})
+    assert (wall(client)["station"]["phase"], client.app.state.host.runtime.phases.current().id) == ("name", "name")
+
+
+def test_an_action_outside_the_station_is_422(client):
+    assert act(client, {"kind": "tap", "intent_id": "phase:bar", "target": "x"}).status_code == 422
+
+
+def test_a_malformed_action_is_422(client):
+    assert act(client, {"kind": "choose", "intent_id": "station:question"}).status_code == 422
+
+
+def test_a_live_chunk_is_acknowledged(client):
+    stream(client, start(client), 1)
+
+
+def test_audio_for_an_unknown_contribution_is_refused(client):
+    with pytest.raises(WebSocketDisconnect) as info:
+        with client.websocket_connect("/station/audio?contribution=c-0-0") as ws:
+            ws.receive_text()
+    assert info.value.code == 4404
+
+
+def test_live_text_reaches_the_ticker(client):
+    stream(client, start(client), 2)
+    assert wait(lambda: [line["text"] for line in wall(client)["ticker"]]) == [FIVE]
+
+
+def test_completion_publishes_a_poster_on_the_wall_and_in_the_feed(client):
+    cid = start(client)
+    stream(client, cid, 4)
+    assert stop_and_complete(client, cid, 4).status_code == 202
+    poster = wait(lambda: wall(client)["posters"])[0]
+    assert (poster["id"], poster["quote"], poster["crew"], feed_ids(client)) == (
+        f"quote-{cid}", FIVE, "Blue Herons", [f"quote-{cid}"])
+
+
+def test_late_audio_is_transcribed_after_completion(client):
+    cid = start(client)
+    for seq in (1, 0):
+        client.put(f"/station/contributions/{cid}/chunks/{seq}", content=ONE_S, headers=OCTET)
+    stop_and_complete(client, cid, 2)
+    assert wait(lambda: wall(client)["posters"])[0]["quote"] == FIVE
+
+
+def test_deactivation_leaves_wall_and_feed_before_the_answer_returns(client):
+    cid = start(client)
+    stream(client, cid, 2)
+    stop_and_complete(client, cid, 2)
+    wait(lambda: wall(client)["posters"])
+    client.post(f"/curation/api/items/quote-{cid}/active", json={"active": False}, headers=AUTH)
+    assert (wall(client)["posters"], feed_ids(client)) == ([], [])
+
+
+def test_curation_without_a_password_is_503(tmp_path, monkeypatch):
+    with TestClient(make_app(tmp_path, monkeypatch, password=None)) as c:
+        assert c.get("/curation/api/items", headers=AUTH).status_code == 503
+
+
+def test_the_pages_are_served(client):
+    codes = [client.get(p).status_code for p in ("/pages/station/station.html", "/pages/room/index.html",
+                                                 "/pages/capture/audio-worklet.js", "/pages/capture/table.js")]
+    assert codes == [200, 200, 200, 404]
+
+
+def test_without_an_stt_key_the_host_is_not_built(tmp_path, monkeypatch):
+    monkeypatch.delenv(STT_KEY_ENV, raising=False)
+    with pytest.raises(MissingSttKey):
+        create_host_app(from_instance(load(EXAMPLE)), data_dir=tmp_path, stt_engine=None)
+
+
+def test_serve_without_a_key_and_without_the_fixture_flag_exits_2(tmp_path, monkeypatch, capsys):
+    monkeypatch.delenv(STT_KEY_ENV, raising=False)
+    assert main(["serve", "--instance", str(EXAMPLE), "--data-dir", str(tmp_path)]) == 2
+    assert STT_KEY_ENV in capsys.readouterr().err
+
+
+def test_check_reports_ok_for_the_example(capsys):
+    assert (main(["check", str(EXAMPLE)]), capsys.readouterr().out.strip()) == (0, "ok")
+```
+
+```python
+# tests/test_quote_wall_quota.py
+# CoThinker — issue #380 acceptance: a 60 s speaking budget, warned once at 80 %, refused at 100 %
+"""python3 -m pytest -q tests/test_quote_wall_quota.py"""
+from __future__ import annotations
+
+import json
+
+from fastapi.testclient import TestClient
+
+from surfaces.contract.models import StatusIntent
+from tests.quote_wall_harness import OCTET, ONE_S, act, make_app, start, stream, wait, wall
+
+MINUTE_H = 60 / 3600
+
+
+def warnings(tmp_path):
+    lines = (tmp_path / "data" / "events.jsonl").read_text(encoding="utf-8").splitlines()
+    return [row for row in map(json.loads, lines) if row["event"] == "quota_warning"]
+
+
+def test_the_warning_is_logged_once_at_eighty_percent(tmp_path, monkeypatch):
+    with TestClient(make_app(tmp_path, monkeypatch, quota_hours=MINUTE_H)) as c:
+        stream(c, start(c), 47)
+        assert not (tmp_path / "data" / "events.jsonl").exists() or warnings(tmp_path) == []
+        stream(c, wall(c)["station"]["contribution_id"], 10, first=47)
+    (row,) = warnings(tmp_path)
+    assert (row["duration_s"], row["count"]) == (48.0, 60)
+
+
+def test_the_warning_reaches_the_operator_channel(tmp_path, monkeypatch):
+    with TestClient(make_app(tmp_path, monkeypatch, quota_hours=MINUTE_H)) as c:
+        queue = c.app.state.host.player.subscribe()
+        stream(c, start(c), 48)
+        seen = []
+        wait(lambda: seen.extend(iter(lambda: queue.get_nowait() if not queue.empty() else None, None))
+             or any(isinstance(i, StatusIntent) and i.severity == "warning" for i in seen))
+
+
+def test_a_new_recording_is_refused_at_the_budget(tmp_path, monkeypatch):
+    with TestClient(make_app(tmp_path, monkeypatch, quota_hours=MINUTE_H)) as c:
+        stream(c, start(c), 60)
+        reply = act(c, {"kind": "tap", "intent_id": "station:record", "target": "record", "payload": {"op": "start"}})
+        assert (reply.status_code, reply.json()) == (409, {"detail": "paused"})
+
+
+def test_the_station_shows_paused_for_quota(tmp_path, monkeypatch):
+    with TestClient(make_app(tmp_path, monkeypatch, quota_hours=MINUTE_H)) as c:
+        stream(c, start(c), 60)
+        station = wall(c)["station"]
+        assert (station["paused"], station["paused_reason"]) == (True, "quota")
+
+
+def test_a_running_recording_may_finish(tmp_path, monkeypatch):
+    with TestClient(make_app(tmp_path, monkeypatch, quota_hours=MINUTE_H)) as c:
+        cid = start(c)
+        stream(c, cid, 60)
+        stream(c, cid, 2, first=60)
+
+
+def test_uploaded_late_audio_counts(tmp_path, monkeypatch):
+    with TestClient(make_app(tmp_path, monkeypatch, quota_hours=MINUTE_H)) as c:
+        cid = start(c)
+        for seq in (0, 1):
+            c.put(f"/station/contributions/{cid}/chunks/{seq}", content=ONE_S, headers=OCTET)
+        assert c.app.state.host.quota.used_s == 2.0
+
+
+def test_the_budget_survives_a_restart(tmp_path, monkeypatch):
+    with TestClient(make_app(tmp_path, monkeypatch, quota_hours=MINUTE_H)) as c:
+        stream(c, start(c), 60)
+    with TestClient(make_app(tmp_path, monkeypatch, quota_hours=MINUTE_H)) as c:
+        assert wall(c)["station"]["paused_reason"] == "quota"
+    assert len(warnings(tmp_path)) == 1
+```
+
+```python
+# tests/test_quote_wall_retention.py
+# CoThinker — issue #380: delete_after purges the instance data and closes the host
+"""python3 -m pytest -q tests/test_quote_wall_retention.py"""
+from __future__ import annotations
+
+from fastapi.testclient import TestClient
+
+from shared.results_store import ResultsStore
+from tests.quote_wall_harness import AUTH, BEFORE, DAY, OCTET, ONE_S, act, feed_ids, make_app, start, wait, wall
+
+
+def seed(tmp_path):
+    store = ResultsStore(tmp_path / "data" / "results.sqlite3")
+    store.add_contribution(contribution_id="c-1", question_id="q1", crew="Blue Herons",
+                           transcript="We met here every summer as children.", late=False, at_ms=1)
+    store.publish({"id": "quote-c-1", "kind": "quote", "active": True, "published_at": 1, "changed_at": 1,
+                   "payload": {"quote": "We met here every summer as children.", "question_id": "q1",
+                               "question": "Q?", "crew": "Blue Herons"}})
+
+
+def test_before_the_date_nothing_is_deleted(tmp_path, monkeypatch):
+    seed(tmp_path)
+    with TestClient(make_app(tmp_path, monkeypatch, today=BEFORE)) as c:
+        assert feed_ids(c) == ["quote-c-1"]
+
+
+def test_on_the_date_the_station_closes_and_the_feed_is_empty(tmp_path, monkeypatch):
+    seed(tmp_path)
+    with TestClient(make_app(tmp_path, monkeypatch, today=DAY)) as c:
+        wait(lambda: wall(c)["station"]["paused_reason"] == "closed")
+        assert (feed_ids(c), c.get("/curation/api/items", headers=AUTH).json()["items"]) == ([], [])
+
+
+def test_no_crew_name_survives_the_purge(tmp_path, monkeypatch):
+    seed(tmp_path)
+    with TestClient(make_app(tmp_path, monkeypatch, today=DAY)) as c:
+        wait(lambda: wall(c)["station"]["paused_reason"] == "closed")
+    leftovers = [p for p in (tmp_path / "data").rglob("*") if p.is_file() and b"Blue Herons" in p.read_bytes()]
+    assert leftovers == []
+
+
+def test_a_closed_host_refuses_every_write(tmp_path, monkeypatch):
+    with TestClient(make_app(tmp_path, monkeypatch, today=BEFORE)) as c:
+        cid = start(c)
+        c.app.state.host.close_for_good()
+        codes = (act(c, {"kind": "tap", "intent_id": "station:next", "target": "next"}).status_code,
+                 c.put(f"/station/contributions/{cid}/chunks/0", content=ONE_S, headers=OCTET).status_code,
+                 c.post(f"/station/contributions/{cid}/complete", json={"count": 0}).status_code)
+        assert codes == (409, 409, 409)
+```
+
+- [ ] **Step 2: Run to see it fail**
+
+Run: `python3 -m pytest -q tests/test_quote_wall_host.py tests/test_quote_wall_quota.py tests/test_quote_wall_retention.py`
+Expected: `ModuleNotFoundError: No module named 'gateway.quote_wall_host'`.
+
+- [ ] **Step 3: Implement**
+
+```python
+# gateway/quote_wall_host.py
+# CoThinker — gateway/quote_wall_host.py: the quote wall's host process (issue #380)
+"""The composition root of the quote wall (design spec Q8, S§4.11).
+
+One `SessionRuntime` over the `quote-wall` template (blocks `quote-station`,
+`quote-pick`, `release` in items mode); the contract app (`/snapshot`,
+`/events`) fed by `QuoteWallPlayer`; the station's actions and live audio;
+the routers of the chains (upload, curation, feed); the pages under `/pages/`.
+Audio lives only in memory (ChunkLedger, STT sessions); the data dir holds
+`results.sqlite3`, `quota.json`, `events.jsonl` and the runtime's `station/`.
+
+    python3 -m gateway.quote_wall_host serve --instance DIR --data-dir DIR [--fixture-engine REF.txt ...]
+    python3 -m gateway.quote_wall_host check DIR
+"""
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import logging
+import os
+import sys
+import threading
+import time
+from contextlib import asynccontextmanager
+from datetime import date
+from pathlib import Path
+from typing import Callable, Mapping, Optional
+
+import uvicorn
+from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+
+from gateway.block_host_wiring import default_llm_for, template_path_for
+from gateway.quote_wall_config import QuoteWallConfig, QuoteWallConfigError, check, curation_password, from_instance
+from gateway.quote_wall_fixture_engine import fixture_engine_for, load_sentences
+from shared.events import EventLog
+from shared.instance import InstanceError, load as load_instance
+from shared.results_store import ResultsStore, iso_utc
+from shared.retention import retention_loop
+from shared.session_runtime import RuntimeConfig, SessionRuntime
+from shared.speaking_quota import SpeakingQuota, budget_from_hours
+from shared.stack_config import STT_ENGINE_REQUIRED
+from shared.stt import SttConfig, open_stt
+from shared.surface import UserAction as CoreAction, ViewIntent as CoreIntent
+from shared.templates import load_template
+from surfaces.contract.app import create_app
+from surfaces.contract.models import StageMain, StageStateSnapshot, StatusIntent, UserAction
+from surfaces.contract.quote_wall import (TICKER_MAX, QuotePoster, QuoteWallIntent, QuoteWallSnapshot,
+                                          StationState, TickerLine)
+from surfaces.quote_wall.chunks import parse_frame, seconds_of
+from surfaces.quote_wall.curation import create_curation_router
+from surfaces.quote_wall.feed import create_feed_app
+from surfaces.quote_wall.late import transcribe_late
+from surfaces.quote_wall.upload import ContributionClosed, MemoryUploadSink, create_upload_router
+
+HOST_ID = "quote-wall-host"
+STATION = "quote-station"
+REPO = Path(__file__).resolve().parents[1]
+STATION_PAGES = REPO / "surfaces" / "quote_wall" / "static"
+ROOM_PAGES = REPO / "surfaces" / "room_display"
+CAPTURE_DIR = REPO / "surfaces" / "inscribe_workshop" / "static"
+CAPTURE_FILES = ("audio-worklet.js", "pcm.js", "vad.js", "gain-calibration.js")   # M:P4, reused unchanged
+STATION_ACTIONS = frozenset({("station:question", "choose"), ("station:crew", "edit"),
+                             ("station:record", "tap"), ("station:next", "tap")})
+STT_KEY_ENV = STT_ENGINE_REQUIRED[SttConfig(transport="inprocess", url="").engine][0]
+TICK_S = 1.0
+FLUSH_TIMEOUT_S = 10.0
+
+log = logging.getLogger("quote_wall_host")
+
+
+class MissingSttKey(Exception):
+    """No STT key and no fixture engine: the host never falls back (ADR 0028)."""
+
+
+class StationPaused(Exception):
+    pass
+
+
+class QuoteWallPlayer:
+    """The contract app's player (`surfaces/contract/app.py:112-227`): the
+    latest snapshot plus the SSE fan-out. `publish` is safe from any thread."""
+
+    def __init__(self, snapshot: StageStateSnapshot) -> None:
+        self.snapshot = snapshot
+        self._subscribers: set[asyncio.Queue] = set()
+        self._loop: Optional[asyncio.AbstractEventLoop] = None
+
+    def subscribe(self) -> asyncio.Queue:
+        queue: asyncio.Queue = asyncio.Queue()
+        self._subscribers.add(queue)
+        return queue
+
+    def unsubscribe(self, queue: asyncio.Queue) -> None:
+        self._subscribers.discard(queue)
+
+    async def run(self) -> None:
+        self._loop = asyncio.get_running_loop()
+        await asyncio.Event().wait()
+
+    def publish(self, intent) -> None:
+        loop = self._loop
+        if loop is None:
+            return
+        for queue in list(self._subscribers):
+            loop.call_soon_threadsafe(queue.put_nowait, intent)
+
+
+class _ClosableSink(MemoryUploadSink):
+    """The reference sink, refusing every write once the host has closed (Q23)."""
+
+    def __init__(self, host: "QuoteWallHost", **kwargs) -> None:
+        super().__init__(**kwargs)
+        self._host = host
+
+    def live(self, cid: str, seq: int, pcm: bytes) -> bool:
+        if self._host.closed:
+            raise ContributionClosed(cid)
+        return super().live(cid, seq, pcm)
+
+    def put_chunk(self, cid: str, seq: int, pcm: bytes) -> bool:
+        if self._host.closed:
+            raise ContributionClosed(cid)
+        return super().put_chunk(cid, seq, pcm)
+
+    def complete(self, cid: str, count: int) -> list[int]:
+        if self._host.closed:
+            raise ContributionClosed(cid)
+        return super().complete(cid, count)
+
+
+class QuoteWallHost:
+    def __init__(self, cfg: QuoteWallConfig, *, data_dir: Path, stt_engine: Optional[Callable],
+                 llm_for: Callable[[str], object], clock: Callable[[], float] = time.time) -> None:
+        self.cfg, self.clock = cfg, clock
+        self.data_dir = Path(data_dir)
+        self.data_dir.mkdir(parents=True, exist_ok=True)
+        self.closed = False
+        self._stt_engine = stt_engine
+        self._stt_key = None if stt_engine is not None else os.environ.get(STT_KEY_ENV)
+        self._blocks_lock = threading.RLock()
+        self._lock = threading.RLock()
+        self._station: Optional[dict] = None
+        self._ticker: list[TickerLine] = []
+        self._current: Optional[str] = None
+        self._open: dict[str, dict] = {}
+        self.events = EventLog(self.data_dir / "events.jsonl")
+        self.store = ResultsStore(self.data_dir / "results.sqlite3")
+        self.quota = SpeakingQuota(self.data_dir / "quota.json", budget_from_hours(cfg.quota_hours),
+                                   on_warn=self._on_quota_warning)
+        self._quota_state = self.quota.state()
+        self.player = QuoteWallPlayer(self._snapshot(self._wall()))
+        self.sink = _ClosableSink(self, on_chunk=self._on_chunk, on_complete=self._on_complete)
+        self.runtime = SessionRuntime(RuntimeConfig(
+            template=load_template(template_path_for("quote-wall")), session_dir=self.data_dir / "station",
+            instance=cfg.instance, language=cfg.language, llm_for=llm_for, sink=self._on_intent,
+            trace=lambda event, fields: self.events.record(event, **dict(fields)),
+            clock=clock, log=log.info,
+            block_configs={"release": {"store": str(self.data_dir / "results.sqlite3")}}))
+        self.runtime.on_output(self._on_output)
+        with self._blocks_lock:
+            self.runtime.start()
+        self._tell_station({"quota": self._quota_payload()})
+
+    # -- the wall ---------------------------------------------------------------
+    def _wall(self) -> QuoteWallSnapshot:
+        items = [] if self.closed else self.store.items(kind="quote", active_only=True)
+        posters = [QuotePoster(id=i["id"], quote=i["payload"]["quote"], crew=i["payload"].get("crew", ""),
+                               question_id=i["payload"].get("question_id", ""),
+                               question=i["payload"].get("question", ""), published_at=iso_utc(i["published_at"]))
+                   for i in items[: self.cfg.wall_posters_max]]
+        station = StationState.model_validate(self._station) if self._station else None
+        return QuoteWallSnapshot(station=station, ticker=self._ticker[-TICKER_MAX:], posters=posters)
+
+    def _snapshot(self, wall: QuoteWallSnapshot) -> StageStateSnapshot:
+        now = iso_utc(int(self.clock() * 1000))
+        return StageStateSnapshot(version=7, updated=now, mirror="", main=StageMain(id="quote-wall", markdown="",
+                                                                                   set_at=now),
+                                  parked=0, age_visible_after_s=20, follow_up_after_s=300, quote_wall=wall)
+
+    def push(self) -> None:
+        wall = self._wall()
+        self.player.snapshot = self._snapshot(wall)
+        self.player.publish(QuoteWallIntent(**wall.model_dump()))
+
+    def _on_intent(self, intent: CoreIntent) -> None:
+        if intent.id == "station:state":
+            self._station = dict(intent.payload)
+            self.push()
+        elif intent.id.startswith("release:item:"):
+            self.push()
+
+    # -- blocks -------------------------------------------------------------------
+    def _tell_station(self, payload: Mapping) -> None:
+        with self._blocks_lock:
+            self.runtime.dispatch("block_output", {"from": HOST_ID, **payload})
+
+    def _on_output(self, payload: Mapping) -> None:
+        if payload.get("from") != STATION:
+            return
+        if "advance" in payload:
+            self.runtime.advance(str(payload["advance"]), STATION)
+        recording = payload.get("recording")
+        if isinstance(recording, Mapping) and recording.get("op") == "start":
+            self._open_contribution(dict(recording))
+
+    def act(self, action) -> None:
+        if (action.intent_id, action.kind) not in STATION_ACTIONS:
+            raise ValueError(f"not a station action: {action.intent_id} {action.kind}")
+        if self.closed:
+            raise StationPaused()
+        if action.kind == "choose":
+            payload = {"option": action.option}
+        elif action.kind == "edit":
+            payload = {"text": action.text}
+        else:
+            payload = dict(action.payload or {})
+        if action.intent_id == "station:record" and payload.get("op") == "start" and not self.quota.may_start():
+            raise StationPaused()
+        with self._blocks_lock:
+            self.runtime.act(CoreAction(intent_id=action.intent_id, kind=action.kind, person="station",
+                                        payload=payload, at=self.clock()))
+
+    def curate(self, item_id: str, active: bool) -> Optional[dict]:
+        if self.closed or self.store.get(item_id) is None:
+            return None
+        with self._blocks_lock:
+            self.runtime.act(CoreAction(intent_id="release:item", kind="accept" if active else "reject",
+                                        person="curation", payload={"item": item_id}, at=self.clock()))
+        return self.store.get(item_id)
+
+    def tick(self) -> None:
+        if not self.closed:
+            with self._blocks_lock:
+                self.runtime.tick()
+
+    # -- audio ----------------------------------------------------------------------
+    def _open_session(self):
+        return open_stt(SttConfig(transport="inprocess", url="", language=self.cfg.language,
+                                  api_key=self._stt_key), engine_factory=self._stt_engine)   # open_stt's existing keyword
+
+    def _open_contribution(self, meta: dict) -> None:
+        cid = meta["contribution_id"]
+        with self._lock:
+            self.sink.open(cid)
+            self._current, self._ticker = cid, []
+            entry = {"meta": meta, "finals": [], "session": None, "reader": None}
+            self._open[cid] = entry
+        try:
+            session = self._open_session()
+        except Exception as exc:  # noqa: BLE001 -- no live text, the late path still works
+            log.error("quote wall: live STT session failed to open: %s", type(exc).__name__)
+            self.events.record("stt_open_failed", kind=type(exc).__name__[:32])
+            return
+        entry["session"] = session
+        entry["reader"] = threading.Thread(target=self._read_finals, args=(cid, session), daemon=True,
+                                           name=f"stt-{cid}")
+        entry["reader"].start()
+
+    def _read_finals(self, cid: str, session) -> None:
+        for ev in session.events():
+            text = (ev.text or "").strip()
+            if ev.type != "final" or not text:
+                continue
+            with self._lock:
+                entry = self._open.get(cid)
+                if entry is not None:
+                    entry["finals"].append(text)
+                if self._current == cid:
+                    line = TickerLine(text=text, at=iso_utc(int(self.clock() * 1000)))
+                    self._ticker = (self._ticker + [line])[-TICKER_MAX:]
+            self.push()
+
+    def live_chunk(self, cid: str, seq: int, pcm: bytes) -> None:
+        if self.sink.live(cid, seq, pcm):
+            entry = self._open.get(cid)
+            if entry is not None and entry["session"] is not None:
+                entry["session"].send_pcm(pcm)
+
+    def _quota_payload(self) -> dict:
+        return {"state": self.quota.state(), "used_s": self.quota.used_s, "budget_s": self.quota.budget_s}
+
+    def _on_chunk(self, cid: str, seq: int, pcm: bytes) -> None:
+        state = self.quota.add(seconds_of(pcm))
+        if state != self._quota_state:
+            self._quota_state = state
+            self._tell_station({"quota": self._quota_payload()})
+
+    def _on_quota_warning(self, used_s: float, budget_s: float) -> None:
+        self.events.record("quota_warning", duration_s=round(used_s, 1), count=int(budget_s))
+        self.player.publish(StatusIntent(id="quota:warning", severity="warning",
+                                         text=f"Speaking time: {round(100 * used_s / budget_s)} % of the budget used."))
+
+    def _on_complete(self, cid: str, count: int, late: list[bytes]) -> None:
+        self._tell_station({"contribution_closed": {"contribution_id": cid}})
+        threading.Thread(target=self._finish, args=(cid, late), daemon=True, name=f"finish-{cid}").start()
+
+    def _finish(self, cid: str, late: list[bytes]) -> None:
+        with self._lock:
+            entry = self._open.pop(cid, None)
+        if entry is None:
+            return
+        flushed: list[str] = []
+        session = entry["session"]
+        if session is not None:
+            try:
+                flushed = [ev.text.strip() for ev in session.flush(FLUSH_TIMEOUT_S)
+                           if ev.type == "final" and (ev.text or "").strip()]
+            finally:
+                session.close()
+                entry["reader"].join(5.0)
+        late_texts: list[str] = []
+        if late:
+            try:
+                late_texts = transcribe_late(late, self._open_session, pace=self.cfg.late_pace)
+            except Exception as exc:  # noqa: BLE001 -- keep the live text, never the audio
+                log.error("quote wall: late transcription failed: %s", type(exc).__name__)
+                self.events.record("late_stt_failed", kind=type(exc).__name__[:32])
+        if self.closed:
+            return
+        meta = entry["meta"]
+        transcript = " ".join(entry["finals"] + flushed + late_texts)
+        self.store.add_contribution(contribution_id=cid, question_id=meta["question_id"], crew=meta["crew"],
+                                    transcript=transcript, late=bool(late), at_ms=int(self.clock() * 1000))
+        self._tell_station({"contribution_ready": {
+            "contribution_id": cid, "question_id": meta["question_id"], "question": meta["question"],
+            "crew": meta["crew"], "language": self.cfg.language, "transcript": transcript, "late": bool(late)}})
+
+    # -- retention and shutdown -------------------------------------------------------
+    def close_for_good(self) -> None:
+        """After the retention purge (Q23): nothing is accepted any more; the
+        store is an empty schema again, so feed and curation answer empty lists."""
+        self.closed = True
+        ResultsStore(self.data_dir / "results.sqlite3")
+        # The purge removed `station/`; `StateStore` creates its directory only
+        # once (shared/modules.py:66-68), so the blocks' state dirs come back
+        # empty before the `closed` dispatch writes the station's state.
+        for ref in self.runtime.cfg.template.blocks:
+            (self.data_dir / "station" / ".blocks" / ref.id).mkdir(parents=True, exist_ok=True)
+        with self._lock:
+            entries, self._open, self._ticker, self._current = list(self._open.values()), {}, [], None
+        for entry in entries:
+            if entry["session"] is not None:
+                entry["session"].close()
+        self._tell_station({"closed": {"reason": "closed"}})
+        self.push()
+
+    def stop(self) -> None:
+        with self._lock:
+            entries = list(self._open.values())
+        for entry in entries:
+            if entry["session"] is not None:
+                entry["session"].close()
+        self.runtime.stop()
+
+
+def _file_route(path: Path) -> Callable[[], FileResponse]:
+    def serve() -> FileResponse:
+        return FileResponse(path, media_type="text/javascript")
+    return serve
+
+
+def create_host_app(cfg: QuoteWallConfig, *, data_dir: Path, stt_engine: Optional[Callable],
+                    llm_for: Callable[[str], object] = default_llm_for, clock: Callable[[], float] = time.time,
+                    today: Optional[Callable[[], date]] = None) -> FastAPI:
+    if stt_engine is None and not os.environ.get(STT_KEY_ENV):
+        raise MissingSttKey(STT_KEY_ENV)
+    host = QuoteWallHost(cfg, data_dir=data_dir, stt_engine=stt_engine, llm_for=llm_for, clock=clock)
+    app = create_app(player=host.player)
+    app.state.host = host
+    contract_lifespan = app.router.lifespan_context
+
+    async def tick_loop() -> None:
+        while True:
+            await asyncio.sleep(TICK_S)
+            await asyncio.to_thread(host.tick)
+
+    def purged() -> None:
+        threading.Thread(target=host.close_for_good, daemon=True, name="close-for-good").start()
+
+    @asynccontextmanager
+    async def lifespan(inner_app: FastAPI):
+        async with contract_lifespan(inner_app):
+            tasks = [asyncio.create_task(tick_loop()),
+                     asyncio.create_task(retention_loop(host.data_dir, cfg.delete_after,
+                                                        today=today or cfg.today, on_purged=purged))]
+            try:
+                yield
+            finally:
+                for task in tasks:
+                    task.cancel()
+                host.stop()
+
+    app.router.lifespan_context = lifespan
+
+    @app.post("/station/actions", status_code=202, tags=["station"])
+    def station_action(action: UserAction) -> dict:
+        """A station tap (S§4.2): `ChooseAction`, `EditAction` or `TapAction` on a `station:*` intent."""
+        try:
+            host.act(action)
+        except StationPaused:
+            raise HTTPException(status_code=409, detail="paused") from None
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from None
+        return {"accepted": True}
+
+    @app.websocket("/station/audio")
+    async def station_audio(ws: WebSocket, contribution: str) -> None:
+        await ws.accept()
+        if not host.sink.known(contribution):
+            await ws.close(code=4404)
+            return
+        try:
+            while True:
+                message = await ws.receive_bytes()
+                try:
+                    seq, pcm = parse_frame(message)
+                    await asyncio.to_thread(host.live_chunk, contribution, seq, pcm)
+                except ValueError:
+                    await ws.close(code=1003)
+                    return
+                except ContributionClosed:
+                    await ws.close(code=4409)
+                    return
+                await ws.send_text(json.dumps({"type": "ack", "seq": seq}))
+        except WebSocketDisconnect:
+            return
+
+    app.include_router(create_upload_router(host.sink))
+    app.include_router(create_curation_router(list_items=lambda: [] if host.closed else host.store.items(kind="quote"),
+                                              set_active=host.curate, password=curation_password(cfg)))
+    app.mount("/feed", create_feed_app(host.store, cfg.feed_cors_origins))
+    for name in CAPTURE_FILES:
+        app.add_api_route(f"/pages/capture/{name}", _file_route(CAPTURE_DIR / name), include_in_schema=False)
+    app.mount("/pages/station", StaticFiles(directory=STATION_PAGES), name="station-pages")
+    app.mount("/pages/room", StaticFiles(directory=ROOM_PAGES), name="room-pages")
+    return app
+
+
+def main(argv: Optional[list[str]] = None) -> int:
+    parser = argparse.ArgumentParser(prog="python3 -m gateway.quote_wall_host")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+    serve = sub.add_parser("serve", help="run the quote wall host")
+    serve.add_argument("--instance", required=True)
+    serve.add_argument("--data-dir", required=True)
+    serve.add_argument("--host", default="127.0.0.1")
+    serve.add_argument("--port", type=int, default=8090)
+    serve.add_argument("--fixture-engine", nargs="+", metavar="REF_TXT",
+                       help="scripted STT from reference texts (fixture mode, no key)")
+    serve.add_argument("--words-per-s", type=float, default=2.5)
+    checker = sub.add_parser("check", help="check an instance's quote wall keys")
+    checker.add_argument("instance")
+    args = parser.parse_args(argv)
+
+    if args.cmd == "check":
+        errs = check(Path(args.instance))
+        print("\n".join(errs) if errs else "ok")
+        return 1 if errs else 0
+    try:
+        cfg = from_instance(load_instance(Path(args.instance)))
+    except (InstanceError, QuoteWallConfigError) as exc:
+        print(exc, file=sys.stderr)
+        return 1
+    engine = None
+    if args.fixture_engine:
+        engine = fixture_engine_for(load_sentences([Path(p) for p in args.fixture_engine]),
+                                    words_per_s=args.words_per_s)
+        print("quote wall: FIXTURE ENGINE -- transcripts come from reference texts, not from speech",
+              file=sys.stderr)
+    try:
+        app = create_host_app(cfg, data_dir=Path(args.data_dir), stt_engine=engine)
+    except MissingSttKey as exc:
+        print(f"quote wall: set {exc} (the STT key) or pass --fixture-engine", file=sys.stderr)
+        return 2
+    uvicorn.run(app, host=args.host, port=args.port)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+```
+
+- [ ] **Step 4: Run to see it pass**
+
+Run: `python3 -m pytest -q tests/test_quote_wall_host.py tests/test_quote_wall_quota.py tests/test_quote_wall_retention.py tests/test_import_boundaries.py`
+Expected: no `failed` (`15 + 7 + 4` new tests passed).
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add gateway/quote_wall_host.py tests/quote_wall_harness.py tests/test_quote_wall_host.py tests/test_quote_wall_quota.py tests/test_quote_wall_retention.py
+git commit -s -m "feat(quote-wall-host): host with station actions, live audio, wall push, quota and retention"
+```
+
+Mutants killed: deactivation not pushed (wall waits for a poll) -> `test_deactivation_leaves_wall_and_feed_before_the_answer_returns`; live text not shown -> `test_live_text_reaches_the_ticker`; late chunks ignored -> `test_late_audio_is_transcribed_after_completion`; warning fired twice or never -> `test_the_warning_is_logged_once_at_eighty_percent`, `test_the_budget_survives_a_restart`; warning not on the operator channel -> `test_the_warning_reaches_the_operator_channel`; start allowed at 100 % -> `test_a_new_recording_is_refused_at_the_budget`; uploaded audio not counted -> `test_uploaded_late_audio_counts`; a running recording cut at 100 % -> `test_a_running_recording_may_finish`; silent engine fallback -> `test_without_an_stt_key_the_host_is_not_built`, `test_serve_without_a_key_and_without_the_fixture_flag_exits_2`; purge leaves data or the host open -> `test_no_crew_name_survives_the_purge`, `test_a_closed_host_refuses_every_write`; curation open without a password -> `test_curation_without_a_password_is_503`; worklet directory exposed beyond the four files -> `test_the_pages_are_served`.
+
+### Task F6: acceptance — 3-minute sample, privacy, offline in Chromium
+
+**Files:**
+- Test: `tests/test_quote_wall_e2e.py`, `tests/test_quote_wall_offline_chromium.py`
+
+**Interfaces:**
+- Consumes: the host (F5), the pages (S, W), the CC0 clips `demo/acceptance/clips/de-parl-01.opus`, `de-parl-02.opus` and their `.ref.txt` (M:P12).
+
+These tests are the issue's acceptance. They run against code that F5 already finished, so Step 2 expects them to pass; any failure is a host bug to fix in `gateway/quote_wall_host.py` (with a new single-rule test in F5's files), never by loosening the acceptance test.
+
+- [ ] **Step 1: Write the acceptance tests**
+
+```python
+# tests/test_quote_wall_e2e.py
+# CoThinker — issue #380 acceptance: 3-minute sample -> transcript -> wall -> feed -> curation -> gone in 5 s
+"""python3 -m pytest -q tests/test_quote_wall_e2e.py
+
+The sample is `de-parl-01` (166.51 s) plus the first 13.49 s of `de-parl-02`
+(CC0, demo/acceptance/clips/SOURCES.md) = 180 chunks of 1 s, decoded with
+ffmpeg into the test's temp dir (nothing new is committed). The fixture
+engine "hears" the clips' reference sentences in proportion to the audio."""
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import time
+
+import pytest
+from fastapi.testclient import TestClient
+
+from gateway.quote_wall_fixture_engine import load_sentences
+from tests.quote_wall_harness import (AUTH, REPO, feed_ids, make_app, start, stop_and_complete, stream, wait,
+                                      wall)
+
+CLIPS = REPO / "demo" / "acceptance" / "clips"
+REFS = [CLIPS / "de-parl-01.ref.txt", CLIPS / "de-parl-02.ref.txt"]
+ALLOWED_TOP = {"results.sqlite3", "results.sqlite3-wal", "results.sqlite3-shm", "quota.json", "events.jsonl"}
+AUDIO_MAGIC = (b"RIFF", b"OggS", b"fLaC", b"ID3", b"\x1aE\xdf\xa3")
+
+
+def decode(path, tmp_path, seconds=None) -> bytes:
+    out = tmp_path / (path.stem + ".pcm")
+    cmd = ["ffmpeg", "-loglevel", "error", "-y", "-i", str(path)]
+    if seconds is not None:
+        cmd += ["-t", f"{seconds}"]
+    subprocess.run(cmd + ["-ac", "1", "-ar", "16000", "-f", "s16le", str(out)], check=True)
+    data = out.read_bytes()
+    out.unlink()
+    return data
+
+
+@pytest.fixture
+def sample(tmp_path):
+    if shutil.which("ffmpeg") is None:
+        if os.environ.get("CI"):
+            pytest.fail("ffmpeg missing on the CI runner (S§9 R3): add it in .github/workflows/tests.yml")
+        pytest.skip("ffmpeg missing (local run)")
+    pcm = decode(CLIPS / "de-parl-01.opus", tmp_path) + decode(CLIPS / "de-parl-02.opus", tmp_path, 13.49)
+    chunks = [pcm[i:i + 32000] for i in range(0, len(pcm), 32000)]
+    assert len(chunks) == 180
+    return chunks
+
+
+def run_sample(client, chunks) -> dict:
+    cid = start(client)
+    with client.websocket_connect(f"/station/audio?contribution={cid}") as ws:
+        for seq, pcm in enumerate(chunks):
+            ws.send_bytes(seq.to_bytes(4, "big") + pcm)
+            assert ws.receive_json()["seq"] == seq
+    assert stop_and_complete(client, cid, len(chunks)).status_code == 202
+    return wait(lambda: wall(client)["posters"], timeout_s=60.0)[0]
+
+
+def test_sample_to_wall_feed_and_back(tmp_path, monkeypatch, sample):
+    with TestClient(make_app(tmp_path, monkeypatch, sentences=load_sentences(REFS))) as c:
+        poster = run_sample(c, sample)
+        assert poster["quote"] in " ".join(load_sentences(REFS))
+        assert poster["id"] in feed_ids(c)
+        t0 = time.monotonic()
+        assert c.post(f"/curation/api/items/{poster['id']}/active", json={"active": False},
+                      headers=AUTH).status_code == 200
+        wait(lambda: poster["id"] not in [p["id"] for p in wall(c)["posters"]] and poster["id"] not in feed_ids(c),
+             timeout_s=5.0)
+        assert time.monotonic() - t0 < 5.0
+
+
+def test_no_audio_file_in_data_dir(tmp_path, monkeypatch, sample):
+    with TestClient(make_app(tmp_path, monkeypatch, sentences=load_sentences(REFS))) as c:
+        run_sample(c, sample)
+    data = tmp_path / "data"
+    files = [p for p in data.rglob("*") if p.is_file()]
+    for path in files:
+        rel = path.relative_to(data)
+        top_ok = len(rel.parts) == 1 and rel.name in ALLOWED_TOP
+        station_ok = rel.parts[0] == "station" and path.suffix in (".json", ".jsonl", ".lock")
+        assert top_ok or station_ok, rel
+        assert not path.read_bytes()[:4].startswith(AUDIO_MAGIC), rel
+```
+
+```python
+# tests/test_quote_wall_offline_chromium.py
+# CoThinker — issue #380 acceptance: the network drops mid-recording (context.set_offline)
+"""python3 -m pytest -q tests/test_quote_wall_offline_chromium.py
+
+The real host (fixture engine, late_pace 0) behind a real server thread; the
+real station page with its microphone replaced by the page's test seam; a
+second browser context shows the wall layout. Checks: the group sees
+"offline", recording goes on, after reconnect the poster appears, IndexedDB
+is empty, and a deactivated poster leaves the wall within 5 s."""
+from __future__ import annotations
+
+import json
+import time
+import urllib.request
+
+import pytest
+
+from surfaces.contract.check import _ServerThread
+from tests.quote_wall_harness import AUTH, make_app
+
+FAKE_MIC = """
+window.__stationOpenMic = async (onPcm) => {
+  const timer = setInterval(() => onPcm(new Uint8Array(3200).buffer), 100);
+  return { stop() { clearInterval(timer); } };
+};
+"""
+
+
+@pytest.fixture
+def setup(tmp_path, monkeypatch):
+    sync_api = pytest.importorskip("playwright.sync_api")
+    server = _ServerThread(make_app(tmp_path, monkeypatch))
+    base = server.start()
+    with sync_api.sync_playwright() as p:
+        try:
+            browser = p.chromium.launch(headless=True)
+        except Exception as exc:  # noqa: BLE001
+            pytest.skip(f"chromium unavailable: {exc}")
+        station_ctx, room_ctx = browser.new_context(), browser.new_context()
+        station = station_ctx.new_page()
+        station.add_init_script(FAKE_MIC)
+        station.goto(f"{base}/pages/station/station.html?api=/")
+        station.wait_for_selector('html[data-phase="choose"]')
+        room = room_ctx.new_page()
+        room.goto(f"{base}/pages/room/index.html?api=/&layout=quote-wall")
+        yield base, station, station_ctx, room
+        browser.close()
+    server.stop()
+
+
+def test_a_network_drop_mid_recording_still_ends_in_a_poster(setup):
+    base, station, station_ctx, room = setup
+    station.click('#questions button[data-option="q1"]')
+    station.wait_for_selector('html[data-phase="name"]')
+    for key in "BLUE":
+        station.click(f'#keyboard button[data-key="{key}"]')
+    station.click("#crew-ok")
+    station.wait_for_selector('html[data-phase="speak"]')
+    station.click("#record")
+    station.wait_for_selector("#record:has-text('Stop')")
+    time.sleep(4)
+    station_ctx.set_offline(True)
+    station.wait_for_selector('html[data-net="offline"]', state="attached", timeout=10000)
+    assert station.inner_text("#net") == "Offline: your recording is kept and sent later."
+    time.sleep(4)
+    station_ctx.set_offline(False)
+    station.wait_for_selector("#record:has-text('Stop')", timeout=15000)
+    station.click("#record")
+    station.wait_for_selector("#poster blockquote:not(:empty)", timeout=60000)
+    assert station.evaluate(
+        "async () => (await import('/pages/station/offline-buffer.js')).countRecords()") == 0
+    poster_id = room.wait_for_selector("#qw-poster[data-current^='quote-']", timeout=15000).get_attribute(
+        "data-current")
+    request = urllib.request.Request(f"{base}/curation/api/items/{poster_id}/active", method="POST",
+                                     data=json.dumps({"active": False}).encode(),
+                                     headers={**AUTH, "Content-Type": "application/json"})
+    urllib.request.urlopen(request).read()
+    room.wait_for_function(f"!document.getElementById('quote-wall').dataset.posters.includes('{poster_id}')",
+                           timeout=5000)
+```
+
+- [ ] **Step 2: Run**
+
+Run: `python3 -m pytest -q tests/test_quote_wall_e2e.py tests/test_quote_wall_offline_chromium.py`
+Expected: `3 passed` (locally without `ffmpeg` the two e2e tests skip with "ffmpeg missing (local run)"; in CI they must pass).
+
+- [ ] **Step 3: Full suite, commit**
+
+Run: `python3 -m pytest -q`
+Expected: no `failed`.
+
+```bash
+git add tests/test_quote_wall_e2e.py tests/test_quote_wall_offline_chromium.py
+git commit -s -m "test(quote-wall): acceptance -- 3-minute sample, privacy walk, offline in Chromium"
+```
+
+Mutants killed: deactivation slower than 5 s -> `test_sample_to_wall_feed_and_back`, `test_a_network_drop_mid_recording_still_ends_in_a_poster`; a paraphrased poster (verbatim check bypassed) -> `test_sample_to_wall_feed_and_back` (the quote must be a substring of the reference text); an audio file in the data dir -> `test_no_audio_file_in_data_dir`; IndexedDB kept after upload, offline not shown, late audio lost -> `test_a_network_drop_mid_recording_still_ends_in_a_poster`.
+
+### Task F7: the quote-wall API document and the docs
+
+**Files:**
+- Modify: `surfaces/contract/generate_spec.py`, `surfaces/contract/README.md`, `instances/README.md` (append), `docs/self-hosting.md` (append)
+- Generate: `surfaces/contract/quote-wall.openapi.json`, and regenerate `openapi.json` / `asyncapi.yaml` (hotspot, after H)
+- Test: `tests/test_surface_contract_spec.py` (existing drift test; `check_specs()` now also covers the new file) and one new test in `tests/test_quote_wall_contract_models.py` (H's file, append; H is merged, F is the only writer now)
+
+**Interfaces:**
+- Produces: `surfaces/contract/quote-wall.openapi.json`, the OpenAPI of every quote-wall route a page or a website uses: `/station/actions`, `/station/health`, `/station/contributions/...`, `/curation/api/*`, `/feed/v1/quotes`. The WebSocket `/station/audio` has no OpenAPI form; its frame format is documented in the document's `info.description`.
+
+- [ ] **Step 1: Write the failing test**
+
+```python
+# tests/test_quote_wall_contract_models.py  (append)
+from surfaces.contract.generate_spec import QUOTE_WALL_OPENAPI_PATH, generate_quote_wall_openapi
+
+
+def test_the_quote_wall_document_names_every_page_route():
+    paths = set(generate_quote_wall_openapi()["paths"])
+    assert {"/station/actions", "/station/health", "/station/contributions/{cid}/chunks/{seq}",
+            "/station/contributions/{cid}/complete", "/curation/api/items",
+            "/curation/api/items/{item_id}/active", "/feed/v1/quotes"} <= paths
+    assert QUOTE_WALL_OPENAPI_PATH.name == "quote-wall.openapi.json"
+```
+
+Run: `python3 -m pytest -q tests/test_quote_wall_contract_models.py`
+Expected: `ImportError: cannot import name 'QUOTE_WALL_OPENAPI_PATH'`.
+
+- [ ] **Step 2: Implement**
+
+```python
+# surfaces/contract/generate_spec.py  (insert after: ASYNCAPI_PATH = HERE / "asyncapi.yaml")
+QUOTE_WALL_OPENAPI_PATH = HERE / "quote-wall.openapi.json"
+```
+
+```python
+# surfaces/contract/generate_spec.py  (insert after: the whole function generate_asyncapi)
+def generate_quote_wall_openapi() -> dict:
+    """The quote wall's routes (issue #380) in one document. Built from the
+    real routers over do-nothing stand-ins; `/station/actions` is declared
+    here with the host's exact signature because surfaces may not import the
+    host (`gateway/quote_wall_host.py`)."""
+    from fastapi import FastAPI
+
+    from surfaces.contract.models import UserAction
+    from surfaces.quote_wall.curation import create_curation_router
+    from surfaces.quote_wall.feed import create_feed_router
+    from surfaces.quote_wall.upload import create_upload_router
+
+    class _NoSink:
+        def known(self, cid):
+            return False
+
+        def put_chunk(self, cid, seq, pcm):
+            return False
+
+        def complete(self, cid, count):
+            return []
+
+    doc = FastAPI(
+        title="CoThinker quote wall",
+        version=CONTRACT_VERSION,
+        description="Station, upload, curation and feed routes of the quote wall host (issue #380). "
+        "Live audio: WebSocket `/station/audio?contribution=<id>`, each binary message a 4-byte "
+        "big-endian chunk number followed by at most 32000 bytes of s16le mono 16 kHz PCM; the "
+        "server answers `{\"type\": \"ack\", \"seq\": n}`. State and push: `/snapshot` and `/events` "
+        "of `openapi.json` / `asyncapi.yaml` (field `quote_wall`, intent kind `quote_wall`).")
+
+    @doc.post("/station/actions", status_code=202, tags=["station"],
+              responses={409: {"description": "paused: speaking-time budget used up, or the instance closed"},
+                         422: {"description": "not a station action"}})
+    def station_actions(action: UserAction) -> dict:
+        """A station tap: `ChooseAction` (`station:question`), `EditAction` (`station:crew`),
+        `TapAction` (`station:record` with `{"op": "start"|"stop"}`, `station:next`)."""
+        return {"accepted": True}
+
+    doc.include_router(create_upload_router(_NoSink()))
+    doc.include_router(create_curation_router(list_items=list, set_active=lambda item_id, active: None,
+                                              password=None))
+    doc.include_router(create_feed_router(None), prefix="/feed")
+    return copy.deepcopy(doc.openapi())
+```
+
+```python
+# surfaces/contract/generate_spec.py  (replace: def write_specs and def check_specs)
+def write_specs() -> None:
+    _write(OPENAPI_PATH, json.dumps(generate_openapi(), indent=2, sort_keys=True) + "\n")
+    _write(ASYNCAPI_PATH, yaml.safe_dump(generate_asyncapi(), sort_keys=False))
+    _write(QUOTE_WALL_OPENAPI_PATH, json.dumps(generate_quote_wall_openapi(), indent=2, sort_keys=True) + "\n")
+
+
+def check_specs() -> list[str]:
+    """Field names of every document that drifted; empty when none did."""
+    drifted = []
+    expected_openapi = json.dumps(generate_openapi(), indent=2, sort_keys=True) + "\n"
+    if not OPENAPI_PATH.exists() or OPENAPI_PATH.read_text(encoding="utf-8") != expected_openapi:
+        drifted.append("openapi.json")
+    expected_asyncapi = yaml.safe_dump(generate_asyncapi(), sort_keys=False)
+    if not ASYNCAPI_PATH.exists() or ASYNCAPI_PATH.read_text(encoding="utf-8") != expected_asyncapi:
+        drifted.append("asyncapi.yaml")
+    expected_quote_wall = json.dumps(generate_quote_wall_openapi(), indent=2, sort_keys=True) + "\n"
+    if (not QUOTE_WALL_OPENAPI_PATH.exists()
+            or QUOTE_WALL_OPENAPI_PATH.read_text(encoding="utf-8") != expected_quote_wall):
+        drifted.append("quote-wall.openapi.json")
+    return drifted
+```
+
+Run: `python3 -m surfaces.contract.generate_spec`
+Expected: exit 0; `surfaces/contract/quote-wall.openapi.json` created.
+
+`surfaces/contract/README.md`, append to the entry-points paragraph:
+
+```markdown
+Quote wall (issue #380): `python -m surfaces.contract --fixtures quote_wall` replays station, ticker and posters for page authors, with no key and no microphone; `quote-wall.openapi.json` (generated) documents the station, upload, curation and feed routes and the live-audio frame format; the models are in `quote_wall.py`, `station_upload.py`, `quote_curation.py`, `quote_feed.py`.
+```
+
+`instances/README.md`, append:
+
+```markdown
+## Quote wall keys (issue #380)
+
+An instance that runs the quote wall (`python3 -m gateway.quote_wall_host`) adds `[quote_wall]` with `delete_after` (TOML date: on that instance-local day every stored transcript, quote and counter is deleted and the station closes), `quota_hours` (speaking-time budget; warned once at 80 %, new recordings refused at 100 %), `feed_cors_origins` (the website origins allowed to read `/feed/v1/quotes`), optional `late_pace` and `wall_posters_max`; `[secrets] curation_password` naming the variable that holds the staff password; and may override `[blocks.quote-station] questions` and `[blocks.quote-pick] criteria`. Example: `instances/example-quote-wall/instance.toml`. Check: `python3 -m gateway.quote_wall_host check <instance dir>`.
+```
+
+`docs/self-hosting.md`, append:
+
+```markdown
+## Quote wall (issue #380)
+
+    python3 -m gateway.quote_wall_host check <instance dir>
+    python3 -m gateway.quote_wall_host serve --instance <instance dir> --data-dir <data dir> [--port 8090]
+
+Pages: `/pages/station/station.html?api=/` (kiosk station), `/pages/room/index.html?api=/&layout=quote-wall` (wall), `/curation/` (staff). Public feed: `/feed/v1/quotes`. Deployment variables: the STT key of the in-process engine (the host exits with code 2 naming it when unset), `INFOMANIAK_API_KEY`, `COTHINKER_INFOMANIAK_BASE` and `COTHINKER_QUOTE_PICK_MODEL` for the text model (without a key the longest whole sentences are used), and the variable the instance names for the curation password (unset: curation answers 503). Choose an STT endpoint and a text-model endpoint inside the EU/EEA or under an adequacy decision; nothing in the code picks a service you did not configure. Audio is never written to disk; the data dir holds `results.sqlite3`, `quota.json`, `events.jsonl` and `station/`. Without any key: `--fixture-engine demo/acceptance/clips/de-parl-01.ref.txt` (transcripts then come from the reference text, and the host says so at start).
+```
+
+- [ ] **Step 3: Run to see it pass**
+
+Run: `python3 -m pytest -q tests/test_quote_wall_contract_models.py tests/test_surface_contract_spec.py`
+Expected: no `failed`.
+
+- [ ] **Step 4: Full suite, commit**
+
+Run: `python3 -m pytest -q`
+Expected: no `failed`.
+
+```bash
+git add surfaces/contract/generate_spec.py surfaces/contract/quote-wall.openapi.json surfaces/contract/openapi.json surfaces/contract/asyncapi.yaml surfaces/contract/README.md instances/README.md docs/self-hosting.md tests/test_quote_wall_contract_models.py
+git commit -s -m "docs(quote-wall): generated route document, instance keys, self-hosting section"
+```
+
+Mutants killed: a route missing from the document -> `test_the_quote_wall_document_names_every_page_route`; the document hand-edited or stale -> `tests/test_surface_contract_spec.py` (drift via `check_specs`).
+
+---
+
+## Chain G — private instance repository (described generically)
+
+No change in this repository. The operator does this in their own private
+instance repository once F is merged (AGENTS.md rule 7: instances are
+private; this plan names nothing of a real installation).
+
+### Task G1: the instance
+
+- [ ] **Step 1:** In the private repository, create the instance directory from `instances/example-quote-wall/instance.toml`: set `[instance]` name, timezone and languages; `[quote_wall] delete_after` (the agreed deletion day), `quota_hours` (the agreed speaking-time budget), `feed_cors_origins` (the website's origin); `[secrets] curation_password` (a variable name only); the agreed questions in `[blocks.quote-station] questions`; the agreed criteria in `[blocks.quote-pick] criteria`; look overrides only as token overrides (ADR 0023).
+- [ ] **Step 2:** Run `python3 -m shared.instance check <instance dir>` and `python3 -m gateway.quote_wall_host check <instance dir>` against a checkout of this repository.
+Expected: both print `ok`.
+- [ ] **Step 3:** On the host machine, set the deployment variables of `docs/self-hosting.md` "Quote wall" (STT key, text-model key, base URL and model of EU/adequacy endpoints, the curation password variable), start `serve`, open the three pages, and run one recording end to end.
+- [ ] **Step 4:** If any key a real installation needs is missing from this repository's code or docs, open an issue here (generic wording, invented example), never a workaround in the instance.
