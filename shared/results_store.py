@@ -67,7 +67,7 @@ class ResultsStore:
 
     def publish(self, item: Mapping) -> dict:
         with self._connect() as conn:
-            conn.execute(f"INSERT OR REPLACE INTO items ({_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?)",
+            conn.execute(f"INSERT OR IGNORE INTO items ({_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?)",
                          (item["id"], item["kind"], int(bool(item["active"])), item["published_at"],
                           item["changed_at"], json.dumps(item["payload"], ensure_ascii=False)))
         return self.get(item["id"])
