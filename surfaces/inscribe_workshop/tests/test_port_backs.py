@@ -203,3 +203,23 @@ def test_l1_the_speak_queue_carries_no_top_rule_in_the_discussion():
     assert rule and "border-top: 0" in rule.group(1)
     border = css.index('body[data-step="sort"] .speak-queue, body[data-step="setting"] .speak-queue')
     assert rule.start() > border               # the reset comes later, same specificity: it wins
+
+
+def test_interview_views_follow_the_turn_seat(tmp_path):
+    # kills the mutant "the mic seat is always seat 1": the answering seat's phone must be
+    # told "mic" and the seat before it in the ring "questions", turn after turn.
+    room = room_at(tmp_path, "3")
+    try:
+        socks = {s: seat_socket(room, s) for s in range(1, 6)}
+        for turn in range(1, 4):
+            room.act_table("01", UserAction("turn:control", "tap", "operator", {"op": "start"},
+                                            room.clock()))
+            person = of(socks[1], "turn")[-1]["person"]
+            mic = int(person[1:])
+            views = {s: [m["view"] for m in of(sent, "view_state")][-1] for s, sent in socks.items()}
+            assert views[mic] == "mic", (turn, person, views)
+            assert views[(mic - 2) % 5 + 1] == "questions", (turn, person, views)
+            room.act_table("01", UserAction("turn:control", "tap", "operator", {"op": "done"},
+                                            room.clock()))
+    finally:
+        room.stop()

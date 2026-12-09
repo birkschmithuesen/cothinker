@@ -196,6 +196,8 @@ class Table:
         with self._lock:      # two runtime sinks reach one wire; emit re-enters
             before = self.wire.step
             conn = self._conn_for_audience(intent.audience)
+            if self.seats.follow_interview(intent.id, intent.payload):
+                self._send_panels(cause)      # the interview moved on: whose phone is mic now
             for typ, payload in self.wire.on_intent(intent):
                 if typ in REPLAY_STEPS and conn is None:
                     self._replay[typ] = payload
