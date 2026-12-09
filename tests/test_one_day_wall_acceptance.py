@@ -59,12 +59,17 @@ def violations(cue: str, s: dict) -> set[str]:
     return out
 
 
+# Cue 6 and 8 each have an early checkpoint (no poster yet, no feedback keywords yet); the
+# cue's finished state is its later checkpoint.
+STATE_OF_CUE = {"5": "wall-5", "6": "wall-6-fertig", "7": "wall-7", "8": "wall-8-graph", "9": "wall-9"}
+
+
 @pytest.fixture(scope="module")
 def snapshots(tmp_path_factory):
     instance = load_instance(EXAMPLE)
     out = {}
     for cue in ("5", "6", "7", "8", "9"):
-        runtime, shown = launcher.build(f"wall-{cue}", instance, tmp_path_factory.mktemp(cue))
+        runtime, shown = launcher.build(STATE_OF_CUE[cue], instance, tmp_path_factory.mktemp(cue))
         try:
             out[cue] = shown.wall_state()
         finally:

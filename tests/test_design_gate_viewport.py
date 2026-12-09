@@ -100,6 +100,6 @@ def test_settle_wait_outlasts_the_longest_motion(monkeypatch, tmp_path):
     assert inspect.signature(rx.render_states).parameters["wait_ms"].default == rx.SETTLE_MS
     seen = {}
     monkeypatch.setattr(rx, "render_states",
-                        lambda out, inst, states, wait: seen.update(wait=wait) or [])
+                        lambda out, inst, states, wait, variants=None: seen.update(wait=wait) or [])
     assert rx.main([str(tmp_path), "--no-sheet"]) == 0
     assert seen["wait"] == rx.SETTLE_MS
