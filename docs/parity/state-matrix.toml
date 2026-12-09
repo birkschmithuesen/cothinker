@@ -2,7 +2,7 @@
 # Rows hold ids, identifiers from the original's code, counts and conditions only --
 # never text of the original content.
 schema = "cothinker-parity-matrix/1"
-include = []
+include = ["matrix/phone.toml"]
 
 [origins.workshop]
 title = "the original workshop build"
