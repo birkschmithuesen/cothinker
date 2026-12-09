@@ -70,3 +70,19 @@ def test_the_page_carries_the_script_body(setup):
     client, _group, _data = setup
     body = client.get(f"/g/{TOKEN}/").text
     assert re.search(r'id="tab-textbuch"[^>]*hidden>\s*<div class="tb" data-stempel=', body)
+
+
+import html  # noqa: E402
+
+from surfaces.inscribe_production import page  # noqa: E402
+
+
+@pytest.mark.parametrize("phase", PHASES)
+def test_script_tab_links_where_we_are_and_hints_printing(setup, phase):
+    client, group, data = setup
+    body = _at(client, group, data, phase)
+    text = page.page_text("en")["script"]
+    link = f'<p class="tb-wege"><a href="#stand">{html.escape(text["where_we_are"])}</a></p>'
+    hint = f'<p class="tb-print">{html.escape(text["print_hint"])}</p>'
+    assert link in body and hint in body
+    assert body.index('class="tb-title"') < body.index(link) < body.index(hint)

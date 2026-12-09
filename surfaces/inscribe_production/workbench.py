@@ -127,7 +127,9 @@ def script_html(group_id: str, language: str, intents: Sequence[ViewIntent],
     files = progress.script_of(intents, lambda n: (artefact_dir / n).is_file())
     md = [f for f in files if f.format == "md"]
     chosen = next((f for f in md if f.language == language), md[0] if md else None)
-    content = f'<h2 class="tb-title">{e(text["heading"].format(title=group_id))}</h2>'
+    content = (f'<h2 class="tb-title">{e(text["heading"].format(title=group_id))}</h2>'
+               # "#stand" opens the Workbench through the page's hash routing
+               f'<p class="tb-wege"><a href="#stand">{e(text["where_we_are"])}</a></p>')
     if chosen is None:
         content += f'<p class="tb-empty">{e(text["empty"])}</p>'
     else:
@@ -140,5 +142,6 @@ def script_html(group_id: str, language: str, intents: Sequence[ViewIntent],
         if scenes:
             content += (f'<h3>{e(text["scenes"])}</h3><ol class="tb-scenes">'
                         + "".join(f"<li>{e(s.get('title', ''))}</li>" for s in scenes) + "</ol>")
+    content += f'<p class="tb-print">{e(text["print_hint"])}</p>'
     stamp = hashlib.sha256(content.encode("utf-8")).hexdigest()[:16]
     return f'<div class="tb" data-stempel="{stamp}">{content}</div>'
