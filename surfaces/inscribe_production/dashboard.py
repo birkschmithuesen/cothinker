@@ -164,28 +164,47 @@ def _calls(p: GroupProgress, text: Mapping[str, str]) -> str:
     return f'<table class="monitor-calls"><tr>{head}</tr>{rows}</table>'
 
 
+def _shown(translate: Callable[[str], str | None] | None, value: str) -> str:
+    """One free text, escaped, in the operator language when the cache holds
+    it. A miss (the lookup answers None) stays in its own language inside
+    `monitor-pending`, as the original marked it; without a lookup the text is
+    shown as is. A lookup that fails never breaks the page."""
+    if translate is None or not value:
+        return e(value)
+    try:
+        found = translate(value)
+    except Exception:  # noqa: BLE001 -- text only; the page must still render
+        found = None
+    if isinstance(found, str):
+        return e(found)
+    return f'<span class="monitor-pending">{e(value)}</span>'
+
+
 def _card(p: GroupProgress, text: Mapping[str, str], workbench: Mapping[str, str],
-          group_href: Callable[[str], str] | None = None) -> str:
+          group_href: Callable[[str], str] | None = None,
+          translate: Callable[[str], str | None] | None = None) -> str:
+    def t(value: str) -> str:
+        return _shown(translate, value)
     sections = []
     if p.setting:
         sections.append(f'<section class="monitor-setting"><h3>{e(text["setting"])}</h3>'
-                        f"<p>{e(p.setting)}</p></section>")
+                        f"<p>{t(p.setting)}</p></section>")
     if p.characters:
         sections.append(f'<section class="monitor-characters"><h3>{e(text["characters"])}</h3><p>'
-                        + " · ".join(f"<b>{e(c)}</b>" for c in p.characters) + "</p></section>")
+                        + " · ".join(f"<b>{t(c)}</b>" for c in p.characters) + "</p></section>")
     if p.interviews:
         lines = "".join(
             f"<li><b>{e(progress.interview_label(iv, n, workbench))}</b> "
-            f"{e(' · '.join(progress.short_forms(iv, limit=None)))}</li>"
+            f"{' · '.join(t(f) for f in progress.short_forms(iv, limit=None))}</li>"
             for n, iv in enumerate(p.interviews, 1))
         sections.append(f'<section class="monitor-interviews"><h3>{e(text["interviews"])}</h3>'
                         f"<ul>{lines}</ul></section>")
     if p.terms:
         sections.append(f'<section class="monitor-terms"><h3>{e(text["terms"])}</h3>'
-                        f"<p>{e(', '.join(p.terms))}</p></section>")
+                        f"<p>{', '.join(t(x) for x in p.terms)}</p></section>")
     if p.question_groups:
-        body = "".join((f'<h4 class="monitor-question-term">{e(g["heading"])}</h4>' if g["heading"] else "")
-                       + "<ol>" + "".join(f'<li value="{int(r["n"])}">{e(r["text"])}</li>' for r in g["rows"])
+        body = "".join((f'<h4 class="monitor-question-term">{t(g["heading"])}</h4>' if g["heading"] else "")
+                       + "<ol>" + "".join(f'<li value="{int(r["n"])}">{t(r["text"])}</li>' for r in g["rows"])
                        + "</ol>" for g in p.question_groups)
         line = (f'<p class="monitor-sorting">{e(text["sorting"].format(kept=p.kept))}</p>'
                 if p.sorting else "")
@@ -219,7 +238,10 @@ def _bots(progresses: Sequence[GroupProgress], text: Mapping[str, str]) -> str:
 def monitor_html(progresses: Sequence[GroupProgress], text: Mapping[str, str], as_of: str,
                  workbench: Mapping[str, str] | None = None, language: str = "en",
                  ticker_href: str = "ticker",
-                 group_href: Callable[[str], str] | None = None) -> str:
+                 group_href: Callable[[str], str] | None = None,
+                 translate: Callable[[str], str | None] | None = None) -> str:
+    """`translate` is a cache-only lookup (text -> translation, or None when
+    there is none); it must not call a model."""
     workbench = workbench or page.page_text(language)["workbench"]
     heading = (f'{e(text["heading"])} <span class="monitor-as-of">{e(text["as_of"].format(time=as_of))}</span> '
                f'<a class="monitor-tab-ticker" href="{e(ticker_href, quote=True)}">{e(text["ticker_link"])}</a>')
@@ -227,7 +249,7 @@ def monitor_html(progresses: Sequence[GroupProgress], text: Mapping[str, str], a
     if not ordered:
         body = f'<p class="monitor-empty">{e(text["no_groups"])}</p>'
     else:
-        body = '<ul class="monitor-groups">' + "".join(_card(p, text, workbench, group_href) for p in ordered) + "</ul>"
+        body = '<ul class="monitor-groups">' + "".join(_card(p, text, workbench, group_href, translate) for p in ordered) + "</ul>"
     body += _bots(ordered, text)
     return _shell(text["title"], heading, body, language, MONITOR_RELOAD_MS)
 
@@ -379,10 +401,15 @@ def create_app(host: SessionHost, *, operator_language: str | None = None,
     def html_response(body: str) -> HTMLResponse:
         return HTMLResponse(body, headers={"Cache-Control": "no-store"})
 
-    def translate(text: str) -> str:
+    def lookup(text: str) -> str | None:
+        """Cache only: a page request never waits on a model."""
         if translation is None:
-            return text
-        return translation.translate_operator_text(text, operator_language)
+            return None
+        return translation.cached_operator_text(text, operator_language)
+
+    def translate(text: str) -> str:
+        found = lookup(text)
+        return text if found is None else found
 
     def require_operator(token: str) -> None:
         if not host.verify_operator_token(token):
@@ -409,7 +436,8 @@ def create_app(host: SessionHost, *, operator_language: str | None = None,
         progresses = [progress.group_progress(g, language, now) for g in host.groups()]
         return html_response(monitor_html(progresses, text, _date_time_text(now, text["date_time"]),
                                           language=language, ticker_href=f"/dashboard/{token}/ticker",
-                                          group_href=lambda t: f"{base}/g/{t}/"))
+                                          group_href=lambda t: f"{base}/g/{t}/",
+                                          translate=lookup if translation is not None else None))
 
     @app.get("/dashboard/{token}/ticker", response_class=HTMLResponse)
     def ticker(token: str):

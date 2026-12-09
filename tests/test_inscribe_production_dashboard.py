@@ -149,22 +149,27 @@ def test_monitor_page_has_no_colour_literal_and_inlines_the_tokens(tmp_path):
 
 
 def test_translated_operator_text_from_cache(tmp_path):
+    from blocks.translation.ui import translate_operator_text
     host = _host(tmp_path)
     group = host.start_group("group-a", "link-a")
     _put(group, "note:1", "prompt", "operator", {"text": "Hallo Team"})
 
-    llm = FixedLlm("Hello Team")
     state = StateStore(tmp_path / ".dashboard")
     client = TestClient(dashboard.create_app(
+        host, operator_language="en", llm=FixedLlm("unused"), state=state))
+
+    # a miss shows the original text; the page request never calls the model
+    miss = client.get(f"/dashboard/{OPERATOR_TOKEN}/ticker")
+    assert "Hallo Team" in miss.text
+
+    translate_operator_text("Hallo Team", "en", FixedLlm("Hello Team"), state)
+    llm = FixedLlm("unused")
+    client = TestClient(dashboard.create_app(
         host, operator_language="en", llm=llm, state=state))
+    hit = client.get(f"/dashboard/{OPERATOR_TOKEN}/ticker")
 
-    first = client.get(f"/dashboard/{OPERATOR_TOKEN}/ticker")
-    second = client.get(f"/dashboard/{OPERATOR_TOKEN}/ticker")
-
-    assert "Hello Team" in first.text
-    assert "Hello Team" in second.text
-    assert "Hallo Team" not in first.text
-    assert llm.calls == 1
+    assert "Hello Team" in hit.text and "Hallo Team" not in hit.text
+    assert llm.calls == 0
 
 
 def test_fonts_named_by_the_inlined_tokens_resolve(tmp_path):

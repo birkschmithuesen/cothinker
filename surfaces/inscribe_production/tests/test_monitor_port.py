@@ -291,3 +291,90 @@ def test_bot_table_has_the_original_columns():
     assert ('<details class="monitor-bots"><summary>Bot assignment</summary><table>'
             '<tr><th>Bot</th><th>Group</th><th>chat_id</th><th>Last activity</th></tr>'
             '<tr><td>m-1</td><td>group-a</td><td>—</td><td>2026-12-07 14:05</td></tr></table></details>') in body
+
+
+class _RaisingLlm:
+    def __init__(self):
+        self.calls = 0
+
+    def complete(self, system, user, *, timeout_s=60):
+        self.calls += 1
+        raise AssertionError("no model call during a page request")
+
+
+def _seeded_state(tmp_path, pairs, to="en"):
+    from blocks.translation.ui import CACHE_FILE, _cache_key
+    from shared.modules import StateStore
+    state = StateStore(tmp_path / ".dashboard")
+    state.write(CACHE_FILE, {_cache_key(k, to): v for k, v in pairs.items()})
+    return state
+
+
+def _terms_group(host):
+    group = host.start_group("group-a", "tok-a", language="de")
+    group.runtime.intents.put(ViewIntent(id="terms:board", block="demo", kind="choice_list",
+                                         audience="room", payload={"terms": [{"term": "Hafen"}]}))
+    return group
+
+
+def test_card_terms_follow_the_operator_language_from_the_cache(make_host, tmp_path):
+    host = make_host()
+    _terms_group(host)
+    llm = _RaisingLlm()
+    app = dashboard.create_app(host, operator_language="en", llm=llm,
+                               state=_seeded_state(tmp_path, {"Hafen": "harbour"}), clock=lambda: NOW)
+    body = TestClient(app).get("/dashboard/operator-token").text
+    assert '<section class="monitor-terms"><h3>Terms</h3><p>harbour</p></section>' in body
+    assert llm.calls == 0
+
+
+def test_a_cache_miss_keeps_the_original_text_marked_pending_and_calls_no_model(make_host, tmp_path):
+    host = make_host()
+    _terms_group(host)
+    llm = _RaisingLlm()
+    app = dashboard.create_app(host, operator_language="en", llm=llm,
+                               state=_seeded_state(tmp_path, {}), clock=lambda: NOW)
+    response = TestClient(app).get("/dashboard/operator-token")
+    assert response.status_code == 200
+    assert '<p><span class="monitor-pending">Hafen</span></p>' in response.text
+    assert llm.calls == 0
+
+
+def test_the_ticker_also_uses_the_cache_only(make_host, tmp_path):
+    host = make_host()
+    group = host.start_group("group-a", "tok-a", language="de")
+    group.runtime.intents.put(ViewIntent(id="note:1", block="demo", kind="prompt",
+                                         audience="operator", payload={"text": "Hallo Team"}))
+    llm = _RaisingLlm()
+    app = dashboard.create_app(host, operator_language="en", llm=llm,
+                               state=_seeded_state(tmp_path, {}), clock=lambda: NOW)
+    body = TestClient(app).get("/dashboard/operator-token/ticker").text
+    assert "Hallo Team" in body and llm.calls == 0
+
+
+def test_every_free_text_goes_through_the_lookup_but_labels_stay():
+    seen = []
+
+    def translate(text):
+        seen.append(text)
+        return text.upper()
+    body = _html(_progress(setting="a quay", characters=["Ada"], terms=["Hafen"],
+                           interviews=[{"name": "Interview 1", "findings": [{"short": "kurz"}]}],
+                           question_groups=[{"heading": "Hafen", "rows": [{"n": 2, "text": "Why?"}]}],
+                           sorting=False), translate=translate)
+    assert "<p>A QUAY</p>" in body and "<b>ADA</b>" in body and "<p>HAFEN</p>" in body
+    assert "<li><b>Interview 1</b> KURZ</li>" in body
+    assert 'value="2">WHY?</li>' in body and "Terms" in body and "Interviews" in body
+    assert "a quay" in seen and "Ada" in seen and "Hafen" in seen and "Why?" in seen and "kurz" in seen
+
+
+def test_translated_text_is_escaped():
+    body = _html(_progress(setting="x"), translate=lambda t: "<script>alert(1)</script>")
+    assert "<script>alert" not in body.split("<body", 1)[1]
+    assert "&lt;script&gt;" in body
+
+
+def test_a_lookup_that_misbehaves_does_not_break_the_page():
+    def broken(text):
+        raise RuntimeError("cache gone")
+    assert "a quay" in _html(_progress(setting="a quay"), translate=broken)
