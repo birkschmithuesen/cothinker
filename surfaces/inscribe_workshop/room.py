@@ -63,6 +63,8 @@ SPEAK_KINDS = ("speak_request", "speak_done", "speak_takeover")
 SPEAK_OPS = {"speak_request": "request", "speak_done": "done"}
 VORSTELLEN_KINDS = ("vorstellen_speak", "vorstellen_done")
 VORSTELLEN_OPS = {"vorstellen_speak": "speak", "vorstellen_done": "done"}
+INTERVIEW_KINDS = ("turn_start", "turn_speak", "turn_done", "pick", "swipe")
+TURN_OPS = {"turn_start": "start", "turn_speak": "speak", "turn_done": "done"}
 UTTERANCE_KEYS = ("text", "speaker", "turn_id", "t_start", "t_end", "at")
 
 
@@ -273,6 +275,10 @@ class Table:
                 cid = msg.get("id")
                 self.room.vorstellen_tap(self.nn, conn.seat, kind,
                                          cause=cid if isinstance(cid, str) else None)
+            elif kind in INTERVIEW_KINDS and conn.seat is not None:
+                cid = msg.get("id")
+                self.room.interview_tap(self.nn, conn.seat, kind, msg,
+                                        cause=cid if isinstance(cid, str) else None)
         except Exception as e:  # noqa: BLE001 -- the socket stays open
             self.room.log(f"table {self.nn}: message failed: {type(e).__name__}")
 
@@ -626,6 +632,21 @@ class Room:
                                                  {"op": op}, self.clock()))
             finally:
                 self._local.cause = previous
+
+    def interview_tap(self, nn: str, seat: int, kind: str, msg: Mapping,
+                      cause: str | None = None) -> None:
+        """A phone's interview control (the asker's pick or swipe, the turn's start, speak and
+        done) to the table's interview-round block, as the previous hub took it from the phone."""
+        if kind in ("pick", "swipe"):
+            payload = {"op": kind, "question_id": msg.get("question_id")}
+            if kind == "pick":
+                payload["option_id"] = msg.get("option_id")
+            action = UserAction("questions:round", "tap", f"P{seat}", payload, self.clock())
+        else:
+            op = TURN_OPS[kind]
+            payload = {"op": op, "seat": seat} if op == "speak" else {"op": op}
+            action = UserAction("turn:control", "tap", f"P{seat}", payload, self.clock())
+        self.act_table(nn, action, cause=cause)
 
     def vorstellen_tap(self, nn: str, seat: int, kind: str, cause: str | None = None) -> None:
         """A phone's Speak/Done tap for the intro round -- intro-round

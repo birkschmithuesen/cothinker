@@ -82,3 +82,25 @@ def test_l7_the_role_prompt_goes_to_its_own_seat_only(tmp_path):
         assert of(two, "role_prompt") == []
     finally:
         room.stop()
+
+
+def test_l8_a_phone_pick_and_done_move_the_interview(tmp_path):
+    # kills the mutant "phone interview input ignored" (today: on_text drops pick/turn_*)
+    room = room_at(tmp_path, "2")              # seated before the interview opens, as a real table is
+    try:
+        sent = seat_socket(room, 1)
+        for seat in (2, 3, 4, 5):
+            seat_socket(room, seat)
+        room.advance("3", "test")
+        table = room.table("01")
+        conn = table._conns[0]
+        table.on_text(conn, json.dumps({"type": "turn_start", "t": 1.0, "id": "s1"}))
+        q = of(sent, "questions")[-1]
+        table.on_text(conn, json.dumps({"type": "pick", "question_id": q["question_id"],
+                                        "option_id": q["options"][0]["id"], "t": 2.0, "id": "p1"}))
+        assert of(sent, "picked"), "a phone pick must reach the interview block"
+        turns_before = len(of(sent, "turn"))
+        table.on_text(conn, json.dumps({"type": "turn_done", "t": 3.0, "id": "d1"}))
+        assert len(of(sent, "turn")) > turns_before
+    finally:
+        room.stop()
