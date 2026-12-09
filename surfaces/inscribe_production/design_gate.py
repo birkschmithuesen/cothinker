@@ -22,8 +22,11 @@ The listen buttons need a microphone. Chromium is started with a fake
 capture device (`--use-fake-device-for-media-stream`, a generated tone) and
 its permission prompt answered (`--use-fake-ui-for-media-stream`); the
 server's speech engine is `FixtureEngine`, which accepts the audio the page
-posts and recognises nothing. Listening is offered in every phase
-(`listen_offer.everywhere`) so all seven listening states can be rendered.
+posts and recognises nothing. Only while a `-listening` or `-paused` state is
+rendered is listening offered in every phase (`listen_offer.everywhere`), so
+all seven listening states can be rendered; every other state gets the
+production offer (`listen_offer.previous_application`), so its footer shows
+what a group sees (issue #358).
 """
 from __future__ import annotations
 
@@ -103,6 +106,7 @@ class Gate:
         self.monitor_base = ""
         self.groups: dict = {}
         self.data: dict = {}
+        self._listening = False
 
     def __enter__(self) -> "Gate":
         from shared import instance as shared_instance
@@ -110,7 +114,6 @@ class Gate:
         from . import app as app_module
         from . import dashboard, fixture, limits
         from .audio import AudioHub
-        from .listen_offer import everywhere
         from .session_host import SessionHost
 
         llm = fixture.FixtureLlm()
@@ -126,7 +129,7 @@ class Gate:
         self.data = fixture.load()
         hub = AudioHub(host, engine_factory=lambda speakers: FixtureEngine(), log=lambda m: None)
         group_server = _ServerThread(app_module.create_app(
-            host, audio_hub=hub, listen_offer=everywhere,
+            host, audio_hub=hub, listen_offer=self._offer,
             # A render run moves a phase per state; no real group does.
             limiter=limits.RateLimiter(limits={bucket: (10_000, window) for bucket, (_, window) in limits.LIMITS.items()})))
         self.base = group_server.start()
@@ -140,6 +143,11 @@ class Gate:
         for server in self._servers:
             server.stop()
         self._servers.clear()
+
+    def _offer(self, phase_number: int):
+        """The listen offer of the state being rendered (see the module doc)."""
+        from .listen_offer import everywhere, previous_application
+        return everywhere(phase_number) if self._listening else previous_application(phase_number)
 
     @property
     def group_url(self) -> str:
@@ -197,6 +205,7 @@ class Gate:
         the caller closes it."""
         from . import fixture
         family, phase, tab = parse_state(state)
+        self._listening = tab in ("listening", "paused")
         size = declared()["viewports"][viewport]
         context = browser.new_context(viewport={"width": size["width"], "height": size["height"]},
                                       permissions=["microphone"])
@@ -221,6 +230,13 @@ class Gate:
             page.locator(target).wait_for(state="visible", timeout=SETTLE_MS)
             page.locator(target).click()
             page.wait_for_selector(f'{target}[data-laeuft="1"]', timeout=SETTLE_MS)
+            if target == "#diskussion":
+                # The room check opens right after the tap (no device is
+                # calibrated in a fresh context); show its countdown.
+                page.wait_for_selector("#kalibrierung", state="visible", timeout=SETTLE_MS)
+                page.wait_for_function(
+                    "() => document.querySelector('#kalibrierung-text').textContent.trim() !== ''",
+                    timeout=SETTLE_MS)
             if tab == "paused":
                 page.click("#interview-pause")
                 page.wait_for_selector('#interview[data-pausiert="1"]', timeout=SETTLE_MS)

@@ -64,3 +64,20 @@ def test_a_listening_state_differs_from_its_chat_state(chromium, gate):
         listening.close()
 
 
+
+
+from surfaces.inscribe_production import page as surface_page  # noqa: E402
+
+
+# A4: the frame phase's brainstorm listening runs the same room check as the terms phase.
+@pytest.mark.parametrize("viewport", VIEWPORTS)
+@pytest.mark.parametrize("state", ["group-terms-listening", "group-frame-listening"])
+def test_listening_state_shows_the_countdown(chromium, gate, state, viewport):
+    countdown = surface_page.page_text("en")["js_chat"]["kal_stille"].split("{s}")[0]
+    page = gate.render(chromium, state, viewport)
+    try:
+        # no waiting here: the countdown must be on screen when render returns
+        assert page.locator("#kalibrierung").is_visible()
+        assert page.locator("#kalibrierung-text").inner_text().startswith(countdown)
+    finally:
+        page.close()
