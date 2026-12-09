@@ -1,0 +1,23 @@
+/* Curation page (issue #380): every value from tokens.css (ADR 0023). */
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: var(--ct-space-32);
+  background: var(--ct-surface); color: var(--ct-ink);
+  font-family:var(--ct-font-sans); font-size: var(--ct-size-md);
+}
+h1 { font-size: var(--ct-size-xl); margin: 0 0 var(--ct-space-16); }
+form { display: flex; gap: var(--ct-space-12); align-items: center; flex-wrap: wrap; }
+input, button { font: inherit; padding: var(--ct-space-8) var(--ct-space-12); border-radius: var(--ct-radius-6); }
+input { border: 1px solid var(--ct-rule); background: var(--ct-sheet); color: var(--ct-ink); }
+button { border: 1px solid var(--ct-accent); background: var(--ct-sheet); color: var(--ct-accent); cursor: pointer; }
+#login-error { color: var(--ct-danger); flex-basis: 100%; margin: 0; }
+#status { color: var(--ct-muted); }
+ol { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--ct-space-16); }
+li {
+  background: var(--ct-sheet); border: 1px solid var(--ct-rule); border-radius: var(--ct-radius-8);
+  padding: var(--ct-space-16); display: grid; gap: var(--ct-space-8);
+}
+li[data-active="false"] { color: var(--ct-muted); }
+blockquote { margin: 0; font-size: var(--ct-size-lg); }
+.meta { margin: 0; color: var(--ct-muted); font-size: var(--ct-size-sm); }
+.badge { color: var(--ct-warn); font-size: var(--ct-size-sm); }
