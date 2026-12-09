@@ -61,6 +61,6 @@
 /* The guide in the Workbench: page tokens only (the guide page has
  * look-guide.css). */
 .wb pre.leitfaden { white-space: pre-wrap; font-family: var(--schrift-lesen); margin: 0; }
-.wb .zeit a, .tb-wege a { color: var(--signal); }
+.wb .zeit a, .tb .wege a { color: var(--signal); }
 .wb-begriffe dd, .wb dd:has(> pre.leitfaden) { margin: 0 0 .25rem 1rem; }
-.wb-begriffe .zeit, .wb dd > .zeit, .tb-print { color: var(--text-leise); }
+.wb-begriffe .zeit, .wb dd > .zeit, .tb .hinweis-druck { color: var(--text-leise); }

@@ -82,7 +82,7 @@ def test_script_tab_links_where_we_are_and_hints_printing(setup, phase):
     client, group, data = setup
     body = _at(client, group, data, phase)
     text = page.page_text("en")["script"]
-    link = f'<p class="tb-wege"><a href="#stand">{html.escape(text["where_we_are"])}</a></p>'
-    hint = f'<p class="tb-print">{html.escape(text["print_hint"])}</p>'
+    link = f'<p class="wege"><a href="#stand">{html.escape(text["where_we_are"])}</a></p>'
+    hint = f'<p class="hinweis-druck leer">{html.escape(text["print_hint"])}</p>'
     assert link in body and hint in body
     assert body.index('class="tb-title"') < body.index(link) < body.index(hint)
