@@ -69,3 +69,8 @@ def test_landing_links_token_css_before_page_css():
     html = landing.render_landing(landing.load_landing(EXAMPLE))
     assert html.index('href="/results/tokens.css"') < html.index('href="/results/guest_view.css"')
     assert "<style" not in html
+
+
+def test_robots_meta_forbids_index_follow_and_archive():
+    html = landing.render_landing(landing.load_landing(EXAMPLE))
+    assert '<meta name="robots" content="noindex, nofollow, noarchive">' in html

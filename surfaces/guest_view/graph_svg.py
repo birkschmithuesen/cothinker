@@ -31,6 +31,23 @@ CLUSTER_GAP = 44.0
 CLUSTER_W = 640.0       # target cluster width (units): ~800 wide view -> >= 13 px terms on a phone
 
 
+SEAT_RE = re.compile(r"^P[1-5]$")
+_UNSAFE_ICON = re.compile(r"<script|<foreignobject|javascript:|\bon[a-z]+\s*=", re.I)
+
+
+def _clean(data: dict) -> dict:
+    """Copy of the map data with only well-formed seats (P1..P5): the surface does not trust
+    that the record was sanitised upstream."""
+    def seats(ps):
+        return [p for p in (ps or []) if isinstance(p, str) and SEAT_RE.match(p)]
+    return {**data, "persons": seats(data.get("persons")),
+            "terms": [{**t, "persons": seats(t.get("persons"))} for t in data["terms"]]}
+
+
+def _e(x) -> str:
+    return html.escape(str(x), quote=True)
+
+
 def _font(weight) -> float:
     return TERM_MIN + TERM_STEP * min(max(float(weight) - 1.0, 0.0), TERM_STEPS)
 
@@ -135,6 +152,7 @@ def _perimeter(n, x0, y0, x1, y1):
 
 
 def layout(data: dict) -> dict:
+    data = _clean(data)
     terms, themes = data["terms"], data["themes"]
     persons = data.get("persons") or []
     boxes = {}
@@ -224,6 +242,8 @@ def _symbol(seat: int, x: float, y: float, icon: Callable[[int], str | None]) ->
     src = icon(seat)
     if not src:
         return out
+    if _UNSAFE_ICON.search(src):
+        return out
     mt = _ICON_INNER.search(src)
     if mt:
         attrs = re.sub(r'\s(xmlns|width|height|viewBox)="[^"]*"', "", mt.group(1)).replace("#000", "currentColor")
@@ -241,6 +261,7 @@ def _symbol(seat: int, x: float, y: float, icon: Callable[[int], str | None]) ->
 def render_svg(data: dict, title: str, icon: Callable[[int], str | None]) -> str:
     """Inline SVG, no inline style (CSP style-src 'self'): classes only, styled by results.css.
     Paint order: person lines, theme lines, then pills/labels (labels carry a dark halo)."""
+    data = _clean(data)
     lay = layout(data)
     pos, boxes = lay["pos"], lay["boxes"]
     x0, y0, vw, vh = lay["view"]
@@ -256,21 +277,21 @@ def render_svg(data: dict, title: str, icon: Callable[[int], str | None]) -> str
         th = theme_of.get(t["id"])
         if th:
             tx, ty = pos[th]
-            edges.append(f'<line class="tg-edge tg-c{hue[th]}" data-a="{t["id"]}" data-b="{th}" '
+            edges.append(f'<line class="tg-edge tg-c{hue[th]}" data-a="{_e(t["id"])}" data-b="{_e(th)}" '
                          f'x1="{_f(x)}" y1="{_f(y)}" x2="{_f(tx)}" y2="{_f(ty)}"/>')
         elif hub:
-            edges.append(f'<line class="tg-edge tg-edge-hub" data-a="{t["id"]}" data-b="hub" '
+            edges.append(f'<line class="tg-edge tg-edge-hub" data-a="{_e(t["id"])}" data-b="hub" '
                          f'x1="{_f(x)}" y1="{_f(y)}" x2="{_f(hub[0])}" y2="{_f(hub[1])}"/>')
         for p in t.get("persons") or []:
             pid = "pe" + p[1:]
             if pid in pos:
                 px, py = pos[pid]
-                pedges.append(f'<line class="tg-edge tg-edge-person tg-seat-{p[1:]}" data-a="{pid}" data-b="{t["id"]}" '
+                pedges.append(f'<line class="tg-edge tg-edge-person tg-seat-{_e(p[1:])}" data-a="{_e(pid)}" data-b="{_e(t["id"])}" '
                               f'x1="{_f(px)}" y1="{_f(py)}" x2="{_f(x)}" y2="{_f(y)}"/>')
     for th in data["themes"]:
         x, y = pos[th["id"]]
         w, h = boxes[th["id"]][0], PILL_H
-        nodes.append(f'<g class="tg-node tg-theme tg-c{hue[th["id"]]}" data-id="{th["id"]}" tabindex="0">'
+        nodes.append(f'<g class="tg-node tg-theme tg-c{hue[th["id"]]}" data-id="{_e(th["id"])}" tabindex="0">'
                      f'<rect x="{_f(x - w / 2)}" y="{_f(y - h / 2)}" width="{_f(w)}" height="{_f(h)}" rx="{_f(h / 2)}"/>'
                      f'<text x="{_f(x)}" y="{_f(y)}" font-size="{_f(THEME_FONT)}">{html.escape(th["name"])}</text></g>')
     for t in data["terms"]:
@@ -278,13 +299,13 @@ def render_svg(data: dict, title: str, icon: Callable[[int], str | None]) -> str
         s = _font(t["weight"])
         th = theme_of.get(t["id"])
         cls = f" tg-c{hue[th]}" if th else ""
-        nodes.append(f'<g class="tg-node tg-term{cls}" data-id="{t["id"]}" tabindex="0">'
+        nodes.append(f'<g class="tg-node tg-term{cls}" data-id="{_e(t["id"])}" tabindex="0">'
                      f'<text x="{_f(x)}" y="{_f(y)}" font-size="{_f(s)}">{html.escape(t["label"])}</text></g>')
     for p in data.get("persons") or []:
         pid = "pe" + p[1:]
         if pid in pos:
             x, y = pos[pid]
-            nodes.append(f'<g class="tg-node tg-person" data-id="{pid}" tabindex="0">{_symbol(int(p[1:]), x, y, icon)}</g>')
+            nodes.append(f'<g class="tg-node tg-person" data-id="{_e(pid)}" tabindex="0">{_symbol(int(p[1:]), x, y, icon)}</g>')
     hubdot = f'<circle class="tg-hub" cx="{_f(hub[0])}" cy="{_f(hub[1])}" r="8"/>' if hub else ""
     return (f'<svg class="tg-svg" id="tg-svg" xmlns="http://www.w3.org/2000/svg" role="img" '
             f'aria-label="{html.escape(title)}" viewBox="{_f(x0)} {_f(y0)} {_f(vw)} {_f(vh)}" '

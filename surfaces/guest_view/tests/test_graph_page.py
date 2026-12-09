@@ -68,3 +68,39 @@ def test_page_without_terms_shows_the_empty_text():
 
 def test_kicker_is_only_the_table_without_a_poster_title():
     assert '<p class="rg-kicker">Table 01</p>' in page({**E, "poster": None})
+
+
+def _with(term_id="t:a", persons=("P1", "P2"), icon=NO_ICON):
+    g = {"terms": [{"id": term_id, "label": "Lantern", "weight": 1, "persons": list(persons)}],
+         "themes": [{"id": term_id + "th", "name": "Light", "term_ids": [term_id]}],
+         "persons": list(persons)}
+    return render_svg(g, "map", icon)
+
+
+def test_hostile_term_id_appears_only_escaped():
+    svg = _with(term_id='x"><script>alert(1)</script>')
+    assert "<script>" not in svg and '"><script' not in svg
+    assert "&quot;&gt;&lt;script&gt;" in svg
+
+
+def test_malformed_seats_are_dropped_without_error():
+    svg = _with(persons=('P9"', "X1", "P1"))
+    assert 'P9"' not in svg and "X1" not in svg
+    assert svg.count('class="tg-seat tg-seat-1"') == 1
+
+
+SVG_ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"%s><path d="M0 0"/>%s</svg>'
+
+
+def test_icon_with_event_handler_is_not_inlined():
+    svg = _with(icon=lambda seat: SVG_ICON % (' onload="alert(1)"', ""))
+    assert "onload" not in svg and 'class="tg-seat tg-seat-1"' in svg and "tg-seat-icon" not in svg
+
+
+def test_icon_with_script_is_not_inlined():
+    svg = _with(icon=lambda seat: SVG_ICON % ("", "<script>alert(1)</script>"))
+    assert "<script" not in svg and 'class="tg-seat tg-seat-1"' in svg and "tg-seat-icon" not in svg
+
+
+def test_safe_svg_icon_is_inlined():
+    assert "tg-seat-icon" in _with(icon=lambda seat: SVG_ICON % ("", ""))
