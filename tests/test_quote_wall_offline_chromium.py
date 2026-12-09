@@ -14,13 +14,15 @@ is empty, and a deactivated poster leaves the wall within 5 s."""
 from __future__ import annotations
 
 import json
+import sqlite3
 import time
 import urllib.request
+from contextlib import closing
 
 import pytest
 
 from surfaces.contract.check import _ServerThread
-from tests.quote_wall_harness import AUTH, make_app
+from tests.quote_wall_harness import AUTH, FIVE, make_app
 
 FAKE_MIC = """
 window.__stationOpenMic = async (onPcm) => {
@@ -54,7 +56,7 @@ def setup(tmp_path, monkeypatch):
     server.stop()
 
 
-def test_a_network_drop_mid_recording_still_ends_in_a_poster(setup):
+def test_a_network_drop_mid_recording_still_ends_in_a_poster(setup, tmp_path):
     base, station, station_ctx, room = setup
     station.click('#questions button[data-option="q1"]')
     station.wait_for_selector('html[data-phase="name"]')
@@ -75,6 +77,12 @@ def test_a_network_drop_mid_recording_still_ends_in_a_poster(setup):
     station.wait_for_selector("#poster blockquote:not(:empty)", timeout=60000)
     assert station.evaluate(
         "async () => (await import('/pages/station/offline-buffer.js')).countRecords()") == 0
+    # About 4 s of audio was live and about 4 s went through the late path; the
+    # live part alone yields two sentences, so a third proves the late audio arrived.
+    with closing(sqlite3.connect(tmp_path / "data" / "results.sqlite3")) as db:
+        (transcript, late), = db.execute("SELECT transcript, late FROM contributions").fetchall()
+    assert late == 1
+    assert transcript.count(FIVE) >= 3
     poster_id = room.wait_for_selector("#qw-poster[data-current^='quote-']", timeout=15000).get_attribute(
         "data-current")
     request = urllib.request.Request(f"{base}/curation/api/items/{poster_id}/active", method="POST",
