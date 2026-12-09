@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>offline buffer harness</title></head>
+<body>
+<script type="module">
+  // Test harness only: drives the module with synthetic PCM whose bytes equal
+  // the chunk number (mod 256), so the server can check the order.
+  import { createStationAudio, countRecords, CHUNK_BYTES } from "/static/offline-buffer.js";
+  let audio = null;
+  let pushed = 0;
+  const states = [];
+  window.harness = {
+    start(cid) { audio = createStationAudio({ baseUrl: "/", contributionId: cid, onState: (s) => states.push(s) }); },
+    push(n) { for (let i = 0; i < n; i++) audio.pushPcm(new Uint8Array(CHUNK_BYTES).fill(pushed++ % 256).buffer); },
+    stop() { return audio.stop(); },
+    state() { return audio.state(); },
+    pendingAcks() { return audio.pendingAcks(); },
+    states,
+    records() { return countRecords(); },
+  };
+  window.harnessReady = true;
+</script>
+</body>
+</html>
