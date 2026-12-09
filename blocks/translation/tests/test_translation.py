@@ -110,3 +110,40 @@ def test_cache_hit_avoids_second_call(tmp_path):
     second = translate_operator_text("Hallo", "en", llm, state)
     assert first == second == "Hello"
     assert llm.calls == 1
+
+
+class _RaisingLlm:
+    def complete(self, system, user, *, timeout_s=60):
+        raise AssertionError("a cache-only lookup must never call the model")
+
+
+def test_cached_lookup_returns_a_hit_without_a_model_call(tmp_path):
+    from blocks.translation.ui import cached_operator_text
+    state = StateStore(tmp_path / ".blocks")
+    translate_operator_text("Hallo", "en", FixedLlm("Hello"), state)
+    assert cached_operator_text("Hallo", "en", state) == "Hello"
+
+
+def test_cached_lookup_miss_is_none_and_writes_nothing(tmp_path):
+    from blocks.translation.ui import CACHE_FILE, cached_operator_text
+    state = StateStore(tmp_path / ".blocks")
+    translate_operator_text("Hallo", "en", FixedLlm("Hello"), state)
+    assert cached_operator_text("Welt", "en", state) is None
+    assert cached_operator_text("Hallo", "fr", state) is None
+    assert state.read(CACHE_FILE) == {"en\x00Hallo": "Hello"}
+
+
+def test_cached_lookup_survives_a_missing_or_corrupt_cache(tmp_path):
+    from blocks.translation.ui import CACHE_FILE, cached_operator_text
+    state = StateStore(tmp_path / ".blocks")
+    assert cached_operator_text("Hallo", "en", state) is None
+    (state.root / CACHE_FILE).write_text("{not json", encoding="utf-8")
+    assert cached_operator_text("Hallo", "en", state) is None
+
+
+def test_block_cached_lookup_never_calls_the_model(tmp_path):
+    block = make_block()
+    block.start(_ctx(tmp_path, _RaisingLlm()), {"operator_language": "en"})
+    assert block.cached_operator_text("Hallo", "en") is None
+    translate_operator_text("Hallo", "en", FixedLlm("Hello"), block._ctx.state)
+    assert block.cached_operator_text("Hallo", "en") == "Hello"

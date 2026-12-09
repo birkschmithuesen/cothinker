@@ -32,7 +32,7 @@ from __future__ import annotations
 from typing import Mapping, Optional, Sequence
 
 from blocks.translation.scene import record_version, translate_scene_text
-from blocks.translation.ui import translate_operator_text
+from blocks.translation.ui import cached_operator_text, translate_operator_text
 from shared.blocks import BLOCK_API_VERSION, BlockContext
 from shared.modules import CoreEvent, ToolSpec
 
@@ -98,6 +98,12 @@ class TranslationBlock:
         other block a surface uses. Not a `ToolSpec`: the agent has no
         reason to translate operator-only text for itself."""
         return translate_operator_text(text, to, self._ctx.llm, self._ctx.state)
+
+    def cached_operator_text(self, text: str, to: str) -> Optional[str]:
+        """Cache-only counterpart of `translate_operator_text`: the cached
+        translation or None. No model call, no write -- safe in a page
+        request."""
+        return cached_operator_text(text, to, self._ctx.state)
 
     def _translate_scene(self, scene: Mapping[str, object], to: str) -> dict:
         ctx = self._ctx
