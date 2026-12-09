@@ -106,7 +106,7 @@ def test_recording_is_read_from_the_board(make_host):
 def test_card_title_links_to_the_group_page(make_host):
     host = make_host()
     host.start_group("group-a", "tok-a", language="en")
-    assert '<h2><a href="/g/tok-a">group-a</a></h2>' in _page(host)
+    assert '<h2><a href="/g/tok-a/">group-a</a></h2>' in _page(host)
 
 
 def test_group_base_prefixes_the_link(make_host):
@@ -114,7 +114,23 @@ def test_group_base_prefixes_the_link(make_host):
     host.start_group("group-a", "tok-a", language="en")
     app = dashboard.create_app(host, clock=lambda: NOW, group_base="https://example.test/p")
     body = TestClient(app).get("/dashboard/operator-token").text
-    assert '<h2><a href="https://example.test/p/g/tok-a">group-a</a></h2>' in body
+    assert '<h2><a href="https://example.test/p/g/tok-a/">group-a</a></h2>' in body
+
+
+def test_group_base_trailing_slash_is_normalized(make_host):
+    host = make_host()
+    host.start_group("group-a", "tok-a", language="en")
+    app = dashboard.create_app(host, clock=lambda: NOW, group_base="https://x/p/")
+    body = TestClient(app).get("/dashboard/operator-token").text
+    assert '<a href="https://x/p/g/tok-a/">' in body
+
+
+def test_token_is_escaped_in_the_href(make_host):
+    host = make_host()
+    host.start_group("group-a", 'to"k', language="en")
+    body = _page(host)
+    assert 'href="/g/to&quot;k/"' in body
+    assert 'to"k' not in body
 
 
 def test_no_link_without_a_token():

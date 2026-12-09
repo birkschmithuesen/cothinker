@@ -274,10 +274,11 @@ def _translation_block(operator_language: str | None, llm: LlmPort | None,
 def create_app(host: SessionHost, *, operator_language: str | None = None,
                llm: LlmPort | None = None, state: StateStore | None = None,
                clock: Callable[[], float] = time.time, group_base: str = "") -> FastAPI:
-    """`group_base` (no trailing slash) prefixes the card links `/g/<token>`, for a
+    """`group_base` prefixes the card links `/g/<token>/` (a trailing slash is dropped), for a
     monitor served apart from the group pages.
     `operator_language`/`llm`/`state` are optional together: without all
     three, ticker text is served exactly as the group's blocks wrote it."""
+    base = group_base.rstrip("/")
     app = FastAPI(title="InScribe production operator monitor",
                   docs_url=None, redoc_url=None)
     translation = _translation_block(operator_language, llm, state)
@@ -318,7 +319,7 @@ def create_app(host: SessionHost, *, operator_language: str | None = None,
         progresses = [progress.group_progress(g, language) for g in host.groups()]
         return html_response(monitor_html(progresses, text, _date_time_text(clock(), text["date_time"]),
                                           language=language, ticker_href=f"/dashboard/{token}/ticker",
-                                          group_href=lambda t: f"{group_base}/g/{t}"))
+                                          group_href=lambda t: f"{base}/g/{t}/"))
 
     @app.get("/dashboard/{token}/ticker", response_class=HTMLResponse)
     def ticker(token: str):
