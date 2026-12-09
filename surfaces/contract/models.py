@@ -19,6 +19,8 @@ from typing import Annotated, Literal, Union
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from surfaces.contract.quote_wall import QuoteWallIntent, QuoteWallSnapshot
+
 ISSUE_SURFACE_API_GAPS = "https://github.com/birkschmithuesen/cothinker/issues/129"
 
 # Meeting chat (issue #208): the longest message a participant may type, and
@@ -543,6 +545,12 @@ class StageStateSnapshot(BaseModel):
         " `screens` block (issue #314); `None` until an order played on a"
         " screen (key-absent-means-hidden, `StageState._content()`).",
     )
+    quote_wall: QuoteWallSnapshot | None = Field(
+        default=None,
+        description="The quote wall: station state, live ticker and active"
+        " posters, from the quote-wall host (issue #380); `None` outside a"
+        " quote-wall session (key-absent-means-hidden).",
+    )
 
 
 # --------------------------------------------------------------------------
@@ -774,6 +782,7 @@ ViewIntent = Annotated[
         ListenIntent,
         ChatIntent,
         ScreenIntent,
+        QuoteWallIntent,
     ],
     Field(discriminator="kind"),
 ]
