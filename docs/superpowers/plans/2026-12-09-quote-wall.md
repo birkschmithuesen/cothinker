@@ -1,0 +1,997 @@
+# Quote wall (issue #380) Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** A kiosk station where a group picks a question, types a crew name, speaks about three minutes, and one verbatim quote of their own words appears as a poster on a wall layout and in a public JSON feed, with per-item post-moderation by staff.
+
+**Architecture:** Three blocks (`quote-pick`, `quote-station`, a generalised `release`) run in one `SessionRuntime` inside a new host process (`gateway/quote_wall_host.py`). The host owns the audio socket, the STT sessions, a per-instance SQLite results store and the speaking-time quota, and mounts routers the chains ship (feed, curation, upload). Pages (station, curation, the `room_display` layout `quote-wall`) talk only through models under `surfaces/contract/` (ADR 0019).
+
+**Tech Stack:** Python 3.11, stdlib `sqlite3`/`json`/`asyncio`, FastAPI + Pydantic (+ `CORSMiddleware`, `StaticFiles`), browser ES modules with IndexedDB/WebSocket/`fetch` (no library), pytest, Playwright (Chromium), `ffmpeg` for decoding test clips.
+
+**Spec:** `docs/superpowers/specs/2026-12-09-quote-wall-design.md` (cited as `S§n` / `S:Qn`).
+**Measurements:** `docs/superpowers/specs/2026-12-09-quote-wall-measurements.md` (cited as `M:Pn`).
+
+## Global Constraints
+
+- Issue #380 is the only task description; anything more is "not built, follow-up" (S§2).
+- Interfaces are those of S§4, exactly. A chain that needs a change stops and writes `FRAGE: ...` in its PR; it never changes an interface alone.
+- Every PR says `Part of #380`; only chain F says `Closes #380`. One PR per chain, opened as draft, marked ready when green.
+- Commits: `git commit -s` (DCO); no internal ids, no `Co-Authored-By:` naming a real mailbox (AGENTS.md rule 5).
+- English only. Example data uses invented names only (`Blue Herons`, `example.org`, questions about "this place"). Never a real deployment, client, place, person, host name or absolute filesystem path.
+- Look only from design tokens (ADR 0023): no colour, font or size literal in any new CSS; every such value is `var(--...)` from the generated `tokens.css` (or `0`, `auto`, `inherit`, `100%`).
+- A block imports only `shared/` and its own package; `surfaces/` and `templates/` import no `blocks.*` and no `gateway` (`tests/test_import_boundaries.py:93-120`). No `*.py` under `templates/`.
+- Audio is never written to disk server-side. No route, block or helper opens a file for PCM.
+- Test command for every chain: `python3 -m pytest -q` (full suite) before marking a PR ready; each task names its targeted test file. A change under `stt/` also runs `cd stt && python -m pytest -q` (no chain here touches `stt/`).
+- Tests assert one rule each; every task lists the single-rule mutants its tests kill.
+- Chromium tests: `pytest.importorskip("playwright.sync_api")`, launch failure -> `pytest.skip("chromium unavailable: ...")` (pattern `surfaces/inscribe_production/tests/conftest.py:40-51`); server threads via `surfaces.contract.check._ServerThread` / `_StaticServerThread`.
+
+## Conventions of this plan
+
+- Every code block that becomes or changes a file starts with a location line
+  `# <repo path>`. Suffixes: `(append)` = add at the end of the file;
+  `(insert after: <exact existing line>)`; `(replace: <exact existing line or block>)`.
+  The location line is not part of the file content (in a Python file it may
+  stay as the first comment line of a new file).
+- New Python files start with the project header:
+  `# CoThinker — <path>: <purpose>` / `# Copyright (C) 2026 the CoThinker contributors` /
+  AGPL-3.0 lines as in `shared/text_match.py:1-6`. The code blocks below show
+  only the first line of that header to keep the plan short; copy the other
+  five lines verbatim from `shared/text_match.py:2-6` (with the contributors line).
+- `Run:` commands are run from the repository root. `Expected:` names the
+  pytest summary fragment that must appear.
+- Every chain's Task 0 is the same gate (written out in each chain so the
+  section is self-contained).
+
+## Chains
+
+| chain | title | owned files (summary; full list below) | depends on | PR line | acceptance commands |
+|---|---|---|---|---|---|
+| ADR | ADR 0034 published items | `docs/adr/0034-*.md`, `docs/adr/README.md` | - | `Part of #380` | `python3 scripts/check_adr_immutable.py`; `python3 -m pytest -q` |
+| A | `quote_pick` block | `blocks/quote_pick/**` | - | `Part of #380` | `python3 -m pytest -q blocks/quote_pick`; `python3 -m pytest -q` |
+| B | results store, public feed, retention | `shared/results_store.py`, `shared/retention.py`, `surfaces/quote_wall/feed.py`, `surfaces/contract/quote_feed.py`, their tests | - | `Part of #380` | `python3 -m pytest -q tests/test_results_store.py tests/test_retention.py surfaces/quote_wall/tests/test_feed.py tests/contract/surface/test_quote_feed_contract.py`; `python3 -m pytest -q` |
+| C | curation + `release` generalisation | `blocks/release/**`, `surfaces/quote_wall/curation.py`, curation static files, `surfaces/contract/quote_curation.py`, their tests | B (Task C4 only) | `Part of #380` | `python3 -m pytest -q blocks/release surfaces/quote_wall/tests/test_curation.py surfaces/quote_wall/tests/test_curation_chromium.py`; `python3 -m pytest -q` |
+| D | offline buffer, chunk upload, late transcription | `surfaces/quote_wall/{chunks,late,upload}.py`, `static/offline-buffer.js`, `surfaces/contract/station_upload.py`, their tests | - | `Part of #380` | `python3 -m pytest -q surfaces/quote_wall/tests/test_chunks.py surfaces/quote_wall/tests/test_late.py surfaces/quote_wall/tests/test_upload.py surfaces/quote_wall/tests/test_offline_buffer_chromium.py`; `python3 -m pytest -q` |
+| E | speaking-time quota | `shared/speaking_quota.py`, `tests/test_speaking_quota.py` | - | `Part of #380` | `python3 -m pytest -q tests/test_speaking_quota.py`; `python3 -m pytest -q` |
+| H | station flow block + contract models | `blocks/quote_station/**`, `surfaces/contract/quote_wall.py`, `surfaces/contract/models.py` (additive), `surfaces/contract/fixtures/quote_wall/**`, `surfaces/contract/fixtures/__init__.py`, regenerated spec files | - | `Part of #380` | `python3 -m pytest -q blocks/quote_station tests/test_quote_wall_contract_models.py tests/test_surface_contract_spec.py`; `python3 -m pytest -q` |
+| W | `room_display` layout `quote-wall` | `surfaces/room_display/{index.html,app.js,style.css,texts.js,quote-wall.js}`, `surfaces/room_display/tests/test_room_display_quote_wall.py` | H | `Part of #380` | `python3 -m pytest -q surfaces/room_display`; `python3 -m pytest -q` |
+| S | station reference page | `surfaces/quote_wall/static/{station.html,station.js,station.css,station-texts.js,keyboard.js}`, `surfaces/quote_wall/README.md`, `surfaces/quote_wall/tests/test_station_chromium.py` | D, H | `Part of #380` | `python3 -m pytest -q surfaces/quote_wall/tests/test_station_chromium.py`; `python3 -m pytest -q` |
+| F | host, template, acceptance | `gateway/quote_wall_*.py`, `gateway/block_host_wiring.py` (one function), `templates/quote-wall/**`, `templates/README.md`, `surfaces/contract/generate_spec.py`, `surfaces/contract/quote-wall.openapi.json`, `surfaces/contract/README.md`, `instances/README.md`, `docs/self-hosting.md`, `tests/test_components_have_tests.py`, `.github/workflows/tests.yml` (only if R3), `tests/test_quote_wall_*.py` | A, B, C, D, E, H, W, S | `Closes #380` | `python3 -m pytest -q tests/test_quote_wall_host.py tests/test_quote_wall_template.py tests/test_quote_wall_quota.py tests/test_quote_wall_retention.py tests/test_quote_wall_e2e.py tests/test_quote_wall_offline_chromium.py`; `python3 -m pytest -q` |
+| G | private instance repository (generic description) | nothing in this repository | F | - (private repo) | `python3 -m shared.instance check <instance dir>`; `python3 -m gateway.quote_wall_host check <instance dir>` |
+
+Parallelism: ADR, A, B, C (Tasks C1-C3), D, E, H start on day 1. W starts when
+H is merged; S when D and H are merged; C4 when B is merged; F when all of
+A, B, C, D, E, H, W, S are merged; G when F is merged.
+
+## File ownership table
+
+Every file any chain creates or edits; exactly one owner, except the hotspots
+marked **HS** (see next section).
+
+| file | owner | action |
+|---|---|---|
+| `docs/adr/0034-published-items-post-moderation.md` | ADR | create |
+| `docs/adr/README.md` | ADR | edit (one row) |
+| `blocks/quote_pick/__init__.py` | A | create |
+| `blocks/quote_pick/pick.py` | A | create |
+| `blocks/quote_pick/reply.py` | A | create |
+| `blocks/quote_pick/prompts/pick.en.md` | A | create |
+| `blocks/quote_pick/prompts/pick.de.md` | A | create |
+| `blocks/quote_pick/README.md` | A | create |
+| `blocks/quote_pick/tests/test_quote_pick.py` | A | create |
+| `blocks/quote_pick/tests/test_quote_pick_block.py` | A | create |
+| `shared/results_store.py` | B | create |
+| `shared/retention.py` | B | create |
+| `surfaces/contract/quote_feed.py` | B | create |
+| `surfaces/quote_wall/feed.py` | B | create |
+| `surfaces/quote_wall/__init__.py` | **HS** B, C, D, S | create, byte-identical |
+| `surfaces/quote_wall/tests/test_feed.py` | B | create |
+| `tests/test_results_store.py` | B | create |
+| `tests/test_retention.py` | B | create |
+| `tests/contract/surface/test_quote_feed_contract.py` | B | create |
+| `blocks/release/logic.py` | C | edit (append) |
+| `blocks/release/__init__.py` | C | edit |
+| `blocks/release/README.md` | C | edit |
+| `blocks/release/tests/test_release_items.py` | C | create |
+| `surfaces/contract/quote_curation.py` | C | create |
+| `surfaces/quote_wall/curation.py` | C | create |
+| `surfaces/quote_wall/static/curation.html` | C | create |
+| `surfaces/quote_wall/static/curation.js` | C | create |
+| `surfaces/quote_wall/static/curation.css` | C | create |
+| `surfaces/quote_wall/static/curation-texts.js` | C | create |
+| `surfaces/quote_wall/static/tokens.css` | **HS** C, S | generate, byte-identical |
+| `surfaces/quote_wall/tests/test_curation.py` | C | create |
+| `surfaces/quote_wall/tests/test_curation_chromium.py` | C | create |
+| `surfaces/quote_wall/chunks.py` | D | create |
+| `surfaces/quote_wall/late.py` | D | create |
+| `surfaces/quote_wall/upload.py` | D | create |
+| `surfaces/quote_wall/static/offline-buffer.js` | D | create |
+| `surfaces/contract/station_upload.py` | D | create |
+| `surfaces/quote_wall/tests/test_chunks.py` | D | create |
+| `surfaces/quote_wall/tests/test_late.py` | D | create |
+| `surfaces/quote_wall/tests/test_upload.py` | D | create |
+| `surfaces/quote_wall/tests/offline_harness.html` | D | create |
+| `surfaces/quote_wall/tests/test_offline_buffer_chromium.py` | D | create |
+| `shared/speaking_quota.py` | E | create |
+| `tests/test_speaking_quota.py` | E | create |
+| `blocks/quote_station/__init__.py` | H | create |
+| `blocks/quote_station/flow.py` | H | create |
+| `blocks/quote_station/README.md` | H | create |
+| `blocks/quote_station/tests/test_quote_station.py` | H | create |
+| `surfaces/contract/quote_wall.py` | H | create |
+| `surfaces/contract/models.py` | **HS** H only | edit (additive) |
+| `surfaces/contract/fixtures/quote_wall/__init__.py` | H | create |
+| `surfaces/contract/fixtures/__init__.py` | H | edit (one branch) |
+| `surfaces/contract/openapi.json` | **HS** H, then F | regenerate |
+| `surfaces/contract/asyncapi.yaml` | **HS** H, then F | regenerate |
+| `tests/test_quote_wall_contract_models.py` | H | create |
+| `surfaces/room_display/index.html` | W | edit |
+| `surfaces/room_display/app.js` | W | edit |
+| `surfaces/room_display/quote-wall.js` | W | create |
+| `surfaces/room_display/style.css` | W | edit (append) |
+| `surfaces/room_display/texts.js` | W | edit |
+| `surfaces/room_display/tests/test_room_display_quote_wall.py` | W | create |
+| `surfaces/quote_wall/static/station.html` | S | create |
+| `surfaces/quote_wall/static/station.js` | S | create |
+| `surfaces/quote_wall/static/station.css` | S | create |
+| `surfaces/quote_wall/static/station-texts.js` | S | create |
+| `surfaces/quote_wall/static/keyboard.js` | S | create |
+| `surfaces/quote_wall/README.md` | S | create |
+| `surfaces/quote_wall/tests/test_station_chromium.py` | S | create |
+| `gateway/quote_wall_config.py` | F | create |
+| `gateway/quote_wall_fixture_engine.py` | F | create |
+| `gateway/quote_wall_host.py` | F | create |
+| `gateway/block_host_wiring.py` | F | edit (`InfomaniakLlm.__init__`/`complete`, `default_llm_for`) |
+| `templates/quote-wall/template.toml` | F | create |
+| `templates/quote-wall/README.md` | F | create |
+| `templates/README.md` | F | edit (one row) |
+| `tests/test_components_have_tests.py` | F | edit (one allow-list entry) |
+| `surfaces/contract/generate_spec.py` | F | edit |
+| `surfaces/contract/quote-wall.openapi.json` | F | generate |
+| `surfaces/contract/README.md` | F | edit |
+| `instances/README.md` | F | edit (append) |
+| `docs/self-hosting.md` | F | edit (append) |
+| `.github/workflows/tests.yml` | F | edit only if Task F0 finds no `ffmpeg` |
+| `tests/test_quote_wall_config.py` | F | create |
+| `tests/test_quote_wall_fixture_engine.py` | F | create |
+| `tests/test_quote_wall_host.py` | F | create |
+| `tests/test_quote_wall_llm_wiring.py` | F | create |
+| `tests/test_quote_wall_template.py` | F | create |
+| `tests/test_quote_wall_quota.py` | F | create |
+| `tests/test_quote_wall_retention.py` | F | create |
+| `tests/test_quote_wall_e2e.py` | F | create |
+| `tests/test_quote_wall_offline_chromium.py` | F | create |
+
+## Hotspots and merge order
+
+| hotspot | rule |
+|---|---|
+| `surfaces/contract/models.py` | Only H edits it, additively (one field, one union member). |
+| `surfaces/contract/openapi.json`, `asyncapi.yaml` | Never hand-edited. H regenerates in its PR, F regenerates in its PR. Before review: `git fetch origin`, `git rebase origin/main`, `python3 -m surfaces.contract.generate_spec`, commit the result. |
+| `surfaces/quote_wall/__init__.py` | Exactly this content, byte for byte, in every chain that creates it (B, C, D, S); a second identical add merges cleanly: see the block right below. |
+| `surfaces/quote_wall/static/tokens.css` | Generated only: `python -m surfaces.design.build --out-dir surfaces/quote_wall/static`. C and S each run it; identical output merges cleanly. If the outputs differ after a rebase, regenerate and commit. |
+| `docs/adr/README.md` | Only the ADR chain. |
+
+```python
+# surfaces/quote_wall/__init__.py
+# CoThinker — surfaces/quote_wall/: the quote wall's routers and reference pages (issue #380)
+```
+
+Merge order: ADR before B and C; H before W and S; D before S; B before C4;
+every one of A, B, C, D, E, H, W, S before F; F before G. Every chain rebases
+onto the newest `origin/main` before asking for review ("additive only").
+
+## Single sources of truth
+
+| concern | source | standard tool |
+|---|---|---|
+| look | `surfaces/design/tokens.yaml` -> generated `tokens.css` | `surfaces.design.build` |
+| words | `station-texts.js` (S), `curation-texts.js` (C), `room_display/texts.js` (W) | - |
+| questions, criteria | `quote-station` / `quote-pick` block config, template default + `[blocks.<id>]` override | `shared.templates.merged_block_config` |
+| wire shapes | `surfaces/contract/*.py` Pydantic models -> generated OpenAPI/AsyncAPI | FastAPI, Pydantic |
+| block payloads | S§4.1-4.3 (copied into each block README) | - |
+| verbatim rule | `shared/text_match.is_verbatim` | - |
+| published items, transcripts | `results.sqlite3` via `shared/results_store.py` | stdlib `sqlite3` |
+| quota | `quota.json` via `shared/speaking_quota.py` | stdlib `json`, `os.replace` |
+| host config keys | `gateway/quote_wall_config.py` | stdlib `tomllib` |
+| offline buffer | `surfaces/quote_wall/static/offline-buffer.js` | IndexedDB |
+
+---
+
+## Chain ADR — ADR 0034: published items with an active flag
+
+Branch `380-quote-wall-adr-0034`. PR title "ADR 0034: published items with an
+active flag in a per-instance store (post-moderation)", body `Part of #380`.
+Depends on nothing. The maintainer merges it before B and C (AGENTS.md rule 4:
+an ADR change needs the maintainer's explicit go).
+
+### Task ADR0: rebase and verify
+
+- [ ] **Step 1:** `git fetch origin` then `git rebase origin/main`.
+- [ ] **Step 2:** `ls docs/adr` and `gh pr list -R birkschmithuesen/cothinker --state open --search "ADR in:title"`. Expected: no file and no open PR uses number `0034`. If one does, take the next free number and use it everywhere in this chain and in the PR bodies of B and C; write the number into the PR body.
+
+### Task ADR1: write the ADR
+
+**Files:**
+- Create: `docs/adr/0034-published-items-post-moderation.md`
+- Modify: `docs/adr/README.md` (one row after the `0033` row)
+
+- [ ] **Step 1: Write the ADR**
+
+```markdown
+# docs/adr/0034-published-items-post-moderation.md
+# ADR 0034: Published items with an active flag in a per-instance store (post-moderation)
+
+- **Status:** proposed
+- **Date:** 2026-12-09
+
+## Context
+
+Source: issue #380 (quote wall), building blocks 2 and 3.
+
+The `release` block publishes a result per table as an in-memory record with
+`released_at`/`withdrawn_at` and the fields `quote`/`prologue`
+(`blocks/release/logic.py`). Nothing survives a restart, and the shape only
+fits one workshop format. Issue #380 needs quotes that go live at once, stay
+live across restarts, appear in a public feed, and can be deactivated and
+re-activated one by one by staff.
+
+## Decision
+
+A published result is a **published item** `{id, kind, active, published_at,
+changed_at, payload}`. The `release` block gains a mode `items` in which it
+publishes every picked quote at once (post-moderation, no pre-approval queue),
+keeps the items in one SQLite file per instance data directory
+(`shared/results_store.py`), and toggles `active` on a `release:item` user
+action. The existing per-table mode stays the default and keeps its shape. A
+read-only public feed lists only active items, with a `schema_version`, and
+answers cross-origin requests only for origins the instance lists.
+
+## Consequences
+
+- Published items survive restarts; deactivation reaches every reader of the
+  store (wall, feed) without a second copy of the state.
+- The instance data directory now holds personal data (transcripts, crew
+  names); its deletion date is instance configuration (`delete_after`).
+- The feed schema is a public API: an incompatible change raises
+  `schema_version`.
+
+## Rejected options
+
+- A pre-approval queue: the issue asks for post-moderation; quotes go live at once.
+- A second, parallel "publish" block next to `release`: two notions of "published".
+- JSON state files per item (`StateStore`): no query for "active, newest
+  first" and no safe concurrent reader for the feed.
+- Rewriting the per-table shape into items: breaks InScribe and the guest view
+  for no gain.
+```
+
+- [ ] **Step 2: Add the index row**
+
+```markdown
+# docs/adr/README.md (insert after: | [0033](0033-dark-default-look-light-theme.md) | The dark look is the default, the light look is a theme | proposed |)
+| [0034](0034-published-items-post-moderation.md) | Published items with an active flag in a per-instance store (post-moderation) | proposed |
+```
+
+- [ ] **Step 3: Run the ADR checks**
+
+Run: `python3 scripts/check_adr_immutable.py`
+Expected: exit code 0.
+Run: `python3 -m pytest -q`
+Expected: `passed`, no `failed`.
+
+- [ ] **Step 4: Commit**
+
+```bash
+git add docs/adr/0034-published-items-post-moderation.md docs/adr/README.md
+git commit -s -m "docs(adr): 0034 published items with an active flag (post-moderation)"
+```
+
+Mutants: none (documentation only).
+
+---
+
+## Chain A — `quote_pick` block
+
+Branch `380-quote-wall-a-quote-pick`. PR body: what the block does, why
+(issue #380 block 1), `Part of #380`. Depends on nothing.
+
+Interface (S§4.1): consumes `block_output` with `contribution_ready`; returns
+`block_output` `{"from": "quote-pick", "quote_picked": {...}}` or
+`{"from": "quote-pick", "quote_none": {...}}`. Config: `criteria` (list of
+non-empty strings, required), `min_words` (default 5), `max_words` (default
+25), `max_sentences` (default 2). Trace events: `quote_pick_dropped`
+(`reason` = `not_verbatim` | `not_whole_sentence` | `too_short` | `too_long`),
+`quote_pick_model_failed`, `quote_pick_fallback`.
+
+### Task A0: rebase and verify
+
+- [ ] **Step 1:** `git fetch origin` then `git rebase origin/main`.
+- [ ] **Step 2:** Verify the premises this chain uses still hold: `shared/text_match.py` still exports `is_verbatim(quote, text, min_len)` and `normalise(s)` (M:P1); `shared/llm.py` `LlmPort.complete(system, user, *, timeout_s=60)` (M:P14); `blocks/quote_pick/` does not exist. On a mismatch: stop, write `FRAGE: <what differs>` in the PR.
+
+### Task A1: sentence units, verification, fallback, ranking (pure)
+
+**Files:**
+- Create: `blocks/quote_pick/pick.py`
+- Test: `blocks/quote_pick/tests/test_quote_pick.py`
+
+**Interfaces:**
+- Consumes: `shared.text_match.is_verbatim`, `shared.text_match.normalise`.
+- Produces: `MIN_WORDS = 5`, `MAX_WORDS = 25`, `MAX_SENTENCES = 2`; `Unit(start, end, first, last, text)` with `.words`; `sentence_spans(text) -> list[tuple[int, int]]`; `units(text, *, min_words, max_words, max_sentences) -> list[Unit]`; `verify(candidate, transcript, *, min_words, max_words, max_sentences) -> Unit | str`; `fallback(transcript, *, min_words, max_words, max_sentences) -> Unit | None`; `rank(valid: Sequence[tuple[Unit, int]]) -> Unit | None`.
+
+- [ ] **Step 1: Write the failing tests**
+
+```python
+# blocks/quote_pick/tests/test_quote_pick.py
+# CoThinker — tests for blocks/quote_pick/pick.py (issue #380)
+"""python3 -m pytest -q blocks/quote_pick/tests/test_quote_pick.py
+
+One rule per test. The verbatim test is the mutation-killing test the issue
+asks for: a paraphrase must be dropped, and dropped *as* not verbatim."""
+from __future__ import annotations
+
+from blocks.quote_pick.pick import Unit, fallback, rank, sentence_spans, units, verify
+
+LAKE = "We met here every summer as children. The lake should stay open for everyone."
+
+
+def words(n: int) -> str:
+    """A sentence of exactly n words."""
+    return " ".join(["word"] * (n - 1) + ["end."])
+
+
+def test_sentences_are_split_after_end_punctuation():
+    assert [LAKE[a:b] for a, b in sentence_spans(LAKE)] == [
+        "We met here every summer as children.", "The lake should stay open for everyone."]
+
+
+def test_paraphrase_is_dropped_as_not_verbatim():
+    assert verify("The lake must stay open to everybody.", LAKE) == "not_verbatim"
+
+
+def test_verbatim_fragment_is_dropped_as_not_whole_sentence():
+    assert verify("should stay open for everyone.", LAKE) == "not_whole_sentence"
+
+
+def test_whole_sentence_is_accepted_with_its_exact_span():
+    unit = verify("The lake should stay open for everyone.", LAKE)
+    assert (unit.start, unit.end, unit.first, unit.last) == (38, 77, 1, 1)
+
+
+def test_two_adjacent_sentences_form_one_unit():
+    unit = verify(LAKE, LAKE)
+    assert (unit.first, unit.last) == (0, 1)
+
+
+def test_three_sentences_are_not_one_unit():
+    text = "One two three four five. Six seven eight nine ten. Eleven twelve thirteen fourteen fifteen."
+    assert verify(text, text) == "not_whole_sentence"
+
+
+def test_verification_ignores_typographic_quotes_and_case():
+    assert isinstance(verify("“the LAKE should stay open for everyone.”", LAKE), Unit)
+
+
+def test_four_words_are_too_short():
+    text = f"{words(4)} {words(9)}"
+    assert verify(words(4), text) == "too_short"
+
+
+def test_five_words_are_enough():
+    text = f"{words(5)} {words(30)}"
+    assert isinstance(verify(words(5), text), Unit)
+
+
+def test_twenty_five_words_are_allowed():
+    text = f"{words(25)} {words(30)}"
+    assert isinstance(verify(words(25), text), Unit)
+
+
+def test_twenty_six_words_are_too_long():
+    text = f"{words(26)} {words(30)}"
+    assert verify(words(26), text) == "too_long"
+
+
+def test_units_keep_only_units_within_bounds():
+    text = f"{words(4)} {words(26)}"
+    assert units(text) == []
+
+
+def test_fallback_picks_the_longest_unit_within_bounds():
+    a, b, c = words(22), words(8), words(12)
+    unit = fallback(f"{a} {b} {c}")
+    assert unit.text == a
+
+
+def test_fallback_breaks_a_length_tie_by_the_earlier_unit():
+    a, b = words(9), words(9)
+    text = f"{a} {words(30)} {b}"
+    assert fallback(text).start == 0
+
+
+def test_fallback_without_any_unit_in_bounds_is_none():
+    assert fallback(words(3)) is None
+
+
+def test_rank_prefers_higher_relevance_over_length():
+    short, long_ = Unit(0, 10, 0, 0, words(6)), Unit(11, 40, 1, 1, words(20))
+    assert rank([(long_, 3), (short, 5)]) is short
+
+
+def test_rank_breaks_a_relevance_tie_by_length():
+    short, long_ = Unit(0, 10, 0, 0, words(6)), Unit(11, 40, 1, 1, words(20))
+    assert rank([(short, 4), (long_, 4)]) is long_
+
+
+def test_rank_of_nothing_is_none():
+    assert rank([]) is None
+```
+
+- [ ] **Step 2: Run to see it fail**
+
+Run: `python3 -m pytest -q blocks/quote_pick/tests/test_quote_pick.py`
+Expected: `ModuleNotFoundError: No module named 'blocks.quote_pick'` (collection error).
+
+- [ ] **Step 3: Implement**
+
+```python
+# blocks/quote_pick/pick.py
+# CoThinker — blocks/quote_pick/pick.py: sentence units, verbatim check, fallback, ranking
+"""Pure rules of the quote pick (issue #380, design spec Q2-Q5).
+
+A *unit* is one sentence of the transcript or two adjacent sentences. A model
+candidate counts only when it is verbatim in the transcript
+(`shared.text_match.is_verbatim`, the one shared check) AND equal, after the
+same normalisation, to one unit -- two rules, two drop reasons. Word bounds
+are inclusive and counted with `str.split()`."""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from typing import Optional, Sequence, Union
+
+from shared.text_match import is_verbatim, normalise
+
+MIN_WORDS = 5
+MAX_WORDS = 25
+MAX_SENTENCES = 2
+_SENTENCE = re.compile(r"\S.*?(?:[.!?…](?=\s|\Z)|\Z)", re.S)
+_UNBOUNDED = 10 ** 6
+
+
+@dataclass(frozen=True)
+class Unit:
+    start: int
+    end: int
+    first: int
+    last: int
+    text: str
+
+    @property
+    def words(self) -> int:
+        return len(self.text.split())
+
+
+def sentence_spans(text: str) -> list[tuple[int, int]]:
+    """(start, end) character offsets of every sentence of `text`."""
+    return [(m.start(), m.end()) for m in _SENTENCE.finditer(text)]
+
+
+def units(text: str, *, min_words: int = MIN_WORDS, max_words: int = MAX_WORDS,
+          max_sentences: int = MAX_SENTENCES) -> list[Unit]:
+    """Every run of 1..max_sentences adjacent sentences within the word bounds,
+    in transcript order."""
+    spans = sentence_spans(text)
+    out: list[Unit] = []
+    for i in range(len(spans)):
+        for j in range(i, min(i + max_sentences, len(spans))):
+            start, end = spans[i][0], spans[j][1]
+            unit = Unit(start, end, i, j, text[start:end])
+            if min_words <= unit.words <= max_words:
+                out.append(unit)
+    return out
+
+
+def verify(candidate: object, transcript: str, *, min_words: int = MIN_WORDS,
+           max_words: int = MAX_WORDS, max_sentences: int = MAX_SENTENCES) -> Union[Unit, str]:
+    """The unit `candidate` is, or the reason it is dropped:
+    `not_verbatim`, `not_whole_sentence`, `too_short`, `too_long`."""
+    if not isinstance(candidate, str) or not is_verbatim(candidate, transcript, min_len=1):
+        return "not_verbatim"
+    wanted = normalise(candidate).strip("\"'").strip()
+    for unit in units(transcript, min_words=0, max_words=_UNBOUNDED, max_sentences=max_sentences):
+        if normalise(unit.text) == wanted:
+            if unit.words < min_words:
+                return "too_short"
+            if unit.words > max_words:
+                return "too_long"
+            return unit
+    return "not_whole_sentence"
+
+
+def fallback(transcript: str, *, min_words: int = MIN_WORDS, max_words: int = MAX_WORDS,
+             max_sentences: int = MAX_SENTENCES) -> Optional[Unit]:
+    """The longest unit within bounds; a tie goes to the earlier unit."""
+    found = units(transcript, min_words=min_words, max_words=max_words, max_sentences=max_sentences)
+    if not found:
+        return None
+    return max(found, key=lambda u: (u.words, -u.start))
+
+
+def rank(valid: Sequence[tuple[Unit, int]]) -> Optional[Unit]:
+    """Highest relevance first, then more words, then earlier in the transcript."""
+    if not valid:
+        return None
+    return min(valid, key=lambda pair: (-pair[1], -pair[0].words, pair[0].start))[0]
+```
+
+Also create the package marker so the import resolves (the block class follows in A3):
+
+```python
+# blocks/quote_pick/__init__.py
+# CoThinker — blocks/quote_pick/: propose one verbatim quote per contribution (issue #380)
+```
+
+- [ ] **Step 4: Run to see it pass**
+
+Run: `python3 -m pytest -q blocks/quote_pick/tests/test_quote_pick.py`
+Expected: `18 passed`.
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add blocks/quote_pick/__init__.py blocks/quote_pick/pick.py blocks/quote_pick/tests/test_quote_pick.py
+git commit -s -m "feat(quote-pick): sentence units, verbatim and whole-sentence checks, fallback, ranking"
+```
+
+Mutants killed (each by the named test): verbatim check bypassed (`is_verbatim` -> `True`) / paraphrase accepted -> `test_paraphrase_is_dropped_as_not_verbatim`; whole-sentence check dropped (accept any verbatim substring) -> `test_verbatim_fragment_is_dropped_as_not_whole_sentence`; `min_words <= ` -> `<` -> `test_five_words_are_enough`; `< min_words` -> `<=` / bound 4 -> `test_four_words_are_too_short`; `<= max_words` -> `<` -> `test_twenty_five_words_are_allowed`; bound 26 -> `test_twenty_six_words_are_too_long`; fallback `max` -> `min` (shortest) -> `test_fallback_picks_the_longest_unit_within_bounds`; tie-break dropped -> `test_fallback_breaks_a_length_tie_by_the_earlier_unit`; `max_sentences` ignored -> `test_three_sentences_are_not_one_unit`; ranking by length first -> `test_rank_prefers_higher_relevance_over_length`; length tie-break dropped -> `test_rank_breaks_a_relevance_tie_by_length`.
+
+### Task A2: the model reply and the prompt
+
+**Files:**
+- Create: `blocks/quote_pick/reply.py`, `blocks/quote_pick/prompts/pick.en.md`, `blocks/quote_pick/prompts/pick.de.md`
+- Test: `blocks/quote_pick/tests/test_quote_pick.py` (append)
+
+**Interfaces:**
+- Produces: `REPLY_SCHEMA: dict` (strict JSON schema, used by F for the EU endpoint); `parse_reply(raw: str) -> list[tuple[str, int]]` (raises `ValueError`); `system_prompt(language: str, criteria: Sequence[str], *, min_words: int, max_words: int) -> str`; `user_prompt(question: str, transcript: str) -> str` (JSON).
+
+- [ ] **Step 1: Write the failing tests**
+
+```python
+# blocks/quote_pick/tests/test_quote_pick.py (append)
+import json
+
+import pytest
+
+from blocks.quote_pick.reply import REPLY_SCHEMA, parse_reply, system_prompt, user_prompt
+
+
+def test_reply_is_parsed_into_text_and_relevance():
+    raw = json.dumps({"candidates": [{"text": "A b c d e.", "relevance": 4}]})
+    assert parse_reply(raw) == [("A b c d e.", 4)]
+
+
+def test_reply_relevance_is_clamped_to_one_to_five():
+    raw = json.dumps({"candidates": [{"text": "x", "relevance": 9}, {"text": "y", "relevance": 0}]})
+    assert [r for _, r in parse_reply(raw)] == [5, 1]
+
+
+def test_reply_without_a_candidates_list_is_an_error():
+    with pytest.raises(ValueError):
+        parse_reply(json.dumps({"quote": "x"}))
+
+
+def test_every_configured_criterion_reaches_the_prompt():
+    prompt = system_prompt("en", ["Speaks about the future", "Names a place"], min_words=5, max_words=25)
+    assert "- Speaks about the future" in prompt and "- Names a place" in prompt
+
+
+def test_prompt_states_the_configured_word_bounds():
+    prompt = system_prompt("en", ["c"], min_words=6, max_words=20)
+    assert "between 6 and 20 words" in prompt
+
+
+def test_unknown_language_falls_back_to_the_english_prompt():
+    assert system_prompt("fr", ["c"], min_words=5, max_words=25) == system_prompt("en", ["c"], min_words=5, max_words=25)
+
+
+def test_user_prompt_carries_question_and_transcript():
+    assert json.loads(user_prompt("Q?", "T.")) == {"question": "Q?", "transcript": "T."}
+
+
+def test_reply_schema_requires_text_and_relevance():
+    item = REPLY_SCHEMA["properties"]["candidates"]["items"]
+    assert item["required"] == ["text", "relevance"]
+```
+
+- [ ] **Step 2: Run to see it fail**
+
+Run: `python3 -m pytest -q blocks/quote_pick/tests/test_quote_pick.py`
+Expected: collection error `No module named 'blocks.quote_pick.reply'`.
+
+- [ ] **Step 3: Implement**
+
+```python
+# blocks/quote_pick/reply.py
+# CoThinker — blocks/quote_pick/reply.py: prompt in, candidates out
+"""The model's side of the quote pick: the prompt it gets and the reply shape
+it must give. The criteria are configuration (template default, instance
+override), never code; this module only formats them."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Sequence
+
+PROMPTS = Path(__file__).resolve().parent / "prompts"
+
+REPLY_SCHEMA = {
+    "type": "object",
+    "properties": {"candidates": {"type": "array", "items": {
+        "type": "object",
+        "properties": {"text": {"type": "string"},
+                       "relevance": {"type": "integer", "minimum": 1, "maximum": 5}},
+        "required": ["text", "relevance"],
+        "additionalProperties": False}}},
+    "required": ["candidates"],
+    "additionalProperties": False,
+}
+
+
+def parse_reply(raw: str) -> list[tuple[str, int]]:
+    data = json.loads(raw)
+    candidates = data.get("candidates") if isinstance(data, dict) else None
+    if not isinstance(candidates, list):
+        raise ValueError("reply carries no candidates list")
+    out: list[tuple[str, int]] = []
+    for c in candidates:
+        rel = c.get("relevance") if isinstance(c, dict) else None
+        if isinstance(c, dict) and isinstance(c.get("text"), str) and isinstance(rel, int) \
+                and not isinstance(rel, bool):
+            out.append((c["text"], max(1, min(5, rel))))
+    return out
+
+
+def system_prompt(language: str, criteria: Sequence[str], *, min_words: int, max_words: int) -> str:
+    path = PROMPTS / f"pick.{language}.md"
+    if not path.is_file():
+        path = PROMPTS / "pick.en.md"
+    return path.read_text(encoding="utf-8").format(
+        criteria="\n".join(f"- {c}" for c in criteria), min_words=min_words, max_words=max_words)
+
+
+def user_prompt(question: str, transcript: str) -> str:
+    return json.dumps({"question": question, "transcript": transcript}, ensure_ascii=False)
+```
+
+```markdown
+# blocks/quote_pick/prompts/pick.en.md
+You choose a quote for a poster from what a group said.
+
+The group answered one question. The user message is JSON with the keys "question" and "transcript".
+
+Propose up to five candidates. Every candidate must be copied character for character from the transcript: one whole sentence, or two sentences that follow each other, together between {min_words} and {max_words} words. Never shorten, merge, correct or rephrase. A candidate that is not an exact copy is thrown away.
+
+Give each candidate a relevance from 1 (barely about the question) to 5 (answers it directly), judged by these criteria:
+{criteria}
+
+Answer with JSON only: an object with the key "candidates", a list of objects with the keys "text" (the copied sentence or sentences) and "relevance" (an integer from 1 to 5).
+```
+
+```markdown
+# blocks/quote_pick/prompts/pick.de.md
+Du wählst aus dem, was eine Gruppe gesagt hat, ein Zitat für ein Plakat.
+
+Die Gruppe hat eine Frage beantwortet. Die Nutzernachricht ist JSON mit den Schlüsseln "question" und "transcript".
+
+Schlage bis zu fünf Kandidaten vor. Jeder Kandidat muss Zeichen für Zeichen aus dem Transkript kopiert sein: ein ganzer Satz oder zwei aufeinanderfolgende Sätze, zusammen zwischen {min_words} und {max_words} Wörtern. Nie kürzen, zusammenfügen, korrigieren oder umformulieren. Ein Kandidat, der keine genaue Kopie ist, wird verworfen.
+
+Gib jedem Kandidaten eine Relevanz von 1 (kaum zur Frage) bis 5 (beantwortet sie direkt), beurteilt nach diesen Kriterien:
+{criteria}
+
+Antworte nur mit JSON: ein Objekt mit dem Schlüssel "candidates", einer Liste von Objekten mit den Schlüsseln "text" (der kopierte Satz oder die Sätze) und "relevance" (eine ganze Zahl von 1 bis 5).
+```
+
+- [ ] **Step 4: Run to see it pass**
+
+Run: `python3 -m pytest -q blocks/quote_pick/tests/test_quote_pick.py`
+Expected: `26 passed`.
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add blocks/quote_pick/reply.py blocks/quote_pick/prompts blocks/quote_pick/tests/test_quote_pick.py
+git commit -s -m "feat(quote-pick): prompt with configured criteria and a strict reply shape"
+```
+
+Mutants killed: criteria hard-coded / not rendered -> `test_every_configured_criterion_reaches_the_prompt`; bounds not passed -> `test_prompt_states_the_configured_word_bounds`; relevance unclamped -> `test_reply_relevance_is_clamped_to_one_to_five`; silent empty list on a malformed reply -> `test_reply_without_a_candidates_list_is_an_error`.
+
+### Task A3: the block
+
+**Files:**
+- Modify: `blocks/quote_pick/__init__.py` (replace the one-line marker with the block)
+- Create: `blocks/quote_pick/README.md`
+- Test: `blocks/quote_pick/tests/test_quote_pick_block.py`
+
+**Interfaces:**
+- Consumes: `pick.verify`, `pick.fallback`, `pick.rank`, `reply.parse_reply`, `reply.system_prompt`, `reply.user_prompt`; `shared.blocks.BlockContext`, `BLOCK_API_VERSION`, `BlockError`; `shared.modules.CoreEvent`.
+- Produces: `BLOCK_ID = "quote-pick"`, `QuotePickBlock`, `make_block()`; the events of S§4.1.
+
+- [ ] **Step 1: Write the failing tests**
+
+```python
+# blocks/quote_pick/tests/test_quote_pick_block.py
+# CoThinker — level-1 tests for the quote-pick block (issue #380)
+"""python3 -m pytest -q blocks/quote_pick/tests/test_quote_pick_block.py"""
+from __future__ import annotations
+
+import json
+
+import pytest
+
+from blocks.quote_pick import QuotePickBlock
+from shared.blocks import BlockContext, BlockError
+from shared.modules import CoreEvent, StateStore
+
+LAKE = "We met here every summer as children. The lake should stay open for everyone."
+CONFIG = {"criteria": ["Speaks about the place"]}
+
+
+class FakeLlm:
+    def __init__(self, *replies):
+        self.replies, self.calls = list(replies), []
+
+    def complete(self, system, user, *, timeout_s=60):
+        self.calls.append((system, user))
+        r = self.replies.pop(0)
+        if isinstance(r, Exception):
+            raise r
+        return r
+
+
+def make(tmp_path, llm=None, config=CONFIG):
+    traces = []
+    ctx = BlockContext(instance=None, session_dir=tmp_path, state=StateStore(tmp_path / "s"),
+                       agent=None, llm=llm, language="en", clock=lambda: 1765280000.0,
+                       emit=lambda i: None, artefact=lambda n, t: None,
+                       trace=lambda event, fields: traces.append((event, dict(fields))))
+    block = QuotePickBlock()
+    block.start(ctx, config)
+    return block, traces
+
+
+def ready(transcript=LAKE):
+    return CoreEvent("block_output", {"from": "quote-wall-host", "contribution_ready": {
+        "contribution_id": "c-1", "question_id": "q1", "question": "What should this place keep?",
+        "crew": "Blue Herons", "language": "en", "transcript": transcript, "late": False}})
+
+
+def model(*cands):
+    return json.dumps({"candidates": [{"text": t, "relevance": r} for t, r in cands]})
+
+
+def out_of(events):
+    (ev,) = events
+    assert ev.kind == "block_output" and ev.payload["from"] == "quote-pick"
+    return ev.payload
+
+
+def test_a_valid_model_candidate_becomes_the_quote(tmp_path):
+    block, _ = make(tmp_path, FakeLlm(model(("The lake should stay open for everyone.", 5))))
+    picked = out_of(block.on_event(ready()))["quote_picked"]
+    assert (picked["quote"], picked["span"], picked["source"]) == (
+        "The lake should stay open for everyone.", {"start": 38, "end": 77}, "model")
+
+
+def test_the_quote_carries_question_and_crew(tmp_path):
+    block, _ = make(tmp_path)
+    picked = out_of(block.on_event(ready()))["quote_picked"]
+    assert (picked["question_id"], picked["crew"]) == ("q1", "Blue Herons")
+
+
+def test_a_paraphrase_from_the_model_is_dropped_and_logged(tmp_path):
+    block, traces = make(tmp_path, FakeLlm(model(("The lake must stay open to everybody.", 5))))
+    block.on_event(ready())
+    assert ("quote_pick_dropped", {"reason": "not_verbatim"}) in traces
+
+
+def test_without_a_valid_candidate_the_fallback_picks(tmp_path):
+    block, _ = make(tmp_path, FakeLlm(model(("The lake must stay open to everybody.", 5))))
+    assert out_of(block.on_event(ready()))["quote_picked"]["source"] == "fallback"
+
+
+def test_without_a_model_the_fallback_picks(tmp_path):
+    block, _ = make(tmp_path, llm=None)
+    assert out_of(block.on_event(ready()))["quote_picked"]["quote"] == LAKE
+
+
+def test_a_failing_model_is_logged_and_falls_back(tmp_path):
+    block, traces = make(tmp_path, FakeLlm(RuntimeError("down")))
+    block.on_event(ready())
+    assert ("quote_pick_model_failed", {}) in traces
+
+
+def test_the_question_and_the_criteria_reach_the_model(tmp_path):
+    llm = FakeLlm(model())
+    block, _ = make(tmp_path, llm)
+    block.on_event(ready())
+    system, user = llm.calls[0]
+    assert "- Speaks about the place" in system and json.loads(user)["question"] == "What should this place keep?"
+
+
+def test_an_empty_transcript_gives_no_quote(tmp_path):
+    block, _ = make(tmp_path)
+    assert out_of(block.on_event(ready("  ")))["quote_none"]["reason"] == "empty_transcript"
+
+
+def test_no_unit_in_bounds_gives_no_quote(tmp_path):
+    block, _ = make(tmp_path)
+    assert out_of(block.on_event(ready("Too short here.")))["quote_none"]["reason"] == "no_unit_in_bounds"
+
+
+def test_other_events_are_ignored(tmp_path):
+    block, _ = make(tmp_path)
+    assert block.on_event(CoreEvent("utterance", {"text": LAKE})) == ()
+
+
+def test_missing_criteria_refuse_to_start(tmp_path):
+    with pytest.raises(BlockError):
+        make(tmp_path, config={})
+```
+
+- [ ] **Step 2: Run to see it fail**
+
+Run: `python3 -m pytest -q blocks/quote_pick/tests/test_quote_pick_block.py`
+Expected: `ImportError: cannot import name 'QuotePickBlock'`.
+
+- [ ] **Step 3: Implement**
+
+```python
+# blocks/quote_pick/__init__.py
+# CoThinker — blocks/quote_pick/: propose one verbatim quote per contribution (issue #380)
+"""Building block `quote-pick` (issue #380, block 1; design spec Q1-Q7).
+
+On `block_output.contribution_ready` it asks the model (if the host handed
+one in) for candidates, keeps only those that are verbatim whole units within
+the word bounds, ranks them, and falls back to the longest unit without a
+usable candidate. It answers with `quote_picked` or `quote_none`. The
+criteria are block config: the template's default, overridden by the
+instance's `[blocks.quote-pick] criteria`."""
+from __future__ import annotations
+
+from typing import Mapping, Optional, Sequence
+
+from shared.blocks import BLOCK_API_VERSION, BlockContext, BlockError
+from shared.modules import CoreEvent
+
+from .pick import MAX_SENTENCES, MAX_WORDS, MIN_WORDS, Unit, fallback, rank, verify
+from .reply import parse_reply, system_prompt, user_prompt
+
+BLOCK_ID = "quote-pick"
+
+
+class QuotePickBlock:
+    id = BLOCK_ID
+    api_version = BLOCK_API_VERSION
+
+    def __init__(self) -> None:
+        self._ctx: Optional[BlockContext] = None
+        self._criteria: list[str] = []
+        self._bounds: dict = {}
+
+    def start(self, ctx: BlockContext, config: Mapping[str, object]) -> None:
+        criteria = config.get("criteria")
+        if not isinstance(criteria, list) or not criteria or not all(
+                isinstance(c, str) and c.strip() for c in criteria):
+            raise BlockError("quote-pick: `criteria` must be a non-empty list of non-empty strings")
+        self._ctx = ctx
+        self._criteria = [c.strip() for c in criteria]
+        self._bounds = {"min_words": int(config.get("min_words", MIN_WORDS)),
+                        "max_words": int(config.get("max_words", MAX_WORDS)),
+                        "max_sentences": int(config.get("max_sentences", MAX_SENTENCES))}
+
+    def on_event(self, ev: CoreEvent) -> Sequence[CoreEvent]:
+        if ev.kind != "block_output":
+            return ()
+        c = ev.payload.get("contribution_ready")
+        if not isinstance(c, Mapping):
+            return ()
+        return (CoreEvent("block_output", {"from": BLOCK_ID, **self._pick(c)}),)
+
+    def stop(self) -> None:
+        pass
+
+    def _trace(self, event: str, **fields) -> None:
+        if self._ctx.trace is not None:
+            self._ctx.trace(event, fields)
+
+    def _pick(self, c: Mapping) -> dict:
+        base = {"contribution_id": c.get("contribution_id"), "question_id": c.get("question_id")}
+        transcript = (c.get("transcript") or "").strip()
+        if not transcript:
+            return {"quote_none": {**base, "reason": "empty_transcript"}}
+        unit, source = self._from_model(c, transcript), "model"
+        if unit is None:
+            unit, source = fallback(transcript, **self._bounds), "fallback"
+            self._trace("quote_pick_fallback")
+        if unit is None:
+            return {"quote_none": {**base, "reason": "no_unit_in_bounds"}}
+        return {"quote_picked": {
+            **base, "question": c.get("question"), "crew": c.get("crew"), "quote": unit.text,
+            "span": {"start": unit.start, "end": unit.end}, "sentences": [unit.first, unit.last],
+            "words": unit.words, "source": source}}
+
+    def _from_model(self, c: Mapping, transcript: str) -> Optional[Unit]:
+        llm = self._ctx.llm
+        if llm is None:
+            return None
+        language = c.get("language") or self._ctx.language
+        try:
+            raw = llm.complete(
+                system_prompt(language, self._criteria, min_words=self._bounds["min_words"],
+                              max_words=self._bounds["max_words"]),
+                user_prompt(c.get("question") or "", transcript))
+            candidates = parse_reply(raw)
+        except Exception:  # noqa: BLE001 -- a failing model must never cost the poster
+            self._trace("quote_pick_model_failed")
+            return None
+        valid = []
+        for text, relevance in candidates:
+            result = verify(text, transcript, **self._bounds)
+            if isinstance(result, str):
+                self._trace("quote_pick_dropped", reason=result)
+            else:
+                valid.append((result, relevance))
+        return rank(valid)
+
+
+def make_block() -> QuotePickBlock:
+    return QuotePickBlock()
+```
+
+```markdown
+# blocks/quote_pick/README.md
+# quote_pick
+
+## What it does
+
+Proposes one verbatim quote (one sentence or two adjacent sentences, 5-25 words) per spoken contribution, for a poster. A model proposes candidates; code keeps only verbatim whole units (`shared.text_match.is_verbatim`) and ranks them by relevance, then length. Without a model, or without a usable candidate: the longest unit within the bounds.
+
+## API / entry points
+
+Block `quote-pick` (`make_block()` in `__init__.py`). Consumes `block_output.contribution_ready`; answers `block_output.quote_picked` or `block_output.quote_none` (shapes: `docs/superpowers/specs/2026-12-09-quote-wall-design.md` §4.1). Config: `criteria` (required list of plain-language strings), `min_words` (5), `max_words` (25), `max_sentences` (2). Traces: `quote_pick_dropped` (`reason`), `quote_pick_model_failed`, `quote_pick_fallback`.
+
+## Governing ADR
+
+[0008](../../docs/adr/0008-everything-that-works-is-a-block.md) (everything that works is a block)
+
+## Run its tests
+
+```bash
+python3 -m pytest -q blocks/quote_pick/tests
+```
+
+## Start here
+
+`blocks/quote_pick/pick.py`
+```
+
+- [ ] **Step 4: Run to see it pass**
+
+Run: `python3 -m pytest -q blocks/quote_pick`
+Expected: `37 passed`.
+Run: `python3 -m pytest -q tests/test_import_boundaries.py tests/test_components_have_tests.py`
+Expected: `passed`, no `failed`.
+
+- [ ] **Step 5: Full suite, commit**
+
+Run: `python3 -m pytest -q`
+Expected: no `failed`.
+
+```bash
+git add blocks/quote_pick
+git commit -s -m "feat(quote-pick): the block, with model candidates, verification and fallback"
+```
+
+Mutants killed: model candidates used unverified -> `test_a_paraphrase_from_the_model_is_dropped_and_logged`; fallback skipped when no candidate survives -> `test_without_a_valid_candidate_the_fallback_picks`; exception escapes on model failure -> `test_a_failing_model_is_logged_and_falls_back`; criteria not passed to the model -> `test_the_question_and_the_criteria_reach_the_model`; question/crew not carried -> `test_the_quote_carries_question_and_crew`; empty transcript sent to fallback -> `test_an_empty_transcript_gives_no_quote`; criteria defaulted in code -> `test_missing_criteria_refuse_to_start`.
+
+<!-- PLAN-CONTINUES -->
