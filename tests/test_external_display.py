@@ -524,8 +524,8 @@ def test_static_files_listed_and_clean(tmp_path):
     assert words["room"]["crossing"] == "Crossing"
     assert words["wallHint"]["login"] == merged_strings(None)["wallHint"]["login"]
     assert load_layout(example).cue_for("1")["hint"] == "roleFinding"
-    # the example room, as the pages receive it: the strip and front are one wall, so the
-    # front's timer, QR plates and goodbye codes lose the strip's metre
+    # the example room, as the pages receive it: the strip and front are one wall; its
+    # metres span the front segment (wall-metres.js)
     geometry = load_layout(example).page_geometry()
     assert [w["name"] for w in geometry["walls"]][:2] == ["strip", "front"]
     assert geometry["physical"]["front"] == {"segment": "front", "first_segment": "strip",
