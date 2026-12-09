@@ -120,6 +120,40 @@ directly.
 - The private instance used for the acceptance run is a local directory (layout.json, strings.json, icons,
   look) transcribed from the previous implementation; it is never added to this repository.
 
+**Amended by the maintainer's addendum (2026-12-09, also on #382); where the bullets above differ, this
+wins:**
+
+- *Every checkpoint, every view.* The comparison covers all 28 checkpoints of the reference run (measurements
+  §D2), each on the wall in seven views (full, strip, front, right, back, left, panorama), the floor and the
+  room: 252 sheets. The replay draws the room page too. By default it replays the reference manifest's own
+  checkpoints in run order; rows that only sample a running transition are skipped.
+- *Generic, shared pieces.* Two pieces go into small generic modules the sibling chains (#381 results pages,
+  #383 phone and desks) can reuse:
+  - the sheet builder: old dir, new dir, list of (surface, checkpoint, view), `pairs.json`,
+    `tools/design_gate/sheets.py`;
+  - the recording reader: `tools/design_gate/recording.py`.
+
+  The External Display's own replay display lives with the surface (`surfaces/external_display/replay.py`).
+  Where old and new have the same size, as they do with the original content, each pair also gets a
+  pixel-diff ratio from the existing `tools/design_gate/reference_diff.py` (informational, not a gate).
+- *Example states.* `states.toml` gets a wall, floor and room state for each of the 28 checkpoints, set up by
+  the launcher with invented content, so the public design gate can render every sub-state too.
+
+### 5.1a Content basis of the comparison (addendum)
+
+The new side is rendered with the original event's content, not with the example instance, so a content
+difference can be told apart from a port loss.
+
+- **Mechanism.** The content is an instance override in the private instance repository: its
+  `content/external-display/layout.json` and `strings.json`, next to the icons it already has. The renderer's
+  existing `--instance` flag reads it, so the public repository needs no new loading code. It only gets the
+  mechanism's tests and the example-content goldens.
+- **What stays private.** The private files, the reference renders and the sheets never enter this
+  repository. The private files are committed in the private repository as their own commit.
+- **Reading the sheets.** With the original content on both sides, every difference that remains is a port
+  loss, unless the issue allows it: the data source, the token look (ADR 0023/0033), or venue wording in
+  instance content.
+
 ### 5.2 Geometry model
 
 `page-layout.js:segmentsM()` and the wall helpers map a physical wall's metres onto the pixels of the segment
@@ -164,7 +198,17 @@ The fixes fall into three groups:
 - `strings.json`: invented words for every key the previous wall reads (`room.<key>` + sentence + icon for
   the three transitions, `wallHint.arrive` and the other hint lines, goodbye headings).
 - `fixtures/one-day.json`: extended so cues 5–9 carry a theme group with a poster at every table and the
-  goodbye items, enough for the public goldens to pin cue 9's theme group with poster.
+  goodbye items, enough for the public goldens to pin cue 9's theme group with poster. (The plan narrows two
+  points: the example strings stay as they are, because the reference shows no hint at cue 0; table 03 keeps
+  finishing without a poster, which a test pins; see the plan's gate list G12.)
+- `states.toml` and the launcher (addendum): a wall, floor and room state for each of the 28 checkpoints. The
+  sub-states are set up with invented content that changes what the reference changes:
+  - the speaker at 1b;
+  - the term count through the exchange at 3;
+  - the elapsed sort time at 5-nach-12;
+  - posters only from 6-fertig;
+  - the speaker queue from 8-queue;
+  - feedback keywords from 8-graph.
 
 ### 5.5 Tests
 
@@ -185,12 +229,13 @@ The fixes fall into three groups:
 - Geometry: a layout whose physical wall has no segment, or whose metres are missing, already raises
   `LayoutError`; the new mapping adds no silent fallback.
 
-## 6. Acceptance (from the issue)
+## 6. Acceptance (from the issue and the addendum)
 
-1. One side-by-side sheet per cue and wall segment (old | new), plus the floor per cue, made with the replay
-   mode against the private instance, attached to issue #382, never committed. Every element of the old
-   render is present in the new one (checked per checkpoint against the element inventory of the
-   measurements §D).
+1. One side-by-side sheet per checkpoint and view: 28 checkpoints × (7 wall views + floor + room) = 252
+   sheets. They are made with the replay mode and the original content from the private instance, attached
+   to issue #382, never committed. Every element of the old render is present in the new one, checked per
+   checkpoint and view against measurements §D2. Any remaining difference that the issue does not allow is a
+   port loss.
 2. Golden tests updated; full suite green.
 3. Then the sign-off #82.
 
@@ -198,4 +243,24 @@ The fixes fall into three groups:
 
 - Reverting the token look to the reference colours or faces (intended change, ADR 0023/0033).
 - Re-introducing anything the previous implementation itself removed (travelling quote ring, steps band).
-- The phone and desk surfaces.
+- The phone and desk surfaces (#383) and the results pages (#381).
+
+## 8. File ownership and shared files (addendum)
+
+**This chain owns:**
+- `surfaces/external_display/**`;
+- `tests/golden/external_display/**`;
+- `tools/design_gate/render_external_display.py`;
+- the external display's test files.
+
+**Shared with the sibling chains** (listed in the plan's "Shared files" section with the minimal change each):
+- `tools/design_gate/sheets.py` (new, generic);
+- `tools/design_gate/recording.py` (new, generic);
+- `tools/design_gate/viewport.py` (view sizes added);
+- `tools/design_gate/reference_diff.py` (used, unchanged);
+- the instance loading (used, unchanged);
+- the example instance's external-display layout;
+- `surfaces/design/tokens.yaml` (unchanged).
+
+**Rule:** rebase onto newest main before review; if a sibling merged the same helper first, reuse it instead
+of adding a second one.
