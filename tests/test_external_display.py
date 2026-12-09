@@ -580,3 +580,17 @@ def test_router_takes_desk_polls_from_a_display_that_has_them():
     # mutant killed: the router hard-codes `dict` for the desk-driven polls
     assert client.get(f"/wall/control.json?t={TOKEN}").json() == {"blackout": {"floor": True}}
     assert client.get(f"/wall/room-look.json?t={TOKEN}").json() == {"floor": {"grid": 1}}
+
+
+def test_a_segment_may_state_its_own_pixel_height():
+    data = json.loads(json.dumps(layout_mod._DEFAULT))
+    data["px_per_m"] = 233.3
+    data["walls_m"]["front"]["height"] = 4.29
+    data["walls_px"][0] = ["front", 800, 1000]
+    walls = Layout.from_dict(data).page_geometry()["walls"]
+    # mutant killed: the stated height ignored (1000.857 px from 4.29 m x 233.3)
+    assert walls[0]["height"] == 1000
+    assert walls[1]["height"] == round(4.0 * 233.3, 6)      # no stated height: from the metres
+    data["walls_px"][0] = ["front", 800, "tall"]
+    with pytest.raises(LayoutError):
+        Layout.from_dict(data)
