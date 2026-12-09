@@ -5,9 +5,9 @@
 
 [[file]]
 path = "surfaces/external_display/layout.py"
-sha256 = "39507c3dcc15954c50515b938618e0804cc8c4a3733da1cad3805750c5261257"
+sha256 = "a4f00c849a704accd38a444732247a261fe583128188f71f60637fe59a6e2dcb"
 reviewed = true
-note = "room geometry, cue table and Room Look limits read from instance content or a generic default; feedback term layout as a class over that geometry; file stores and ring drift left out"
+note = "room geometry, cue table and Room Look limits read from instance content or a generic default; feedback term layout as a class over that geometry; file stores and ring drift left out; optional explicit segment pixel height (#382)"
 
 [[file]]
 path = "surfaces/external_display/render.py"
