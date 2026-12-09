@@ -139,6 +139,12 @@ def seed(group, phase_id: str, data: Mapping) -> None:
                                  audience="room", payload=build()))
         else:
             board.remove(intent_id)
+    status_id = f"{progress.RECORDING_BLOCK}:status"
+    if data.get("recording") and _phase_index(group, SECTION_PHASE["interviews"]) <= upto:
+        board.put(ViewIntent(id=status_id, block=progress.RECORDING_BLOCK, kind="status",
+                             audience="room", payload={progress.RECORDING_KEY: True}))
+    else:
+        board.remove(status_id)
     script_file = artefacts / script_name(language)
     if _phase_index(group, SECTION_PHASE["script"]) <= upto:
         artefacts.mkdir(parents=True, exist_ok=True)
@@ -155,7 +161,7 @@ def seed(group, phase_id: str, data: Mapping) -> None:
 
 
 def seed_notes(group, notes: Sequence[str], ages_min: Sequence[float] = (),
-               now: float | None = None) -> None:
+               now: float | None = None, tech: Sequence[str] = ()) -> None:
     """Operator notes. With `ages_min` (one per note, minutes before `now`)
     each note carries its writer's time `at`, the ticker's time source."""
     if ages_min and len(ages_min) != len(notes):
@@ -165,6 +171,8 @@ def seed_notes(group, notes: Sequence[str], ages_min: Sequence[float] = (),
         payload = {"text": text}
         if ages_min:
             payload["at"] = stamp - ages_min[n - 1] * 60
+        if n <= len(tech) and tech[n - 1]:
+            payload["tech"] = tech[n - 1]
         group.runtime.intents.put(ViewIntent(id=f"note:{n}", block=FIXTURE_BLOCK, kind="prompt",
                                              audience="operator", payload=payload))
 

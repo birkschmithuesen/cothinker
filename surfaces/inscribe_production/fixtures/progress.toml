@@ -13,6 +13,7 @@ term_details = [
 ]
 notes = ["group-a has finished its question list.", "group-a asks for a second phone."]
 note_ages_min = [14, 4]
+note_tech = ["", "⚠ mic 2 silent"]
 script_md = """**Scene 1 — Arrival**
 
 The quay before dawn. ADA waits with a lamp.
@@ -56,6 +57,7 @@ guide_opening = "We ask whether now is a good moment to talk."
 guide_closing = "We leave a way to reach us for anything they want to add."
 notes = ["group-b is recording its first interview."]
 note_ages_min = [9]
+recording = true
 script_md = """**Scene 1 — Stalls**
 
 Morning at the market. CLEO counts crates.

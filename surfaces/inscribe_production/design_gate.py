@@ -214,7 +214,8 @@ class Gate:
         if family == "ticker":
             for group_id, group in self.groups.items():
                 fixture.seed_notes(group, self.data[group_id]["notes"],
-                                   ages_min=self.data[group_id].get("note_ages_min", ()), now=time.time())
+                                   ages_min=self.data[group_id].get("note_ages_min", ()), now=time.time(),
+                                   tech=self.data[group_id].get("note_tech", ()))
             page.goto(f"{self.monitor_url}/ticker")
             return page
         if family == "dashboard":
