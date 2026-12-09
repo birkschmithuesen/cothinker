@@ -130,12 +130,12 @@ def test_no_tech_block_without_tech(make_host):
     assert 'class="ticker-tech"' not in _ticker(_interleaved(make_host))
 
 
-def test_notes_with_the_same_time_are_one_entry(make_host):
+def test_notes_with_the_same_time_stay_separate_entries(make_host):
     host, a, b = _groups(make_host)
     _note(a, "note:1", "from a", 4)
     _note(b, "note:1", "from b", 4)
     body = _ticker(host)
-    assert body.count('<article class="ticker-new">') == 1 and 'class="ticker-old"' not in body
+    assert body.count('<article class="ticker-new">') == 1 and body.count('<details class="ticker-old"') == 1
     assert sorted(CONTENT_GROUP.findall(body)) == ["group-a", "group-b"]
 
 

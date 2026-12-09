@@ -32,7 +32,7 @@ import html
 import math
 import re
 import time
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Mapping, Sequence
 
@@ -238,9 +238,6 @@ class TickerEntry:
     text: str
     at: float | None
     tech: str | None = None
-    #: Further notes written at the same time; the original build showed
-    #: them as one entry.
-    more: tuple["TickerEntry", ...] = ()
 
 
 def _note_time(payload: Mapping) -> float | None:
@@ -254,7 +251,7 @@ def ticker_entries(groups: Sequence[Group], translate) -> list[TickerEntry]:
     """Operator notes of every group, newest first by the note's own time
     (`payload["at"]`, set by whoever wrote the note). Notes without a time
     follow, in reverse board order across groups in `host.groups()` order.
-    Notes with the same time are one entry (the first, with the rest in `more`)."""
+    Every note is its own entry, as every line of the original's ticker file was."""
     entries = []
     for group in groups:
         for intent in _operator_intents(group):
@@ -266,13 +263,7 @@ def ticker_entries(groups: Sequence[Group], translate) -> list[TickerEntry]:
                                            tech if isinstance(tech := intent.payload.get("tech"), str) else None))
     entries.reverse()
     timed = sorted((x for x in entries if x.at is not None), key=lambda x: x.at, reverse=True)
-    merged: list[TickerEntry] = []
-    for entry in timed:
-        if merged and merged[-1].at == entry.at:
-            merged[-1] = replace(merged[-1], more=merged[-1].more + (entry,))
-        else:
-            merged.append(entry)
-    return merged + [x for x in entries if x.at is None]
+    return timed + [x for x in entries if x.at is None]
 
 
 def _age_text(at: float, now: float, text: Mapping[str, str]) -> str:
@@ -314,7 +305,7 @@ def _ticker_tech(entry: TickerEntry, text: Mapping[str, str]) -> str:
 
 
 def _ticker_body(entry: TickerEntry, text: Mapping[str, str]) -> str:
-    return "".join(_ticker_content(x) + _ticker_tech(x, text) for x in (entry, *entry.more))
+    return _ticker_content(entry) + _ticker_tech(entry, text)
 
 
 def _ticker_status(newest: TickerEntry, now: float, text: Mapping[str, str]) -> str:
