@@ -11,9 +11,9 @@ note = "room geometry, cue table and Room Look limits read from instance content
 
 [[file]]
 path = "surfaces/external_display/render.py"
-sha256 = "71833dbeb1c293650c980df89aa78fba7077bebd9b7f528b7f1f5b913fb3e0c4"
+sha256 = "af784f67159ce8537339458e614943915c64d987bae7c29f29fa24af3571e0f0"
 reviewed = true
-note = "wall and floor view models computed from view intents instead of run-directory files; no HTTP server, no embedding merge, no themes round; a term without an id is identified by its lowercased, trimmed words where the previous implementation used a hash of them, which only changes the internal key, never what is drawn; grid fade keyed on the cue table (#382)"
+note = "wall and floor view models computed from view intents instead of run-directory files; no HTTP server, no embedding merge, no themes round; a term without an id is identified by its lowercased, trimmed words where the previous implementation used a hash of them, which only changes the internal key, never what is drawn; grid fade keyed on the cue table; own-term slots in the poster box stay free (#382)"
 
 # Static pages and scripts: ported from the previous wall, floor and room pages. Comments that
 # named internal references or the venue were dropped; the venue's words and goodbye links moved
@@ -60,7 +60,7 @@ note = "ported; comments with internal references dropped, instance wording move
 path = "surfaces/external_display/static/floor.js"
 sha256 = "0570c9818d504a134cfd447d919048997ff674d0ea606cdef47586c1a2e7a8a1"
 reviewed = true
-note = "ported; comments with internal references dropped, instance wording moved to content; grid fade keyed on the cue table (#382)"
+note = "ported; comments with internal references dropped, instance wording moved to content; grid fade keyed on the cue table; own-term slots in the poster box stay free (#382)"
 
 [[file]]
 path = "surfaces/external_display/static/login-line.js"
@@ -228,7 +228,7 @@ note = "ported; comments with internal references dropped, instance wording move
 path = "surfaces/external_display/static/wall.js"
 sha256 = "bcf62d80f02b5be41e13f500dce4a911f9bce6803d452ed8c15ff8b29419a71f"
 reviewed = true
-note = "ported; comments with internal references dropped, instance wording moved to content; grid fade keyed on the cue table (#382)"
+note = "ported; comments with internal references dropped, instance wording moved to content; grid fade keyed on the cue table; own-term slots in the poster box stay free (#382)"
 
 [[file]]
 path = "surfaces/external_display/static/page-layout.js"
