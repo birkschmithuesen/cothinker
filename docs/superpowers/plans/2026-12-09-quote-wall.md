@@ -48,7 +48,7 @@
 
 | chain | title | owned files (summary; full list below) | depends on | PR line | acceptance commands |
 |---|---|---|---|---|---|
-| ADR | ADR 0034 published items | `docs/adr/0034-*.md`, `docs/adr/README.md` | - | `Part of #380` | `python3 scripts/check_adr_immutable.py`; `python3 -m pytest -q` |
+| ADR | ADR 0034 published items; PR opens on day 1, status `proposed`, nothing waits for its merge (R3) | `docs/adr/0034-*.md`, `docs/adr/README.md` | - | `Part of #380` | `python3 scripts/check_adr_immutable.py`; `python3 -m pytest -q` |
 | A | `quote_pick` block | `blocks/quote_pick/**` | - | `Part of #380` | `python3 -m pytest -q blocks/quote_pick`; `python3 -m pytest -q` |
 | B | results store, public feed, retention | `shared/results_store.py`, `shared/retention.py`, `surfaces/quote_wall/feed.py`, `surfaces/contract/quote_feed.py`, their tests | - | `Part of #380` | `python3 -m pytest -q tests/test_results_store.py tests/test_retention.py surfaces/quote_wall/tests/test_feed.py tests/contract/surface/test_quote_feed_contract.py`; `python3 -m pytest -q` |
 | C | curation + `release` generalisation | `blocks/release/**`, `surfaces/quote_wall/curation.py`, curation static files, `surfaces/contract/quote_curation.py`, their tests | B (Task C4 only) | `Part of #380` | `python3 -m pytest -q blocks/release surfaces/quote_wall/tests/test_curation.py surfaces/quote_wall/tests/test_curation_chromium.py`; `python3 -m pytest -q` |
@@ -57,7 +57,7 @@
 | H | station flow block + contract models | `blocks/quote_station/**`, `surfaces/contract/quote_wall.py`, `surfaces/contract/models.py` (additive), `surfaces/contract/fixtures/quote_wall/**`, `surfaces/contract/fixtures/__init__.py`, regenerated spec files | - | `Part of #380` | `python3 -m pytest -q blocks/quote_station tests/test_quote_wall_contract_models.py tests/test_surface_contract_spec.py`; `python3 -m pytest -q` |
 | W | `room_display` layout `quote-wall` | `surfaces/room_display/{index.html,app.js,style.css,texts.js,quote-wall.js}`, `surfaces/room_display/tests/test_room_display_quote_wall.py` | H | `Part of #380` | `python3 -m pytest -q surfaces/room_display`; `python3 -m pytest -q` |
 | S | station reference page | `surfaces/quote_wall/static/{station.html,station.js,station.css,station-texts.js,keyboard.js}`, `surfaces/quote_wall/README.md`, `surfaces/quote_wall/tests/test_station_chromium.py` | D, H | `Part of #380` | `python3 -m pytest -q surfaces/quote_wall/tests/test_station_chromium.py`; `python3 -m pytest -q` |
-| F | host, template, acceptance | `gateway/quote_wall_*.py`, `gateway/block_host_wiring.py` (one function), `templates/quote-wall/**`, `templates/README.md`, `surfaces/contract/generate_spec.py`, `surfaces/contract/quote-wall.openapi.json`, `surfaces/contract/README.md`, `instances/README.md`, `docs/self-hosting.md`, `tests/test_components_have_tests.py`, `.github/workflows/tests.yml` (only if R3), `tests/test_quote_wall_*.py` | A, B, C, D, E, H, W, S | `Closes #380` | `python3 -m pytest -q tests/test_quote_wall_host.py tests/test_quote_wall_template.py tests/test_quote_wall_quota.py tests/test_quote_wall_retention.py tests/test_quote_wall_e2e.py tests/test_quote_wall_offline_chromium.py`; `python3 -m pytest -q` |
+| F | host, template, acceptance | `gateway/quote_wall_*.py`, `gateway/block_host_wiring.py` (one function), `templates/quote-wall/**`, `templates/README.md`, `surfaces/contract/generate_spec.py`, `surfaces/contract/quote-wall.openapi.json`, `surfaces/contract/README.md`, `instances/README.md`, `docs/self-hosting.md`, `tests/test_components_have_tests.py`, `.github/workflows/tests.yml` (only if R3), `tests/test_quote_wall_*.py` | A, B, C, D, E, H, W, S | `Closes #380` | `python3 -m pytest -q tests/test_quote_wall_host.py tests/test_quote_wall_template.py tests/test_quote_wall_quota.py tests/test_quote_wall_retention.py tests/test_quote_wall_cors.py tests/test_quote_wall_e2e.py tests/test_quote_wall_offline_chromium.py`; `python3 -m pytest -q` |
 | G | private instance repository (generic description) | nothing in this repository | F | - (private repo) | `python3 -m shared.instance check <instance dir>`; `python3 -m gateway.quote_wall_host check <instance dir>` |
 
 Parallelism: ADR, A, B, C (Tasks C1-C3), D, E, H start on day 1. W starts when
@@ -165,6 +165,7 @@ marked **HS** (see next section).
 | `tests/test_quote_wall_retention.py` | F | create |
 | `tests/test_quote_wall_e2e.py` | F | create |
 | `tests/test_quote_wall_offline_chromium.py` | F | create |
+| `tests/test_quote_wall_cors.py` | F | create (R2) |
 | `tests/quote_wall_harness.py` | F | create (shared test helpers, not a test file) |
 | `instances/example-quote-wall/instance.toml` | F | create |
 | `tests/test_quote_wall_contract_models.py` | F | edit (append one test in F7, after H is merged) |
@@ -185,8 +186,12 @@ marked **HS** (see next section).
 # CoThinker — surfaces/quote_wall/: the quote wall's routers and reference pages (issue #380)
 ```
 
-Merge order: ADR before B and C; H before W and S; D before S; B before C4;
-every one of A, B, C, D, E, H, W, S before F; F before G. Every chain rebases
+Merge order: H before W and S; D before S; B before C4; every one of A, B, C,
+D, E, H, W, S before F; F before G. The ADR PR is not on this path (R3, review
+round 1): it opens on day 1 with status `proposed`, B and C name
+"ADR 0034 (proposed, PR #<n>)" in their PR body and do not wait for its merge;
+the maintainer accepts and merges it whenever they give the go (AGENTS.md
+rule 4). No chain links the ADR file before it is on `main`. Every chain rebases
 onto the newest `origin/main` before asking for review ("additive only").
 
 ## Single sources of truth
@@ -210,8 +215,9 @@ onto the newest `origin/main` before asking for review ("additive only").
 
 Branch `380-quote-wall-adr-0034`. PR title "ADR 0034: published items with an
 active flag in a per-instance store (post-moderation)", body `Part of #380`.
-Depends on nothing. The maintainer merges it before B and C (AGENTS.md rule 4:
-an ADR change needs the maintainer's explicit go).
+Depends on nothing. Open it on day 1, status `proposed`. Its merge needs the
+maintainer's explicit go (AGENTS.md rule 4) and blocks no chain: B and C cite
+it as "ADR 0034 (proposed, PR #<n>)" and merge without waiting (R3).
 
 ### Task ADR0: rebase and verify
 
@@ -1007,8 +1013,9 @@ Mutants killed: model candidates used unverified -> `test_a_paraphrase_from_the_
 
 ## Chain B — results store, public feed, retention
 
-Branch `380-quote-wall-b-results-store`. PR body: `Part of #380`; names ADR
-0034 (proposed, its own PR) as the decision record. Depends on nothing.
+Branch `380-quote-wall-b-results-store`. PR body: `Part of #380`; names
+"ADR 0034 (proposed, PR #<n>)" as the decision record and does not wait for
+that PR's merge (R3). Depends on nothing.
 
 Interfaces (S§4.4-4.6): `shared.results_store.ResultsStore`, `iso_utc`;
 `shared.retention.is_due/purge/retention_loop`;
@@ -1887,8 +1894,9 @@ Mutants killed: 80 % event fired twice (flag not set) -> `test_the_warning_fires
 
 ## Chain C — curation surface and the `release` generalisation
 
-Branch `380-quote-wall-c-curation`. PR body `Part of #380`; names ADR 0034
-(proposed) as its decision record and states: "the per-table release shape
+Branch `380-quote-wall-c-curation`. PR body `Part of #380`; names
+"ADR 0034 (proposed, PR #<n>)" as its decision record, does not wait for that
+PR's merge (R3), and states: "the per-table release shape
 and its golden files are unchanged". Depends on B for Task C4 only; C1-C3 run
 in parallel with everything.
 
@@ -2038,7 +2046,7 @@ from fastapi.testclient import TestClient
 
 from surfaces.quote_wall.curation import create_curation_router
 
-PASSWORD = "correct horse"
+PASSWORD = "correct horse"  # pragma: allowlist secret
 
 
 def item(n, active=True):
@@ -2096,7 +2104,7 @@ def test_without_a_configured_password_everything_is_refused():
 
 
 def test_an_empty_configured_password_is_no_password():
-    _, c = client(password="")
+    _, c = client(password="")  # pragma: allowlist secret
     assert c.get("/curation/api/items", headers={"Authorization": "Bearer "}).status_code == 503
 
 
@@ -2329,7 +2337,7 @@ from fastapi import FastAPI
 from surfaces.contract.check import _ServerThread
 from surfaces.quote_wall.curation import create_curation_router
 
-PASSWORD = "correct horse"
+PASSWORD = "correct horse"  # pragma: allowlist secret
 STATIC = Path(__file__).resolve().parents[1] / "static"
 FORBIDDEN = re.compile(
     r"#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(|font-family:\s*(?!var\()"
@@ -2421,9 +2429,9 @@ Expected: `test_curation_css_uses_tokens_only` FAILS (`FileNotFoundError` for `c
 // Every string of the curation page (issue #380). An instance replaces the page, not these strings.
 export const TEXT = {
   title: "Published quotes",
-  passwordLabel: "Staff password",
+  passwordLabel: "Staff password",  // pragma: allowlist secret
   login: "Open",
-  wrongPassword: "Wrong password.",
+  wrongPassword: "Wrong password.",  // pragma: allowlist secret
   unavailable: "Curation is not available (no password configured on the server).",
   failed: "Could not reach the server.",
   deactivate: "Deactivate",
@@ -2439,7 +2447,7 @@ export const TEXT = {
 // deactivate or re-activate one at a time. API: /curation/api/* with a Bearer password.
 import { TEXT } from "./curation-texts.js";
 
-const KEY = "cothinker-curation-password";
+const KEY = "cothinker-curation-password";  // pragma: allowlist secret
 const REFRESH_MS = 10000;
 const $ = (id) => document.getElementById(id);
 
@@ -2821,7 +2829,7 @@ Publishes results. Mode `tables` (default): the operator releases or withdraws o
 Block class exported from `__init__.py`, following the block contract in `shared/blocks.py`; logic in `logic.py`. Tables mode consumes the `release:control` action. Items mode: config `mode = "items"`, `store` (path, injected by the host), `publish_from` (default `quote-pick`); consumes `block_output.quote_picked` and the `release:item` action (`accept`/`reject`, `payload.item`); emits `release:item:<id>` artefact intents and returns `published` / `active_changed`.
 ```
 
-and add `[0034](../../docs/adr/0034-published-items-post-moderation.md) (published items, post-moderation)` to "Governing ADR".
+and add `ADR 0034 (proposed, published items, post-moderation)` to "Governing ADR" as plain text, not a link: the ADR PR may still be open when C merges (R3). The ADR's own PR, or a follow-up once it is accepted, turns the mention into a link.
 
 - [ ] **Step 5: Run to see it pass**
 
@@ -5711,7 +5719,7 @@ generated `surfaces/contract/quote-wall.openapi.json`.
 
 **Interfaces:**
 - Consumes: `shared.instance.load`, `InstanceConfig` (`tables`, `secret_env`, `languages`, `timezone`); `blocks.quote_station.flow.check_questions` (gateway may import blocks, as `gateway/block_host_wiring.py:30` does).
-- Produces: `QuoteWallConfig(instance, delete_after, quota_hours, feed_cors_origins, late_pace, wall_posters_max, curation_password_env)` with `.language` and `.today()`; `from_instance(instance) -> QuoteWallConfig` (raises `QuoteWallConfigError` listing every error); `check(path) -> list[str]`; `curation_password(cfg, environ=os.environ) -> str | None`.
+- Produces: `QuoteWallConfig(instance, delete_after, quota_hours, feed_cors_origins, api_cors_origins, late_pace, wall_posters_max, curation_password_env)` with `.language` and `.today()`; `from_instance(instance) -> QuoteWallConfig` (raises `QuoteWallConfigError` listing every error); `check(path) -> list[str]`; `curation_password(cfg, environ=os.environ) -> str | None`.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -5739,7 +5747,7 @@ poster_format = "example-poster/1"
 """
 GOOD = """
 [secrets]
-curation_password = "EXAMPLE_CURATION_PASSWORD"
+curation_password = "EXAMPLE_CURATION_PASSWORD"  # pragma: allowlist secret
 
 [quote_wall]
 delete_after = 2030-06-30
@@ -5761,7 +5769,7 @@ def test_a_complete_section_parses(tmp_path):
 
 def test_a_missing_section_is_an_error(tmp_path):
     with pytest.raises(QuoteWallConfigError, match=r"\[quote_wall\] section missing"):
-        from_instance(load(write(tmp_path, '\n[secrets]\ncuration_password = "EXAMPLE_PW"\n')))
+        from_instance(load(write(tmp_path, '\n[secrets]\ncuration_password = "EXAMPLE_PW"\n')))  # pragma: allowlist secret
 
 
 def test_delete_after_must_be_a_date(tmp_path):
@@ -5778,29 +5786,43 @@ def test_an_origin_with_a_path_is_refused(tmp_path):
     assert len(errs) == 1 and errs[0].startswith("[quote_wall] feed_cors_origins")
 
 
+def test_api_origins_default_to_none(tmp_path):
+    assert from_instance(load(write(tmp_path))).api_cors_origins == ()
+
+
+def test_api_origins_are_read(tmp_path):
+    cfg = from_instance(load(write(tmp_path, GOOD + 'api_cors_origins = ["https://pages.example.net"]\n')))
+    assert cfg.api_cors_origins == ("https://pages.example.net",)
+
+
+def test_an_api_origin_with_a_path_is_refused(tmp_path):
+    errs = check(write(tmp_path, GOOD + 'api_cors_origins = ["https://pages.example.net/x"]\n'))
+    assert len(errs) == 1 and errs[0].startswith("[quote_wall] api_cors_origins")
+
+
 def test_wall_posters_max_is_capped_at_fifty(tmp_path):
     errs = check(write(tmp_path, GOOD + "wall_posters_max = 51\n"))
     assert errs == ["[quote_wall] wall_posters_max must be an integer 1..50"]
 
 
 def test_the_curation_password_must_be_named(tmp_path):
-    errs = check(write(tmp_path, GOOD.replace('curation_password = "EXAMPLE_CURATION_PASSWORD"', "")))
+    errs = check(write(tmp_path, GOOD.replace('curation_password = "EXAMPLE_CURATION_PASSWORD"', "")))  # pragma: allowlist secret
     assert errs == ["[secrets] curation_password must name the env variable holding the staff password"]
 
 
 def test_a_password_value_in_the_file_is_refused(tmp_path):
-    errs = check(write(tmp_path, GOOD.replace('"EXAMPLE_CURATION_PASSWORD"', '"correct horse"')))
+    errs = check(write(tmp_path, GOOD.replace('"EXAMPLE_CURATION_PASSWORD"', '"correct horse"')))  # pragma: allowlist secret
     assert len(errs) == 1 and "must name an env variable" in errs[0]
 
 
 def test_the_password_is_read_from_the_named_variable(tmp_path):
     cfg = from_instance(load(write(tmp_path)))
-    assert curation_password(cfg, {"EXAMPLE_CURATION_PASSWORD": "correct horse"}) == "correct horse"
+    assert curation_password(cfg, {"EXAMPLE_CURATION_PASSWORD": "correct horse"}) == "correct horse"  # pragma: allowlist secret
 
 
 def test_an_unset_password_variable_is_no_password(tmp_path):
     cfg = from_instance(load(write(tmp_path)))
-    assert curation_password(cfg, {"EXAMPLE_CURATION_PASSWORD": ""}) is None
+    assert curation_password(cfg, {"EXAMPLE_CURATION_PASSWORD": ""}) is None  # pragma: allowlist secret
 
 
 def test_instance_questions_are_checked(tmp_path):
@@ -5856,6 +5878,7 @@ class QuoteWallConfig:
     delete_after: date
     quota_hours: float
     feed_cors_origins: tuple[str, ...] = ()
+    api_cors_origins: tuple[str, ...] = ()     # R2: pages served from another origin; empty = same-origin only
     late_pace: float = 1.0
     wall_posters_max: int = POSTERS_MAX
     curation_password_env: Optional[str] = None
@@ -5884,9 +5907,10 @@ def _errors(qw: Mapping, secrets: Mapping, blocks: Mapping) -> list[str]:
         errs.append("[quote_wall] delete_after must be a TOML date (YYYY-MM-DD)")
     if not _number(qw.get("quota_hours")) or qw["quota_hours"] <= 0:
         errs.append("[quote_wall] quota_hours must be a number > 0")
-    origins = qw.get("feed_cors_origins", [])
-    if not isinstance(origins, list) or not all(_origin(o) for o in origins):
-        errs.append('[quote_wall] feed_cors_origins must be a list of origins like "https://www.example.org"')
+    for key in ("feed_cors_origins", "api_cors_origins"):
+        origins = qw.get(key, [])
+        if not isinstance(origins, list) or not all(_origin(o) for o in origins):
+            errs.append(f'[quote_wall] {key} must be a list of origins like "https://www.example.org"')
     pace = qw.get("late_pace", 1.0)
     if not _number(pace) or pace < 0:
         errs.append("[quote_wall] late_pace must be a number >= 0")
@@ -5918,7 +5942,8 @@ def from_instance(instance: InstanceConfig) -> QuoteWallConfig:
         raise QuoteWallConfigError("; ".join(errs))
     return QuoteWallConfig(
         instance=instance, delete_after=qw["delete_after"], quota_hours=float(qw["quota_hours"]),
-        feed_cors_origins=tuple(qw.get("feed_cors_origins", [])), late_pace=float(qw.get("late_pace", 1.0)),
+        feed_cors_origins=tuple(qw.get("feed_cors_origins", [])),
+        api_cors_origins=tuple(qw.get("api_cors_origins", [])), late_pace=float(qw.get("late_pace", 1.0)),
         wall_posters_max=int(qw.get("wall_posters_max", POSTERS_MAX)),
         curation_password_env=instance.secret_env["curation_password"])
 
@@ -5954,12 +5979,13 @@ app_format = "example-app/1"
 poster_format = "example-poster/1"
 
 [secrets]
-curation_password = "EXAMPLE_CURATION_PASSWORD"
+curation_password = "EXAMPLE_CURATION_PASSWORD"  # pragma: allowlist secret
 
 [quote_wall]
 delete_after = 2030-06-30
 quota_hours = 20.0
 feed_cors_origins = ["https://www.example.org"]
+api_cors_origins = []       # origins of pages served elsewhere; empty = same-origin only
 late_pace = 1.0
 wall_posters_max = 50
 
@@ -5974,7 +6000,7 @@ questions = [
 - [ ] **Step 4: Run to see it pass**
 
 Run: `python3 -m pytest -q tests/test_quote_wall_config.py`
-Expected: `13 passed`.
+Expected: `16 passed`.
 
 - [ ] **Step 5: Commit**
 
@@ -5983,7 +6009,7 @@ git add gateway/quote_wall_config.py instances/example-quote-wall/instance.toml 
 git commit -s -m "feat(quote-wall-host): instance keys of the quote wall, checked all at once"
 ```
 
-Mutants killed: password value accepted in the file -> `test_a_password_value_in_the_file_is_refused`; an origin with a path (CORS never matches) -> `test_an_origin_with_a_path_is_refused`; unset variable treated as empty password (curation open) -> `test_an_unset_password_variable_is_no_password`; first error only -> `test_check_lists_every_error_at_once`; poster cap above the contract's 50 -> `test_wall_posters_max_is_capped_at_fifty`.
+Mutants killed: password value accepted in the file -> `test_a_password_value_in_the_file_is_refused`; an origin with a path (CORS never matches) -> `test_an_origin_with_a_path_is_refused`; unset variable treated as empty password (curation open) -> `test_an_unset_password_variable_is_no_password`; first error only -> `test_check_lists_every_error_at_once`; poster cap above the contract's 50 -> `test_wall_posters_max_is_capped_at_fifty`; `api_cors_origins` ignored or unchecked (R2) -> `test_api_origins_are_read`, `test_an_api_origin_with_a_path_is_refused`, `test_api_origins_default_to_none`.
 
 ### Task F2: the fixture STT engine
 
@@ -6483,7 +6509,7 @@ A kiosk station: a group picks one of three questions, types a crew name, speaks
 
 ## Governing ADR
 
-[0009](../../docs/adr/0009-methods-are-templates.md) (methods are templates), [0034](../../docs/adr/0034-published-items-post-moderation.md) (published items, post-moderation)
+[0009](../../docs/adr/0009-methods-are-templates.md) (methods are templates), ADR 0034 (proposed: published items, post-moderation)
 
 ## Run its tests
 
@@ -6524,7 +6550,7 @@ Mutants killed: a block not active in a phase (the station freezes there) -> `te
 
 **Files:**
 - Create: `gateway/quote_wall_host.py`, `tests/quote_wall_harness.py` (shared test helpers, not a test file)
-- Test: `tests/test_quote_wall_host.py`, `tests/test_quote_wall_quota.py`, `tests/test_quote_wall_retention.py`
+- Test: `tests/test_quote_wall_host.py`, `tests/test_quote_wall_quota.py`, `tests/test_quote_wall_retention.py`, `tests/test_quote_wall_cors.py` (R2)
 
 **Interfaces:**
 - Consumes: everything F0 Step 2 imports; F1-F4.
@@ -6535,6 +6561,7 @@ Mechanisms (each named in S and tested below):
 - **One lock for block calls:** `runtime.act`, `runtime.tick` and host dispatches run under one `RLock`, because `SessionRuntime.dispatch` takes no lock (`shared/session_runtime.py:20-24`). Calls that may wait on it from the event loop go through `asyncio.to_thread`, so a slow model call never stalls the WebSocket acks or SSE.
 - **Contribution lifecycle (Q19-Q21):** `recording start` output -> `sink.open(cid)` + live STT session + reader thread (finals -> ticker); WebSocket frames -> `sink.live` (quota) -> `send_pcm`; `complete` -> `contribution_closed` to the station, then a worker thread: flush + close the live session, `transcribe_late` over the uploaded chunks, store the contribution, dispatch `contribution_ready`.
 - **Quota (Q22, D8):** every new chunk (live or uploaded) adds its seconds; a state change dispatches `quota` to the station; the 80 % callback writes trace `quota_warning` (`duration_s` used, `count` budget) once and publishes a `StatusIntent` (`id="quota:warning"`, severity `warning`) on `/events`; `station:record start` at 100 % is `409 paused`.
+- **Pages on another origin (R2, review round 1):** `api_cors_origins` drives one path-scoped `CORSMiddleware` over `/snapshot`, `/events`, `/station/*`, `/curation/api/*` (never `*`, no credentials); the `/feed` sub-app keeps `feed_cors_origins`; the audio WebSocket closes `1008` for an `Origin` that is neither absent, the host's own, nor listed. Empty list: no middleware, same-origin only.
 - **Retention (Q23):** `retention_loop` in the lifespan; on purge the host closes for good: an empty store schema again (feed and curation answer empty lists), station `paused`/`closed`, every action/upload/frame refused.
 
 - [ ] **Step 1: Write the shared test helpers and the failing tests**
@@ -6557,7 +6584,7 @@ from shared.instance import load
 
 REPO = Path(__file__).resolve().parents[1]
 EXAMPLE = REPO / "instances" / "example-quote-wall"
-PASSWORD = "correct horse"
+PASSWORD = "correct horse"  # pragma: allowlist secret
 AUTH = {"Authorization": f"Bearer {PASSWORD}"}
 OCTET = {"Content-Type": "application/octet-stream"}
 FIVE = "One two three four five."
@@ -6567,9 +6594,10 @@ DAY = date(2030, 6, 30)
 
 
 def make_app(tmp_path, monkeypatch, *, password=PASSWORD, quota_hours=None, today=BEFORE, late_pace=0.0,
-             sentences=(FIVE,) * 40, data_dir=None):
+             sentences=(FIVE,) * 40, data_dir=None, api_origins=()):
     cfg = from_instance(load(EXAMPLE))
-    cfg = replace(cfg, late_pace=late_pace, quota_hours=quota_hours or cfg.quota_hours)
+    cfg = replace(cfg, late_pace=late_pace, quota_hours=quota_hours or cfg.quota_hours,
+                  api_cors_origins=tuple(api_origins))
     if password is None:
         monkeypatch.delenv(cfg.curation_password_env, raising=False)
     else:
@@ -6862,9 +6890,108 @@ def test_a_closed_host_refuses_every_write(tmp_path, monkeypatch):
         assert codes == (409, 409, 409)
 ```
 
+```python
+# tests/test_quote_wall_cors.py
+# CoThinker — issue #380, review round 1 (R2): pages on another origin
+"""python3 -m pytest -q tests/test_quote_wall_cors.py
+
+`api_cors_origins` opens the page API (`/snapshot`, `/events`, `/station/*`,
+`/curation/api/*`, the audio WebSocket) to exactly the listed origins; the
+feed keeps its own `feed_cors_origins` (the example lists
+https://www.example.org); an empty list is same-origin only."""
+from __future__ import annotations
+
+import pytest
+from fastapi.testclient import TestClient
+from starlette.websockets import WebSocketDisconnect
+
+from tests.quote_wall_harness import frame, make_app, start, stream
+
+PAGES = "https://pages.example.net"
+OTHER = "https://other.example.com"
+FEED_ORIGIN = "https://www.example.org"
+ALLOW = "access-control-allow-origin"
+
+
+def preflight(client, path, origin, method="POST", headers="content-type"):
+    return client.options(path, headers={"Origin": origin, "Access-Control-Request-Method": method,
+                                         "Access-Control-Request-Headers": headers})
+
+
+@pytest.fixture
+def listed(tmp_path, monkeypatch):
+    with TestClient(make_app(tmp_path, monkeypatch, api_origins=(PAGES,))) as c:
+        yield c
+
+
+@pytest.fixture
+def unlisted(tmp_path, monkeypatch):
+    with TestClient(make_app(tmp_path, monkeypatch)) as c:
+        yield c
+
+
+def test_a_listed_origin_may_post_station_actions(listed):
+    reply = preflight(listed, "/station/actions", PAGES)
+    assert (reply.status_code, reply.headers.get(ALLOW)) == (200, PAGES)
+
+
+def test_a_listed_origin_reads_the_snapshot(listed):
+    assert listed.get("/snapshot", headers={"Origin": PAGES}).headers.get(ALLOW) == PAGES
+
+
+def test_a_listed_origin_may_send_the_curation_bearer_header(listed):
+    reply = preflight(listed, "/curation/api/items", PAGES, method="GET", headers="authorization")
+    assert reply.status_code == 200 and "authorization" in reply.headers["access-control-allow-headers"].lower()
+
+
+def test_an_unlisted_origin_gets_no_cors_header(listed):
+    assert ALLOW not in preflight(listed, "/station/actions", OTHER).headers
+    assert ALLOW not in listed.get("/snapshot", headers={"Origin": OTHER}).headers
+
+
+def test_the_api_list_does_not_open_the_feed(listed):
+    assert ALLOW not in listed.get("/feed/v1/quotes", headers={"Origin": PAGES}).headers
+
+
+def test_an_empty_list_opens_nothing_but_the_feed(unlisted):
+    for origin in (FEED_ORIGIN, OTHER):
+        assert ALLOW not in preflight(unlisted, "/station/actions", origin).headers
+        assert ALLOW not in unlisted.get("/snapshot", headers={"Origin": origin}).headers
+        assert ALLOW not in unlisted.get("/station/health", headers={"Origin": origin}).headers
+    assert unlisted.get("/feed/v1/quotes", headers={"Origin": FEED_ORIGIN}).headers.get(ALLOW) == FEED_ORIGIN
+
+
+def test_audio_from_an_unlisted_origin_is_closed_1008(listed):
+    cid = start(listed)
+    with pytest.raises(WebSocketDisconnect) as info:
+        with listed.websocket_connect(f"/station/audio?contribution={cid}", headers={"Origin": OTHER}) as ws:
+            ws.send_bytes(frame(0))
+            ws.receive_json()
+    assert (info.value.code, listed.app.state.host.quota.used_s) == (1008, 0.0)
+
+
+def test_audio_without_an_origin_is_accepted(unlisted):
+    stream(unlisted, start(unlisted), 1)
+
+
+def test_audio_from_a_listed_origin_is_accepted(listed):
+    cid = start(listed)
+    with listed.websocket_connect(f"/station/audio?contribution={cid}", headers={"Origin": PAGES}) as ws:
+        ws.send_bytes(frame(0))
+        assert ws.receive_json() == {"type": "ack", "seq": 0}
+
+
+def test_audio_from_the_hosts_own_origin_is_accepted(unlisted):
+    cid = start(unlisted)
+    with unlisted.websocket_connect(f"/station/audio?contribution={cid}",
+                                    headers={"Origin": "http://testserver"}) as ws:
+        ws.send_bytes(frame(0))
+        assert ws.receive_json() == {"type": "ack", "seq": 0}
+```
+
 - [ ] **Step 2: Run to see it fail**
 
-Run: `python3 -m pytest -q tests/test_quote_wall_host.py tests/test_quote_wall_quota.py tests/test_quote_wall_retention.py`
+Run: `python3 -m pytest -q tests/test_quote_wall_host.py tests/test_quote_wall_quota.py tests/test_quote_wall_retention.py tests/test_quote_wall_cors.py`
 Expected: `ModuleNotFoundError: No module named 'gateway.quote_wall_host'`.
 
 - [ ] **Step 3: Implement**
@@ -6897,10 +7024,12 @@ import time
 from contextlib import asynccontextmanager
 from datetime import date
 from pathlib import Path
-from typing import Callable, Mapping, Optional
+from typing import Callable, Mapping, Optional, Sequence
+from urllib.parse import urlsplit
 
 import uvicorn
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -6939,8 +7068,37 @@ STATION_ACTIONS = frozenset({("station:question", "choose"), ("station:crew", "e
 STT_KEY_ENV = STT_ENGINE_REQUIRED[SttConfig(transport="inprocess", url="").engine][0]
 TICK_S = 1.0
 FLUSH_TIMEOUT_S = 10.0
+API_PATHS = ("/snapshot", "/events")                 # R2: the API a page on another origin may call
+API_PREFIXES = ("/station/", "/curation/api/")
+WS_POLICY_VIOLATION = 1008
 
 log = logging.getLogger("quote_wall_host")
+
+
+class _ApiCors:
+    """R2 (review round 1): Starlette's `CORSMiddleware` with exactly
+    `api_cors_origins`, applied to the page API only. `/feed` keeps its own
+    sub-app middleware over `feed_cors_origins`; static pages get none."""
+
+    def __init__(self, app, origins: Sequence[str]) -> None:
+        self._plain = app
+        self._cors = CORSMiddleware(app, allow_origins=list(origins), allow_methods=["GET", "POST", "PUT"],
+                                    allow_headers=["Content-Type", "Authorization"], allow_credentials=False)
+
+    async def __call__(self, scope, receive, send) -> None:
+        path = scope.get("path", "")
+        if scope["type"] == "http" and (path in API_PATHS or path.startswith(API_PREFIXES)):
+            await self._cors(scope, receive, send)
+        else:
+            await self._plain(scope, receive, send)
+
+
+def origin_allowed(origin: Optional[str], host: Optional[str], allowed: Sequence[str]) -> bool:
+    """WebSocket `Origin` rule (R2): absent (not a browser), the host's own
+    origin, or listed in `api_cors_origins`."""
+    if not origin:
+        return True
+    return origin in allowed or (host is not None and urlsplit(origin).netloc == host)
 
 
 class MissingSttKey(Exception):
@@ -7281,6 +7439,9 @@ def create_host_app(cfg: QuoteWallConfig, *, data_dir: Path, stt_engine: Optiona
     @app.websocket("/station/audio")
     async def station_audio(ws: WebSocket, contribution: str) -> None:
         await ws.accept()
+        if not origin_allowed(ws.headers.get("origin"), ws.headers.get("host"), cfg.api_cors_origins):
+            await ws.close(code=WS_POLICY_VIOLATION)      # R2: before any audio is read
+            return
         if not host.sink.known(contribution):
             await ws.close(code=4404)
             return
@@ -7308,6 +7469,8 @@ def create_host_app(cfg: QuoteWallConfig, *, data_dir: Path, stt_engine: Optiona
         app.add_api_route(f"/pages/capture/{name}", _file_route(CAPTURE_DIR / name), include_in_schema=False)
     app.mount("/pages/station", StaticFiles(directory=STATION_PAGES), name="station-pages")
     app.mount("/pages/room", StaticFiles(directory=ROOM_PAGES), name="room-pages")
+    if cfg.api_cors_origins:                       # empty: same-origin only, no middleware at all
+        app.add_middleware(_ApiCors, origins=cfg.api_cors_origins)
     return app
 
 
@@ -7356,17 +7519,17 @@ if __name__ == "__main__":
 
 - [ ] **Step 4: Run to see it pass**
 
-Run: `python3 -m pytest -q tests/test_quote_wall_host.py tests/test_quote_wall_quota.py tests/test_quote_wall_retention.py tests/test_import_boundaries.py`
-Expected: no `failed` (`15 + 7 + 4` new tests passed).
+Run: `python3 -m pytest -q tests/test_quote_wall_host.py tests/test_quote_wall_quota.py tests/test_quote_wall_retention.py tests/test_quote_wall_cors.py tests/test_import_boundaries.py`
+Expected: no `failed` (`15 + 7 + 4 + 10` new tests passed).
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git add gateway/quote_wall_host.py tests/quote_wall_harness.py tests/test_quote_wall_host.py tests/test_quote_wall_quota.py tests/test_quote_wall_retention.py
+git add gateway/quote_wall_host.py tests/quote_wall_harness.py tests/test_quote_wall_host.py tests/test_quote_wall_quota.py tests/test_quote_wall_retention.py tests/test_quote_wall_cors.py
 git commit -s -m "feat(quote-wall-host): host with station actions, live audio, wall push, quota and retention"
 ```
 
-Mutants killed: deactivation not pushed (wall waits for a poll) -> `test_deactivation_leaves_wall_and_feed_before_the_answer_returns`; live text not shown -> `test_live_text_reaches_the_ticker`; late chunks ignored -> `test_late_audio_is_transcribed_after_completion`; warning fired twice or never -> `test_the_warning_is_logged_once_at_eighty_percent`, `test_the_budget_survives_a_restart`; warning not on the operator channel -> `test_the_warning_reaches_the_operator_channel`; start allowed at 100 % -> `test_a_new_recording_is_refused_at_the_budget`; uploaded audio not counted -> `test_uploaded_late_audio_counts`; a running recording cut at 100 % -> `test_a_running_recording_may_finish`; silent engine fallback -> `test_without_an_stt_key_the_host_is_not_built`, `test_serve_without_a_key_and_without_the_fixture_flag_exits_2`; purge leaves data or the host open -> `test_no_crew_name_survives_the_purge`, `test_a_closed_host_refuses_every_write`; curation open without a password -> `test_curation_without_a_password_is_503`; worklet directory exposed beyond the four files -> `test_the_pages_are_served`.
+Mutants killed: deactivation not pushed (wall waits for a poll) -> `test_deactivation_leaves_wall_and_feed_before_the_answer_returns`; live text not shown -> `test_live_text_reaches_the_ticker`; late chunks ignored -> `test_late_audio_is_transcribed_after_completion`; warning fired twice or never -> `test_the_warning_is_logged_once_at_eighty_percent`, `test_the_budget_survives_a_restart`; warning not on the operator channel -> `test_the_warning_reaches_the_operator_channel`; start allowed at 100 % -> `test_a_new_recording_is_refused_at_the_budget`; uploaded audio not counted -> `test_uploaded_late_audio_counts`; a running recording cut at 100 % -> `test_a_running_recording_may_finish`; silent engine fallback -> `test_without_an_stt_key_the_host_is_not_built`, `test_serve_without_a_key_and_without_the_fixture_flag_exits_2`; purge leaves data or the host open -> `test_no_crew_name_survives_the_purge`, `test_a_closed_host_refuses_every_write`; curation open without a password -> `test_curation_without_a_password_is_503`; worklet directory exposed beyond the four files -> `test_the_pages_are_served`; (R2) the middleware built over `feed_cors_origins` instead of `api_cors_origins` -> `test_an_empty_list_opens_nothing_but_the_feed`, `test_a_listed_origin_may_post_station_actions`; the middleware applied app-wide (feed opened by the API list) -> `test_the_api_list_does_not_open_the_feed`; `*` instead of the list -> `test_an_unlisted_origin_gets_no_cors_header`; WebSocket origin check dropped -> `test_audio_from_an_unlisted_origin_is_closed_1008`; check too strict (no Origin or own origin refused) -> `test_audio_without_an_origin_is_accepted`, `test_audio_from_the_hosts_own_origin_is_accepted`; `Authorization` missing from the allowed headers -> `test_a_listed_origin_may_send_the_curation_bearer_header`.
 
 ### Task F6: acceptance — 3-minute sample, privacy, offline in Chromium
 
@@ -7688,7 +7851,7 @@ Quote wall (issue #380): `python -m surfaces.contract --fixtures quote_wall` rep
 ```markdown
 ## Quote wall keys (issue #380)
 
-An instance that runs the quote wall (`python3 -m gateway.quote_wall_host`) adds `[quote_wall]` with `delete_after` (TOML date: on that instance-local day every stored transcript, quote and counter is deleted and the station closes), `quota_hours` (speaking-time budget; warned once at 80 %, new recordings refused at 100 %), `feed_cors_origins` (the website origins allowed to read `/feed/v1/quotes`), optional `late_pace` and `wall_posters_max`; `[secrets] curation_password` naming the variable that holds the staff password; and may override `[blocks.quote-station] questions` and `[blocks.quote-pick] criteria`. Example: `instances/example-quote-wall/instance.toml`. Check: `python3 -m gateway.quote_wall_host check <instance dir>`.
+An instance that runs the quote wall (`python3 -m gateway.quote_wall_host`) adds `[quote_wall]` with `delete_after` (TOML date: on that instance-local day every stored transcript, quote and counter is deleted and the station closes), `quota_hours` (speaking-time budget; warned once at 80 %, new recordings refused at 100 %), `feed_cors_origins` (the website origins allowed to read `/feed/v1/quotes`), `api_cors_origins` (origins of station, wall or curation pages served from somewhere other than the host; they may then call `/snapshot`, `/events`, `/station/*`, `/curation/api/*` and open the audio WebSocket; empty or absent = same-origin pages only), optional `late_pace` and `wall_posters_max`; `[secrets] curation_password` naming the variable that holds the staff password; and may override `[blocks.quote-station] questions` and `[blocks.quote-pick] criteria`. Example: `instances/example-quote-wall/instance.toml`. Check: `python3 -m gateway.quote_wall_host check <instance dir>`.
 ```
 
 `docs/self-hosting.md`, append:
@@ -7699,7 +7862,7 @@ An instance that runs the quote wall (`python3 -m gateway.quote_wall_host`) adds
     python3 -m gateway.quote_wall_host check <instance dir>
     python3 -m gateway.quote_wall_host serve --instance <instance dir> --data-dir <data dir> [--port 8090]
 
-Pages: `/pages/station/station.html?api=/` (kiosk station), `/pages/room/index.html?api=/&layout=quote-wall` (wall), `/curation/` (staff). Public feed: `/feed/v1/quotes`. Deployment variables: the STT key of the in-process engine (the host exits with code 2 naming it when unset), `INFOMANIAK_API_KEY`, `COTHINKER_INFOMANIAK_BASE` and `COTHINKER_QUOTE_PICK_MODEL` for the text model (without a key the longest whole sentences are used), and the variable the instance names for the curation password (unset: curation answers 503). Choose an STT endpoint and a text-model endpoint inside the EU/EEA or under an adequacy decision; nothing in the code picks a service you did not configure. Audio is never written to disk; the data dir holds `results.sqlite3`, `quota.json`, `events.jsonl` and `station/`. Without any key: `--fixture-engine demo/acceptance/clips/de-parl-01.ref.txt` (transcripts then come from the reference text, and the host says so at start).
+Pages: `/pages/station/station.html?api=/` (kiosk station), `/pages/room/index.html?api=/&layout=quote-wall` (wall), `/curation/` (staff). Your own pages on another origin: list that origin in `[quote_wall] api_cors_origins` and point the page's `?api=` at the host; any other origin is refused (no CORS header, audio socket closed with 1008). Public feed: `/feed/v1/quotes`. Deployment variables: the STT key of the in-process engine (the host exits with code 2 naming it when unset), `INFOMANIAK_API_KEY`, `COTHINKER_INFOMANIAK_BASE` and `COTHINKER_QUOTE_PICK_MODEL` for the text model (without a key the longest whole sentences are used), and the variable the instance names for the curation password (unset: curation answers 503). Choose an STT endpoint and a text-model endpoint inside the EU/EEA or under an adequacy decision; nothing in the code picks a service you did not configure. Audio is never written to disk; the data dir holds `results.sqlite3`, `quota.json`, `events.jsonl` and `station/`. Without any key: `--fixture-engine demo/acceptance/clips/de-parl-01.ref.txt` (transcripts then come from the reference text, and the host says so at start).
 ```
 
 - [ ] **Step 3: Run to see it pass**
@@ -7729,8 +7892,19 @@ private; this plan names nothing of a real installation).
 
 ### Task G1: the instance
 
-- [ ] **Step 1:** In the private repository, create the instance directory from `instances/example-quote-wall/instance.toml`: set `[instance]` name, timezone and languages; `[quote_wall] delete_after` (the agreed deletion day), `quota_hours` (the agreed speaking-time budget), `feed_cors_origins` (the website's origin); `[secrets] curation_password` (a variable name only); the agreed questions in `[blocks.quote-station] questions`; the agreed criteria in `[blocks.quote-pick] criteria`; look overrides only as token overrides (ADR 0023).
+- [ ] **Step 1:** In the private repository, create the instance directory from `instances/example-quote-wall/instance.toml`: set `[instance]` name, timezone and languages; `[quote_wall] delete_after` (the agreed deletion day), `quota_hours` (the agreed speaking-time budget), `feed_cors_origins` (the website's origin), `api_cors_origins` (the origin of any page served elsewhere than the host, e.g. a page author's own station or wall pages; empty if all pages come from the host); `[secrets] curation_password` (a variable name only); the agreed questions in `[blocks.quote-station] questions`; the agreed criteria in `[blocks.quote-pick] criteria`; look overrides only as token overrides (ADR 0023).
 - [ ] **Step 2:** Run `python3 -m shared.instance check <instance dir>` and `python3 -m gateway.quote_wall_host check <instance dir>` against a checkout of this repository.
 Expected: both print `ok`.
 - [ ] **Step 3:** On the host machine, set the deployment variables of `docs/self-hosting.md` "Quote wall" (STT key, text-model key, base URL and model of EU/adequacy endpoints, the curation password variable), start `serve`, open the three pages, and run one recording end to end.
 - [ ] **Step 4:** If any key a real installation needs is missing from this repository's code or docs, open an issue here (generic wording, invented example), never a workaround in the instance.
+
+---
+
+## Review round 1 (planner)
+
+- **`engine_factory=` kept.** The two `open_stt(..., engine_factory=...)` calls (F2 test, F5 host) use the existing keyword-only parameter of `shared/stt.py:252`; no alias is added. Our own names stay neutral: `fixture_engine_for`, `stt_engine`.
+- **R1 publish gate.** Every plan code line that assigns a string to a name containing password/secret/token/key, and the spec's example `curation_password`, carries the repo's inline marker in its language's comment form (`# pragma: allowlist secret` in Python and TOML, `// pragma: allowlist secret` in JS). The marked lines are `PASSWORD = "correct horse"` (C, F5 harness, the curation Chromium test), `passwordLabel`, `wrongPassword` and `const KEY` (curation page JS), every `curation_password = "..."` line (F1 tests, the example instance, spec §4.12), the password-variable dicts in F1, and `client(password="")` (C). The scanner reports a repeated value only once per file, so the repeats were marked as well; in real files each would be flagged on its own.
+  Verification: the spec, plan and measurements plus `.secrets.baseline` were copied into a throwaway `git init` repo and committed, then `detect-secrets-hook --baseline .secrets.baseline 2026-12-09-quote-wall.md 2026-12-09-quote-wall-design.md 2026-12-09-quote-wall-measurements.md` was run. Result: exit 0, no output. Before the fix the same command flagged plan lines 2041, 2424, 2426, 5742, 5764 and spec line 439. As a supplement, `python3 tools/publish_check.py --repo <that repo> --public-only` printed `CLEAN: 0 hits, 2 lists`.
+- **R2 cross-origin pages.** New key `[quote_wall] api_cors_origins = []` (F1 config, checked like `feed_cors_origins`; example instance; `instances/README.md`; `docs/self-hosting.md`; chain G). The F5 host wraps Starlette's `CORSMiddleware` in a path-scoped `_ApiCors`: exactly the listed origins, methods GET/POST/PUT, headers `Content-Type` and `Authorization`, no credentials, only on `/snapshot`, `/events`, `/station/*` and `/curation/api/*`. The `/feed` sub-app keeps `feed_cors_origins` unchanged. With an empty list no middleware is installed. The contract app's own `cors_origins` option is not used, because it is app-wide and allows `*` methods. The audio WebSocket closes with `1008` before reading any audio unless the `Origin` is absent, the host's own, or listed. New tests: `tests/test_quote_wall_cors.py` (10 tests, one rule each; mutants listed after F5 Step 5) and 3 config tests in F1. The spec notes this as "R2 (review round 1)" in Q15, §4.11 and §4.12; the decision table rows are not rewritten.
+- **R3 ADR off the critical path.** The ADR PR opens on day 1, status `proposed`, and is not in the merge order. B and C cite "ADR 0034 (proposed, PR #<n>)" and do not wait for its merge. Updated: the chains table, the merge-order paragraph, the ADR chain intro, the B and C intros, and spec §7. Follow-on: C's `blocks/release/README.md` and F's template README mention ADR 0034 as plain text, not as a link to a file that may not be on `main` yet.
+- **R4 hygiene.** A case-insensitive grep over the spec, plan and measurements for the reviewer's pattern (card ids, the words D10 forbids, and absolute home or mount paths) finds two code lines, both using the existing keyword: plan `engine_factory=fixture_engine_for([FIVE, SECOND]))` (F2 test) and plan `api_key=self._stt_key), engine_factory=self._stt_engine)` (F5 host). The only other hits are the two bullets of this section that quote that identifier. No hits in the spec or the measurements.
