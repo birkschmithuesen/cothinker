@@ -158,6 +158,8 @@ def seed_notes(group, notes: Sequence[str], ages_min: Sequence[float] = (),
                now: float | None = None) -> None:
     """Operator notes. With `ages_min` (one per note, minutes before `now`)
     each note carries its writer's time `at`, the ticker's time source."""
+    if ages_min and len(ages_min) != len(notes):
+        raise ValueError(f"ages_min needs one age per note: {len(ages_min)} ages for {len(notes)} notes")
     stamp = time.time() if now is None else now
     for n, text in enumerate(notes, 1):
         payload = {"text": text}

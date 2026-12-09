@@ -1,7 +1,8 @@
 # InScribe production monitor and ticker (issue #359): comparison with the original build
 
-Original views: the original build's renders (desktop 1280x800, phone 390x844).
-The original-side column comes from the values documented in
+Original views (desktop 1280x800, phone 390x844): the original build's
+reference renders were not available for this comparison. The original-side
+column comes from the measurements file
 `2026-12-07-inscribe-production-monitor-gaps-measurements.md`; the new-side
 column from this branch's own renders.
 New states: `python3 -m surfaces.inscribe_production.design_gate --all ... --viewport laptop|mobile`

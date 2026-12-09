@@ -132,3 +132,25 @@ def test_the_fixture_ticker_shows_two_groups_in_the_older_rows(make_host):
                            ages_min=data[group.group_id]["note_ages_min"], now=NOW)
     heads = _heads(_ticker(host))
     assert [h["group"] for h in heads] == ["group-a", "group-b", "group-a"]
+
+
+def test_a_malformed_note_time_is_treated_as_untimed(make_host):
+    host, a, b = _groups(make_host)
+    for n, bad in enumerate((float("nan"), float("inf"), -float("inf"), 1e20, -1.0), 1):
+        a.runtime.intents.put(ViewIntent(id=f"note:{n}", block="demo", kind="prompt",
+                                         audience="operator", payload={"text": f"bad {n}", "at": bad}))
+    _note(b, "note:1", "timed", 2)
+    client = TestClient(dashboard.create_app(host, clock=lambda: NOW))
+    response = client.get("/dashboard/operator-token/ticker")
+    assert response.status_code == 200
+    heads = _heads(response.text)
+    assert heads[0] == {"time": "14:03", "age": "2 min ago", "group": "group-b"}
+    assert all(h["time"] == "—" for h in heads[1:]) and len(heads) == 6
+
+
+def test_seed_notes_rejects_ages_of_the_wrong_length(make_host):
+    import pytest
+    from surfaces.inscribe_production import fixture
+    host, a, _ = _groups(make_host)
+    with pytest.raises(ValueError, match="ages_min"):
+        fixture.seed_notes(a, ["one", "two"], ages_min=[5], now=NOW)

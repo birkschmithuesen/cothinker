@@ -29,6 +29,7 @@ generated `tokens.css` plus `monitor.css`, which reads `var(--ct-*)` only.
 from __future__ import annotations
 
 import html
+import math
 import re
 import time
 from dataclasses import dataclass
@@ -188,7 +189,9 @@ class TickerEntry:
 
 def _note_time(payload: Mapping) -> float | None:
     at = payload.get(NOTE_AT)
-    return float(at) if isinstance(at, (int, float)) and not isinstance(at, bool) else None
+    if not isinstance(at, (int, float)) or isinstance(at, bool):
+        return None
+    return float(at) if math.isfinite(at) and 0 <= at < 1e11 else None
 
 
 def ticker_entries(groups: Sequence[Group], translate) -> list[TickerEntry]:
