@@ -534,6 +534,7 @@ surfaces/inscribe_production/session_host.py                                    
 surfaces/inscribe_production/design_gate.py                                       surface:inscribe-production
 surfaces/inscribe_production/listen_offer.py                                      surface:inscribe-production
 surfaces/inscribe_production/fixture.py                                          surface:inscribe-production
+surfaces/inscribe_production/guide.py                                            surface:inscribe-production
 surfaces/inscribe_production/intro.py                                            surface:inscribe-production
 surfaces/inscribe_production/progress.py                                         surface:inscribe-production
 surfaces/inscribe_production/workbench.py                                        surface:inscribe-production

@@ -1,0 +1,83 @@
+# surfaces/inscribe_production/tests/test_guide.py
+# CoThinker — InScribe production surface: the interview guide (page and chat bubble)
+# Copyright (C) 2026 the CoThinker contributors
+#
+# This program is free software: you can redistribute it and/or modify it
+# under the terms of the GNU Affero General Public License, version 3.
+# It is provided WITHOUT ANY WARRANTY. See LICENSE.
+"""python3 -m pytest -q surfaces/inscribe_production/tests/test_guide.py"""
+from __future__ import annotations
+
+import html
+import tomllib
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+from surfaces.inscribe_production import app as app_module
+from surfaces.inscribe_production import fixture, page
+
+REPO = Path(__file__).resolve().parents[3]
+TEMPLATE = tomllib.loads((REPO / "templates" / "inscribe" / "template.toml").read_text(encoding="utf-8"))
+PHASES = [p for p in TEMPLATE["phases"] if p["format"] == "production"]
+TOKEN = "tok-a"
+e = html.escape
+
+
+@pytest.fixture
+def setup(make_host):
+    host = make_host()
+    group = host.start_group("group-a", TOKEN, language="en")
+    return TestClient(app_module.create_app(host)), group, fixture.load()["group-a"]
+
+
+def _phase(client, phase):
+    assert client.post(f"/g/{TOKEN}/chat/phase", json={"confirmed": True, "phase": phase}).status_code == 200
+
+
+def _goto(client, group, data, phase):
+    _phase(client, phase)
+    fixture.seed(group, phase, data)
+
+
+def test_guide_page_shows_opening_questions_closing_and_back_link(setup):
+    client, group, data = setup
+    _goto(client, group, data, "questions")
+    r = client.get(f"/g/{TOKEN}/guide")
+    assert r.status_code == 200
+    text = page.page_text("en")["guide"]
+    body = r.text
+    assert f"<title>{e(text['title'].format(title='group-a'))}</title>" in body
+    assert "<h1>group-a</h1>" in body
+    assert (f'<section class="guide-opening"><h2>{e(text["opening"])}</h2>'
+            f'<p>{e(data["guide_opening"])}</p></section>') in body
+    assert (f'<h2>{e(text["questions"])}</h2><ol class="guide-questions">'
+            + "".join(f"<li>{e(q)}</li>" for q in data["questions"]) + "</ol>") in body
+    assert (f'<section class="guide-closing"><h2>{e(text["closing"])}</h2>'
+            f'<p>{e(data["guide_closing"])}</p></section>') in body
+    assert f'<a class="guide-back" href="./">{e(text["back"])}</a>' in body
+    assert e(text["empty"]) not in body
+
+
+def test_guide_page_before_the_guide_says_so(setup):
+    client, group, data = setup
+    _goto(client, group, data, "terms")
+    r = client.get(f"/g/{TOKEN}/guide")
+    assert r.status_code == 200
+    text = page.page_text("en")["guide"]
+    assert f'<p class="guide-empty">{e(text["empty"])}</p>' in r.text
+    assert 'class="guide-questions"' not in r.text
+    assert f'<a class="guide-back" href="./">{e(text["back"])}</a>' in r.text
+
+
+def test_guide_page_of_an_unknown_token_is_404(setup):
+    client, _group, _data = setup
+    assert client.get("/g/no-such-token/guide").status_code == 404
+
+
+def test_guide_page_takes_its_look_from_the_page_tokens(setup):
+    client, _group, _data = setup
+    body = client.get(f"/g/{TOKEN}/guide").text
+    assert page.look_dark_css() in body
+    assert '<main class="guide">' in body

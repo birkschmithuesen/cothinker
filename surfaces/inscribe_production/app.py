@@ -20,7 +20,9 @@ The need list (`bedarf`) of the previous application is not served, and
 the field-edit POST is not ported. The page offers the listen and interview
 buttons per phase (`listen_offer.py`); `chat/interview` acts `start_interview` /
 `end_interview` on the interview-round block, whose recording state
-`chat/state` reports as `interviewmodus`.
+`chat/state` reports as `interviewmodus`. `GET /g/{token}/guide` is the
+interview guide page; it reads the guide file the interview-questions block
+writes.
 """
 from __future__ import annotations
 
@@ -39,6 +41,7 @@ from fastapi.responses import (FileResponse, HTMLResponse, JSONResponse,
 from shared.session_runtime import ARTEFACT_NAME, PHASE_BAR
 from shared.surface import UserAction
 
+from . import guide as guide_views
 from . import limits, page, progress, workbench
 from .audio import AudioHub
 from .extensions import Extension, ExtensionSet, load_extensions
@@ -266,6 +269,13 @@ def create_app(host: SessionHost, *, template_dir: Path | str | None = None,
         view = view_of(group)
         return html_response(page.chat_page(group.group_id, group.language,
                                             chat_view(group, view)))
+
+    @group_pages.get("/guide", response_class=HTMLResponse)
+    def guide_page(group: Group = Depends(group_of)):
+        """The interview guide, large and printable (issue #358). No static
+        script calls it, so it sits outside ROUTES and has no second path."""
+        guide = progress.guide_of(group.runtime.cfg.session_dir, group.language)
+        return html_response(guide_views.page_html(group.group_id, guide, group.language))
 
     @group_pages.get("/parts/{name}", response_class=HTMLResponse)
     def part(name: str, group: Group = Depends(group_of)):
