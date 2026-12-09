@@ -125,7 +125,7 @@ verb there). The original was also a separate small service with its own page
 |---|---|---|
 | `store.py` | `FeedbackStore.save(table, seat, content_type, body, at_ms)`: one lock around "pick a free name, write atomically, append one index line" | `original:feedback_rec.py:54-122` |
 | `tokens.py` | `token_ok(query, room_token, secret)`: room token, or the phone's per-table token bound to `table` | `:125-128`, `:158-169` |
-| `app.py` | `create_router(run_dir, token, secret)`: `GET /feedback/` (page), `GET /feedback/{asset}`, `POST /feedback/upload`; every refusal a plain 404 | `:131-205` |
+| `app.py` | `create_router(run_dir, *, token, secret)` as in plan Task 12: `GET /feedback/` (page), `GET /feedback/{asset}`, `POST /feedback/upload`; every refusal a plain 404 | `:131-205` |
 | `__main__.py` | `python -m surfaces.feedback_recorder --run DIR --port N` (token and secret from the environment, never logged) | `:208-247` |
 | `static/feedback.html`, `feedback.js`, `feedback.css` | the page, the recorder script (wake lock, MediaRecorder, upload, retry), the look from tokens | `original:feedback.html:1-142` |
 | `strings.json` | the page's words (`en`; the original page was English only) | `feedback.html:27-33`, `:41`, `:68-133` |
