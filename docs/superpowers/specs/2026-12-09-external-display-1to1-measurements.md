@@ -340,6 +340,8 @@ What the current tests pin (one line each):
 
 ## D. Element inventory of the reference renders, per cue and segment, and today's port
 
+This section groups checkpoints by cue and compares them with today's port; §D2 below lists all 28 checkpoints one by one in every view and is the checklist of the acceptance run.
+
 Source for the old side: the DOM probe of the reference run at each checkpoint (wall panorama and each
 segment, floor), and the PNGs. Counts are for the reference instance (8 tables of 5 seats). Segment column
 lists where the element is: S strip, F front, R right, B back, L left. "Port today" is today's render of the
@@ -363,6 +365,80 @@ the plan's replay mode.
 | 7 | overlay `#C98A3E`, word, sentence; posters stay | big feedback circle appears; seat markers gone | overlay in the band, floor circle | window |
 | 8, 8-graph | no groups, no persons; 8 posters frozen; feedback graph: 16 terms, 4 theme anchors, 7 feedback links; no hint on the wall; sky brightens | big circle | posters, feedback terms | size |
 | 9 | as 8-graph + two goodbye QR plates (newsletter, results) on F, hint "Goodbye" | big circle, no QR | QR on F, hint shows the feedback line (A-9) | hint key (A-9) |
+
+## D2. Every checkpoint, every view (maintainer's addendum, 2026-12-09)
+
+"Every cue" means every checkpoint of the reference run: the 12 cues plus their sub-states. That is 28 checkpoints: the transitions (2, 4, 7), the introduction per speaker (1b-speak-P1…P5), the exchange (3-ask, 3-picked, 3-answer, 3-listen, 3-terms), the later sort (5-nach-12), the finished posters (6-fertig), the speaker queue (8-queue) and the feedback graph (8-graph).
+
+**What the reference run recorded:**
+- **Renders:** every checkpoint on the wall in seven views (full, strip, front, right, back, left, panorama: 196 PNGs), the floor (28, 3710 x 2015) and the room (28, 1920 x 1080). That makes 252 views to compare.
+- **Polls:** every checkpoint carries all seven poll sources in `behaviour.jsonl`: wall state, cue, room mode, seats, control, seat-QR gate, room look.
+- **Mid-transition samples:** fifteen more rows (`5-turn1-live` … `5-turn6-live`, `8-turn1-live` … `8-turn9-live`) carry only a wall state. They were taken while a transition ran; they are not checkpoints and have no render.
+
+Inventory per checkpoint, from the reference run's DOM probes (counts only; text is instance content and not repeated here). The wall views are the whole page and each segment crop.
+
+| Abbreviation | Meaning | Scope |
+|---|---|---|
+| `p<n>` | persons in the view | per crop |
+| `lit<n>` | of them lit as speaking | per crop |
+| `T<n>` | master timers | per crop |
+| `P<n>` | posters | per crop |
+| `Q<n>` | goodbye QR plates | per crop |
+| `H` | hint line shown | page-wide (repeated in every crop) |
+| `OV` | transition overlay | page-wide |
+| `FB` | feedback wall active | page-wide |
+| `A<n>` | theme anchors | whole page only |
+| `e<n>` | graph edges | whole page only |
+
+Floor: table 01's five seat modes (`qr`, `marker`, or none drawn: `None`), the seat-QR gate, the big ring, the feedback circle. Room: whether the room page draws the transition overlay.
+
+| # | checkpoint | cue idx | mode | wall (whole) | strip | front | right | back | left | floor | room |
+|---|---|---:|---|---|---|---|---|---|---|---|---|
+| 1 | 0 | None | work | empty | empty | empty | empty | empty | empty | seats01 marker x5, gate closed, ring | no overlay |
+| 2 | 0b-open | 1 | work | H | H | H | H | H | H | seats01 qr x5, gate open, ring | no overlay |
+| 3 | 0b-login | 1 | work | p40 H | H | p5 H | p15 H | p5 H | p15 H | seats01 marker x5, gate open, ring | no overlay |
+| 4 | 0b | 1 | work | p40 H | H | p5 H | p15 H | p5 H | p15 H | seats01 marker x5, gate open, ring | no overlay |
+| 5 | 1 | 2 | work | p40 T2 H | H | p5 T1 H | p15 H | p5 T1 H | p15 H | seats01 marker x5, gate open, ring | no overlay |
+| 6 | 1b | 3 | work | p40 T2 H | H | p5 T1 H | p15 H | p5 T1 H | p15 H | seats01 marker x5, gate open, ring | no overlay |
+| 7 | 1b-speak-P1 | 3 | work | p40 lit1 T2 H | H | p5 lit1 T1 H | p15 H | p5 T1 H | p15 H | seats01 marker x5, gate open, ring | no overlay |
+| 8 | 1b-speak-P2 | 3 | work | p40 lit1 T2 H | H | p5 lit1 T1 H | p15 H | p5 T1 H | p15 H | seats01 marker x5, gate open, ring | no overlay |
+| 9 | 1b-speak-P3 | 3 | work | p40 lit1 T2 H | H | p5 lit1 T1 H | p15 H | p5 T1 H | p15 H | seats01 marker x5, gate open, ring | no overlay |
+| 10 | 1b-speak-P4 | 3 | work | p40 lit1 T2 H | H | p5 lit1 T1 H | p15 H | p5 T1 H | p15 H | seats01 marker x5, gate open, ring | no overlay |
+| 11 | 1b-speak-P5 | 3 | work | p40 lit1 T2 H | H | p5 lit1 T1 H | p15 H | p5 T1 H | p15 H | seats01 marker x5, gate open, ring | no overlay |
+| 12 | 2 | 4 | #4A3ABF | p40 OV | OV | p5 OV | p15 OV | p5 OV | p15 OV | seats01 marker x5, gate open, ring | no overlay |
+| 13 | 3 | 5 | work | p40 lit8 T2 H | H | p5 lit1 T1 H | p15 lit3 H | p5 lit1 T1 H | p15 lit3 H | seats01 marker x5, gate open, ring | no overlay |
+| 14 | 3-ask | 5 | work | p40 lit8 T2 H e16 | H | p5 lit1 T1 H | p15 lit3 H | p5 lit1 T1 H | p15 lit3 H | seats01 marker x5, gate open, ring | no overlay |
+| 15 | 3-picked | 5 | work | p40 lit8 T2 H e16 | H | p5 lit1 T1 H | p15 lit3 H | p5 lit1 T1 H | p15 lit3 H | seats01 marker x5, gate open, ring | no overlay |
+| 16 | 3-answer | 5 | work | p40 lit8 T2 H e32 | H | p5 lit1 T1 H | p15 lit3 H | p5 lit1 T1 H | p15 lit3 H | seats01 marker x5, gate open, ring | no overlay |
+| 17 | 3-listen | 5 | work | p40 lit8 T2 H e64 | H | p5 lit1 T1 H | p15 lit3 H | p5 lit1 T1 H | p15 lit3 H | seats01 marker x5, gate open, ring | no overlay |
+| 18 | 3-terms | 5 | work | p40 lit8 T2 H e80 | H | p5 lit1 T1 H | p15 lit3 H | p5 lit1 T1 H | p15 lit3 H | seats01 marker x5, gate open, ring | no overlay |
+| 19 | 4 | 6 | #8A2F4F | p40 lit8 OV e80 | OV | p5 lit1 OV | p15 lit3 OV | p5 lit1 OV | p15 lit3 OV | seats01 marker x5, gate open, ring | no overlay |
+| 20 | 5 | 7 | work | p40 T2 H A40 e160 | H | p5 T1 H | p15 H | p5 T1 H | p15 H | seats01 marker x5, gate open, ring | no overlay |
+| 21 | 5-nach-12 | 7 | work | p40 T2 H A40 e208 | H | p5 T1 H | p15 H | p5 T1 H | p15 H | seats01 marker x5, gate open, ring | no overlay |
+| 22 | 6 | 8 | work | p40 H A40 e208 | H | p5 H | p15 H | p5 H | p15 H | seats01 marker x5, gate open, ring | no overlay |
+| 23 | 6-fertig | 8 | work | p40 H P8 A40 e208 | H | p5 H P1 | p15 H P3 | p5 H P1 | p15 H P3 | seats01 marker x5, gate open, ring | no overlay |
+| 24 | 7 | 9 | #C98A3E | p40 P8 OV A40 e208 | OV | p5 P1 OV | p15 P3 OV | p5 P1 OV | p15 P3 OV | seats01 None x5, gate open, ring, circle | no overlay |
+| 25 | 8 | 10 | work | P8 FB | FB | P1 FB | P3 FB | P1 FB | P3 FB | seats01 None x5, gate open, ring, circle | no overlay |
+| 26 | 8-queue | 10 | work | P8 FB | FB | P1 FB | P3 FB | P1 FB | P3 FB | seats01 None x5, gate open, ring, circle | no overlay |
+| 27 | 8-graph | 10 | work | P8 FB A4 e19 | FB | P1 FB | P3 FB | P1 FB | P3 FB | seats01 None x5, gate open, ring, circle | no overlay |
+| 28 | 9 | 11 | work | H P8 Q2 FB A4 e19 | H FB | H P1 Q2 FB | H P3 FB | H P1 FB | H P3 FB | seats01 None x5, gate open, ring, circle | no overlay |
+
+**What the sub-states change, from the recorded wall states:**
+- **1b-speak-P1 … P5:** exactly one lit person: table 01's speaker, on the front segment. The master timer and phase key are the introduction key (spelled `vorstellen` in the recording, `introduce` in the port, A-10) from 1b on.
+- **3 → 3-ask → 3-picked → 3-answer → 3-listen → 3-terms:** eight lit persons (one per table) throughout. The term count grows 0 → 16 → 16 → 32 → 64 → 80 (two terms per table per step), and so do the person edges (16 → 80).
+- **5 → 5-nach-12:** terms 80 → 102, edges 160 → 208. Forty theme anchors (five per table) at both. The timer runs twelve minutes later.
+- **6 → 6-fertig:** the eight posters appear: one each on front and back, three each on right and left.
+- **8 → 8-queue → 8-graph:**
+  - the speaker queue appears at 8-queue;
+  - the feedback graph (4 anchors, 19 edges) appears at 8-graph;
+  - posters frozen;
+  - no person and no group from 8 on.
+- **9:** as 8-graph plus the goodbye flag, the hint line and the two goodbye plates on the front segment.
+- **Room page:** at no checkpoint does the room page draw a transition overlay (the reference manifest's room DOM facts: overlay absent at all 28). The new room must not draw one either.
+
+**Content basis of the comparison.** The new side is rendered from the same recorded payloads and with the original event's content: layout, words and icons, supplied as an instance override in the private instance repository, never here. So a difference that remains on a sheet is a port loss, unless the issue allows it: the data source, the token look, or venue wording in instance content. Today the private instance repository has the object icons and the object-to-icon map. It has no `external-display/layout.json` and no `external-display/strings.json`; loaded as it is, it gets the generic 100 px/m default room. Both files are listed in the plan as a private task.
+
+**Example states.** `surfaces/external_display/states.toml` declares one wall and one floor state per cue today (12 + 12) and no room state. None of the sub-states above has an example state.
 
 Issue items, each located:
 
