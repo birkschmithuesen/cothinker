@@ -41,7 +41,7 @@ NEW_KEYS = {
     "guide": {"title", "chat_head", "opening", "questions", "closing", "empty", "back"},
     "monitor": {"heading", "as_of", "ticker_link", "act", "setting", "characters", "interviews", "terms", "questions", "sorting",
                 "log", "recordings", "none", "status_done", "status_running", "summaries", "scenes",
-                "last_activity", "bots", "bot_columns",
+                "last_activity", "call_columns", "no_calls", "bots", "bot_columns",
                 "no_model", "nothing_yet", "no_groups", "ticker_heading", "ticker_empty", "interview_mode",
                 "date_time", "last_update", "just_now", "minutes_ago", "no_time",
                 "title", "ticker_title", "attention", "failed_one", "failed_many"},

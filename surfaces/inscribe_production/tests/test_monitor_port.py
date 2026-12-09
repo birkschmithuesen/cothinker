@@ -261,3 +261,26 @@ def test_log_has_no_phase_change_or_tool_call_list():
     body = _html(_progress())
     assert "monitor-phase-changes" not in body and "monitor-tool-calls" not in body
     assert "monitor-counts" not in body
+
+
+def test_calls_table_counts_today_per_tool():
+    body = _html(_progress(calls_today=[{"tool": "note", "count": 2, "failed": 1}]))
+    assert ('<table class="monitor-calls"><tr><th>Call</th><th>Today</th><th>Failed</th><th>Median</th></tr>'
+            '<tr><td>note</td><td>2</td><td>1</td><td>—</td></tr></table></details>') in body
+
+
+def test_no_calls_today():
+    assert '<p class="monitor-empty">no model calls yet today</p></details>' in _html(_progress())
+
+
+def test_calls_today_from_the_runtime(make_host, monkeypatch):
+    host = make_host()
+    group = host.start_group("group-a", "tok-a", language="en")
+    day = NOW - NOW % 86400
+    calls = [{"tool": "b", "block": "x", "ok": True, "at": day + 1},
+             {"tool": "a", "block": "x", "ok": False, "at": NOW - 1},
+             {"tool": "a", "block": "x", "ok": True, "at": day - 1}]
+    monkeypatch.setattr(group.runtime, "tool_calls_since", lambda t: [c for c in calls if c["at"] >= t])
+    body = _page(host)
+    assert "<tr><td>a</td><td>1</td><td>1</td><td>—</td></tr><tr><td>b</td><td>1</td><td>0</td><td>—</td></tr>" in body
+

@@ -143,6 +143,17 @@ def _numbers(p: GroupProgress, text: Mapping[str, str]) -> str:
             f'<span>{e(text["last_activity"]).format(time=e(_date_time_text(p.last_activity, text["date_time"])))}</span>')
 
 
+def _calls(p: GroupProgress, text: Mapping[str, str]) -> str:
+    """The original's calls table; the tool log has no duration, so Median stays empty."""
+    if not p.calls_today:
+        return f'<p class="monitor-empty">{e(text["no_calls"])}</p>'
+    head = "".join(f"<th>{e(c)}</th>" for c in text["call_columns"].split("|"))
+    rows = "".join(
+        f"<tr><td>{e(c['tool'])}</td><td>{int(c['count'])}</td><td>{int(c['failed'])}</td>"
+        f"<td>{e(text['no_model'])}</td></tr>" for c in p.calls_today)
+    return f'<table class="monitor-calls"><tr>{head}</tr>{rows}</table>'
+
+
 def _card(p: GroupProgress, text: Mapping[str, str], workbench: Mapping[str, str],
           group_href: Callable[[str], str] | None = None) -> str:
     sections = []
@@ -172,7 +183,8 @@ def _card(p: GroupProgress, text: Mapping[str, str], workbench: Mapping[str, str
     if not sections:
         sections.append(f'<p class="monitor-empty">{e(text["nothing_yet"])}</p>')
     log = (f'<details class="monitor-log"><summary>{e(text["log"])}</summary>'
-           f'<div class="monitor-numbers">{_numbers(p, text)}</div></details>')
+           f'<div class="monitor-numbers">{_numbers(p, text)}</div>'
+           f'{_calls(p, text)}</details>')
     act = text["act"].format(number=p.number, total=p.total, name=p.phase_name)
     title = e(p.group_id)
     if p.link_token and group_href is not None:

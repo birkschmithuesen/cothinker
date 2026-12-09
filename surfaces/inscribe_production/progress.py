@@ -277,6 +277,7 @@ class GroupProgress:
     kept: int = 0
     failed_recent: int = 0
     last_activity: float | None = None
+    calls_today: list = field(default_factory=list)
 
 
 def room_intents(group) -> list[ViewIntent]:
@@ -309,6 +310,21 @@ def _last_activity(changes: list, calls: list) -> float | None:
     return max(times) if times else None
 
 
+def _calls_today(runtime, now: float | None) -> list:
+    """Model calls since the start of the UTC day (the original's day), per tool."""
+    moment = time.time() if now is None else now
+    if not isinstance(moment, (int, float)) or isinstance(moment, bool) or not math.isfinite(moment):
+        return []
+    counts: dict[str, list[int]] = {}
+    for c in runtime.tool_calls_since(moment - moment % 86400):
+        if not isinstance(c, Mapping):
+            continue
+        row = counts.setdefault(str(c.get("tool")), [0, 0])
+        row[0] += 1
+        row[1] += 0 if c.get("ok") else 1
+    return [{"tool": tool, "count": n, "failed": failed} for tool, (n, failed) in sorted(counts.items())]
+
+
 def group_progress(group, language: str = "en", now: float | None = None) -> GroupProgress:
     runtime = group.runtime
     phases = runtime.cfg.template.phases
@@ -329,4 +345,4 @@ def group_progress(group, language: str = "en", now: float | None = None) -> Gro
         recording=is_recording(intents), link_token=group.link_token,
         question_groups=listing["groups"], sorting=listing["sorting"], kept=listing["kept"],
         failed_recent=_failed_recent(runtime, now),
-        last_activity=_last_activity(changes, calls), **piece_fields(intents))
+        last_activity=_last_activity(changes, calls), calls_today=_calls_today(runtime, now), **piece_fields(intents))
