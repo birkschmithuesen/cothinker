@@ -126,7 +126,7 @@ def test_ticker_is_newest_first_and_operator_only(tmp_path):
     body = TestClient(dashboard.create_app(host)).get(f"/dashboard/{OPERATOR_TOKEN}/ticker").text
     assert "Director's ticker" in body and "not for the operator" not in body
     assert "private to a person" not in body
-    assert '<article class="ticker-new">' in body and body.count('<details class="ticker-old">') == 1
+    assert '<article class="ticker-new">' in body and body.count('<details class="ticker-old"') == 1
     assert body.index("second note") < body.index("first note")
 
 

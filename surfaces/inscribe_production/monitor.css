@@ -25,3 +25,7 @@ h1 { font-size: var(--ct-size-xl); margin: 0 0 var(--ct-space-4); }
 .ticker-new { background: var(--ct-sheet); border-left: var(--ct-space-4) solid var(--ct-accent);
               padding: var(--ct-space-12) var(--ct-space-16); margin-bottom: var(--ct-space-12); }
 .ticker-old { padding: var(--ct-space-4) 0; border-bottom: 1px solid var(--ct-rule); }
+.ticker-status { color: var(--ct-muted); font-size: var(--ct-size-sm); margin: 0 0 var(--ct-space-12); }
+.ticker-head { font-size: var(--ct-size-sm); margin: 0 0 var(--ct-space-4); }
+.ticker-time { font-weight: 600; }
+.ticker-age, .ticker-group { color: var(--ct-muted); }

@@ -31,6 +31,7 @@ from __future__ import annotations
 import html
 import re
 import time
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Mapping, Sequence
 
@@ -52,6 +53,8 @@ MONITOR_RELOAD_MS = 10_000
 TICKER_RELOAD_MS = 60_000
 #: The kind of an operator note (a facilitator remark), the ticker's content.
 NOTE_KIND = "prompt"
+#: The payload key of a note's time (epoch seconds), written by the note's writer.
+NOTE_AT = "at"
 
 
 def e(value: str, quote: bool = False) -> str:
@@ -175,9 +178,23 @@ def monitor_html(progresses: Sequence[GroupProgress], text: Mapping[str, str], a
     return _shell(text["heading"], body, MONITOR_RELOAD_MS, language)
 
 
-def ticker_entries(groups: Sequence[Group], translate) -> list[tuple[str, str]]:
-    """Operator notes of every group, newest first: reverse board order,
-    across groups in `host.groups()` order."""
+@dataclass(frozen=True)
+class TickerEntry:
+    group_id: str
+    text: str
+    at: float | None
+    key: str
+
+
+def _note_time(payload: Mapping) -> float | None:
+    at = payload.get(NOTE_AT)
+    return float(at) if isinstance(at, (int, float)) and not isinstance(at, bool) else None
+
+
+def ticker_entries(groups: Sequence[Group], translate) -> list[TickerEntry]:
+    """Operator notes of every group, newest first by the note's own time
+    (`payload["at"]`, set by whoever wrote the note). Notes without a time
+    follow, in reverse board order across groups in `host.groups()` order."""
     entries = []
     for group in groups:
         for intent in _operator_intents(group):
@@ -185,18 +202,46 @@ def ticker_entries(groups: Sequence[Group], translate) -> list[tuple[str, str]]:
                 continue
             text = intent.payload.get("text")
             if isinstance(text, str) and text.strip():
-                entries.append((group.group_id, translate(text)))
-    return list(reversed(entries))
+                entries.append(TickerEntry(group.group_id, translate(text), _note_time(intent.payload),
+                                           f"{group.group_id}/{intent.id}"))
+    entries.reverse()
+    timed = sorted((x for x in entries if x.at is not None), key=lambda x: x.at, reverse=True)
+    return timed + [x for x in entries if x.at is None]
 
 
-def ticker_html(entries: Sequence[tuple[str, str]], text: Mapping[str, str], language: str = "en") -> str:
+def _age_text(at: float, now: float, text: Mapping[str, str]) -> str:
+    minutes = max(0, int((now - at) // 60))
+    return text["just_now"] if minutes < 1 else text["minutes_ago"].format(minutes=minutes)
+
+
+def _ticker_head(entry: TickerEntry, now: float, text: Mapping[str, str]) -> str:
+    if entry.at is None:
+        when = f'<span class="ticker-time">{e(text["no_time"])}</span>'
+    else:
+        when = (f'<span class="ticker-time">{e(_clock_text(entry.at))}</span> '
+                f'<span class="ticker-age">{e(_age_text(entry.at, now, text))}</span>')
+    return f'{when} <span class="ticker-group">{e(entry.group_id)}</span>'
+
+
+def ticker_html(entries: Sequence[TickerEntry], text: Mapping[str, str], now: float,
+                language: str = "en") -> str:
+    """The newest entry open as an `<article>`, every older one a closed
+    `<details>` keyed for `monitor.js`; a status line when the newest has a
+    time. The original's "Next ~HH:MM" is not shown: it came from a periodic
+    writer's interval, and no such writer exists (issue #359)."""
     if not entries:
         body = f'<p class="monitor-empty">{e(text["ticker_empty"])}</p>'
     else:
-        (first_group, first_text), older = entries[0], entries[1:]
-        body = (f'<article class="ticker-new"><h2>{e(first_group)}</h2><p>{e(first_text)}</p></article>'
-                + "".join(f'<details class="ticker-old"><summary>{e(g)}</summary><p>{e(t)}</p></details>'
-                          for g, t in older))
+        newest, older = entries[0], entries[1:]
+        status = ("" if newest.at is None else
+                  '<p class="ticker-status">' + e(text["last_update"].format(
+                      time=_clock_text(newest.at), age=_age_text(newest.at, now, text))) + "</p>")
+        body = (status
+                + f'<article class="ticker-new"><p class="ticker-head">{_ticker_head(newest, now, text)}</p>'
+                  f"<p>{e(newest.text)}</p></article>"
+                + "".join(f'<details class="ticker-old" data-key="{e(x.key, quote=True)}">'
+                          f'<summary class="ticker-head">{_ticker_head(x, now, text)}</summary>'
+                          f"<p>{e(x.text)}</p></details>" for x in older))
     return _shell(text["ticker_heading"], body, TICKER_RELOAD_MS, language)
 
 
@@ -270,6 +315,6 @@ def create_app(host: SessionHost, *, operator_language: str | None = None,
     @app.get("/dashboard/{token}/ticker", response_class=HTMLResponse)
     def ticker(token: str):
         require_operator(token)
-        return html_response(ticker_html(ticker_entries(host.groups(), translate), words(), language))
+        return html_response(ticker_html(ticker_entries(host.groups(), translate), words(), clock(), language))
 
     return app

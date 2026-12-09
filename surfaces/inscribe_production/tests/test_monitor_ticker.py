@@ -1,0 +1,114 @@
+# CoThinker — InScribe production ticker: time, age, group tag, order
+# Copyright (C) 2026 the CoThinker contributors
+#
+# This program is free software: you can redistribute it and/or modify it
+# under the terms of the GNU Affero General Public License, version 3.
+# It is provided WITHOUT ANY WARRANTY. See LICENSE.
+"""Issue #359: each ticker entry has a head line with its time, its age and
+its own group; entries are ordered by the note's time (`payload["at"]`,
+written by the note's writer); the newest is open, older ones collapsed; a
+status line names the last update.
+
+python3 -m pytest -q surfaces/inscribe_production/tests/test_monitor_ticker.py
+"""
+from __future__ import annotations
+
+import re
+import time
+
+from fastapi.testclient import TestClient
+
+from shared.surface import ViewIntent
+from surfaces.inscribe_production import dashboard
+
+NOW = time.mktime((2026, 12, 7, 14, 5, 0, 0, 0, -1))
+HEAD = re.compile(r'class="ticker-head">(.*?)</(?:p|summary)>', re.S)
+SPAN = re.compile(r'<span class="ticker-(time|age|group)">(.*?)</span>')
+
+
+def _note(group, note_id, text, minutes_ago=None):
+    payload = {"text": text}
+    if minutes_ago is not None:
+        payload["at"] = NOW - minutes_ago * 60
+    group.runtime.intents.put(ViewIntent(id=note_id, block="demo", kind="prompt",
+                                         audience="operator", payload=payload))
+
+
+def _groups(make_host):
+    host = make_host()
+    a = host.start_group("group-a", "tok-a", language="en")
+    b = host.start_group("group-b", "tok-b", language="en")
+    return host, a, b
+
+
+def _ticker(host) -> str:
+    client = TestClient(dashboard.create_app(host, clock=lambda: NOW))
+    return client.get("/dashboard/operator-token/ticker").text
+
+
+def _heads(body):
+    return [dict(SPAN.findall(h)) for h in HEAD.findall(body)]
+
+
+def _interleaved(make_host):
+    host, a, b = _groups(make_host)
+    _note(a, "note:1", "a first", 14)
+    _note(a, "note:2", "a second", 4)
+    _note(b, "note:1", "b first", 9)
+    return host
+
+
+def test_entries_are_ordered_by_their_time_not_by_group(make_host):
+    host = _interleaved(make_host)
+    keys = [x.key for x in dashboard.ticker_entries(host.groups(), lambda t: t)]
+    assert keys == ["group-a/note:2", "group-b/note:1", "group-a/note:1"]
+
+
+def test_each_head_carries_its_time_and_age(make_host):
+    heads = _heads(_ticker(_interleaved(make_host)))
+    assert [(h["time"], h["age"]) for h in heads] == [
+        ("14:01", "4 min ago"), ("13:56", "9 min ago"), ("13:51", "14 min ago")]
+
+
+def test_each_head_carries_its_own_group(make_host):
+    heads = _heads(_ticker(_interleaved(make_host)))
+    assert [h["group"] for h in heads] == ["group-a", "group-b", "group-a"]
+    assert len({h["group"] for h in heads[1:]}) == 2
+
+
+def test_only_the_newest_entry_is_open(make_host):
+    body = _ticker(_interleaved(make_host))
+    assert body.count('<article class="ticker-new">') == 1
+    assert body.count('<details class="ticker-old"') == 2
+    assert not re.search(r"<details[^>]*\bopen\b", body)
+    assert body.index("a second") < body.index("b first")
+
+
+def test_older_entries_carry_a_stable_key(make_host):
+    body = _ticker(_interleaved(make_host))
+    assert '<details class="ticker-old" data-key="group-b/note:1">' in body
+
+
+def test_the_status_line_names_the_newest_entry(make_host):
+    assert '<p class="ticker-status">Last update: 14:01 (4 min ago)</p>' in _ticker(_interleaved(make_host))
+
+
+def test_a_note_written_this_minute_is_just_now(make_host):
+    host, a, _ = _groups(make_host)
+    _note(a, "note:1", "fresh", 0)
+    assert '<p class="ticker-status">Last update: 14:05 (just now)</p>' in _ticker(host)
+
+
+def test_a_note_without_time_comes_last_and_shows_a_dash(make_host):
+    host, a, b = _groups(make_host)
+    _note(a, "note:1", "untimed")
+    _note(b, "note:1", "timed", 2)
+    heads = _heads(_ticker(host))
+    assert heads[0] == {"time": "14:03", "age": "2 min ago", "group": "group-b"}
+    assert heads[1] == {"time": "—", "group": "group-a"}
+
+
+def test_no_status_line_when_the_newest_has_no_time(make_host):
+    host, a, _ = _groups(make_host)
+    _note(a, "note:1", "untimed")
+    assert 'class="ticker-status"' not in _ticker(host)
