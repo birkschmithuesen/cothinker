@@ -197,6 +197,8 @@ export function createStationAudio({ baseUrl, contributionId, onState = () => {}
         for (const rec of batch) {
           const r = await fetchImpl(`${path}/chunks/${rec.seq}`, {
             method: "PUT", headers: { "Content-Type": "application/octet-stream" }, body: rec.pcm });
+          if (r.status === 404) { await forget(); throw new HttpError(`chunk ${rec.seq}: unknown contribution`); }
+          if (r.status === 409) { await forget(); settleSent(); return; }
           if (!r.ok) throw new HttpError(`chunk ${rec.seq}: ${r.status}`);
           const tx = db.transaction("chunks", "readwrite");
           tx.objectStore("chunks").delete([cid, rec.seq]);
@@ -215,13 +217,28 @@ export function createStationAudio({ baseUrl, contributionId, onState = () => {}
   async function complete() {
     const r = await fetchImpl(`${path}/complete`, {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ count: finalCount }) });
+    if (r.status === 404) { await forget(); throw new HttpError("complete: unknown contribution"); }
+    if (r.status === 409 && await alreadyComplete(r)) { await forget(); settleSent(); return; }
     if (r.status !== 202) throw new HttpError(`complete: ${r.status}`);
-    await writes;
+    await forget();
+    settleSent();
+  }
+
+  async function alreadyComplete(r) {
+    try { return (await r.json()).detail === "contribution already complete"; } catch (err) { return false; }
+  }
+
+  // Delete every stored record of this contribution (the server will never need them).
+  async function forget() {
+    await writes.catch(() => {});
     const db = await dbReady;
     const tx = db.transaction(["chunks", "contributions"], "readwrite");
     tx.objectStore("chunks").delete(range(cid));
     tx.objectStore("contributions").delete(cid);
     await finished(tx);
+  }
+
+  function settleSent() {
     cleanup();
     setState("sent");
     resolveDone();
