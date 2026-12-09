@@ -446,3 +446,13 @@ def test_the_fill_skips_a_group_already_in_the_operator_language(make_host, tmp_
                                state=_seeded_state(tmp_path, {}), clock=lambda: NOW)
     app.state.fill_operator_cache()
     assert llm.calls == 0
+
+
+def test_a_miss_in_the_operator_language_is_not_marked_pending():
+    body = _html(_progress(setting="a quay", language="en"), translate=lambda t: None)
+    assert "<p>a quay</p>" in body and "<span class=\"monitor-pending\">" not in body
+
+
+def test_a_miss_in_another_language_is_still_marked_pending():
+    body = _html(_progress(setting="ein Kai", language="de"), translate=lambda t: None)
+    assert '<span class="monitor-pending">ein Kai</span>' in body

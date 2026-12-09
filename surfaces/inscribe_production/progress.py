@@ -286,6 +286,7 @@ class GroupProgress:
     failed_recent: int = 0
     last_activity: float | None = None
     calls_today: list = field(default_factory=list)
+    language: str = ""       # the group's own language; empty when unknown
 
 
 def room_intents(group) -> list[ViewIntent]:
@@ -351,6 +352,7 @@ def group_progress(group, language: str = "en", now: float | None = None) -> Gro
         bot={"role": AGENT_ROLE, "model": _model(group),
              "last_change": changes[0]["at"] if changes else None},
         recording=is_recording(intents), link_token=group.link_token,
+        language=str(getattr(group, "language", "") or ""),
         question_groups=listing["groups"], sorting=listing["sorting"], kept=listing["kept"],
         failed_recent=_failed_recent(runtime, now),
         last_activity=_last_activity(changes, calls), calls_today=_calls_today(runtime, now), **piece_fields(intents))

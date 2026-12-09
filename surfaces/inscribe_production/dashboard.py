@@ -168,11 +168,11 @@ def _calls(p: GroupProgress, text: Mapping[str, str]) -> str:
     return f'<table class="monitor-calls"><tr>{head}</tr>{rows}</table>'
 
 
-def _shown(translate: Callable[[str], str | None] | None, value: str) -> str:
+def _shown(translate: Callable[[str], str | None] | None, value: str, pending: bool = True) -> str:
     """One free text, escaped, in the operator language when the cache holds
     it. A miss (the lookup answers None) stays in its own language inside
-    `monitor-pending`, as the original marked it; without a lookup the text is
-    shown as is. A lookup that fails never breaks the page."""
+    `monitor-pending`, as the original marked it, when a translation is expected
+    (`pending`); without a lookup the text is shown as is. A lookup that fails never breaks the page."""
     if translate is None or not value:
         return e(value)
     try:
@@ -181,14 +181,18 @@ def _shown(translate: Callable[[str], str | None] | None, value: str) -> str:
         found = None
     if isinstance(found, str):
         return e(found)
-    return f'<span class="monitor-pending">{e(value)}</span>'
+    return f'<span class="monitor-pending">{e(value)}</span>' if pending else e(value)
 
 
 def _card(p: GroupProgress, text: Mapping[str, str], workbench: Mapping[str, str],
           group_href: Callable[[str], str] | None = None,
-          translate: Callable[[str], str | None] | None = None) -> str:
+          translate: Callable[[str], str | None] | None = None,
+          operator_language: str = "en") -> str:
+    # A translation is expected unless the group already works in the operator language.
+    expected = not (p.language and _same_language(p.language, operator_language))
+
     def t(value: str) -> str:
-        return _shown(translate, value)
+        return _shown(translate, value, expected)
     sections = []
     if p.setting:
         sections.append(f'<section class="monitor-setting"><h3>{e(text["setting"])}</h3>'
@@ -253,7 +257,7 @@ def monitor_html(progresses: Sequence[GroupProgress], text: Mapping[str, str], a
     if not ordered:
         body = f'<p class="monitor-empty">{e(text["no_groups"])}</p>'
     else:
-        body = '<ul class="monitor-groups">' + "".join(_card(p, text, workbench, group_href, translate) for p in ordered) + "</ul>"
+        body = '<ul class="monitor-groups">' + "".join(_card(p, text, workbench, group_href, translate, language) for p in ordered) + "</ul>"
     body += _bots(ordered, text)
     return _shell(text["title"], heading, body, language, MONITOR_RELOAD_MS)
 
