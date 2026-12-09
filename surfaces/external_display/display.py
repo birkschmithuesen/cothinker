@@ -196,7 +196,8 @@ class ExternalDisplay:
     def seat_qr_gate(self) -> dict:
         """The floor's seat QR codes show from the room start on, as the previous desk
         opened its gate with the start (measurements C-4)."""
-        started = any(i.id == START_INTENT for i in self.intents())
+        with self._lock:
+            started = any(i.id == START_INTENT for i in self.intents())
         return {"schema": 1, "state": "open" if started else "closed"}
 
     def projection(self) -> dict:
