@@ -20,6 +20,9 @@ from surfaces.external_display.layout import Layout
 
 WALL_SOURCE = "wand.json"
 OLD_POSTER = re.compile(r"^/wall/plakat/")
+# The previous server named the introduction round's phase `vorstellen`; the page's timer table
+# and the phase ranks know it as `introduce`. Without the mapping cue 1b has no master timer.
+OLD_PHASE_KEYS = {"vorstellen": "introduce"}
 
 
 class ReplayError(Exception):
@@ -55,6 +58,9 @@ class RecordedDisplay:
 
     def wall_state(self) -> dict:
         state = dict(self._bodies[WALL_SOURCE])
+        for key in ("phase_key", "master_timer_phase_key"):
+            if state.get(key) in OLD_PHASE_KEYS:
+                state[key] = OLD_PHASE_KEYS[state[key]]
         state.setdefault("cue_milestones", rnd.cue_state(self._bar, self.layout)["milestones"])
         state["groups"] = [dict(g, poster=_poster_src(g.get("poster"))) if isinstance(g, dict) else g
                            for g in state.get("groups") or []]

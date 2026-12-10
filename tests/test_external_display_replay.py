@@ -137,3 +137,17 @@ def test_a_cue_body_without_an_index_next_to_a_malformed_wall_index_is_still_an_
     wall = {**WALL, "room_cue_index": "x"}
     with pytest.raises(replay.ReplayError, match="9"):
         replay.RecordedDisplay({"wand.json": wall, "cue.json": {}}, LAYOUT, poster_png=b"png", checkpoint="9")
+
+
+def test_the_previous_phase_key_vorstellen_is_the_introduce_timer():
+    # mutant killed: the recorded key passes through unchanged; the page knows no timer under
+    # it and cue 1b (the introduction round) shows no master timer on either wall (#382)
+    wall = {**WALL, "master_timer_phase_key": "vorstellen", "phase_key": "vorstellen"}
+    shown = replay.RecordedDisplay({**BODIES, "wand.json": wall}, LAYOUT, poster_png=b"png", checkpoint="1b")
+    state = shown.wall_state()
+    assert state["master_timer_phase_key"] == "introduce" and state["phase_key"] == "introduce"
+    # a key the page knows, and a recorded null, stay as recorded
+    other = replay.RecordedDisplay({**BODIES, "wand.json": {**WALL, "master_timer_phase_key": None,
+                                                              "phase_key": "sort"}},
+                                   LAYOUT, poster_png=b"png", checkpoint="5").wall_state()
+    assert other["master_timer_phase_key"] is None and other["phase_key"] == "sort"
