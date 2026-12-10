@@ -227,7 +227,8 @@ class Table:
                     self.interview_t0_ms = None
                 if phase != INTERVIEW_PHASE and self.seats.leave_interview():
                     self._send_panels(cause)
-                self.phase_t0_ms = self.room.wall_ms()
+                if self.wire.step != before:
+                    self.phase_t0_ms = self.room.wall_ms()
                 if self.room.desk is not None:
                     self.room.desk.send_states([self])
 
