@@ -49,6 +49,15 @@ def test_terms_links_across_tables_and_posters():
     assert all("persons" not in g and "poster" not in g for g in state["groups"])
 
 
+def test_a_term_named_at_several_tables_carries_the_lowest_table():
+    # The contract: "The lowest table that named it". The higher table is listed first on purpose.
+    wall = WallState(default_layout())
+    state = wall.update(_feedback_tables({"03": ["Bridge"], "01": ["bridge"]}), now_ms=1)
+    terms = {t["id"]: t for t in state["feedback_wall"]["terms"]}
+    assert terms["f_bridge"]["table"] == "01"
+    assert terms["f_bridge"]["tables"] == ["01", "03"]
+
+
 def test_one_keyword_at_many_tables_is_one_node_with_no_links():
     many = {f"{n:02d}": ["lantern"] for n in range(1, 6)}
     wall = WallState(default_layout())
