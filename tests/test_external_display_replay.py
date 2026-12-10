@@ -110,9 +110,10 @@ def test_render_replay_shoots_every_wall_view_the_floor_and_the_room(tmp_path):
     # mutant killed: room or floor left out, or a mid-transition sample replayed
     assert names == [f"wall/2__{v}.png" for v in rx.wall_variants(LAYOUT)] + [
         "floor/2__full.png", "room/2__full.png"]
-    # mutant killed: the clock pinned after navigation (timers read the wrong remaining time)
+    # mutant killed: the clock pinned after navigation, or given in ms (Playwright reads seconds, so
+    # Date.now() is 1000 times too large and every master timer reads 0:00: the cue 5 loss of #382)
     first_goto = next(i for i, e in enumerate(browser.log) if e[0] == "goto")
-    assert browser.log[first_goto - 1] == ("clock", 1765000000500)
+    assert browser.log[first_goto - 1] == ("clock", 1765000000.5)
     assert ("wait", 13000) in browser.log
     assert ("shot", "wall/2__panorama.png", True) in browser.log
     assert any("&wall=front" in e[1] for e in browser.log if e[0] == "goto")

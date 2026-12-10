@@ -139,7 +139,9 @@ def _shoot(browser, base: str, surface: str, variant: str, layout, path: Path, *
     width, height, full_page, query = variant_viewport(surface, variant, layout)
     page = browser.new_page(viewport={"width": width, "height": height})
     if clock_ms is not None:
-        page.clock.set_fixed_time(clock_ms)    # before navigation: timers read the recorded time
+        # before navigation: timers read the recorded time. Playwright takes SECONDS here;
+        # milliseconds put Date.now() 1000 times too far out and every timer read 0:00.
+        page.clock.set_fixed_time(clock_ms / 1000)
     page.goto(f"{base}/{surface}?t={token}{query}")
     page.wait_for_timeout(wait_ms)
     path.parent.mkdir(parents=True, exist_ok=True)
