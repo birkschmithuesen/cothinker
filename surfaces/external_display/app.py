@@ -37,6 +37,7 @@ REPO = Path(__file__).resolve().parents[2]
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 VENDOR_DIR = REPO / "stage" / "static" / "vendor"
 FONT_DIR = REPO / "surfaces" / "design" / "fonts"
+MIC_ICON = REPO / "stage" / "static" / "workshop" / "icon-mic.svg"   # the one microphone every instance draws
 
 OWN_ASSET = re.compile(r"^[a-z0-9-]+\.(html|js|css)\Z")
 FONT_ASSET = re.compile(r"^[a-z0-9-]+\.woff2\Z")
@@ -120,13 +121,16 @@ def create_router(display: ExternalDisplay, *, token: str, instance=None,
 
     def icon(name: str) -> Response:
         m = ICON_ASSET.match(name)
-        if m is None or icons_dir is None:
+        if m is None:
             return _not_found()
         # An instance ships `icon-<id>.svg`; the bare `<id>.svg` form is still accepted.
-        for file in (name, f"{m.group(1)}.svg"):
-            if (Path(icons_dir) / file).is_file():
-                return _file(Path(icons_dir) / file, "svg")
-        return _not_found()
+        if icons_dir is not None:
+            for file in (name, f"{m.group(1)}.svg"):
+                if (Path(icons_dir) / file).is_file():
+                    return _file(Path(icons_dir) / file, "svg")
+        # The mic badge is no seat symbol: every instance draws the same microphone, so one
+        # without its own `icon-mic.svg` gets the shared one (else the badge is a broken image).
+        return _file(MIC_ICON, "svg") if m.group(1) == "mic" else _not_found()
 
     @router.get("/wall/static/{name}")
     def wall_static(name: str) -> Response:
