@@ -10,8 +10,8 @@ import { LAYOUT, FLOOR, PX_PER_M as LAYOUT_PX_PER_M } from "./page-layout.js";
 export const PX_PER_M = LAYOUT_PX_PER_M;
 export const ROOM_WIDTH_M = FLOOR.width_m;
 export const ROOM_HEIGHT_M = FLOOR.depth_m;
-export const CANVAS_W = Math.round(ROOM_WIDTH_M * PX_PER_M);
-export const CANVAS_H = Math.round(ROOM_HEIGHT_M * PX_PER_M);
+export const CANVAS_W = Math.round(FLOOR.width_px);
+export const CANVAS_H = Math.round(FLOOR.depth_px);
 
 const px = (m) => Math.round(m * PX_PER_M);
 

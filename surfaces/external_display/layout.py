@@ -271,7 +271,8 @@ class Layout:
         table_positions = [{"table": int(_number(p.get("table"), "floor")),
                       "x_m": _number(p.get("x_m"), "floor"), "y_m": _number(p.get("y_m"), "floor")}
                      for p in floor.get("table_positions_m", []) if isinstance(p, dict)]
-        floor = {key: _number(floor[key], "floor") for key in ("width_m", "depth_m") if key in floor}
+        floor = {key: _number(floor[key], "floor")
+                 for key in ("width_m", "depth_m", "width_px", "depth_px") if key in floor}
         floor["table_positions_m"] = table_positions
         goodbye = tuple({"key": str(i.get("key")), "url": str(i.get("url"))}
                         for i in items if isinstance(i, dict) and i.get("key") and i.get("url"))
@@ -435,8 +436,13 @@ class Layout:
         widths = {wall: cfg["width"] for wall, cfg in self.walls_m.items()}
         long_w = widths.get("right") or max(widths.values())
         end_w = widths.get("front") or min(widths.values())
-        floor = {"width_m": self.floor.get("width_m", long_w),
-                 "depth_m": self.floor.get("depth_m", end_w),
+        width_m, depth_m = self.floor.get("width_m", long_w), self.floor.get("depth_m", end_w)
+        # The canvas is round(metres x px/m) unless the layout states its pixel size: a room
+        # measured in pixels (the original's 3710 x 2015) is not always a whole-pixel multiple
+        # of its metres, and one pixel off makes every floor sheet undiffable (#382).
+        floor = {"width_m": width_m, "depth_m": depth_m,
+                 "width_px": self.floor.get("width_px", round(width_m * ppm)),
+                 "depth_px": self.floor.get("depth_px", round(depth_m * ppm)),
                  "end_wall_width_m": end_w, "left_wall_width_m": widths.get("left", long_w),
                  "table_positions_m": list(self.floor.get("table_positions_m", []))}
         return {"px_per_m": ppm, "reference_h_px": self.reference_h_px, "walls": walls,

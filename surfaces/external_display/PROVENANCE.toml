@@ -5,7 +5,7 @@
 
 [[file]]
 path = "surfaces/external_display/layout.py"
-sha256 = "a4f00c849a704accd38a444732247a261fe583128188f71f60637fe59a6e2dcb"
+sha256 = "10f66641f1be1389ce7bb2942b4f646490de109213948985924f7d9d38333679"
 reviewed = true
 note = "room geometry, cue table and Room Look limits read from instance content or a generic default; feedback term layout as a class over that geometry; file stores and ring drift left out; optional explicit segment pixel height (#382)"
 
@@ -28,7 +28,7 @@ note = "wall and floor view models computed from view intents instead of run-dir
 
 [[file]]
 path = "surfaces/external_display/static/floor-config.js"
-sha256 = "9c469654ed9bca07dbec6d84a7b017ffbf38bf5613b85afd6d628821950ce72b"
+sha256 = "058a9885d9b879ca5ab36bd94e289133de89bf035dfb01fb1325d7c68231145a"
 reviewed = true
 note = "ported; comments with internal references dropped, instance wording moved to content"
 

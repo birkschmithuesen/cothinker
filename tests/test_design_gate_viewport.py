@@ -8,10 +8,11 @@
 into the old fixed 1280x800 viewport filled only ~62 % of the picture (#82 contact sheet)."""
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 from shared import instance as instance_mod
-from surfaces.external_display.layout import default_layout, load_layout
+from surfaces.external_display.layout import Layout, default_layout, load_layout
 from tools.design_gate.viewport import page_viewport
 
 REPO = Path(__file__).resolve().parents[1]
@@ -103,3 +104,19 @@ def test_settle_wait_outlasts_the_longest_motion(monkeypatch, tmp_path):
                         lambda out, inst, states, wait, variants=None: seen.update(wait=wait) or [])
     assert rx.main([str(tmp_path), "--no-sheet"]) == 0
     assert seen["wait"] == rx.SETTLE_MS
+
+
+def test_a_stated_floor_pixel_size_wins_over_the_rounded_metres():
+    # mutant killed: the floor canvas follows round(metres x px/m) (3709 x 2016) although the
+    # layout states the original's pixel size (3710 x 2015); every floor sheet then has a
+    # different size on the two sides and no diff ratio (#382)
+    data = json.loads((REPO / "instances" / "example-workshop" / "content" / "external-display"
+                       / "layout.json").read_text(encoding="utf-8"))
+    data["px_per_m"] = 233.3
+    data["floor"] = {**data["floor"], "width_m": 15.90, "depth_m": 8.64}
+    assert page_viewport("floor", Layout.from_dict(data)) == (3709, 2016)
+    data["floor"] = {**data["floor"], "width_px": 3710, "depth_px": 2015}
+    layout = Layout.from_dict(data)
+    assert page_viewport("floor", layout) == (3710, 2015)
+    geometry = layout.page_geometry()["floor"]
+    assert (geometry["width_px"], geometry["depth_px"]) == (3710, 2015)

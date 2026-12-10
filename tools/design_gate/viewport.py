@@ -21,7 +21,7 @@ def page_viewport(page: str, layout: Layout, view: str | None = None) -> tuple[i
         return PROJECTION_VIEWPORT
     if page == "floor":
         floor = layout.page_geometry()["floor"]
-        return round(floor["width_m"] * layout.px_per_m), round(floor["depth_m"] * layout.px_per_m)
+        return round(floor["width_px"]), round(floor["depth_px"])
     if page == "wall":
         return round(sum(width for _, width in layout.walls_px)), round(layout.reference_h_px)
     raise ValueError(f"unknown page {page!r}")
