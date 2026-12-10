@@ -122,3 +122,17 @@ def test_unknown_checkpoint_exits_2(tmp_path, capsys):
     code = rx.main([str(tmp_path / "out"), "--replay", str(_recording(tmp_path)), "--checkpoint", "nope"])
     assert code == 2
     assert "nope" in capsys.readouterr().err
+
+
+def test_a_checkpoint_before_the_desk_wrote_a_cue_pointer_is_cue_zero():
+    # The recorded run's first checkpoint has an empty cue body and no `room_cue_index`:
+    # the previous wall treated "no cue pointer yet" as the room before the first cue.
+    wall = {k: v for k, v in WALL.items() if k != "room_cue_index"}
+    shown = replay.RecordedDisplay({"wand.json": wall, "cue.json": {}}, LAYOUT, poster_png=b"png", checkpoint="0")
+    assert shown.cue()["index"] == 0
+
+
+def test_a_cue_body_without_an_index_next_to_a_malformed_wall_index_is_still_an_error():
+    wall = {**WALL, "room_cue_index": "x"}
+    with pytest.raises(replay.ReplayError, match="9"):
+        replay.RecordedDisplay({"wand.json": wall, "cue.json": {}}, LAYOUT, poster_png=b"png", checkpoint="9")

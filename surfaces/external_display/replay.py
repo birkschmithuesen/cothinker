@@ -43,6 +43,10 @@ class RecordedDisplay:
         index = cue_body.get("index")
         if index is None:
             index = bodies[WALL_SOURCE].get("room_cue_index")
+        if index is None:
+            # The desk has written no cue pointer yet (the recorded run's first checkpoint):
+            # the previous wall showed the room before the first cue.
+            index = 0
         phases = list(layout.cues)
         if isinstance(index, bool) or not isinstance(index, int) or not 0 <= index < len(phases):
             raise ReplayError(f"checkpoint {checkpoint!r}: cue index {index!r} not in the layout's cue table")
