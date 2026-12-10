@@ -1,6 +1,8 @@
 """Released records -> guest view entries; the landing switch's phase rule (issue #381)."""
 from __future__ import annotations
 
+import pytest
+
 from blocks.release.logic import build_release, build_withdrawal
 from shared.surface import ViewIntent
 from surfaces.guest_view.entries import entries, phase_reached, served_name
@@ -30,6 +32,36 @@ def test_withdrawn_table_is_no_entry():
     w = ViewIntent(id=w.id, block=w.block, kind=w.kind, audience=w.audience,
                    payload={"target": "guest-view", "released": build_withdrawal(w.payload["released"], 5)})
     assert entries([w]) == []
+
+
+def _raw(table="01", *, prologue=P, withdrawn_at=None):
+    released = {"table": table, "released_at": 1, "withdrawn_at": withdrawn_at, "version": 1,
+                "prologue": prologue, "poster": None, "graph": None}
+    return ViewIntent(id=f"release:{table}", block="release", kind="artefact", audience="room",
+                      payload={"target": "guest-view", "released": released})
+
+
+def test_withdrawn_record_with_a_valid_prologue_is_no_entry():
+    # The withdrawn check must stand on its own, not hide behind the prologue check.
+    assert [e["table"] for e in entries([_raw(withdrawn_at=5)])] == []
+    assert [e["table"] for e in entries([_raw(withdrawn_at=None)])] == ["01"]
+
+
+BAD_PROLOGUES = {
+    "non-dict line": {"narration": "n", "lines": ["notadict"], "ending": "e"},
+    "missing role": {"narration": "n", "lines": [{"text": "t"}], "ending": "e"},
+    "non-str role": {"narration": "n", "lines": [{"role": 1, "text": "t"}], "ending": "e"},
+    "non-str text": {"narration": "n", "lines": [{"role": "A", "text": 5}], "ending": "e"},
+    "non-list lines": {"narration": "n", "lines": {"role": "A", "text": "t"}, "ending": "e"},
+    "missing lines": {"narration": "n", "ending": "e"},
+    "non-str narration": {"narration": 1, "lines": [], "ending": "e"},
+    "non-str ending": {"narration": "n", "lines": [], "ending": None},
+}
+
+
+@pytest.mark.parametrize("shape", sorted(BAD_PROLOGUES))
+def test_malformed_prologue_is_no_entry(shape):
+    assert entries([_raw(prologue=BAD_PROLOGUES[shape])]) == []
 
 
 def test_record_under_another_tables_id_is_ignored():

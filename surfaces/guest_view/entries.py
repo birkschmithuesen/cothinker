@@ -32,6 +32,20 @@ def _poster(table: str, p: object) -> dict | None:
             "width": w if ok(w) else None, "height": h if ok(h) else None}
 
 
+def _valid_prologue(p: object) -> bool:
+    """The previous results server's "well-formed" test (same rule as the release
+    block; a surface may not import blocks.*): narration and ending are strings,
+    `lines` a list of objects each with a string `role` and `text`."""
+    if not isinstance(p, Mapping):
+        return False
+    if not isinstance(p.get("narration"), str) or not isinstance(p.get("ending"), str):
+        return False
+    lines = p.get("lines")
+    return isinstance(lines, list) and all(
+        isinstance(ln, Mapping) and isinstance(ln.get("role"), str) and isinstance(ln.get("text"), str)
+        for ln in lines)
+
+
 def entries(intents: Sequence[ViewIntent]) -> list[dict]:
     latest: dict[str, Mapping] = {}
     for i in intents:
@@ -44,7 +58,7 @@ def entries(intents: Sequence[ViewIntent]) -> list[dict]:
     for nn in sorted(latest):
         r = latest[nn]
         p = r.get("prologue")
-        if r.get("withdrawn_at") is not None or not TABLE_RE.match(nn) or not isinstance(p, Mapping):
+        if r.get("withdrawn_at") is not None or not TABLE_RE.match(nn) or not _valid_prologue(p):
             continue
         out.append({"table": nn, "version": r.get("version"), "language": r.get("language"),
                     "narration": p.get("narration", ""), "lines": list(p.get("lines") or []),
