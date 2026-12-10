@@ -241,3 +241,12 @@ def test_listen_and_terms_end_on_the_next_turn_that_has_just_started(tmp_path):
     assert (listen["state"], listen["person"]) == ("answering", "P5")
     terms = _turn_after(tmp_path, "phone-3-terms")
     assert (terms["state"], terms["person"]) == ("answering", "P1")
+
+
+def test_every_page_of_a_checkpoint_ends_on_the_same_turn(tmp_path):
+    # Reason: final review -- desk and god scripts of 3-listen / 3-terms still ended on `done`
+    for page in ("desk", "god"):
+        listen = _turn_after(tmp_path / page, f"{page}-3-listen")
+        assert (listen["state"], listen["person"]) == ("answering", "P5"), page
+        terms = _turn_after(tmp_path / page, f"{page}-3-terms")
+        assert (terms["state"], terms["person"]) == ("answering", "P1"), page
