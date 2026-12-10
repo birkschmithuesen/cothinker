@@ -219,7 +219,7 @@ def create_app(room: Room, *, static_dir: Path = STATIC_DIR, skin_dir: Path = SK
             try:
                 body = render_cue_sheet_bytes(static_dir, room.instance)
             except (OSError, ValueError) as e:
-                room.log(f"desk: cue sheet failed: {type(e).__name__}")
+                room.log(f"table {nn}: cue sheet failed: {type(e).__name__}")
                 return _not_found()
             return _bytes_response(body, CTYPE["js"])
         if rest == "strings.js":                     # the table's own language, same name

@@ -347,6 +347,10 @@ def write_sheets(old_dir: Path, shots: list[Shot], out_dir: Path) -> int:
         print(f"reference manifest unusable: {e}", flush=True)
         return 2
     pairs, unpaired = pair(manifest, shots)
+    for p in [p for p in pairs if not (old_dir / p["original"]).is_file()]:
+        pairs.remove(p)
+        unpaired.append({k: p[k] for k in ("surface", "checkpoint", "variant", "original")}
+                        | {"reason": "original PNG missing on disk"})
     for p in pairs:
         vp = next(r["viewport"] for r in rows if r["png"] == p["original"])
         header = (f"{p['surface']} · {p['checkpoint']} · {p['variant']} · original | new ({p['state']}) · "

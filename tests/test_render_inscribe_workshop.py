@@ -227,6 +227,23 @@ def test_write_sheets_exits_1_on_an_unpaired_desk_and_0_otherwise(tmp_path):
     assert tool.write_sheets(old, shots, tmp_path / "out2") == 0
 
 
+def test_an_original_missing_on_disk_is_unpaired_not_a_crash(tmp_path):
+    # Reason: final review -- a manifest naming a PNG that is not there raised mid-run and lost pairs.json
+    from PIL import Image
+    old = tmp_path / "old"
+    (old / "phone").mkdir(parents=True)
+    Image.new("RGB", (20, 40), "white").save(old / "phone/2__seat1.png")
+    new = tmp_path / "n.png"
+    Image.new("RGB", (20, 40), "black").save(new)
+    (old / "manifest.json").write_text(tool.json.dumps(_manifest(("phone", "2", "seat1"),
+                                                                 ("desk", "2", "tisch-01"))))
+    shots = [tool.Shot("phone-2", "phone", "2", "seat1", new), tool.Shot("desk-2", "desk", "2", "tisch-01", new)]
+    assert tool.write_sheets(old, shots, tmp_path / "out") == 1
+    data = tool.json.loads((tmp_path / "out" / "pairs.json").read_text())
+    assert [p["surface"] for p in data["pairs"]] == ["phone"]
+    assert data["unpaired"][0]["surface"] == "desk" and "missing" in data["unpaired"][0]["reason"]
+
+
 def test_side_by_side_puts_the_original_left_at_the_same_height(tmp_path):
     from PIL import Image
     a, b = tmp_path / "a.png", tmp_path / "b.png"

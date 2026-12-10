@@ -138,6 +138,7 @@ class Table:
 
     # --- sending -------------------------------------------------------------
     def relay_final(self, final: Mapping) -> None:
+        """A speech-to-text final: count intro words, then send it to the phones as words and terms."""
         speaker, text = final.get("speaker"), str(final.get("text") or "").strip()
         if not isinstance(speaker, str) or not text:
             return
