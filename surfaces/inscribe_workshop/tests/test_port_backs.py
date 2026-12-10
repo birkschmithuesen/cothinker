@@ -209,18 +209,36 @@ def test_interview_views_follow_the_turn_seat(tmp_path):
     room = room_at(tmp_path, "3")
     try:
         socks = {s: seat_socket(room, s) for s in range(1, 6)}
-        for turn in range(1, 4):
+        seen = set()
+        for turn in range(1, 6):
             room.act_table("01", UserAction("turn:control", "tap", "operator", {"op": "start"},
                                             room.clock()))
             person = of(socks[1], "turn")[-1]["person"]
             mic = int(person[1:])
+            seen.add(mic)
             views = {s: [m["view"] for m in of(sent, "view_state")][-1] for s, sent in socks.items()}
             assert views[mic] == "mic", (turn, person, views)
             assert views[(mic - 2) % 5 + 1] == "questions", (turn, person, views)
             room.act_table("01", UserAction("turn:control", "tap", "operator", {"op": "done"},
                                             room.clock()))
+        # kills the mutant "seat <= ring_size becomes seat < ring_size": the last seat must get the mic too
+        assert 5 in seen, seen
     finally:
         room.stop()
+
+
+def test_a_finished_turn_does_not_move_the_mic_seat():
+    # kills the mutants that drop "ready" or "pass_on" from the exclusion in follow_interview: those states
+    # still name the last speaker and must not move the mic, even if a person is set
+    from surfaces.inscribe_workshop.seats import SeatState
+    for state in ("ready", "pass_on"):
+        seats = SeatState()
+        assert seats.follow_interview("turn", {"state": "answering", "person": "P2"}) is True
+        assert seats.follow_interview("turn", {"state": state, "person": "P4"}) is False, state
+        assert seats._turn_seat == 2, state
+    seats = SeatState()
+    assert seats.follow_interview("turn", {"state": "answering", "person": "P5"}) is True
+    assert seats._turn_seat == 5
 
 
 def test_the_interview_state_ends_with_the_interview_phase(tmp_path):
