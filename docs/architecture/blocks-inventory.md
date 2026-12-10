@@ -540,6 +540,8 @@ surfaces/inscribe_production/progress.py                                        
 surfaces/inscribe_production/workbench.py                                        surface:inscribe-production
 surfaces/inscribe_workshop/desk.py                                               surface:inscribe-workshop
 surfaces/inscribe_workshop/audio.py                                              surface:inscribe-workshop
+surfaces/inscribe_workshop/speech_fixture.py                                     surface:inscribe-workshop
+surfaces/inscribe_workshop/state_script.py                                       surface:inscribe-workshop
 surfaces/external_display/__init__.py                                            surface:external-display
 surfaces/external_display/__main__.py                                            surface:external-display
 surfaces/external_display/app.py                                                 surface:external-display
