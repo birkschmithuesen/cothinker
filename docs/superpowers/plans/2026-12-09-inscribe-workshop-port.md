@@ -45,6 +45,7 @@ lazy import; never needed by the test suite).
 | G-18 | desk actions answered `bad_action`: `reset`, `assign_role`, `solo_test`, `force_start`, `release_seat`, `retry_poster`, `set_probe_mode`, `room_look_set`, `room_look_reset`, `cue_reset_scene` (M§4.4) | own issue (functional, no reference render depends on it) |
 | G-19 | the feedback page (`/feedback/`, audio upload) has no counterpart; the phone links to a 404 (M§6.4) | decide: build it here or as its own issue |
 | G-20 | terms at cue 8 need `capture-terms` in phase 8 of the template (M§4.2) | decide: template change |
+| G-21 | the surface never sends `seat:presence` to the interview block: the mic opens at turn start, the lap-2 'Press Speak' state in 3-terms is missing, and after Done the finished speaker keeps the mic view until the next start | decide: build the presence signal |
 | — | one sheet composer shared with #382's `render_external_display.py` | follow-up after both merge |
 
 ## Global Constraints
