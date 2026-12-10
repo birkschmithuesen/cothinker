@@ -56,6 +56,11 @@ BAD_PROLOGUES = {
     "missing lines": {"narration": "n", "ending": "e"},
     "non-str narration": {"narration": 1, "lines": [], "ending": "e"},
     "non-str ending": {"narration": "n", "lines": [], "ending": None},
+    # Non-mapping prologues: pins the isinstance(p, Mapping) guard in _valid_prologue.
+    "prologue None": None,
+    "prologue str": "str",
+    "prologue list": [1],
+    "prologue int": 5,
 }
 
 
