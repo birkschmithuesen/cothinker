@@ -151,10 +151,8 @@ def test_l9_desk_state_carries_intro_speaker_interview_and_poster(tmp_path):
         state = room.desk.state("01")
         assert state["interview_t0"] is not None
         turn = room.table("01")._replay.get("turn") or {}
-        if turn.get("state") == "answering":         # the turn's person holds the mic
-            assert state["speaking_seat"] == int(turn["person"][1:])
-        else:
-            assert state["speaking_seat"] is None
+        assert turn.get("state") == "answering" and turn.get("person") == "P1"
+        assert state["speaking_seat"] == 1
     finally:
         room.stop()
     room = room_at(tmp_path / "c", "6")
@@ -221,5 +219,67 @@ def test_interview_views_follow_the_turn_seat(tmp_path):
             assert views[(mic - 2) % 5 + 1] == "questions", (turn, person, views)
             room.act_table("01", UserAction("turn:control", "tap", "operator", {"op": "done"},
                                             room.clock()))
+    finally:
+        room.stop()
+
+
+def test_the_interview_state_ends_with_the_interview_phase(tmp_path):
+    # Reason: final review -- step is also None at cue 4, so 3 -> 4 kept the turn, the clock and the mic seat
+    room = room_at(tmp_path, "3")
+    try:
+        socks = {s: seat_socket(room, s) for s in range(1, 6)}
+        room.act_table("01", UserAction("turn:control", "tap", "operator", {"op": "start"}, 1.0))
+        create_app(room)
+        assert room.desk.state("01")["speaking_seat"] == 1
+        room.advance("4", "test")
+        state = room.desk.state("01")
+        assert state["speaking_seat"] is None and state["interview_t0"] is None
+        table = room.table("01")
+        assert table.seats.mic_seat() == 1 and table.seats._turn_seat is None
+        late = seat_socket(room, 5, nn="01")
+        assert not of(late, "turn") and not of(late, "questions") and not of(late, "picked")
+    finally:
+        room.stop()
+
+
+def test_vorstellen_is_only_on_the_desk_state_of_the_intro_cue(tmp_path):
+    # Reason: final review -- vorstellen_live stayed in the replay, so every later cue showed the skip button
+    room = room_at(tmp_path, "1b")
+    try:
+        for seat in range(1, 6):
+            seat_socket(room, seat)
+        room.vorstellen_tap("01", 1, "vorstellen_speak")
+        create_app(room)
+        assert room.desk.state("01")["vorstellen"]
+        room.advance("2", "test")
+        assert room.desk.state("01")["vorstellen"] is None
+        room.advance("3", "test")
+        assert room.desk.state("01")["vorstellen"] is None
+    finally:
+        room.stop()
+
+
+def test_after_done_the_finished_speaker_keeps_the_mic_view_gap_g21(tmp_path):
+    # Pins the current behaviour (gate entry G-21): the surface sends no seat:presence, so the
+    # mic does not move on `done`; it stays with the last speaker until the next start.
+    room = room_at(tmp_path, "3")
+    try:
+        socks = {s: seat_socket(room, s) for s in range(1, 6)}
+        room.act_table("01", UserAction("turn:control", "tap", "operator", {"op": "start"}, 1.0))
+        room.act_table("01", UserAction("turn:control", "tap", "operator", {"op": "done"}, 2.0))
+        assert of(socks[1], "turn")[-1]["state"] == "pass_on"
+        views = {s: [m["view"] for m in of(sent, "view_state")][-1] for s, sent in socks.items()}
+        assert views[1] == "mic" and views[5] == "questions"
+    finally:
+        room.stop()
+
+
+def test_desk_state_survives_a_turn_without_a_numeric_person(tmp_path):
+    # Reason: final review -- int(person[1:]) raised ValueError inside send_states under the table lock
+    room = room_at(tmp_path, "3")
+    try:
+        create_app(room)
+        room.table("01")._replay["turn"] = {"state": "answering", "person": "P"}
+        assert room.desk.state("01")["speaking_seat"] is None
     finally:
         room.stop()

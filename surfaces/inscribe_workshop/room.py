@@ -59,7 +59,8 @@ REPLAY_STEPS: dict[str, tuple[str, ...]] = {
     "feedback_keywords": ("feedback",), "feedback_talk_share": ("feedback",),
 }
 REPLAY_TYPES = tuple(REPLAY_STEPS)
-INTERVIEW_REPLAY = ("turn", "questions", "picked")    # kept while the step is None (the interview)
+INTERVIEW_REPLAY = ("turn", "questions", "picked")    # kept while the interview phase runs
+INTERVIEW_PHASE, INTRO_PHASE = "3", "1b"    # the cues that own the interview state / the intro round
 SPEAK_KINDS = ("speak_request", "speak_done", "speak_takeover")
 SPEAK_OPS = {"speak_request": "request", "speak_done": "done"}
 VORSTELLEN_KINDS = ("vorstellen_speak", "vorstellen_done")
@@ -194,14 +195,15 @@ class Table:
     def handle_intent(self, intent: ViewIntent) -> None:
         cause = self.room.current_cause()
         with self._lock:      # two runtime sinks reach one wire; emit re-enters
-            before = self.wire.step
+            before, before_phase = self.wire.step, self.wire.phase_id
             conn = self._conn_for_audience(intent.audience)
             if self.seats.follow_interview(intent.id, intent.payload):
                 self._send_panels(cause)      # the interview moved on: whose phone is mic now
             for typ, payload in self.wire.on_intent(intent):
                 if typ in REPLAY_STEPS and conn is None:
                     self._replay[typ] = payload
-                if typ in INTERVIEW_REPLAY and conn is None and self.wire.step is None:
+                if (typ in INTERVIEW_REPLAY and conn is None and self.wire.step is None
+                        and self.wire.phase_id == INTERVIEW_PHASE):
                     self._replay[typ] = payload
                     if typ == "turn" and self.interview_t0_ms is None:
                         self.interview_t0_ms = self.room.wall_ms()
@@ -213,13 +215,17 @@ class Table:
                     self.emit(typ, payload, cause=cause)
                 if typ == "speak_queue":      # after any speak_queue: send the changed seat panels
                     self._send_panels(cause)
-            if self.wire.step != before:
+            if self.wire.step != before or self.wire.phase_id != before_phase:
+                phase = self.wire.phase_id
                 self._replay = {t: p for t, p in self._replay.items()
                                 if t in REPLAY_STEPS and self.wire.step in REPLAY_STEPS[t]
                                 or t in INTERVIEW_REPLAY and self.wire.step is None
-                                or t == "vorstellen_live"}
-                if self.wire.step is not None:
+                                and phase == INTERVIEW_PHASE
+                                or t == "vorstellen_live" and phase == INTRO_PHASE}
+                if self.wire.step is not None or phase != INTERVIEW_PHASE:
                     self.interview_t0_ms = None
+                if phase != INTERVIEW_PHASE and self.seats.leave_interview():
+                    self._send_panels(cause)
                 self.phase_t0_ms = self.room.wall_ms()
                 if self.room.desk is not None:
                     self.room.desk.send_states([self])

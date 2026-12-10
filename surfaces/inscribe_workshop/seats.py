@@ -271,6 +271,11 @@ class SeatState:
         self._turn_seat = seat
         return changed
 
+    def leave_interview(self) -> bool:
+        """The interview phase is over: forget its mic seat. True when there was one."""
+        had, self._turn_seat = self._turn_seat is not None, None
+        return had
+
     def mic_seat(self) -> int:
         """The interview's current mic seat once the block named one; else seat 1 if
         connected, or the next connected seat after it; 1 if nobody."""

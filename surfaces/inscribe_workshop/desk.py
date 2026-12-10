@@ -153,8 +153,10 @@ class Desk:
         if step == "feedback" and holder and holder.startswith(f"{nn}:P"):
             seat = int(holder[len(nn) + 2:])
         turn = table._replay.get("turn") or {}
-        if step is None and turn.get("state") == "answering" and str(turn.get("person", "")).startswith("P"):
-            seat = int(turn["person"][1:])
+        person = str(turn.get("person", ""))
+        if step is None and turn.get("state") == "answering" and person[:1] == "P" \
+                and person[1:].isdigit():
+            seat = int(person[1:])
         live = table._replay.get("vorstellen_live")
         vorstellen = None
         if live:
