@@ -234,9 +234,11 @@ def test_only_failures_of_the_last_two_hours_count(make_host, monkeypatch):
     group = host.start_group("group-a", "tok-a", language="en")
     calls = [{"tool": "t", "block": "b", "ok": False, "at": NOW - 60},
              {"tool": "t", "block": "b", "ok": False, "at": NOW - 3 * 3600},
+             {"tool": "t", "block": "b", "ok": False, "at": NOW - 120},
              {"tool": "t", "block": "b", "ok": True, "at": NOW - 60}]
     monkeypatch.setattr(group.runtime, "tool_calls_since", lambda t: [c for c in calls if c["at"] >= t])
-    assert "<li>1 failed model call in the last 2 hours</li>" in _page(host)
+    # 2 failed + 1 OK inside the window, 1 failed outside: only the failed ones inside count.
+    assert "<li>2 failed model calls in the last 2 hours</li>" in _page(host)
 
 
 def test_a_non_finite_clock_does_not_break_the_page(make_host):
