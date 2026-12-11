@@ -98,6 +98,9 @@ type:
   # monospace cut, so font-mono stays Fira Mono for every theme.
   font-sans: "Archivo"
   font-mono: "Fira Mono"
+  # Display face for the transition headings (Unbounded 800, SIL OFL 1.1);
+  # an instance overrides it here like any other token.
+  font-display: "Unbounded"
   font-path: "fonts/"
   # Page sizes, 14/18/20/26/30/40 px, named smallest (xs) to largest (xxl).
   size:

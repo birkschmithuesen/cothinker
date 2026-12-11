@@ -72,5 +72,24 @@
         "sha256": "3057315fe9e4fe15d47d75e1ee8e9bed7c9e213dfe593660d92b60bf85bb0581"
       }
     ]
+  },
+  "unbounded": {
+    "description": "Unbounded 800 (Latin and Latin Extended subsets, one file per subset) -- the display face for the transition headings (token font-display). The same files already shipped for the workshop skin in stage/static/workshop/, copied unmodified.",
+    "upstream": "https://github.com/googlefonts/unbounded",
+    "distribution": "Google Fonts woff2 subsets (public)",
+    "also_in": "stage/static/workshop/ (publish/binaries-checked.txt)",
+    "licence": "SIL OFL 1.1",
+    "licence_file": "LICENSE-OFL-Unbounded.txt",
+    "licence_sha256": "48a780bc857729859e54d1e691b05792894a26634edc1c4b5dbeabffe6941758",
+    "files": [
+      {
+        "file": "unbounded-800-latin.woff2",
+        "sha256": "d7f07f8a308ce0a7287d79a65a85cfbc0f4741ef426bf1a3902d24392cc71723"
+      },
+      {
+        "file": "unbounded-800-latin-ext.woff2",
+        "sha256": "ed84482df7b95e6a56a113de1ba2a8d54337f499ba19d54ca697a7e15427ff5f"
+      }
+    ]
   }
 }

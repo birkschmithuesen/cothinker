@@ -106,6 +106,7 @@ def _type_declarations(type_tokens: dict) -> list[str]:
     decls = [
         f'  --ct-font-sans: "{type_tokens["font-sans"]}", system-ui, sans-serif;',
         f'  --ct-font-mono: "{type_tokens["font-mono"]}", ui-monospace, monospace;',
+        f'  --ct-font-display: "{type_tokens["font-display"]}", "{type_tokens["font-sans"]}", system-ui, sans-serif;',
     ]
     decls += [f"  --ct-size-{name}: {px}px;" for name, px in type_tokens["size"].items()]
     decls += [f"  --ct-display-{name}: {px}px;" for name, px in type_tokens["display-size"].items()]
@@ -136,7 +137,7 @@ def render_css(tokens: dict) -> str:
         "/*",
         " * CoThinker design tokens (ADR 0023, issue #172 / #27).",
         f" * {GENERATED_MARKER}",
-        " * Archivo, Fira Sans, Fira Mono (SIL OFL 1.1): the font files are in",
+        " * Archivo, Unbounded, Fira Sans, Fira Mono (SIL OFL 1.1): the font files are in",
         " * surfaces/design/fonts/ and reached through `fonts/` next to this file.",
         " */",
         "",
@@ -146,6 +147,8 @@ def render_css(tokens: dict) -> str:
             lines += [_font_face("Archivo", f"{font_path}archivo-{weight}-{subset}.woff2", weight, unicode_range), ""]
     for weight in (400, 500, 600, 700):
         lines += [_font_face("Fira Sans", f"{font_path}fira-sans-{weight}.woff2", weight), ""]
+    for subset, unicode_range in ARCHIVO_RANGES.items():
+        lines += [_font_face("Unbounded", f"{font_path}unbounded-800-{subset}.woff2", 800, unicode_range), ""]
     lines += [
         _font_face("Fira Mono", f"{font_path}fira-mono-400.woff2"),
         "",
