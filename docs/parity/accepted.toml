@@ -1,0 +1,4 @@
+# Differences between the original and the port that the maintainer accepted (issue #384, design
+# section 8.3). One [[accepted]] per difference: key (glob allowed only in the variant part),
+# reason (no original text), issue (where the maintainer accepted it).
+accepted = []
