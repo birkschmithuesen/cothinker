@@ -218,6 +218,16 @@ def _talk_share_rule(intent: ViewIntent, wire: "TableWire") -> dict | None:
             "participants": count if isinstance(count, int) and not isinstance(count, bool) else 0}
 
 
+def _terms_rule(intent: ViewIntent, wire: "TableWire") -> dict | None:
+    """capture-terms' confirmed words, in the previous implementation's `terms` shape
+    (`{terms: [{term, persons}]}`; the phone lists those named by two or more persons)."""
+    if intent.id != "words-confirmed":
+        return None
+    rows = intent.payload.get("confirmed") or []
+    return {"terms": [{"term": r["word"], "persons": list(r.get("persons") or [])}
+                      for r in rows if isinstance(r, Mapping) and isinstance(r.get("word"), str)]}
+
+
 # Append-only: later issues add their rules here. One rule per message type.
 WIRE: list[WireRule] = [
     WireRule("phase:bar", "step", _step_rule),
@@ -242,15 +252,18 @@ WIRE: list[WireRule] = [
     WireRule("poster:", "mic_off", _poster_title_rule),
     WireRule("feedback-round:status", "feedback_keywords", _feedback_keywords_rule),
     WireRule("talk:feedback", "feedback_talk_share", _talk_share_rule),
+    # issue #383: the confirmed terms of the interview and discussion (capture-terms).
+    WireRule("words-confirmed", "terms", _terms_rule),
 ]
 
 # intro-round (issue #90): this block's own room-wide broadcasts -- straight
 # passthrough, no per-table state, so they need no WireRule of their own.
 # `role_finding_card`/`role_prompt` are NOT here: their audience is one
-# seat's own phone, not every phone at the table. `role_finding_card` has its
-# own prefix below (`SEAT_CARD_PREFIX`); `Table.handle_intent` sends it to the
-# one socket of that seat.
+# seat's own phone, not every phone at the table. Each has its own prefix
+# below (`SEAT_CARD_PREFIX`, `SEAT_PROMPT_PREFIX`); `Table.handle_intent` sends
+# it to the one socket of that seat.
 SEAT_CARD_PREFIX = "role_finding_card:"
+SEAT_PROMPT_PREFIX = "role_prompt:"   # the seat's own detection prompt (say / detected / not recognised)
 ROOM_BROADCAST_TYPES: dict[str, str] = {
     "vorstellen:room": "vorstellen",
     "vorstellen_points": "vorstellen_points",
@@ -386,6 +399,14 @@ class TableWire:
         elif intent.id.startswith(SEAT_CARD_PREFIX):
             # the seat's own role card: the `card` the phone's role-finding panel reads
             return [("role_finding_card", dict(intent.payload))]
+        elif intent.id.startswith(SEAT_PROMPT_PREFIX):
+            return [("role_prompt", dict(intent.payload))]
+        elif intent.id == "role_names":
+            # the phone's headings show the bare role, as the original did: the
+            # block's "Given · Role" label is cut to the part after the last " · "
+            names = intent.payload.get("names") or {}
+            bare = {seat: str(label).rsplit(" · ", 1)[-1] for seat, label in names.items()}
+            return [("role_names", {**intent.payload, "names": bare})]
         elif intent.id in ROOM_BROADCAST_TYPES:
             # intro-round (issue #90): no per-table state to combine with --
             # every table's phones get the same payload, unchanged.

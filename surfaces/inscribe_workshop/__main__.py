@@ -56,10 +56,10 @@ def _fail(msg: str) -> int:
     return 2
 
 
-def _seat_others(room, nn: str, own_seat: int, phones: bool = True) -> None:
-    """Log every seat but `own_seat` in with its microphone allowed (in-process phones that
-    only listen; none when `phones` is false -- the desk page's own seat frames are the
-    seats); `own_seat` is the page the driver opens itself."""
+def _seat_others(room, nn: str, own_seat: int, phones: bool = True, mic: bool = True) -> None:
+    """Log every seat but `own_seat` (0: none spared) of table `nn` in with in-process phones
+    that only listen; their microphone is granted unless `mic` is false (the reference login
+    checkpoint). None when `phones` is false -- the desk page's own seat frames are the seats."""
     from surfaces.inscribe_workshop.room import TABLE_SIZE, Connection
     table = room.table(nn)
     for seat in range(1, TABLE_SIZE + 1):
@@ -67,50 +67,51 @@ def _seat_others(room, nn: str, own_seat: int, phones: bool = True) -> None:
             conn = Connection(lambda line: True)
             table.connect(conn)
             table.on_text(conn, json.dumps({"type": "hello", "seat": seat,
-                                            "device": f"design-gate-seat-{seat}"}))
-            table.on_text(conn, json.dumps({"type": "mic_permission", "allowed": True}))
+                                            "device": f"design-gate-{nn}-seat-{seat}"}))
+            if mic:
+                table.on_text(conn, json.dumps({"type": "mic_permission", "allowed": True}))
 
 
 def setup_state(room, template, setup: dict, tables, base: str, attach=None) -> str:
-    """Advance a fresh room to `setup`'s cue, play the instance's fixture scenario up to it
-    (when the instance ships one), and return the URL of the state's page. `others = "connected"`
-    seats the rest of the table with in-process phones, `"desk"` leaves the seats to the desk
-    page's own frames; either way the table is present and the driver then calls `attach(url)`: the driver's own phone joins while
-    the room is still at its first cue, as a real one does at login -- the role cards and
-    the interview turn go only to phones connected when they are sent, and are not sent
-    again to one that connects later. `turn = "start"` starts the interview's first turn, `"answer"` also has the asker pick
-    the first question card."""
-    from shared.surface import UserAction
+    """Advance a fresh room to `setup`'s cue and return the URL of the state's page.
+
+    Order: seats (`others`), the driver page (`attach`, while the room is still at its first
+    cue -- role cards and the interview turn go only to phones connected when they are sent),
+    the phase moves, the instance's fixture scenario up to `scenario_upto` (default: the phase),
+    then the state's `script` (`state_script`). A bad setup raises `ValueError`."""
     from surfaces.external_display import scenario as scenario_mod
-    from surfaces.inscribe_workshop import scenario_play
+    from surfaces.inscribe_workshop import scenario_play, speech_fixture
+    from surfaces.inscribe_workshop.state_script import check_setup, parse_script, run_script
+    ids = [p.id for p in template.phases]
+    check_setup(setup, ids)
+    actions = parse_script(setup.get("script"))
     nn = tables[0]
     page = setup.get("page")
     if page == "desk":
         url = f"{base}/table/{nn}/desk?t={room.token_for(nn)}"
+        if setup.get("frames") == "off":
+            url += "&on="
     elif page == "god":
         fragment = "&".join(f"{n}={room.token_for(n)}" for n in tables)
         url = f"{base}/desk?t={room.token_for(nn)}#{fragment}"
     else:
         url = seat_url(base, nn, room.token_for(nn), setup["seat"])
-    if setup.get("others") in ("connected", "desk"):
-        _seat_others(room, nn, setup["seat"], phones=setup["others"] == "connected")
-        if attach is not None:
-            attach(url)
-    ids = [p.id for p in template.phases]
+    others = setup.get("others")
+    mic = setup.get("mic") != "pending"
+    if others in ("connected", "desk"):
+        _seat_others(room, nn, setup["seat"], phones=others == "connected", mic=mic)
+    elif others == "held":
+        for t in tables:
+            spared = setup["seat"] if (t == nn and page is None) else 0
+            _seat_others(room, t, spared, mic=mic)
+    if others is not None and attach is not None:
+        attach(url)
     for step in ids[1:ids.index(setup["phase"]) + 1]:
         room.advance(step, "setup")
     scen = scenario_mod.load(room.instance)
     if scen is not None:
-        scenario_play.play(room, scen, setup["phase"])
-    if setup.get("turn") in ("start", "answer"):
-        room.act_table(nn, UserAction("turn:control", "tap", "operator", {"op": "start"},
-                                      room.clock()))
-    if setup.get("turn") == "answer":
-        # the asker picks the first card of the round just opened: the interviewee answers
-        shown = room.table(nn).runtime.get("interview-round")._turns.flow.round.payload()
-        room.act_table(nn, UserAction("questions:round", "tap", "operator",
-                                      {"op": "pick", "question_id": shown["question_id"],
-                                       "option_id": shown["options"][0]["id"]}, room.clock()))
+        scenario_play.play(room, scen, setup.get("scenario_upto", setup["phase"]))
+    run_script(room, nn, actions, speech_fixture.load(room.instance) if actions else None)
     return url
 
 
@@ -165,7 +166,12 @@ def main(argv: list[str] | None = None) -> int:
             return _fail(f"--state needs a fresh run; this one is already at phase "
                          f"{room.current_phase()}")
         base = a.base_url or f"http://{a.host}:{a.port}"
-        print(f"state={a.state} {setup_state(room, template, setup, tables, base)}", flush=True)
+        try:
+            url = setup_state(room, template, setup, tables, base)
+        except ValueError as e:
+            room.stop()
+            return _fail(f"--state {a.state}: {e}")
+        print(f"state={a.state} {url}", flush=True)
     import uvicorn
     try:
         uvicorn.run(create_app(room), host=a.host, port=a.port,

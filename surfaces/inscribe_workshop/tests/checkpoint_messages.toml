@@ -1,0 +1,33 @@
+# surfaces/inscribe_workshop/tests/checkpoint_messages.toml
+# Message types a page must have received by the time its design-gate state is set up -- the
+# previous workshop's frames per checkpoint (type names only; issue #383 measurements M§4.1).
+# Types the port has no source for (gate list G-12..G-15, G-20) are not listed.
+[common]
+phone = ["start_lock", "view_state", "seats", "room_mode", "goodbye", "speak_queue"]
+desk = ["speak_queue", "room_mode", "goodbye", "start_lock", "desk_state", "seats"]
+
+[phone]
+"phone-1" = ["step", "role_finding_card"]
+"phone-1b" = ["step", "vorstellen_points", "vorstellen"]
+"phone-1b-speak-P3" = ["vorstellen"]
+"phone-3" = ["questions", "role_names", "role_prompt", "turn"]
+"phone-3-ask" = ["questions", "turn", "picked", "bullets_live", "words", "words_confirmed"]
+"phone-3-picked" = ["questions", "turn", "picked"]
+"phone-3-answer" = ["turn", "picked", "bullets_live", "words", "words_confirmed"]
+"phone-3-terms" = ["turn", "terms", "bullets_live", "words", "words_confirmed"]
+"phone-5" = ["step", "sort"]
+"phone-5-nach-12" = ["step", "sort", "discussion_eval", "words", "words_confirmed"]
+"phone-6" = ["step", "scene_state"]
+"phone-6-fertig" = ["scene_state", "release", "mic_off"]
+"phone-8" = ["step"]
+"phone-8-queue" = ["step", "speak_queue"]
+"phone-8-graph" = ["feedback_keywords", "feedback_talk_share"]
+"phone-9" = ["goodbye"]
+
+[desk]
+"desk-1b" = ["vorstellen", "vorstellen_points"]
+"desk-3-ask" = ["turn", "questions", "picked", "words", "words_confirmed"]
+"desk-6-fertig" = ["release", "mic_off"]
+"god-3-terms" = ["turn"]
+"god-6-fertig" = ["scene_state"]
+"god-8-queue" = ["speak_queue"]
