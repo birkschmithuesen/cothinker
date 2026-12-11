@@ -58,6 +58,18 @@ def test_missing_node_id_is_reported():
     assert check(e) == {"T-target-exists"}
 
 
+def test_a_block_test_target_that_exists_passes():
+    e = copy.deepcopy(GOOD)
+    e["interview:web_ticker"]["to"] = ["blocks/timer/tests/test_timer.py::test_cumulative"]
+    assert check(e) == set()
+
+
+def test_a_missing_block_test_target_is_reported():
+    e = copy.deepcopy(GOOD)
+    e["interview:web_ticker"]["to"] = ["blocks/timer/tests/test_timer.py::no_such_test"]
+    assert check(e) == {"T-target-exists"}
+
+
 def test_a_state_target_must_be_expected():
     e = copy.deepcopy(GOOD)
     e["wall_hint_timer"]["to"] = ["state:M-wall-nope"]
