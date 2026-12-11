@@ -21,10 +21,22 @@ jobs:
       - name: annotate root failures
         if: failure() && steps.pytest_root.outcome == 'failure'
         run: python tools/ci/junit_annotations.py junit.xml
-      - name: parity level 3
-        run: |
-          python -m tools.parity check inscribe workshop --out parity-out/workshop
-          python -m tools.parity check inscribe production --out parity-out/production
+      - name: parity level 3 (workshop)
+        id: parity_workshop
+        timeout-minutes: 75
+        run: python -m tools.parity check inscribe workshop --out parity-out/workshop
+      - name: parity level 3 (production)
+        id: parity_production
+        if: success() || steps.parity_workshop.outcome == 'failure'
+        timeout-minutes: 20
+        run: python -m tools.parity check inscribe production --out parity-out/production
+      - name: upload parity output
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: parity-out
+          path: parity-out
+          if-no-files-found: ignore
       - name: pytest (stt)
         id: pytest_stt
         run: cd stt && python -m pytest -q -rf --junitxml=junit-stt.xml
