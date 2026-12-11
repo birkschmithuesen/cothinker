@@ -160,6 +160,38 @@ def _coverage(argv: list[str]) -> int:
 SUBCOMMANDS["coverage"] = _coverage
 
 
+def _conform(argv: list[str]) -> int:
+    from tools.parity import accept, diff, scenario
+    ap = argparse.ArgumentParser(prog="tools.parity conform")
+    ap.add_argument("snapshot", type=Path)
+    ap.add_argument("--surfaces", default="")
+    a = ap.parse_args(argv)
+    rows = diff.read_snapshot(a.snapshot / "snapshot.jsonl")
+    ran = {r["scenario"] for r in rows}
+    scens = [s for s in scenario.load_all() if s.id in ran]
+    fails = accept.conform(rows, scens, surfaces=set(filter(None, a.surfaces.split(","))) or None)
+    for f in fails:
+        print(f"CONFORM {f['scenario']}/{f['step']}/{f['surface']} {f['row']} {f['why']}")
+    if not fails:
+        print(f"conform ok: {sum(len(ids) for s in scens for st in s.steps for ids in st.expect.values())} expectations")
+    return 1 if fails else 0
+
+
+def _accept(argv: list[str]) -> int:
+    from tools.parity import accept
+    ap = argparse.ArgumentParser(prog="tools.parity accept")
+    ap.add_argument("chain")
+    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--original", type=Path)
+    ap.add_argument("--plugin")
+    a = ap.parse_args(argv)
+    return accept.accept(a.chain, a.out, a.original, a.plugin)
+
+
+SUBCOMMANDS["conform"] = _conform
+SUBCOMMANDS["accept"] = _accept
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     if not argv or argv[0] not in SUBCOMMANDS:
