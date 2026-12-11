@@ -1,0 +1,89 @@
+"""ADR 0035 rule 7: every original test module is ported or not applicable, with a reason."""
+import copy
+from pathlib import Path
+
+import pytest
+
+from tools.parity import matrix, test_port
+
+REPO = Path(__file__).resolve().parents[1]
+MODULES = {"hub_pass_turn", "hub_config", "wall_hint_timer", "interview:web_ticker"}
+SCEN = {"pass-turn", "production-interview"}
+STATES = {"M-wall-hint-interview", "M-wall-hint-prologue"}
+GOOD = {
+    "hub_pass_turn": {"verdict": "ported", "to": ["scenario:pass-turn"]},
+    "hub_config": {"verdict": "not-applicable", "reason": "module absent at the original commit"},
+    "wall_hint_timer": {"verdict": "ported", "to": ["state:M-wall-hint-interview", "state:M-wall-hint-prologue"]},
+    "interview:web_ticker": {"verdict": "ported", "to": ["tests/test_parity_test_port.py::test_good_list"]},
+}
+
+
+def check(entries):
+    return test_port.check(entries, modules=MODULES, scenarios=SCEN, states=STATES, repo=REPO)
+
+
+def test_good_list():
+    assert check(GOOD) == set()
+
+
+def broken(fn):
+    def make():
+        e = copy.deepcopy(GOOD)
+        fn(e)
+        return e
+    return make
+
+
+CASES = [
+    ("T-complete", broken(lambda e: e.pop("hub_config"))),
+    ("T-one-verdict", broken(lambda e: e["hub_pass_turn"].update(verdict="covered"))),
+    ("T-target-exists", broken(lambda e: e["hub_pass_turn"].update(to=["scenario:nope"]))),
+    ("T-reason", broken(lambda e: e["hub_config"].update(reason=" "))),
+]
+
+
+@pytest.mark.parametrize("rule, make", CASES, ids=[c[0] for c in CASES])
+def test_each_rule_fails_alone(rule, make):
+    assert check(make()) == {rule}
+
+
+def test_unknown_module_is_not_complete():
+    e = dict(GOOD, not_in_list={"verdict": "not-applicable", "reason": "x"})
+    assert check(e) == {"T-complete"}
+
+
+def test_missing_node_id_is_reported():
+    e = copy.deepcopy(GOOD)
+    e["interview:web_ticker"]["to"] = ["tests/test_parity_test_port.py::no_such_test"]
+    assert check(e) == {"T-target-exists"}
+
+
+def test_a_state_target_must_be_expected():
+    e = copy.deepcopy(GOOD)
+    e["wall_hint_timer"]["to"] = ["state:M-wall-nope"]
+    assert check(e) == {"T-target-exists"}
+
+
+def test_draft_ports_pinned_modules_to_their_states_and_leaves_the_rest_unclassified():
+    doc = {"rows": [{"id": "M-wall-hint-interview", "pinned_by": ["wall_hint_timer"]}]}
+    entries = test_port.parse(test_port.draft(doc, {"wall_hint_timer", "hub_config", "interview:web_ticker"}))
+    assert entries["wall_hint_timer"] == {"verdict": "ported", "to": ["state:M-wall-hint-interview"]}
+    assert entries["hub_config"]["verdict"] == "unclassified"
+    assert entries["interview:web_ticker"]["verdict"] == "unclassified"
+
+
+def test_the_committed_list_is_complete_and_valid():
+    pytest.importorskip("allpairspy", reason="allpairspy (requirements-dev.txt) not installed")
+    from tools.parity import scenario
+    doc, scens = matrix.load(), scenario.load_all()
+    got = test_port.check(test_port.load(), modules=matrix.read_modules(), scenarios={s.id for s in scens},
+                          states=test_port.expected_states(doc, scens), repo=REPO)
+    assert got == set()
+
+
+def test_the_seven_absent_modules_are_not_applicable():
+    e = test_port.load()
+    absent = {"hub_config", "hub_feedback_keywords_reset", "wall_q8_cross_table_merge", "wall_q8_open_page_sync",
+              "wall_term_growth_367", "workshop_hub_echo_pairs", "workshop_login_line_gate_browser"}
+    assert {n for n in absent if e[n] == {"verdict": "not-applicable",
+                                          "reason": "module absent at the original commit"}} == absent
