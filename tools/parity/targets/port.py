@@ -73,6 +73,16 @@ class PortTarget:
         self.scen = scen
         self.lines = speech_lines()
         self.guard = NetGuard().install()
+        try:
+            self._start(sync_playwright, scen)
+        except BaseException:
+            try:  # the runner calls start() outside its try/finally; release what was set up
+                self.stop()
+            except Exception:  # noqa: BLE001
+                pass  # never hide the original start failure
+            raise
+
+    def _start(self, sync_playwright, scen) -> None:
         self._tmp = tempfile.TemporaryDirectory(prefix="parity-port-run-")
         tables = list(dict.fromkeys(list(scen.tables) or ["01"]))
         self.stt = ScriptedStt(tables)
@@ -110,21 +120,36 @@ class PortTarget:
             port_stack.free_port = real_free_port
 
     def stop(self) -> None:
-        for seat in self._wire.values():
-            seat.close()
-        for desk in self._desks.values():
-            desk.close()
+        """Release every resource independently; re-raise the first error after all cleanup."""
+        errors: list[BaseException] = []
+
+        def attempt(fn) -> None:
+            try:
+                fn()
+            except Exception as exc:  # noqa: BLE001
+                errors.append(exc)
+        for seat in list(self._wire.values()):
+            attempt(seat.close)
+        for desk in list(self._desks.values()):
+            attempt(desk.close)
         if self._browser is not None:
-            self._browser.close()
+            attempt(self._browser.close)
         if self._pw is not None:
-            self._pw.stop()
-        self.stack.stop()
-        self.guard.uninstall()
+            attempt(self._pw.stop)
+        stack = getattr(self, "stack", None)
+        if stack is not None:
+            attempt(stack.stop)
+        guard = getattr(self, "guard", None)
+        if guard is not None:
+            attempt(guard.uninstall)
         if self._tmp is not None:
-            self._tmp.cleanup()
+            attempt(self._tmp.cleanup)
+        self._browser = self._pw = self._tmp = None
         self._pages.clear()
         self._wire.clear()
         self._desks.clear()
+        if errors:
+            raise errors[0]
 
     # --- pages ------------------------------------------------------------
     def _open(self, key, url, viewport, phone=False):
