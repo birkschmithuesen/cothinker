@@ -8,7 +8,9 @@ from pathlib import Path
 SCHEMA = "cothinker-parity-test-port/1"
 VERDICTS = ("ported", "not-applicable")
 TEST_PORT = Path(__file__).resolve().parents[2] / "docs" / "parity" / "test-port.toml"
-_NODE = re.compile(r"^(tests/[A-Za-z0-9_/]+\.py)::([A-Za-z_][A-Za-z0-9_]*)$")
+_NODE = re.compile(
+    r"^((?:tests|(?:blocks|surfaces)/[A-Za-z0-9_-]+/tests)/[A-Za-z0-9_/]+\.py)::([A-Za-z_][A-Za-z0-9_]*)$"
+)
 
 
 def parse(text: str) -> dict[str, dict]:
