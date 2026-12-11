@@ -82,3 +82,20 @@ FEEDBACK_JS = """() => { const W = document.body.dataset, $ = (id) => document.g
   else if (s && s === W.uploadFailed) state = 'failed';
   else if (s && s === W.micDenied) state = 'denied';
   return { state }; }"""
+
+GROUP_JS = """() => { const b = document.body.dataset, q = (s) => document.querySelector(s);
+  const vis = (e) => !!e && !e.hidden && getComputedStyle(e).display !== 'none';
+  const cur = q('li.stepper-segment.aktiv[data-phase]');
+  const fuss = q('#fuss');
+  return { phase: cur ? cur.dataset.phase : '', tab: b.tab || '',
+    cothinker: vis(q('[data-tab="buehne"]')), chat: !!q('[data-tab="chat"]'),
+    interview: !!fuss && fuss.dataset.interview === '1',
+    stepper: document.querySelectorAll('li.stepper-segment').length }; }"""
+
+MONITOR_JS = """() => ({ cards: document.querySelectorAll('li.monitor-card[data-group]').length,
+  interviewBadges: document.querySelectorAll('li.monitor-card .monitor-badge').length,
+  attention: document.querySelectorAll('li.monitor-card .monitor-attention').length })"""
+
+TICKER_JS = """() => { const items = [...document.querySelectorAll('article.ticker-new, details.ticker-old')];
+  return { entries: items.length, newest: !!document.querySelector('article.ticker-new'),
+    aged: document.querySelectorAll('.ticker-stale').length }; }"""
