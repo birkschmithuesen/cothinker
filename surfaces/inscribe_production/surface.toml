@@ -183,3 +183,13 @@ type = "enum"
 values = ["none", "running", "stopped"]
 says = "ticker status line"
 evidence = ["original:interview_theater/web.py:2627"]
+
+# --- variants (ADR 0035 rule 2) --------------------------------------------------------------
+# Whether a group switches its interview mode on in the interview phase.
+
+[variants.interview]
+says = "the group's interview mode in the interview phase"
+values = ["off", "on"]
+
+[variants.interview.on.on]
+steps = [{ at = "interviews", do = "macro", name = "interview-on" }]

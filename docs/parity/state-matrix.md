@@ -357,7 +357,7 @@ public results pages; origin `workshop`; port: surfaces/guest_view
 
 ## feedback
 
-feedback recorder phone page; origin `workshop`; port: none on main yet (issue #381)
+feedback recorder phone page; origin `workshop`; port: surfaces/feedback_recorder (/feedback/)
 
 | fact | type | values | says | evidence |
 |---|---|---|---|---|
