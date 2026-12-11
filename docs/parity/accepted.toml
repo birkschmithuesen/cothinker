@@ -1,4 +1,6 @@
-# Differences between the original and the port that the maintainer accepted (issue #384, design
-# section 8.3). One [[accepted]] per difference: key (glob allowed only in the variant part),
-# reason (no original text), issue (where the maintainer accepted it).
+# docs/parity/accepted.toml
+# Differences the maintainer accepted (issue #384; ADR 0035 rule 8, ADR 0025 rule 7: the tools
+# never write this file). One [[accepted]] per difference: key (glob allowed only in the variant
+# part), reason (no original text), issue (where the maintainer accepted it), against
+# ("baseline": the committed per-template baseline; "original": the original build's recording).
 accepted = []
