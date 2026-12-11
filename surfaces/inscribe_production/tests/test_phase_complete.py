@@ -23,7 +23,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from surfaces.inscribe_production import app as app_module
-from surfaces.inscribe_production import fixture, page, progress
+from surfaces.inscribe_production import fixture, page, phase_complete, progress
 
 REPO = Path(__file__).resolve().parents[3]
 TOKEN = "tok-a"
@@ -270,6 +270,40 @@ def test_continue_from_the_interview_phase_closes_an_open_interview(rig):
     assert rig.press(offer["id"], "phase:4").status_code == 202
     assert rig.phase == "frame"
     assert progress.is_recording(rig.group.runtime.intents.current()) is False
+
+
+def test_with_terms_and_guide_in_phase_one_the_nearest_stage_is_offered_first(rig):
+    rig.state()
+    rig.seed("terms")
+    # the interview guide exists as well: stages 2 and 3 are both ready
+    guide_file = progress.guide_path(rig.group.runtime.cfg.session_dir, "en")
+    guide_file.parent.mkdir(parents=True, exist_ok=True)
+    guide_file.write_text(fixture.guide_markdown(rig.data["questions"], rig.data.get("guide_opening", ""),
+                                                 rig.data.get("guide_closing", "")), encoding="utf-8")
+    offer = _offer(rig.messages())
+    assert offer["text"].endswith("Continue to phase 2 · Questions?")
+    assert [d for _, d in offer["knoepfe"]] == ["phase:2", "stay:2"]
+    assert rig.press(offer["id"], "phase:2").status_code == 202
+    rig.seed("questions")
+    later = _offers(rig.messages())
+    assert len(later) == 1 and later[0]["text"].endswith("Continue to phase 3 · Interviews?")
+
+
+def test_a_value_longer_than_the_limit_is_cut_at_a_word_with_an_ellipsis():
+    value = " ".join(["harbour"] * 40)                 # 319 characters
+    cut = phase_complete.shorten(value)
+    assert cut == " ".join(["harbour"] * 14) + "…"
+    assert len(cut) <= phase_complete.TRUNCATE
+    assert phase_complete.shorten("a short one") == "a short one"
+
+
+def test_a_frame_with_only_a_setting_is_no_offer(rig):
+    rig.goto("frame")
+    rig.state()
+    rig.data = {**rig.data, "piece": {**rig.data["piece"], "cast": [], "scenes": []}}
+    rig.seed("frame")
+    assert "a quay" in progress.piece_of(rig.group.runtime.intents.current())["frame"]["place"]
+    assert _offers(rig.messages()) == []
 
 
 def test_a_phase_bar_tap_retires_the_open_offers_buttons(rig):
