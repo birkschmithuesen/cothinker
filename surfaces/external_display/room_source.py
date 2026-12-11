@@ -17,8 +17,8 @@ seat's microphone state (`login`).
 (`graph:wall-themes` `input_ids`). Without either the wall has no term and so no theme (a
 theme keeps only members that hold a wall slot).
 
-Not produced, because the room does not expose them: the speaking seat (`speaking`; no speaker
-highlight) and the explicit `released` flag (the feedback step stands for it).
+Not produced, because the room does not expose it: the explicit `released` flag (the feedback
+step stands for it). The speaking seat comes from the table's own `turn` intent.
 
 Three table block intents the wall draws are forwarded under table-scoped ids (`forward`):
 `graph:wall-themes` as `themes:<nn>`, `poster:<nn>` as is, `feedback-round:status` as
@@ -37,6 +37,11 @@ import dataclasses
 from typing import Callable
 
 from shared.surface import ViewIntent
+
+# The `turn` intent's `state` values that mean a seat is held. Mirrors
+# `blocks.interview_round.turns.TURN_ACTIVE_STATES` (a surface must not import a block);
+# tests/test_external_display_turn_states_sync.py pins the two equal.
+TURN_ACTIVE_STATES = frozenset({"listening", "detected", "not_recognised", "answering"})
 
 SORT_STEPS = ("sort", "prologue", "feedback")
 PROLOGUE_STEPS = ("prologue", "feedback")
@@ -80,8 +85,20 @@ def table_terms(board: list[ViewIntent]) -> list[dict]:
     return []
 
 
+def table_speaker(board: list[ViewIntent]) -> str | None:
+    """The seat placeholder whose turn runs at this table (the interview block's `turn`
+    intent), None between turns."""
+    for intent in board:
+        p = intent.payload if isinstance(intent.payload, dict) else {}
+        if intent.id == "turn" and intent.audience == "room" \
+                and p.get("state") in TURN_ACTIVE_STATES and isinstance(p.get("person"), str):
+            return p["person"]
+    return None
+
+
 def table_state(step, past_role_finding: bool, logged_in: bool,
-                roles: dict | None = None, login: dict | None = None) -> dict:
+                roles: dict | None = None, login: dict | None = None,
+                speaking: str | None = None) -> dict:
     """The `table:<nn>` payload a table's wire step stands for."""
     state: dict = {"sort": step in SORT_STEPS, "prologue": step in PROLOGUE_STEPS,
                    "feedback": step == "feedback", "logged_in": logged_in}
@@ -89,6 +106,8 @@ def table_state(step, past_role_finding: bool, logged_in: bool,
         state["roles"] = roles
     if login:
         state["login"] = login
+    if speaking:
+        state["speaking"] = speaking
     if step == "role_finding" or past_role_finding:
         state["role_finding"] = {"active": step == "role_finding", "introduce": False}
     return state
@@ -118,9 +137,6 @@ def room_intents(room, log: Callable[[str], None] = lambda line: None) -> list[V
         roles = {f"P{n}": shorts[n - 1] for n in connected
                  if isinstance(n, int) and 1 <= n <= len(shorts) and shorts[n - 1]}
         login = {"roles": shorts, "mic": list(seats.get("mic") or [])} if any(shorts) else None
-        intents.append(_intent(f"seats:{nn}", seats))
-        intents.append(_intent(f"table:{nn}", table_state(
-            step, past, bool(connected), roles, login)))
         try:
             runtime = getattr(table, "runtime", None)    # a table without one has no board
             with getattr(runtime, "_lock", None) or contextlib.nullcontext():
@@ -128,6 +144,9 @@ def room_intents(room, log: Callable[[str], None] = lambda line: None) -> list[V
         except Exception as e:  # noqa: BLE001 -- one broken table never blanks the wall
             log(f"external display: table {nn} board skipped: {type(e).__name__}")
             board = []
+        intents.append(_intent(f"seats:{nn}", seats))
+        intents.append(_intent(f"table:{nn}", table_state(
+            step, past, bool(connected), roles, login, speaking=table_speaker(board))))
         intents.extend(f for f in (forward(nn, i) for i in board) if f is not None)
         terms = table_terms(board)
         if terms:

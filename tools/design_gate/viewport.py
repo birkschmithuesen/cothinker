@@ -21,7 +21,34 @@ def page_viewport(page: str, layout: Layout, view: str | None = None) -> tuple[i
         return PROJECTION_VIEWPORT
     if page == "floor":
         floor = layout.page_geometry()["floor"]
-        return round(floor["width_m"] * layout.px_per_m), round(floor["depth_m"] * layout.px_per_m)
+        return round(floor["width_px"]), round(floor["depth_px"])
     if page == "wall":
         return round(sum(width for _, width in layout.walls_px)), round(layout.reference_h_px)
     raise ValueError(f"unknown page {page!r}")
+
+
+WALL_WINDOW = (1920, 1080)   # the reference's "full" wall shot and its room page
+
+
+def wall_variants(layout: Layout) -> list[str]:
+    """The wall shots the reference run made: the window, every segment, the panorama."""
+    return ["full", *[w["name"] for w in layout.page_geometry()["walls"]], "panorama"]
+
+
+def variant_viewport(surface: str, variant: str, layout: Layout) -> tuple[int, int, bool, str]:
+    """(width, height, full_page, extra query) of one reference shot."""
+    if surface == "room":
+        return (*WALL_WINDOW, False, "")
+    if surface == "floor":
+        return (*page_viewport("floor", layout), False, "")
+    if surface != "wall":
+        raise ValueError(f"unknown surface {surface!r}")
+    walls = layout.page_geometry()["walls"]
+    if variant == "full":
+        return (*WALL_WINDOW, False, "")
+    if variant == "panorama":
+        return (round(sum(w["width"] for w in walls)), round(max(w["height"] for w in walls)), True, "")
+    for w in walls:
+        if w["name"] == variant:
+            return (round(w["width"]), round(w["height"]), False, f"&wall={variant}")
+    raise ValueError(f"unknown wall variant {variant!r}")

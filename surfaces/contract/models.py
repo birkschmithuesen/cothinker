@@ -799,7 +799,7 @@ class WallTheme(BaseModel):
     id: str = Field(description="The theme's id, stable while its members are.", examples=["01-t1"])
     name: str = Field(description="The theme's name, as the block wrote it.", examples=["Light on the water"])
     term_ids: list[str] = Field(description="Wall term ids (`terms[].id`) of its members, never empty.", examples=[["w0001", "w0002"]])
-    pos: dict[str, float] = Field(description="The theme anchor, `{u, v}` on the wall strip (the members' mean).", examples=[{"u": 0.21, "v": 0.31}])
+    pos: dict[str, float] = Field(description="The theme anchor, `{u, v}` on the wall strip, placed by the previous theme layout.", examples=[{"u": 0.21, "v": 0.31}])
 
 
 class WallThemeContrast(BaseModel):
@@ -822,18 +822,19 @@ class WallPoster(BaseModel):
 class FeedbackWallTerm(BaseModel):
     """One feedback keyword of one table on the room-wide graph."""
 
-    id: str = Field(description="`f<table>_<slug>` of a feedback keyword.", examples=["f01_lantern"])
+    id: str = Field(description="`f_<slug>` of a feedback keyword; one term per keyword across all tables.", examples=["f_lantern"])
     label: str = Field(description="The keyword as said.", examples=["Lantern"])
     weight: int = Field(description="How many tables named it.", examples=[2])
-    table: str = Field(description="The table it was said at.", examples=["01"])
+    table: str = Field(description="The lowest table that named it.", examples=["01"])
+    tables: list[str] = Field(description="The tables that named it, ascending.", examples=[["01", "02"]])
     pos: dict[str, float] = Field(description="Its place on the room strip, `{u, v}`.", examples=[{"u": 0.4, "v": 0.55}])
 
 
 class FeedbackWallLink(BaseModel):
-    """A link between the same keyword at two tables."""
+    """A link between two feedback terms. Empty for now: today's intents produce no cross-table similarity links."""
 
-    a: str = Field(description="A feedback term id.", examples=["f01_lantern"])
-    b: str = Field(description="A feedback term id at another table.", examples=["f02_lantern"])
+    a: str = Field(description="A feedback term id.", examples=["f_lantern"])
+    b: str = Field(description="The other feedback term id.", examples=["f_harbour"])
 
 
 class FeedbackWallPoster(WallPoster):
@@ -844,12 +845,12 @@ class FeedbackWallPoster(WallPoster):
 
 class FeedbackWall(BaseModel):
     """The closing feedback round's room-wide graph (cue 8 on): no group and no person
-    node; links join terms of different tables."""
+    node; links stay empty for now (cross-table similarity links are not produced by today's intents)."""
 
     active: bool = Field(description="Always true while present.", examples=[True])
     version: int = Field(description="Rises when the terms or themes change.", examples=[1])
     terms: list[FeedbackWallTerm] = Field(description="Feedback keywords per table.", examples=[[]])
-    links: list[FeedbackWallLink] = Field(description="Links across tables.", examples=[[]])
+    links: list[FeedbackWallLink] = Field(description="Links between feedback terms; empty for now.", examples=[[]])
     themes: list[WallTheme] = Field(description="Group themes carried over by matching words; `term_ids` are feedback term ids.", examples=[[]])
     contrasts: list[WallThemeContrast] = Field(description="Room-wide contrast pairs; empty until a producer exists.", examples=[[]])
     posters: list[FeedbackWallPoster] = Field(description="Every finished table's poster.", examples=[[]])

@@ -171,7 +171,7 @@
    "angle_deg": 128.0,
    "home_deg": 128.0,
    "login_line": false,
-   "over_cap": 2,
+   "over_cap": 5,
    "persons": [
     {
      "fading": false,
@@ -430,7 +430,7 @@
    },
    "shared_at": null,
    "slot": {
-    "i": 2,
+    "i": 3,
     "table": "01"
    },
    "surfaces": [
@@ -570,12 +570,12 @@
     "P1"
    ],
    "pos": {
-    "u": 0.357591,
-    "v": 0.359099
+    "u": 0.371386,
+    "v": 0.625438
    },
    "shared_at": null,
    "slot": {
-    "i": 2,
+    "i": 3,
     "table": "03"
    },
    "surfaces": [
@@ -599,12 +599,12 @@
     "P1"
    ],
    "pos": {
-    "u": 0.371386,
-    "v": 0.625438
+    "u": 0.327664,
+    "v": 0.470026
    },
    "shared_at": null,
    "slot": {
-    "i": 3,
+    "i": 4,
     "table": "03"
    },
    "surfaces": [
@@ -628,12 +628,12 @@
     "P1"
    ],
    "pos": {
-    "u": 0.327664,
-    "v": 0.470026
+    "u": 0.381169,
+    "v": 0.401023
    },
    "shared_at": null,
    "slot": {
-    "i": 4,
+    "i": 5,
     "table": "03"
    },
    "surfaces": [
@@ -657,12 +657,12 @@
     "P1"
    ],
    "pos": {
-    "u": 0.381169,
-    "v": 0.401023
+    "u": 0.347197,
+    "v": 0.688866
    },
    "shared_at": null,
    "slot": {
-    "i": 5,
+    "i": 6,
     "table": "03"
    },
    "surfaces": [
@@ -686,12 +686,12 @@
     "P1"
    ],
    "pos": {
-    "u": 0.347197,
-    "v": 0.688866
+    "u": 0.388858,
+    "v": 0.573892
    },
    "shared_at": null,
    "slot": {
-    "i": 6,
+    "i": 8,
     "table": "03"
    },
    "surfaces": [
@@ -715,12 +715,12 @@
     "P1"
    ],
    "pos": {
-    "u": 0.33994,
-    "v": 0.31733
+    "u": 0.321418,
+    "v": 0.585597
    },
    "shared_at": null,
    "slot": {
-    "i": 7,
+    "i": 9,
     "table": "03"
    },
    "surfaces": [
@@ -744,12 +744,12 @@
     "P1"
    ],
    "pos": {
-    "u": 0.388858,
-    "v": 0.573892
+    "u": 0.371802,
+    "v": 0.289112
    },
    "shared_at": null,
    "slot": {
-    "i": 8,
+    "i": 10,
     "table": "03"
    },
    "surfaces": [
@@ -773,12 +773,12 @@
     "P1"
    ],
    "pos": {
-    "u": 0.321418,
-    "v": 0.585597
+    "u": 0.367422,
+    "v": 0.729872
    },
    "shared_at": null,
    "slot": {
-    "i": 9,
+    "i": 11,
     "table": "03"
    },
    "surfaces": [
@@ -802,12 +802,12 @@
     "P1"
    ],
    "pos": {
-    "u": 0.371802,
-    "v": 0.289112
+    "u": 0.320147,
+    "v": 0.375329
    },
    "shared_at": null,
    "slot": {
-    "i": 10,
+    "i": 12,
     "table": "03"
    },
    "surfaces": [
@@ -831,12 +831,12 @@
     "P1"
    ],
    "pos": {
-    "u": 0.367422,
-    "v": 0.729872
+    "u": 0.396716,
+    "v": 0.445042
    },
    "shared_at": null,
    "slot": {
-    "i": 11,
+    "i": 13,
     "table": "03"
    },
    "surfaces": [
@@ -860,12 +860,12 @@
     "P1"
    ],
    "pos": {
-    "u": 0.320147,
-    "v": 0.375329
+    "u": 0.330642,
+    "v": 0.715251
    },
    "shared_at": null,
    "slot": {
-    "i": 12,
+    "i": 14,
     "table": "03"
    },
    "surfaces": [
@@ -884,19 +884,14 @@
    "id": "w0019",
    "label": "Idea 14",
    "lane": null,
-   "person": "P1",
-   "persons": [
-    "P1"
-   ],
+   "person": null,
+   "persons": [],
    "pos": {
-    "u": 0.396716,
-    "v": 0.445042
+    "u": 0.355556,
+    "v": 0.5
    },
    "shared_at": null,
-   "slot": {
-    "i": 13,
-    "table": "03"
-   },
+   "slot": null,
    "surfaces": [
     "Idea 14"
    ],
@@ -913,19 +908,14 @@
    "id": "w0020",
    "label": "Idea 15",
    "lane": null,
-   "person": "P1",
-   "persons": [
-    "P1"
-   ],
+   "person": null,
+   "persons": [],
    "pos": {
-    "u": 0.330642,
-    "v": 0.715251
+    "u": 0.355556,
+    "v": 0.5
    },
    "shared_at": null,
-   "slot": {
-    "i": 14,
-    "table": "03"
-   },
+   "slot": null,
    "surfaces": [
     "Idea 15"
    ],
@@ -942,19 +932,14 @@
    "id": "w0021",
    "label": "Idea 16",
    "lane": null,
-   "person": "P1",
-   "persons": [
-    "P1"
-   ],
+   "person": null,
+   "persons": [],
    "pos": {
-    "u": 0.349847,
-    "v": 0.232237
+    "u": 0.355556,
+    "v": 0.5
    },
    "shared_at": null,
-   "slot": {
-    "i": 15,
-    "table": "03"
-   },
+   "slot": null,
    "surfaces": [
     "Idea 16"
    ],
