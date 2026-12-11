@@ -11,7 +11,11 @@ python3 -m pytest -q blocks/piece_model/tests/test_piece_model_block.py
 from __future__ import annotations
 
 from pathlib import Path
+from types import SimpleNamespace
 
+from blocks.piece_model import make_block
+from shared.blocks import BlockContext
+from shared.modules import StateStore
 from shared import instance as shared_instance
 from shared.block_registry import load_block
 from shared.templates import load_template
@@ -43,5 +47,22 @@ def test_start_group_loads_piece_model_and_serves_its_tools(tmp_path):
         reply = group.runtime.call_tool("add_scene", {"title": "Opening"})
         assert reply["ok"] is True
         assert group.runtime.call_tool("read_piece", {})["data"]["scenes"]
+        status = group.runtime.call_tool("piece_status", {})
+        assert status["data"]["capabilities"]["languages"] == ["de", "en"]
     finally:
         host.stop_group("group-a")
+
+
+def _status_languages(tmp_path, instance, language):
+    ctx = BlockContext(instance=instance, session_dir=tmp_path, state=StateStore(tmp_path / "s"),
+                       agent=None, llm=None, language=language, clock=lambda: 0.0,
+                       emit=lambda _intent: None, artefact=lambda _n, _t: None)
+    block = make_block()
+    block.start(ctx, {})
+    tool = next(spec for spec in block.tools() if spec.name == "piece_status")
+    return tool.fn()["data"]["capabilities"]["languages"]
+
+
+def test_piece_status_falls_back_to_the_session_language_without_instance_languages(tmp_path):
+    assert _status_languages(tmp_path / "none", None, "fr") == ["fr"]
+    assert _status_languages(tmp_path / "empty", SimpleNamespace(languages=()), "en") == ["en"]
