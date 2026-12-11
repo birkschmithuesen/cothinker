@@ -23,6 +23,12 @@
 # the first), and `dashboard-ticker` is its ticker page. The single
 # `dashboard` state is gone.
 #
+# The chat after the phase-complete offer (the `[chat]` states below) is
+# `group-<phase>-chat-<step>` for the phases that offer a next stage (terms,
+# questions, interviews, frame): `-chat-phase-complete`, `-chat-after-continue`,
+# `-chat-after-change-something-first` and `-chat-renewed-after-a-change`
+# (design_gate.py CHAT_STEPS).
+#
 # Every state is rendered at both viewports below (the `device` key of a
 # reference entry names one of them). Every state has a reference image
 # under reference/ (Design-Signoff commit).
@@ -61,6 +67,22 @@ states = [
   "group-script-workbench",
   "group-script-script",
   "group-script-listening",
+  "group-terms-chat-phase-complete",
+  "group-terms-chat-after-continue",
+  "group-terms-chat-after-change-something-first",
+  "group-terms-chat-renewed-after-a-change",
+  "group-questions-chat-phase-complete",
+  "group-questions-chat-after-continue",
+  "group-questions-chat-after-change-something-first",
+  "group-questions-chat-renewed-after-a-change",
+  "group-interviews-chat-phase-complete",
+  "group-interviews-chat-after-continue",
+  "group-interviews-chat-after-change-something-first",
+  "group-interviews-chat-renewed-after-a-change",
+  "group-frame-chat-phase-complete",
+  "group-frame-chat-after-continue",
+  "group-frame-chat-after-change-something-first",
+  "group-frame-chat-renewed-after-a-change",
   "dashboard-terms",
   "dashboard-questions",
   "dashboard-interviews",
