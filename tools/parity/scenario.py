@@ -70,8 +70,31 @@ def load(path: Path) -> Scenario:
     return parse(tomllib.loads(path.read_text(encoding="utf-8")), path)
 
 
+# the template formats whose level-3 scenarios are generated (templates/<template>/level3.toml)
+PROFILES = (("inscribe", "workshop"), ("inscribe", "production"))
+
+
+def generated(template: str, fmt: str, *, listed_only: bool = False) -> list[Scenario]:
+    """ADR 0035 rule 4: the scenarios generated from the declared variants of one format."""
+    from tools.parity import generate
+    profile = generate.load_profile(template, fmt)
+    return [parse(d) for d in generate.generate(profile, generate.declared(profile), listed_only=listed_only)]
+
+
+def for_format(template: str, fmt: str, *, listed_only: bool = False) -> list[Scenario]:
+    """Generated scenarios of one format plus the hand-written files of its domain."""
+    from tools.parity import generate
+    domain = generate.load_profile(template, fmt)["domain"]
+    hand = [load(p) for p in sorted(SCENARIO_DIR.glob("*.toml"))]
+    return generated(template, fmt, listed_only=listed_only) + [s for s in hand if s.domain == domain]
+
+
 def load_all(directory: Path = SCENARIO_DIR) -> list[Scenario]:
-    return [load(p) for p in sorted(Path(directory).glob("*.toml"))]
+    """Hand-written files; for the public directory also every generated scenario."""
+    hand = [load(p) for p in sorted(Path(directory).glob("*.toml"))]
+    if Path(directory) != SCENARIO_DIR:
+        return hand
+    return [s for t, f in PROFILES for s in generated(t, f)] + hand
 
 
 def speech_lines(path: Path = SPEECH) -> dict[str, str]:
