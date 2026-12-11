@@ -52,3 +52,19 @@ evidence = ["original:workshop/conference_app.py:159"]
 type = "bool"
 says = "empty-graph state"
 evidence = ["original:workshop/conference_app.py:546"]
+
+# --- variants (ADR 0035 rule 2) --------------------------------------------------------------
+# Whether table 01's results are released. Listed only, because a release runs the session to
+# cue 9 (the release block acts in phase 9).
+
+[variants.release]
+says = "table 01's results"
+values = ["unreleased", "released", "withdrawn"]
+listed_only = ["released", "withdrawn"]
+
+[variants.release.on.released]
+steps = [{ at = "9", do = "macro", name = "release-accept" }]
+
+[variants.release.on.withdrawn]
+steps = [{ at = "9", do = "macro", name = "release-accept" },
+         { at = "9", do = "macro", name = "release-withdraw" }]
