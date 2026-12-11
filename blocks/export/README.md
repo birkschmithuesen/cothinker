@@ -12,6 +12,8 @@ The block class in `__init__.py`, following the block contract in `shared/blocks
 
 `export_production_pack(language)` writes three downloads: `cues-<lang>.md` (a video/sound/light cue list per live scene, in scene order, `-` where a cue is empty), `needs-<lang>.md` (the group's own needs list plus items derived from the *confirmed* scene cards: each distinct place under Set, each cue under Technology, in scene order, no model call) and `consent-<lang>.md`. The consent text is read only from the instance's content (`content/consent.<lang>.md`); this repository holds no consent or legal wording. When the instance has none, the file is not written and the result names it: `data.missing == ["consent"]` plus a warning. Cues are set per scene through the piece-model `revise_scene` tool's `cues` argument (`video`, `sound`, `light`); a cue change does not unconfirm the scene card.
 
+**Known limit — when the export sees a scene change.** The export block learns `place`, `cues` and `card_confirmed` only from the piece model's `scene_cards` output, which is emitted after a scene-text save (`PieceEvents.on_event`). A `revise_scene(cues=...)` call or a card confirmation made *after* the last text save does not emit that output, so the cue list and derived needs reflect the scene state as of the last text save until the next one. Re-saving any scene text refreshes them.
+
 ## Downloads and artefact names
 
 The offer intent's payload carries `name` (what the production surface's `artefact_links` reads) and `artefact` (the same value). The file is written flat to `artefacts/<name>` through `ctx.artefact_bytes`, which is where that surface's `files/{artefact}` route looks; a host without a bytes writer falls back to `ctx.artefact` (`artefacts/export/<name>`).
