@@ -28,7 +28,8 @@ def test_an_inactive_item_is_withdrawn():
 
 
 def test_a_table_record_keeps_its_old_state_rule():
-    released = build_release(version="v1", quote="q", prologue="p", table="01", poster={}, at_ms=1)
+    prologue = {"narration": "n", "lines": [], "ending": "e"}
+    released = build_release(version="v1", quote="q", prologue=prologue, table="01", poster={}, at_ms=1)
     assert state_of(released) == "released"
 
 
