@@ -24,6 +24,7 @@ class PortProductionTarget:
     def __init__(self) -> None:
         self.extractor = PortExtractor(port_resume_kinds())
         self._pages: dict = {}
+        self._pw = self._browser = self._tmp = self.gate = self.guard = None
 
     def available(self) -> str | None:
         try:
@@ -41,6 +42,16 @@ class PortProductionTarget:
         from surfaces.inscribe_production.design_gate import Gate
         self.scen, self.lines = scen, speech_lines()
         self.guard = NetGuard().install()
+        try:
+            self._start(sync_playwright, check, Gate, scen)
+        except BaseException:
+            try:  # the runner calls start() outside its try/finally; release what was set up
+                self.stop()
+            except Exception:  # noqa: BLE001
+                pass  # never hide the original start failure
+            raise
+
+    def _start(self, sync_playwright, check, Gate, scen) -> None:
         real_start = check._ServerThread.start
         guard = self.guard
 
@@ -64,12 +75,28 @@ class PortProductionTarget:
             self._pages[(surface, "laptop")] = page
 
     def stop(self) -> None:
-        self._browser.close()
-        self._pw.stop()
-        self.gate.__exit__(None, None, None)
-        self.guard.uninstall()
-        self._tmp.cleanup()
+        """Release every resource independently; re-raise the first error after all cleanup."""
+        errors: list[BaseException] = []
+
+        def attempt(fn) -> None:
+            try:
+                fn()
+            except Exception as exc:  # noqa: BLE001
+                errors.append(exc)
+        if self._browser is not None:
+            attempt(self._browser.close)
+        if self._pw is not None:
+            attempt(self._pw.stop)
+        if self.gate is not None:
+            attempt(lambda: self.gate.__exit__(None, None, None))
+        if self.guard is not None:
+            attempt(self.guard.uninstall)
+        if self._tmp is not None:
+            attempt(self._tmp.cleanup)
+        self._browser = self._pw = self._tmp = self.gate = None
         self._pages.clear()
+        if errors:
+            raise errors[0]
 
     def views(self):
         return [SurfaceView(s, v, "dom") for s, v in self._pages]
