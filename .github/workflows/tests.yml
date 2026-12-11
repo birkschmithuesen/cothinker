@@ -21,6 +21,10 @@ jobs:
       - name: annotate root failures
         if: failure() && steps.pytest_root.outcome == 'failure'
         run: python tools/ci/junit_annotations.py junit.xml
+      - name: parity level 3
+        run: |
+          python -m tools.parity check inscribe workshop --out parity-out/workshop
+          python -m tools.parity check inscribe production --out parity-out/production
       - name: pytest (stt)
         id: pytest_stt
         run: cd stt && python -m pytest -q -rf --junitxml=junit-stt.xml

@@ -52,6 +52,15 @@ def test_unmapped_frame_type_is_reported():
     assert extract.check_extracted("phone", extract.blank(DOC, "phone"), events, DOC) == set()
 
 
+def test_phone_telemetry_is_not_recorded():
+    frames = ({"dir": "c2s", "json": {"type": "vad"}}, {"dir": "c2s", "json": {"type": "shown"}},
+              {"dir": "c2s", "json": {"type": "client_log"}}, {"dir": "s2c", "json": {"type": "vad"}})
+    cap = RawCapture(SurfaceView("phone", "seat1", "dom"), {}, frames, None, True)
+    # only the server-to-client frame of an unknown type is still reported
+    assert PortExtractor(KINDS).events(cap, DOC) == [
+        {"name": "ev.unmapped", "dir": "s2c", "n": 1, "raw_type": "vad"}]
+
+
 def test_every_mapped_event_is_declared():
     assert set(PORT_EVENTS.values()) - set(DOC["events"]) == set()
 
