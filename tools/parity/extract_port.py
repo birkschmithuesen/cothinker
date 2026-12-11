@@ -98,6 +98,23 @@ class PortExtractor:
             f["feedback.state"] = st if st in doc["facts"]["feedback.state"]["values"] else UNEXPRESSIBLE
             http = dom.get("http", "")
             f["feedback.http"] = http if http in ("200", "400", "404") else UNEXPRESSIBLE
+        elif s == "group" and dom:
+            ph = dom.get("phase", "")
+            f["group.phase"] = ph if ph in doc["facts"]["group.phase"]["values"] else UNEXPRESSIBLE
+            tab = dom.get("tab", "")
+            f["group.tab"] = tab if tab in ("chat", "stand", "textbuch", "buehne") else UNEXPRESSIBLE
+            f["group.tab_cothinker"] = bool(dom.get("cothinker"))
+            f["group.chat"] = bool(dom.get("chat"))
+            f["group.interview_mode"] = bool(dom.get("interview"))
+            f["group.stepper"] = int(dom.get("stepper", 0))
+        elif s == "monitor" and dom:
+            f["monitor.groups"] = int(dom.get("cards", 0))
+            f["monitor.interview_badge"] = int(dom.get("interviewBadges", 0))
+            f["monitor.attention"] = int(dom.get("attention", 0))
+        elif s == "ticker" and dom:
+            f["ticker.entries"] = int(dom.get("entries", 0))
+            f["ticker.newest"] = bool(dom.get("newest"))
+            f["ticker.aged"] = int(dom.get("aged", 0))
         return f
 
     def events(self, cap, doc: dict) -> list:
