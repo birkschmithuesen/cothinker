@@ -1,0 +1,87 @@
+"""The test-port list (ADR 0035 rule 7): every original test module is ported or not applicable."""
+from __future__ import annotations
+
+import re
+import tomllib
+from pathlib import Path
+
+SCHEMA = "cothinker-parity-test-port/1"
+VERDICTS = ("ported", "not-applicable")
+TEST_PORT = Path(__file__).resolve().parents[2] / "docs" / "parity" / "test-port.toml"
+_NODE = re.compile(r"^(tests/[A-Za-z0-9_/]+\.py)::([A-Za-z_][A-Za-z0-9_]*)$")
+
+
+def parse(text: str) -> dict[str, dict]:
+    doc = tomllib.loads(text)
+    out = {name: dict(e) for name, e in doc.get("workshop", {}).items()}
+    out.update({f"interview:{name}": dict(e) for name, e in doc.get("interview", {}).items()})
+    return out
+
+
+def load(path: Path = TEST_PORT) -> dict[str, dict]:
+    return parse(Path(path).read_text(encoding="utf-8"))
+
+
+def expected_states(doc: dict, scenarios) -> set[str]:
+    live = {r["id"] for r in doc["rows"] if not r.get("retired")}
+    return live & {rid for s in scenarios for st in s.steps for ids in st.expect.values() for rid in ids}
+
+
+def _target_ok(t: str, scenarios: set[str], states: set[str], repo: Path) -> bool:
+    if t.startswith("scenario:"):
+        return t.split(":", 1)[1] in scenarios
+    if t.startswith("state:"):
+        return t.split(":", 1)[1] in states
+    m = _NODE.match(t)
+    if not m or not (repo / m.group(1)).is_file():
+        return False
+    return f"def {m.group(2)}(" in (repo / m.group(1)).read_text(encoding="utf-8")
+
+
+def check(entries: dict, *, modules: set[str], scenarios: set[str], states: set[str], repo: Path) -> set[str]:
+    failed: set[str] = set()
+    if set(entries) != set(modules):
+        failed.add("T-complete")
+    for e in entries.values():
+        v = e.get("verdict")
+        if v not in VERDICTS or "rows" in e or (v == "ported" and "reason" in e) or (v == "not-applicable" and "to" in e):
+            failed.add("T-one-verdict")
+            continue
+        if v == "ported" and (not e.get("to") or not all(_target_ok(t, scenarios, states, repo) for t in e["to"])):
+            failed.add("T-target-exists")
+        if v == "not-applicable" and not str(e.get("reason", "")).strip():
+            failed.add("T-reason")
+    return failed
+
+
+def _q(s: str) -> str:
+    return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def draft(doc: dict, modules: set[str]) -> str:
+    pins: dict[str, list[str]] = {}
+    for r in doc["rows"]:
+        for m in r.get("pinned_by", []):
+            pins.setdefault(m, []).append(r["id"])
+    lines = [f'schema = "{SCHEMA}"', ""]
+    for name in sorted(modules, key=lambda n: (n.startswith("interview:"), n)):
+        section, _, bare = name.rpartition(":")
+        lines.append(f"[{section or 'workshop'}.{bare}]")
+        if name in pins:
+            lines += ['verdict = "ported"', "to = [" + ", ".join(_q("state:" + r) for r in pins[name]) + "]"]
+        else:
+            lines.append('verdict = "unclassified"')
+        lines.append("")
+    return "\n".join(lines)
+
+
+def render_md(entries: dict) -> str:
+    out = ["# Test-port list", "", "Generated from `docs/parity/test-port.toml`; do not edit by hand.", "",
+           "| module | verdict | where |", "|---|---|---|"]
+    for name in sorted(entries, key=lambda n: (n.startswith("interview:"), n)):
+        e = entries[name]
+        where = ", ".join(e.get("to", [])) or e.get("reason", "")
+        out.append(f"| `{name}` | {e['verdict']} | {where} |")
+    counts = {v: sum(1 for e in entries.values() if e["verdict"] == v) for v in VERDICTS}
+    out += ["", "Totals: " + ", ".join(f"{v} {n}" for v, n in counts.items()), ""]
+    return "\n".join(out)
