@@ -124,7 +124,7 @@ class Gate:
         self.data: dict = {}
         self._listening = False
         self.host = None
-        self._chats = 0
+        self._chats: dict[str, str] = {}
 
     def __enter__(self) -> "Gate":
         from shared import instance as shared_instance
@@ -193,9 +193,11 @@ class Gate:
         group had when the phase began: the earlier phases' material is on the
         board and the page has been read once before the phase's own is added."""
         from . import fixture
-        self._chats += 1
-        token = f"{TOKEN}-chat-{self._chats}"
-        group = self.host.start_group(f"gate-chat-{self._chats}", token, language="en")
+        key = f"{phase}-{step}"
+        if key in self._chats:                     # the other viewport: the same group, as it ended
+            return self._chats[key]
+        token = self._chats[key] = f"{TOKEN}-{key}"
+        group = self.host.start_group(f"gate-{key}", token, language="en")
         ids = [p.id for p in group.runtime.cfg.template.phases]
         data = self.data["group-a"]
         index = ids.index(phase)
