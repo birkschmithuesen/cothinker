@@ -25,7 +25,7 @@ REPO = Path(__file__).resolve().parents[1]
 class _FakePage:
     def goto(self, url): pass
     def wait_for_timeout(self, ms): pass
-    def screenshot(self, path): Path(path).write_bytes(b"png")
+    def screenshot(self, path, full_page=False): Path(path).write_bytes(b"png")
     def close(self): pass
 
 
@@ -54,3 +54,18 @@ def test_render_states_opens_every_page_at_its_declared_viewport(tmp_path):
     assert [(v["width"], v["height"]) for v in browser.viewports] == declared
     # the old fixed viewport must not come back for the pages that have their own canvas
     assert (1280, 800) not in declared[:2]
+
+
+def test_render_states_with_variants_writes_the_sheet_layout(tmp_path):
+    browser = _FakeBrowser()
+
+    @contextmanager
+    def factory():
+        yield browser
+
+    paths = rx.render_states(tmp_path, REPO / "instances" / "example-workshop",
+                             states=["wall-3-ask", "floor-3-ask", "room-3-ask"], wait_ms=0,
+                             browser_factory=factory, variants=["full", "panorama"])
+    assert [p.relative_to(tmp_path).as_posix() for p in paths] == [
+        "wall/3-ask__full.png", "wall/3-ask__panorama.png", "floor/3-ask__full.png",
+        "room/3-ask__full.png"]

@@ -25,6 +25,15 @@ def test_colour_token_resolves_through_the_colour_map():
     layout = Layout.from_dict({**_minimal(), "cues": {"2": {"room_mode": {
         "label_key": "room.crossing", "colour_token": "transition-1"}}}})
     got = room_mode([_bar("2")], layout, {"transition-1": "#010203"})
+    # cue 2 is the example layout's grid_hidden milestone, so the transition also fades the grid
+    assert got == {"mode": "transition", "label_key": "room.crossing", "colour": "#010203",
+                   "grid_fade": True}
+
+
+def test_grid_fade_is_only_set_at_the_grid_hidden_milestone():
+    layout = Layout.from_dict({**_minimal(), "cues": {"4": {"room_mode": {
+        "label_key": "room.crossing", "colour_token": "transition-1"}}}})
+    got = room_mode([_bar("4")], layout, {"transition-1": "#010203"})
     assert got == {"mode": "transition", "label_key": "room.crossing", "colour": "#010203"}
 
 

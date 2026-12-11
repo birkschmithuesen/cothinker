@@ -33,4 +33,8 @@ def load_scenario(name: str) -> list[Frame]:
         from surfaces.contract.fixtures import meeting
 
         return meeting.build_frames()
+    if name == "quote_wall":
+        from surfaces.contract.fixtures import quote_wall
+
+        return quote_wall.build_frames()
     raise ValueError(f"unknown fixture scenario: {name!r}")
