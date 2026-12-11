@@ -20,6 +20,8 @@ PORT_EVENTS = {
     "questions": "ev.questions", "release": "ev.release", "goodbye": "ev.goodbye",
     "room_mode": "ev.room.mode", "desk_state": "ev.desk.state", "desk_control": "ev.desk.control",
     "desk_control_result": "ev.desk.result",
+    "wall_state": "ev.wall.state", "cue_index": "ev.cue.index",
+    "floor_seats": "ev.floor.seats",
 }
 
 
