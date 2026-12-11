@@ -24,9 +24,8 @@
 # `dashboard` state is gone.
 #
 # Every state is rendered at both viewports below (the `device` key of a
-# reference entry names one of them). No reference images are committed
-# yet, so every state is design debt until a Design-Signoff commit adds
-# them.
+# reference entry names one of them). Every state has a reference image
+# under reference/ (Design-Signoff commit).
 states = [
   "group-terms-chat",
   "group-terms-workbench",
