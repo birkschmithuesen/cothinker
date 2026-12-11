@@ -1,6 +1,6 @@
 # ADR 0035: Declared states and variants; generated scenario tests per template and instance
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-09
 
 ## Context
