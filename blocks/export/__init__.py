@@ -44,10 +44,11 @@ import base64
 from typing import Mapping, Optional, Sequence
 
 from shared.blocks import BLOCK_API_VERSION, BlockContext
+from shared.instance import InstanceError
 from shared.modules import CoreEvent, ToolSpec
 from shared.surface import ViewIntent
 
-from . import needs, pdf, script, transcripts
+from . import cues, needs, pdf, script, transcripts
 
 __all__ = ["ExportBlock", "make_block"]
 
@@ -104,8 +105,9 @@ class ExportBlock:
     def _store_scene_cards(self, rows: Sequence[Mapping]) -> None:
         piece = self._ctx.state.read(PIECE_FILE) or _empty_piece()
         piece["scenes"] = [
-            {"order": row.get("order", row.get("id")), "title": row.get("title", ""),
-             "text": dict(row.get("text") or {})}
+            {"order": row.get("order", row.get("id")), "id": row.get("id"), "title": row.get("title", ""),
+             "text": dict(row.get("text") or {}), "place": row.get("place", ""),
+             "cues": dict(row.get("cues") or {}), "card_confirmed": bool(row.get("card_confirmed"))}
             for row in rows if not row.get("removed")
         ]
         self._ctx.state.write(PIECE_FILE, piece)
@@ -192,11 +194,44 @@ class ExportBlock:
 
     def export_needs(self, language: str) -> dict:
         data = self._ctx.state.read(NEEDS_FILE) or needs.empty_needs()
+        data = needs.merge_derived(data, needs.derive(self._piece().get("scenes", [])))
         text = needs.render(data, language)
         name = needs.artefact_name(language)
         self._write_artefact(name, text)
         self._emit_artefact(f"export:needs:{language}", "needs", name, language=language)
         return self._ok({"language": language, "artefact": name, "text": text})
+
+    def export_production_pack(self, language: str) -> dict:
+        """Cue list, needs list and -- only when the instance supplies it --
+        the consent text. A missing consent text is named, never replaced."""
+        scenes = self._piece().get("scenes", [])
+        cue_text, cue_name = cues.render(scenes, language), cues.artefact_name(language)
+        self._write_artefact(cue_name, cue_text)
+        self._emit_artefact(f"export:cues:{language}", "cues", cue_name, language=language)
+        artefacts = [cue_name, self.export_needs(language)["data"]["artefact"]]
+        missing: list[str] = []
+        consent = self._consent_text(language)
+        if consent is None:
+            missing.append("consent")
+        else:
+            name = f"consent-{language}.md"
+            self._write_artefact(name, consent)
+            self._emit_artefact(f"export:consent:{language}", "consent", name, language=language)
+            artefacts.append(name)
+        warnings = [f"{m}_missing: the instance has no {m} text for '{language}'; it is left out" for m in missing]
+        return self._ok({"language": language, "artefacts": artefacts, "missing": missing}, warnings)
+
+    def _consent_text(self, language: str) -> Optional[str]:
+        """The consent text lives only in the instance's content; there is no default."""
+        instance = self._ctx.instance
+        if instance is None:
+            return None
+        try:
+            path = instance.content(f"consent.{language}.md")
+        except InstanceError:
+            return None
+        text = path.read_text(encoding="utf-8")
+        return text if text.strip() else None
 
     def export_transcripts(self) -> dict:
         data = self._ctx.state.read(INTERVIEWS_FILE)
@@ -227,6 +262,11 @@ class ExportBlock:
             ToolSpec("export_needs", "Export the current needs list (set, props, technology, costume).",
                      {"type": "object", "properties": {"language": {"type": "string"}},
                       "required": ["language"]}, self.export_needs),
+            ToolSpec("export_production_pack", "Export the production pack: the video/sound/light cue "
+                     "list per scene, the needs list (with needs derived from confirmed scene cards) and "
+                     "the instance's consent text; a missing consent text is named, not replaced.",
+                     {"type": "object", "properties": {"language": {"type": "string"}},
+                      "required": ["language"]}, self.export_production_pack),
             ToolSpec("export_transcripts", "Export one transcript per interview the group has recorded.",
                      {"type": "object", "properties": {}}, self.export_transcripts),
         ]
