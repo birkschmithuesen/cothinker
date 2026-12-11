@@ -12,6 +12,7 @@ from tools.parity.vocab import UNEXPRESSIBLE
 
 ACCEPTED = Path(__file__).resolve().parents[2] / "docs" / "parity" / "accepted.toml"
 INFO = {"pixel-info"}
+AGAINST = ("baseline", "original")
 
 
 def read_snapshot(path: Path) -> list[dict]:
@@ -65,9 +66,11 @@ def diff(orig: list[dict], port: list[dict], doc: dict, *, surfaces: set[str] | 
         if not (a["settle_ok"] and b["settle_ok"]):
             out.append(_row("settle-failed", *k, "settle", a["settle_ok"], b["settle_ok"]))
         if base_dirs and a.get("png") and b.get("png") and a.get("png_size") == b.get("png_size"):
-            from tools.design_gate.reference_diff import diff_images
-            r = diff_images(base_dirs[0] / a["png"], base_dirs[1] / b["png"])
-            out.append(_row("pixel-info", *k, "pixels", None, round(r.ratio, 4)))
+            pa, pb = base_dirs[0] / a["png"], base_dirs[1] / b["png"]
+            if pa.is_file() and pb.is_file():   # a promoted baseline carries no images
+                from tools.design_gate.reference_diff import diff_images
+                r = diff_images(pa, pb)
+                out.append(_row("pixel-info", *k, "pixels", None, round(r.ratio, 4)))
     return out
 
 
@@ -84,8 +87,12 @@ def _matches(pattern: str, key: str) -> bool:
     return all(p == k or (i == 3 and fnmatch.fnmatchcase(k, p)) for i, (p, k) in enumerate(zip(pp, kp)))
 
 
-def apply_accepted(rows: list[dict], accepted: list[dict], *, full: bool) -> tuple[list[dict], set[str]]:
+def apply_accepted(rows: list[dict], accepted: list[dict], *, full: bool,
+                   against: str = "baseline") -> tuple[list[dict], set[str]]:
     failed: set[str] = set()
+    if any(a.get("against") not in AGAINST for a in accepted):
+        failed.add("A-against")
+    accepted = [a for a in accepted if a.get("against") == against]
     if any(not str(a.get("issue", "")).strip() for a in accepted):
         failed.add("A-reviewed")
     used = set()
