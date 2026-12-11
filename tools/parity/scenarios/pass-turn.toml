@@ -1,0 +1,57 @@
+schema = "cothinker-parity-scenario/1"
+id = "pass-turn"
+title = "the desk passes the turn in lap one, again in lap two, and once with nobody speaking"
+domain = "workshop"
+tables = ["01"]
+browser_seats = { "01" = [1, 2, 3] }
+surfaces = ["phone", "odesk"]
+
+[[steps]]
+id = "p1-join"
+do = "join"
+table = "01"
+seat = 1
+mic = "allowed"
+
+[[steps]]
+id = "p2-join"
+do = "join"
+table = "01"
+seat = 2
+mic = "allowed"
+
+[[steps]]
+id = "p3-join"
+do = "join"
+table = "01"
+seat = 3
+mic = "allowed"
+
+[[steps]]
+id = "cue-3"
+do = "cue"
+cue = "3"
+
+[[steps]]
+id = "start"
+do = "tap"
+table = "01"
+seat = 1
+control = "start"
+
+[[steps]]
+id = "pass-lap-1"
+do = "desk"
+action = "pass_turn"
+expect = { phone = ["M-phone-turn-pass-on"], odesk = ["M-odesk-pass-due"] }
+
+[[steps]]
+id = "pass-lap-2"
+do = "desk"
+action = "pass_turn"
+
+[[steps]]
+id = "pass-nobody"
+do = "desk"
+action = "pass_turn"
+expect = { odesk = ["M-odesk-alert-turn-stuck"] }
