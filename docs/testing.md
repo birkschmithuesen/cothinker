@@ -1,0 +1,58 @@
+# Testing: declared states, variants and level 3
+
+ADR 0022 defines the four test levels; ADR 0035 adds what levels 1 and 3 must cover. This page is
+the how-to.
+
+## Declare states and variants
+
+Each surface declares them in `surfaces/<surface>/surface.toml` (format: `docs/surface-contract.md`,
+section "Declared states and variants").
+
+- A **state** is something a participant or operator can see or do. Write it as `when` (facts)
+  plus `trigger` (the condition in words), with `evidence` and the tests that pin it.
+- A **variant** is a dimension a session can differ in, with its values (the first is the
+  default). For each value, give the scenario `steps` it adds (`at` = the cue or phase they follow)
+  and any `set` placeholders. Mark values that are slow, or that need a macro no target has yet,
+  as `listed_only`.
+
+Check: `python3 -m tools.parity matrix-check` and `python3 -m pytest -q tests/test_parity_variants.py`.
+
+## How level 3 generates scenarios
+
+A template's profile `templates/<template>/level3.toml` names, per format, the surfaces whose
+variants are combined, the views to capture, the skeleton of cues or phases, and the listed
+combinations. `python3 -m tools.parity scenarios <template> <format>` prints the scenario ids:
+
+- every pair of values of two variants appears in at least one scenario (pairwise, `allpairspy`);
+- every listed combination is a scenario of its own; it may carry `expect` (declared states a
+  generated step must reach) and a stable `name`;
+- the same declarations always give the same ids and steps.
+
+Hand-written scenarios in `tools/parity/scenarios/` remain for sequences no single variant value
+expresses. `python3 -m tools.parity coverage` fails when a declared state is expected nowhere.
+
+## Run level 3 and compare with the baseline
+
+- `python3 -m tools.parity check <template> <format> --out parity-out/<name>` runs the port over the
+  format's scenarios and compares the run with `docs/parity/baselines/<template>-<format>/`. It
+  prints the run time. Exit 0: no difference that `docs/parity/accepted.toml` does not list.
+- `--listed-only` runs only the listed combinations and the hand-written files.
+- The pass criterion is the structured record (facts, reached states, messages). Screenshots
+  are evidence only.
+
+## Accept a difference
+
+The tools never write `docs/parity/accepted.toml`. To accept a difference, a maintainer:
+
+1. adds an `[[accepted]]` entry (`key`, `reason`, `issue`, `against = "baseline"`) by hand;
+2. runs `python3 -m tools.parity baseline-promote parity-out/<name>/port --to docs/parity/baselines/<template>-<format>`;
+3. deletes the entries it prints as `stale accepted`;
+4. commits all of this in one reviewed pull request.
+
+## An instance runs the same level 3
+
+A private instance repository keeps its own content, its own `level3.toml` profile and its own
+baselines, and runs the same commands against them in its own CI (ADR 0015). Its baselines and
+content stay private. When an instance replaces an older build, that build's behaviour is recorded
+once with the same runner (a plugin target, `--plugin PATH`). The recording is the first baseline
+(`diff --against original`), and every test of the older build gets a verdict in a test-port list.
