@@ -1,0 +1,40 @@
+# How each port chain uses the parity harness (design section 13).
+[chain.383]
+title = "InScribe Workshop: seat phone, table desk, overview desk"
+surfaces = ["phone", "tdesk", "odesk"]
+target = "port"
+original_target = "original"
+scenarios = "workshop"
+visual = "the chain's own original|new sheets and the design gate references"
+
+[chain.382]
+title = "External display: wall, floor, room"
+surfaces = ["wall", "floor", "room"]
+target = "port"
+original_target = "original"
+scenarios = "workshop"
+visual = "the chain's replay sheets (graph layout, term placement, colours)"
+
+[chain.381]
+title = "Guest view: results pages and feedback recorder"
+surfaces = ["results", "feedback"]
+target = "port"
+original_target = "original"
+scenarios = ["results-release", "feedback-recorder"]
+visual = "the chain's side-by-side sheets"
+
+[chain.358]
+title = "InScribe Production group page"
+surfaces = ["group"]
+target = "port-production"
+original_target = "original-interview"
+scenarios = "production"
+visual = "the chain's 68-row comparison table"
+
+[chain.359]
+title = "InScribe Production monitor and ticker"
+surfaces = ["monitor", "ticker"]
+target = "port-production"
+original_target = "original-interview"
+scenarios = "production"
+visual = "the chain's 16-row comparison table"
