@@ -205,13 +205,21 @@ class Layout:
     milestones: Mapping = field(default_factory=dict)   # milestone name -> phase id
     floor: Mapping = field(default_factory=dict)        # width_m, depth_m, table_positions_m (all optional)
     goodbye_items: tuple = ()                           # ({"key", "url"}, ...) the goodbye QR codes
+    segment_heights_px: tuple = ()                      # ((segment, px), ...) when stated
 
     # --- construction ---
     @classmethod
     def from_dict(cls, data: Mapping) -> "Layout":
         if not isinstance(data, Mapping):
             raise LayoutError("layout: not an object")
-        walls_px = tuple((str(n), _number(w, "walls_px")) for n, w in _need(data, "walls_px", list))
+        walls_px, segment_heights = [], {}
+        for entry in _need(data, "walls_px", list):
+            if not isinstance(entry, (list, tuple)) or len(entry) not in (2, 3):
+                raise LayoutError("layout: a walls_px entry is [name, width] or [name, width, height]")
+            walls_px.append((str(entry[0]), _number(entry[1], "walls_px")))
+            if len(entry) == 3:
+                segment_heights[str(entry[0])] = _number(entry[2], "walls_px")
+        walls_px = tuple(walls_px)
         names = {n for n, _ in walls_px}
         segments = {str(w): [str(s) for s in segs]
                     for w, segs in _need(data, "physical_wall_segments", dict).items()}
@@ -263,7 +271,8 @@ class Layout:
         table_positions = [{"table": int(_number(p.get("table"), "floor")),
                       "x_m": _number(p.get("x_m"), "floor"), "y_m": _number(p.get("y_m"), "floor")}
                      for p in floor.get("table_positions_m", []) if isinstance(p, dict)]
-        floor = {key: _number(floor[key], "floor") for key in ("width_m", "depth_m") if key in floor}
+        floor = {key: _number(floor[key], "floor")
+                 for key in ("width_m", "depth_m", "width_px", "depth_px") if key in floor}
         floor["table_positions_m"] = table_positions
         goodbye = tuple({"key": str(i.get("key")), "url": str(i.get("url"))}
                         for i in items if isinstance(i, dict) and i.get("key") and i.get("url"))
@@ -274,7 +283,8 @@ class Layout:
                    circle=circle, timer_walls=only_on, timer_positions=positions,
                    cues={str(k): dict(v) for k, v in cues.items()},
                    milestones={str(k): str(v) for k, v in milestones.items()},
-                   floor=floor, goodbye_items=goodbye)
+                   floor=floor, goodbye_items=goodbye,
+                   segment_heights_px=tuple(segment_heights.items()))
 
     @property
     def reference_w_px(self) -> float:
@@ -406,12 +416,14 @@ class Layout:
         timer positions, the floor and the goodbye QR codes."""
         ppm = self.px_per_m
         width_of = dict(self.walls_px)
+        stated = dict(self.segment_heights_px)
         wall_of = {seg: wall for wall, segs in self.segments.items() for seg in segs}
         walls = []
         for name, width in self.walls_px:
             wall = wall_of.get(name)
             height_m = self.walls_m[wall]["height"] if wall in self.walls_m else self.reference_h_px / ppm
-            walls.append({"name": name, "width": width, "height": round(height_m * ppm, 6)})
+            height = stated.get(name, round(height_m * ppm, 6))
+            walls.append({"name": name, "width": width, "height": height})
         physical = {}
         for wall, cfg in self.walls_m.items():
             segs = self.segments[wall]
@@ -424,8 +436,13 @@ class Layout:
         widths = {wall: cfg["width"] for wall, cfg in self.walls_m.items()}
         long_w = widths.get("right") or max(widths.values())
         end_w = widths.get("front") or min(widths.values())
-        floor = {"width_m": self.floor.get("width_m", long_w),
-                 "depth_m": self.floor.get("depth_m", end_w),
+        width_m, depth_m = self.floor.get("width_m", long_w), self.floor.get("depth_m", end_w)
+        # The canvas is round(metres x px/m) unless the layout states its pixel size: a room
+        # measured in pixels (the original's 3710 x 2015) is not always a whole-pixel multiple
+        # of its metres, and one pixel off makes every floor sheet undiffable (#382).
+        floor = {"width_m": width_m, "depth_m": depth_m,
+                 "width_px": self.floor.get("width_px", round(width_m * ppm)),
+                 "depth_px": self.floor.get("depth_px", round(depth_m * ppm)),
                  "end_wall_width_m": end_w, "left_wall_width_m": widths.get("left", long_w),
                  "table_positions_m": list(self.floor.get("table_positions_m", []))}
         return {"px_per_m": ppm, "reference_h_px": self.reference_h_px, "walls": walls,

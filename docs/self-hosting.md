@@ -166,3 +166,10 @@ audio is decided by `STT_ENGINE` above.
 
 Keys are entered in `.env` only; there is no key entry in the operator
 console.
+
+## Quote wall (issue #380)
+
+    python3 -m gateway.quote_wall_host check <instance dir>
+    python3 -m gateway.quote_wall_host serve --instance <instance dir> --data-dir <data dir> [--port 8090]
+
+Pages: `/pages/station/station.html?api=/` (kiosk station), `/pages/room/index.html?api=/&layout=quote-wall` (wall), `/curation/` (staff). Your own pages on another origin: list that origin in `[quote_wall] api_cors_origins` and point the page's `?api=` at the host; any other origin is refused (no CORS header, audio socket closed with 1008). Public feed: `/feed/v1/quotes`. Deployment variables: the STT key of the in-process engine (the host exits with code 2 naming it when unset), `INFOMANIAK_API_KEY`, `COTHINKER_INFOMANIAK_BASE` and `COTHINKER_QUOTE_PICK_MODEL` for the text model (without a key the longest whole sentences are used), and the variable the instance names for the curation password (unset: curation answers 503). Choose an STT endpoint and a text-model endpoint inside the EU/EEA or under an adequacy decision; nothing in the code picks a service you did not configure. Audio is never written to disk; the data dir holds `results.sqlite3`, `quota.json`, `events.jsonl` and `station/`. Without any key: `--fixture-engine demo/acceptance/clips/de-parl-01.ref.txt` (transcripts then come from the reference text, and the host says so at start).

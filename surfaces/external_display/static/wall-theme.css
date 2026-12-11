@@ -8,6 +8,7 @@
   --hint-feedback-color: var(--ct-ink);
   --label-font: var(--ct-font-sans);
   --heading-font: var(--ct-font-sans);
+  --display-font: var(--ct-font-display);
   --label-outline-width: 3;
   --label-outline-color: var(--ct-surface);
 

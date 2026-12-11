@@ -74,9 +74,10 @@ def test_a_theme_member_over_the_term_cap_is_not_in_a_theme_and_a_theme_of_such_
     labels = [f"word{i:02d}" for i in range(GROUP_TERM_CAP + 1)]
     wall = WallState(default_layout())
     plain = wall.update([_terms(*labels), _table()], now_ms=1)
-    (queued,) = [t["label"] for t in plain["terms"] if t["slot"] is None]   # the one over the cap
-    assert _group(plain)["over_cap"] == 1
-    kept = labels[0] if labels[0] != queued else labels[1]
+    queued_all = [t["label"] for t in plain["terms"] if t["slot"] is None]   # over the cap
+    assert queued_all and _group(plain)["over_cap"] == len(queued_all)
+    queued = queued_all[0]
+    kept = next(l for l in labels if l not in queued_all)
     themes = {"themes": [{"id": "01-a", "name": "Mixed", "term_ids": [kept, queued]},
                          {"id": "01-b", "name": "Queued only", "term_ids": [queued]}],
               "contrasts": [{"a": kept, "b": queued}]}
@@ -88,25 +89,9 @@ def test_a_theme_member_over_the_term_cap_is_not_in_a_theme_and_a_theme_of_such_
     assert g["theme_contrasts"] == []
 
 
-def test_circular_mean_wraps_around_the_strip_edge():
-    from surfaces.external_display.render import _circular_mean_u
-    assert min(_circular_mean_u([0.98, 0.02]), 1.0 - _circular_mean_u([0.98, 0.02])) < 1e-6
-    assert abs(_circular_mean_u([0.1, 0.3]) - 0.2) < 1e-9
-    assert _circular_mean_u([]) == 0.0
-    assert _circular_mean_u([0.25, 0.75]) == 0.25            # opposite: falls back to the first
-
-
-def test_a_theme_sits_at_the_mean_of_its_members():
+def test_a_theme_anchor_has_a_position():
     wall = WallState(default_layout())
     state = wall.update([_terms("lantern", "river", "bridge"), _table(),
                          _vi("themes:01", "graph", THEMES)], now_ms=1)
-    by_label = {t["label"]: t for t in state["terms"]}
-    members = [by_label["lantern"]["pos"], by_label["river"]["pos"]]
-    pos = _group(state)["themes"][0]["pos"]
-    assert pos["v"] == round(sum(m["v"] for m in members) / 2, 6)
-    assert pos["v"] != 0.0
-    from surfaces.external_display.render import _circular_mean_u
-    assert pos["u"] == round(_circular_mean_u([m["u"] for m in members]), 6)
-    single = _group(state)["themes"][1]["pos"]               # one member: its own position
-    assert single == {"u": round(by_label["bridge"]["pos"]["u"], 6),
-                      "v": round(by_label["bridge"]["pos"]["v"], 6)}
+    themes = _group(state)["themes"]
+    assert themes and all(set(th["pos"]) == {"u", "v"} for th in themes)

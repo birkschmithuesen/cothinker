@@ -20,6 +20,7 @@ the vendor READMEs next to the bundles.
 | `stage/static/workshop/LICENSE-OFL-Archivo.txt` | Archivo font | SIL Open Font License 1.1 | Archivo |
 | `stage/static/workshop/LICENSE-OFL-Limelight.txt` | Limelight font | SIL Open Font License 1.1 | Limelight |
 | `stage/static/workshop/LICENSE-OFL-Unbounded.txt` | Unbounded font | SIL Open Font License 1.1 | Unbounded |
+| `surfaces/design/fonts/LICENSE-OFL-Unbounded.txt` | Unbounded 800 web fonts, the display face for the transition headings (copies of the files in `stage/static/workshop/`); checksums in `surfaces/design/fonts/PROVENANCE.json` | SIL Open Font License 1.1 | https://github.com/googlefonts/unbounded |
 | `surfaces/design/fonts/LICENSE-OFL-Archivo.txt` | Archivo web fonts for the default look (copies of the files in `stage/static/workshop/`); checksums in `surfaces/design/fonts/PROVENANCE.json` | SIL Open Font License 1.1 | https://github.com/Omnibus-Type/Archivo |
 | `surfaces/design/fonts/LICENSE` | Fira Sans / Fira Mono web fonts (mozilla/Fira tag 4.202); source URLs and checksums in `surfaces/design/fonts/PROVENANCE.json` | SIL Open Font License 1.1 | https://github.com/mozilla/Fira |
 

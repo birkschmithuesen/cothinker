@@ -16,6 +16,7 @@ import { loginLineProgress, nearestWallEdgePoint, lerpPoint,
         loginLineStrokeWidthPx, loginLineRetract } from "./login-line.js";
 import { MOTION, prefersReducedMotion } from "./motion-tokens.js";
 import { cssVar } from "./token-colors.js";
+import { isGridFadeMode } from "./room-mode-cues.js";
 import { colorWithAlpha } from "./wall-sky.js";
 
 const REDUCED_MOTION = prefersReducedMotion();
@@ -47,7 +48,7 @@ function gridFadeSeconds(p) {
 const GRID_FADE_S = gridFadeSeconds(params);
 let gridFaded = false;
 function fadeGridOnTimeTravel(mode) {
-  if (gridFaded || !mode || mode.mode !== "transition" || mode.label_key !== "room.timeTravel") return;
+  if (gridFaded || !isGridFadeMode(mode)) return;
   gridFaded = true;
   gridCanvas.style.transition = `opacity ${GRID_FADE_S}s ease`;
   gridCanvas.style.opacity = "0";
@@ -154,10 +155,6 @@ function setFeedbackCircleMode(on) {
   bigRingSeenState = true;
   feedbackCircleMode = on;
   if (LOOK === "markers") drawMarkersLook();
-}
-function enterFeedbackCircleMode() {
-  if (cueAwareRing) return;   // room_cue_index already owns this room's ring state
-  setFeedbackCircleMode(true);
 }
 
 // `u` is the band's own normalised radial coordinate: 0 at the centreline,
@@ -700,17 +697,10 @@ if (!window.FLOOR_DEMO_STATIC) pollRoomLook();
 
 const ROOM_MODE_POLL_MS = 1000;
 
-// Same split as wall.js's own roomModeKey(): label_key is "room.<phase>",
-// this returns just "<phase>" ("timeTravel", "envision", "backPresent", ...).
-function roomModeKey(labelKey) {
-  return typeof labelKey === "string" ? labelKey.split(".")[1] : null;
-}
-
 function applyRoomMode(mode) {
-  const on = !!(mode && mode.mode === "transition");
   fadeGridOnTimeTravel(mode);
-  if (on && roomModeKey(mode.label_key) === "timeTravel") hideGridPastTimeTravel();
-  if (on && roomModeKey(mode.label_key) === "backPresent") enterFeedbackCircleMode();
+  if (isGridFadeMode(mode)) hideGridPastTimeTravel();
+  // the feedback circle follows the feedback_ring milestone (applyWallState)
 }
 
 async function pollRoomMode() {

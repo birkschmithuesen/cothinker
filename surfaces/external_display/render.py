@@ -41,6 +41,7 @@ from typing import Any, Iterable, Mapping, Optional, Sequence
 
 from shared.surface import ViewIntent
 from surfaces.external_display import layout as lay
+from surfaces.external_display import theme_layout
 from surfaces.external_display.layout import Layout
 
 SCHEMA = 1
@@ -61,6 +62,8 @@ ROOM_MODE = "room:mode"
 SPEAK_QUEUE = "queue:room"
 THEMES_PREFIX = "themes:"
 POSTER_PREFIX = "poster:"
+# A seat placeholder (P1 … P5, also "P3s") never reaches the wall as text.
+PLACEHOLDER_RE = re.compile(r"\bP\d+")
 FEEDBACK_PREFIX = "feedback:"
 
 # A poster without its own size: the page only uses the ratio (`posterFitSize`), so these
@@ -108,6 +111,8 @@ def poster_view(nn: str, payload) -> Optional[dict]:
     if not (_positive_int(w) and _positive_int(h)):
         w, h = POSTER_FALLBACK_W, POSTER_FALLBACK_H
     title = p.get("title") if isinstance(p.get("title"), str) else ""
+    if PLACEHOLDER_RE.search(title):
+        title = ""
     return {"src": f"/wall/poster/{nn}?v={version}", "w": w, "h": h, "version": version,
             "title": title}
 
@@ -117,6 +122,8 @@ def _dict(value) -> dict:
 
 
 FEEDBACK_SLUG_RE = re.compile(r"[\W_]+")
+FEEDBACK_LABEL_MAX = 80          # a feedback term's label is cut here, as before
+FEEDBACK_THEME_MIN_TERMS = 3     # no heading for fewer terms, as before
 
 
 def keyword_slug(word: str) -> str:
@@ -246,7 +253,8 @@ def room_mode(intents: Sequence[ViewIntent], layout: Layout,
     """`{"mode", "label_key", "colour"}`: a transition announcement, or plain work. An
     explicit `room:mode` intent wins; without one the layout's cue table says whether the
     current phase is a transition, its colour a literal or a design token. A malformed
-    intent reads as no transition."""
+    intent reads as no transition. `grid_fade` is set at the cue that is the layout's
+    `grid_hidden` milestone."""
     explicit = _intent(intents, ROOM_MODE)
     if explicit is not None:
         payload = explicit.payload
@@ -261,6 +269,8 @@ def room_mode(intents: Sequence[ViewIntent], layout: Layout,
     if cue["phase"] is not None:
         found = _transition(layout.cue_for(cue["phase"]).get("room_mode"), colours)
         if found is not None:
+            if cue["phase"] == layout.milestone("grid_hidden"):
+                found["grid_fade"] = True      # the pages fade the grid at this transition
             return found
     return dict(ROOM_MODE_WORK)
 
@@ -449,15 +459,6 @@ def speak_queue_view(payload) -> Optional[dict]:
                            if i is not None]}
 
 
-def _circular_mean_u(us: Sequence[float]) -> float:
-    """The mean of positions on the wrap-around strip (u in [0, 1))."""
-    x = sum(math.cos(2.0 * math.pi * u) for u in us)
-    y = sum(math.sin(2.0 * math.pi * u) for u in us)
-    if not us or (abs(x) < 1e-12 and abs(y) < 1e-12):
-        return us[0] if us else 0.0
-    return (math.atan2(y, x) / (2.0 * math.pi)) % 1.0
-
-
 def person_pos(group_u: float, i: int, n: int) -> tuple[float, float]:
     """A person's node on a ring around the group's point, evenly spaced among the `n`
     persons shown there; an anchor the page's own overlap pass refines."""
@@ -537,6 +538,7 @@ class WallState:
         self._themes_sig: dict[str, tuple] = {}
         self._themes_version: dict[str, int] = {}
         self._group_themes_now: dict[str, list] = {}
+        self._angles: dict = {}
         self._fb_sig: Optional[str] = None
         self._fb_result: dict = {"terms": {}, "themes": {}}
         self._fb_version = 0
@@ -571,9 +573,11 @@ class WallState:
         return tid
 
     def _free_slot_index(self, nn: str) -> Optional[int]:
+        """The first free own-term slot, skipping those whose spot lies in the poster box
+        (the poster takes that place once the table has one)."""
         slots = self._table_slots.setdefault(nn, {})
         for i in range(lay.GROUP_TERM_CAP):
-            if i not in slots:
+            if i not in slots and not lay.in_poster_box(*lay.slot_offset(i)):
                 return i
         return None
 
@@ -762,11 +766,12 @@ class WallState:
     def _group_themes(self, nn: str, payload) -> dict:
         """`themes`, `theme_contrasts`, `themes_version` of group `nn` from its `themes:<nn>`
         payload. A theme keeps only member terms shown on the wall and is dropped without any;
-        its anchor is the members' mean position."""
+        its anchor and its members are placed by the previous theme layout (theme_layout.py)."""
         p = _dict(payload)
         # shown = holding a slot; a queued (over-cap) term is not on the wall as a node
         shown = {t for t in self._table_terms.get(nn, []) if self.terms[t].slot is not None}
         themes: list[dict] = []
+        orders: dict[str, list[str]] = {}
         for th in p.get("themes") if isinstance(p.get("themes"), list) else []:
             if not isinstance(th, dict) or not isinstance(th.get("id"), str) \
                     or not isinstance(th.get("name"), str) or not th["name"].strip():
@@ -778,11 +783,13 @@ class WallState:
                     ids.append(tid)
             if not ids:
                 continue
-            us = [self.terms[t].pos["u"] for t in ids]
-            vs = [self.terms[t].pos["v"] for t in ids]
-            themes.append({"id": th["id"], "name": th["name"].strip(), "term_ids": ids,
-                           "pos": {"u": round(_circular_mean_u(us), 6),
-                                   "v": round(sum(vs) / len(vs), 6)}})
+            order: list[str] = []
+            for hub in th.get("term_ids") if isinstance(th.get("term_ids"), list) else []:
+                tid = self._wall_id(nn, hub)
+                if tid is not None and tid not in order:
+                    order.append(tid)
+            themes.append({"id": th["id"], "name": th["name"].strip(), "term_ids": ids})
+            orders[th["id"]] = order
         contrasts: list[dict] = []
         for c in p.get("contrasts") if isinstance(p.get("contrasts"), list) else []:
             if not isinstance(c, dict):
@@ -790,6 +797,17 @@ class WallState:
             a, b = self._wall_id(nn, c.get("a")), self._wall_id(nn, c.get("b"))
             if a is not None and b is not None and a != b and a in shown and b in shown:
                 contrasts.append({"a": a, "b": b})
+        if themes:
+            placed = theme_layout.layout_scope(
+                themes, contrasts, orders, half_u=lay.cloud_half_u(), half_v=lay.CLOUD_HALF_V,
+                ref_w=self.layout.reference_w_px, ref_h=self.layout.reference_h_px)
+            gu = (self._angles.get(nn, 0.0) % 360.0) / 360.0
+            for tid, (du, dv) in placed.terms.items():
+                if tid in shown:
+                    self.terms[tid].pos = {"u": round((gu + du) % 1.0, 6), "v": round(lay.GROUP_V + dv, 6)}
+            for th in themes:
+                du, dv = placed.anchors[th["id"]]
+                th["pos"] = {"u": round((gu + du) % 1.0, 6), "v": round(lay.GROUP_V + dv, 6)}
         sig = tuple((th["id"], th["name"], tuple(th["term_ids"])) for th in themes)
         if sig != self._themes_sig.get(nn):
             self._themes_sig[nn] = sig
@@ -801,38 +819,25 @@ class WallState:
 
     def _feedback_wall(self, tables: list[str], angles: dict, feedback_in: dict,
                        posters_in: dict) -> dict:
-        """The closing feedback round's room-wide graph: each table's feedback keywords as
-        terms, a link between the same keyword at two different tables (at most
-        `SIM_EDGES_PER_TERM` per term), the groups' themes carried over by matching words,
-        and every finished table's poster frozen in place. No group and no person node."""
-        entries: list[tuple[str, str, str]] = []
+        """The closing feedback round's room-wide graph: one term per keyword (folded by
+        slug across all tables, naming the lowest table and every table that said it), no
+        links (today's intents carry no cross-table similarity), the groups' themes carried
+        over by matching words, and every finished table's poster frozen in place. No group and no person node."""
+        labels: dict[str, str] = {}
         tables_of: dict[str, set] = {}
         for nn in tables:
             words = _dict(feedback_in.get(nn)).get("keywords")
-            seen: set = set()
             for word in words if isinstance(words, list) else []:
+                if not isinstance(word, str) or PLACEHOLDER_RE.search(word):
+                    continue
                 slug = keyword_slug(word)
-                if not slug or slug in seen:
+                if not slug:
                     continue
-                seen.add(slug)
-                entries.append((nn, slug, word.strip()))
+                labels.setdefault(slug, word.strip()[:FEEDBACK_LABEL_MAX])
                 tables_of.setdefault(slug, set()).add(nn)
-        terms = [{"id": f"f{nn}_{slug}", "label": label, "weight": len(tables_of[slug]),
-                  "table": nn} for nn, slug, label in entries]
-        links: list[dict] = []
-        degree: dict[str, int] = {}
-        cap = lay.SIM_EDGES_PER_TERM
-        for i, (a_nn, a_slug, _a) in enumerate(entries):
-            for b_nn, b_slug, _b in entries[i + 1:]:
-                a, b = f"f{a_nn}_{a_slug}", f"f{b_nn}_{b_slug}"
-                # a_nn == b_nn is a guard: slugs are de-duplicated per table, so it never fires today
-                if a_slug != b_slug or a_nn == b_nn:
-                    continue
-                if degree.get(a, 0) >= cap or degree.get(b, 0) >= cap:
-                    continue
-                links.append({"a": a, "b": b})
-                degree[a], degree[b] = degree.get(a, 0) + 1, degree.get(b, 0) + 1
-        links.sort(key=lambda ln: (ln["a"], ln["b"]))
+        terms = [{"id": f"f_{slug}", "label": labels[slug], "weight": len(tables_of[slug]),
+                  "table": min(tables_of[slug]), "tables": sorted(tables_of[slug])} for slug in labels]
+        links: list[dict] = []      # similarity links need data the intents do not carry (gate G8)
         placed: set = set()
         themes: list[dict] = []
         for nn in tables:
@@ -840,12 +845,12 @@ class WallState:
                 slugs = {keyword_slug(self.terms[t].label) for t in th["term_ids"] if t in self.terms}
                 ids = [t["id"] for t in terms
                        if keyword_slug(t["label"]) in slugs and t["id"] not in placed]
-                if ids:
+                if len(ids) >= FEEDBACK_THEME_MIN_TERMS:
                     placed.update(ids)
                     themes.append({"id": f"fb-{th['id']}", "name": th["name"], "term_ids": ids})
         posters = [dict(view, table=nn) for nn in tables if nn in posters_in
                    for view in [poster_view(nn, posters_in[nn])] if view is not None]
-        group_us = [(angles.get(p["table"], 0.0) % 360.0) / 360.0 for p in posters]
+        group_us = [(angles.get(nn, 0.0) % 360.0) / 360.0 for nn in tables]
         sig = json.dumps([[(t["id"], t["label"], t["weight"]) for t in terms], themes, group_us],
                          sort_keys=True)
         if sig != self._fb_sig:
@@ -974,6 +979,7 @@ class WallState:
                 self._assign_or_queue(nn, tid)
 
         links = self._build_links(tables, table_steps)
+        self._angles = angles
         self._place_terms(tables, roles, seats, angles)
         groups = self._build_groups(tables, angles, homes, table_steps, roles, now_ms, prologue,
                                     speaking, logins, seats, role_finding, feedback_mode,
@@ -989,6 +995,10 @@ class WallState:
             wall_hint = cue["hint"]
         phase_key = room_phase_key(
             table_phase_key(role_finding[nn], sort[nn], prologue[nn], released[nn]) for nn in tables)
+        cue_key = cue["master_timer_phase_key"]
+        if isinstance(cue_key, str) and PHASE_KEY_RANK.get(cue_key, -1) > PHASE_KEY_RANK.get(phase_key, -1):
+            phase_key = cue_key      # the cue table's timer key replaces a lower one; it is not latched, so a later cue without
+            # a timer key falls back to the tables' own key (and the timer's start resets)
         if feedback_mode:
             phase_key = "feedback"
         if phase_key != self._phase_started_key:

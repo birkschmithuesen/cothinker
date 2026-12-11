@@ -75,6 +75,7 @@ def _wall_intents(case: dict, phases: list[str]) -> list[ViewIntent]:
         out.append(_bar(phases, phases[case["cue_index"]]))
     if case["room_started_at"] is not None:
         out.append(_intent("room:start", "status", {"at": case["room_started_at"]}))
+    out += [_intent(e["id"], e["kind"], e["payload"]) for e in case.get("extra_intents", [])]
     return out
 
 
@@ -87,7 +88,8 @@ PHASES = _input("cue_and_room_mode")["phases"]
 
 
 def test_wall_state_from_intents_matches_golden():
-    for name in ("wall_state_start", "wall_state_interview", "wall_state_feedback"):
+    for name in ("wall_state_start", "wall_state_interview", "wall_state_feedback",
+                 "wall_state_goodbye"):
         case = _input(name)
         expected = _expected(name)
         wall = _wall(case)
@@ -162,6 +164,7 @@ def test_cue_and_room_mode_from_phase_bar():
         assert cue["goodbye"] is row["goodbye"]
         assert cue["master_timer_phase_key"] == row["master_timer_phase_key"]
         assert room_mode(intents, layout)["label_key"] == row["room_mode_label"]
+        assert room_mode(intents, layout).get("grid_fade", False) is row["grid_fade"]
         wall = WallState(layout, roles=case["roles"], object_icons=case["object_icons"])
         state = wall.update(intents, now_ms=1)
         assert state["wall_hint"] == row["wall_hint"]
@@ -475,6 +478,16 @@ def test_unrenderable_kind_logged_once():
     assert shown.floor_seats() == {}
 
 
+def test_every_provenance_row_matches_its_file():
+    provenance = tomllib.loads((SURFACE / "PROVENANCE.toml").read_text(encoding="utf-8"))
+    for row in provenance["file"]:
+        path = REPO / row["path"]
+        # mutant killed: a ported file changed without its provenance row
+        assert path.is_file(), row["path"]
+        assert row["sha256"] == hashlib.sha256(path.read_bytes()).hexdigest(), row["path"]
+        assert row["reviewed"] is True and row["note"].strip(), row["path"]
+
+
 def test_static_files_listed_and_clean(tmp_path):
     provenance = tomllib.loads((SURFACE / "PROVENANCE.toml").read_text(encoding="utf-8"))
     rows = {row["path"]: row for row in provenance["file"]
@@ -524,14 +537,14 @@ def test_static_files_listed_and_clean(tmp_path):
     assert words["room"]["crossing"] == "Crossing"
     assert words["wallHint"]["login"] == merged_strings(None)["wallHint"]["login"]
     assert load_layout(example).cue_for("1")["hint"] == "roleFinding"
-    # the example room, as the pages receive it: the strip and front are one wall, so the
-    # front's timer, QR plates and goodbye codes lose the strip's metre
+    # the example room, as the pages receive it: the strip and front are one wall; its
+    # metres span the front segment (wall-metres.js)
     geometry = load_layout(example).page_geometry()
     assert [w["name"] for w in geometry["walls"]][:2] == ["strip", "front"]
     assert geometry["physical"]["front"] == {"segment": "front", "first_segment": "strip",
-                                             "width_m": 8.0, "height_m": 4.0, "shift_m": 1.0}
-    assert geometry["physical"]["back"]["door"] == {"s0": 3.4, "s1": 4.6}
-    assert len(geometry["floor"]["table_positions_m"]) == 6 and geometry["floor"]["depth_m"] == 8.4
+                                             "width_m": 8.0, "height_m": 4.0, "shift_m": 1.12}
+    assert geometry["physical"]["back"]["door"] == {"s0": 3.2, "s1": 4.4}
+    assert len(geometry["floor"]["table_positions_m"]) == 6 and geometry["floor"]["depth_m"] == 8.0
     assert [i["key"] for i in geometry["goodbye_items"]] == ["newsletter", "results"]
     # the launcher can set up every state the design gate lists, and builds one that serves
     from surfaces.external_display import __main__ as launcher
@@ -556,3 +569,155 @@ def test_static_files_listed_and_clean(tmp_path):
 def test_no_demo_scripts_left():
     for name in ("build-wall-demo.py", "render-floor-spot-png.py"):
         assert not (REPO / "scripts" / name).exists()
+
+
+def test_seat_qr_gate_opens_with_the_room_start():
+    shown = ExternalDisplay(None, default_layout())
+    client = TestClient(create_app(shown, token=TOKEN))
+    # mutant killed: the gate served as {} (the floor then never shows a seat QR at cue 0b)
+    assert client.get(f"/wall/seat_qr_gate.json?t={TOKEN}").json() == {"schema": 1, "state": "closed"}
+    shown.start()
+    assert client.get(f"/wall/seat_qr_gate.json?t={TOKEN}").json() == {"schema": 1, "state": "open"}
+    assert client.get(f"/wall/control.json?t={TOKEN}").json() == {}
+    assert client.get(f"/wall/room-look.json?t={TOKEN}").json() == {}
+
+
+def test_router_takes_desk_polls_from_a_display_that_has_them():
+    class _Desk(ExternalDisplay):
+        def control(self):
+            return {"blackout": {"floor": True}}
+
+        def room_look(self):
+            return {"floor": {"grid": 1}}
+    client = TestClient(create_app(_Desk(None, default_layout()), token=TOKEN))
+    # mutant killed: the router hard-codes `dict` for the desk-driven polls
+    assert client.get(f"/wall/control.json?t={TOKEN}").json() == {"blackout": {"floor": True}}
+    assert client.get(f"/wall/room-look.json?t={TOKEN}").json() == {"floor": {"grid": 1}}
+
+
+def test_a_segment_may_state_its_own_pixel_height():
+    data = json.loads(json.dumps(layout_mod._DEFAULT))
+    data["px_per_m"] = 233.3
+    data["walls_m"]["front"]["height"] = 4.29
+    data["walls_px"][0] = ["front", 800, 1000]
+    walls = Layout.from_dict(data).page_geometry()["walls"]
+    # mutant killed: the stated height ignored (1000.857 px from 4.29 m x 233.3)
+    assert walls[0]["height"] == 1000
+    assert walls[1]["height"] == round(4.0 * 233.3, 6)      # no stated height: from the metres
+    data["walls_px"][0] = ["front", 800, "tall"]
+    with pytest.raises(LayoutError):
+        Layout.from_dict(data)
+
+
+def test_the_grid_milestone_transition_carries_the_grid_fade():
+    example = load_layout(load_instance(REPO / "instances" / "example-workshop"))
+    phases = list(example.cues)
+    at = lambda p: room_mode([_bar(phases, p)], example)  # noqa: E731
+    # mutant killed: no flag, so the pages fall back to a label literal the example never uses
+    assert at("2")["grid_fade"] is True and at("2")["label_key"] == "room.crossing"
+    assert "grid_fade" not in at("4") and "grid_fade" not in at("7")
+    explicit = [_bar(phases, "2"), _intent("room:mode", "status",
+                                           {"mode": "transition", "label_key": "room.other"})]
+    assert "grid_fade" not in room_mode(explicit, example)    # a desk mode is not the cue's
+
+
+def test_cue_json_says_goodbye_from_the_goodbye_milestone():
+    from surfaces.external_display.display import cue_payload
+    example = load_layout(load_instance(REPO / "instances" / "example-workshop"))
+    phases = list(example.cues)
+    # mutant killed: the cue's own hint ("feedback") wins at cue 9 (reference render: "Goodbye")
+    assert cue_payload([_bar(phases, "9")], example) == {"index": phases.index("9"), "hint": "goodbye"}
+    assert cue_payload([_bar(phases, "8")], example)["hint"] == "feedback"
+    assert cue_payload([], example) == {}
+    shown = ExternalDisplay(lambda: [_bar(phases, "9")], example)
+    assert shown.cue()["hint"] == "goodbye"
+
+
+def test_slots_in_the_poster_box_stay_free():
+    from surfaces.external_display import layout as lay
+    skipped = [i for i in range(lay.GROUP_TERM_CAP) if lay.in_poster_box(*lay.slot_offset(i))]
+    assert skipped == [2, 7, 15]
+    wall = WallState(default_layout())
+    terms = [{"term": f"word{k}", "persons": [], "mentions": 1} for k in range(14)]
+    state = wall.update([_intent("terms:01", "artefact", {"terms": terms})], now_ms=1)
+    slots = sorted(t["slot"]["i"] for t in state["terms"] if t["slot"])
+    # mutant killed: the first free slot taken (a term drawn on top of the poster)
+    assert not set(slots) & {2, 7, 15}
+    assert slots == [i for i in range(lay.GROUP_TERM_CAP) if i not in (2, 7, 15)][:13]
+    assert sum(1 for t in state["terms"] if t["slot"] is None) == 1    # 13 slots, 14 terms
+
+
+def test_a_poster_title_with_a_person_placeholder_is_dropped():
+    from surfaces.external_display.render import poster_view
+    offer = {"artefact": "a.png", "version": 2, "w": 3, "h": 4}
+    # mutant killed: the title shown as given (a seat placeholder on the wall)
+    assert poster_view("01", {**offer, "title": "P3s workshop"})["title"] == ""
+    assert poster_view("01", {**offer, "title": "With P2 at the river"})["title"] == ""
+    assert poster_view("01", {**offer, "title": "Pier 4"})["title"] == "Pier 4"
+    assert poster_view("01", {**offer, "title": "MP3 player"})["title"] == "MP3 player"
+
+
+def test_the_1b_timer_starts_at_the_go_into_1b():
+    case = _input("wall_state_interview")
+    layout = Layout.from_dict(json.loads(
+        (REPO / "instances/example-workshop/content/external-display/layout.json").read_text("utf-8")))
+    phases = list(layout.cues)
+    tables = {nn: dict(t, role_finding={"active": True, "introduce": False}, sort=False,
+                       prologue=False, released=False) for nn, t in case["tables"].items()}
+    wall = WallState(layout)
+    one = dict(case, tables=tables, cue_index=phases.index("1"))
+    wall.update(_wall_intents(one, phases), now_ms=1000)
+    oneb = dict(one, cue_index=phases.index("1b"))
+    state = wall.update(_wall_intents(oneb, phases), now_ms=181000)
+    # mutant killed: t0 kept at cue 1 (the 6 min count about 3 min low)
+    assert state["phase_key"] == "introduce"
+    assert state["phase_started_at_ms"] == 181000
+    three = dict(one, cue_index=phases.index("3"))
+    later = wall.update(_wall_intents(three, phases), now_ms=500000)
+    assert (later["phase_key"], later["phase_started_at_ms"]) == ("interview", 500000)
+
+
+def test_feedback_wall_folds_keywords_across_tables():
+    layout = default_layout()
+    wall = WallState(layout)
+    long_word = "x" * 90
+    intents = [_bar(PHASES, "8"),
+               _intent("table:01", "status", {"feedback": True}),
+               _intent("table:02", "status", {"feedback": True}),
+               _intent("feedback:01", "status", {"keywords": ["Trust", "time", "P2 said", long_word]}),
+               _intent("feedback:02", "status", {"keywords": ["trust", "space"]}),
+               _intent("poster:01", "artefact", {"artefact": "a.png", "w": 3, "h": 4})]
+    fw = wall.update(intents, now_ms=1)["feedback_wall"]
+    labels = sorted(t["label"] for t in fw["terms"])
+    # mutants killed: one node per table and keyword; placeholder kept; label not cut
+    assert labels == sorted(["Trust", "time", "space", "x" * 80])
+    trust = next(t for t in fw["terms"] if t["label"] == "Trust")
+    assert trust["weight"] == 2
+    assert fw["links"] == []
+
+
+def test_feedback_themes_need_three_terms_and_every_group_leaves_a_gap(monkeypatch):
+    from surfaces.external_display import layout as lay
+    seen = {}
+
+    class _Spy(lay.FeedbackLayout):
+        def layout(self, terms, themes, group_us, prev=None):
+            seen["themes"], seen["group_us"] = themes, group_us
+            return {"terms": {}, "themes": {}}
+    monkeypatch.setattr(lay, "FeedbackLayout", _Spy)
+    wall = WallState(default_layout())
+    words = [{"term": w, "persons": [], "mentions": 1} for w in ("alder", "birch")]
+    before = [_intent("terms:01", "artefact", {"terms": words}),
+              _intent("table:02", "status", {}),
+              _intent("themes:01", "graph", {"themes": [
+                  {"id": "t1", "name": "Trees", "term_ids": ["alder", "birch"]}]})]
+    wall.update(before, now_ms=1)                     # the table's theme round: two terms
+    feedback = [_intent("terms:01", "artefact", {"terms": words}),
+                _intent("table:01", "status", {"feedback": True}),
+                _intent("table:02", "status", {"feedback": True}),
+                _intent("feedback:01", "status", {"keywords": ["alder", "birch"]})]
+    wall.update(feedback, now_ms=2)
+    # mutant killed: gaps only for groups with a poster (none here)
+    assert len(seen["group_us"]) == 2
+    # mutant killed: a heading over two terms (the previous wall needed three)
+    assert seen["themes"] == []

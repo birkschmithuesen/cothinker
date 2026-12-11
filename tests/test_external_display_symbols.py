@@ -58,3 +58,26 @@ def test_example_instance_stays_plain_and_silent():
     client = _client(EXAMPLE, logged)
     assert client.get("/floor/static/icons/icon-object-0.svg").status_code == 404
     assert logged == []
+
+
+def test_the_mic_badge_icon_is_served_without_an_instance_icon_folder():
+    # mutant killed: the wall's and floor's mic badge fetch 404s and draws a broken-image
+    # placeholder (the cue 5 port loss of #382: the original shows a green microphone)
+    for root in (EXAMPLE, FIXTURE):
+        client = _client(root, [])
+        for url in ("/wall/static/icon-mic.svg", "/floor/static/icons/icon-mic.svg"):
+            reply = client.get(url)
+            assert reply.status_code == 200, url
+            assert reply.headers["content-type"] == "image/svg+xml"
+            assert "<svg" in reply.text
+    # the fallback is the mic only: a seat symbol the instance does not ship stays plain
+    assert _client(EXAMPLE, []).get("/floor/static/icons/icon-object-0.svg").status_code == 404
+
+
+def test_an_instance_mic_icon_wins_over_the_shared_one(tmp_path):
+    icons = tmp_path / "content" / "external-display" / "icons"
+    icons.mkdir(parents=True)
+    (icons / "icon-mic.svg").write_text("<svg id='own'/>", encoding="utf-8")
+    shown = ExternalDisplay(None, default_layout())
+    client = TestClient(create_app(shown, token=TOKEN, icons_dir=icons))
+    assert "own" in client.get("/wall/static/icon-mic.svg").text

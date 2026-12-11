@@ -41,6 +41,7 @@ def _fresh_css() -> str:
 def test_faces_cover_the_required_weights():
     seen = {(f["family"], f["weight"]) for f in _faces(_fresh_css())}
     assert seen == {("Archivo", 400), ("Archivo", 500), ("Archivo", 600),
+                    ("Unbounded", 800),
                     ("Fira Sans", 400), ("Fira Sans", 500), ("Fira Sans", 600), ("Fira Sans", 700),
                     ("Fira Mono", 400)}
 

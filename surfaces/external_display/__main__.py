@@ -47,22 +47,46 @@ SHORTS = ["Keeper", "Technician", "Scout"]
 TERMS = {"01": ["lantern", "river", "bridge", "garden"], "02": ["harbour", "lantern", "map"],
          "03": ["spare", "compass"]}
 
-# What the invented tables show at each cue of the workshop: connected, role finding
-# (None | "active" | "done"), the sort and prologue steps, the feedback step, terms.
-CUE_PLAN = {
-    "0": dict(connected=False),
-    "0b": dict(connected=True),
-    "1": dict(connected=True, roles="active"),
-    "1b": dict(connected=True, roles="done"),
-    "2": dict(connected=True, roles="done", sort=True),
-    "3": dict(connected=True, roles="done", sort=True, terms=True),
-    "4": dict(connected=True, roles="done", sort=True, terms=True, speaking=True),
-    "5": dict(connected=True, roles="done", sort=True, terms=True),
-    "6": dict(connected=True, roles="done", sort=True, terms=True),
-    "7": dict(connected=True, roles="done", sort=True, terms=True, prologue=True),
-    "8": dict(connected=True, roles="done", sort=True, terms=True, prologue=True, feedback=True),
-    "9": dict(connected=True, roles="done", sort=True, terms=True, prologue=True, feedback=True),
+# The reference run's checkpoints in run order: a cue, or a cue's sub-state.
+CHECKPOINTS = ("0", "0b-open", "0b-login", "0b", "1", "1b", "1b-speak-P1", "1b-speak-P2",
+               "1b-speak-P3", "1b-speak-P4", "1b-speak-P5", "2", "3", "3-ask", "3-picked",
+               "3-answer", "3-listen", "3-terms", "4", "5", "5-nach-12", "6", "6-fertig", "7",
+               "8", "8-queue", "8-graph", "9")
+
+# What the invented tables show at each checkpoint: (cue, plan). Plan keys: connected; roles
+# (active | introduce | done); mic (allowed | blocked); speaking (None | "all" | {table: person});
+# terms (None = all of the table's words, 0 = none, k = the first k); sort, prologue, feedback;
+# posters and keywords (default True: forward the fixture's poster:* / feedback:*); queue (a
+# queue:room intent); elapsed_s (the display clock runs this far ahead after the first draw).
+_IN = dict(connected=True, roles="done")
+CHECKPOINT_PLAN = {
+    "0": ("0", dict(connected=False)),
+    "0b-open": ("0b", dict(connected=False)),
+    "0b-login": ("0b", dict(connected=True, mic="blocked")),
+    "0b": ("0b", dict(connected=True)),
+    "1": ("1", dict(connected=True, roles="active")),
+    "1b": ("1b", dict(connected=True, roles="introduce")),
+    **{f"1b-speak-P{n}": ("1b", dict(connected=True, roles="introduce", speaking={"01": f"P{n}"}))
+       for n in range(1, 6)},
+    "2": ("2", dict(_IN, terms=0)),
+    "3": ("3", dict(_IN, speaking="all", terms=0)),
+    "3-ask": ("3", dict(_IN, speaking="all", terms=1)),
+    "3-picked": ("3", dict(_IN, speaking="all", terms=1)),
+    "3-answer": ("3", dict(_IN, speaking="all", terms=2)),
+    "3-listen": ("3", dict(_IN, speaking="all", terms=3)),
+    "3-terms": ("3", dict(_IN, speaking="all")),
+    "4": ("4", dict(_IN, speaking="all")),
+    "5": ("5", dict(_IN, sort=True)),
+    "5-nach-12": ("5", dict(_IN, sort=True, elapsed_s=720)),
+    "6": ("6", dict(_IN, sort=True, posters=False)),
+    "6-fertig": ("6", dict(_IN, sort=True)),
+    "7": ("7", dict(_IN, sort=True, prologue=True)),
+    "8": ("8", dict(_IN, sort=True, prologue=True, feedback=True, keywords=False)),
+    "8-queue": ("8", dict(_IN, sort=True, prologue=True, feedback=True, keywords=False, queue=True)),
+    "8-graph": ("8", dict(_IN, sort=True, prologue=True, feedback=True, queue=True)),
+    "9": ("9", dict(_IN, sort=True, prologue=True, feedback=True, queue=True)),
 }
+PAGES = ("wall", "floor", "room")
 VIEWS = ("graph", "timer")
 
 
@@ -74,7 +98,7 @@ def servable_states() -> set[str]:
     """The states of `states.toml` this launcher can set up."""
     setup = _read_states().get("setup", {})
     return {name for name, row in setup.items()
-            if row.get("view") in VIEWS or row.get("cue") in CUE_PLAN}
+            if row.get("view") in VIEWS or row.get("checkpoint") in CHECKPOINT_PLAN}
 
 
 def _status(intent_id: str, payload: dict, kind: str = "status") -> ViewIntent:
@@ -92,23 +116,28 @@ def table_intents(plan: dict) -> list[ViewIntent]:
         out.append(_status(f"seats:{nn}", {
             "connected": list(range(1, count + 1)), "icons": [""] * count,
             "login_at": [1000 * (n + 1) for n in range(count)], "names": names,
-            "mic": ["allowed" if n % 2 == 0 else "blocked" for n in range(count)]}))
-        if plan.get("terms"):
+            "mic": ["blocked" if plan.get("mic") == "blocked" or n % 2 else "allowed"
+                    for n in range(count)]}))
+        k = plan.get("terms")
+        if k != 0:
             out.append(_status(f"terms:{nn}", {"terms": [
                 {"term": term, "persons": [f"P{1 + n % count}"], "mentions": 1 + n}
-                for n, term in enumerate(TERMS[nn])]}, kind="artefact"))
-        finding = None
-        if plan.get("roles") == "active":
-            finding = {"active": True, "introduce": False}
-        elif plan.get("roles") == "done":
-            finding = {"active": False, "introduce": False}
+                for n, term in enumerate(TERMS[nn][:k])]}, kind="artefact"))
+        finding = {"active": {"active": True, "introduce": False},
+                   "introduce": {"active": False, "introduce": True},
+                   "done": {"active": False, "introduce": False}}.get(plan.get("roles"))
+        speaking = plan.get("speaking")
+        speaker = "P1" if speaking == "all" else (speaking or {}).get(nn)
         out.append(_status(f"table:{nn}", {
             "roles": {f"P{n + 1}": r for n, r in enumerate(roles)},
             "login": {"roles": roles, "mic": ["allowed"] * len(roles)} if roles else {},
-            "speaking": "P1" if plan.get("speaking") and nn == "01" else None,
+            "speaking": speaker,
             "sort": bool(plan.get("sort")), "prologue": bool(plan.get("prologue")),
             "released": bool(plan.get("feedback")), "feedback": bool(plan.get("feedback")),
             "role_finding": finding, "logged_in": True}))
+    if plan.get("queue"):
+        out.append(_status("queue:room", {"speaking": {"pid": "01:P1", "name": "Ada"},
+                                          "waiting": [{"pid": "02:P2", "name": "Cleo"}]}, kind="queue"))
     return out
 
 
@@ -163,7 +192,8 @@ def build(state: str, instance, session_dir: Path):
                                            log=lambda line: None), load=load)
     runtime.start()
     scen = None if meeting else scenario_mod.load(instance)
-    shown = display_mod.attach(runtime, instance,
+    offset = [0.0]
+    shown = display_mod.attach(runtime, instance, clock=lambda: time.time() + offset[0],
                                poster_source=scen.poster_bytes if scen is not None else None)
     carrier = next(iter(blocks.values()))
     if meeting:
@@ -171,26 +201,32 @@ def build(state: str, instance, session_dir: Path):
             carrier.ctx.emit(intent)
     else:
         ids = [p.id for p in template.phases]
-        for step in ids[1:ids.index(setup["cue"]) + 1]:
+        cue, plan = CHECKPOINT_PLAN[setup["checkpoint"]]
+        for step in ids[1:ids.index(cue) + 1]:
             runtime.advance(step, "setup")
-        for intent in table_intents(CUE_PLAN[setup["cue"]]):
+        for intent in table_intents(plan):
             carrier.ctx.emit(intent)
+        dropped = (("poster:",) if plan.get("posters") is False else ()) + \
+                  (("feedback:",) if plan.get("keywords") is False else ())
         if scen is not None:
-            for nn, intents in scen.table_intents(ids, setup["cue"]).items():
+            for nn, intents in scen.table_intents(ids, cue).items():
                 for intent in intents:
                     forwarded = room_source.forward(nn, intent)
-                    if forwarded is not None:
+                    if forwarded is not None and not forwarded.id.startswith(dropped):
                         carrier.ctx.emit(forwarded)
-        if setup["cue"] != ids[0]:
+        if cue != ids[0]:
             shown.start()
     runtime.render()
+    if not meeting and plan.get("elapsed_s"):
+        shown.wall_state()                      # the timer's t0 is taken now ...
+        offset[0] = float(plan["elapsed_s"])    # ... and the page sees the room this much later
     return runtime, shown
 
 
 def _parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="python3 -m surfaces.external_display", description=__doc__)
     p.add_argument("--state", required=True, metavar="<state>",
-                   help="a state of states.toml (wall-0 ... floor-9, wall-graph, wall-timer)")
+                   help="a state of states.toml (<wall|floor|room>-<checkpoint>, wall-graph, wall-timer)")
     p.add_argument("--instance", type=Path, help="instance directory (else the environment's)")
     p.add_argument("--icons", type=Path,
                    help="directory of object icons (<name>.svg; else the instance's "

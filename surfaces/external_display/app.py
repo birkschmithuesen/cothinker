@@ -11,8 +11,8 @@ path): `/wall`, `/floor`, `/room`. `/wall?view=timer` and `/wall?view=graph` sho
 timer or graph instead of the workshop wall. Their polls, from the room runtime's intents:
 `/wall/state.json`, `/wall/layout.json`, `/wall/cue.json`, `/wall/room_mode.json`, `/wall/projection.json`,
 `/wall/poster/<nn>` (a table's composed poster PNG, 404 until it exists),
-`/floor/seats.json`, and empty-object stand-ins for the desk-driven `/wall/control.json`,
-`/wall/seat_qr_gate.json`, `/wall/room-look.json`. `POST /wall/start?t=...` is the operator's
+`/floor/seats.json`, `/wall/control.json` and `/wall/room-look.json` (empty unless the display
+provides them) and `/wall/seat_qr_gate.json` (open from the room start). `POST /wall/start?t=...` is the operator's
 start: it becomes a `UserAction` on `room:start`.
 
 Assets (`/wall/static/`, `/floor/static/`, `/room/static/`, no token): the surface's own
@@ -37,6 +37,7 @@ REPO = Path(__file__).resolve().parents[2]
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 VENDOR_DIR = REPO / "stage" / "static" / "vendor"
 FONT_DIR = REPO / "surfaces" / "design" / "fonts"
+MIC_ICON = REPO / "stage" / "static" / "workshop" / "icon-mic.svg"   # the one microphone every instance draws
 
 OWN_ASSET = re.compile(r"^[a-z0-9-]+\.(html|js|css)\Z")
 FONT_ASSET = re.compile(r"^[a-z0-9-]+\.woff2\Z")
@@ -120,13 +121,16 @@ def create_router(display: ExternalDisplay, *, token: str, instance=None,
 
     def icon(name: str) -> Response:
         m = ICON_ASSET.match(name)
-        if m is None or icons_dir is None:
+        if m is None:
             return _not_found()
         # An instance ships `icon-<id>.svg`; the bare `<id>.svg` form is still accepted.
-        for file in (name, f"{m.group(1)}.svg"):
-            if (Path(icons_dir) / file).is_file():
-                return _file(Path(icons_dir) / file, "svg")
-        return _not_found()
+        if icons_dir is not None:
+            for file in (name, f"{m.group(1)}.svg"):
+                if (Path(icons_dir) / file).is_file():
+                    return _file(Path(icons_dir) / file, "svg")
+        # The mic badge is no seat symbol: every instance draws the same microphone, so one
+        # without its own `icon-mic.svg` gets the shared one (else the badge is a broken image).
+        return _file(MIC_ICON, "svg") if m.group(1) == "mic" else _not_found()
 
     @router.get("/wall/static/{name}")
     def wall_static(name: str) -> Response:
@@ -192,10 +196,11 @@ def create_router(display: ExternalDisplay, *, token: str, instance=None,
         "/wall/room_mode.json": display.room_mode,
         "/wall/projection.json": display.projection,
         "/floor/seats.json": display.floor_seats,
-        # Driven from the desk; nothing here writes them, so the pages keep their defaults.
-        "/wall/control.json": dict,
-        "/wall/seat_qr_gate.json": dict,
-        "/wall/room-look.json": dict,
+        # Driven from the desk; a display that knows them answers, else the pages keep
+        # their defaults.
+        "/wall/control.json": getattr(display, "control", dict),
+        "/wall/seat_qr_gate.json": getattr(display, "seat_qr_gate", dict),
+        "/wall/room-look.json": getattr(display, "room_look", dict),
     }
 
     def poll(path: str, produce):

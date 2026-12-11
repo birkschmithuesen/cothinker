@@ -19,6 +19,7 @@ import { formatCountdown, effectiveWallHint, effectiveWorkshopStep,
         wifiQrVisible, inQ0Window, q0WallHint, milestoneReached } from "./wall-hint-timer.js";
 import { paintSky, colorWithAlpha } from "./wall-sky.js";
 import { cssVar } from "./token-colors.js";
+import { isGridFadeMode } from "./room-mode-cues.js";
 import { fitHintElement } from "./wall-hint-fit.js";
 import { loginLineProgress, createLoginLineTracker, lerpPoint, seatFromPersonId, ROLE_COLORS,
         loginLineEligible, loginLineStrokeWidthPx, loginLineRetract } from "./login-line.js";
@@ -369,6 +370,8 @@ function refitHint() {
 // really loaded, so the fit never keeps a fallback-font width.
 if (document.fonts && document.fonts.load) {
   document.fonts.load(`800 45px ${cssVar("--heading-font", "sans-serif")}`).then(() => refitHint(), () => {});
+  // The transition word must not paint in the fallback: load the display face up front.
+  document.fonts.load(`800 45px ${cssVar("--display-font", "sans-serif")}`).catch(() => {});
 }
 
 let liveCueIndex = null, liveCueHint, lastHintSpeaking = false, lastHintFallback = null;
@@ -3157,7 +3160,7 @@ function hexToRgba(hex, alpha) {
 let gridFaded = false;
 function fadeGridOnTimeTravel(mode) {
   if (cueGridAuthority) return;
-  if (gridFaded || !mode || mode.mode !== "transition" || mode.label_key !== "room.timeTravel") return;
+  if (gridFaded || !isGridFadeMode(mode)) return;
   gridFaded = true;
   scheduleGridHideForTimeTravel();
 }
@@ -3182,7 +3185,7 @@ function applyRoomMode(mode) {
     roomModeIconEl = buildRoomModeIconEl();
     roomModeWordEl = document.createElement("p");
     Object.assign(roomModeWordEl.style, { fontSize: "min(16vw, 20vh)",
-      fontFamily: "var(--heading-font)", fontWeight: "800", letterSpacing: "0.02em",
+      fontFamily: "var(--display-font)", fontWeight: "800", letterSpacing: "0.02em",
       lineHeight: "1.1", margin: "0", textTransform: "uppercase" });
     roomModeSentenceEl = document.createElement("p");
     Object.assign(roomModeSentenceEl.style, { fontSize: "min(4vw, 4vh)",
@@ -3212,8 +3215,7 @@ function applyRoomMode(mode) {
     roomModeEl.style.backgroundColor = hexToRgba(mode.colour || BG_COLOR, ROOM_MODE_BACKDROP_ALPHA);
     roomModeWordEl.textContent = roomModeText(mode.label_key);
     roomModeSentenceEl.textContent = roomModeSentence(mode.label_key);
-    const key = roomModeKey(mode.label_key);
-    if (key === "timeTravel") hideGridPastTimeTravel();
+    if (isGridFadeMode(mode)) hideGridPastTimeTravel();
     const iconId = roomModeIconId(mode.label_key);
     const iconPath = iconId && ROOM_MODE_ICON_PATHS[iconId];
     roomModeIconEl.innerHTML = iconPath || "";

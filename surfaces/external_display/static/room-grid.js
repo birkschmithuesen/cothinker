@@ -182,7 +182,7 @@ export function paintWallGrid(ctx, walls, wallsM, pitchM, referenceH, topAlign,
       const y0 = topAlign ? 0 : referenceH - w.height;
       const sScale = w.width / m.width;
       for (const sM of floorGridLinesOnWallM(w.name, pitchM)) {
-        const x = x0 + (sM - (m.shiftM || 0)) * sScale;
+        const x = x0 + sM * sScale;
         ctx.moveTo(x + 0.5, y0);
         ctx.lineTo(x + 0.5, y0 + w.height);
       }

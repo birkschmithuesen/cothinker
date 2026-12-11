@@ -1,26 +1,26 @@
 {
-  "px_per_m": 100.0,
-  "reference_h_px": 400,
+  "px_per_m": 250.0,
+  "reference_h_px": 1050,
   "walls_px": [
     [
       "strip",
-      100
+      280
     ],
     [
       "front",
-      700
+      1640
     ],
     [
       "right",
-      1500
+      3600
     ],
     [
       "back",
-      800
+      1920
     ],
     [
       "left",
-      1400
+      3360
     ]
   ],
   "physical_wall_segments": {
@@ -50,40 +50,40 @@
       ]
     },
     "right": {
-      "width": 15.0,
-      "height": 4.0,
+      "width": 14.4,
+      "height": 4.2,
       "usable": [
         [
           0.0,
-          15.0
+          14.4
         ]
       ]
     },
     "back": {
-      "width": 8.0,
+      "width": 7.68,
       "height": 4.0,
       "usable": [
         [
           0.0,
-          3.4
+          3.2
         ],
         [
-          4.6,
-          8.0
+          4.4,
+          7.68
         ]
       ],
       "door": {
-        "s0": 3.4,
-        "s1": 4.6
+        "s0": 3.2,
+        "s1": 4.4
       }
     },
     "left": {
-      "width": 14.0,
-      "height": 4.0,
+      "width": 13.44,
+      "height": 4.2,
       "usable": [
         [
           0.0,
-          13.5
+          13.0
         ]
       ],
       "stairs": {
@@ -103,11 +103,11 @@
     ],
     "3": [
       "right",
-      8.0
+      9.0
     ],
     "4": [
       "back",
-      6.0
+      5.5
     ],
     "5": [
       "left",
@@ -115,7 +115,7 @@
     ],
     "6": [
       "left",
-      9.0
+      9.5
     ]
   },
   "hint_line": {
@@ -124,7 +124,7 @@
   "group_circle": {
     "radius_m": 0.5,
     "person_disc_radius_m": 0.17,
-    "centre_t_m": 2.2,
+    "centre_t_m": 2.35,
     "seat_angles_deg": [
       -90.0,
       -18.0,
@@ -140,12 +140,12 @@
     ],
     "positions": {
       "front": {
-        "s": 1.5,
-        "t": 1.0
+        "s": 1.75,
+        "t": 1.05
       },
       "back": {
-        "s": 1.0,
-        "t": 1.0
+        "s": 1.75,
+        "t": 1.05
       }
     }
   },
@@ -221,38 +221,38 @@
     "feedback_ring": "7"
   },
   "floor": {
-    "width_m": 15.0,
-    "depth_m": 8.4,
+    "width_m": 14.4,
+    "depth_m": 8.0,
     "table_positions_m": [
       {
         "table": 1,
-        "x_m": 2.5,
-        "y_m": 2.2
+        "x_m": 2.4,
+        "y_m": 2.0
       },
       {
         "table": 2,
-        "x_m": 7.5,
-        "y_m": 2.2
+        "x_m": 7.2,
+        "y_m": 2.0
       },
       {
         "table": 3,
-        "x_m": 12.5,
-        "y_m": 2.2
+        "x_m": 12.0,
+        "y_m": 2.0
       },
       {
         "table": 4,
-        "x_m": 12.5,
-        "y_m": 6.2
+        "x_m": 12.0,
+        "y_m": 6.0
       },
       {
         "table": 5,
-        "x_m": 7.5,
-        "y_m": 6.2
+        "x_m": 7.2,
+        "y_m": 6.0
       },
       {
         "table": 6,
-        "x_m": 2.5,
-        "y_m": 6.2
+        "x_m": 2.4,
+        "y_m": 6.0
       }
     ]
   },

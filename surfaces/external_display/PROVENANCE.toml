@@ -5,15 +5,21 @@
 
 [[file]]
 path = "surfaces/external_display/layout.py"
-sha256 = "39507c3dcc15954c50515b938618e0804cc8c4a3733da1cad3805750c5261257"
+sha256 = "10f66641f1be1389ce7bb2942b4f646490de109213948985924f7d9d38333679"
 reviewed = true
-note = "room geometry, cue table and Room Look limits read from instance content or a generic default; feedback term layout as a class over that geometry; file stores and ring drift left out"
+note = "room geometry, cue table and Room Look limits read from instance content or a generic default; feedback term layout as a class over that geometry; file stores and ring drift left out; optional explicit segment pixel height (#382)"
+
+[[file]]
+path = "surfaces/external_display/theme_layout.py"
+sha256 = "cf405bf3bd76a720c9755eb87d8c5a314274a0233b1d1f0478f18d3eb8c4d081"
+reviewed = true
+note = "ported; the panorama size is a parameter instead of the previous fixed reference size; tuning comments with internal references dropped"
 
 [[file]]
 path = "surfaces/external_display/render.py"
-sha256 = "29bc96acac225de354b411749c52ef41be4a30f0865b1dcdabe5e74b7f013c24"
+sha256 = "c6596c210dd0550f1b327f89e0521cff3387fed59e83b273d6f71074195e1b65"
 reviewed = true
-note = "wall and floor view models computed from view intents instead of run-directory files; no HTTP server, no embedding merge, no themes round; a term without an id is identified by its lowercased, trimmed words where the previous implementation used a hash of them, which only changes the internal key, never what is drawn"
+note = "wall and floor view models computed from view intents instead of run-directory files; no HTTP server, no embedding merge, no themes round; a term without an id is identified by its lowercased, trimmed words where the previous implementation used a hash of them, which only changes the internal key, never what is drawn; grid fade keyed on the cue table; own-term slots in the poster box stay free and group themes are placed by the previous theme layout (#382); a poster title naming a seat placeholder is dropped (#382); the timer key rises to the cue table's key while the cue has one, not latched (#382); feedback wall folds one keyword across tables, labels cut at 80, no heading below three terms, a gap for every group (#382)"
 
 # Static pages and scripts: ported from the previous wall, floor and room pages. Comments that
 # named internal references or the venue were dropped; the venue's words and goodbye links moved
@@ -22,7 +28,7 @@ note = "wall and floor view models computed from view intents instead of run-dir
 
 [[file]]
 path = "surfaces/external_display/static/floor-config.js"
-sha256 = "9c469654ed9bca07dbec6d84a7b017ffbf38bf5613b85afd6d628821950ce72b"
+sha256 = "058a9885d9b879ca5ab36bd94e289133de89bf035dfb01fb1325d7c68231145a"
 reviewed = true
 note = "ported; comments with internal references dropped, instance wording moved to content"
 
@@ -58,9 +64,9 @@ note = "ported; comments with internal references dropped, instance wording move
 
 [[file]]
 path = "surfaces/external_display/static/floor.js"
-sha256 = "ad32dd44f00f9594df017bf37fa241e19bd40180e0668206b9e471bc60e8b01a"
+sha256 = "0570c9818d504a134cfd447d919048997ff674d0ea606cdef47586c1a2e7a8a1"
 reviewed = true
-note = "ported; comments with internal references dropped, instance wording moved to content"
+note = "ported; comments with internal references dropped, instance wording moved to content; grid fade keyed on the cue table; the feedback-circle (`backPresent`) path removed (#382)"
 
 [[file]]
 path = "surfaces/external_display/static/login-line.js"
@@ -117,10 +123,16 @@ reviewed = true
 note = "ported; comments with internal references dropped, instance wording moved to content"
 
 [[file]]
-path = "surfaces/external_display/static/room-grid.js"
-sha256 = "17c6b7d4b16cf90eca15b2ccb68127a20e5c2d4f61eb012f55abfecd37c81916"
+path = "surfaces/external_display/static/room-mode-cues.js"
+sha256 = "8220a7812c86b494dcfadea5bb58747ceaf48cf12ed7c2635e9ca7d6d7509d7b"
 reviewed = true
-note = "ported; comments with internal references dropped, instance wording moved to content"
+note = "which transition fades the grid: the cue table's grid milestone, not an instance label (#382)"
+
+[[file]]
+path = "surfaces/external_display/static/room-grid.js"
+sha256 = "0ebc31c41d356d9fc8361175faecba794cfed97c6389d9750aa898ae775dc760"
+reviewed = true
+note = "ported; comments with internal references dropped, instance wording moved to content; metres span the last segment, no strip shift (#382)"
 
 [[file]]
 path = "surfaces/external_display/static/room-look-apply.js"
@@ -148,9 +160,15 @@ note = "ported; comments with internal references dropped, instance wording move
 
 [[file]]
 path = "surfaces/external_display/static/wall-config.js"
-sha256 = "1fe5c6064560eb27f70464e3269b1b60757433390d53fce2a10f4ae49dfb45f5"
+sha256 = "b2e7da0efb830d7aec2a513278fa8d6e6151d361a6e0d253cd4043fbbefc5e09"
 reviewed = true
-note = "ported; comments with internal references dropped, instance wording moved to content"
+note = "ported; comments with internal references dropped, instance wording moved to content; metres span the last segment, no strip shift (#382)"
+
+[[file]]
+path = "surfaces/external_display/static/wall-metres.js"
+sha256 = "4d4e616696c46c218d93942395e7708ff7a34d02be3f3dedbc1acb2513397de7"
+reviewed = true
+note = "metres onto segment pixels as the previous wall-config.js did by hand: a wall's metres span its last segment; computed from the layout the pages receive"
 
 [[file]]
 path = "surfaces/external_display/static/wall-hint-fit.js"
@@ -190,7 +208,7 @@ note = "ported; comments with internal references dropped, instance wording move
 
 [[file]]
 path = "surfaces/external_display/static/wall-theme.css"
-sha256 = "63d62e04259ccbc194a3bd2bca4e37ce74c76292100b4df6707b28119638c333"
+sha256 = "764d69d57815841f4054d9e26522c1a28c8a5f3c92a09bbb11e58cd04fb8d8a3"
 reviewed = true
 note = "ported; comments with internal references dropped, instance wording moved to content"
 
@@ -214,15 +232,15 @@ note = "ported; comments with internal references dropped, instance wording move
 
 [[file]]
 path = "surfaces/external_display/static/wall.js"
-sha256 = "38a3fd686519cd9e207dab27f8299eb823c8ae6e2b61429b59d6b4e2cf34d82d"
+sha256 = "9b3e9a6ef9169e1fada0199bc8c562b735c4a541c39e87b909ab40608960100a"
 reviewed = true
-note = "ported; comments with internal references dropped, instance wording moved to content"
+note = "ported; comments with internal references dropped, instance wording moved to content; grid fade keyed on the cue table (#382); transition word uses the display-face token"
 
 [[file]]
 path = "surfaces/external_display/static/page-layout.js"
-sha256 = "d8c2f84c30d29736096cdd161d766d9980f75887385f6336af28d488bc6658f0"
+sha256 = "c247e91939b186207184d845b33d556484c84ce98961fd3585aea22add4b689d"
 reviewed = true
-note = "new, not ported: fetches the room's layout from /wall/layout.json once so no page keeps room geometry of its own"
+note = "new, not ported: fetches the room's layout from /wall/layout.json once so no page keeps room geometry of its own; metres span the last segment, no strip shift (#382)"
 
 [[file]]
 path = "surfaces/external_display/static/token-colors.js"
@@ -232,6 +250,6 @@ note = "new; resolves design tokens for canvas and SVG code"
 
 [[file]]
 path = "surfaces/external_display/static/tokens.css"
-sha256 = "3f7325f8befe2591d9db4ec548b1c8e77a97ecb26729733e982b17b2968f2971"
+sha256 = "a3ac1c198d4c4ab3220ca7d6e170679591058d2cc06276f57be1b84bfc81c0fd"
 reviewed = true
 note = "generated by python -m surfaces.design.build --out-dir surfaces/external_display/static"

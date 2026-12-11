@@ -565,6 +565,89 @@ components:
       - name
       title: QueueSeat
       type: object
+    QuotePoster:
+      properties:
+        id:
+          description: The published item id.
+          examples:
+          - quote-c-1765280000000-1
+          title: Id
+          type: string
+        quote:
+          examples:
+          - The lake should stay open for everyone.
+          title: Quote
+          type: string
+        crew:
+          examples:
+          - Blue Herons
+          title: Crew
+          type: string
+        question_id:
+          examples:
+          - q1
+          title: Question Id
+          type: string
+        question:
+          examples:
+          - What should this place keep?
+          title: Question
+          type: string
+        published_at:
+          description: ISO-8601 UTC.
+          examples:
+          - '2026-12-09T10:03:10Z'
+          title: Published At
+          type: string
+      required:
+      - id
+      - quote
+      - crew
+      - question_id
+      - question
+      - published_at
+      title: QuotePoster
+      type: object
+    QuoteWallIntent:
+      description: '`quote_wall:room`: the full quote-wall state, pushed on every
+        change.'
+      properties:
+        station:
+          anyOf:
+          - $ref: '#/components/schemas/StationState'
+          - type: 'null'
+          default: null
+          description: The station; `None` before the host started it.
+        ticker:
+          default: []
+          description: Finals of the current contribution, oldest first.
+          items:
+            $ref: '#/components/schemas/TickerLine'
+          maxItems: 6
+          title: Ticker
+          type: array
+        posters:
+          default: []
+          description: Active quotes, newest first.
+          items:
+            $ref: '#/components/schemas/QuotePoster'
+          maxItems: 50
+          title: Posters
+          type: array
+        kind:
+          const: quote_wall
+          default: quote_wall
+          title: Kind
+          type: string
+        id:
+          default: quote_wall:room
+          description: Identity a user action refers back to.
+          examples:
+          - quote_wall:room
+          title: Id
+          type: string
+      title: QuoteWallIntent
+      type: object
     ScreenIntent:
       description: '`screen:<name>`: the screens block''s view intent (kind `screen`,
         issue
@@ -828,6 +911,166 @@ components:
       - share
       title: ShareRow
       type: object
+    StationPoster:
+      properties:
+        quote:
+          description: The picked verbatim quote.
+          examples:
+          - The lake should stay open for everyone.
+          title: Quote
+          type: string
+        crew:
+          description: The crew name the group typed.
+          examples:
+          - Blue Herons
+          title: Crew
+          type: string
+        question:
+          description: The question the group answered.
+          examples:
+          - What should this place keep?
+          title: Question
+          type: string
+      required:
+      - quote
+      - crew
+      - question
+      title: StationPoster
+      type: object
+    StationQuestion:
+      properties:
+        id:
+          description: The question's id.
+          examples:
+          - q1
+          title: Id
+          type: string
+        text:
+          description: The question as shown.
+          examples:
+          - What should this place keep?
+          title: Text
+          type: string
+      required:
+      - id
+      - text
+      title: StationQuestion
+      type: object
+    StationState:
+      description: The `quote-station` block's `station:state` payload.
+      properties:
+        phase:
+          enum:
+          - choose
+          - name
+          - speak
+          - poster
+          - done
+          examples:
+          - speak
+          title: Phase
+          type: string
+        questions:
+          description: The configured questions, in order.
+          items:
+            $ref: '#/components/schemas/StationQuestion'
+          title: Questions
+          type: array
+        question_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          default: null
+          description: The chosen question; `None` before the choice.
+          examples:
+          - q1
+          title: Question Id
+        crew:
+          default: ''
+          description: The crew name; empty before it is typed.
+          examples:
+          - Blue Herons
+          title: Crew
+          type: string
+        crew_max_chars:
+          default: 24
+          description: Longest accepted crew name.
+          examples:
+          - 24
+          title: Crew Max Chars
+          type: integer
+        contribution_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          default: null
+          description: The current recording's contribution.
+          examples:
+          - c-1765280000000-1
+          title: Contribution Id
+        recording:
+          default: false
+          description: True while the microphone is open.
+          examples:
+          - true
+          title: Recording
+          type: boolean
+        speak_s:
+          default: 180
+          description: Speaking-time limit in seconds.
+          examples:
+          - 180
+          title: Speak S
+          type: integer
+        started_at:
+          anyOf:
+          - type: number
+          - type: 'null'
+          default: null
+          description: Epoch seconds the recording started.
+          examples:
+          - 1765280000.0
+          title: Started At
+        paused:
+          default: false
+          description: True when no new recording may start.
+          examples:
+          - false
+          title: Paused
+          type: boolean
+        paused_reason:
+          anyOf:
+          - enum:
+            - quota
+            - closed
+            type: string
+          - type: 'null'
+          default: null
+          examples:
+          - null
+          title: Paused Reason
+        poster_state:
+          default: none
+          enum:
+          - none
+          - pending
+          - ready
+          - no_quote
+          examples:
+          - ready
+          title: Poster State
+          type: string
+        poster:
+          anyOf:
+          - $ref: '#/components/schemas/StationPoster'
+          - type: 'null'
+          default: null
+          description: The group's poster once ready.
+      required:
+      - phase
+      - questions
+      title: StationState
+      type: object
     StatusIntent:
       properties:
         kind:
@@ -918,6 +1161,25 @@ components:
       - id
       - tasks
       title: TasksIntent
+      type: object
+    TickerLine:
+      properties:
+        text:
+          description: One final line of the current contribution.
+          examples:
+          - We met here every summer as children.
+          title: Text
+          type: string
+        at:
+          description: ISO-8601 UTC time of the line.
+          examples:
+          - '2026-12-09T10:00:05Z'
+          title: At
+          type: string
+      required:
+      - text
+      - at
+      title: TickerLine
       type: object
     TimerIntent:
       properties:
@@ -1216,6 +1478,7 @@ components:
           listen: '#/components/schemas/ListenIntent'
           prompt: '#/components/schemas/PromptIntent'
           queue: '#/components/schemas/QueueIntent'
+          quote_wall: '#/components/schemas/QuoteWallIntent'
           screen: '#/components/schemas/ScreenIntent'
           share: '#/components/schemas/ShareIntent'
           status: '#/components/schemas/StatusIntent'
@@ -1242,3 +1505,4 @@ components:
       - $ref: '#/components/schemas/ListenIntent'
       - $ref: '#/components/schemas/ChatIntent'
       - $ref: '#/components/schemas/ScreenIntent'
+      - $ref: '#/components/schemas/QuoteWallIntent'

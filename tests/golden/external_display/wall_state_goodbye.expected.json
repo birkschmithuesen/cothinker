@@ -1,0 +1,263 @@
+{
+ "feedback_round": true,
+ "feedback_wall": {
+  "active": true,
+  "contrasts": [],
+  "links": [],
+  "posters": [
+   {
+    "h": 4,
+    "src": "/wall/poster/01?v=2",
+    "table": "01",
+    "title": "Lanterns by the river",
+    "version": 2,
+    "w": 3
+   }
+  ],
+  "terms": [
+   {
+    "id": "f_light",
+    "label": "light",
+    "pos": {
+     "u": 0.441111,
+     "v": 0.55
+    },
+    "table": "01",
+    "tables": [
+     "01"
+    ],
+    "weight": 1
+   },
+   {
+    "id": "f_river",
+    "label": "river",
+    "pos": {
+     "u": 0.624444,
+     "v": 0.55
+    },
+    "table": "01",
+    "tables": [
+     "01"
+    ],
+    "weight": 1
+   },
+   {
+    "id": "f_bridge",
+    "label": "bridge",
+    "pos": {
+     "u": 0.807778,
+     "v": 0.55
+    },
+    "table": "01",
+    "tables": [
+     "01"
+    ],
+    "weight": 1
+   }
+  ],
+  "themes": [],
+  "version": 1
+ },
+ "goodbye": true,
+ "grid_hidden_for_time_travel": true,
+ "groups": [
+  {
+   "angle_deg": 40.0,
+   "home_deg": 40.0,
+   "login_line": false,
+   "over_cap": 0,
+   "pos": {
+    "u": 0.111111,
+    "v": 0.5
+   },
+   "quote": false,
+   "seats": [
+    {
+     "u": 0.111111,
+     "v": 0.425
+    },
+    {
+     "u": 0.121678,
+     "v": 0.511373
+    },
+    {
+     "u": 0.117642,
+     "v": 0.651127
+    },
+    {
+     "u": 0.10458,
+     "v": 0.651127
+    },
+    {
+     "u": 0.100544,
+     "v": 0.511373
+    }
+   ],
+   "step": "prologue",
+   "table": "01",
+   "term_ids": [
+    "w0001",
+    "w0002"
+   ],
+   "terms": [
+    "Lantern",
+    "River"
+   ]
+  },
+  {
+   "angle_deg": 96.0,
+   "home_deg": 96.0,
+   "login_line": false,
+   "over_cap": 0,
+   "pos": {
+    "u": 0.266667,
+    "v": 0.5
+   },
+   "quote": false,
+   "seats": [
+    {
+     "u": 0.266667,
+     "v": 0.425
+    },
+    {
+     "u": 0.277234,
+     "v": 0.511373
+    },
+    {
+     "u": 0.273198,
+     "v": 0.651127
+    },
+    {
+     "u": 0.260136,
+     "v": 0.651127
+    },
+    {
+     "u": 0.256099,
+     "v": 0.511373
+    }
+   ],
+   "step": "prologue",
+   "table": "02",
+   "term_ids": [
+    "w0003"
+   ],
+   "terms": [
+    "Harbour"
+   ]
+  }
+ ],
+ "links": [],
+ "master_timer_phase_key": null,
+ "phase_key": "feedback",
+ "phase_started_at_ms": 1700000100000,
+ "room_cue_index": 11,
+ "room_started_at": 1700000000000,
+ "room_state": "running",
+ "terms": [
+  {
+   "added_at": 1700000100000,
+   "hub_ids": {
+    "01": "a-01"
+   },
+   "id": "w0001",
+   "label": "Lantern",
+   "lane": null,
+   "person": "P1",
+   "persons": [
+    "P1"
+   ],
+   "pos": {
+    "u": 0.111111,
+    "v": 0.4665
+   },
+   "shared_at": null,
+   "slot": {
+    "i": 0,
+    "table": "01"
+   },
+   "surfaces": [
+    "Lantern"
+   ],
+   "tables": {
+    "01": 1
+   },
+   "weight": 1
+  },
+  {
+   "added_at": 1700000100000,
+   "hub_ids": {
+    "01": "a-02"
+   },
+   "id": "w0002",
+   "label": "River",
+   "lane": null,
+   "person": "P1",
+   "persons": [
+    "P1"
+   ],
+   "pos": {
+    "u": 0.111111,
+    "v": 0.7635
+   },
+   "shared_at": null,
+   "slot": {
+    "i": 1,
+    "table": "01"
+   },
+   "surfaces": [
+    "River"
+   ],
+   "tables": {
+    "01": 1
+   },
+   "weight": 1
+  },
+  {
+   "added_at": 1700000100000,
+   "hub_ids": {
+    "02": "b-01"
+   },
+   "id": "w0003",
+   "label": "Harbour",
+   "lane": null,
+   "person": "P1",
+   "persons": [
+    "P1"
+   ],
+   "pos": {
+    "u": 0.277778,
+    "v": 0.5
+   },
+   "shared_at": null,
+   "slot": {
+    "i": 0,
+    "table": "02"
+   },
+   "surfaces": [
+    "Harbour"
+   ],
+   "tables": {
+    "02": 1
+   },
+   "weight": 1
+  }
+ ],
+ "timer": [
+  {
+   "pos": {
+    "u": 0.033333,
+    "v": 0.25
+   },
+   "wall": "front"
+  },
+  {
+   "pos": {
+    "u": 0.533333,
+    "v": 0.25
+   },
+   "wall": "back"
+  }
+ ],
+ "wall_hint": "feedback",
+ "workshop_step": 3
+}

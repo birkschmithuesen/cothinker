@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="display">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Curation</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="curation.css">
+  <script type="module" src="curation.js"></script>
+</head>
+<body>
+  <header><h1 id="title"></h1><p id="status" role="status"></p></header>
+  <form id="login">
+    <label for="password" id="password-label"></label>
+    <input id="password" type="password" autocomplete="current-password">
+    <button id="login-button" type="submit"></button>
+    <p id="login-error" role="alert" hidden></p>
+  </form>
+  <ol id="list" hidden></ol>
+</body>
+</html>

@@ -4,13 +4,20 @@
 // "dropped <kind>" (ADR 0006).
 import { createSwitcher } from "./switcher.js";
 import * as views from "./views.js";
+import { createQuoteWall } from "./quote-wall.js";
 
-const api = new URLSearchParams(location.search).get("api") || "/";
+const params = new URLSearchParams(location.search);
+const api = params.get("api") || "/";
+// Layout (issue #380): `meeting` (default, unchanged) or `quote-wall`.
+const layout = params.get("layout") === "quote-wall" ? "quote-wall" : "meeting";
+document.documentElement.dataset.layout = layout;
 const VIEW_KEYS = ["live", "topics", "results", "queue", "share", "memory"];
 const HANDLED = new Set([
   "timer", "status", "transcript:recent", "tasks", "queue", "share", "knowledge", "voice",
   "transcript_partial",
 ]);
+const quoteWall = layout === "quote-wall" ? createQuoteWall({ rotateS: Number(params.get("rotate_s")) || 10 }) : null;
+if (quoteWall) HANDLED.add("quote_wall");
 
 // Mirrors CALL_ANSWER_VISIBLE_S in gateway/call_lane.py:161; hardcoded (not
 // imported) because the browser surface never pulls in gateway code.
@@ -69,6 +76,7 @@ function renderAll() {
   views.renderResults(snapshot);
   views.renderShare(snapshot.share);
   views.renderMemory(snapshot.knowledge);
+  if (quoteWall) quoteWall.render(snapshot.quote_wall || null);
 }
 
 function trigger(before, after) {
@@ -129,6 +137,8 @@ function onIntent(intent) {
     const isNew = !snapshot.knowledge || snapshot.knowledge.topic_id !== intent.topic_id;
     snapshot.knowledge = { topic_id: intent.topic_id, query: intent.query, hits: intent.hits };
     if (isNew && intent.hits.length) switcher.auto("memory");
+  } else if (intent.kind === "quote_wall") {
+    snapshot.quote_wall = { station: intent.station, ticker: intent.ticker, posters: intent.posters };
   } else if (intent.kind === "voice") {
     snapshot.voice = { speaking: intent.speaking, since: intent.since, recent: intent.recent };
     // Mark "Speaking now" as just confirmed, even when the name is unchanged
@@ -188,5 +198,6 @@ setInterval(() => {
   views.renderAgenda(snapshot.agenda, remainingS());
   views.renderSpeaker(snapshot.voice);
   views.showView(switcher.current(), switcher.mode(), switcher.remainingMs());
+  if (quoteWall) quoteWall.rotate();
 }, 1000);
 refresh();

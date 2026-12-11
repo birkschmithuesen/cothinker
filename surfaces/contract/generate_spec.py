@@ -19,11 +19,12 @@ import yaml
 from pydantic.json_schema import models_json_schema
 
 from surfaces.contract.app import create_app
-from surfaces.contract.models import ViewIntent, WallStateSnapshot
+from surfaces.contract.models import UserAction, ViewIntent, WallStateSnapshot
 
 HERE = Path(__file__).resolve().parent
 OPENAPI_PATH = HERE / "openapi.json"
 ASYNCAPI_PATH = HERE / "asyncapi.yaml"
+QUOTE_WALL_OPENAPI_PATH = HERE / "quote-wall.openapi.json"
 
 ASYNCAPI_VERSION = "3.0.0"
 CONTRACT_VERSION = "0.1.0"
@@ -98,6 +99,51 @@ def generate_asyncapi() -> dict:
     }
 
 
+def generate_quote_wall_openapi() -> dict:
+    """The quote wall's routes (issue #380) in one document. Built from the
+    real routers over do-nothing stand-ins; `/station/actions` is declared
+    here with the host's exact signature because surfaces may not import the
+    host (`gateway/quote_wall_host.py`)."""
+    from fastapi import FastAPI
+
+    from surfaces.quote_wall.curation import create_curation_router
+    from surfaces.quote_wall.feed import create_feed_router
+    from surfaces.quote_wall.upload import create_upload_router
+
+    class _NoSink:
+        def known(self, cid):
+            return False
+
+        def put_chunk(self, cid, seq, pcm):
+            return False
+
+        def complete(self, cid, count):
+            return []
+
+    doc = FastAPI(
+        title="CoThinker quote wall",
+        version=CONTRACT_VERSION,
+        description="Station, upload, curation and feed routes of the quote wall host (issue #380). "
+        "Live audio: WebSocket `/station/audio?contribution=<id>`, each binary message a 4-byte "
+        "big-endian chunk number followed by at most 32000 bytes of s16le mono 16 kHz PCM; the "
+        "server answers `{\"type\": \"ack\", \"seq\": n}`. State and push: `/snapshot` and `/events` "
+        "of `openapi.json` / `asyncapi.yaml` (field `quote_wall`, intent kind `quote_wall`).")
+
+    @doc.post("/station/actions", status_code=202, tags=["station"],
+              responses={409: {"description": "paused: speaking-time budget used up, or the instance closed"},
+                         422: {"description": "not a station action"}})
+    def station_actions(action: UserAction) -> dict:
+        """A station tap: `ChooseAction` (`station:question`), `EditAction` (`station:crew`),
+        `TapAction` (`station:record` with `{"op": "start"|"stop"}`, `station:next`)."""
+        return {"accepted": True}
+
+    doc.include_router(create_upload_router(_NoSink()))
+    doc.include_router(create_curation_router(list_items=list, set_active=lambda item_id, active: None,
+                                              password=None))
+    doc.include_router(create_feed_router(None), prefix="/feed")
+    return copy.deepcopy(doc.openapi())
+
+
 def _write(path: Path, text: str) -> None:
     path.write_text(text, encoding="utf-8")
 
@@ -105,6 +151,7 @@ def _write(path: Path, text: str) -> None:
 def write_specs() -> None:
     _write(OPENAPI_PATH, json.dumps(generate_openapi(), indent=2, sort_keys=True) + "\n")
     _write(ASYNCAPI_PATH, yaml.safe_dump(generate_asyncapi(), sort_keys=False))
+    _write(QUOTE_WALL_OPENAPI_PATH, json.dumps(generate_quote_wall_openapi(), indent=2, sort_keys=True) + "\n")
 
 
 def check_specs() -> list[str]:
@@ -116,6 +163,10 @@ def check_specs() -> list[str]:
     expected_asyncapi = yaml.safe_dump(generate_asyncapi(), sort_keys=False)
     if not ASYNCAPI_PATH.exists() or ASYNCAPI_PATH.read_text(encoding="utf-8") != expected_asyncapi:
         drifted.append("asyncapi.yaml")
+    expected_quote_wall = json.dumps(generate_quote_wall_openapi(), indent=2, sort_keys=True) + "\n"
+    if (not QUOTE_WALL_OPENAPI_PATH.exists()
+            or QUOTE_WALL_OPENAPI_PATH.read_text(encoding="utf-8") != expected_quote_wall):
+        drifted.append("quote-wall.openapi.json")
     return drifted
 
 
