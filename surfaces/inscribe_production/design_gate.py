@@ -48,6 +48,21 @@ GROUP_TABS = ("chat", "workbench", "script", "cothinker", "listening")
 TAB_BUTTON = {"workbench": "stand", "script": "textbuch", "cothinker": "buehne"}
 CHROMIUM_ARGS = ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"]
 INTERVIEW_PHASE = "interviews"
+#: the group page's chat after the phase-complete offer (ADR 0035, `[chat]` of
+#: states.toml); `group-<phase>-chat-<step>` for each phase that offers a next stage
+CHAT_STEPS = ("phase-complete", "after-continue", "after-change-something-first",
+              "renewed-after-a-change")
+CHAT_TABS = tuple(f"chat-{step}" for step in CHAT_STEPS)
+#: what a group changes after declining the offer, per phase (fixture data in, out)
+CHANGES = {
+    "terms": lambda d: {**d, "terms": [*d["terms"], "tide"]},
+    "questions": lambda d: {**d, "questions": [*d["questions"], "Who closes the gate?"],
+                            "question_terms": None},
+    "interviews": lambda d: {**d, "interviews": [*d["interviews"], {
+        "id": "iv-3", "name": "Interview 3", "summary": "A third voice talked about the quay at dawn.",
+        "findings": [{"topic": "dawn", "short": "dawn", "quote": "the quay wakes before we do"}]}]},
+    "frame": lambda d: {**d, "piece": {**d["piece"], "frame": {**d["piece"]["frame"], "place": "a quay, east side"}}},
+}
 SETTLE_MS = 15000
 
 
@@ -108,6 +123,8 @@ class Gate:
         self.groups: dict = {}
         self.data: dict = {}
         self._listening = False
+        self.host = None
+        self._chats = 0
 
     def __enter__(self) -> "Gate":
         from shared import instance as shared_instance
@@ -123,6 +140,7 @@ class Gate:
                            tool_url="http://127.0.0.1:9", log=lambda m: None,
                            operator_token=OPERATOR_TOKEN,
                            load=fixture.fixture_loader(), llm_for=lambda package: llm)
+        self.host = host
         self.groups = {
             "group-a": host.start_group("group-a", TOKEN, language="en"),
             "group-b": host.start_group("group-b", TOKEN_B, language="en"),
@@ -164,6 +182,41 @@ class Gate:
             headers={"Content-Type": "application/json"})
         with urllib.request.urlopen(request, timeout=5):
             pass
+
+    def _get(self, token: str, route: str) -> dict:
+        with urllib.request.urlopen(f"{self.base}/g/{token}/{route}", timeout=5) as response:
+            return json.loads(response.read())
+
+    def _chat_at(self, phase: str, step: str) -> str:
+        """A fresh group brought through `step` of the chat (see CHAT_STEPS);
+        its link token. A fresh group, because the offer depends on what the
+        group had when the phase began: the earlier phases' material is on the
+        board and the page has been read once before the phase's own is added."""
+        from . import fixture
+        self._chats += 1
+        token = f"{TOKEN}-chat-{self._chats}"
+        group = self.host.start_group(f"gate-chat-{self._chats}", token, language="en")
+        ids = [p.id for p in group.runtime.cfg.template.phases]
+        data = self.data["group-a"]
+        index = ids.index(phase)
+        if index:
+            fixture.seed(group, ids[index - 1], data)
+            self._goto_phase(token, phase)
+        self._get(token, "chat/state")                      # the phase begins here
+        fixture.seed(group, phase, data)
+        if step == "phase-complete":
+            return token
+        offer = next((m for m in self._get(token, "chat/state")["nachrichten"]
+                      if any(d.startswith("phase:") for _, d in m["knoepfe"])), None)
+        if offer is None:
+            raise RuntimeError(f"{phase}-{step}: the group has no phase-complete offer")
+        kind = "phase" if step == "after-continue" else "stay"
+        data_value = next(d for _, d in offer["knoepfe"] if d.startswith(f"{kind}:"))
+        self._post(token, "chat/button", {"message_id": offer["id"], "data": data_value})
+        if step == "renewed-after-a-change":
+            fixture.seed(group, phase, CHANGES[phase](data))
+            self._get(token, "chat/state")
+        return token
 
     def _goto_phase(self, token: str, phase: str) -> None:
         # The phase handler closes an interview a previous state left open.
@@ -223,6 +276,11 @@ class Gate:
             self._at("group-a", TOKEN, phase)
             self._at("group-b", TOKEN_B, ids[(ids.index(phase) + 1) % len(ids)])
             page.goto(self.monitor_url)
+            return page
+        if tab in CHAT_TABS:
+            token = self._chat_at(phase, tab[len("chat-"):])
+            page.goto(f"{self.base}/g/{token}/")
+            page.wait_for_selector(".blase", timeout=SETTLE_MS)
             return page
         self._at("group-a", TOKEN, phase)
         page.goto(self.group_url)

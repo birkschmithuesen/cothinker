@@ -117,7 +117,11 @@ def test_states_toml_declares_every_phase_state():
     expected |= {"group-interviews-paused"}
     expected |= {f"dashboard-{phase}" for phase in phases}
     expected |= {"dashboard-ticker"}
-    assert len(expected) == 42
+    # the chat after the phase-complete offer, for the phases that offer a stage
+    expected |= {f"group-{phase}-chat-{step}" for phase in ("terms", "questions", "interviews", "frame")
+                 for step in ("phase-complete", "after-continue",
+                              "after-change-something-first", "renewed-after-a-change")}
+    assert len(expected) == 58
     declared = reference_diff.load_states(SURFACE / "states.toml")
     assert declared == expected
 
