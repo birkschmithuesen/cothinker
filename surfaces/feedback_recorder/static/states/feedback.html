@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feedback</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../feedback.css">
+</head>
+<body data-info="Table 01 · Seat 1" data-speak="Speak" data-done="Done" data-saved="Saved ({n})" data-retry="Retry upload" data-uploading="Uploading…" data-saved-ok="Saved." data-upload-failed="Upload failed – kept on this phone, tap Retry." data-recording="Recording…" data-mic-denied="Microphone access denied." data-unsupported="Recording is not supported on this device.">
+  <p id="info">Table 01 · Seat 1</p>
+  <button id="speak">Speak</button>
+  <button id="done" hidden>Done</button>
+  <p id="status"></p>
+  <p id="saved">Saved (0)</p>
+  <button id="retry" hidden>Retry upload</button>
+  <video id="wake-video" muted loop playsinline></video>
+  <script src="../feedback.js"></script>
+</body>
+</html>

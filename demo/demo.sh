@@ -6,7 +6,8 @@
 #   demo/demo.sh stop   [--all]   --all also takes the Jitsi containers down
 #
 # Non-secret settings come from ${DEMO_ENV:-$HOME/.config/cothinker-demo/demo.env}
-# (KEY=value lines): DEMO_HOME, JITSI_DIR, optional DEMO_REPO, DEMO_UNITS.
+# (KEY=value lines): DEMO_HOME, JITSI_DIR, optional DEMO_REPO, DEMO_UNITS,
+# DEMO_UNIT_PREFIX, DEMO_PORTS, DEMO_STT_PORT, DEMO_CDP_PORT (demo/README.md).
 # Secrets stay in secrets.env and are only read by the units (and, for
 # minting the bot's join URL, by this script). Nothing secret is printed.
 set -uo pipefail
@@ -46,16 +47,28 @@ DEMO_REPO=${DEMO_REPO:-$DEMO_HOME/repo}
 # Directory that holds this demo/ kit (may differ from the runtime checkout).
 DEMO_KIT=${DEMO_KIT:-$DEMO_REPO}
 DEMO_UNITS=${DEMO_UNITS:-"session stage stt chrome tap consumer contract"}
+# Unit-name prefix and run-dir name: a second instance on the same host sets
+# its own (and installs its own unit files) instead of patching this script.
+DEMO_UNIT_PREFIX=${DEMO_UNIT_PREFIX:-cothinker-demo}
 JITSI_WEB=${JITSI_WEB:-http://127.0.0.1:8000/}
-RUN_DIR=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/cothinker-demo
+RUN_DIR=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/${DEMO_UNIT_PREFIX}
 LOG_DIR=$DEMO_HOME/logs
+# The ports `status` lists and `stop` checks for leftovers.
 # 8092 is the contract unit (DEMO_UNITS, stopped with the rest); 8093 is
 # contract-fixtures, which runs always and is never started/stopped here --
-# it must stay out of PORT_RE or `stop` would wrongly flag it as leaking.
-PORT_RE=':(5051|5053|8020|8091|8092|9223)\b'
+# it must stay out of DEMO_PORTS or `stop` would wrongly flag it as leaking.
+DEMO_PORTS=${DEMO_PORTS:-"5051 5053 8020 8091 8092 9223"}
+DEMO_STT_PORT=${DEMO_STT_PORT:-5051}
+DEMO_CDP_PORT=${DEMO_CDP_PORT:-9223}
+port_re() { # "5051 5053" -> ':(5051|5053)\b' (extra spaces are harmless)
+  local p re=""
+  for p in $1; do re="${re:+$re|}$p"; done
+  printf ':(%s)\\b' "$re"
+}
+PORT_RE=$(port_re "$DEMO_PORTS")
 
 fail=0
-unit() { echo "cothinker-demo-$1.service"; }
+unit() { echo "${DEMO_UNIT_PREFIX}-$1.service"; }
 sc() { systemctl --user "$@"; }
 
 wait_for() { # <seconds> <description> <command...>
@@ -71,8 +84,8 @@ wait_for() { # <seconds> <description> <command...>
 }
 
 web_up() { curl -sf -o /dev/null "$JITSI_WEB"; }
-stt_up() { curl -sf -o /dev/null http://127.0.0.1:5051/status; }
-cdp_up() { curl -sf -o /dev/null http://127.0.0.1:9223/json/version; }
+stt_up() { curl -sf -o /dev/null "http://127.0.0.1:$DEMO_STT_PORT/status"; }
+cdp_up() { curl -sf -o /dev/null "http://127.0.0.1:$DEMO_CDP_PORT/json/version"; }
 unit_active() { sc is-active --quiet "$(unit "$1")"; }
 tap_alive() { # active now, and still active after a short settle time
   unit_active tap && sleep 3 && unit_active tap

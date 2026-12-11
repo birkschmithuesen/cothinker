@@ -20,7 +20,9 @@ makes `knowledge_link` a no-op.
 
 The block tracks one released record per table (`{table: released}`),
 keyed by the `table` field the operator's action payload carries,
-alongside `version`/`quote`/`prologue`. Each action only touches the
+alongside `version`/`quote`/`prologue`/`language`/`graph` (record v2,
+ADR 0034). An invalid accept (malformed prologue or table) publishes nothing and
+a second accept for a table replaces its record. Each action only touches the
 table it names -- withdrawing one table's result never affects another
 table's. Every table gets its own `ViewIntent` (`id=f"release:{table}"`,
 the same convention `blocks.poster` uses for `id=f"poster:{table}"`), so
@@ -70,7 +72,10 @@ class ReleaseBlock:
             released = build_release(
                 version=payload.get("version"), quote=payload.get("quote"),
                 prologue=payload.get("prologue"), table=table,
-                poster=payload.get("poster"), at_ms=at_ms)
+                poster=payload.get("poster"), at_ms=at_ms,
+                language=payload.get("language"), graph=payload.get("graph"))
+            if released is None:
+                return ()
         elif kind == "reject" and table in self._released:
             released = build_withdrawal(self._released[table], at_ms)
         else:

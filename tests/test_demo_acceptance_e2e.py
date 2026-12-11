@@ -438,3 +438,46 @@ def test_e2e_accepts_preflight_report_flag():
         ["--base-url", "u", "--token-file", "t", "--out", "o",
          "--preflight-report", "p.json"])
     assert args.preflight_report == "p.json"
+
+
+# --------------------------------------------------------------------------
+# Preflight rows of the surface contract name routes the app really serves
+# --------------------------------------------------------------------------
+
+
+def test_fixture_preflight_row_probes_the_snapshot_endpoint():
+    assert e2e.DEFAULT_ROUTES["fixtures"] == "/api-fixtures/snapshot"
+
+
+@pytest.mark.parametrize("name,mount", [("contract snapshot", "/api"),
+                                        ("fixtures", "/api-fixtures")])
+def test_contract_preflight_rows_hit_a_route_of_the_contract_app(name, mount):
+    """The front proxy strips the mount (`/api`, `/api-fixtures`) and passes
+    the rest to the contract app; that rest must be a route the app serves,
+    or the row fails on every deployment regardless of the token gate."""
+    from fastapi.testclient import TestClient
+
+    from surfaces.contract.__main__ import build_app
+
+    path = e2e.DEFAULT_ROUTES[name]
+    assert path.startswith(mount + "/")
+    with TestClient(build_app("meeting")) as client:
+        assert client.get(path[len(mount):] + "?t=token").status_code == 200
+
+
+# --------------------------------------------------------------------------
+# The spoken wake line
+# --------------------------------------------------------------------------
+
+
+def test_wake_line_greets_with_hallo_not_hey():
+    """A synthesised "Hey" comes back from the recogniser as "High", which
+    is no wake phrase; "Hallo" is heard as itself."""
+    assert e2e.WAKE_LINE == "Hallo Robo, fass bitte kurz zusammen."
+
+
+def test_wake_line_is_a_wake_phrase_the_pipeline_accepts():
+    from shared.wake_word import WAKE_PHRASE_RE, strip_wake
+
+    assert WAKE_PHRASE_RE.search(e2e.WAKE_LINE)
+    assert strip_wake(e2e.WAKE_LINE).startswith("fass bitte kurz zusammen")

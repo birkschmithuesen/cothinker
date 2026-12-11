@@ -169,3 +169,6 @@ text = "Who do you thank?"
 [[blocks.interview-round.questions.sets.questions]]
 id = "e4"
 text = "What do you plan for tomorrow?"
+
+[blocks.release]
+target = "guest-view"

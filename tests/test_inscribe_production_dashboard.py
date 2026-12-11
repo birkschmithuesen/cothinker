@@ -95,7 +95,7 @@ def test_monitor_shows_one_card_per_group_in_id_order(tmp_path):
 
 def test_monitor_without_groups(tmp_path):
     body = TestClient(dashboard.create_app(_host(tmp_path))).get(f"/dashboard/{OPERATOR_TOKEN}").text
-    assert "No group has started yet." in body
+    assert "No group has written yet." in body
 
 
 def test_monitor_reads_room_intents_never_acts(tmp_path, monkeypatch):
@@ -112,7 +112,7 @@ def test_monitor_shows_as_of_from_the_clock(tmp_path):
     host = _host(tmp_path)
     fixed = time.mktime((2026, 12, 7, 14, 5, 0, 0, 0, -1))
     body = TestClient(dashboard.create_app(host, clock=lambda: fixed)).get(f"/dashboard/{OPERATOR_TOKEN}").text
-    assert "As of 14:05" in body
+    assert "As of 2026-12-07 14:05" in body
 
 
 def test_ticker_is_newest_first_and_operator_only(tmp_path):
@@ -126,7 +126,7 @@ def test_ticker_is_newest_first_and_operator_only(tmp_path):
     body = TestClient(dashboard.create_app(host)).get(f"/dashboard/{OPERATOR_TOKEN}/ticker").text
     assert "Director's ticker" in body and "not for the operator" not in body
     assert "private to a person" not in body
-    assert '<article class="ticker-new">' in body and body.count('<details class="ticker-old">') == 1
+    assert '<article class="ticker-new">' in body and body.count('<details class="ticker-old"') == 1
     assert body.index("second note") < body.index("first note")
 
 
@@ -144,26 +144,32 @@ def test_monitor_page_has_no_colour_literal_and_inlines_the_tokens(tmp_path):
     assert "--ct-accent" in style and "var(--ct-" in style
     authored = style.split("/* monitor.css */", 1)[1]
     assert not re.search(r"#[0-9a-fA-F]{3,8}\b", authored)
+    assert "letter-spacing" not in authored
     assert 'data-reload-ms="10000"' in body
 
 
 def test_translated_operator_text_from_cache(tmp_path):
+    from blocks.translation.ui import translate_operator_text
     host = _host(tmp_path)
     group = host.start_group("group-a", "link-a")
     _put(group, "note:1", "prompt", "operator", {"text": "Hallo Team"})
 
-    llm = FixedLlm("Hello Team")
     state = StateStore(tmp_path / ".dashboard")
     client = TestClient(dashboard.create_app(
+        host, operator_language="en", llm=FixedLlm("unused"), state=state))
+
+    # a miss shows the original text; the page request never calls the model
+    miss = client.get(f"/dashboard/{OPERATOR_TOKEN}/ticker")
+    assert "Hallo Team" in miss.text
+
+    translate_operator_text("Hallo Team", "en", FixedLlm("Hello Team"), state)
+    llm = FixedLlm("unused")
+    client = TestClient(dashboard.create_app(
         host, operator_language="en", llm=llm, state=state))
+    hit = client.get(f"/dashboard/{OPERATOR_TOKEN}/ticker")
 
-    first = client.get(f"/dashboard/{OPERATOR_TOKEN}/ticker")
-    second = client.get(f"/dashboard/{OPERATOR_TOKEN}/ticker")
-
-    assert "Hello Team" in first.text
-    assert "Hello Team" in second.text
-    assert "Hallo Team" not in first.text
-    assert llm.calls == 1
+    assert "Hello Team" in hit.text and "Hallo Team" not in hit.text
+    assert llm.calls == 0
 
 
 def test_fonts_named_by_the_inlined_tokens_resolve(tmp_path):

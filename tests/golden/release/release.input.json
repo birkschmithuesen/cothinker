@@ -1,8 +1,14 @@
 {
-  "version": "v1",
-  "quote": "Ada said the lake belongs to no one.",
-  "prologue": "Three guests gathered to ask what remains.",
+  "version": 3,
+  "quote": null,
+  "prologue": {"narration": "At dawn the harbour lights are still on.",
+               "lines": [{"role": "KEEPER", "text": "Someone will come.", "verbatim": [[0, 18]]},
+                         {"role": "WEAVER", "text": "Then we wait together.", "verbatim": []}],
+               "ending": "…"},
   "table": "01",
-  "poster": {"artefact": "poster-01.png", "title": "The Lake Keeps Its Names"},
+  "language": "en",
+  "poster": {"artefact": "poster-01.png", "title": "The Lake Keeps Its Names", "w": 768, "h": 1088, "version": 3},
+  "graph": {"words": [{"word": "Harbour", "persons": ["P5", "Eli"], "mentions": 2}],
+            "themes": {"themes": [{"id": "x", "name": "Waiting", "term_ids": ["harbour"]}]}},
   "at_ms": 1700000000000
 }

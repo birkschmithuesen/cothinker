@@ -41,8 +41,20 @@ def test_terms_fall_back_to_the_confirmed_words_then_to_nothing():
 
 
 def test_questions_keep_order_and_drop_rejected_rows():
+    intent = _questions([("Who opens?", "accepted"), ("Why?", "rejected"), ("When?", "accepted")])
+    assert progress.questions_of([intent]) == ["Who opens?", "When?"]
+
+
+def test_questions_while_sorting_the_workbench_still_lists_open_rows():
     intent = _questions([("Who opens?", "accepted"), ("Why?", "rejected"), ("When?", "open")])
     assert progress.questions_of([intent]) == ["Who opens?", "When?"]
+
+
+def test_the_monitor_question_list_hides_open_rows_while_sorting():
+    intent = _questions([("Who opens?", "accepted"), ("Why?", "rejected"), ("When?", "open")])
+    listing = progress.question_list([intent])
+    assert listing["sorting"] is True
+    assert [r["text"] for g in listing["groups"] for r in g["rows"]] == ["Who opens?"]
 
 
 def test_interviews_read_the_list_and_the_older_single_shape():
@@ -77,6 +89,12 @@ def test_piece_is_any_piece_artefact():
     intent = _intent("piece:summary", piece_summary(piece))
     assert progress.piece_of([intent])["title"] == "Night harbour"
     assert progress.piece_of([_intent("piece:summary", "not a mapping")]) is None
+
+
+def test_the_setting_line_skips_empty_and_non_text_frame_values():
+    frame = {"place": "a quay", "time": None, "mood": "  ", "n": 3, "extra": ["x"], "light": "dawn"}
+    intent = _intent("piece:summary", {"title": "T", "frame": frame})
+    assert progress.piece_fields([intent])["setting"] == "a quay, dawn"
 
 
 def test_script_lists_only_existing_files():

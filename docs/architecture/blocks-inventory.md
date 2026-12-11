@@ -144,6 +144,7 @@ core:module                  core Module API (module/block loader, example modul
 core:surface-api              core Surface API (view intents out, user actions in; in-memory intent board)
 surface:stage                surface — meeting web view (stage)
 surface:guest-view           surface — guest view (read-only released results)
+surface:feedback-recorder    surface — feedback recorder (the page a seat phone links to, records a spoken note)
 surface:inscribe-workshop    surface — InScribe Workshop (phones, per-seat links, room and tables)
 surface:inscribe-production  surface — InScribe Production group page (chat, phase bar, stream, per-group session host)
 surface:external-display    surface — External Display (wall, floor and room projection)
@@ -242,6 +243,7 @@ blocks/graph/session_graph.py                                                   
 blocks/graph/results.py                                                           block:graph
 blocks/release/__init__.py                                                       block:release
 blocks/release/logic.py                                                          block:release
+blocks/release/public_graph.py                                                   block:release
 blocks/piece_model/__init__.py                                                   block:piece-model
 blocks/piece_model/cards.py                                                      block:piece-model
 blocks/piece_model/events.py                                                     block:piece-model
@@ -457,6 +459,21 @@ surfaces/screens/__init__.py                                                    
 surfaces/screens/sandbox.py                                                       surface:screens
 surfaces/guest_view/__init__.py                                                  surface:guest-view
 surfaces/guest_view/app.py                                                       surface:guest-view
+surfaces/guest_view/__main__.py                                                  surface:guest-view
+surfaces/guest_view/build_states.py                                              surface:guest-view
+surfaces/guest_view/entries.py                                                   surface:guest-view
+surfaces/guest_view/fixture.py                                                   surface:guest-view
+surfaces/guest_view/graph_svg.py                                                 surface:guest-view
+surfaces/guest_view/landing.py                                                   surface:guest-view
+surfaces/guest_view/pages.py                                                     surface:guest-view
+surfaces/guest_view/room_source.py                                               surface:guest-view
+surfaces/guest_view/strings.py                                                   surface:guest-view
+surfaces/feedback_recorder/__init__.py                                           surface:feedback-recorder
+surfaces/feedback_recorder/__main__.py                                           surface:feedback-recorder
+surfaces/feedback_recorder/app.py                                                surface:feedback-recorder
+surfaces/feedback_recorder/build_states.py                                       surface:feedback-recorder
+surfaces/feedback_recorder/store.py                                              surface:feedback-recorder
+surfaces/feedback_recorder/tokens.py                                             surface:feedback-recorder
 stt/fundusapps/__init__.py                                                       stt:server
 stt/fundusapps/bbb_tap/__init__.py                                               stt:audio
 stt/fundusapps/bbb_tap/__main__.py                                               stt:audio

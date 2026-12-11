@@ -34,6 +34,7 @@ import argparse
 import json
 import sys
 import tempfile
+import time
 import tomllib
 import urllib.request
 from pathlib import Path
@@ -212,7 +213,9 @@ class Gate:
         page = context.new_page()
         if family == "ticker":
             for group_id, group in self.groups.items():
-                fixture.seed_notes(group, self.data[group_id]["notes"])
+                fixture.seed_notes(group, self.data[group_id]["notes"],
+                                   ages_min=self.data[group_id].get("note_ages_min", ()), now=time.time(),
+                                   tech=self.data[group_id].get("note_tech", ()))
             page.goto(f"{self.monitor_url}/ticker")
             return page
         if family == "dashboard":

@@ -1,0 +1,502 @@
+{
+ "phase": "8",
+ "phases": [
+  "0",
+  "0b",
+  "1",
+  "1b",
+  "2",
+  "3",
+  "4",
+  "5",
+  "6",
+  "7",
+  "8",
+  "9"
+ ],
+ "language": "en",
+ "releases": [
+  {
+   "released_at": 1760000000001,
+   "withdrawn_at": null,
+   "version": 1,
+   "table": "01",
+   "language": "en",
+   "quote": null,
+   "prologue": {
+    "narration": "Three travelers gather at the shoreline to ask what remains when the water rises.",
+    "lines": [
+     {
+      "role": "WEAVER",
+      "text": "We wove the nets from what the lake gave us.",
+      "verbatim": []
+     },
+     {
+      "role": "COURIER",
+      "text": "I carried the news along the shore before dawn.",
+      "verbatim": []
+     },
+     {
+      "role": "GARDENER",
+      "text": "My reeds grow where the old jetty stood.",
+      "verbatim": []
+     },
+     {
+      "role": "MAPPER",
+      "text": "I drew the shoreline twice and it moved.",
+      "verbatim": []
+     },
+     {
+      "role": "KEEPER",
+      "text": "Somebody has to remember the names.",
+      "verbatim": []
+     }
+    ],
+    "ending": "The names stay with the water."
+   },
+   "poster": {
+    "artefact": "poster-01.png",
+    "title": "The Lake Keeps Its Names",
+    "w": 900,
+    "h": 1200,
+    "version": 1
+   },
+   "graph": {
+    "terms": [
+     {
+      "id": "t:f3c45b69bb",
+      "label": "lake",
+      "weight": 4,
+      "persons": [
+       "P1",
+       "P2"
+      ]
+     },
+     {
+      "id": "t:391b6629d9",
+      "label": "net",
+      "weight": 3,
+      "persons": [
+       "P1"
+      ]
+     },
+     {
+      "id": "t:24dc631636",
+      "label": "shore",
+      "weight": 3,
+      "persons": [
+       "P2",
+       "P4"
+      ]
+     },
+     {
+      "id": "t:f5cabf8735",
+      "label": "reed",
+      "weight": 2,
+      "persons": [
+       "P3"
+      ]
+     },
+     {
+      "id": "t:e675b7edb7",
+      "label": "jetty",
+      "weight": 2,
+      "persons": [
+       "P3",
+       "P4"
+      ]
+     },
+     {
+      "id": "t:6ae999552a",
+      "label": "name",
+      "weight": 3,
+      "persons": [
+       "P5"
+      ]
+     },
+     {
+      "id": "t:038c340fe7",
+      "label": "dawn",
+      "weight": 1,
+      "persons": [
+       "P2"
+      ]
+     },
+     {
+      "id": "t:37745ed7a0",
+      "label": "map",
+      "weight": 2,
+      "persons": [
+       "P4"
+      ]
+     }
+    ],
+    "themes": [
+     {
+      "id": "th0",
+      "name": "Water",
+      "term_ids": [
+       "t:f3c45b69bb",
+       "t:24dc631636",
+       "t:e675b7edb7"
+      ]
+     },
+     {
+      "id": "th1",
+      "name": "Memory",
+      "term_ids": [
+       "t:6ae999552a",
+       "t:37745ed7a0",
+       "t:038c340fe7"
+      ]
+     },
+     {
+      "id": "th2",
+      "name": "Craft",
+      "term_ids": [
+       "t:391b6629d9",
+       "t:f5cabf8735"
+      ]
+     }
+    ],
+    "persons": [
+     "P1",
+     "P2",
+     "P3",
+     "P4",
+     "P5"
+    ]
+   }
+  },
+  {
+   "released_at": 1760000000002,
+   "withdrawn_at": null,
+   "version": 1,
+   "table": "02",
+   "language": "en",
+   "quote": null,
+   "prologue": {
+    "narration": "Five neighbours count the copper rings that once hung above the market square.",
+    "lines": [
+     {
+      "role": "WEAVER",
+      "text": "Every ring was a promise between two stalls.",
+      "verbatim": []
+     },
+     {
+      "role": "COURIER",
+      "text": "I knocked on nine doors to collect them.",
+      "verbatim": []
+     },
+     {
+      "role": "GARDENER",
+      "text": "One ring ended up as a plant hanger.",
+      "verbatim": []
+     },
+     {
+      "role": "MAPPER",
+      "text": "The rings marked the old crossroads.",
+      "verbatim": []
+     },
+     {
+      "role": "KEEPER",
+      "text": "I polish the last one every spring.",
+      "verbatim": []
+     }
+    ],
+    "ending": "Nine rings, one square, no one left out."
+   },
+   "poster": {
+    "artefact": "poster-02.png",
+    "title": "Nine Rings of Copper",
+    "w": 900,
+    "h": 1200,
+    "version": 1
+   },
+   "graph": {
+    "terms": [
+     {
+      "id": "t:9c5c72058d",
+      "label": "copper",
+      "weight": 4,
+      "persons": [
+       "P1",
+       "P5"
+      ]
+     },
+     {
+      "id": "t:5c7d283db5",
+      "label": "ring",
+      "weight": 4,
+      "persons": [
+       "P2",
+       "P3"
+      ]
+     },
+     {
+      "id": "t:5c9f73af73",
+      "label": "market",
+      "weight": 3,
+      "persons": [
+       "P1",
+       "P2"
+      ]
+     },
+     {
+      "id": "t:8c2fd8442f",
+      "label": "promise",
+      "weight": 2,
+      "persons": [
+       "P1"
+      ]
+     },
+     {
+      "id": "t:2680b6746c",
+      "label": "door",
+      "weight": 2,
+      "persons": [
+       "P2"
+      ]
+     },
+     {
+      "id": "t:625f5f0e32",
+      "label": "crossroads",
+      "weight": 2,
+      "persons": [
+       "P4"
+      ]
+     },
+     {
+      "id": "t:248902131a",
+      "label": "spring",
+      "weight": 1,
+      "persons": [
+       "P5"
+      ]
+     },
+     {
+      "id": "t:bfed89e80e",
+      "label": "square",
+      "weight": 3,
+      "persons": [
+       "P3",
+       "P4"
+      ]
+     },
+     {
+      "id": "t:6e1c6c9e2c",
+      "label": "stall",
+      "weight": 1,
+      "persons": [
+       "P1"
+      ]
+     }
+    ],
+    "themes": [
+     {
+      "id": "th0",
+      "name": "Trade",
+      "term_ids": [
+       "t:5c9f73af73",
+       "t:6e1c6c9e2c",
+       "t:8c2fd8442f",
+       "t:9c5c72058d"
+      ]
+     },
+     {
+      "id": "th1",
+      "name": "Place",
+      "term_ids": [
+       "t:bfed89e80e",
+       "t:625f5f0e32",
+       "t:2680b6746c"
+      ]
+     }
+    ],
+    "persons": [
+     "P1",
+     "P2",
+     "P3",
+     "P4",
+     "P5"
+    ]
+   }
+  },
+  {
+   "released_at": 1760000000003,
+   "withdrawn_at": null,
+   "version": 1,
+   "table": "03",
+   "language": "en",
+   "quote": null,
+   "prologue": {
+    "narration": "A small group argues about who owes the light to whom.",
+    "lines": [
+     {
+      "role": "WEAVER",
+      "text": "I mended the flag that warns the boats.",
+      "verbatim": []
+     },
+     {
+      "role": "COURIER",
+      "text": "Oil arrives late every winter.",
+      "verbatim": []
+     },
+     {
+      "role": "GARDENER",
+      "text": "I feed the keeper from the terrace beds.",
+      "verbatim": []
+     },
+     {
+      "role": "MAPPER",
+      "text": "The reef is not where the chart says.",
+      "verbatim": []
+     },
+     {
+      "role": "KEEPER",
+      "text": "The light is a loan, not a gift.",
+      "verbatim": []
+     }
+    ],
+    "ending": "The light burns until the debt is paid in kind."
+   },
+   "poster": {
+    "artefact": "poster-03.png",
+    "title": "The Lighthouse Keeper's Debt",
+    "w": 900,
+    "h": 1200,
+    "version": 1
+   },
+   "graph": {
+    "terms": [
+     {
+      "id": "t:dfccc06f14",
+      "label": "light",
+      "weight": 5,
+      "persons": [
+       "P1",
+       "P5"
+      ]
+     },
+     {
+      "id": "t:e52ec7a1e9",
+      "label": "debt",
+      "weight": 3,
+      "persons": [
+       "P5"
+      ]
+     },
+     {
+      "id": "t:a5f58c39cc",
+      "label": "oil",
+      "weight": 2,
+      "persons": [
+       "P2"
+      ]
+     },
+     {
+      "id": "t:cfb5e25be6",
+      "label": "reef",
+      "weight": 2,
+      "persons": [
+       "P4"
+      ]
+     },
+     {
+      "id": "t:112f3a99b2",
+      "label": "flag",
+      "weight": 1,
+      "persons": [
+       "P1"
+      ]
+     },
+     {
+      "id": "t:1ef41af417",
+      "label": "winter",
+      "weight": 2,
+      "persons": [
+       "P2",
+       "P3"
+      ]
+     },
+     {
+      "id": "t:2d5f4f2079",
+      "label": "terrace",
+      "weight": 1,
+      "persons": [
+       "P3"
+      ]
+     },
+     {
+      "id": "t:2a50ddf929",
+      "label": "boat",
+      "weight": 3,
+      "persons": [
+       "P1",
+       "P2",
+       "P4"
+      ]
+     },
+     {
+      "id": "t:b82b40b84a",
+      "label": "chart",
+      "weight": 1,
+      "persons": [
+       "P4"
+      ]
+     },
+     {
+      "id": "t:5826e374a9",
+      "label": "loan",
+      "weight": 2,
+      "persons": [
+       "P5"
+      ]
+     }
+    ],
+    "themes": [
+     {
+      "id": "th0",
+      "name": "Duty",
+      "term_ids": [
+       "t:dfccc06f14",
+       "t:e52ec7a1e9",
+       "t:5826e374a9"
+      ]
+     },
+     {
+      "id": "th1",
+      "name": "Sea",
+      "term_ids": [
+       "t:cfb5e25be6",
+       "t:2a50ddf929",
+       "t:b82b40b84a",
+       "t:112f3a99b2"
+      ]
+     },
+     {
+      "id": "th2",
+      "name": "Supply",
+      "term_ids": [
+       "t:a5f58c39cc",
+       "t:1ef41af417",
+       "t:2d5f4f2079"
+      ]
+     }
+    ],
+    "persons": [
+     "P1",
+     "P2",
+     "P3",
+     "P4",
+     "P5"
+    ]
+   }
+  }
+ ],
+ "posters": {
+  "01": "../static/states/poster-01.png",
+  "02": "../static/states/poster-02.png",
+  "03": "../static/states/poster-03.png"
+ }
+}

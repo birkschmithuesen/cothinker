@@ -34,3 +34,14 @@ def translate_operator_text(text: str, to: str, llm: LlmPort, state: StateStore)
         return data
     state.update(CACHE_FILE, add)
     return translated
+
+
+def cached_operator_text(text: str, to: str, state: StateStore) -> str | None:
+    """Read-only lookup in the same cache, same key: the cached translation,
+    or None when there is none (or the cache cannot be read). Never calls a
+    model and never writes, so a page request can use it."""
+    try:
+        cached = state.read(CACHE_FILE).get(_cache_key(text, to))
+    except (OSError, ValueError, AttributeError):
+        return None
+    return cached if isinstance(cached, str) else None

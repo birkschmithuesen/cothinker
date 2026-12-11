@@ -11,8 +11,10 @@ questions or interviews. `guide_of` reads the interview guide file the
 interview-questions block writes. Nothing here writes to the board."""
 from __future__ import annotations
 
+import math
 import re
-from dataclasses import dataclass
+import time
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Mapping, Sequence
 
@@ -61,7 +63,36 @@ def terms_of(intents: Sequence[ViewIntent]) -> list[str]:
     return []
 
 
+def question_list(intents: Sequence[ViewIntent]) -> dict | None:
+    """The question list as the room sees it: while rows are still open (sorting)
+    only kept rows count, afterwards every row that was not rejected. Numbers run
+    across the groups; None when nothing is shown."""
+    listing = _by_id(intents, QUESTIONS)
+    raw = _payload(listing).get("groups") if listing else None
+    parsed = []
+    for group in raw if isinstance(raw, list) else []:
+        if not isinstance(group, Mapping):
+            continue
+        rows = [r for r in group.get("rows") or [] if isinstance(r, Mapping)
+                and isinstance(r.get("text"), str)] if isinstance(group.get("rows"), list) else []
+        heading = group.get("heading")
+        parsed.append((heading.strip() if isinstance(heading, str) else "", rows))
+    sorting = any(r.get("state") == "open" for _, rows in parsed for r in rows)
+    shown = ("accepted", "edited")
+    groups, n = [], 0
+    for heading, rows in parsed:
+        kept = [r["text"] for r in rows
+                if (r.get("state") in shown if sorting else r.get("state") != "rejected")]
+        if kept:
+            groups.append({"heading": heading,
+                           "rows": [{"n": n + i, "text": t} for i, t in enumerate(kept, 1)]})
+            n += len(kept)
+    return {"sorting": sorting, "kept": n, "groups": groups} if n else None
+
+
 def questions_of(intents: Sequence[ViewIntent]) -> list[str]:
+    """Every question row that was not rejected (the Workbench's rule; the monitor
+    uses `question_list`, which also hides open rows while sorting)."""
     listing = _by_id(intents, QUESTIONS)
     out: list[str] = []
     for group in _payload(listing).get("groups") or [] if listing else []:
@@ -136,7 +167,7 @@ def interview_label(entry: Mapping, index: int, text: Mapping[str, str]) -> str:
     return name if isinstance(name, str) and name else text["interview_fallback"].format(n=index)
 
 
-def short_forms(entry: Mapping, limit: int = 3) -> list[str]:
+def short_forms(entry: Mapping, limit: int | None = 3) -> list[str]:
     return [f["short"] for f in entry.get("findings") or []
             if isinstance(f, Mapping) and f.get("short")][:limit]
 
@@ -147,6 +178,21 @@ def piece_of(intents: Sequence[ViewIntent]) -> Mapping | None:
                 and isinstance(intent.payload, Mapping)):
             return intent.payload
     return None
+
+
+def piece_fields(intents: Sequence[ViewIntent]) -> dict:
+    """Setting, character names and scene count of the piece on the board
+    (all empty without one)."""
+    piece = piece_of(intents) or {}
+    frame = piece.get("frame")
+    setting = ", ".join(v.strip() for v in (frame.values() if isinstance(frame, Mapping) else ())
+                        if isinstance(v, str) and v.strip())
+    cast = piece.get("cast")
+    scenes = piece.get("scenes")
+    return {"setting": setting,
+            "characters": [c["name"] for c in (cast if isinstance(cast, list) else [])
+                           if isinstance(c, Mapping) and isinstance(c.get("name"), str) and c["name"].strip()],
+            "scenes": len(scenes) if isinstance(scenes, list) else 0}
 
 
 @dataclass(frozen=True)
@@ -212,6 +258,8 @@ def guide_of(session_dir: Path | str, language: str) -> Guide | None:
 
 
 LOG_LIMIT = 20
+#: Failed model calls older than this no longer call for attention (the original's incident window).
+ATTENTION_WINDOW_S = 7200
 AGENT_ROLE = "main"
 
 
@@ -227,6 +275,18 @@ class GroupProgress:
     phase_changes: list
     tool_calls: list
     bot: dict
+    recording: bool = False
+    link_token: str = ""
+    setting: str = ""
+    characters: list = field(default_factory=list)
+    scenes: int = 0
+    question_groups: list = field(default_factory=list)
+    sorting: bool = False
+    kept: int = 0
+    failed_recent: int = 0
+    last_activity: float | None = None
+    calls_today: list = field(default_factory=list)
+    language: str = ""       # the group's own language; empty when unknown
 
 
 def room_intents(group) -> list[ViewIntent]:
@@ -243,7 +303,38 @@ def _model(group) -> str | None:
     return value if isinstance(value, str) and value else None
 
 
-def group_progress(group, language: str = "en") -> GroupProgress:
+def _failed_recent(runtime, now: float | None) -> int:
+    moment = time.time() if now is None else now
+    if not isinstance(moment, (int, float)) or not math.isfinite(moment):
+        return 0
+    return sum(1 for c in runtime.tool_calls_since(moment - ATTENTION_WINDOW_S)
+               if isinstance(c, Mapping) and not c.get("ok"))
+
+
+def _last_activity(changes: list, calls: list) -> float | None:
+    """The newest time across phase changes and tool calls; None when there is none."""
+    times = [c.get("at") for c in (*changes, *calls)]
+    times = [t for t in times if isinstance(t, (int, float)) and not isinstance(t, bool)
+             and math.isfinite(t)]
+    return max(times) if times else None
+
+
+def _calls_today(runtime, now: float | None) -> list:
+    """Model calls since the start of the UTC day (the original's day), per tool."""
+    moment = time.time() if now is None else now
+    if not isinstance(moment, (int, float)) or isinstance(moment, bool) or not math.isfinite(moment):
+        return []
+    counts: dict[str, list[int]] = {}
+    for c in runtime.tool_calls_since(moment - moment % 86400):
+        if not isinstance(c, Mapping):
+            continue
+        row = counts.setdefault(str(c.get("tool")), [0, 0])
+        row[0] += 1
+        row[1] += 0 if c.get("ok") else 1
+    return [{"tool": tool, "count": n, "failed": failed} for tool, (n, failed) in sorted(counts.items())]
+
+
+def group_progress(group, language: str = "en", now: float | None = None) -> GroupProgress:
     runtime = group.runtime
     phases = runtime.cfg.template.phases
     current = runtime.phases.current()
@@ -252,10 +343,16 @@ def group_progress(group, language: str = "en") -> GroupProgress:
                for c in reversed(runtime.phases.history())][:LOG_LIMIT]
     calls = [{"tool": c.get("tool"), "block": c.get("block"), "ok": bool(c.get("ok")), "at": c.get("at")}
              for c in reversed(runtime.tool_calls_since(0))][:LOG_LIMIT]
+    listing = question_list(intents) or {"sorting": False, "kept": 0, "groups": []}
     return GroupProgress(
         group_id=group.group_id, number=[p.id for p in phases].index(current.id) + 1,
         total=len(phases), phase_name=_title(current.titles, language),
-        interviews=interviews_of(intents), terms=terms_of(intents), questions=questions_of(intents),
+        interviews=interviews_of(intents), terms=terms_of(intents), questions=[r["text"] for g in listing["groups"] for r in g["rows"]],
         phase_changes=changes, tool_calls=calls,
         bot={"role": AGENT_ROLE, "model": _model(group),
-             "last_change": changes[0]["at"] if changes else None})
+             "last_change": changes[0]["at"] if changes else None},
+        recording=is_recording(intents), link_token=group.link_token,
+        language=str(getattr(group, "language", "") or ""),
+        question_groups=listing["groups"], sorting=listing["sorting"], kept=listing["kept"],
+        failed_recent=_failed_recent(runtime, now),
+        last_activity=_last_activity(changes, calls), calls_today=_calls_today(runtime, now), **piece_fields(intents))

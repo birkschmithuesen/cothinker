@@ -157,3 +157,22 @@ def test_seed_puts_the_term_details_on_the_board(make_host):
     expected = [{"term": d["term"], "reason": d["reason"], "double_meaning": d["double_meaning"]}
                 for d in data["term_details"] if d["reason"] or d["double_meaning"]]
     assert expected and progress.term_details_of(group.runtime.intents.current()) == expected
+
+
+def test_fixture_marks_group_b_recording_from_the_interviews_phase(make_host):
+    host = make_host()
+    group = host.start_group("group-b", "tok-b", language="en")
+    data = fixture.load()["group-b"]
+    fixture.seed(group, "questions", data)
+    assert not progress.is_recording(progress.room_intents(group))
+    fixture.seed(group, "interviews", data)
+    assert progress.is_recording(progress.room_intents(group))
+
+
+def test_seed_notes_writes_the_tech_text_of_a_non_empty_entry(make_host):
+    host = make_host()
+    group = host.start_group("group-a", "tok-a", language="en")
+    fixture.seed_notes(group, ["one", "two"], tech=["", "⚠ mic 2 silent"])
+    by_id = {i.id: i.payload for i in group.runtime.intents.current()}
+    assert "tech" not in by_id["note:1"]
+    assert by_id["note:2"]["tech"] == "⚠ mic 2 silent"

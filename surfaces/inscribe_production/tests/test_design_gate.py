@@ -41,6 +41,9 @@ def test_main_refuses_an_unknown_state():
     ("group-interviews-paused", '#interview[data-pausiert="1"]'),
     ("dashboard-interviews", '.monitor-card[data-group="group-b"][data-act="4"]'),
     ("dashboard-ticker", "article.ticker-new"),
+    ("dashboard-ticker", "div.ticker-status"),
+    ("dashboard-interviews", "span.monitor-badge"),
+    ("dashboard-ticker", "details.ticker-tech"),
 ])
 def test_one_state_of_each_family_renders(chromium, tmp_path, state, selector):
     with design_gate.Gate(tmp_path) as gate:
