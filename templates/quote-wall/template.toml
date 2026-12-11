@@ -1,0 +1,72 @@
+# CoThinker — Quote wall: speak, pick a verbatim quote, show it (issue #380)
+# Copyright (C) 2026 the CoThinker contributors
+#
+# This program is free software: you can redistribute it and/or modify it
+# under the terms of the GNU Affero General Public License, version 3.
+# It is provided WITHOUT ANY WARRANTY. See LICENSE.
+#
+# Template format: blocks + phases + rules, no code (ADR 0009). One group at
+# a time: choose a question, type a crew name, speak, see the poster. The
+# host (gateway/quote_wall_host.py) injects the release block's `store`;
+# an instance overrides `questions` and `criteria` in [blocks.<id>].
+[template]
+name = "quote-wall"
+api_version = 1
+surfaces = ["station", "room-display"]
+optional_surfaces = []
+rules = ["grounding", "add-dont-restructure"]
+
+[[blocks]]
+id = "quote-station"
+questions = [
+  { id = "q1", text = "What should this place keep?" },
+  { id = "q2", text = "What would you change here first?" },
+  { id = "q3", text = "Who is missing from this place?" },
+]
+crew_max_chars = 24
+speak_s = 180
+poster_s = 20
+done_s = 8
+
+[[blocks]]
+id = "quote-pick"
+criteria = [
+  "The sentences answer the chosen question.",
+  "They can be understood without the rest of the recording.",
+  "They are concrete: a place, a thing, an experience or a wish.",
+]
+
+[[blocks]]
+id = "release"
+mode = "items"
+publish_from = "quote-pick"
+
+[[phases]]
+id = "choose"
+titles = { en = "Choose a question" }
+blocks = ["quote-station", "quote-pick", "release"]
+surfaces = ["station", "room-display"]
+
+[[phases]]
+id = "name"
+titles = { en = "Crew name" }
+blocks = ["quote-station", "quote-pick", "release"]
+surfaces = ["station", "room-display"]
+
+[[phases]]
+id = "speak"
+titles = { en = "Speak" }
+blocks = ["quote-station", "quote-pick", "release"]
+surfaces = ["station", "room-display"]
+
+[[phases]]
+id = "poster"
+titles = { en = "Poster" }
+blocks = ["quote-station", "quote-pick", "release"]
+surfaces = ["station", "room-display"]
+
+[[phases]]
+id = "done"
+titles = { en = "Done" }
+blocks = ["quote-station", "quote-pick", "release"]
+surfaces = ["station", "room-display"]

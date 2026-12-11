@@ -66,6 +66,10 @@ def template_path_for(name: Optional[str]) -> Path:
 # Moves to the instance's text-model configuration (target.md §9).
 CONDENSE_MODEL = "google/gemma-4-31B-it"
 
+# The quote-pick block's model (issue #380): a deployment variable, so an
+# instance chooses its EU/adequacy model without code; default as condense.
+QUOTE_PICK_MODEL_ENV = "COTHINKER_QUOTE_PICK_MODEL"
+
 # The condense block's reply shape (blocks/condense/coverage.parse_reply);
 # the EU text endpoint only accepts a strict json_schema response format.
 _CONDENSE_SCHEMA = {
@@ -85,19 +89,21 @@ _CONDENSE_SCHEMA = {
 class InfomaniakLlm:
     """`shared.llm.LlmPort` over the EU text client (`gateway/infomaniak_chat.py`).
 
-    The model is `CONDENSE_MODEL`. Raises `ChatError` on failure; the
+    Model, reply schema and schema name default to the condense block's.
+    Raises `ChatError` on failure; the
     client already rejects an empty reply.
     """
 
     def __init__(self, client=None, *, model: Optional[str] = None,
-                 schema: Optional[dict] = None) -> None:
+                 schema: Optional[dict] = None, schema_name: str = "condense") -> None:
         self._client = client if client is not None else InfomaniakClient()
         self._model = model if model is not None else CONDENSE_MODEL
         self._schema = schema if schema is not None else _CONDENSE_SCHEMA
+        self._schema_name = schema_name
 
     def complete(self, system: str, user: str, *, timeout_s: float = 60) -> str:
         reply = self._client.chat(self._model, system, user, self._schema,
-                                  schema_name="condense", max_tokens=2048,
+                                  schema_name=self._schema_name, max_tokens=2048,
                                   request_timeout_s=timeout_s)
         if not reply.text.strip():
             raise ChatError("answer carries no content", kind="format")
@@ -105,10 +111,17 @@ class InfomaniakLlm:
 
 
 def default_llm_for(block_id: str) -> Optional[object]:
-    """The LLM the host hands a block; only condense has one so far, and
-    only when an Infomaniak key is configured."""
-    if block_id == "condense" and api_key():
+    """The LLM the host hands a block, only when an Infomaniak key is
+    configured: condense, and quote-pick (issue #380) with its own reply
+    shape and the model named by `COTHINKER_QUOTE_PICK_MODEL`."""
+    if not api_key():
+        return None
+    if block_id == "condense":
         return InfomaniakLlm()
+    if block_id == "quote-pick":
+        from blocks.quote_pick.reply import REPLY_SCHEMA
+        return InfomaniakLlm(model=os.environ.get(QUOTE_PICK_MODEL_ENV) or CONDENSE_MODEL,
+                             schema=REPLY_SCHEMA, schema_name="quote_pick")
     return None
 
 _ARTEFACT_NAME_RE = re.compile(r"^[a-z0-9-]+\.md$")

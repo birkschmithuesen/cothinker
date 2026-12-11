@@ -1346,6 +1346,101 @@
         "title": "QueueSnapshot",
         "type": "object"
       },
+      "QuotePoster": {
+        "properties": {
+          "crew": {
+            "examples": [
+              "Blue Herons"
+            ],
+            "title": "Crew",
+            "type": "string"
+          },
+          "id": {
+            "description": "The published item id.",
+            "examples": [
+              "quote-c-1765280000000-1"
+            ],
+            "title": "Id",
+            "type": "string"
+          },
+          "published_at": {
+            "description": "ISO-8601 UTC.",
+            "examples": [
+              "2026-12-09T10:03:10Z"
+            ],
+            "title": "Published At",
+            "type": "string"
+          },
+          "question": {
+            "examples": [
+              "What should this place keep?"
+            ],
+            "title": "Question",
+            "type": "string"
+          },
+          "question_id": {
+            "examples": [
+              "q1"
+            ],
+            "title": "Question Id",
+            "type": "string"
+          },
+          "quote": {
+            "examples": [
+              "The lake should stay open for everyone."
+            ],
+            "title": "Quote",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "quote",
+          "crew",
+          "question_id",
+          "question",
+          "published_at"
+        ],
+        "title": "QuotePoster",
+        "type": "object"
+      },
+      "QuoteWallSnapshot": {
+        "properties": {
+          "posters": {
+            "default": [],
+            "description": "Active quotes, newest first.",
+            "items": {
+              "$ref": "#/components/schemas/QuotePoster"
+            },
+            "maxItems": 50,
+            "title": "Posters",
+            "type": "array"
+          },
+          "station": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StationState"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The station; `None` before the host started it."
+          },
+          "ticker": {
+            "default": [],
+            "description": "Finals of the current contribution, oldest first.",
+            "items": {
+              "$ref": "#/components/schemas/TickerLine"
+            },
+            "maxItems": 6,
+            "title": "Ticker",
+            "type": "array"
+          }
+        },
+        "title": "QuoteWallSnapshot",
+        "type": "object"
+      },
       "RejectAction": {
         "properties": {
           "intent_id": {
@@ -2008,6 +2103,17 @@
             ],
             "description": "The speaker queue, from the `speaker-queue` block; `None` when that block is absent from the session, not merely empty of seats (key-absent-means-hidden, `StageState._content()`)."
           },
+          "quote_wall": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuoteWallSnapshot"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The quote wall: station state, live ticker and active posters, from the quote-wall host (issue #380); `None` outside a quote-wall session (key-absent-means-hidden)."
+          },
           "screens": {
             "anyOf": [
               {
@@ -2120,6 +2226,233 @@
         "title": "StageStateSnapshot",
         "type": "object"
       },
+      "StationPoster": {
+        "properties": {
+          "crew": {
+            "description": "The crew name the group typed.",
+            "examples": [
+              "Blue Herons"
+            ],
+            "title": "Crew",
+            "type": "string"
+          },
+          "question": {
+            "description": "The question the group answered.",
+            "examples": [
+              "What should this place keep?"
+            ],
+            "title": "Question",
+            "type": "string"
+          },
+          "quote": {
+            "description": "The picked verbatim quote.",
+            "examples": [
+              "The lake should stay open for everyone."
+            ],
+            "title": "Quote",
+            "type": "string"
+          }
+        },
+        "required": [
+          "quote",
+          "crew",
+          "question"
+        ],
+        "title": "StationPoster",
+        "type": "object"
+      },
+      "StationQuestion": {
+        "properties": {
+          "id": {
+            "description": "The question's id.",
+            "examples": [
+              "q1"
+            ],
+            "title": "Id",
+            "type": "string"
+          },
+          "text": {
+            "description": "The question as shown.",
+            "examples": [
+              "What should this place keep?"
+            ],
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text"
+        ],
+        "title": "StationQuestion",
+        "type": "object"
+      },
+      "StationState": {
+        "description": "The `quote-station` block's `station:state` payload.",
+        "properties": {
+          "contribution_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The current recording's contribution.",
+            "examples": [
+              "c-1765280000000-1"
+            ],
+            "title": "Contribution Id"
+          },
+          "crew": {
+            "default": "",
+            "description": "The crew name; empty before it is typed.",
+            "examples": [
+              "Blue Herons"
+            ],
+            "title": "Crew",
+            "type": "string"
+          },
+          "crew_max_chars": {
+            "default": 24,
+            "description": "Longest accepted crew name.",
+            "examples": [
+              24
+            ],
+            "title": "Crew Max Chars",
+            "type": "integer"
+          },
+          "paused": {
+            "default": false,
+            "description": "True when no new recording may start.",
+            "examples": [
+              false
+            ],
+            "title": "Paused",
+            "type": "boolean"
+          },
+          "paused_reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "quota",
+                  "closed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              null
+            ],
+            "title": "Paused Reason"
+          },
+          "phase": {
+            "enum": [
+              "choose",
+              "name",
+              "speak",
+              "poster",
+              "done"
+            ],
+            "examples": [
+              "speak"
+            ],
+            "title": "Phase",
+            "type": "string"
+          },
+          "poster": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StationPoster"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The group's poster once ready."
+          },
+          "poster_state": {
+            "default": "none",
+            "enum": [
+              "none",
+              "pending",
+              "ready",
+              "no_quote"
+            ],
+            "examples": [
+              "ready"
+            ],
+            "title": "Poster State",
+            "type": "string"
+          },
+          "question_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The chosen question; `None` before the choice.",
+            "examples": [
+              "q1"
+            ],
+            "title": "Question Id"
+          },
+          "questions": {
+            "description": "The configured questions, in order.",
+            "items": {
+              "$ref": "#/components/schemas/StationQuestion"
+            },
+            "title": "Questions",
+            "type": "array"
+          },
+          "recording": {
+            "default": false,
+            "description": "True while the microphone is open.",
+            "examples": [
+              true
+            ],
+            "title": "Recording",
+            "type": "boolean"
+          },
+          "speak_s": {
+            "default": 180,
+            "description": "Speaking-time limit in seconds.",
+            "examples": [
+              180
+            ],
+            "title": "Speak S",
+            "type": "integer"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Epoch seconds the recording started.",
+            "examples": [
+              1765280000.0
+            ],
+            "title": "Started At"
+          }
+        },
+        "required": [
+          "phase",
+          "questions"
+        ],
+        "title": "StationState",
+        "type": "object"
+      },
       "TapAction": {
         "properties": {
           "intent_id": {
@@ -2209,6 +2542,32 @@
           "text"
         ],
         "title": "Task",
+        "type": "object"
+      },
+      "TickerLine": {
+        "properties": {
+          "at": {
+            "description": "ISO-8601 UTC time of the line.",
+            "examples": [
+              "2026-12-09T10:00:05Z"
+            ],
+            "title": "At",
+            "type": "string"
+          },
+          "text": {
+            "description": "One final line of the current contribution.",
+            "examples": [
+              "We met here every summer as children."
+            ],
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "at"
+        ],
+        "title": "TickerLine",
         "type": "object"
       },
       "TranscriptLine": {

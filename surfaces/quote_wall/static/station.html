@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<!--
+  CoThinker quote station, reference page (issue #380). Talks only to the
+  documented contract: GET /snapshot, GET /events, POST /station/actions,
+  WS /station/audio and the upload routes (surfaces/quote_wall/README.md).
+-->
+<html lang="en" data-theme="display" data-net="online">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quote station</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="station.css">
+  <script type="module" src="station.js"></script>
+</head>
+<body>
+  <main id="station">
+    <section data-phase="choose" hidden><h1 data-text="choose"></h1><div id="questions" class="questions"></div></section>
+    <section data-phase="name" hidden>
+      <h1 data-text="name"></h1>
+      <p class="question" data-question></p>
+      <div class="crew-line"><input id="crew" readonly inputmode="none" autocomplete="off"><span id="crew-count" class="hint"></span></div>
+      <div id="keyboard" class="keyboard"></div>
+      <button id="crew-ok" type="button" class="primary" data-text="ok"></button>
+    </section>
+    <section data-phase="speak" hidden>
+      <h1 data-text="speak"></h1>
+      <p class="question" data-question></p>
+      <p id="countdown" class="countdown"></p>
+      <button id="record" type="button" class="primary"></button>
+    </section>
+    <section data-phase="poster" hidden>
+      <figure id="poster" class="poster"><blockquote></blockquote><figcaption></figcaption></figure>
+      <p id="poster-status" class="hint"></p>
+      <button id="next-poster" type="button" data-text="next"></button>
+    </section>
+    <section data-phase="done" hidden>
+      <h1 data-text="thanks"></h1>
+      <button id="next-done" type="button" data-text="next"></button>
+    </section>
+    <p id="net" class="net" role="status"></p>
+    <div id="paused" class="paused" hidden><p id="paused-text"></p></div>
+  </main>
+</body>
+</html>

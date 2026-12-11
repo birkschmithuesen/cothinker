@@ -1,0 +1,960 @@
+{
+  "components": {
+    "schemas": {
+      "AcceptAction": {
+        "properties": {
+          "intent_id": {
+            "description": "The intent being accepted.",
+            "examples": [
+              "VI1"
+            ],
+            "title": "Intent Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "accept",
+            "default": "accept",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "intent_id"
+        ],
+        "title": "AcceptAction",
+        "type": "object"
+      },
+      "ActiveChange": {
+        "properties": {
+          "active": {
+            "description": "True re-activates, False deactivates.",
+            "examples": [
+              false
+            ],
+            "title": "Active",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "active"
+        ],
+        "title": "ActiveChange",
+        "type": "object"
+      },
+      "ChooseAction": {
+        "properties": {
+          "intent_id": {
+            "description": "The choice intent this responds to.",
+            "examples": [
+              "VI2"
+            ],
+            "title": "Intent Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "choose",
+            "default": "choose",
+            "title": "Kind",
+            "type": "string"
+          },
+          "option": {
+            "description": "The chosen option.",
+            "examples": [
+              "Timeline"
+            ],
+            "title": "Option",
+            "type": "string"
+          }
+        },
+        "required": [
+          "intent_id",
+          "option"
+        ],
+        "title": "ChooseAction",
+        "type": "object"
+      },
+      "ChunkAck": {
+        "properties": {
+          "contribution_id": {
+            "description": "The contribution.",
+            "examples": [
+              "c-1765280000000-1"
+            ],
+            "title": "Contribution Id",
+            "type": "string"
+          },
+          "duplicate": {
+            "description": "True if the server already had this chunk.",
+            "examples": [
+              false
+            ],
+            "title": "Duplicate",
+            "type": "boolean"
+          },
+          "seq": {
+            "description": "The chunk's number, from 0.",
+            "examples": [
+              12
+            ],
+            "title": "Seq",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "contribution_id",
+          "seq",
+          "duplicate"
+        ],
+        "title": "ChunkAck",
+        "type": "object"
+      },
+      "CompleteRequest": {
+        "properties": {
+          "count": {
+            "description": "Number of chunks of the whole recording.",
+            "examples": [
+              180
+            ],
+            "maximum": 600.0,
+            "minimum": 0.0,
+            "title": "Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "count"
+        ],
+        "title": "CompleteRequest",
+        "type": "object"
+      },
+      "CompleteResult": {
+        "properties": {
+          "contribution_id": {
+            "description": "The contribution.",
+            "examples": [
+              "c-1765280000000-1"
+            ],
+            "title": "Contribution Id",
+            "type": "string"
+          },
+          "count": {
+            "description": "Accepted chunk count.",
+            "examples": [
+              180
+            ],
+            "title": "Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "contribution_id",
+          "count"
+        ],
+        "title": "CompleteResult",
+        "type": "object"
+      },
+      "CurationItem": {
+        "properties": {
+          "active": {
+            "description": "Shown on the wall and in the feed.",
+            "examples": [
+              true
+            ],
+            "title": "Active",
+            "type": "boolean"
+          },
+          "changed_at": {
+            "description": "Last activation change, ISO-8601 UTC.",
+            "examples": [
+              "2026-12-09T09:56:30Z"
+            ],
+            "title": "Changed At",
+            "type": "string"
+          },
+          "crew": {
+            "description": "Crew name (a pseudonym).",
+            "examples": [
+              "Blue Herons"
+            ],
+            "title": "Crew",
+            "type": "string"
+          },
+          "id": {
+            "description": "Published item id.",
+            "examples": [
+              "quote-c-1765280000000-1"
+            ],
+            "title": "Id",
+            "type": "string"
+          },
+          "published_at": {
+            "description": "Went live, ISO-8601 UTC.",
+            "examples": [
+              "2026-12-09T09:56:30Z"
+            ],
+            "title": "Published At",
+            "type": "string"
+          },
+          "question": {
+            "description": "Question text.",
+            "examples": [
+              "What should this place keep?"
+            ],
+            "title": "Question",
+            "type": "string"
+          },
+          "question_id": {
+            "description": "Question id.",
+            "examples": [
+              "q1"
+            ],
+            "title": "Question Id",
+            "type": "string"
+          },
+          "quote": {
+            "description": "The verbatim quote.",
+            "examples": [
+              "The lake should stay open for everyone."
+            ],
+            "title": "Quote",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "quote",
+          "crew",
+          "question_id",
+          "question",
+          "published_at",
+          "changed_at",
+          "active"
+        ],
+        "title": "CurationItem",
+        "type": "object"
+      },
+      "CurationList": {
+        "properties": {
+          "items": {
+            "description": "Every published quote, newest first.",
+            "items": {
+              "$ref": "#/components/schemas/CurationItem"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "CurationList",
+        "type": "object"
+      },
+      "EditAction": {
+        "properties": {
+          "intent_id": {
+            "description": "The intent whose text is being edited.",
+            "examples": [
+              "VI1"
+            ],
+            "title": "Intent Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "edit",
+            "default": "edit",
+            "title": "Kind",
+            "type": "string"
+          },
+          "text": {
+            "description": "The edited text.",
+            "examples": [
+              "What is one worry for today?"
+            ],
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "intent_id",
+          "text"
+        ],
+        "title": "EditAction",
+        "type": "object"
+      },
+      "FeedQuote": {
+        "properties": {
+          "crew": {
+            "description": "The crew name the group typed (a pseudonym).",
+            "examples": [
+              "Blue Herons"
+            ],
+            "title": "Crew",
+            "type": "string"
+          },
+          "id": {
+            "description": "Stable id of the published quote.",
+            "examples": [
+              "quote-c-1765280000000-1"
+            ],
+            "title": "Id",
+            "type": "string"
+          },
+          "published_at": {
+            "description": "When it went live, ISO-8601 UTC.",
+            "examples": [
+              "2026-12-09T09:56:30Z"
+            ],
+            "title": "Published At",
+            "type": "string"
+          },
+          "question": {
+            "description": "The question text.",
+            "examples": [
+              "What should this place keep?"
+            ],
+            "title": "Question",
+            "type": "string"
+          },
+          "question_id": {
+            "description": "Id of the question the group answered.",
+            "examples": [
+              "q1"
+            ],
+            "title": "Question Id",
+            "type": "string"
+          },
+          "quote": {
+            "description": "The verbatim quote, one or two sentences.",
+            "examples": [
+              "The lake should stay open for everyone."
+            ],
+            "title": "Quote",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "quote",
+          "question_id",
+          "question",
+          "crew",
+          "published_at"
+        ],
+        "title": "FeedQuote",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "MessageAction": {
+        "properties": {
+          "intent_id": {
+            "description": "The intent this message responds to; `chat:room` for a meeting-chat message (issue #208), the only one live mode accepts.",
+            "examples": [
+              "chat:room"
+            ],
+            "title": "Intent Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "message",
+            "default": "message",
+            "title": "Kind",
+            "type": "string"
+          },
+          "person": {
+            "default": "",
+            "description": "Ignored in live mode: the person is the server-assigned `cothinker_pid` cookie, never a value the surface sends.",
+            "examples": [
+              ""
+            ],
+            "title": "Person",
+            "type": "string"
+          },
+          "text": {
+            "description": "What was typed; at most 1000 characters.",
+            "examples": [
+              "Compare X and Y as an interactive page on the stage."
+            ],
+            "maxLength": 1000,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "intent_id",
+          "text"
+        ],
+        "title": "MessageAction",
+        "type": "object"
+      },
+      "MissingChunks": {
+        "properties": {
+          "missing": {
+            "description": "Seqs below `count` the server has not got.",
+            "examples": [
+              [
+                57,
+                58
+              ]
+            ],
+            "items": {
+              "type": "integer"
+            },
+            "title": "Missing",
+            "type": "array"
+          }
+        },
+        "required": [
+          "missing"
+        ],
+        "title": "MissingChunks",
+        "type": "object"
+      },
+      "QuoteFeed": {
+        "properties": {
+          "generated_at": {
+            "description": "When this answer was made, ISO-8601 UTC.",
+            "examples": [
+              "2026-12-09T10:00:00Z"
+            ],
+            "title": "Generated At",
+            "type": "string"
+          },
+          "quotes": {
+            "description": "Active quotes, newest first.",
+            "items": {
+              "$ref": "#/components/schemas/FeedQuote"
+            },
+            "title": "Quotes",
+            "type": "array"
+          },
+          "schema_version": {
+            "const": 1,
+            "description": "Feed schema version.",
+            "examples": [
+              1
+            ],
+            "title": "Schema Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "schema_version",
+          "generated_at",
+          "quotes"
+        ],
+        "title": "QuoteFeed",
+        "type": "object"
+      },
+      "RejectAction": {
+        "properties": {
+          "intent_id": {
+            "description": "The intent being rejected.",
+            "examples": [
+              "VI1"
+            ],
+            "title": "Intent Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "reject",
+            "default": "reject",
+            "title": "Kind",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it was rejected, if given.",
+            "examples": [
+              null
+            ],
+            "title": "Reason"
+          }
+        },
+        "required": [
+          "intent_id"
+        ],
+        "title": "RejectAction",
+        "type": "object"
+      },
+      "TapAction": {
+        "properties": {
+          "intent_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The intent tapped, if any; a navigation tap has none.",
+            "examples": [
+              "VI4"
+            ],
+            "title": "Intent Id"
+          },
+          "kind": {
+            "const": "tap",
+            "default": "tap",
+            "title": "Kind",
+            "type": "string"
+          },
+          "payload": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Extra data the tap carries, e.g. `{\"op\": \"request\"}` for a `queue:room` floor request (issue #183). `None` for a plain tap.",
+            "examples": [
+              {
+                "op": "request"
+              }
+            ],
+            "title": "Payload"
+          },
+          "target": {
+            "description": "What was tapped.",
+            "examples": [
+              "status-badge"
+            ],
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "title": "TapAction",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "VoiceAction": {
+        "properties": {
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Recognition confidence, 0..1, if known.",
+            "examples": [
+              0.92
+            ],
+            "title": "Confidence"
+          },
+          "intent_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The intent the spoken command responds to, if any.",
+            "examples": [
+              "VI2"
+            ],
+            "title": "Intent Id"
+          },
+          "kind": {
+            "const": "voice",
+            "default": "voice",
+            "title": "Kind",
+            "type": "string"
+          },
+          "text": {
+            "description": "What was recognised.",
+            "examples": [
+              "timeline"
+            ],
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "VoiceAction",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "Station, upload, curation and feed routes of the quote wall host (issue #380). Live audio: WebSocket `/station/audio?contribution=<id>`, each binary message a 4-byte big-endian chunk number followed by at most 32000 bytes of s16le mono 16 kHz PCM; the server answers `{\"type\": \"ack\", \"seq\": n}`. State and push: `/snapshot` and `/events` of `openapi.json` / `asyncapi.yaml` (field `quote_wall`, intent kind `quote_wall`).",
+    "title": "CoThinker quote wall",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/curation/api/items": {
+      "get": {
+        "description": "Every published quote, active or not, newest first.",
+        "operationId": "items_curation_api_items_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurationList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Items",
+        "tags": [
+          "curation"
+        ]
+      }
+    },
+    "/curation/api/items/{item_id}/active": {
+      "post": {
+        "description": "Deactivate (`false`) or re-activate (`true`) one quote.",
+        "operationId": "change_curation_api_items__item_id__active_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActiveChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurationItem"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Change",
+        "tags": [
+          "curation"
+        ]
+      }
+    },
+    "/feed/v1/quotes": {
+      "get": {
+        "description": "Active quotes, newest first.",
+        "operationId": "get_quotes_feed_v1_quotes_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuoteFeed"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Quotes",
+        "tags": [
+          "feed"
+        ]
+      }
+    },
+    "/station/actions": {
+      "post": {
+        "description": "A station tap: `ChooseAction` (`station:question`), `EditAction` (`station:crew`),\n`TapAction` (`station:record` with `{\"op\": \"start\"|\"stop\"}`, `station:next`).",
+        "operationId": "station_actions_station_actions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "discriminator": {
+                  "mapping": {
+                    "accept": "#/components/schemas/AcceptAction",
+                    "choose": "#/components/schemas/ChooseAction",
+                    "edit": "#/components/schemas/EditAction",
+                    "message": "#/components/schemas/MessageAction",
+                    "reject": "#/components/schemas/RejectAction",
+                    "tap": "#/components/schemas/TapAction",
+                    "voice": "#/components/schemas/VoiceAction"
+                  },
+                  "propertyName": "kind"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/ChooseAction"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AcceptAction"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RejectAction"
+                  },
+                  {
+                    "$ref": "#/components/schemas/EditAction"
+                  },
+                  {
+                    "$ref": "#/components/schemas/TapAction"
+                  },
+                  {
+                    "$ref": "#/components/schemas/VoiceAction"
+                  },
+                  {
+                    "$ref": "#/components/schemas/MessageAction"
+                  }
+                ],
+                "title": "Action"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Station Actions Station Actions Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "paused: speaking-time budget used up, or the instance closed"
+          },
+          "422": {
+            "description": "not a station action"
+          }
+        },
+        "summary": "Station Actions",
+        "tags": [
+          "station"
+        ]
+      }
+    },
+    "/station/contributions/{cid}/chunks/{seq}": {
+      "put": {
+        "description": "One buffered chunk (raw s16le mono 16 kHz, at most 1 s). Idempotent.",
+        "operationId": "put_chunk_station_contributions__cid__chunks__seq__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "cid",
+            "required": true,
+            "schema": {
+              "title": "Cid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "seq",
+            "required": true,
+            "schema": {
+              "title": "Seq",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChunkAck"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Chunk",
+        "tags": [
+          "station"
+        ]
+      }
+    },
+    "/station/contributions/{cid}/complete": {
+      "post": {
+        "description": "End of the recording: every chunk below `count` must be there.",
+        "operationId": "complete_station_contributions__cid__complete_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "cid",
+            "required": true,
+            "schema": {
+              "title": "Cid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompleteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompleteResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MissingChunks"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Complete",
+        "tags": [
+          "station"
+        ]
+      }
+    },
+    "/station/health": {
+      "get": {
+        "description": "Reachability probe of the offline buffer.",
+        "operationId": "health_station_health_get",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health",
+        "tags": [
+          "station"
+        ]
+      }
+    }
+  }
+}

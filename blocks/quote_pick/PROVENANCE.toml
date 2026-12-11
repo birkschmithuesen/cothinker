@@ -1,0 +1,15 @@
+# Provenance of prompt files under blocks/quote_pick/prompts/.
+# Each entry: path (repo-relative), sha256 (hex), reviewed (bool), note (generic description of
+# anything removed into instance content). tests/test_public_text_hygiene.py enforces this file.
+
+[[file]]
+path = "blocks/quote_pick/prompts/pick.en.md"
+sha256 = "b825e62c9f09cf561c29c62da1295eab69f304a49ac601cab66ba677b4c15e74"
+reviewed = true
+note = "written for this repo: the quote-pick prompt, English"
+
+[[file]]
+path = "blocks/quote_pick/prompts/pick.de.md"
+sha256 = "8b76018e7b81a13b6952e47356f3290d0afbaab17105421f659a389fe9d7f2e3"
+reviewed = true
+note = "written for this repo: the quote-pick prompt, German"
