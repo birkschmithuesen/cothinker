@@ -68,9 +68,9 @@ ROOM_JS = """() => ({ projection: new URLSearchParams(location.search).get('mode
   frames: document.querySelectorAll('iframe').length })"""
 
 RESULTS_JS = """() => ({ path: location.pathname,
-  entries: new Set([...document.querySelectorAll('a[href*="/results/tisch/"]')]
-    .map(a => (a.getAttribute('href').match(/tisch\\/(\\d\\d)/) || [])[1]).filter(Boolean)).size,
-  poster: !!document.querySelector('img[src*="/results/plakat/"]') })"""
+  entries: new Set([...document.querySelectorAll('a[href*="tisch/"]')]
+    .map(a => (new URL(a.href).pathname.match(/\\/results\\/tisch\\/(\\d\\d)/) || [])[1]).filter(Boolean)).size,
+  poster: [...document.querySelectorAll('img')].some(i => new URL(i.src).pathname.includes('/results/plakat/')) })"""
 
 FEEDBACK_JS = """() => { const W = document.body.dataset, $ = (id) => document.getElementById(id);
   const s = ($('status') || {}).textContent || '', vis = (e) => !!e && !e.hidden;
