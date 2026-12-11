@@ -283,6 +283,19 @@ class Gate:
             token = self._chat_at(phase, tab[len("chat-"):])
             page.goto(f"{self.base}/g/{token}/")
             page.wait_for_selector(".blase", timeout=SETTLE_MS)
+            if tab == "chat-after-continue":
+                # The chat opens at its end, below the new phase's intro (and the
+                # interview guide): bring the greeting of the move into view.
+                shown = page.evaluate(
+                    """() => {
+                        const bubbles = [...document.querySelectorAll('.blase')]
+                          .filter(b => b.textContent.includes("We're now at"));
+                        if (!bubbles.length) return false;
+                        bubbles[bubbles.length - 1].scrollIntoView({block: 'start'});
+                        return true;
+                    }""")
+                if not shown:
+                    raise RuntimeError(f"{state}: the chat shows no greeting for the move")
             return page
         self._at("group-a", TOKEN, phase)
         page.goto(self.group_url)
