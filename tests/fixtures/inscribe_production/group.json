@@ -1,0 +1,125 @@
+{
+  "group": {"id": "group-ada", "language": "en", "members": ["Ada", "Ben", "Cleo"]},
+  "days": [
+    {
+      "day": 1,
+      "phases": [
+        {
+          "phase": "terms",
+          "turns": [
+            {
+              "calls": [
+                {"tool": "offer_choices", "arguments": {
+                  "list_id": "terms", "title": "Terms",
+                  "items": [{"id": "t1", "text": "tide table"}, {"id": "t2", "text": "last ferry"},
+                            {"id": "t3", "text": "harbour bell"}]}}
+              ],
+              "reply": "Three terms are on the board; tap the ones you want to keep."
+            }
+          ]
+        },
+        {
+          "phase": "questions",
+          "turns": [
+            {
+              "calls": [
+                {"tool": "ask_question", "arguments": {"text": "Who waits for the last ferry?"}},
+                {"tool": "propose_decision", "arguments": {"text": "The piece is set around one ferry crossing."}}
+              ],
+              "reply": "I noted one open question and proposed a decision for you to confirm."
+            }
+          ]
+        },
+        {
+          "phase": "interviews",
+          "finals": [
+            {"speaker": "Ben", "turn_id": "1",
+             "text": "The lantern keeper counts the boats every evening before dusk."},
+            {"speaker": "Cleo", "turn_id": "2",
+             "text": "Nobody on the pier admits to hearing the bell on foggy nights."}
+          ],
+          "turns": [
+            {
+              "calls": [
+                {"tool": "confirm_decision", "arguments": {"id": 1}},
+                {"tool": "answer_question", "arguments": {"id": 1, "answer": "The lantern keeper."}}
+              ],
+              "reply": "The decision is confirmed and the question is answered."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "day": 2,
+      "phases": [
+        {
+          "phase": "frame",
+          "turns": [
+            {
+              "calls": [
+                {"tool": "set_frame", "arguments": {"field": "title", "value": "The Last Ferry"}},
+                {"tool": "set_frame", "arguments": {"field": "setting", "value": "a small harbour at dusk"}},
+                {"tool": "set_frame", "arguments": {"field": "story", "value": "A keeper counts the boats until one is missing."}},
+                {"tool": "add_figure", "arguments": {"name": "Mira", "role": "lantern keeper"}},
+                {"tool": "add_figure", "arguments": {"name": "Tobias", "role": "ferry hand"}},
+                {"tool": "set_frame", "arguments": {"field": "figures_fixed", "value": true}},
+                {"tool": "add_scene", "arguments": {"title": "Boarding", "place": "the pier"}},
+                {"tool": "add_scene", "arguments": {"title": "Crossing", "place": "the ferry deck"}}
+              ],
+              "reply": "The frame is set: a title, a setting, two figures and two scenes."
+            }
+          ]
+        },
+        {
+          "phase": "selection",
+          "turns": [
+            {
+              "calls": [
+                {"tool": "revise_scene", "arguments": {"scene": 1, "what_happens": "Mira counts the boats at the pier."}}
+              ],
+              "reply": "Scene one now says what happens in it."
+            }
+          ]
+        },
+        {
+          "phase": "cards",
+          "turns": [
+            {
+              "calls": [
+                {"tool": "revise_scene", "arguments": {
+                  "scene": 1, "card_type": "monologue", "card_about": "waiting",
+                  "points_add": ["the bell stays silent"]}}
+              ],
+              "reply": "Scene one has its card."
+            }
+          ],
+          "scene_texts": [
+            {"scene": 1, "language": "en", "text": "MIRA: Seven boats out, six boats home.", "source": "agent"},
+            {"scene": 2, "language": "en", "text": "TOBIAS: The engine will hold until the far shore.", "source": "agent"}
+          ]
+        },
+        {
+          "phase": "script",
+          "turns": [
+            {
+              "calls": [
+                {"tool": "export_script", "arguments": {"language": "en", "format": "md"}}
+              ],
+              "reply": "The script is exported as Markdown."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "audit": {
+    "ungrounded_reply": "Scenes one and two stay exactly as saved; the seating gets added to scene three.",
+    "grounded_calls": [{"tool": "read_piece", "arguments": {"view": "summary"}}]
+  },
+  "conversation_markers": [
+    "The lantern keeper counts the boats every evening before dusk.",
+    "Nobody on the pier admits to hearing the bell on foggy nights.",
+    "Is the ferry really the last one tonight, Ada asked."
+  ]
+}
