@@ -37,8 +37,9 @@ demo/demo.sh status
 demo/demo.sh stop   [--all]     # --all also takes the Jitsi containers down
 ```
 
-`start` writes `$XDG_RUNTIME_DIR/cothinker-demo/run.env` (one run timestamp
-shared by STT and tap, because the per-track sidecar path embeds it),
+`start` writes `$XDG_RUNTIME_DIR/cothinker-demo/run.env` (the directory is
+named after `DEMO_UNIT_PREFIX`; one run timestamp shared by STT and tap,
+because the per-track sidecar path embeds it),
 `contract.env` (`DEMO_SESSION_POINTER`, the path of the pointer file the
 consumer writes its current session directory into once it opens it; the
 contract unit reads that file, re-reading on change, so it follows the
@@ -98,7 +99,14 @@ objects, read by the same unit's `--projects-file`.
 `~/.config/cothinker-demo/demo.env` (not secret, `KEY=value` lines only;
 read by `demo.sh` and the units): `DEMO_HOME`, `JITSI_DIR`, `DEMO_DOMAIN`,
 `DEMO_ROOM`, `DEMO_PUBLIC_URL` (https origin of the link), `HERMES_PYTHONPATH`;
-optional: `DEMO_REPO`, `DEMO_UNITS`, `JWT_ISS`, `ROBO_TTL_H`,
+optional: `DEMO_REPO`, `DEMO_UNITS`, `DEMO_UNIT_PREFIX` (default
+`cothinker-demo`: `demo.sh` drives the units `<prefix>-<name>.service` and
+keeps its run files in `$XDG_RUNTIME_DIR/<prefix>`), `DEMO_PORTS` (default
+`5051 5053 8020 8091 8092 9223`: the ports `status` lists and `stop` checks
+for leftovers; never 8093, contract-fixtures runs always), `DEMO_STT_PORT`
+(default `5051`) and `DEMO_CDP_PORT` (default `9223`) for `start`'s checks --
+a second instance on the same host sets these four instead of patching
+`demo.sh` --, `JWT_ISS`, `ROBO_TTL_H`,
 `CHROME_EXTRA_ARGS` (e.g. `--ignore-certificate-errors` while the
 certificate is self-signed), `HERMES_PROFILE_DIR`, `LANE_MODEL`,
 `LANE_PROVIDER`.
