@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import tempfile
 import time
@@ -49,6 +50,11 @@ TAB_BUTTON = {"workbench": "stand", "script": "textbuch", "cothinker": "buehne"}
 CHROMIUM_ARGS = ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"]
 INTERVIEW_PHASE = "interviews"
 SETTLE_MS = 15000
+# The ticker prints clock times and ages ("03:26", "4 min ago") from the wall
+# clock and the local timezone; the design gate pins both for the ticker state
+# (2026-12-01 03:30 UTC) so two renders are byte-identical.
+TICKER_NOW = 1796095800.0
+TICKER_TZ = "UTC"
 
 
 class FixtureEngine:
@@ -108,6 +114,7 @@ class Gate:
         self.groups: dict = {}
         self.data: dict = {}
         self._listening = False
+        self._now: float | None = None
 
     def __enter__(self) -> "Gate":
         from shared import instance as shared_instance
@@ -135,7 +142,7 @@ class Gate:
             limiter=limits.RateLimiter(limits={bucket: (10_000, window) for bucket, (_, window) in limits.LIMITS.items()})))
         self.base = group_server.start()
         self._servers.append(group_server)
-        monitor_server = _ServerThread(dashboard.create_app(host))
+        monitor_server = _ServerThread(dashboard.create_app(host, clock=lambda: self._now if self._now is not None else time.time()))
         self.monitor_base = monitor_server.start()
         self._servers.append(monitor_server)
         return self
@@ -214,9 +221,20 @@ class Gate:
         if family == "ticker":
             for group_id, group in self.groups.items():
                 fixture.seed_notes(group, self.data[group_id]["notes"],
-                                   ages_min=self.data[group_id].get("note_ages_min", ()), now=time.time(),
+                                   ages_min=self.data[group_id].get("note_ages_min", ()), now=TICKER_NOW,
                                    tech=self.data[group_id].get("note_tech", ()))
-            page.goto(f"{self.monitor_url}/ticker")
+            self._now, old_tz = TICKER_NOW, os.environ.get("TZ")
+            os.environ["TZ"] = TICKER_TZ
+            time.tzset()
+            try:
+                page.goto(f"{self.monitor_url}/ticker")
+            finally:
+                self._now = None
+                if old_tz is None:
+                    os.environ.pop("TZ", None)
+                else:
+                    os.environ["TZ"] = old_tz
+                time.tzset()
             return page
         if family == "dashboard":
             ids = [p.id for p in self.groups["group-a"].runtime.cfg.template.phases]
