@@ -103,3 +103,18 @@ def test_broken_extractor_stops_the_run(tmp_path):
     with pytest.raises(runner.ExtractorBroken) as e:
         runner.run(FakeTarget(facts={"phone.panel": "zzz"}), [SCEN], DOC, tmp_path / "out")
     assert "E-typed" in str(e.value)
+
+
+def test_scenario_rows_carry_run_time(tmp_path):
+    runner.run(FakeTarget(), [SCEN], DOC, tmp_path / "out")
+    scen = [r for r in _rows(tmp_path / "out") if r["kind"] == "scenario"]
+    assert len(scen) == 1 and scen[0]["steps"] == 3 and scen[0]["seconds"] >= 0
+    assert runner.summary(tmp_path / "out" / "fake", "fake", 1).startswith("run fake: 1 scenario(s), 3 steps, ")
+
+
+def test_cli_run_needs_a_selection(tmp_path):
+    import subprocess
+    import sys
+    r = subprocess.run([sys.executable, "-m", "tools.parity", "run", "--target", "port", "--out", str(tmp_path / "o")],
+                       capture_output=True, text=True)
+    assert r.returncode == 2 and "give --scenario" in r.stdout

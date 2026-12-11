@@ -78,10 +78,16 @@ def _run(argv: list[str]) -> int:
     from tools.parity import plugins, runner, scenario
     ap = argparse.ArgumentParser(prog="tools.parity run")
     ap.add_argument("--target", required=True)
-    ap.add_argument("--scenario", action="append", required=True)
+    ap.add_argument("--scenario", action="append", default=[])
+    ap.add_argument("--template")
+    ap.add_argument("--format")
+    ap.add_argument("--listed-only", action="store_true")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--plugin")
     a = ap.parse_args(argv)
+    if not a.scenario and not (a.template and a.format):
+        print("run: give --scenario ID ... or --template T --format F")
+        return 2
     cls, why = plugins.resolve(a.target, a.plugin)
     if cls is None:
         print(f"target unavailable: {a.target} ({why})")
@@ -91,17 +97,21 @@ def _run(argv: list[str]) -> int:
     if reason:
         print(f"target unavailable: {a.target} ({reason})")
         return 2
-    by_id = {s.id: s for s in scenario.load_all()}
-    extra = getattr(target, "scenario_dir", None)
-    if extra:
-        by_id.update({s.id: s for s in scenario.load_all(Path(extra))})
-    missing = [s for s in a.scenario if s not in by_id]
-    if missing:
-        print(f"unknown scenario: {', '.join(missing)}")
-        return 2
+    if a.scenario:
+        by_id = {s.id: s for s in scenario.load_all()}
+        extra = getattr(target, "scenario_dir", None)
+        if extra:
+            by_id.update({s.id: s for s in scenario.load_all(Path(extra))})
+        missing = [s for s in a.scenario if s not in by_id]
+        if missing:
+            print(f"unknown scenario: {', '.join(missing)}")
+            return 2
+        chosen = [by_id[s] for s in a.scenario]
+    else:
+        chosen = scenario.for_format(a.template, a.format, listed_only=a.listed_only)
     runner.prepare_out(a.out)
-    rc = runner.run(target, [by_id[s] for s in a.scenario], matrix.load(), a.out)
-    print(f"run {a.target}: {len(a.scenario)} scenario(s), exit {rc}")
+    rc = runner.run(target, chosen, matrix.load(), a.out)
+    print(runner.summary(Path(a.out) / target.name, a.target, rc))
     return rc
 
 
