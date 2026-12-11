@@ -1,0 +1,431 @@
+# surfaces/inscribe_workshop/surface.toml
+# The surface manifest (ADR 0035 rules 1-2). `[views.<view>]` is one view of this surface in the
+# parity vocabulary: `states` are its declared visible states (the parity matrix rows), each with
+# the condition that triggers it; `[views.<view>.facts.*]` are the facts the states are written in.
+# The design gate's render list stays in states.toml. Rows hold ids, identifiers from the original's
+# code, counts and conditions only -- never text of the original content.
+schema = "cothinker-surface/1"
+name = "inscribe_workshop"
+
+[views.phone]
+title = "seat phone"
+origin = "workshop"
+port = "surfaces/inscribe_workshop/static/table.html"
+
+states = [
+  { id = "M-phone-panel-board", state = "login board", when = { "phone.panel" = "board" }, trigger = "seat known, turn ready, seats present, not role finding or prologue, lap below 2, not seat taken", evidence = ["original:workshop/static/table.js:1841-1878"], pinned_by = ["table_login_mic", "hub_board_start_seat"] },
+  { id = "M-phone-panel-vorstellen", state = "intro round", when = { "phone.panel" = "vorstellen" }, trigger = "step role_finding and an intro round is running", evidence = ["original:workshop/static/table.js:1962"], pinned_by = ["workshop_vorstellen_mic_open", "intro-06-late-joiner"] },
+  { id = "M-phone-panel-combined", state = "combined passive view", when = { "phone.panel" = "combined" }, trigger = "view combined (passive view of a listener)", evidence = ["original:workshop/static/views.js:63"], pinned_by = ["workshop_passive_view"] },
+  { id = "M-phone-panel-seat-taken", state = "seat taken panel", when = { "phone.panel" = "seat-taken" }, trigger = "hub sends view_state with view seat_taken", evidence = ["original:workshop/static/table.js:2759", "original:workshop/hub.py:1969"], pinned_by = ["hub_seat_wins"] },
+  { id = "M-phone-panel-interview-mic", state = "interview, mic job", when = { "phone.panel" = "interview-mic" }, trigger = "interview or intro step, view mic", evidence = ["original:workshop/static/views.js:63"], pinned_by = ["workshop_table_views"] },
+  { id = "M-phone-panel-interview-questions", state = "interview, question cards", when = { "phone.panel" = "interview-questions" }, trigger = "interview step, view questions", evidence = ["original:workshop/static/views.js:63"], pinned_by = ["workshop_questions"] },
+  { id = "M-phone-panel-timer", state = "interview, timer job", when = { "phone.panel" = "timer" }, trigger = "interview step, view timer or all", evidence = ["original:workshop/static/views.js:63"], pinned_by = ["workshop_table_views"] },
+  { id = "M-phone-panel-now", state = "interview, now job", when = { "phone.panel" = "now" }, trigger = "interview step, view now", evidence = ["original:workshop/static/views.js:63"], pinned_by = ["workshop_table_views"] },
+  { id = "M-phone-panel-role-finding", state = "role finding", when = { "phone.panel" = "role-finding" }, trigger = "step role_finding, no intro round running", evidence = ["original:workshop/static/views.js:63"], pinned_by = ["role_enroll"] },
+  { id = "M-phone-panel-prologue", state = "prologue", when = { "phone.panel" = "prologue" }, trigger = "step prologue or feedback", evidence = ["original:workshop/static/views.js:63"], pinned_by = ["workshop_prologue_one_screen"] },
+  { id = "M-phone-panel-prologue-timer", state = "prologue, timer job", when = { "phone.panel" = "prologue-timer" }, trigger = "step prologue, view timer", evidence = ["original:workshop/static/views.js:63"], pinned_by = ["workshop_prologue_time"] },
+  { id = "M-phone-panel-mic", state = "sort/setting, mic job", when = { "phone.panel" = "mic" }, trigger = "step sort or setting, view mic", evidence = ["original:workshop/static/views.js:63", "original:workshop/static/table.js:1978"], pinned_by = ["workshop_sort"] },
+  { id = "M-phone-panel-setting-check", state = "sort/setting check", when = { "phone.panel" = "setting-check" }, trigger = "step sort or setting, view not mic", evidence = ["original:workshop/static/views.js:63"], pinned_by = ["workshop_setting_check"] },
+  { id = "M-phone-panel-all", state = "fallback all", when = { "phone.panel" = "all" }, trigger = "no other panel applies", evidence = ["original:workshop/static/views.js:63"], pinned_by = ["workshop_table_views"] },
+  { id = "M-phone-panel-pick", state = "view picker", when = { "phone.panel" = "pick" }, trigger = "long press on the status opens the view picker", evidence = ["original:workshop/static/table.js:3951-3955"], pinned_by = ["workshop_table_views"] },
+  { id = "M-phone-turn-ready", state = "turn ready", when = { "phone.step" = "interview", "phone.turn_state" = "ready" }, trigger = "turn created, nobody speaking yet", evidence = ["original:workshop/hub.py:1082"], pinned_by = ["hub_turn_auto_start"] },
+  { id = "M-phone-turn-listening", state = "turn listening", when = { "phone.step" = "interview", "phone.turn_state" = "listening" }, trigger = "start tapped, hub listens for the expected voice", evidence = ["original:workshop/hub.py:2297"], pinned_by = ["workshop_mic_button"] },
+  { id = "M-phone-turn-detected", state = "speaker detected", when = { "phone.step" = "interview", "phone.turn_state" = "detected" }, trigger = "the expected label was recognised", evidence = ["original:workshop/hub.py:2340", "original:workshop/hub.py:2381"], pinned_by = ["hub_seat_enrolled_label_detect"] },
+  { id = "M-phone-turn-answering", state = "answering", when = { "phone.step" = "interview", "phone.turn_state" = "answering" }, trigger = "interviewee answers after the pick", evidence = ["original:workshop/hub.py:2360", "original:workshop/hub.py:2389"], pinned_by = ["hub_own_question_pick"] },
+  { id = "M-phone-turn-pass-on", state = "pass on", when = { "phone.step" = "interview", "phone.turn_state" = "pass_on" }, trigger = "turn done or passed by the desk, the next seat is due", evidence = ["original:workshop/hub.py:2419", "original:workshop/hub.py:4701"], pinned_by = ["hub_pass_turn"] },
+  { id = "M-phone-turn-not-recognised", state = "voice not recognised", when = { "phone.step" = "interview", "phone.turn_state" = "not_recognised" }, trigger = "speech arrived with a label that matches no enrolled seat", evidence = ["original:workshop/hub.py:5253", "original:workshop/hub.py:5356"], pinned_by = ["hub_seat_label_filter", "speakers-09-unknown-voice"] },
+  { id = "M-phone-mic-button-start", state = "mic button start", when = { "phone.mic_button" = "start" }, trigger = "own turn, not yet started", evidence = ["original:workshop/static/table-state.js:190-200"], pinned_by = ["workshop_mic_button"] },
+  { id = "M-phone-mic-button-done", state = "mic button done", when = { "phone.mic_button" = "done" }, trigger = "own turn running", evidence = ["original:workshop/static/table-state.js:190-200"], pinned_by = ["workshop_mic_button"] },
+  { id = "M-phone-mic-button-speak", state = "mic button speak", when = { "phone.mic_button" = "speak" }, trigger = "seat mode, speaking queue open", evidence = ["original:workshop/static/table-state.js:190-200"], pinned_by = ["table_speak_queue_sticky"] },
+  { id = "M-phone-mic-button-disabled", state = "mic button disabled", when = { "phone.mic_button" = "disabled" }, trigger = "not this seat's turn", evidence = ["original:workshop/static/table-state.js:190-200"], pinned_by = ["workshop_mic_button"] },
+  { id = "M-phone-mic-status-recording", state = "recording", when = { "phone.mic_status" = "recording" }, trigger = "own mic open and the hub records it", evidence = ["original:workshop/static/table-state.js:237"], pinned_by = ["workshop_mic_button"] },
+  { id = "M-phone-mic-status-paused", state = "mic paused", when = { "phone.mic_status" = "paused" }, trigger = "turn paused, mic held", evidence = ["original:workshop/static/table-state.js:237"], pinned_by = ["workshop_mic_button"] },
+  { id = "M-phone-mic-status-off", state = "mic off status", when = { "phone.mic_status" = "off" }, trigger = "no mic for this seat", evidence = ["original:workshop/static/table-state.js:237"], pinned_by = ["workshop_mic_button"] },
+  { id = "M-phone-mic-status-not-yet", state = "mic not yet", when = { "phone.mic_status" = "not_yet" }, trigger = "turn not started", evidence = ["original:workshop/static/table-state.js:237"], pinned_by = ["workshop_mic_button"] },
+  { id = "M-phone-control-locked", state = "control locked", when = { "phone.control" = "locked" }, trigger = "connecting, start lock, someone else's turn, recognition or queue wait", evidence = ["original:workshop/static/table-state.js:278-325"], pinned_by = ["table_your_turn_start_lock"] },
+  { id = "M-phone-control-unlocked", state = "control unlocked", when = { "phone.control" = "unlocked" }, trigger = "own action possible (connected, no start lock, own turn or no turn gate)", evidence = ["original:workshop/static/table-state.js:278-325"], pinned_by = ["table_your_turn_start_lock"] },
+  { id = "M-phone-mic-granted", state = "socket mic granted", when = { "phone.mic" = "granted" }, trigger = "hub view_state mic granted for this socket", evidence = ["original:workshop/static/table-state.js:1123"], pinned_by = ["hub_seat_person_view_state"] },
+  { id = "M-phone-mic-refused", state = "socket mic refused", when = { "phone.mic" = "refused" }, trigger = "hub refuses the mic (demoted socket), audio stops", evidence = ["original:workshop/static/table.js:2064", "original:workshop/hub.py:3563"], pinned_by = ["hub_seat_wins"] },
+  { id = "M-phone-login-mic-allowed", state = "login: mic allowed", when = { "phone.login_mic" = "allowed" }, trigger = "own seat's mic permission reported allowed", evidence = ["original:workshop/static/table.js:1885-1925", "original:workshop/login_gate.py:34-38"], pinned_by = ["table_login_mic", "hub_login_gate"] },
+  { id = "M-phone-login-mic-blocked", state = "login: mic blocked", when = { "phone.login_mic" = "blocked" }, trigger = "permission denied by the browser", evidence = ["original:workshop/static/table.js:1885-1925", "original:workshop/login_gate.py:34-38"], pinned_by = ["table_login_mic", "hub_login_gate"] },
+  { id = "M-phone-login-mic-busy", state = "login: mic busy", when = { "phone.login_mic" = "busy" }, trigger = "device held elsewhere (treated as blocked by the gate)", evidence = ["original:workshop/static/table.js:1885-1925", "original:workshop/login_gate.py:34-38"], pinned_by = ["table_login_mic", "hub_login_gate"] },
+  { id = "M-phone-login-mic-pending", state = "login: mic pending", when = { "phone.login_mic" = "pending" }, trigger = "seat greeted, permission not yet asked or answered", evidence = ["original:workshop/static/table-state.js:612-632"], pinned_by = ["table_login_mic"] },
+  { id = "M-phone-login-mic-hidden", state = "login: mic line hidden", when = { "phone.login_mic" = "hidden", "phone.panel" = "board" }, trigger = "older hub without seat login data, or the ring is empty", evidence = ["original:workshop/static/table.js:1885-1925"], pinned_by = ["table_login_mic"] },
+  { id = "M-phone-mic-resume-suspended", state = "resume bar, tap text", when = { "phone.mic_resume" = "tap" }, trigger = "view mic, mic status recording, no audio flowing (track ended or context suspended)", evidence = ["original:workshop/static/table.js:1076-1083"], pinned_by = ["workshop_mic_resume"] },
+  { id = "M-phone-mic-resume-busy", state = "resume bar, busy text", when = { "phone.mic_resume" = "busy" }, trigger = "resume failed: device busy or the open timed out", evidence = ["original:workshop/static/table.js:1056", "original:workshop/static/table.js:1090"], pinned_by = ["workshop_mic_resume"] },
+  { id = "M-phone-mic-resume-blocked", state = "resume bar, blocked text", when = { "phone.mic_resume" = "blocked" }, trigger = "resume failed: permission denied", evidence = ["original:workshop/static/table.js:1057"], pinned_by = ["workshop_mic_resume"] },
+  { id = "M-phone-seat-taken-busy", state = "seat taken: busy", when = { "phone.seat_taken" = "busy" }, trigger = "another device holds the seat", evidence = ["original:workshop/hub.py:1969", "original:workshop/hub.py:1978"], pinned_by = ["hub_seat_wins"] },
+  { id = "M-phone-seat-taken-reclaimed", state = "seat taken: reclaimed", when = { "phone.seat_taken" = "reclaimed" }, trigger = "a newer tab of the seat demoted this one", evidence = ["original:workshop/hub.py:1994"], pinned_by = ["workshop_seat_reload"] },
+  { id = "M-phone-seat-taken-released", state = "seat taken: released", when = { "phone.seat_taken" = "released" }, trigger = "the desk released the seat", evidence = ["original:workshop/hub.py:4657"], pinned_by = ["gp_desk_mic_gate"] },
+  { id = "M-phone-room-mode", state = "room transition overlay", when = { "phone.room_mode" = true }, trigger = "room mode transition", evidence = ["original:workshop/static/table.js:1473-1475"], pinned_by = ["workshop_room_mode_phone"] },
+  { id = "M-phone-goodbye", state = "goodbye overlay", when = { "phone.goodbye" = true }, trigger = "goodbye active", evidence = ["original:workshop/static/table.js:825-827"], pinned_by = ["workshop_feedback"] },
+  { id = "M-phone-feedback-live", state = "live feedback overlay", when = { "phone.feedback_mode" = "live" }, trigger = "feedback step in live mode", evidence = ["original:workshop/static/table-state.js:1290-1295"], pinned_by = ["workshop_hub_feedback_mode"] },
+  { id = "M-phone-feedback-audio", state = "audio feedback", when = { "phone.feedback_mode" = "audio" }, trigger = "feedback step in audio mode", evidence = ["original:workshop/static/table-state.js:1290-1295"], pinned_by = ["workshop_hub_feedback_mode"] },
+  { id = "M-phone-audio-off", state = "audio route off", when = { "phone.audio" = "off" }, trigger = "audio stopped (mic refused, mic off, page hidden)", evidence = ["original:workshop/static/table.js:1262"], pinned_by = ["workshop_mic_off"] },
+  { id = "M-phone-mic-off", state = "mic switched off after poster", when = { "phone.mic_off" = true }, trigger = "poster done, the mic-off hook fires once (paused unless feedback is live)", evidence = ["original:workshop/static/table.js:1268-1278", "original:workshop/mic_off.py:95-109"], pinned_by = ["workshop_mic_off"] },
+  { id = "M-phone-scene-waiting", state = "prologue waiting", when = { "phone.scene" = "waiting" }, trigger = "prologue requested, not released", evidence = ["original:workshop/static/table.js:3321-3335"], pinned_by = ["workshop_writing_scene"] },
+  { id = "M-phone-scene-late", state = "prologue late", when = { "phone.scene" = "late" }, trigger = "prologue past its expected time", evidence = ["original:workshop/static/table.js:3321-3335"], pinned_by = ["workshop_writing_scene"] },
+  { id = "M-phone-scene-failed", state = "prologue failed", when = { "phone.scene" = "failed" }, trigger = "prologue run failed", evidence = ["original:workshop/static/table.js:3321-3335"], pinned_by = ["workshop_writing_scene"] },
+  { id = "M-phone-scene-ready", state = "prologue ready", when = { "phone.scene" = "ready" }, trigger = "prologue released for the table", evidence = ["original:workshop/static/table.js:3321-3335"], pinned_by = ["workshop_release"] },
+]
+
+[views.phone.facts."phone.panel"]
+type = "enum"
+values = ["all", "board", "combined", "seat-taken", "interview-mic", "interview-questions", "timer", "now",
+          "role-finding", "prologue", "prologue-timer", "mic", "setting-check", "vorstellen", "pick"]
+says = "panel the phone shows (body data-panel)"
+evidence = ["original:workshop/static/table.js:1956-1964", "original:workshop/static/views.js:63"]
+
+[views.phone.facts."phone.step"]
+type = "enum"
+values = ["intro", "interview", "role_finding", "prologue", "feedback", "setting", "sort"]
+says = "step the phone derives from the hub's step message"
+evidence = ["original:workshop/static/views.js:81", "original:workshop/static/table-state.js:1088"]
+
+[views.phone.facts."phone.turn_state"]
+type = "enum"
+values = ["none", "ready", "listening", "detected", "not_recognised", "answering", "pass_on"]
+says = "turn state of the table as the phone holds it"
+evidence = ["original:workshop/hub.py:1082", "original:workshop/static/table-state.js:156-181"]
+
+[views.phone.facts."phone.mic_button"]
+type = "enum"
+values = ["start", "done", "speak", "disabled"]
+says = "mode of the phone's main mic button"
+evidence = ["original:workshop/static/table-state.js:190-200"]
+
+[views.phone.facts."phone.mic_status"]
+type = "enum"
+values = ["not_yet", "paused", "recording", "off"]
+says = "mic status line mode"
+evidence = ["original:workshop/static/table-state.js:237"]
+
+[views.phone.facts."phone.control"]
+type = "enum"
+values = ["locked", "unlocked"]
+says = "the phone's control button locked (data-locked) or not; the finer controlState values (ready/running/done) are not in the DOM of either build"
+evidence = ["original:workshop/static/table-state.js:278-325"]
+
+[views.phone.facts."phone.mic"]
+type = "enum"
+values = ["granted", "refused", "pending"]
+says = "this socket's mic state from view_state (body data-mic)"
+evidence = ["original:workshop/static/table-state.js:1123", "original:workshop/static/table.js:2059"]
+
+[views.phone.facts."phone.login_mic"]
+type = "enum"
+values = ["allowed", "blocked", "busy", "pending", "hidden"]
+says = "own mic line on the login board"
+evidence = ["original:workshop/static/table.js:1885-1925", "original:workshop/static/table-state.js:612-632"]
+
+[views.phone.facts."phone.mic_resume"]
+type = "enum"
+values = ["hidden", "tap", "busy", "blocked"]
+says = "the bar asking to turn the microphone back on, and its text variant"
+evidence = ["original:workshop/static/table.js:1076-1083", "original:workshop/static/table.js:133-134"]
+
+[views.phone.facts."phone.seat_taken"]
+type = "enum"
+values = ["none", "busy", "reclaimed", "released"]
+says = "seat-taken reason shown on the seat-taken panel"
+evidence = ["original:workshop/hub.py:1969", "original:workshop/hub.py:1994", "original:workshop/hub.py:4657"]
+
+[views.phone.facts."phone.room_mode"]
+type = "bool"
+says = "room transition overlay on (body data-room-mode = transition)"
+evidence = ["original:workshop/static/table.js:1473-1475"]
+
+[views.phone.facts."phone.goodbye"]
+type = "bool"
+says = "goodbye overlay on"
+evidence = ["original:workshop/static/table.js:825-827"]
+
+[views.phone.facts."phone.feedback_mode"]
+type = "enum"
+values = ["audio", "live", "off"]
+says = "feedback mode (body data-feedback-mode)"
+evidence = ["original:workshop/static/table-state.js:1290-1295", "original:workshop/static/table.js:1288"]
+
+[views.phone.facts."phone.audio"]
+type = "enum"
+values = ["on", "off"]
+says = "audio route state (body data-audio)"
+evidence = ["original:workshop/static/table.js:1205", "original:workshop/static/table.js:1262"]
+
+[views.phone.facts."phone.mic_off"]
+type = "bool"
+says = "mic switched off after the poster (body data-mic-off)"
+evidence = ["original:workshop/static/table.js:1268-1278", "original:workshop/mic_off.py:49-112"]
+
+[views.phone.facts."phone.scene"]
+type = "enum"
+values = ["none", "waiting", "late", "failed", "ready"]
+says = "prologue scene state (body data-scene-state)"
+evidence = ["original:workshop/static/table.js:3241", "original:workshop/static/table.js:3321-3335"]
+
+[views.tdesk]
+title = "table desk (/table/NN/desk)"
+origin = "workshop"
+port = "surfaces/inscribe_workshop/static/desk.html"
+
+states = [
+  { id = "M-tdesk-layout-seats", state = "seat iframes", when = { "tdesk.layout" = "seats" }, trigger = "default desk URL", evidence = ["original:workshop/static/desk.js:30"], pinned_by = ["workshop_desk"] },
+  { id = "M-tdesk-layout-views", state = "fixed views", when = { "tdesk.layout" = "views" }, trigger = "desk URL with seats=0", evidence = ["original:workshop/static/desk.js:30"], pinned_by = ["workshop_desk"] },
+  { id = "M-tdesk-size-phone", state = "phone-size tiles", when = { "tdesk.size" = "phone" }, trigger = "narrow window", evidence = ["original:workshop/static/desk.js:110"], pinned_by = ["workshop_desk"] },
+  { id = "M-tdesk-size-big", state = "big tiles", when = { "tdesk.size" = "big" }, trigger = "wide window", evidence = ["original:workshop/static/desk.js:110"], pinned_by = ["workshop_desk"] },
+  { id = "M-tdesk-phase-bar-hidden", state = "phase bar hidden", when = { "tdesk.phase_bar" = "hidden" }, trigger = "no desk state received yet", evidence = ["original:workshop/static/desk.js:168-190"], pinned_by = ["workshop_desk_control"] },
+  { id = "M-tdesk-phase-bar", state = "phase bar, manual", when = { "tdesk.phase_bar" = "manual" }, trigger = "desk state received, manual phases", evidence = ["original:workshop/static/desk.js:168-190"], pinned_by = ["workshop_manual_phases"] },
+  { id = "M-tdesk-phase-bar-auto", state = "phase bar, auto", when = { "tdesk.phase_bar" = "auto" }, trigger = "desk state received, automatic phases", evidence = ["original:workshop/static/desk.js:168-190"], pinned_by = ["workshop_manual_phases"] },
+  { id = "M-tdesk-timer-over", state = "phase timer over", when = { "tdesk.timer_over" = true }, trigger = "elapsed time past the phase limit", evidence = ["original:workshop/static/desk.js:168-190"], pinned_by = ["workshop_desk_control"] },
+  { id = "M-tdesk-pending", state = "next step due", when = { "tdesk.pending" = true }, trigger = "desk state carries a pending step", evidence = ["original:workshop/static/desk.js:168-190"], pinned_by = ["workshop_desk_control"] },
+  { id = "M-tdesk-demo", state = "demo banner", when = { "tdesk.demo" = true }, trigger = "jump or next_step answered with demo material", evidence = ["original:workshop/static/desk.js:225"], pinned_by = ["workshop_desk_control"] },
+  { id = "M-tdesk-solo", state = "solo mode", when = { "tdesk.solo" = true }, trigger = "solo on: next-question button shown", evidence = ["original:workshop/static/desk.js:236-239"], pinned_by = ["workshop_desk"] },
+  { id = "M-tdesk-stt-live", state = "STT live", when = { "tdesk.stt" = "live" }, trigger = "socket open, live STT", evidence = ["original:workshop/static/desk.js:267-271"], pinned_by = ["workshop_fallback"] },
+  { id = "M-tdesk-stt-fallback", state = "STT fallback", when = { "tdesk.stt" = "fallback" }, trigger = "fallback toggled on", evidence = ["original:workshop/static/desk.js:267-271"], pinned_by = ["workshop_fallback"] },
+  { id = "M-tdesk-stt-disabled", state = "STT toggle disabled", when = { "tdesk.stt" = "disabled" }, trigger = "socket not open", evidence = ["original:workshop/static/desk.js:267-271"], pinned_by = ["workshop_fallback"] },
+]
+
+[views.tdesk.facts."tdesk.layout"]
+type = "enum"
+values = ["seats", "views"]
+says = "five seat iframes, or five fixed views (?seats=0)"
+evidence = ["original:workshop/static/desk.js:30"]
+
+[views.tdesk.facts."tdesk.size"]
+type = "enum"
+values = ["phone", "big"]
+says = "size key of the desk tiles"
+evidence = ["original:workshop/static/desk.js:110"]
+
+[views.tdesk.facts."tdesk.phase_bar"]
+type = "enum"
+values = ["hidden", "manual", "auto"]
+says = "phase bar: hidden until the first desk state, then with manual or auto suffix"
+evidence = ["original:workshop/static/desk.js:168-190"]
+
+[views.tdesk.facts."tdesk.timer_over"]
+type = "bool"
+says = "phase timer past its limit (class over)"
+evidence = ["original:workshop/static/desk.js:168-190"]
+
+[views.tdesk.facts."tdesk.pending"]
+type = "bool"
+says = "pending label shown, next button due"
+evidence = ["original:workshop/static/desk.js:168-190"]
+
+[views.tdesk.facts."tdesk.demo"]
+type = "bool"
+says = "demo banner after jump/next_step with demo material"
+evidence = ["original:workshop/static/desk.js:225", "original:workshop/static/desk.js:234"]
+
+[views.tdesk.facts."tdesk.solo"]
+type = "bool"
+says = "solo mode: next-question button visible"
+evidence = ["original:workshop/static/desk.js:236-239"]
+
+[views.tdesk.facts."tdesk.stt"]
+type = "enum"
+values = ["live", "fallback", "disabled"]
+says = "STT fallback toggle; disabled while the socket is not open"
+evidence = ["original:workshop/static/desk.js:267-271"]
+
+[views.tdesk.facts."tdesk.header"]
+type = "text"
+says = "state header line (step, lap, turn state, asker -> interviewee); compared as presence"
+evidence = ["original:workshop/static/desk.js:208"]
+
+[views.odesk]
+title = "overview (operator) desk"
+origin = "workshop"
+port = "surfaces/inscribe_workshop/static/gp-desk.html"
+
+states = [
+  { id = "M-odesk-tile-idle", state = "tile idle", when = { "odesk.tile" = "idle" }, trigger = "table not started", evidence = ["original:workshop/static/gp-desk.js:1622"], pinned_by = ["gp_desk_room_wide_strips"] },
+  { id = "M-odesk-tile-ok", state = "tile ok", when = { "odesk.tile" = "ok" }, trigger = "no alert", evidence = ["original:workshop/static/gp-desk.js:863"], pinned_by = ["gp_desk_room_wide_strips"] },
+  { id = "M-odesk-tile-amber", state = "tile amber", when = { "odesk.tile" = "amber" }, trigger = "highest alert amber", evidence = ["original:workshop/static/gp-desk.js:863"], pinned_by = ["gp_desk_mic_gate"] },
+  { id = "M-odesk-tile-red", state = "tile red", when = { "odesk.tile" = "red" }, trigger = "highest alert red", evidence = ["original:workshop/static/gp-desk.js:863"], pinned_by = ["gp_desk_mic_gate"] },
+  { id = "M-odesk-mic-gate-dash", state = "mic gate: no desk state", when = { "odesk.mic_gate_line" = "dash" }, trigger = "no desk state yet", evidence = ["original:workshop/static/gp-desk.js:1590"], pinned_by = ["gp_desk_mic_gate"] },
+  { id = "M-odesk-mic-gate-ok", state = "mic gate ok", when = { "odesk.mic_gate_line" = "ok" }, trigger = "every seated mic allowed", evidence = ["original:workshop/static/gp-desk.js:1590", "original:workshop/login_gate.py:67"], pinned_by = ["gp_desk_mic_gate", "hub_login_gate"] },
+  { id = "M-odesk-mic-gate-blocked", state = "mic gate blocked seats", when = { "odesk.mic_gate_line" = "blocked" }, trigger = "a seat is blocked, busy or pending", evidence = ["original:workshop/static/gp-desk.js:1590", "original:workshop/login_gate.py:61"], pinned_by = ["gp_desk_mic_gate", "hub_login_gate"] },
+  { id = "M-odesk-mic-gate-override", state = "mic gate override", when = { "odesk.mic_gate_line" = "override" }, trigger = "force start given; the override stays visible", evidence = ["original:workshop/static/gp-desk.js:1590", "original:workshop/login_gate.py:70"], pinned_by = ["gp_desk_mic_gate"] },
+  { id = "M-odesk-force-start", state = "force start offered", when = { "odesk.force_start" = true }, trigger = "gate not ok and no override", evidence = ["original:workshop/static/gp-desk.js:1600"], pinned_by = ["gp_desk_mic_gate"] },
+  { id = "M-odesk-ring-mic-missing", state = "seat ring shows a missing mic", when = { "odesk.ring_mic_missing" = ">=1" }, trigger = "a seated phone has no allowed mic", evidence = ["original:workshop/static/gp-desk.js:1087-1103"], pinned_by = ["gp_desk_mic_gate"] },
+  { id = "M-odesk-ring-all-mic-ok", state = "seat ring all mics ok", when = { "odesk.ring_mic_ok" = ">=1", "odesk.ring_mic_missing" = "==0" }, trigger = "every seated phone allowed its mic", evidence = ["original:workshop/static/gp-desk.js:1087-1103"], pinned_by = ["gp_desk_mic_gate"] },
+  { id = "M-odesk-room-chip-idle", state = "room chip idle", when = { "odesk.room_chip" = "idle" }, trigger = "nobody holds the room mic", evidence = ["original:workshop/static/gp-desk.js:712"], pinned_by = ["gp_desk_room_wide_strips"] },
+  { id = "M-odesk-room-chip-held", state = "room chip held", when = { "odesk.room_chip" = "held" }, trigger = "room mic held, not speaking", evidence = ["original:workshop/static/gp-desk.js:712"], pinned_by = ["gp_desk_room_wide_strips"] },
+  { id = "M-odesk-room-chip-live", state = "room chip live", when = { "odesk.room_chip" = "live" }, trigger = "room mic speaking", evidence = ["original:workshop/static/gp-desk.js:712"], pinned_by = ["gp_desk_room_wide_strips"] },
+  { id = "M-odesk-status-no-seats", state = "status: no seats", when = { "odesk.status_line" = "no-seats" }, trigger = "seats unknown", evidence = ["original:workshop/static/gp-desk.js:1176"], pinned_by = ["workshop_ops_state"] },
+  { id = "M-odesk-status-interview", state = "status: interview", when = { "odesk.status_line" = "interview" }, trigger = "step null (interview)", evidence = ["original:workshop/static/gp-desk.js:1176"], pinned_by = ["workshop_ops_state"] },
+  { id = "M-odesk-status-sort", state = "status: sort", when = { "odesk.status_line" = "sort" }, trigger = "step sort", evidence = ["original:workshop/static/gp-desk.js:1176"], pinned_by = ["workshop_ops_state"] },
+  { id = "M-odesk-status-prologue", state = "status: prologue", when = { "odesk.status_line" = "prologue" }, trigger = "step prologue", evidence = ["original:workshop/static/gp-desk.js:1176"], pinned_by = ["workshop_ops_state"] },
+  { id = "M-odesk-status-feedback", state = "status: feedback", when = { "odesk.status_line" = "feedback" }, trigger = "step feedback", evidence = ["original:workshop/static/gp-desk.js:1176"], pinned_by = ["workshop_ops_state"] },
+  { id = "M-odesk-status-vorstellen", state = "status: intro round", when = { "odesk.status_line" = "vorstellen" }, trigger = "intro round running", evidence = ["original:workshop/static/gp-desk.js:1176"], pinned_by = ["workshop_ops_state"] },
+  { id = "M-odesk-prologue-writing", state = "prologue writing", when = { "odesk.prologue_stage" = "writing" }, trigger = "prologue requested", evidence = ["original:workshop/static/gp-desk.js:1163"], pinned_by = ["gp_desk_retry_poster"] },
+  { id = "M-odesk-prologue-done", state = "prologue done", when = { "odesk.prologue_stage" = "done" }, trigger = "prologue released", evidence = ["original:workshop/static/gp-desk.js:1163"], pinned_by = ["gp_desk_retry_poster"] },
+  { id = "M-odesk-prologue-poster", state = "poster stage", when = { "odesk.prologue_stage" = "poster" }, trigger = "poster running or done", evidence = ["original:workshop/static/gp-desk.js:1163"], pinned_by = ["gp_desk_retry_poster"] },
+  { id = "M-odesk-not-live", state = "table offline, controls disabled", when = { "odesk.live" = false }, trigger = "table not connected", evidence = ["original:workshop/static/gp-desk.js:2301-2315"], pinned_by = ["workshop_desk_control"] },
+  { id = "M-odesk-vorstellen-skip", state = "intro skip offered", when = { "odesk.vorstellen_skip" = true }, trigger = "an intro speaker is current", evidence = ["original:workshop/static/gp-desk.js:1058"], pinned_by = ["hub_seat_after_skip_roles"] },
+  { id = "M-odesk-retry-poster", state = "retry poster offered", when = { "odesk.retry_poster" = true }, trigger = "poster failed or refused", evidence = ["original:workshop/static/gp-desk.js:1609"], pinned_by = ["gp_desk_retry_poster"] },
+  { id = "M-odesk-next-due", state = "next due", when = { "odesk.next_due" = true }, trigger = "something pending", evidence = ["original:workshop/static/gp-desk.js:2301-2315"], pinned_by = ["workshop_desk_control"] },
+  { id = "M-odesk-pass-due", state = "pass turn due", when = { "odesk.pass_due" = true }, trigger = "turn stuck; pass sends pass_turn", evidence = ["original:workshop/static/gp-desk.js:2277"], pinned_by = ["hub_pass_turn"] },
+  { id = "M-odesk-offline", state = "offline bar", when = { "odesk.offline" = true }, trigger = "desk socket lost", evidence = ["original:workshop/static/gp-desk.js:1968"], pinned_by = ["workshop_desk_control"] },
+  { id = "M-odesk-go-due", state = "Go due", when = { "odesk.go_due" = true }, trigger = "next cue due (room transition on)", evidence = ["original:workshop/static/gp-desk.js:2011", "original:workshop/static/gp-desk.js:2735"], pinned_by = ["workshop_cue_pointer_hub"] },
+  { id = "M-odesk-q0-ready", state = "arrival cue ready", when = { "odesk.q0_ready" = true }, trigger = "arrival timer ready to start", evidence = ["original:workshop/static/gp-desk.js:546"], pinned_by = ["workshop_start_from_desk"] },
+  { id = "M-odesk-qr-gate-open", state = "seat QR gate open", when = { "odesk.qr_gate_open" = true }, trigger = "desk opened the seat QR gate", evidence = ["original:workshop/static/gp-desk.js:2549"], pinned_by = ["workshop_seat_qr_gate_hub"] },
+  { id = "M-odesk-alert-mic-missing-amber", state = "mic missing (amber)", when = { "odesk.alert_mic_missing" = "amber" }, trigger = "a seat blocked for at least 20 s", evidence = ["original:workshop/static/gp-desk.js:732-733"], pinned_by = ["gp_desk_mic_gate"] },
+  { id = "M-odesk-alert-mic-speaking-red", state = "mic missing for the speaker (red)", when = { "odesk.alert_mic_missing" = "red" }, trigger = "the speaking seat is blocked", evidence = ["original:workshop/static/gp-desk.js:832-841"], pinned_by = ["gp_desk_mic_gate"] },
+  { id = "M-odesk-alert-turn-stuck", state = "turn stuck (red)", when = { "odesk.alert_turn_stuck" = true }, trigger = "ops reports a stuck turn", evidence = ["original:workshop/static/gp-desk.js:741-860"], pinned_by = ["hub_ops_metrics"] },
+  { id = "M-odesk-alert-turn-no-ack", state = "turn not acknowledged (amber)", when = { "odesk.alert_turn_no_ack" = true }, trigger = "turn sent, no ack", evidence = ["original:workshop/static/gp-desk.js:741-860"], pinned_by = ["hub_ops_metrics"] },
+  { id = "M-odesk-alert-seat-conflict", state = "seat conflict alert", when = { "odesk.alert_seat_conflict" = ">=1" }, trigger = "a seat claim was refused (seat taken)", evidence = ["original:workshop/static/gp-desk.js:741-860"], pinned_by = ["hub_seat_wins"] },
+  { id = "M-odesk-alert-seats-missing-amber", state = "seats missing in the interview", when = { "odesk.alert_seats_missing" = "amber" }, trigger = "interview running with seats not connected", evidence = ["original:workshop/static/gp-desk.js:741-860"], pinned_by = ["hub_interview_connected_ring"] },
+  { id = "M-odesk-alert-not-recognised", state = "not recognised alert", when = { "odesk.alert_not_recognised" = true }, trigger = "turn state not_recognised", evidence = ["original:workshop/static/gp-desk.js:741-860"], pinned_by = ["hub_seat_label_filter"] },
+  { id = "M-odesk-alert-prologue-late", state = "prologue late alert", when = { "odesk.alert_prologue_late" = true }, trigger = "prologue late", evidence = ["original:workshop/static/gp-desk.js:741-860"], pinned_by = ["workshop_prologue_time"] },
+  { id = "M-odesk-alert-reconnects", state = "reconnects alert", when = { "odesk.alert_reconnects" = true }, trigger = "phones reconnecting repeatedly", evidence = ["original:workshop/static/gp-desk.js:741-860"], pinned_by = ["hub_ops_metrics"] },
+]
+
+[views.odesk.facts."odesk.tile"]
+type = "enum"
+values = ["idle", "ok", "amber", "red"]
+says = "table tile status from alertLevel"
+evidence = ["original:workshop/static/gp-desk.js:863", "original:workshop/static/gp-desk.js:1622", "original:workshop/static/gp-desk.js:2129"]
+
+[views.odesk.facts."odesk.mic_gate_line"]
+type = "enum"
+values = ["dash", "ok", "blocked", "override"]
+says = "mic gate line text kind"
+evidence = ["original:workshop/static/gp-desk.js:1590", "original:workshop/hub.py:4930-4932"]
+
+[views.odesk.facts."odesk.force_start"]
+type = "bool"
+says = "force-start button visible (gate not ok and no override)"
+evidence = ["original:workshop/static/gp-desk.js:1600"]
+
+[views.odesk.facts."odesk.ring_mic_ok"]
+type = "count"
+says = "seat-ring badges with mic ok"
+evidence = ["original:workshop/static/gp-desk.js:1087-1103"]
+
+[views.odesk.facts."odesk.ring_mic_missing"]
+type = "count"
+says = "seat-ring badges with mic missing"
+evidence = ["original:workshop/static/gp-desk.js:1087-1103"]
+
+[views.odesk.facts."odesk.room_chip"]
+type = "enum"
+values = ["idle", "held", "live"]
+says = "room-wide mic chip"
+evidence = ["original:workshop/static/gp-desk.js:712"]
+
+[views.odesk.facts."odesk.status_line"]
+type = "enum"
+values = ["no-seats", "interview", "sort", "prologue", "feedback", "vorstellen"]
+says = "status line branch"
+evidence = ["original:workshop/static/gp-desk.js:1176"]
+
+[views.odesk.facts."odesk.prologue_stage"]
+type = "enum"
+values = ["none", "writing", "done", "poster"]
+says = "prologue stage shown on the tile"
+evidence = ["original:workshop/static/gp-desk.js:1154", "original:workshop/static/gp-desk.js:1163"]
+
+[views.odesk.facts."odesk.live"]
+type = "bool"
+says = "table connected; all controls disabled when false"
+evidence = ["original:workshop/static/gp-desk.js:2301-2315"]
+
+[views.odesk.facts."odesk.vorstellen_skip"]
+type = "bool"
+says = "skip button of the intro round visible"
+evidence = ["original:workshop/static/gp-desk.js:1058"]
+
+[views.odesk.facts."odesk.retry_poster"]
+type = "bool"
+says = "retry-poster button visible"
+evidence = ["original:workshop/static/gp-desk.js:1609"]
+
+[views.odesk.facts."odesk.next_due"]
+type = "bool"
+says = "next button marked due"
+evidence = ["original:workshop/static/gp-desk.js:2301-2315"]
+
+[views.odesk.facts."odesk.pass_due"]
+type = "bool"
+says = "pass-turn button marked due (turn stuck)"
+evidence = ["original:workshop/static/gp-desk.js:2277", "original:workshop/static/gp-desk.js:2301-2315"]
+
+[views.odesk.facts."odesk.offline"]
+type = "bool"
+says = "offline bar shown"
+evidence = ["original:workshop/static/gp-desk.js:1968", "original:workshop/static/gp-desk.js:2010"]
+
+[views.odesk.facts."odesk.go_due"]
+type = "bool"
+says = "cue list Go marked due"
+evidence = ["original:workshop/static/gp-desk.js:2011", "original:workshop/static/gp-desk.js:2735"]
+
+[views.odesk.facts."odesk.q0_ready"]
+type = "bool"
+says = "arrival cue ready to start"
+evidence = ["original:workshop/static/gp-desk.js:546"]
+
+[views.odesk.facts."odesk.qr_gate_open"]
+type = "bool"
+says = "seat QR gate open"
+evidence = ["original:workshop/static/gp-desk.js:2549"]
+
+[views.odesk.facts."odesk.alert_mic_missing"]
+type = "enum"
+values = ["none", "amber", "red"]
+says = "mic-missing alert: red when the speaking seat is blocked, amber after 20 s blocked"
+evidence = ["original:workshop/static/gp-desk.js:732-733", "original:workshop/static/gp-desk.js:832-841"]
+
+[views.odesk.facts."odesk.alert_turn_stuck"]
+type = "bool"
+says = "turn-stuck alert (red)"
+evidence = ["original:workshop/static/gp-desk.js:741-860"]
+
+[views.odesk.facts."odesk.alert_turn_no_ack"]
+type = "bool"
+says = "turn not acknowledged (amber)"
+evidence = ["original:workshop/static/gp-desk.js:741-860"]
+
+[views.odesk.facts."odesk.alert_seat_conflict"]
+type = "count"
+says = "seat-conflict alerts, one per seat, with a release action"
+evidence = ["original:workshop/static/gp-desk.js:741-860"]
+
+[views.odesk.facts."odesk.alert_seats_missing"]
+type = "enum"
+values = ["none", "info", "amber"]
+says = "seats not connected: amber in the interview, info otherwise"
+evidence = ["original:workshop/static/gp-desk.js:741-860"]
+
+[views.odesk.facts."odesk.alert_not_recognised"]
+type = "bool"
+says = "turn not recognised alert"
+evidence = ["original:workshop/static/gp-desk.js:741-860"]
+
+[views.odesk.facts."odesk.alert_prologue_late"]
+type = "bool"
+says = "prologue late alert"
+evidence = ["original:workshop/static/gp-desk.js:741-860"]
+
+[views.odesk.facts."odesk.alert_poster_refused"]
+type = "bool"
+says = "poster refused alert"
+evidence = ["original:workshop/static/gp-desk.js:741-860"]
+
+[views.odesk.facts."odesk.alert_reconnects"]
+type = "bool"
+says = "reconnects alert"
+evidence = ["original:workshop/static/gp-desk.js:741-860"]
+
+[views.odesk.facts."odesk.alert_stt_lag"]
+type = "bool"
+says = "STT lag alert"
+evidence = ["original:workshop/static/gp-desk.js:741-860"]
+
+[views.odesk.facts."odesk.alert_asker_without_phone"]
+type = "bool"
+says = "asker without phone alert"
+evidence = ["original:workshop/static/gp-desk.js:741-860"]

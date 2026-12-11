@@ -1,6 +1,18 @@
-surface = "results"
+# surfaces/guest_view/surface.toml
+# The surface manifest (ADR 0035 rules 1-2). `[views.<view>]` is one view of this surface in the
+# parity vocabulary: `states` are its declared visible states (the parity matrix rows), each with
+# the condition that triggers it; `[views.<view>.facts.*]` are the facts the states are written in.
+# The design gate's render list stays in states.toml. Rows hold ids, identifiers from the original's
+# code, counts and conditions only -- never text of the original content.
+schema = "cothinker-surface/1"
+name = "guest_view"
 
-rows = [
+[views.results]
+title = "public results pages"
+origin = "workshop"
+port = "surfaces/guest_view"
+
+states = [
   { id = "M-results-landing", state = "landing page", when = { "results.page" = "landing" }, trigger = "cue before results_from_cue, or retention expired, or no entries", evidence = ["original:workshop/conference_app.py:813"], pinned_by = ["workshop_results"] },
   { id = "M-results-redirect", state = "root redirects to results", when = { "results.http" = "302" }, trigger = "cue at or past results_from_cue, retention valid, entries exist", evidence = ["original:workshop/conference_app.py:813"], pinned_by = ["workshop_results"] },
   { id = "M-results-index-empty", state = "gallery empty", when = { "results.page" = "index", "results.entries" = "==0" }, trigger = "no released entry", evidence = ["original:workshop/conference_app.py:474"], pinned_by = ["workshop_results"] },
@@ -14,29 +26,29 @@ rows = [
   { id = "M-results-list-empty", state = "app list empty", when = { "results.page" = "list", "results.entries" = "==0" }, trigger = "token list view without entries", evidence = ["original:workshop/conference_app.py:344", "original:workshop/conference_app.py:361"], pinned_by = ["workshop_app"] },
 ]
 
-[facts."results.page"]
+[views.results.facts."results.page"]
 type = "enum"
 values = ["landing", "index", "table", "graph", "list", "gone", "not-found"]
 says = "which results page answered"
 evidence = ["original:workshop/conference_app.py:813", "original:workshop/conference_app.py:714", "original:workshop/conference_app.py:788"]
 
-[facts."results.http"]
+[views.results.facts."results.http"]
 type = "enum"
 values = ["200", "302", "404", "410"]
 says = "HTTP status of the page"
 evidence = ["original:workshop/conference_app.py:192-225", "original:workshop/conference_app.py:714"]
 
-[facts."results.entries"]
+[views.results.facts."results.entries"]
 type = "count"
 says = "released table entries in the gallery"
 evidence = ["original:workshop/conference_app.py:474", "original:workshop/conference_app.py:494"]
 
-[facts."results.poster"]
+[views.results.facts."results.poster"]
 type = "bool"
 says = "poster block present"
 evidence = ["original:workshop/conference_app.py:159"]
 
-[facts."results.graph_empty"]
+[views.results.facts."results.graph_empty"]
 type = "bool"
 says = "empty-graph state"
 evidence = ["original:workshop/conference_app.py:546"]
