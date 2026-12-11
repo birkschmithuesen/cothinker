@@ -512,6 +512,18 @@ def test_intro_round_broadcasts_pass_through_unchanged():
     assert table.on_intent(names) == [("role_names", {"names": {"P1": "scout"}})]
 
 
+def test_role_names_carry_the_bare_role_on_the_phone():
+    """The phone's headings show the bare role, as in the original: the block's
+    "Given · Role" label is reduced to the part after the last " · "; a label
+    without the separator stays as it is."""
+    phases = _phase_ids()
+    table = TableWire("01", phases, start_from_desk=True)
+    table.on_intent(_bar("0", phases))
+    names = ViewIntent(id="role_names", block="intro-round", kind="status", audience="room",
+                       payload={"names": {"P1": "Maria · Visitor", "P2": "scout"}})
+    assert table.on_intent(names) == [("role_names", {"names": {"P1": "Visitor", "P2": "scout"}})]
+
+
 def _lines_of_type(sent: list[str], typ: str) -> list[dict]:
     return [line for raw in sent if (line := json.loads(raw)).get("type") == typ]
 

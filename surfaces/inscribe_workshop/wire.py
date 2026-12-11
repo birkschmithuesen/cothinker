@@ -401,6 +401,12 @@ class TableWire:
             return [("role_finding_card", dict(intent.payload))]
         elif intent.id.startswith(SEAT_PROMPT_PREFIX):
             return [("role_prompt", dict(intent.payload))]
+        elif intent.id == "role_names":
+            # the phone's headings show the bare role, as the original did: the
+            # block's "Given · Role" label is cut to the part after the last " · "
+            names = intent.payload.get("names") or {}
+            bare = {seat: str(label).rsplit(" · ", 1)[-1] for seat, label in names.items()}
+            return [("role_names", {**intent.payload, "names": bare})]
         elif intent.id in ROOM_BROADCAST_TYPES:
             # intro-round (issue #90): no per-table state to combine with --
             # every table's phones get the same payload, unchanged.
