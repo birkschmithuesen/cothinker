@@ -43,3 +43,4 @@ an entry number of the 2026-11-20 concept-round decision log, or a decision (D1,
 | [0032](0032-screens-block-and-surface.md) | Screens — a free output channel into the room | proposed |
 | [0031](0031-continuous-call-lane-and-meet-dev.md) | Continuous call-lane mode, and the `meet_dev` surface | proposed |
 | [0033](0033-dark-default-look-light-theme.md) | The dark look is the default, the light look is a theme | proposed |
+| [0035](0035-declared-states-and-variants-generated-scenarios.md) | Declared states and variants; generated scenario tests per template and instance | accepted |
