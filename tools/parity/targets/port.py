@@ -93,6 +93,9 @@ class PortTarget:
         for surface in scen.surfaces:
             if surface == "tdesk":
                 self._open(("tdesk", "tisch-" + tables[0]), self.stack.desk_url(tables[0]), DESK_VIEWPORT)
+            elif surface.startswith("tdesk:"):
+                self._open(("tdesk", "views"), self.stack.desk_url(tables[0]) + "&seats=0",
+                           {"width": 390, "height": 844})
             elif surface == "odesk":
                 self._open(("odesk", "base"), self.stack.overview_url(), OVERVIEW_VIEWPORT)
             elif surface in ("wall", "floor", "room"):

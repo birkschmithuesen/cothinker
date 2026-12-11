@@ -1,0 +1,59 @@
+schema = "cothinker-parity-scenario/1"
+id = "production-phases"
+title = "one group walks through the seven phases, before the first and after the last"
+domain = "production"
+surfaces = ["group", "monitor", "ticker"]
+
+[[steps]]
+id = "phase-pre"
+do = "phase"
+phase = "pre"
+expect = { group = ["M-group-phase-pre", "M-group-tab-chat", "M-group-tab-cothinker-hidden"], monitor = ["M-monitor-no-groups", "M-monitor-log-collapsed"], ticker = ["M-ticker-empty", "M-ticker-status-stopped"] }
+
+[[steps]]
+id = "phase-terms"
+do = "phase"
+phase = "terms"
+expect = { group = ["M-group-phase-1", "M-group-workbench-terms", "M-group-workbench-editable", "M-group-tab-workbench"], monitor = ["M-monitor-groups", "M-monitor-translated"], ticker = ["M-ticker-status-running", "M-ticker-newest"] }
+
+[[steps]]
+id = "phase-questions"
+do = "phase"
+phase = "questions"
+expect = { group = ["M-group-phase-2", "M-group-workbench-questions"] }
+
+[[steps]]
+id = "phase-interviews"
+do = "phase"
+phase = "interviews"
+expect = { group = ["M-group-phase-3", "M-group-workbench-interviews"] }
+
+[[steps]]
+id = "phase-frame"
+do = "phase"
+phase = "frame"
+expect = { group = ["M-group-phase-4", "M-group-workbench-frame", "M-group-workbench-readonly"], ticker = ["M-ticker-aged"] }
+
+[[steps]]
+id = "phase-selection"
+do = "phase"
+phase = "selection"
+expect = { group = ["M-group-phase-5"] }
+
+[[steps]]
+id = "phase-cards"
+do = "phase"
+phase = "cards"
+expect = { group = ["M-group-phase-6", "M-group-tab-cothinker-visible", "M-group-tab-cothinker"] }
+
+[[steps]]
+id = "phase-script"
+do = "phase"
+phase = "script"
+expect = { group = ["M-group-phase-7", "M-group-tab-script"], monitor = ["M-monitor-attention"] }
+
+[[steps]]
+id = "phase-post"
+do = "phase"
+phase = "post"
+expect = { group = ["M-group-phase-post", "M-group-no-chat"], monitor = ["M-monitor-progress-post"] }

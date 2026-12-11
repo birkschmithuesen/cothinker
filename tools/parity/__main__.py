@@ -142,6 +142,24 @@ def _diff(argv: list[str]) -> int:
 SUBCOMMANDS["diff"] = _diff
 
 
+def _coverage(argv: list[str]) -> int:
+    from tools.parity import coverage, scenario
+    doc, scenarios = matrix.load(), scenario.load_all()
+    missing, unknown = coverage.uncovered(doc, scenarios), coverage.unknown(doc, scenarios)
+    for rid in missing:
+        print(f"UNCOVERED {rid}")
+    for where in unknown:
+        print(f"UNKNOWN {where}")
+    if missing or unknown:
+        return 1
+    print(f"coverage ok: {len(doc['rows'])} rows, {len(scenarios)} scenarios, "
+          f"{sum(len(s.steps) for s in scenarios)} steps")
+    return 0
+
+
+SUBCOMMANDS["coverage"] = _coverage
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     if not argv or argv[0] not in SUBCOMMANDS:

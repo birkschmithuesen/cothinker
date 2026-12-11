@@ -1,0 +1,79 @@
+schema = "cothinker-parity-scenario/1"
+id = "mic-suspended"
+title = "the microphone is suspended, busy and blocked in turn, and resumed each time"
+domain = "workshop"
+tables = ["01"]
+browser_seats = { "01" = [1, 2] }
+surfaces = ["phone"]
+
+[[steps]]
+id = "p1-join"
+do = "join"
+table = "01"
+seat = 1
+mic = "allowed"
+
+[[steps]]
+id = "p2-join"
+do = "join"
+table = "01"
+seat = 2
+mic = "allowed"
+
+[[steps]]
+id = "cue-3"
+do = "cue"
+cue = "3"
+
+[[steps]]
+id = "start"
+do = "tap"
+table = "01"
+seat = 1
+control = "start"
+expect = { phone = ["M-phone-mic-status-recording"] }
+
+[[steps]]
+id = "suspended"
+do = "mic"
+table = "01"
+seat = 1
+state = "suspended"
+expect = { phone = ["M-phone-mic-resume-suspended"] }
+
+[[steps]]
+id = "resume-1"
+do = "mic"
+table = "01"
+seat = 1
+state = "resume"
+
+[[steps]]
+id = "busy"
+do = "mic"
+table = "01"
+seat = 1
+state = "busy"
+expect = { phone = ["M-phone-mic-resume-busy"] }
+
+[[steps]]
+id = "resume-2"
+do = "mic"
+table = "01"
+seat = 1
+state = "resume"
+
+[[steps]]
+id = "blocked"
+do = "mic"
+table = "01"
+seat = 1
+state = "blocked"
+expect = { phone = ["M-phone-mic-resume-blocked"] }
+
+[[steps]]
+id = "resume-3"
+do = "mic"
+table = "01"
+seat = 1
+state = "resume"
