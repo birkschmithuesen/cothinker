@@ -248,6 +248,31 @@ SUBCOMMANDS["conform"] = _conform
 SUBCOMMANDS["accept"] = _accept
 
 
+def _reproduce(argv: list[str]) -> int:
+    from tools.parity import reproduce
+    ap = argparse.ArgumentParser(prog="tools.parity reproduce")
+    ap.add_argument("--reference", type=Path, required=True)
+    ap.add_argument("--run", type=Path, required=True)
+    ap.add_argument("--normaliser", required=True)
+    ap.add_argument("--tolerances", default="")
+    a = ap.parse_args(argv)
+    tol = set(filter(None, a.tolerances.split(",")))
+    unknown = sorted(tol - set(reproduce.TOLERANCES))
+    if unknown:
+        print(f"unknown tolerance: {', '.join(unknown)}")
+        return 2
+    r = reproduce.compare(reproduce.read_jsonl(a.reference), reproduce.read_jsonl(a.run),
+                          reproduce.load_normaliser(a.normaliser), tol)
+    for line in r.lines:
+        print(line)
+    print(f"reproduce: {r.checkpoints_equal}/{r.checkpoints} checkpoints, {r.rows_equal}/{r.rows} rows equal")
+    print("tolerances: " + ", ".join(f"{t} {reproduce.TOLERANCES[t]['label']}" for t in sorted(tol)))
+    return 0 if r.checkpoints_equal == r.checkpoints else 1
+
+
+SUBCOMMANDS["reproduce"] = _reproduce
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     if not argv or argv[0] not in SUBCOMMANDS:
