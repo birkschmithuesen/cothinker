@@ -65,11 +65,21 @@ class GroupView:
         if not isinstance(current, str) or current == self._introduced:
             return
         self._introduced = current
+        self._retire_offers()
         self._entry_signature = self._material_signature()
         cfg = self._runtime.cfg
         text = phase_intro(cfg.template.phases, current, cfg.language)
         if text:
             self._append(BOT, text, [])
+
+    def _retire_offers(self) -> None:
+        """The phase changed: an open phase-complete offer no longer applies,
+        so its buttons go (a tap on the phase bar must not leave them pressable)."""
+        for message in self.messages:
+            if message.get("shortcut") is not None and message["knoepfe"]:
+                message["knoepfe"] = []
+                self.revision += 1
+                message["rev"] = self.revision
 
     def _offer_guide(self) -> None:
         """One interview-guide bubble per group, in the recording phase, as
@@ -184,6 +194,11 @@ class GroupView:
                    (text["change"], f"{phase_complete.STAY}:{stage}")]
         self._append(BOT, body, buttons, shortcut=stage)
 
+    def _current_number(self) -> int:
+        """1-based number of the phase the group is in now."""
+        current = self._runtime.phases.current().id
+        return [p.id for p in self._runtime.cfg.template.phases].index(current) + 1
+
     def take_shortcut(self, message_id: int, data: str) -> tuple[str, int] | None:
         """Uses up the shortcuts of a phase-complete message: `(kind, stage)`,
         or None when the message has none or `data` is not one of its buttons."""
@@ -193,6 +208,8 @@ class GroupView:
                     or data not in [d for _, d in message["knoepfe"]]):
                 return None
             kind, _, stage = data.partition(":")
+            if kind == phase_complete.CONTINUE and int(stage) <= self._current_number():
+                return None                   # stale: the group is already there or beyond
             message["knoepfe"] = []
             self.revision += 1
             message["rev"] = self.revision
