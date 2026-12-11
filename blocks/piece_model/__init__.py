@@ -9,7 +9,55 @@ group, kept in the group's project folder and written only through
 `PieceStore` (lock, revision counter, history snapshots, undo as a new
 revision, a busy flag while a text run writes).
 
-This package carries the store and the read side only (issue #69): write
-tools and the block's wiring into a session runtime are later issues.
+`make_block()` registers it with the block host: the piece lives in the
+block's own state (`ctx.state`, group-scoped in the production format, so it
+outlives a session), the agent reaches the read, structure, decision,
+pending-outcome and question tools through the host's tool endpoint, and
+`PieceEvents` stores the scene texts other blocks hand it over the event bus.
 """
 from __future__ import annotations
+
+from typing import Mapping, Optional, Sequence
+
+from shared.blocks import BLOCK_API_VERSION, BlockContext
+from shared.modules import CoreEvent, ToolSpec
+
+from . import tools_decisions, tools_pending, tools_questions, tools_read, tools_structure
+from .events import BLOCK_ID, PieceEvents
+from .store import PieceStore
+
+
+class PieceModelBlock:
+    id = BLOCK_ID
+    api_version = BLOCK_API_VERSION
+
+    def __init__(self) -> None:
+        self._store: Optional[PieceStore] = None
+        self._events: Optional[PieceEvents] = None
+        self._languages: Sequence[str] = ()
+
+    def start(self, ctx: BlockContext, config: Mapping[str, object]) -> None:
+        self._store = PieceStore(ctx.state)
+        self._events = PieceEvents(self._store)
+        instance_languages = tuple(getattr(ctx.instance, "languages", ()) or ())
+        self._languages = instance_languages or (ctx.language,)
+
+    def on_event(self, ev: CoreEvent) -> Sequence[CoreEvent]:
+        return self._events.on_event(ev) if self._events is not None else ()
+
+    def stop(self) -> None:
+        pass
+
+    def tools(self) -> Sequence[ToolSpec]:
+        store = self._store
+        if store is None:
+            return []
+        return [*tools_read.make_tools(store, self._languages),
+                *tools_structure.make_tools(store),
+                *tools_decisions.make_tools(store),
+                *tools_pending.make_tools(store),
+                *tools_questions.make_tools(store)]
+
+
+def make_block() -> PieceModelBlock:
+    return PieceModelBlock()
