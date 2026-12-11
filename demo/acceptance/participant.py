@@ -94,19 +94,41 @@ class Cdp:
         r = self.call("Runtime.evaluate", **params)
         return r.get("result", {}).get("value")
 
+    def pump(self) -> None:
+        """Read every event that has arrived so far into `self.events`.
+
+        CDP has no "read pending events" request and this class has no
+        reader thread: the socket is only read while call() waits for its
+        reply. A cheap throwaway call (evaluate `1` in the top page) makes
+        that wait run; every event queued ahead of its reply is stashed."""
+        self.call("Runtime.evaluate", expression="1", returnByValue=True)
+
     def find_iframe_context(self, frame_id: str) -> int | None:
-        """The execution context id of the given frame's default world
-        (Runtime.executionContextCreated, seen since Runtime.enable()).
-        A page's own window and its iframe's window are separate contexts
-        -- RTCPeerConnection.getStats() must run in the iframe's, since
-        that is where Jitsi actually creates the connection."""
+        """The id of the given frame's newest live default-world execution
+        context, from the events seen so far (Runtime.enable() must have
+        run). A page's own window and its iframe's window are separate
+        contexts -- RTCPeerConnection.getStats() must run in the iframe's,
+        since that is where Jitsi actually creates the connection.
+
+        A pure lookup with no socket I/O: pump() first to see events that
+        arrived since the last call(). Newest, not first: Jitsi navigates
+        its iframe (lobby page, then the conference), and each navigation
+        destroys the frame's context and creates a new one."""
+        found = None
         for ev in self.events:
-            if ev.get("method") != "Runtime.executionContextCreated":
-                continue
-            ctx = ev["params"]["context"]
-            if ctx.get("auxData", {}).get("frameId") == frame_id:
-                return ctx["id"]
-        return None
+            method = ev.get("method")
+            params = ev.get("params", {})
+            if method == "Runtime.executionContextCreated":
+                ctx = params["context"]
+                aux = ctx.get("auxData", {})
+                if aux.get("frameId") == frame_id and aux.get("isDefault", True):
+                    found = ctx["id"]
+            elif method == "Runtime.executionContextDestroyed":
+                if params.get("executionContextId") == found:
+                    found = None
+            elif method == "Runtime.executionContextsCleared":
+                found = None
+        return found
 
 
 def wait_cdp(port: int, timeout: float = 30.0) -> str:
@@ -122,6 +144,45 @@ def wait_cdp(port: int, timeout: float = 30.0) -> str:
             pass
         time.sleep(0.5)
     raise SystemExit("Chrome CDP did not come up")
+
+
+PCS_READY_EXPR = "(window.__pcs || []).length > 0"
+
+
+def jitsi_frame_id(cdp: Cdp) -> str | None:
+    """The page's first child frame -- #jitsi holds exactly one, the Jitsi
+    iframe. Read fresh every time: a replaced iframe can come back under a
+    new frame id."""
+    tree = cdp.call("Page.getFrameTree")
+    children = tree.get("frameTree", {}).get("childFrames", [])
+    return children[0]["frame"]["id"] if children else None
+
+
+def wait_stats_context(cdp: Cdp, timeout: float, *, sleep=time.sleep,
+                       clock=time.time) -> int | None:
+    """The execution context id of the Jitsi iframe once its window holds
+    at least one RTCPeerConnection, or None after `timeout` seconds.
+
+    Every round reads the socket (pump), re-reads the frame tree and
+    resolves the frame's newest context again, so a context event that
+    arrives after the wait started is seen, and an iframe Jitsi replaced
+    mid-wait is followed instead of evaluated in after it is gone."""
+    end = clock() + timeout
+    while True:
+        cdp.pump()
+        frame_id = jitsi_frame_id(cdp)
+        ctx_id = cdp.find_iframe_context(frame_id) if frame_id else None
+        if ctx_id is not None:
+            try:
+                if cdp.eval(PCS_READY_EXPR, context_id=ctx_id):
+                    return ctx_id
+            except RuntimeError:
+                # The context went away between lookup and evaluate (the
+                # iframe was replaced): not ready yet, resolve it again.
+                pass
+        if clock() >= end:
+            return None
+        sleep(0.5)
 
 
 def build_arg_parser() -> argparse.ArgumentParser:
@@ -208,28 +269,12 @@ def main(argv: list[str]) -> int:
                 # The RTCPeerConnection override lives in the iframe's own
                 # window (that is where Jitsi actually runs), not the top
                 # page's -- window.__pcs must be read from that frame's
-                # execution context, found via its frameId. #jitsi has
-                # exactly one child frame (the Jitsi iframe).
-                tree = cdp.call("Page.getFrameTree")
-                children = tree.get("frameTree", {}).get("childFrames", [])
-                frame_id = children[0]["frame"]["id"] if children else None
-                t1 = time.time()
-                ctx_id = None
-                while ctx_id is None:
-                    ctx_id = cdp.find_iframe_context(frame_id) if frame_id else None
-                    if ctx_id is not None:
-                        break
-                    if time.time() - t1 > a.stats_timeout:
-                        print("FAIL: no RTCPeerConnection appeared for stats",
-                              file=sys.stderr)
-                        return 1
-                    time.sleep(0.5)
-                while not cdp.eval("(window.__pcs || []).length > 0", context_id=ctx_id):
-                    if time.time() - t1 > a.stats_timeout:
-                        print("FAIL: no RTCPeerConnection appeared for stats",
-                              file=sys.stderr)
-                        return 1
-                    time.sleep(0.5)
+                # execution context (wait_stats_context).
+                ctx_id = wait_stats_context(cdp, a.stats_timeout)
+                if ctx_id is None:
+                    print("FAIL: no RTCPeerConnection appeared for stats",
+                          file=sys.stderr)
+                    return 1
                 raw = cdp.eval(GATHER_STATS_SCRIPT, await_promise=True, context_id=ctx_id)
                 with open(a.stats_out, "w", encoding="utf-8") as fh:
                     fh.write(raw)
