@@ -1,6 +1,18 @@
-surface = "feedback"
+# surfaces/feedback_recorder/surface.toml
+# The surface manifest (ADR 0035 rules 1-2). `[views.<view>]` is one view of this surface in the
+# parity vocabulary: `states` are its declared visible states (the parity matrix rows), each with
+# the condition that triggers it; `[views.<view>.facts.*]` are the facts the states are written in.
+# The design gate's render list stays in states.toml. Rows hold ids, identifiers from the original's
+# code, counts and conditions only -- never text of the original content.
+schema = "cothinker-surface/1"
+name = "feedback_recorder"
 
-rows = [
+[views.feedback]
+title = "feedback recorder phone page"
+origin = "workshop"
+port = "none on main yet (issue #381)"
+
+states = [
   { id = "M-feedback-idle", state = "idle", when = { "feedback.state" = "idle" }, trigger = "page loaded, speak button visible", evidence = ["original:workshop/static/feedback.html:120-122"], pinned_by = ["workshop_feedback_rec"] },
   { id = "M-feedback-recording", state = "recording", when = { "feedback.state" = "recording" }, trigger = "speak tapped, mic granted", evidence = ["original:workshop/static/feedback.html:120-122"], pinned_by = ["workshop_feedback_rec"] },
   { id = "M-feedback-uploading", state = "uploading", when = { "feedback.state" = "uploading" }, trigger = "stop tapped, upload running", evidence = ["original:workshop/static/feedback.html:83"], pinned_by = ["workshop_feedback_rec"] },
@@ -11,13 +23,13 @@ rows = [
   { id = "M-feedback-404", state = "token refused", when = { "feedback.http" = "404" }, trigger = "wrong token", evidence = ["original:workshop/feedback_rec.py:177"], pinned_by = ["workshop_feedback_rec"] },
 ]
 
-[facts."feedback.state"]
+[views.feedback.facts."feedback.state"]
 type = "enum"
 values = ["idle", "recording", "uploading", "saved", "failed", "denied", "unsupported"]
 says = "feedback recorder page state"
 evidence = ["original:workshop/static/feedback.html:83", "original:workshop/static/feedback.html:120-122"]
 
-[facts."feedback.http"]
+[views.feedback.facts."feedback.http"]
 type = "enum"
 values = ["200", "400", "404"]
 says = "status of the page or its upload"
