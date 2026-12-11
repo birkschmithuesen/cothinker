@@ -1,0 +1,75 @@
+# Level 3 of the inscribe template (ADR 0035 rule 4), read by tools/parity/generate.py.
+# Per format: the surfaces whose manifests declare the variants (surfaces/<name>/surface.toml),
+# the views each scenario captures, the skeleton (`advance` steps through `cues`, which are
+# phase ids of template.toml; a scenario stops after the last cue one of its variant steps uses),
+# and the listed combinations. A listed combination names only the values that differ from the
+# defaults; `expect` maps a generated step id (`cue-<cue>`, `<variant>-<value>-<n>`) to the
+# declared states that step must reach. `name` keeps a stable scenario id.
+schema = "cothinker-level3/1"
+
+[formats.workshop]
+domain = "workshop"
+surfaces = ["inscribe_workshop", "external_display", "guest_view", "feedback_recorder"]
+views = ["phone", "tdesk", "odesk", "wall", "floor"]
+advance = "cue"
+cues = ["0", "0b", "1", "1b", "2", "3", "4", "5", "6", "7", "8", "9"]
+tables = ["01"]
+
+[[formats.workshop.listed]]
+name = "small-table-1"
+values = { people = "1" }
+expect = { "joining-on-time-1" = { phone = ["M-phone-login-mic-hidden", "M-phone-panel-board"] }, "cue-1b" = { phone = ["M-phone-panel-vorstellen"] }, "cue-3" = { phone = ["M-phone-turn-ready"], odesk = ["M-odesk-alert-seats-missing-amber"] } }
+
+[[formats.workshop.listed]]
+name = "small-table-2"
+values = { people = "2" }
+expect = { "joining-on-time-1" = { phone = ["M-phone-panel-board"], floor = ["M-floor-seat-marker", "M-floor-mic-badge"] }, "cue-1b" = { phone = ["M-phone-panel-vorstellen"] }, "cue-3" = { phone = ["M-phone-turn-ready"], odesk = ["M-odesk-alert-seats-missing-amber"] } }
+
+[[formats.workshop.listed]]
+name = "small-table-3"
+values = { people = "3" }
+expect = { "joining-on-time-1" = { phone = ["M-phone-panel-board"] }, "cue-1b" = { phone = ["M-phone-panel-vorstellen"] }, "cue-3" = { phone = ["M-phone-turn-ready"], odesk = ["M-odesk-alert-seats-missing-amber"] } }
+
+[[formats.workshop.listed]]
+name = "small-table-4"
+values = { people = "4" }
+expect = { "joining-on-time-1" = { phone = ["M-phone-panel-board"] }, "cue-1b" = { phone = ["M-phone-panel-vorstellen"] }, "cue-3" = { phone = ["M-phone-turn-ready"], odesk = ["M-odesk-alert-seats-missing-amber"] } }
+
+[[formats.workshop.listed]]
+name = "late-join-small-table"
+values = { people = "3", joining = "late" }
+expect = { "cue-0b" = { odesk = ["M-odesk-mic-gate-dash"], floor = ["M-floor-seat-qr", "M-floor-qr-gate-closed"], tdesk = ["M-tdesk-phase-bar-hidden"] }, "cue-1b" = { odesk = ["M-odesk-status-vorstellen", "M-odesk-vorstellen-skip"], wall = ["M-wall-hint-introduce"] }, "joining-late-1" = { phone = ["M-phone-panel-vorstellen"], tdesk = ["M-tdesk-phase-bar"] }, "intro-done-1" = { wall = ["M-wall-hint-none-speaking"] } }
+
+[[formats.workshop.listed]]
+name = "skip-roles"
+values = { people = "3", intro = "skipped" }
+expect = { "intro-skipped-1" = { phone = ["M-phone-panel-role-finding"] } }
+
+[[formats.workshop.listed]]
+name = "turn-timeout"
+values = { people = "3", turn = "timed-out" }
+expect = { "turn-timed-out-2" = { phone = ["M-phone-turn-pass-on"], odesk = ["M-odesk-alert-turn-no-ack"] } }
+
+[[formats.workshop.listed]]
+name = "unknown-voice"
+values = { people = "2", speaker = "unknown" }
+expect = { "speaker-unknown-1" = { phone = ["M-phone-turn-not-recognised"], odesk = ["M-odesk-alert-not-recognised"] } }
+
+[[formats.workshop.listed]]
+name = "stt-reconnect"
+values = { people = "2", stt = "drop-restore" }
+expect = { "stt-drop-restore-1" = { tdesk = ["M-tdesk-stt-fallback"], odesk = ["M-odesk-not-live"] }, "stt-drop-restore-2" = { tdesk = ["M-tdesk-stt-disabled"], odesk = ["M-odesk-offline"] } }
+
+[[formats.workshop.listed]]
+values = { mic = "busy" }
+
+[[formats.workshop.listed]]
+values = { mic = "hang" }
+
+[formats.production]
+domain = "production"
+surfaces = ["inscribe_production"]
+views = ["group", "monitor", "ticker"]
+advance = "phase"
+cues = ["terms", "questions", "interviews", "frame", "selection", "cards", "script"]
+tables = []
