@@ -38,6 +38,8 @@ PORT_UNHANDLED_TAPS = frozenset({"start", "done", "queue", "pick", "enroll"})
 WAIT_S = {"turn-timeout": 17.0, "dead-seat-skip": 17.0, "mic-amber": 22.0, "settle": 2.0}
 POLLS = {"wall": ("/wall/state.json", "/wall/room_mode.json", "/wall/cue.json"),
          "floor": ("/floor/seats.json",)}
+POLL_PERIOD_S = 1.2
+WALL_MODE_JS = """() => !!document.querySelector('#room-mode-overlay')"""
 SETTLE_JS = """() => document.getAnimations().filter(a => a.playState === 'running'
   && isFinite(a.effect.getTiming().iterations)).length === 0"""
 
@@ -314,11 +316,24 @@ class PortTarget:
             raise UnsupportedAction("macro_" + name)
 
     # --- observation ------------------------------------------------------
+    def _wall_in_step(self) -> bool:
+        """True once every open wall shows the room mode the server announces (the wall polls it
+        once a second, so right after a cue it can still show the previous mode)."""
+        page = next((p for (surface, _), p in self._pages.items() if surface == "wall"), None)
+        if page is None:
+            return True
+        try:
+            with urllib.request.urlopen(f"{self.stack.base}/wall/room_mode.json?t=parity-token", timeout=5) as r:
+                server_on = json.loads(r.read().decode("utf-8")).get("mode") == "transition"
+            return page.evaluate(WALL_MODE_JS) == server_on
+        except Exception:  # noqa: BLE001
+            return True  # the poll failing is recorded behaviour, not a reason to wait
+
     def settle(self) -> bool:
-        deadline = time.monotonic() + 10
+        deadline = time.monotonic() + 20
         while time.monotonic() < deadline:
-            if all(p.evaluate(SETTLE_JS) for p in self._pages.values()):
-                time.sleep(0.3)
+            if self._wall_in_step() and all(p.evaluate(SETTLE_JS) for p in self._pages.values()):
+                time.sleep(POLL_PERIOD_S)  # the displays poll the server once a second
                 return True
             time.sleep(0.2)
         return False
