@@ -220,7 +220,7 @@ def revise_scene(piece: dict, scene: int, place: str | None = None,
                   form: str | None = None, style: str | None = None,
                   card_type: str | None = None, card_about: str | None = None,
                   points_add: list[str] | None = None, points_remove: list[str] | None = None,
-                  reopen: bool = False) -> dict:
+                  reopen: bool = False, cues: dict | None = None) -> dict:
     target = scene_by_id(piece, scene)
     if target is None:
         return _refused(f"unknown_scene: {scene}")
@@ -233,6 +233,11 @@ def revise_scene(piece: dict, scene: int, place: str | None = None,
     extra_ids = None
     if cast_extra is not None:
         extra_ids, error = _resolve_cast_ids(piece, cast_extra)
+        if error:
+            return _refused(error)
+
+    if cues is not None:
+        error = _cue_error(cues)
         if error:
             return _refused(error)
 
@@ -290,7 +295,24 @@ def revise_scene(piece: dict, scene: int, place: str | None = None,
 
     if changed:
         unconfirm_card_on_change(target)
+    if cues is not None:
+        # a cue is production data, not card content: it never unconfirms the card
+        merged = {**target.get("cues", {}), **{k: v.strip() for k, v in cues.items()}}
+        merged = {k: v for k, v in merged.items() if v}
+        if merged != target.get("cues", {}):
+            target["cues"] = merged
+            changed = True
     return _ok({"scene": target}, changed=changed, warnings=warnings)
+
+
+CUE_KINDS = ("video", "sound", "light")
+
+
+def _cue_error(cues) -> str | None:
+    if not isinstance(cues, dict) or any(
+            k not in CUE_KINDS or not isinstance(v, str) for k, v in cues.items()):
+        return f"bad_cues: keys must be among {', '.join(CUE_KINDS)}, values strings"
+    return None
 
 
 def _is_permutation(order, current_ids: list[int]) -> bool:

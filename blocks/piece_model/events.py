@@ -9,7 +9,7 @@
 `PieceEvents.on_event` consumes `block_output {"from": "write-text", "text": {"scene", "language",
 "text", "source"[, "final"]}}` and stores it with `save_scene_text` (a `final: true` payload marks
 the existing version final). It answers with `block_output {"from": "piece-model", "scene_cards":
-[...]}`, the piece's live scenes as the piece holds them (`id`, `order`, `title`, `card_type`,
+[...]}`, the piece's live scenes as the piece holds them (`id`, `order`, `title`, `place`, `cues`, `card_type`,
 `card_about`, `points`, `card_quotes`, `card_confirmed`, `text`, `final`, `text_versions`), which
 is what write-text reads its cards from. A refused save is reported as `block_output {"from":
 "piece-model", "text_refused": {"scene", "language", "error"}}`.
@@ -27,7 +27,7 @@ from .texts import save_scene_text
 
 BLOCK_ID = "piece-model"
 TEXT_SOURCES = ("write-text",)
-CARD_FIELDS = ("id", "order", "title", "card_type", "card_about", "points", "card_quotes",
+CARD_FIELDS = ("id", "order", "title", "place", "cues", "card_type", "card_about", "points", "card_quotes",
                "card_confirmed", "text", "final", "text_versions")
 
 

@@ -2,11 +2,15 @@
 
 ## What it does
 
-Lets a group take its results out of the tool: the stage script per language (Markdown, plain text, optional PDF), the needs list the group keeps (set, props, technology, costume), and one transcript per ended interview. Every export is written as an artefact and announced as a download link intent.
+Lets a group take its results out of the tool: the stage script per language (Markdown, plain text, optional PDF), the needs list the group keeps (set, props, technology, costume), and one transcript per ended interview, and a production pack (below). Every export is written as an artefact and announced as a download link intent.
 
 ## API / entry points
 
 The block class in `__init__.py`, following the block contract in `shared/blocks.py`; consumes `block_output` events from `piece-model` (`scene_cards`) and `interview-round` (`interview_ended`). Script rendering in `script.py`, PDF in `pdf.py`, needs list in `needs.py`, transcripts in `transcripts.py`.
+
+## Production pack
+
+`export_production_pack(language)` writes three downloads: `cues-<lang>.md` (a video/sound/light cue list per live scene, in scene order, `-` where a cue is empty), `needs-<lang>.md` (the group's own needs list plus items derived from the *confirmed* scene cards: each distinct place under Set, each cue under Technology, in scene order, no model call) and `consent-<lang>.md`. The consent text is read only from the instance's content (`content/consent.<lang>.md`); this repository holds no consent or legal wording. When the instance has none, the file is not written and the result names it: `data.missing == ["consent"]` plus a warning. Cues are set per scene through the piece-model `revise_scene` tool's `cues` argument (`video`, `sound`, `light`); a cue change does not unconfirm the scene card.
 
 ## Downloads and artefact names
 
@@ -21,7 +25,7 @@ The PDF artefact is named `script-<lang>-pdf.md` and holds the PDF base64-encode
 ## Run its tests
 
 ```bash
-python3 -m pytest -q tests/test_export.py
+python3 -m pytest -q tests/test_export.py tests/test_production_pack.py
 ```
 
 ## Start here

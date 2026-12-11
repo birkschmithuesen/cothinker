@@ -64,10 +64,10 @@ def revise_scene(store: PieceStore, scene: int, place: str | None = None,
                   form: str | None = None, style: str | None = None,
                   card_type: str | None = None, card_about: str | None = None,
                   points_add: list[str] | None = None, points_remove: list[str] | None = None,
-                  reopen: bool = False) -> dict:
+                  reopen: bool = False, cues: dict | None = None) -> dict:
     return _run(store, "revise_scene", lambda piece: structure.revise_scene(
         piece, scene, place, cast, cast_extra, title, what_happens, form, style,
-        card_type, card_about, points_add, points_remove, reopen))
+        card_type, card_about, points_add, points_remove, reopen, cues))
 
 
 def reorder_scenes(store: PieceStore, order: list[int]) -> dict:
@@ -130,13 +130,15 @@ def make_tools(store: PieceStore) -> list[ToolSpec]:
                 "card_about": {"type": "string"},
                 "points_add": {"type": "array", "items": {"type": "string"}},
                 "points_remove": {"type": "array", "items": {"type": "string"}},
-                "reopen": {"type": "boolean"}},
+                "reopen": {"type": "boolean"},
+                "cues": {"type": "object", "properties": {
+                    k: {"type": "string"} for k in structure.CUE_KINDS}}},
              "required": ["scene"]},
             lambda scene, place=None, cast=None, cast_extra=None, title=None, what_happens=None,
                    form=None, style=None, card_type=None, card_about=None, points_add=None,
-                   points_remove=None, reopen=False:
+                   points_remove=None, reopen=False, cues=None:
                 revise_scene(store, scene, place, cast, cast_extra, title, what_happens, form,
-                             style, card_type, card_about, points_add, points_remove, reopen)),
+                             style, card_type, card_about, points_add, points_remove, reopen, cues)),
         ToolSpec(
             "reorder_scenes", "Reorder the live scenes; a real reorder marks the header stale.",
             {"type": "object", "properties": {
