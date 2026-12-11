@@ -139,7 +139,7 @@ def validate(doc: dict, *, stem: str | None, rows: Mapping[str, str], lines: set
         failed.add("S-domain")
         allowed = frozenset(ACTIONS)
     surfaces = list(doc.get("surfaces", []))
-    if not surfaces or any(s not in SURFACES for s in surfaces):
+    if not surfaces or any(s.split(":", 1)[0] not in SURFACES for s in surfaces):
         failed.add("S-surfaces")
     tables = [str(t) for t in doc.get("tables", [])]
     for nn, seats in (doc.get("browser_seats") or {}).items():

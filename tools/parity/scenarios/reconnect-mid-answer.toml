@@ -1,0 +1,69 @@
+schema = "cothinker-parity-scenario/1"
+id = "reconnect-mid-answer"
+title = "a seat drops in the middle of its answer and reclaims the seat"
+domain = "workshop"
+tables = ["01"]
+browser_seats = { "01" = [1, 2, 3] }
+surfaces = ["phone", "odesk"]
+
+[[steps]]
+id = "p1-join"
+do = "join"
+table = "01"
+seat = 1
+mic = "allowed"
+
+[[steps]]
+id = "p2-join"
+do = "join"
+table = "01"
+seat = 2
+mic = "allowed"
+
+[[steps]]
+id = "p3-join"
+do = "join"
+table = "01"
+seat = 3
+mic = "allowed"
+
+[[steps]]
+id = "cue-3"
+do = "cue"
+cue = "3"
+
+[[steps]]
+id = "start"
+do = "tap"
+table = "01"
+seat = 1
+control = "start"
+
+[[steps]]
+id = "answer-half"
+do = "say"
+table = "01"
+seat = 1
+line = "answer-short-1"
+
+[[steps]]
+id = "reconnect-1"
+do = "reconnect"
+table = "01"
+seat = 1
+expect = { phone = ["M-phone-seat-taken-reclaimed"], odesk = ["M-odesk-alert-reconnects"] }
+
+[[steps]]
+id = "mic-suspended"
+do = "mic"
+table = "01"
+seat = 1
+state = "suspended"
+expect = { phone = ["M-phone-mic-resume-suspended", "M-phone-audio-off"] }
+
+[[steps]]
+id = "mic-resume"
+do = "mic"
+table = "01"
+seat = 1
+state = "resume"

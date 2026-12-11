@@ -73,6 +73,14 @@ def test_wait_needs_seconds_or_known_until():
     assert check(doc) == {"S-value"}
 
 
+def test_surface_variant_suffix_is_accepted():
+    doc = minimal()
+    doc["surfaces"].append("tdesk:views")
+    assert check(doc) == set()
+    doc["surfaces"].append("kitchen:views")
+    assert check(doc) == {"S-surfaces"}
+
+
 def test_speech_fixture_has_the_keys_scenarios_use():
     lines = scenario.speech_lines()
     assert {"intro-short-1", "answer-short-1", "unknown-voice-1"} <= set(lines)
