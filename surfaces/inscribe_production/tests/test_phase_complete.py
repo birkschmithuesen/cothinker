@@ -245,7 +245,8 @@ def test_the_hint_is_shown_once_before_the_first_shortcut_only(rig):
     rig.seed("questions")
     shown = [m["text"] for m in rig.messages()]
     assert shown.count(HINT_EN) == 1
-    assert len(_offers(rig.messages())) == 2
+    assert len([m for m in rig.messages() if m["text"].startswith("✅")]) == 2
+    assert len(_offers(rig.messages())) == 1      # the first one was retired by the phase change
 
 
 def test_the_german_page_uses_the_german_words(make_host):
@@ -269,6 +270,32 @@ def test_continue_from_the_interview_phase_closes_an_open_interview(rig):
     assert rig.press(offer["id"], "phase:4").status_code == 202
     assert rig.phase == "frame"
     assert progress.is_recording(rig.group.runtime.intents.current()) is False
+
+
+def test_a_phase_bar_tap_retires_the_open_offers_buttons(rig):
+    rig.state()
+    rig.seed("terms")
+    offer = _offer(rig.messages())
+    rig.goto("interviews")
+    used = next(m for m in rig.messages() if m["id"] == offer["id"])
+    assert used["knoepfe"] == []
+    assert rig.press(offer["id"], "phase:2").status_code == 400
+    assert rig.phase == "interviews"
+
+
+def test_a_stale_continue_that_would_move_back_is_refused(rig):
+    from surfaces.inscribe_production.extensions import ExtensionSet
+    from surfaces.inscribe_production.group_view import GroupView
+    rig.goto("terms")
+    view = GroupView(rig.group.runtime, ExtensionSet())
+    view.sync()
+    rig.seed("terms")
+    view.sync()
+    offer = next(m for m in view.messages if m.get("shortcut"))
+    rig.goto("interviews")            # the view has not synced since: the button is still there
+    assert offer["knoepfe"]
+    assert view.take_shortcut(offer["id"], "phase:2") is None
+    assert rig.phase == "interviews"
 
 
 def test_a_button_of_another_bubble_cannot_be_forged(rig):
