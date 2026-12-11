@@ -273,6 +273,40 @@ def _reproduce(argv: list[str]) -> int:
 SUBCOMMANDS["reproduce"] = _reproduce
 
 
+def _test_port_check(argv: list[str]) -> int:
+    from tools.parity import scenario, test_port
+    doc, scens = matrix.load(), scenario.load_all()
+    entries = test_port.load()
+    failed = test_port.check(entries, modules=matrix.read_modules(), scenarios={s.id for s in scens},
+                             states=test_port.expected_states(doc, scens), repo=Path(__file__).resolve().parents[2])
+    for rule in sorted(failed):
+        print(f"FAIL {rule}")
+    if failed:
+        return 1
+    counts = {v: sum(1 for e in entries.values() if e["verdict"] == v) for v in test_port.VERDICTS}
+    print(f"test-port ok: {len(entries)} modules, " + ", ".join(f"{v} {n}" for v, n in counts.items()))
+    return 0
+
+
+def _test_port_draft(argv: list[str]) -> int:
+    from tools.parity import test_port
+    print(test_port.draft(matrix.load(), matrix.read_modules()))
+    return 0
+
+
+def _test_port_md(argv: list[str]) -> int:
+    from tools.parity import test_port
+    target = test_port.TEST_PORT.with_suffix(".md")
+    target.write_text(test_port.render_md(test_port.load()), encoding="utf-8")
+    print(f"wrote {target.name}")
+    return 0
+
+
+SUBCOMMANDS["test-port-check"] = _test_port_check
+SUBCOMMANDS["test-port-draft"] = _test_port_draft
+SUBCOMMANDS["test-port-md"] = _test_port_md
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     if not argv or argv[0] not in SUBCOMMANDS:
