@@ -1,6 +1,18 @@
-surface = "wall"
+# surfaces/external_display/surface.toml
+# The surface manifest (ADR 0035 rules 1-2). `[views.<view>]` is one view of this surface in the
+# parity vocabulary: `states` are its declared visible states (the parity matrix rows), each with
+# the condition that triggers it; `[views.<view>.facts.*]` are the facts the states are written in.
+# The design gate's render list stays in states.toml. Rows hold ids, identifiers from the original's
+# code, counts and conditions only -- never text of the original content.
+schema = "cothinker-surface/1"
+name = "external_display"
 
-rows = [
+[views.wall]
+title = "wall"
+origin = "workshop"
+port = "surfaces/external_display (/wall)"
+
+states = [
   { id = "M-wall-room-mode-work", state = "work mode", when = { "wall.room_mode" = "work" }, trigger = "room mode work", evidence = ["original:workshop/static/wall.js:4527"], pinned_by = ["workshop_room_mode_wall"] },
   { id = "M-wall-room-mode-transition", state = "transition overlay", when = { "wall.room_mode" = "transition" }, trigger = "room mode transition", evidence = ["original:workshop/static/wall.js:4527"], pinned_by = ["workshop_room_mode_wall"] },
   { id = "M-wall-transition-welcome", state = "transition: welcome", when = { "wall.room_mode" = "transition", "wall.room_phase" = "welcome" }, trigger = "transition into the welcome phase", evidence = ["original:workshop/hub.py:591"], pinned_by = ["workshop_room_mode"] },
@@ -27,70 +39,155 @@ rows = [
   { id = "M-wall-legend", state = "legend shown", when = { "wall.legend" = true }, trigger = "legend started", evidence = ["original:workshop/static/wall.js:3250"], pinned_by = ["wall_legend"] },
 ]
 
-[facts."wall.room_mode"]
+[views.wall.facts."wall.room_mode"]
 type = "enum"
 values = ["work", "transition"]
 says = "room mode; transition shows the overlay and hides hint, timers and legend"
 evidence = ["original:workshop/static/wall.js:4527", "original:workshop/hub.py:564", "original:workshop/hub.py:621"]
 
-[facts."wall.room_phase"]
+[views.wall.facts."wall.room_phase"]
 type = "enum"
 values = ["none", "welcome", "time_travel", "envision", "feedback"]
 says = "room-mode phase of the overlay"
 evidence = ["original:workshop/hub.py:591"]
 
-[facts."wall.hint"]
+[views.wall.facts."wall.hint"]
 type = "enum"
 values = ["none", "arrive", "login", "introduce", "roleFinding", "interview", "sort", "prologue", "feedback", "goodbye"]
 says = "hint key the wall shows (cleared while someone speaks or the overlay is up)"
 evidence = ["original:workshop/wall.py:965-1027", "original:workshop/wall.py:1070", "original:workshop/static/wall.js:574"]
 
-[facts."wall.empty"]
+[views.wall.facts."wall.empty"]
 type = "bool"
 says = "no terms seen yet (body data-wall-empty)"
 evidence = ["original:workshop/static/wall.js:3213-3218"]
 
-[facts."wall.empty_groups"]
+[views.wall.facts."wall.empty_groups"]
 type = "count"
 says = "groups drawn empty (class group-point-empty)"
 evidence = ["original:workshop/static/wall.js:2569-2598", "original:workshop/static/wall.js:1370"]
 
-[facts."wall.groups"]
+[views.wall.facts."wall.groups"]
 type = "count"
 says = "groups on the wall"
 evidence = ["original:workshop/static/wall.js:2569-2598"]
 
-[facts."wall.terms"]
+[views.wall.facts."wall.terms"]
 type = "count"
 says = "term nodes on the wall"
 evidence = ["original:workshop/static/wall.js:3213-3218"]
 
-[facts."wall.posters"]
+[views.wall.facts."wall.posters"]
 type = "count"
 says = "posters on the wall"
 evidence = ["original:workshop/static/wall.js:2816"]
 
-[facts."wall.feedback"]
+[views.wall.facts."wall.feedback"]
 type = "bool"
 says = "feedback wall active (quotes, posters, persons frozen)"
 evidence = ["original:workshop/static/wall.js:1316", "original:workshop/wall.py:2088"]
 
-[facts."wall.goodbye"]
+[views.wall.facts."wall.goodbye"]
 type = "bool"
 says = "goodbye hint and QR codes shown"
 evidence = ["original:workshop/wall.py:2090", "original:workshop/static/wall.js:3239", "original:workshop/static/wall.js:3252"]
 
-[facts."wall.steps_band"]
+[views.wall.facts."wall.steps_band"]
 type = "bool"
 says = "steps band shown (body data-wall-step)"
 evidence = ["original:workshop/static/wall.js:478"]
 
-[facts."wall.legend"]
+[views.wall.facts."wall.legend"]
 type = "bool"
 says = "legend started (latched)"
 evidence = ["original:workshop/static/wall.js:3250"]
 
-[facts."wall.speaking"]
+[views.wall.facts."wall.speaking"]
 type = "count"
 says = "persons highlighted as speaking"
 evidence = ["original:workshop/static/wall.js:574"]
+
+[views.floor]
+title = "floor"
+origin = "workshop"
+port = "surfaces/external_display (/floor)"
+
+states = [
+  { id = "M-floor-seat-qr", state = "seat QR codes", when = { "floor.seat_qr" = ">=1" }, trigger = "seat not logged in; strict from cue 2 (only seats that logged in before)", evidence = ["original:workshop/static/floor-markers.js:201"], pinned_by = ["workshop_floor_qrcode"] },
+  { id = "M-floor-no-seat-qr", state = "no seat QR codes", when = { "floor.seat_qr" = "==0" }, trigger = "every seat logged in, or QR not allowed", evidence = ["original:workshop/static/floor-markers.js:201"], pinned_by = ["workshop_floor_qrcode"] },
+  { id = "M-floor-seat-marker", state = "seat markers", when = { "floor.seat_marker" = ">=1" }, trigger = "seat logged in (with grace after a disconnect)", evidence = ["original:workshop/static/floor-markers.js:161"], pinned_by = ["workshop_floor_markers"] },
+  { id = "M-floor-mic-badge", state = "mic badges", when = { "floor.mic_badges" = ">=1" }, trigger = "a seat's mic connected", evidence = ["original:workshop/static/floor-markers.js:113"], pinned_by = ["workshop_floor_markers_render"] },
+  { id = "M-floor-table-complete", state = "complete table pulse", when = { "floor.table_complete" = ">=1" }, trigger = "every seat of a table logged in", evidence = ["original:workshop/static/floor-markers.js:211"], pinned_by = ["workshop_floor_markers_render"] },
+  { id = "M-floor-qr-gate-open", state = "QR gate open", when = { "floor.qr_gate" = true }, trigger = "desk or hub opened the seat QR gate", evidence = ["original:workshop/static/floor.js:831"], pinned_by = ["workshop_seat_qr_gate_hub"] },
+  { id = "M-floor-qr-gate-closed", state = "QR gate closed", when = { "floor.qr_gate" = false }, trigger = "gate closed", evidence = ["original:workshop/static/floor.js:831"], pinned_by = ["workshop_seat_qr_gate_hub"] },
+  { id = "M-floor-grid-faded", state = "grid faded", when = { "floor.grid_faded" = true }, trigger = "room transition", evidence = ["original:workshop/static/floor.js:993"], pinned_by = ["workshop_room_mode_floor"] },
+  { id = "M-floor-blackout", state = "blackout", when = { "floor.blackout" = true }, trigger = "blackout switched on", evidence = ["original:workshop/static/floor.js:791"], pinned_by = ["workshop_floor_page"] },
+  { id = "M-floor-testgrid", state = "test grid", when = { "floor.testgrid" = true }, trigger = "test grid switched on", evidence = ["original:workshop/static/floor.js:803"], pinned_by = ["workshop_floor_calibrate"] },
+  { id = "M-floor-feedback-circle", state = "feedback circle", when = { "floor.feedback_circle" = true }, trigger = "feedback circle mode on", evidence = ["original:workshop/static/floor.js:1080"], pinned_by = ["workshop_floor_feedback_circle"] },
+]
+
+[views.floor.facts."floor.seat_qr"]
+type = "count"
+says = "seats showing a QR code"
+evidence = ["original:workshop/static/floor-markers.js:161", "original:workshop/static/floor-markers.js:201"]
+
+[views.floor.facts."floor.seat_marker"]
+type = "count"
+says = "seats showing a marker"
+evidence = ["original:workshop/static/floor-markers.js:161"]
+
+[views.floor.facts."floor.mic_badges"]
+type = "count"
+says = "seats with a connected-mic badge"
+evidence = ["original:workshop/static/floor-markers.js:113"]
+
+[views.floor.facts."floor.table_complete"]
+type = "count"
+says = "tables pulsing as complete"
+evidence = ["original:workshop/static/floor-markers.js:211"]
+
+[views.floor.facts."floor.qr_gate"]
+type = "bool"
+says = "seat QR gate open"
+evidence = ["original:workshop/static/floor.js:831", "original:workshop/static/floor.js:868", "original:workshop/static/floor.js:891"]
+
+[views.floor.facts."floor.grid_faded"]
+type = "bool"
+says = "grid faded by a room transition (no colour overlay on the floor)"
+evidence = ["original:workshop/static/floor.js:993"]
+
+[views.floor.facts."floor.blackout"]
+type = "bool"
+says = "blackout"
+evidence = ["original:workshop/static/floor.js:791"]
+
+[views.floor.facts."floor.testgrid"]
+type = "bool"
+says = "test grid"
+evidence = ["original:workshop/static/floor.js:803"]
+
+[views.floor.facts."floor.feedback_circle"]
+type = "bool"
+says = "feedback circle on"
+evidence = ["original:workshop/static/floor.js:1080"]
+
+[views.room]
+title = "room composite (/room)"
+origin = "workshop"
+port = "surfaces/external_display (/room)"
+
+states = [
+  { id = "M-room-projection", state = "projection", when = { "room.mode" = "projection" }, trigger = "URL mode projection", evidence = ["original:workshop/static/room.js:20"], pinned_by = ["workshop_room_page"] },
+  { id = "M-room-fit", state = "fit to window", when = { "room.mode" = "fit" }, trigger = "no mode parameter", evidence = ["original:workshop/static/room.js:67-78"], pinned_by = ["workshop_room_page"] },
+]
+
+[views.room.facts."room.mode"]
+type = "enum"
+values = ["projection", "fit"]
+says = "projection mode (?mode=projection) or fit to window; everything else comes from the embedded floor and wall frames"
+evidence = ["original:workshop/static/room.js:20", "original:workshop/static/room.js:67-78"]
+
+[views.room.facts."room.frames"]
+type = "count"
+says = "embedded frames (one floor plus four wall frames)"
+evidence = ["original:workshop/static/room.js:20"]

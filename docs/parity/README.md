@@ -10,7 +10,7 @@ The parity harness (issue #384) compares the original build and the port in one 
 - **events** (`ev.<topic>.<what>`, direction `s2c`/`c2s`/`poll`): what goes between server and
   surface. A frame that maps to no event is reported as `ev.unmapped`.
 
-Files: `state-matrix.toml` (head), `matrix/<surface>.toml` (facts and rows per surface),
+Files: `state-matrix.toml` (head: schema, origins, events), the surface manifests `surfaces/<surface>/surface.toml` (`[views.<view>]`: facts and states per view),
 `state-matrix.md` (generated, `python3 -m tools.parity matrix-md`), `original-test-modules.txt`.
 
 Citing a row from a port chain: write the id in backticks, for example `M-phone-mic-resume-suspended`.
