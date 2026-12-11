@@ -11,7 +11,10 @@
 the existing version final). It answers with `block_output {"from": "piece-model", "scene_cards":
 [...]}`, the piece's live scenes as the piece holds them (`id`, `order`, `title`, `place`, `cues`, `card_type`,
 `card_about`, `points`, `card_quotes`, `card_confirmed`, `text`, `final`, `text_versions`), which
-is what write-text reads its cards from. A refused save is reported as `block_output {"from":
+is what write-text reads its cards from. The same output follows the host's own
+`block_output {"from": "piece-model", "tool_call": {"tool": ...}}` after a successful `revise_scene`
+or `confirm_scene_card`, so a place, cue or confirmation changed after the last text save reaches
+the export block too. A refused save is reported as `block_output {"from":
 "piece-model", "text_refused": {"scene", "language", "error"}}`.
 
 The class is a handler on a `PieceStore`; registering it as a block in a session is the later
@@ -27,6 +30,7 @@ from .texts import save_scene_text
 
 BLOCK_ID = "piece-model"
 TEXT_SOURCES = ("write-text",)
+CARD_CHANGING_TOOLS = ("revise_scene", "confirm_scene_card")
 CARD_FIELDS = ("id", "order", "title", "place", "cues", "card_type", "card_about", "points", "card_quotes",
                "card_confirmed", "text", "final", "text_versions")
 
@@ -42,6 +46,11 @@ class PieceEvents:
 
     def on_event(self, ev: CoreEvent) -> Sequence[CoreEvent]:
         payload = ev.payload
+        if ev.kind == "block_output" and payload.get("from") == BLOCK_ID:
+            call = payload.get("tool_call")
+            if isinstance(call, Mapping) and call.get("tool") in CARD_CHANGING_TOOLS:
+                return [scene_cards_event(self.store)]
+            return ()
         if ev.kind != "block_output" or payload.get("from") not in TEXT_SOURCES:
             return ()
         body = payload.get("text")

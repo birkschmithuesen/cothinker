@@ -166,3 +166,43 @@ def test_cue_render_skips_removed_scenes_on_its_own():
     from blocks.export import cues
     text = cues.render([_row(1, "Kept"), {**_row(2, "Gone"), "removed": True}], "en")
     assert "Kept" in text and "Gone" not in text
+
+
+def _piece_and_export(tmp_path):
+    """The real path: piece-model block + export block on one BlockHost, no fed scene rows."""
+    from blocks.piece_model import make_block as make_piece
+    from shared.blocks import BlockHost
+    files: dict[str, str] = {}
+
+    def ctx(block_id):
+        return BlockContext(instance=None, session_dir=tmp_path, state=StateStore(tmp_path / block_id),
+                            agent=None, llm=None, language="en", clock=lambda: 0.0,
+                            emit=lambda intent: None, artefact=files.__setitem__)
+
+    piece = make_piece()
+    host = BlockHost([piece, make_block()], ctx_for=ctx)
+    host.start({})
+    return host, piece, files
+
+
+def test_a_cue_set_after_the_last_text_save_reaches_the_cue_file(tmp_path):
+    host, piece, files = _piece_and_export(tmp_path)
+    assert host.call_tool("add_scene", {"title": "Harbour", "place": "the quay"})["ok"]
+    host.dispatch(scene_cards_event(piece._store))          # as at the last text save
+    assert host.call_tool("revise_scene", {"scene": 1, "cues": {"video": "waves"}})["ok"]
+    assert host.call_tool("export_production_pack", {"language": "en"})["ok"]
+    assert "- Video: waves" in files["cues-en.md"]
+
+
+def test_a_card_confirmed_after_the_last_text_save_reaches_the_needs_file(tmp_path):
+    from blocks.piece_model.cards import confirm_scene_card
+    host, piece, files = _piece_and_export(tmp_path)
+    assert host.call_tool("add_scene", {"title": "Harbour", "place": "the quay"})["ok"]
+    piece._store.update("t", "agent", lambda p: p["scenes"][0].update(card_about="x"))
+    host.dispatch(scene_cards_event(piece._store))          # as at the last text save: unconfirmed
+    assert confirm_scene_card(piece._store, 1)["ok"]
+    # confirm_scene_card is not a registered block tool; announce it the way BlockHost.call_tool does
+    host.dispatch(CoreEvent("block_output", {"from": "piece-model",
+                                             "tool_call": {"tool": "confirm_scene_card", "rev": 3}}))
+    assert host.call_tool("export_production_pack", {"language": "en"})["ok"]
+    assert "the quay" in _section(files["needs-en.md"], "Set")
