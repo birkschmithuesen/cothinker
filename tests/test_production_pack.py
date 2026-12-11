@@ -111,3 +111,58 @@ def test_needs_are_derived_from_confirmed_cards_only_and_deterministically(tmp_p
     assert "a rope" in text and "the quay" in text and "the deck" in text and "a cellar" not in text
     assert "fog" not in text and text.index("the quay") < text.index("the deck")
     assert "Video: waves (Harbour)" in text and "Light: flash (Storm)" in text
+
+
+def _section(text: str, heading: str) -> str:
+    """The body of one `## heading` section of a rendered needs list."""
+    body = text.split(f"## {heading}\n", 1)[1]
+    return body.split("\n## ", 1)[0]
+
+
+def test_blank_consent_file_counts_as_absent(tmp_path):
+    (tmp_path / "content").mkdir()
+    (tmp_path / "content" / "consent.en.md").write_text("  \n\t\n", encoding="utf-8")
+    h = Harness(tmp_path / "sess", instance=_instance(tmp_path))
+    out = h.tools["export_production_pack"](language="en")
+    assert out["data"]["missing"] == ["consent"]
+    assert "consent-en.md" not in h.files and "consent-en.md" not in out["data"]["artefacts"]
+
+
+def test_a_place_shared_by_scenes_appears_once_under_set(tmp_path):
+    from blocks.export.needs import derive
+    rows = [_row(1, "Arrival", place="the quay", card_confirmed=True),
+            _row(2, "Departure", place="the quay", card_confirmed=True)]
+    assert derive(rows)["set"] == ["the quay"]
+    h = Harness(tmp_path)
+    h.feed_scenes(rows)
+    h.tools["export_production_pack"](language="en")
+    assert _section(h.files["needs-en.md"], "Set").count("the quay") == 1
+
+
+def test_cues_land_under_technology_and_places_under_set(tmp_path):
+    h = Harness(tmp_path)
+    h.feed_scenes([_row(1, "Harbour", place="the quay", card_confirmed=True,
+                        cues={"video": "waves", "sound": "gulls"})])
+    h.tools["export_production_pack"](language="en")
+    text = h.files["needs-en.md"]
+    tech, set_ = _section(text, "Technology"), _section(text, "Set")
+    assert "Video: waves (Harbour)" in tech and "Sound: gulls (Harbour)" in tech
+    assert "waves" not in set_ and "gulls" not in set_
+    assert "the quay" in set_ and "the quay" not in tech
+
+
+def test_cues_merge_per_kind_and_an_empty_string_clears_one(tmp_path):
+    store = PieceStore(StateStore(tmp_path / ".piece"))
+    add_scene(store, "Harbour")
+    revise_scene(store, 1, cues={"video": "waves"})
+    result = revise_scene(store, 1, cues={"sound": "gulls"})
+    assert result["data"]["scene"]["cues"] == {"video": "waves", "sound": "gulls"}
+    result = revise_scene(store, 1, cues={"video": ""})
+    assert result["data"]["scene"]["cues"] == {"sound": "gulls"}
+    assert store.read()["scenes"][0]["cues"] == {"sound": "gulls"}
+
+
+def test_cue_render_skips_removed_scenes_on_its_own():
+    from blocks.export import cues
+    text = cues.render([_row(1, "Kept"), {**_row(2, "Gone"), "removed": True}], "en")
+    assert "Kept" in text and "Gone" not in text
