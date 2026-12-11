@@ -36,7 +36,7 @@ from surfaces.external_display.app import create_router as create_display_router
 from surfaces.inscribe_workshop.desk import Desk
 from surfaces.inscribe_workshop.links import seat_url
 from surfaces.inscribe_workshop.room import TABLE_SIZE, Connection, Room
-from surfaces.inscribe_workshop.strings import render_strings_bytes
+from surfaces.inscribe_workshop.strings import render_cue_sheet_bytes, render_strings_bytes
 
 REPO = Path(__file__).resolve().parents[2]
 STATIC_DIR = Path(__file__).resolve().parent / "static"
@@ -148,6 +148,13 @@ def create_app(room: Room, *, static_dir: Path = STATIC_DIR, skin_dir: Path = SK
         m = ASSET.match(name)
         if m is None:
             return _not_found()
+        if name == "cue-sheet-data.js":
+            try:
+                body = render_cue_sheet_bytes(static_dir, room.instance)
+            except (OSError, ValueError) as e:
+                room.log(f"desk: cue sheet failed: {type(e).__name__}")
+                return _not_found()
+            return _bytes_response(body, CTYPE["js"])
         if name == "strings.js":
             try:
                 body = render_strings_bytes(room.language, static_dir, room.instance, room.log)
@@ -163,8 +170,11 @@ def create_app(room: Room, *, static_dir: Path = STATIC_DIR, skin_dir: Path = SK
         return desk_page(nn, request)
 
     if room.display is not None:          # wall, floor and room, next to the phone app
+        icons = (room.instance.root / "content" / "external-display" / "icons"
+                 if room.instance is not None else None)
         app.include_router(create_display_router(
-            room.display, token=room.token or room.secret, instance=room.instance))
+            room.display, token=room.token or room.secret, instance=room.instance,
+            icons_dir=icons))
 
     @app.get("/s/{code}/{tok8}")
     def short_link(code: str, tok8: str) -> Response:
@@ -205,6 +215,13 @@ def create_app(room: Room, *, static_dir: Path = STATIC_DIR, skin_dir: Path = SK
         m = ASSET.match(rest)
         if m is None:
             return _not_found()
+        if rest == "cue-sheet-data.js":
+            try:
+                body = render_cue_sheet_bytes(static_dir, room.instance)
+            except (OSError, ValueError) as e:
+                room.log(f"table {nn}: cue sheet failed: {type(e).__name__}")
+                return _not_found()
+            return _bytes_response(body, CTYPE["js"])
         if rest == "strings.js":                     # the table's own language, same name
             try:
                 body = render_strings_bytes(room.table(nn).language, static_dir,

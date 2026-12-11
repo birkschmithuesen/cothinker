@@ -1,0 +1,34 @@
+{
+  "q3-turn1": [
+    {"table": "01", "final": {"speaker": "P2", "text": "The map changes after every storm, so I redraw the bridge each time.", "turn_id": "t1"}},
+    {"table": "01", "block_output": {"from": "capture-bullets", "kind": "bullet", "answer_id": "a1", "person": "P2", "bullets": ["Redraws the map after storms"], "terms": ["map", "bridge"], "final": true}},
+    {"table": "01", "intent": {"id": "words-confirmed", "block": "capture-terms", "kind": "artefact", "payload": {"confirmed": [{"word": "bridge", "mentions": 2, "persons": ["P1", "P2"], "confirmed": true}]}}}
+  ],
+  "q3-turn2": [
+    {"table": "01", "final": {"speaker": "P3", "text": "My grandmother's cup is the first thing I hold in the morning.", "turn_id": "t2"}},
+    {"table": "01", "block_output": {"from": "capture-bullets", "kind": "bullet", "answer_id": "a2", "person": "P3", "bullets": ["Starts the day with her grandmother's cup"], "terms": ["cup"], "final": true}}
+  ],
+  "q3-turn3-partial": [
+    {"table": "01", "final": {"speaker": "P4", "text": "I tie a red thread", "turn_id": "t3a"}}
+  ],
+  "q3-turn3": [
+    {"table": "01", "final": {"speaker": "P4", "text": "I tie a red thread to every door I have measured.", "turn_id": "t3"}},
+    {"table": "01", "block_output": {"from": "capture-bullets", "kind": "bullet", "answer_id": "a3", "person": "P4", "bullets": ["Marks measured doors with a thread"], "terms": ["thread", "door"], "final": true}}
+  ],
+  "q3-turn4": [
+    {"table": "01", "final": {"speaker": "P5", "text": "When the fog comes in I ring the bell and wait for the boats.", "turn_id": "t4"}},
+    {"table": "01", "block_output": {"from": "capture-bullets", "kind": "bullet", "answer_id": "a4", "person": "P5", "bullets": ["Rings the bell in fog"], "terms": ["bell", "fog"], "final": true}}
+  ],
+  "q3-turn5": [
+    {"table": "01", "final": {"speaker": "P1", "text": "The looms sound different since the new machine arrived.", "turn_id": "t5"}},
+    {"table": "01", "block_output": {"from": "capture-bullets", "kind": "bullet", "answer_id": "a5", "person": "P1", "bullets": ["Hears the looms change"], "terms": ["loom", "machine"], "final": true}},
+    {"table": "01", "intent": {"id": "words-confirmed", "block": "capture-terms", "kind": "artefact", "payload": {"confirmed": [{"word": "bridge", "mentions": 3, "persons": ["P1", "P2"], "confirmed": true}, {"word": "bell", "mentions": 2, "persons": ["P3", "P5"], "confirmed": true}]}}}
+  ],
+  "q5-discussion": [
+    {"table": "01", "final": {"speaker": "P2", "text": "They rebuild the bridge by the river.", "turn_id": "d1"}},
+    {"table": "01", "final": {"speaker": "P5", "text": "So the garden can be reached again.", "turn_id": "d2"}}
+  ],
+  "prologue-writing": [
+    {"table": "01", "intent": {"id": "write-text:scene_state", "block": "write-text", "kind": "status", "payload": {"state": "waiting", "version": 0}}}
+  ]
+}

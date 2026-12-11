@@ -205,6 +205,7 @@ class SeatState:
         self._sockets: dict[int, Hashable] = {}      # connected seat -> socket, in login order
         self._login_at: dict[int, float] = {}
         self._ever: set[int] = set()
+        self._turn_seat: Optional[int] = None   # the interview block's mic seat, once it named one
         self._shown: dict[Hashable, tuple] = {}      # socket -> (view, person) it last got
 
     # --- occupancy -------------------------------------------------------------
@@ -253,9 +254,34 @@ class SeatState:
         return True
 
     # --- panels ----------------------------------------------------------------
+    def follow_interview(self, intent_id: str, payload) -> bool:
+        """Track the interview block's mic seat: the seat of the person whose turn runs (a
+        `turn` intent in a running state; `ready`/`pass_on` still name the last speaker), or the start seat the block announces while it waits for
+        the next turn (a `seats` intent). True when the mic seat changed."""
+        seat = None
+        if intent_id == "turn" and payload.get("state") not in ("ready", "pass_on"):
+            person = payload.get("person")
+            if isinstance(person, str) and person[:1] == "P" and person[1:].isdigit():
+                seat = int(person[1:])
+        elif intent_id == "seats":
+            seat = payload.get("start_seat")
+        if not isinstance(seat, int) or isinstance(seat, bool) or not 1 <= seat <= self.ring_size:
+            return False
+        changed = seat != self._turn_seat
+        self._turn_seat = seat
+        return changed
+
+    def leave_interview(self) -> bool:
+        """The interview phase is over: forget its mic seat. True when there was one."""
+        had, self._turn_seat = self._turn_seat is not None, None
+        return had
+
     def mic_seat(self) -> int:
-        """Seat 1 if connected, else the next connected seat after it; 1 if nobody."""
+        """The interview's current mic seat once the block named one; else seat 1 if
+        connected, or the next connected seat after it; 1 if nobody."""
         n = self.ring_size
+        if self._turn_seat is not None:
+            return self._turn_seat
         if n <= 0 or 1 in self._sockets:
             return 1
         skipped = next_connected_seat(1, self._sockets.keys(), n)

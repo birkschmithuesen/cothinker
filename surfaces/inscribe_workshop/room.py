@@ -59,10 +59,14 @@ REPLAY_STEPS: dict[str, tuple[str, ...]] = {
     "feedback_keywords": ("feedback",), "feedback_talk_share": ("feedback",),
 }
 REPLAY_TYPES = tuple(REPLAY_STEPS)
+INTERVIEW_REPLAY = ("turn", "questions", "picked")    # kept while the interview phase runs
+INTERVIEW_PHASE, INTRO_PHASE = "3", "1b"    # the cues that own the interview state / the intro round
 SPEAK_KINDS = ("speak_request", "speak_done", "speak_takeover")
 SPEAK_OPS = {"speak_request": "request", "speak_done": "done"}
 VORSTELLEN_KINDS = ("vorstellen_speak", "vorstellen_done")
 VORSTELLEN_OPS = {"vorstellen_speak": "speak", "vorstellen_done": "done"}
+INTERVIEW_KINDS = ("turn_start", "turn_speak", "turn_done", "pick", "swipe")
+TURN_OPS = {"turn_start": "start", "turn_speak": "speak", "turn_done": "done"}
 UTTERANCE_KEYS = ("text", "speaker", "turn_id", "t_start", "t_end", "at")
 
 
@@ -89,8 +93,11 @@ class Table:
         self._replay: dict[str, dict] = {}
         self._conns: list[Connection] = []
         self._seq = 0
+        self._utt = 0                                 # live-transcript utterance counter
+        self.intro_words: dict[str, int] = {}         # words per person in the intro round (desk)
         self.desk_conns: list[Connection] = []      # sockets whose hello said `client: desk`
         self.phase_t0_ms = room.wall_ms()           # when the table last entered a step
+        self.interview_t0_ms: float | None = None    # when the first interview turn arrived
         self.seats = SeatState(roles=load_seat_roles(room.instance, language),
                                icons=room.object_icons, passive_view=room.passive_view)
         self.runtime = SessionRuntime(
@@ -130,6 +137,24 @@ class Table:
                 self._emit_seats(None)
 
     # --- sending -------------------------------------------------------------
+    def relay_final(self, final: Mapping) -> None:
+        """A speech-to-text final: count intro words, then send it to the phones as words and terms."""
+        speaker, text = final.get("speaker"), str(final.get("text") or "").strip()
+        if not isinstance(speaker, str) or not text:
+            return
+        person = speaker.split(":")[-1]
+        turn_id = final.get("turn_id")
+        with self._lock:
+            self._utt += 1
+            utt = turn_id if isinstance(turn_id, str) else f"{self.nn}-u{self._utt}"
+            intro = self._replay.get("vorstellen_live") or {}
+            if intro.get("speaking") == person:
+                self.intro_words[person] = self.intro_words.get(person, 0) + len(text.split())
+        cause = self.room.current_cause()
+        self.emit("words", {"person": person, "text": text, "final": True, "filtered": False,
+                            "utt_id": utt}, cause=cause)
+        self.emit("words_confirmed", {"person": person, "text": text, "utt_id": utt}, cause=cause)
+
     def emit(self, typ: str, payload: dict, *, cause: str | None = None) -> None:
         """Broadcast to every socket; one `seq` per table, taken under the lock."""
         dead: list[Connection] = []
@@ -171,21 +196,39 @@ class Table:
     def handle_intent(self, intent: ViewIntent) -> None:
         cause = self.room.current_cause()
         with self._lock:      # two runtime sinks reach one wire; emit re-enters
-            before = self.wire.step
+            before, before_phase = self.wire.step, self.wire.phase_id
             conn = self._conn_for_audience(intent.audience)
+            if self.seats.follow_interview(intent.id, intent.payload):
+                self._send_panels(cause)      # the interview moved on: whose phone is mic now
             for typ, payload in self.wire.on_intent(intent):
                 if typ in REPLAY_STEPS and conn is None:
                     self._replay[typ] = payload
+                if (typ in INTERVIEW_REPLAY and conn is None and self.wire.step is None
+                        and self.wire.phase_id == INTERVIEW_PHASE):
+                    self._replay[typ] = payload
+                    if typ == "turn" and self.interview_t0_ms is None:
+                        self.interview_t0_ms = self.room.wall_ms()
+                if typ == "vorstellen" and conn is None:
+                    self._replay["vorstellen_live"] = payload
                 if conn is not None:          # a per-seat intent: the one socket, never a broadcast
                     self.emit_to(conn, typ, payload, cause=cause)
                 elif intent.audience == "room":
                     self.emit(typ, payload, cause=cause)
                 if typ == "speak_queue":      # after any speak_queue: send the changed seat panels
                     self._send_panels(cause)
-            if self.wire.step != before:
+            if self.wire.step != before or self.wire.phase_id != before_phase:
+                phase = self.wire.phase_id
                 self._replay = {t: p for t, p in self._replay.items()
-                                if self.wire.step in REPLAY_STEPS[t]}
-                self.phase_t0_ms = self.room.wall_ms()
+                                if t in REPLAY_STEPS and self.wire.step in REPLAY_STEPS[t]
+                                or t in INTERVIEW_REPLAY and self.wire.step is None
+                                and phase == INTERVIEW_PHASE
+                                or t == "vorstellen_live" and phase == INTRO_PHASE}
+                if self.wire.step is not None or phase != INTERVIEW_PHASE:
+                    self.interview_t0_ms = None
+                if phase != INTERVIEW_PHASE and self.seats.leave_interview():
+                    self._send_panels(cause)
+                if self.wire.step != before:
+                    self.phase_t0_ms = self.room.wall_ms()
                 if self.room.desk is not None:
                     self.room.desk.send_states([self])
 
@@ -254,6 +297,10 @@ class Table:
                 cid = msg.get("id")
                 self.room.vorstellen_tap(self.nn, conn.seat, kind,
                                          cause=cid if isinstance(cid, str) else None)
+            elif kind in INTERVIEW_KINDS and conn.seat is not None:
+                cid = msg.get("id")
+                self.room.interview_tap(self.nn, conn.seat, kind, msg,
+                                        cause=cid if isinstance(cid, str) else None)
         except Exception as e:  # noqa: BLE001 -- the socket stays open
             self.room.log(f"table {self.nn}: message failed: {type(e).__name__}")
 
@@ -318,7 +365,7 @@ class Table:
             snapshot = self.wire.speak_queue_snapshot()
             self.emit_to(conn, "speak_queue", snapshot, cause=cause)
             self.wire.note_speak_queue_sent(snapshot)
-            for typ in REPLAY_TYPES:
+            for typ in REPLAY_TYPES + INTERVIEW_REPLAY:
                 if typ in self._replay:
                     self.emit_to(conn, typ, self._replay[typ], cause=cause)
 
@@ -573,12 +620,15 @@ class Room:
 
     # --- speech --------------------------------------------------------------
     def feed_final(self, nn: str, final: Mapping) -> None:
-        """The one entry point for recognised speech: raw transcript first, then blocks."""
+        """The one entry point for recognised speech: raw transcript first, then the live
+        transcript relay to the table's sockets (the previous implementation's `words` /
+        `words_confirmed`), then blocks."""
         table = self.table(nn)
         line = (json.dumps(dict(final), ensure_ascii=False) + "\n").encode("utf-8")
         with open(table.dir / "raw.jsonl", "ab") as f:
             f.write(line)
             f.flush()
+        table.relay_final(final)
         table.runtime.dispatch("utterance", {k: final.get(k) for k in UTTERANCE_KEYS})
 
     def speak_tap(self, nn: str, seat: int, kind: str, cause: str | None = None) -> None:
@@ -604,6 +654,21 @@ class Room:
                                                  {"op": op}, self.clock()))
             finally:
                 self._local.cause = previous
+
+    def interview_tap(self, nn: str, seat: int, kind: str, msg: Mapping,
+                      cause: str | None = None) -> None:
+        """A phone's interview control (the asker's pick or swipe, the turn's start, speak and
+        done) to the table's interview-round block, as the previous hub took it from the phone."""
+        if kind in ("pick", "swipe"):
+            payload = {"op": kind, "question_id": msg.get("question_id")}
+            if kind == "pick":
+                payload["option_id"] = msg.get("option_id")
+            action = UserAction("questions:round", "tap", f"P{seat}", payload, self.clock())
+        else:
+            op = TURN_OPS[kind]
+            payload = {"op": op, "seat": seat} if op == "speak" else {"op": op}
+            action = UserAction("turn:control", "tap", f"P{seat}", payload, self.clock())
+        self.act_table(nn, action, cause=cause)
 
     def vorstellen_tap(self, nn: str, seat: int, kind: str, cause: str | None = None) -> None:
         """A phone's Speak/Done tap for the intro round -- intro-round

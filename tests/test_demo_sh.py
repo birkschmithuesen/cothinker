@@ -1,3 +1,4 @@
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -80,13 +81,38 @@ def test_demo_units_default_has_contract_after_consumer_without_fixtures():
     assert "contract-fixtures" not in units
 
 
-def test_port_re_matches_contract_but_not_contract_fixtures():
+def _demo_sh_snippet(*patterns):
+    """The lines of demo.sh matching each multiline regex, joined."""
     text = (ROOT / "demo" / "demo.sh").read_text()
-    m = re.search(r"PORT_RE='([^']+)'", text)
-    assert m, "PORT_RE not found"
-    port_re = m.group(1)
+    out = []
+    for pat in patterns:
+        m = re.search(pat, text, re.M | re.S)
+        assert m, "not found in demo.sh: " + pat
+        out.append(m.group(0))
+    return "\n".join(out) + "\n"
+
+
+def _bash(script, **env):
+    r = subprocess.run(["bash", "-c", script],
+                       env={"PATH": os.environ["PATH"], **env},
+                       capture_output=True, text=True, timeout=30)
+    assert r.returncode == 0, r.stderr
+    return r.stdout
+
+
+def test_port_re_matches_contract_but_not_contract_fixtures():
+    script = _demo_sh_snippet(r"^DEMO_PORTS=.*?$", r"^port_re\(\) \{.*?^\}$")
+    port_re = _bash(script + 'port_re "$DEMO_PORTS"\n')
     assert re.search(port_re, ":8092")
     assert not re.search(port_re, ":8093")
+
+
+def test_run_dir_follows_the_unit_prefix():
+    script = _demo_sh_snippet(r"^DEMO_UNIT_PREFIX=.*?$", r"^RUN_DIR=.*?$")
+    script += 'echo "$RUN_DIR"\n'
+    assert _bash(script, XDG_RUNTIME_DIR="/rt").strip() == "/rt/cothinker-demo"
+    assert _bash(script, XDG_RUNTIME_DIR="/rt",
+                 DEMO_UNIT_PREFIX="cothinker-generic").strip() == "/rt/cothinker-generic"
 
 
 def test_start_all_never_guesses_the_newest_session_folder():
@@ -130,3 +156,43 @@ def test_start_writes_the_acceptance_start_marker(tmp_path):
     assert subprocess.run(["bash", "-c", script], capture_output=True, text=True).returncode == 0
     data = json.loads((tmp_path / "acceptance" / "last-start.json").read_text())
     assert isinstance(data["at"], int) and data["at"] > 0
+
+
+def _fake_command(bin_dir, name, body):
+    p = bin_dir / name
+    p.write_text("#!/bin/sh\n" + body)
+    p.chmod(0o755)
+
+
+def test_status_follows_unit_prefix_and_ports_from_demo_env(tmp_path):
+    """A second instance needs only its own demo.env: units, the STT probe
+    and the listener list follow it, with no patched copy of demo.sh."""
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    log = tmp_path / "calls.log"
+    _fake_command(bin_dir, "systemctl",
+                  'echo "systemctl $*" >>"%s"\necho inactive\nexit 3\n' % log)
+    _fake_command(bin_dir, "curl", 'echo "curl $*" >>"%s"\nexit 7\n' % log)
+    _fake_command(bin_dir, "ss",
+                  "printf 'LISTEN 0 128 127.0.0.1:7051 0.0.0.0:*\\n"
+                  "LISTEN 0 128 127.0.0.1:8092 0.0.0.0:*\\n'\n")
+    demo_env = tmp_path / "demo.env"
+    env_text = (
+        "DEMO_HOME=%s\nJITSI_DIR=%s\nDEMO_UNITS=\"stt contract\"\n"
+        "DEMO_UNIT_PREFIX=cothinker-generic\nDEMO_PORTS=\"7051 7092\"\n"  # pragma: allowlist secret
+        "DEMO_STT_PORT=7051\n" % (tmp_path, tmp_path))
+    demo_env.write_text(env_text)
+    r = subprocess.run(
+        ["bash", SH, "status"], capture_output=True, text=True, timeout=30,
+        env={"PATH": "%s:%s" % (bin_dir, os.environ["PATH"]),
+             "HOME": str(tmp_path), "DEMO_ENV": str(demo_env),
+             "XDG_RUNTIME_DIR": str(tmp_path / "run")})
+    assert r.returncode == 0, r.stderr
+    calls = log.read_text()
+    assert "is-active cothinker-generic-stt.service" in calls
+    assert "is-active cothinker-generic-contract.service" in calls
+    assert "cothinker-demo-" not in calls
+    assert "http://127.0.0.1:7051/status" in calls
+    listening = r.stdout.split("listening:", 1)[1]
+    assert "127.0.0.1:7051" in listening
+    assert "8092" not in listening

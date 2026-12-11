@@ -403,8 +403,13 @@ def test_capture_bullets_block_output_reaches_the_phone(tmp_path):
     sent: list[str] = []
     room.table("01").connect(Connection(lambda data: sent.append(data) or True))
     room.feed_final("01", {"text": "I want three-week rehearsals", "speaker": "P1"})
-    assert len(sent) == 1
-    line = json.loads(sent[0])
+    # issue #383 (L-3): the final is relayed as the live transcript (`words`, `words_confirmed`)
+    # before the block's bullets frame, as the previous implementation sent `words` first
+    types = [json.loads(s)["type"] for s in sent]
+    assert types.index("words") < types.index("bullets_live")
+    bullets = [json.loads(s) for s in sent if json.loads(s)["type"] == "bullets_live"]
+    assert len(bullets) == 1
+    line = bullets[0]
     assert line["type"] == "bullets_live"
     assert line["answer_id"] == "answer-1"
     assert line["person"] == "P1"
@@ -505,6 +510,18 @@ def test_intro_round_broadcasts_pass_through_unchanged():
     names = ViewIntent(id="role_names", block="intro-round", kind="status", audience="room",
                        payload={"names": {"P1": "scout"}})
     assert table.on_intent(names) == [("role_names", {"names": {"P1": "scout"}})]
+
+
+def test_role_names_carry_the_bare_role_on_the_phone():
+    """The phone's headings show the bare role, as in the original: the block's
+    "Given · Role" label is reduced to the part after the last " · "; a label
+    without the separator stays as it is."""
+    phases = _phase_ids()
+    table = TableWire("01", phases, start_from_desk=True)
+    table.on_intent(_bar("0", phases))
+    names = ViewIntent(id="role_names", block="intro-round", kind="status", audience="room",
+                       payload={"names": {"P1": "Maria · Visitor", "P2": "scout"}})
+    assert table.on_intent(names) == [("role_names", {"names": {"P1": "Visitor", "P2": "scout"}})]
 
 
 def _lines_of_type(sent: list[str], typ: str) -> list[dict]:
@@ -775,24 +792,39 @@ def test_websocket_receives_view_state_on_connect_matches_golden(tmp_path):
     assert got == expected
 
 
-def test_states_toml_declares_every_cue_phone_state():
+CHECKPOINTS = ["0", "0b-open", "0b-login", "0b", "1", "1b", "1b-speak-P1", "1b-speak-P2",
+               "1b-speak-P3", "1b-speak-P4", "1b-speak-P5", "2", "3", "3-ask", "3-picked",
+               "3-answer", "3-listen", "3-terms", "4", "5", "5-nach-12", "6", "6-fertig", "7",
+               "8", "8-queue", "8-graph", "9"]
+PHONE_CHECKPOINTS = [c for c in CHECKPOINTS if c not in ("0", "0b-open")]
+SIGNED_GOD = [f"god-{p}" for p in ("0", "0b", "1", "1b", "2", "3", "4", "5", "6", "7", "8", "9")]
+
+
+def test_states_toml_declares_every_reference_checkpoint():
+    from surfaces.inscribe_workshop.state_script import check_setup
     surface = REPO / "surfaces" / "inscribe_workshop"
     doc = tomllib.loads((surface / "states.toml").read_text(encoding="utf-8"))
     assert load_states(surface / "states.toml") == frozenset(doc["states"])
     phases = _phase_ids()
-    assert doc["states"] == [f"{kind}-{p}" for kind in ("phone", "desk", "god") for p in phases]
+    want = (["phone-0"] + [f"phone-{c}" for c in PHONE_CHECKPOINTS]
+            + [f"desk-{c}" for c in CHECKPOINTS] + [f"god-{c}" for c in CHECKPOINTS])
+    assert sorted(doc["states"]) == sorted(want)
     assert set(doc["setup"]) == set(doc["states"])
     for state, setup in doc["setup"].items():
-        kind, _, phase = state.partition("-")
-        assert setup["phase"] == phase
+        kind, _, checkpoint = state.partition("-")
+        check_setup(setup, phases)
+        assert setup["phase"] == checkpoint.split("-")[0]      # "0b-login" -> "0b", "5-nach-12" -> "5"
         assert setup.get("page") == {"phone": None, "desk": "desk", "god": "god"}[kind]
-        assert setup["phase"] in phases
         assert 1 <= setup["seat"] <= 5
-    # Only the signed-off overview-desk states carry a reference image so far; every
-    # manifest entry must name a declared state and an existing PNG.
+    # the signed-off overview desk states keep their setup; only [compare.*] may differ
+    signed = {s: doc["setup"][s] for s in SIGNED_GOD}
+    assert all(set(v) <= {"phase", "page", "seat"} for v in signed.values())
+    assert set(doc.get("compare", {})) <= set(SIGNED_GOD)
+    for state, extra in doc.get("compare", {}).items():
+        check_setup({**doc["setup"][state], **extra}, phases)
     from tools.design_gate import reference_diff
     entries = reference_diff.load_manifest(surface / "reference" / "manifest.toml")
-    assert {e.state for e in entries} == {s for s in doc["states"] if s.startswith("god-")}
+    assert {e.state for e in entries} == set(SIGNED_GOD)     # new god states get no reference
     assert all(e.reference.is_file() for e in entries)
     on_disk = {p.resolve() for p in surface.rglob("*")
                if p.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp", ".gif"}}
@@ -809,3 +841,17 @@ def test_interview_round_turn_intent_reaches_table_wire():
     seats = ViewIntent(id="seats", block="interview-round", kind="status",
                        audience="room", payload={"connected": []})
     assert table.on_intent(seats) == []
+
+
+def test_floor_serves_the_instance_object_icons(tmp_path):
+    """The mounted display router gets the instance's `external-display/icons`, like the
+    standalone display's launcher does; without it the seat marker stays plain and the router
+    logs every shipped icon as missing."""
+    from shared.instance import load as load_instance
+    fixture = Path(__file__).resolve().parents[3] / "tests" / "fixtures" / "external_display_symbols"
+    logged: list[str] = []
+    room = Room(template=load_template(TEMPLATE, "workshop"), run_dir=tmp_path,
+                tables=("01", "02"), secret=SECRET, base_url=BASE_URL,
+                instance=load_instance(fixture), log=logged.append)
+    client = TestClient(create_app(room))
+    assert client.get("/floor/static/icons/icon-object-0.svg").status_code == 200

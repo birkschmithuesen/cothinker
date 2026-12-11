@@ -333,3 +333,25 @@ def render_strings_bytes(language: str, static_dir: Path, instance: InstanceConf
         return raw.encode("utf-8")
     log(f"strings {language}: rendered with filled or overridden keys")
     return _module(merged)
+
+
+CUE_SHEET_CONTENT = "cue-sheet.json"
+CUE_SHEET_STATIC = "cue-sheet-data.js"
+
+
+def render_cue_sheet_bytes(static_dir: Path, instance: InstanceConfig | None = None) -> bytes:
+    """The overview desk's cue sheet: the instance's `content/cue-sheet.json` as the module
+    `gp-desk.js` imports, else the template's own example file unchanged. Raises `OSError` /
+    `ValueError` for a missing static file or a broken instance file."""
+    if instance is not None:
+        try:
+            path = instance.content(CUE_SHEET_CONTENT)
+        except InstanceError:
+            path = None
+        if path is not None and path.is_file():
+            data = json.loads(path.read_text(encoding="utf-8"))
+            if not isinstance(data, dict) or not isinstance(data.get("cues"), list):
+                raise ValueError(f"{CUE_SHEET_CONTENT}: expected an object with a cues list")
+            return (f"export const CUE_SHEET = {json.dumps(data, ensure_ascii=False, indent=2)};\n"
+                    ).encode("utf-8")
+    return (static_dir / CUE_SHEET_STATIC).read_bytes()
