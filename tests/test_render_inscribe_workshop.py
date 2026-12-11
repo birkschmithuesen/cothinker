@@ -111,6 +111,11 @@ def test_chromium_is_launched_with_a_fake_microphone():
     assert "--use-fake-device-for-media-stream" in tool.CHROMIUM_ARGS
 
 
+def test_chromium_draws_text_without_font_hinting():
+    # hinted glyph advances at device scale factor 2 gave uneven letter spacing in every sheet
+    assert "--font-render-hinting=none" in tool.CHROMIUM_ARGS
+
+
 def test_a_desk_state_is_drawn_at_the_desk_size_and_opened_once(tmp_path):
     seen: list = []
 

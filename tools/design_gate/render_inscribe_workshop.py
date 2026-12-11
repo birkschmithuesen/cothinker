@@ -36,7 +36,8 @@ TABLES = ["01", "02", "03"]
 
 
 # a phone page asks for the microphone at login; the fake device answers it without a prompt
-CHROMIUM_ARGS = ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"]
+CHROMIUM_ARGS = ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream",
+                 "--font-render-hinting=none"]   # headless hinting spaces glyphs unevenly at dpr 2
 ALLOW_MIC = """() => {
   const b = document.getElementById("login-mic-allow");
   if (b && !b.hidden) b.click();
