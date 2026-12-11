@@ -107,7 +107,9 @@ def check_tls(base_url: str, *, fetch: Callable[[str], int] = _default_fetch) ->
 # this tool adds on top.
 # --------------------------------------------------------------------------
 
-WAKE_LINE = "Hey Robo, fass bitte kurz zusammen."
+# "Hallo", not "Hey": the recogniser hears a synthesised "Hey" as "High",
+# which is no wake phrase. shared/wake_word.py accepts both greetings.
+WAKE_LINE = "Hallo Robo, fass bitte kurz zusammen."
 AGENDA_LINE = "Der nächste Punkt auf der Agenda ist das Budget für das dritte Quartal."
 DECISION_LINE = "Wir entscheiden uns für die Variante B und setzen sie diese Woche um."
 

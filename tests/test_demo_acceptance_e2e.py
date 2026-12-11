@@ -463,3 +463,21 @@ def test_contract_preflight_rows_hit_a_route_of_the_contract_app(name, mount):
     assert path.startswith(mount + "/")
     with TestClient(build_app("meeting")) as client:
         assert client.get(path[len(mount):] + "?t=token").status_code == 200
+
+
+# --------------------------------------------------------------------------
+# The spoken wake line
+# --------------------------------------------------------------------------
+
+
+def test_wake_line_greets_with_hallo_not_hey():
+    """A synthesised "Hey" comes back from the recogniser as "High", which
+    is no wake phrase; "Hallo" is heard as itself."""
+    assert e2e.WAKE_LINE == "Hallo Robo, fass bitte kurz zusammen."
+
+
+def test_wake_line_is_a_wake_phrase_the_pipeline_accepts():
+    from shared.wake_word import WAKE_PHRASE_RE, strip_wake
+
+    assert WAKE_PHRASE_RE.search(e2e.WAKE_LINE)
+    assert strip_wake(e2e.WAKE_LINE).startswith("fass bitte kurz zusammen")

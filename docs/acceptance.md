@@ -71,8 +71,9 @@ rendered or printed.
 
 2. **Speech** — a script is generated: silent lead-in, alternating keyword
    sentences for two speakers (reused from `make_tts.sentences()`, scored
-   later), the isolated line "Hey Robo, fass bitte kurz zusammen." spoken
-   twice, one agenda-like line, one decision-like line. With `--tts piper`
+   later), the isolated line "Hallo Robo, fass bitte kurz zusammen." spoken
+   twice ("Hallo", not "Hey": the recogniser hears a synthesised "Hey" as
+   "High"), one agenda-like line, one decision-like line. With `--tts piper`
    (default), each speaker gets a distinct local Piper voice. **`--tts
    espeak` is an explicit fallback**, not a silent default: espeak's robotic
    speech is not reliably recognised by the real speech recogniser, so the
