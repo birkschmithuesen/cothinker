@@ -1,0 +1,101 @@
+# tools/parity/runner.py
+"""Run scenarios against one target and write its vocabulary snapshot (design section 3)."""
+from __future__ import annotations
+
+import json
+import shutil
+import threading
+import time
+from pathlib import Path
+
+from tools.parity import extract, rows
+from tools.parity.target import StepFailed, UnsupportedAction
+
+MARKER = ".parity-out"
+SNAPSHOT_SCHEMA = "parity-snapshot/1"
+
+
+class OutDirRefused(Exception):
+    pass
+
+
+class ThreadLeak(Exception):
+    pass
+
+
+class ExtractorBroken(Exception):
+    pass
+
+
+def prepare_out(out: Path) -> None:
+    out = Path(out)
+    if out.exists() and any(out.iterdir()):
+        if not (out / MARKER).exists():
+            raise OutDirRefused(f"{out} is not empty and has no {MARKER} marker; refusing to clear it")
+        shutil.rmtree(out)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / MARKER).write_text("parity harness output\n", encoding="utf-8")
+
+
+def _png_size(path: Path | None):
+    if path is None or not Path(path).exists():
+        return None
+    from PIL import Image
+    with Image.open(path) as im:
+        return list(im.size)
+
+
+def run_scenario(target, scen, doc: dict, out_t: Path, write) -> bool:
+    ok = True
+    base = {"schema": SNAPSHOT_SCHEMA, "target": target.name, "scenario": scen.id}
+    target.start(scen, out_t)
+    try:
+        for i, step in enumerate(scen.steps):
+            status, reason = "ok", ""
+            try:
+                target.act(step)
+            except UnsupportedAction as e:
+                status, reason = "unsupported", str(e) or step.do
+            except StepFailed as e:
+                status, reason, ok = "failed", str(e) or "failed", False
+            write({**base, "kind": "step", "step": step.id, "step_index": i, "do": step.do,
+                   "status": status, "reason": reason})
+            settled = target.settle()
+            png_dir = out_t / "png" / scen.id / f"{i:02d}-{step.id}"
+            for cap in target.capture(step.id, png_dir):
+                surface = cap.view.surface
+                facts = target.extractor.facts(cap, doc)
+                events = target.extractor.events(cap, doc)
+                broken = extract.check_extracted(surface, facts, events, doc)
+                if broken:
+                    raise ExtractorBroken(f"{target.name} {scen.id}/{step.id}/{surface}: {sorted(broken)}")
+                png = str(Path(cap.png).relative_to(out_t)) if cap.png else None
+                write({**base, "kind": "view", "step": step.id, "step_index": i, "surface": surface,
+                       "variant": cap.view.variant, "source": cap.view.source, "facts": facts,
+                       "events": events, "rows": rows.reached(doc, surface, facts), "png": png,
+                       "png_size": _png_size(cap.png), "settle_ok": bool(settled and cap.settle_ok)})
+    finally:
+        target.stop()
+    return ok
+
+
+def run(target, scenarios, doc: dict, out: Path, *, grace_s: float = 3.0) -> int:
+    out_t = Path(out) / target.name
+    out_t.mkdir(parents=True, exist_ok=True)
+    all_ok = True
+    with open(out_t / "snapshot.jsonl", "w", encoding="utf-8") as fh:
+        def write(row: dict) -> None:
+            fh.write(json.dumps(row, sort_keys=True) + "\n")
+            fh.flush()
+        for scen in scenarios:
+            before = {t.ident for t in threading.enumerate()}
+            all_ok &= run_scenario(target, scen, doc, out_t, write)
+            deadline = time.monotonic() + grace_s
+            while True:
+                leaked = [t.name for t in threading.enumerate() if t.ident not in before and t.is_alive()]
+                if not leaked or time.monotonic() > deadline:
+                    break
+                time.sleep(0.05)
+            if leaked:
+                raise ThreadLeak(f"{target.name} left threads running after {scen.id}: {leaked}")
+    return 0 if all_ok else 1
