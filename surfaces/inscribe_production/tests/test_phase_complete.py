@@ -332,6 +332,43 @@ def test_a_stale_continue_that_would_move_back_is_refused(rig):
     assert rig.phase == "interviews"
 
 
+def test_a_continue_to_the_phase_the_group_is_already_in_is_refused(rig):
+    from surfaces.inscribe_production.extensions import ExtensionSet
+    from surfaces.inscribe_production.group_view import GroupView
+    rig.goto("terms")
+    view = GroupView(rig.group.runtime, ExtensionSet())
+    view.sync()
+    rig.seed("terms")
+    view.sync()
+    offer = next(m for m in view.messages if m.get("shortcut"))
+    rig.goto("questions")             # phase 2, the very stage the button names; view not synced
+    assert offer["knoepfe"]
+    assert view.take_shortcut(offer["id"], "phase:2") is None
+    assert rig.phase == "questions"
+
+
+def test_the_buttons_of_an_ordinary_choice_bubble_stay_after_a_phase_change(rig):
+    from surfaces.inscribe_production.extensions import ExtensionSet
+    from surfaces.inscribe_production.group_view import GroupView
+    view = GroupView(rig.group.runtime, ExtensionSet())
+    view.sync()
+    choice = view._append("bot", "Pick one", [("Yes", "yes"), ("No", "no")])
+    assert choice["shortcut"] is None
+    rig.goto("questions")
+    view.sync()
+    assert choice["knoepfe"] == [("Yes", "yes"), ("No", "no")]
+
+
+def test_characters_and_scenes_without_a_setting_are_no_offer(rig):
+    rig.goto("frame")
+    rig.state()
+    rig.data = {**rig.data, "piece": {**rig.data["piece"], "frame": {}}}
+    rig.seed("frame")
+    fields = progress.piece_fields(rig.group.runtime.intents.current())
+    assert fields["characters"] and fields["scenes"] and not fields["setting"]
+    assert _offers(rig.messages()) == []
+
+
 def test_a_button_of_another_bubble_cannot_be_forged(rig):
     rig.state()
     rig.seed("terms")
