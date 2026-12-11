@@ -1,0 +1,755 @@
+[[reference]]
+id = "inscribe-production-group-terms-chat-mobile"
+state = "group-terms-chat"
+device = "mobile"
+reference = "surfaces/inscribe_production/reference/group-terms-chat__mobile.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-terms-chat-laptop"
+state = "group-terms-chat"
+device = "laptop"
+reference = "surfaces/inscribe_production/reference/group-terms-chat__laptop.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-terms-workbench-mobile"
+state = "group-terms-workbench"
+device = "mobile"
+reference = "surfaces/inscribe_production/reference/group-terms-workbench__mobile.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-terms-workbench-laptop"
+state = "group-terms-workbench"
+device = "laptop"
+reference = "surfaces/inscribe_production/reference/group-terms-workbench__laptop.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-terms-script-mobile"
+state = "group-terms-script"
+device = "mobile"
+reference = "surfaces/inscribe_production/reference/group-terms-script__mobile.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-terms-script-laptop"
+state = "group-terms-script"
+device = "laptop"
+reference = "surfaces/inscribe_production/reference/group-terms-script__laptop.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-terms-cothinker-mobile"
+state = "group-terms-cothinker"
+device = "mobile"
+reference = "surfaces/inscribe_production/reference/group-terms-cothinker__mobile.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-terms-cothinker-laptop"
+state = "group-terms-cothinker"
+device = "laptop"
+reference = "surfaces/inscribe_production/reference/group-terms-cothinker__laptop.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-terms-listening-mobile"
+state = "group-terms-listening"
+device = "mobile"
+reference = "surfaces/inscribe_production/reference/group-terms-listening__mobile.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-terms-listening-laptop"
+state = "group-terms-listening"
+device = "laptop"
+reference = "surfaces/inscribe_production/reference/group-terms-listening__laptop.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-questions-chat-mobile"
+state = "group-questions-chat"
+device = "mobile"
+reference = "surfaces/inscribe_production/reference/group-questions-chat__mobile.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-questions-chat-laptop"
+state = "group-questions-chat"
+device = "laptop"
+reference = "surfaces/inscribe_production/reference/group-questions-chat__laptop.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-questions-workbench-mobile"
+state = "group-questions-workbench"
+device = "mobile"
+reference = "surfaces/inscribe_production/reference/group-questions-workbench__mobile.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-questions-workbench-laptop"
+state = "group-questions-workbench"
+device = "laptop"
+reference = "surfaces/inscribe_production/reference/group-questions-workbench__laptop.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-questions-script-mobile"
+state = "group-questions-script"
+device = "mobile"
+reference = "surfaces/inscribe_production/reference/group-questions-script__mobile.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-questions-script-laptop"
+state = "group-questions-script"
+device = "laptop"
+reference = "surfaces/inscribe_production/reference/group-questions-script__laptop.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-questions-cothinker-mobile"
+state = "group-questions-cothinker"
+device = "mobile"
+reference = "surfaces/inscribe_production/reference/group-questions-cothinker__mobile.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-questions-cothinker-laptop"
+state = "group-questions-cothinker"
+device = "laptop"
+reference = "surfaces/inscribe_production/reference/group-questions-cothinker__laptop.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-questions-listening-mobile"
+state = "group-questions-listening"
+device = "mobile"
+reference = "surfaces/inscribe_production/reference/group-questions-listening__mobile.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-questions-listening-laptop"
+state = "group-questions-listening"
+device = "laptop"
+reference = "surfaces/inscribe_production/reference/group-questions-listening__laptop.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-interviews-chat-mobile"
+state = "group-interviews-chat"
+device = "mobile"
+reference = "surfaces/inscribe_production/reference/group-interviews-chat__mobile.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-interviews-chat-laptop"
+state = "group-interviews-chat"
+device = "laptop"
+reference = "surfaces/inscribe_production/reference/group-interviews-chat__laptop.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-interviews-workbench-mobile"
+state = "group-interviews-workbench"
+device = "mobile"
+reference = "surfaces/inscribe_production/reference/group-interviews-workbench__mobile.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-interviews-workbench-laptop"
+state = "group-interviews-workbench"
+device = "laptop"
+reference = "surfaces/inscribe_production/reference/group-interviews-workbench__laptop.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-interviews-script-mobile"
+state = "group-interviews-script"
+device = "mobile"
+reference = "surfaces/inscribe_production/reference/group-interviews-script__mobile.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-interviews-script-laptop"
+state = "group-interviews-script"
+device = "laptop"
+reference = "surfaces/inscribe_production/reference/group-interviews-script__laptop.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-interviews-listening-mobile"
+state = "group-interviews-listening"
+device = "mobile"
+reference = "surfaces/inscribe_production/reference/group-interviews-listening__mobile.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-interviews-listening-laptop"
+state = "group-interviews-listening"
+device = "laptop"
+reference = "surfaces/inscribe_production/reference/group-interviews-listening__laptop.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-interviews-paused-mobile"
+state = "group-interviews-paused"
+device = "mobile"
+reference = "surfaces/inscribe_production/reference/group-interviews-paused__mobile.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-interviews-paused-laptop"
+state = "group-interviews-paused"
+device = "laptop"
+reference = "surfaces/inscribe_production/reference/group-interviews-paused__laptop.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-frame-chat-mobile"
+state = "group-frame-chat"
+device = "mobile"
+reference = "surfaces/inscribe_production/reference/group-frame-chat__mobile.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-frame-chat-laptop"
+state = "group-frame-chat"
+device = "laptop"
+reference = "surfaces/inscribe_production/reference/group-frame-chat__laptop.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-frame-workbench-mobile"
+state = "group-frame-workbench"
+device = "mobile"
+reference = "surfaces/inscribe_production/reference/group-frame-workbench__mobile.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-frame-workbench-laptop"
+state = "group-frame-workbench"
+device = "laptop"
+reference = "surfaces/inscribe_production/reference/group-frame-workbench__laptop.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-frame-script-mobile"
+state = "group-frame-script"
+device = "mobile"
+reference = "surfaces/inscribe_production/reference/group-frame-script__mobile.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-frame-script-laptop"
+state = "group-frame-script"
+device = "laptop"
+reference = "surfaces/inscribe_production/reference/group-frame-script__laptop.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-frame-cothinker-mobile"
+state = "group-frame-cothinker"
+device = "mobile"
+reference = "surfaces/inscribe_production/reference/group-frame-cothinker__mobile.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-frame-cothinker-laptop"
+state = "group-frame-cothinker"
+device = "laptop"
+reference = "surfaces/inscribe_production/reference/group-frame-cothinker__laptop.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-frame-listening-mobile"
+state = "group-frame-listening"
+device = "mobile"
+reference = "surfaces/inscribe_production/reference/group-frame-listening__mobile.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-frame-listening-laptop"
+state = "group-frame-listening"
+device = "laptop"
+reference = "surfaces/inscribe_production/reference/group-frame-listening__laptop.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-selection-chat-mobile"
+state = "group-selection-chat"
+device = "mobile"
+reference = "surfaces/inscribe_production/reference/group-selection-chat__mobile.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-selection-chat-laptop"
+state = "group-selection-chat"
+device = "laptop"
+reference = "surfaces/inscribe_production/reference/group-selection-chat__laptop.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-selection-workbench-mobile"
+state = "group-selection-workbench"
+device = "mobile"
+reference = "surfaces/inscribe_production/reference/group-selection-workbench__mobile.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-selection-workbench-laptop"
+state = "group-selection-workbench"
+device = "laptop"
+reference = "surfaces/inscribe_production/reference/group-selection-workbench__laptop.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-selection-script-mobile"
+state = "group-selection-script"
+device = "mobile"
+reference = "surfaces/inscribe_production/reference/group-selection-script__mobile.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-selection-script-laptop"
+state = "group-selection-script"
+device = "laptop"
+reference = "surfaces/inscribe_production/reference/group-selection-script__laptop.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-selection-cothinker-mobile"
+state = "group-selection-cothinker"
+device = "mobile"
+reference = "surfaces/inscribe_production/reference/group-selection-cothinker__mobile.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-selection-cothinker-laptop"
+state = "group-selection-cothinker"
+device = "laptop"
+reference = "surfaces/inscribe_production/reference/group-selection-cothinker__laptop.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-selection-listening-mobile"
+state = "group-selection-listening"
+device = "mobile"
+reference = "surfaces/inscribe_production/reference/group-selection-listening__mobile.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-selection-listening-laptop"
+state = "group-selection-listening"
+device = "laptop"
+reference = "surfaces/inscribe_production/reference/group-selection-listening__laptop.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-cards-chat-mobile"
+state = "group-cards-chat"
+device = "mobile"
+reference = "surfaces/inscribe_production/reference/group-cards-chat__mobile.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-cards-chat-laptop"
+state = "group-cards-chat"
+device = "laptop"
+reference = "surfaces/inscribe_production/reference/group-cards-chat__laptop.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-cards-workbench-mobile"
+state = "group-cards-workbench"
+device = "mobile"
+reference = "surfaces/inscribe_production/reference/group-cards-workbench__mobile.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-cards-workbench-laptop"
+state = "group-cards-workbench"
+device = "laptop"
+reference = "surfaces/inscribe_production/reference/group-cards-workbench__laptop.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-cards-script-mobile"
+state = "group-cards-script"
+device = "mobile"
+reference = "surfaces/inscribe_production/reference/group-cards-script__mobile.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-cards-script-laptop"
+state = "group-cards-script"
+device = "laptop"
+reference = "surfaces/inscribe_production/reference/group-cards-script__laptop.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-cards-cothinker-mobile"
+state = "group-cards-cothinker"
+device = "mobile"
+reference = "surfaces/inscribe_production/reference/group-cards-cothinker__mobile.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-cards-cothinker-laptop"
+state = "group-cards-cothinker"
+device = "laptop"
+reference = "surfaces/inscribe_production/reference/group-cards-cothinker__laptop.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-cards-listening-mobile"
+state = "group-cards-listening"
+device = "mobile"
+reference = "surfaces/inscribe_production/reference/group-cards-listening__mobile.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-cards-listening-laptop"
+state = "group-cards-listening"
+device = "laptop"
+reference = "surfaces/inscribe_production/reference/group-cards-listening__laptop.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-script-chat-mobile"
+state = "group-script-chat"
+device = "mobile"
+reference = "surfaces/inscribe_production/reference/group-script-chat__mobile.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-script-chat-laptop"
+state = "group-script-chat"
+device = "laptop"
+reference = "surfaces/inscribe_production/reference/group-script-chat__laptop.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-script-workbench-mobile"
+state = "group-script-workbench"
+device = "mobile"
+reference = "surfaces/inscribe_production/reference/group-script-workbench__mobile.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-script-workbench-laptop"
+state = "group-script-workbench"
+device = "laptop"
+reference = "surfaces/inscribe_production/reference/group-script-workbench__laptop.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-script-script-mobile"
+state = "group-script-script"
+device = "mobile"
+reference = "surfaces/inscribe_production/reference/group-script-script__mobile.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-script-script-laptop"
+state = "group-script-script"
+device = "laptop"
+reference = "surfaces/inscribe_production/reference/group-script-script__laptop.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-script-listening-mobile"
+state = "group-script-listening"
+device = "mobile"
+reference = "surfaces/inscribe_production/reference/group-script-listening__mobile.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-group-script-listening-laptop"
+state = "group-script-listening"
+device = "laptop"
+reference = "surfaces/inscribe_production/reference/group-script-listening__laptop.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-dashboard-terms-mobile"
+state = "dashboard-terms"
+device = "mobile"
+reference = "surfaces/inscribe_production/reference/dashboard-terms__mobile.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-dashboard-terms-laptop"
+state = "dashboard-terms"
+device = "laptop"
+reference = "surfaces/inscribe_production/reference/dashboard-terms__laptop.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-dashboard-questions-mobile"
+state = "dashboard-questions"
+device = "mobile"
+reference = "surfaces/inscribe_production/reference/dashboard-questions__mobile.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-dashboard-questions-laptop"
+state = "dashboard-questions"
+device = "laptop"
+reference = "surfaces/inscribe_production/reference/dashboard-questions__laptop.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-dashboard-interviews-mobile"
+state = "dashboard-interviews"
+device = "mobile"
+reference = "surfaces/inscribe_production/reference/dashboard-interviews__mobile.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-dashboard-interviews-laptop"
+state = "dashboard-interviews"
+device = "laptop"
+reference = "surfaces/inscribe_production/reference/dashboard-interviews__laptop.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-dashboard-frame-mobile"
+state = "dashboard-frame"
+device = "mobile"
+reference = "surfaces/inscribe_production/reference/dashboard-frame__mobile.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-dashboard-frame-laptop"
+state = "dashboard-frame"
+device = "laptop"
+reference = "surfaces/inscribe_production/reference/dashboard-frame__laptop.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-dashboard-selection-mobile"
+state = "dashboard-selection"
+device = "mobile"
+reference = "surfaces/inscribe_production/reference/dashboard-selection__mobile.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-dashboard-selection-laptop"
+state = "dashboard-selection"
+device = "laptop"
+reference = "surfaces/inscribe_production/reference/dashboard-selection__laptop.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-dashboard-cards-mobile"
+state = "dashboard-cards"
+device = "mobile"
+reference = "surfaces/inscribe_production/reference/dashboard-cards__mobile.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-dashboard-cards-laptop"
+state = "dashboard-cards"
+device = "laptop"
+reference = "surfaces/inscribe_production/reference/dashboard-cards__laptop.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-dashboard-script-mobile"
+state = "dashboard-script"
+device = "mobile"
+reference = "surfaces/inscribe_production/reference/dashboard-script__mobile.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-dashboard-script-laptop"
+state = "dashboard-script"
+device = "laptop"
+reference = "surfaces/inscribe_production/reference/dashboard-script__laptop.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-dashboard-ticker-mobile"
+state = "dashboard-ticker"
+device = "mobile"
+reference = "surfaces/inscribe_production/reference/dashboard-ticker__mobile.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
+
+[[reference]]
+id = "inscribe-production-dashboard-ticker-laptop"
+state = "dashboard-ticker"
+device = "laptop"
+reference = "surfaces/inscribe_production/reference/dashboard-ticker__laptop.png"
+design_source_commit = "9dd705fd"
+masks = []
+note = "dark default look, example fixture data, signed off at gate D round 4"
