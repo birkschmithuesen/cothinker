@@ -60,7 +60,7 @@ DEFAULT_ROUTES = {
     "meet-dev": "/meet-dev/",
     "contract snapshot": "/api/snapshot",
     "contract events": "/api/events",
-    "fixtures": "/api-fixtures/",
+    "fixtures": "/api-fixtures/snapshot",
 }
 
 

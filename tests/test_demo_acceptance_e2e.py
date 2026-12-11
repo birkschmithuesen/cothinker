@@ -438,3 +438,28 @@ def test_e2e_accepts_preflight_report_flag():
         ["--base-url", "u", "--token-file", "t", "--out", "o",
          "--preflight-report", "p.json"])
     assert args.preflight_report == "p.json"
+
+
+# --------------------------------------------------------------------------
+# Preflight rows of the surface contract name routes the app really serves
+# --------------------------------------------------------------------------
+
+
+def test_fixture_preflight_row_probes_the_snapshot_endpoint():
+    assert e2e.DEFAULT_ROUTES["fixtures"] == "/api-fixtures/snapshot"
+
+
+@pytest.mark.parametrize("name,mount", [("contract snapshot", "/api"),
+                                        ("fixtures", "/api-fixtures")])
+def test_contract_preflight_rows_hit_a_route_of_the_contract_app(name, mount):
+    """The front proxy strips the mount (`/api`, `/api-fixtures`) and passes
+    the rest to the contract app; that rest must be a route the app serves,
+    or the row fails on every deployment regardless of the token gate."""
+    from fastapi.testclient import TestClient
+
+    from surfaces.contract.__main__ import build_app
+
+    path = e2e.DEFAULT_ROUTES[name]
+    assert path.startswith(mount + "/")
+    with TestClient(build_app("meeting")) as client:
+        assert client.get(path[len(mount):] + "?t=token").status_code == 200

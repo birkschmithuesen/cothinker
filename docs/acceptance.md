@@ -64,7 +64,7 @@ rendered or printed.
 1. **Preflight** — every public route from ADR 0020/0021's path table
    (the call-only page `/meeting/`, the split page `/meeting-split/`, `/stage/`,
    `/monitor/`, the dev view `/meet-dev/`, the contract's `/api/snapshot` and `/api/events`, and
-   `/api-fixtures/`) answers 200 with the token and 404 without it; the TLS
+   `/api-fixtures/snapshot`) answers 200 with the token and 404 without it; the TLS
    handshake on the host succeeds. Proves the token gate and certificate are
    live for every surface. Does **not** prove the page behind a 200 renders
    correctly — later checks do that.
