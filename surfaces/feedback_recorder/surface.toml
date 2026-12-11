@@ -10,7 +10,7 @@ name = "feedback_recorder"
 [views.feedback]
 title = "feedback recorder phone page"
 origin = "workshop"
-port = "none on main yet (issue #381)"
+port = "surfaces/feedback_recorder (/feedback/)"
 
 states = [
   { id = "M-feedback-idle", state = "idle", when = { "feedback.state" = "idle" }, trigger = "page loaded, speak button visible", evidence = ["original:workshop/static/feedback.html:120-122"], pinned_by = ["workshop_feedback_rec"] },
@@ -34,3 +34,21 @@ type = "enum"
 values = ["200", "400", "404"]
 says = "status of the page or its upload"
 evidence = ["original:workshop/feedback_rec.py:177-205"]
+
+# --- variants (ADR 0035 rule 2) --------------------------------------------------------------
+# The subject seat's spoken feedback in cue 8. Listed only, because it runs the session to cue 8.
+
+[variants.recording]
+says = "the subject seat's feedback recording"
+values = ["none", "saved", "failed", "denied"]
+listed_only = ["saved", "failed", "denied"]
+
+[variants.recording.on.saved]
+steps = [{ at = "8", do = "macro", name = "feedback-record" }]
+
+[variants.recording.on.failed]
+steps = [{ at = "8", do = "macro", name = "feedback-upload-fail" }]
+
+[variants.recording.on.denied]
+steps = [{ at = "8", do = "mic", table = "01", seat = 1, state = "blocked" },
+         { at = "8", do = "macro", name = "feedback-record" }]
