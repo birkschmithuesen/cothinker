@@ -429,3 +429,115 @@ evidence = ["original:workshop/static/gp-desk.js:741-860"]
 type = "bool"
 says = "asker without phone alert"
 evidence = ["original:workshop/static/gp-desk.js:741-860"]
+
+# --- variants (ADR 0035 rule 2) --------------------------------------------------------------
+# The dimensions along which a workshop session differs for this surface. The first value is the
+# default. Steps follow the cue named in `at`; the subject is seat 1 at table 01. `{join_mic}` is
+# set by the `mic` variant. tools/parity/generate.py combines these pairwise
+# (templates/inscribe/level3.toml); `listed_only` values run only in listed combinations.
+
+[variants.joining]
+says = "when the subject seat joins"
+values = ["on-time", "late"]
+
+[variants.joining.on.on-time]
+steps = [{ at = "0b", do = "join", table = "01", seat = 1, mic = "{join_mic}" }]
+
+[variants.joining.on.late]
+steps = [{ at = "1b", do = "join", table = "01", seat = 1, mic = "{join_mic}" }]
+
+[variants.people]
+says = "people at table 01, the subject included"
+values = ["5", "1", "2", "3", "4"]
+
+[variants.people.on."2"]
+steps = [{ at = "0b", do = "join", table = "01", seat = 2, mic = "allowed" }]
+
+[variants.people.on."3"]
+steps = [{ at = "0b", do = "join", table = "01", seat = 2, mic = "allowed" },
+         { at = "0b", do = "join", table = "01", seat = 3, mic = "allowed" }]
+
+[variants.people.on."4"]
+steps = [{ at = "0b", do = "join", table = "01", seat = 2, mic = "allowed" },
+         { at = "0b", do = "join", table = "01", seat = 3, mic = "allowed" },
+         { at = "0b", do = "join", table = "01", seat = 4, mic = "allowed" }]
+
+[variants.people.on."5"]
+steps = [{ at = "0b", do = "join", table = "01", seat = 2, mic = "allowed" },
+         { at = "0b", do = "join", table = "01", seat = 3, mic = "allowed" },
+         { at = "0b", do = "join", table = "01", seat = 4, mic = "allowed" },
+         { at = "0b", do = "join", table = "01", seat = 5, mic = "allowed" }]
+
+[variants.mic]
+says = "the subject seat's microphone"
+values = ["allowed", "blocked", "suspended", "busy", "hang"]
+listed_only = ["busy", "hang"]
+
+[variants.mic.on.allowed]
+set = { join_mic = "allowed" }
+
+[variants.mic.on.blocked]
+set = { join_mic = "blocked" }
+
+[variants.mic.on.suspended]
+set = { join_mic = "allowed" }
+steps = [{ at = "3", do = "mic", table = "01", seat = 1, state = "suspended" }]
+
+[variants.mic.on.busy]
+set = { join_mic = "busy" }
+
+[variants.mic.on.hang]
+set = { join_mic = "hang" }
+
+[variants.intro]
+says = "the intro round"
+values = ["done", "skipped"]
+
+[variants.intro.on.done]
+steps = [{ at = "1b", do = "say", table = "01", seat = 1, line = "intro-short-1" }]
+
+[variants.intro.on.skipped]
+steps = [{ at = "1b", do = "desk", action = "skip_roles" }]
+
+[variants.turn]
+says = "the subject's interview turn"
+values = ["taken", "skipped", "passed", "timed-out"]
+
+[variants.turn.on.taken]
+steps = [{ at = "3", do = "tap", table = "01", seat = 1, control = "start" },
+         { at = "3", do = "say", table = "01", seat = 1, line = "answer-short-1" }]
+
+[variants.turn.on.skipped]
+steps = [{ at = "3", do = "leave", table = "01", seat = 1 },
+         { at = "3", do = "wait", until = "dead-seat-skip" }]
+
+[variants.turn.on.passed]
+steps = [{ at = "3", do = "tap", table = "01", seat = 1, control = "start" },
+         { at = "3", do = "desk", action = "pass_turn" }]
+
+[variants.turn.on.timed-out]
+steps = [{ at = "3", do = "tap", table = "01", seat = 1, control = "start" },
+         { at = "3", do = "wait", until = "turn-timeout" }]
+
+[variants.connection]
+says = "the subject phone's connection"
+values = ["stable", "reconnect"]
+
+[variants.connection.on.reconnect]
+steps = [{ at = "3", do = "reconnect", table = "01", seat = 1, after_s = 2 }]
+
+[variants.speaker]
+says = "whose voice the recognizer hears"
+values = ["known", "unknown"]
+
+[variants.speaker.on.unknown]
+steps = [{ at = "3", do = "say", table = "01", seat = 1, line = "unknown-voice-1", speaker = "unknown" }]
+
+[variants.stt]
+says = "the table's speech-to-text stream"
+values = ["stable", "drop-restore"]
+
+[variants.stt.on.drop-restore]
+steps = [{ at = "3", do = "stt", table = "01", event = "drop" },
+         { at = "3", do = "say", table = "01", seat = 1, line = "answer-short-2" },
+         { at = "3", do = "stt", table = "01", event = "restore" }]
