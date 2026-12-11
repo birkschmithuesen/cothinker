@@ -82,3 +82,39 @@ def test_release_macro_opens_the_results(tmp_path, chromium):
     runner.run(PortTarget(), [scen], runner_doc(), tmp_path / "o")
     rows = [r for r in read_rows(tmp_path / "o" / "port") if r["kind"] == "view" and r["step"] == "rel"]
     assert rows and rows[0]["facts"]["results.entries"] >= 1
+
+
+def test_failed_start_leaves_no_socket_patch(tmp_path, monkeypatch):
+    import socket
+    from tools.parity.targets import port as port_mod
+    before = socket.socket.connect
+
+    def boom(self):
+        raise RuntimeError("stack start failed")
+    monkeypatch.setattr(port_mod.PortStack, "start", boom)
+    with pytest.raises(RuntimeError, match="stack start failed"):
+        PortTarget().start(SMOKE, tmp_path)
+    assert socket.socket.connect is before
+
+
+def test_stop_releases_everything_when_a_close_raises():
+    import socket
+    from tools.parity.netguard import NetGuard
+    before = socket.socket.connect
+    t = PortTarget()
+    t.guard = NetGuard().install()
+    closed = []
+
+    class Bad:
+        def close(self):
+            raise OSError("seat close failed")
+
+    class Good:
+        def close(self):
+            closed.append("desk")
+    t._wire[("01", 1)] = Bad()
+    t._desks["01"] = Good()
+    with pytest.raises(OSError, match="seat close failed"):
+        t.stop()
+    assert closed == ["desk"]
+    assert socket.socket.connect is before

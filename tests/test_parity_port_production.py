@@ -58,3 +58,39 @@ def test_production_run_in_chromium(tmp_path):
     assert group["facts"]["group.phase"] == "4" and group["facts"]["group.stepper"] == 7
     monitor = next(r for r in rows if r["kind"] == "view" and r["surface"] == "monitor" and r["step"] == "f")
     assert monitor["facts"]["monitor.groups"] == 2
+
+
+def test_failed_start_leaves_no_socket_patch(tmp_path, monkeypatch):
+    import socket
+
+    from surfaces.inscribe_production import design_gate
+    from tools.parity import scenario
+    from tools.parity.targets.port_production import PortProductionTarget
+    before = socket.socket.connect
+
+    def boom(self):
+        raise RuntimeError("gate start failed")
+    monkeypatch.setattr(design_gate.Gate, "__enter__", boom)
+    scen = scenario.parse({"schema": scenario.SCHEMA, "id": "prod-fail", "domain": "production",
+                           "surfaces": ["group"], "steps": [{"id": "f", "do": "phase", "phase": "frame"}]})
+    with pytest.raises(RuntimeError, match="gate start failed"):
+        PortProductionTarget().start(scen, tmp_path)
+    assert socket.socket.connect is before
+
+
+def test_stop_uninstalls_the_guard_when_a_close_raises():
+    import socket
+
+    from tools.parity.netguard import NetGuard
+    from tools.parity.targets.port_production import PortProductionTarget
+    before = socket.socket.connect
+    t = PortProductionTarget()
+    t.guard = NetGuard().install()
+
+    class Bad:
+        def close(self):
+            raise OSError("browser close failed")
+    t._browser = Bad()
+    with pytest.raises(OSError, match="browser close failed"):
+        t.stop()
+    assert socket.socket.connect is before
