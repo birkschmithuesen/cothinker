@@ -74,6 +74,40 @@ def _scenarios(argv: list[str]) -> int:
 SUBCOMMANDS["scenarios"] = _scenarios
 
 
+def _run(argv: list[str]) -> int:
+    from tools.parity import plugins, runner, scenario
+    ap = argparse.ArgumentParser(prog="tools.parity run")
+    ap.add_argument("--target", required=True)
+    ap.add_argument("--scenario", action="append", required=True)
+    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--plugin")
+    a = ap.parse_args(argv)
+    cls, why = plugins.resolve(a.target, a.plugin)
+    if cls is None:
+        print(f"target unavailable: {a.target} ({why})")
+        return 2
+    target = cls()
+    reason = target.available()
+    if reason:
+        print(f"target unavailable: {a.target} ({reason})")
+        return 2
+    by_id = {s.id: s for s in scenario.load_all()}
+    extra = getattr(target, "scenario_dir", None)
+    if extra:
+        by_id.update({s.id: s for s in scenario.load_all(Path(extra))})
+    missing = [s for s in a.scenario if s not in by_id]
+    if missing:
+        print(f"unknown scenario: {', '.join(missing)}")
+        return 2
+    runner.prepare_out(a.out)
+    rc = runner.run(target, [by_id[s] for s in a.scenario], matrix.load(), a.out)
+    print(f"run {a.target}: {len(a.scenario)} scenario(s), exit {rc}")
+    return rc
+
+
+SUBCOMMANDS["run"] = _run
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     if not argv or argv[0] not in SUBCOMMANDS:
