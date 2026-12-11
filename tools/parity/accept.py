@@ -68,7 +68,7 @@ def accept(chain: str, out: Path, original: Path | None, plugin: str | None) -> 
     if original is not None:
         d = diff.diff(diff.read_snapshot(Path(original) / "snapshot.jsonl"), rows, doc,
                       surfaces=set(spec["surfaces"]), base_dirs=(Path(original), port_dir))
-        d, failed = diff.apply_accepted(d, diff.load_accepted(), full=False)
+        d, failed = diff.apply_accepted(d, diff.load_accepted(), full=False, against="original")
         report.write(Path(out) / "report", d, failed, doc)
         unaccepted = [r for r in d if r["class"] not in diff.INFO and not r["accepted"]]
         line += f", diff {len(unaccepted)} unaccepted"

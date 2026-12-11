@@ -119,27 +119,83 @@ SUBCOMMANDS["run"] = _run
 
 
 def _diff(argv: list[str]) -> int:
-    from tools.parity import diff, report
+    from tools.parity import baseline, diff
     ap = argparse.ArgumentParser(prog="tools.parity diff")
-    ap.add_argument("original", type=Path)
-    ap.add_argument("port", type=Path)
+    ap.add_argument("baseline", type=Path)
+    ap.add_argument("run", type=Path)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--against", choices=diff.AGAINST, default="baseline")
     ap.add_argument("--surfaces", default="")
     ap.add_argument("--full", action="store_true")
     ap.add_argument("--private", type=Path)
     a = ap.parse_args(argv)
-    doc = matrix.load()
-    surfaces = set(filter(None, a.surfaces.split(","))) or None
-    rows = diff.diff(diff.read_snapshot(a.original / "snapshot.jsonl"), diff.read_snapshot(a.port / "snapshot.jsonl"),
-                     doc, surfaces=surfaces, base_dirs=(a.original, a.port))
-    rows, failed = diff.apply_accepted(rows, diff.load_accepted(), full=a.full)
-    summary = report.write(a.out, rows, failed, doc, private=a.private, base_dirs=(a.original, a.port))
+    for d in (a.baseline, a.run):
+        if not (d / baseline.SNAPSHOT).is_file():
+            print(f"diff: no snapshot.jsonl in {d}")
+            return 2
+    rc, summary = baseline.compare(a.baseline, a.run, a.out, against=a.against, full=a.full,
+                                   surfaces=set(filter(None, a.surfaces.split(","))) or None, private=a.private)
     print(summary)
-    unaccepted = [r for r in rows if r["class"] not in diff.INFO and not r["accepted"]]
-    return 0 if not failed and not unaccepted else 1
+    return rc
+
+
+def _check(argv: list[str]) -> int:
+    from tools.parity import baseline, generate, plugins, runner, scenario
+    ap = argparse.ArgumentParser(prog="tools.parity check")
+    ap.add_argument("template")
+    ap.add_argument("format")
+    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--baseline", type=Path)
+    ap.add_argument("--listed-only", action="store_true")
+    a = ap.parse_args(argv)
+    try:
+        profile = generate.load_profile(a.template, a.format)
+    except (FileNotFoundError, KeyError) as e:
+        print(f"check: no level-3 profile {a.template}/{a.format} ({e})")
+        return 2
+    base = a.baseline or baseline.BASELINES / f"{a.template}-{a.format}"
+    if not (base / baseline.SNAPSHOT).is_file():
+        print(f"check: no baseline at {base}")
+        return 2
+    name = baseline.TARGET_FOR_DOMAIN[profile["domain"]]
+    cls, why = plugins.resolve(name, None)
+    reason = why if cls is None else cls().available()
+    if reason:
+        print(f"check: target unavailable: {name} ({reason})")
+        return 2
+    target = cls()
+    runner.prepare_out(a.out)
+    rc_run = runner.run(target, scenario.for_format(a.template, a.format, listed_only=a.listed_only),
+                        matrix.load(), a.out)
+    print(runner.summary(a.out / target.name, name, rc_run))
+    rc, summary = baseline.compare(base, a.out / target.name, a.out / "report", full=not a.listed_only)
+    print(summary)
+    return rc
+
+
+def _baseline_promote(argv: list[str]) -> int:
+    from tools.parity import baseline, diff
+    ap = argparse.ArgumentParser(prog="tools.parity baseline-promote")
+    ap.add_argument("run", type=Path)
+    ap.add_argument("--to", type=Path, required=True)
+    ap.add_argument("--against", choices=diff.AGAINST, default="baseline")
+    a = ap.parse_args(argv)
+    if not (a.run / baseline.SNAPSHOT).is_file():
+        print(f"baseline-promote: no snapshot.jsonl in {a.run}")
+        return 2
+    rc, stale = baseline.promote(a.run, a.to, against=a.against)
+    if rc:
+        print(f"baseline-promote: refused, {a.run} has unaccepted differences from {a.to} (run diff for the list)")
+        return 1
+    for key in stale:
+        print(f"stale accepted: {key}")
+    print(f"promoted: {a.to / baseline.SNAPSHOT}")
+    return 0
 
 
 SUBCOMMANDS["diff"] = _diff
+SUBCOMMANDS["check"] = _check
+SUBCOMMANDS["baseline-promote"] = _baseline_promote
 
 
 def _coverage(argv: list[str]) -> int:

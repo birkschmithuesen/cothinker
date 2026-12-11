@@ -61,12 +61,12 @@ def test_missing_view_step_status_and_settle():
 def test_accepted_rows_and_rules():
     rows = diff.diff([step("original"), view("original")], [step("port"), view("port", panel="now")], DOC)
     key = next(r["key"] for r in rows if r["class"] == "fact-differs")
-    acc = [{"key": key, "reason": "port shows the now job first", "issue": "#383"}]
+    acc = [{"key": key, "reason": "port shows the now job first", "issue": "#383", "against": "baseline"}]
     out, failed = diff.apply_accepted(rows, acc, full=True)
     assert failed == set()
     assert {r["class"]: r["accepted"] for r in out}["fact-differs"] == "#383"
     assert diff.apply_accepted(rows, [dict(acc[0], issue="")], full=True)[1] == {"A-reviewed"}
-    stale = acc + [{"key": "s/zz/phone/seat1/fact-differs/phone.panel", "reason": "r", "issue": "#1"}]
+    stale = acc + [{"key": "s/zz/phone/seat1/fact-differs/phone.panel", "reason": "r", "issue": "#1", "against": "baseline"}]
     assert diff.apply_accepted(rows, stale, full=True)[1] == {"A-stale"}
     assert diff.apply_accepted(rows, stale, full=False)[1] == set()
 
@@ -74,8 +74,19 @@ def test_accepted_rows_and_rules():
 def test_variant_glob_only():
     rows = diff.diff([step("original"), view("original")], [step("port"), view("port", panel="now")], DOC)
     key = next(r["key"] for r in rows if r["class"] == "fact-differs").replace("/seat1/", "/seat*/")
-    out, _ = diff.apply_accepted(rows, [{"key": key, "reason": "r", "issue": "#1"}], full=False)
+    out, _ = diff.apply_accepted(rows, [{"key": key, "reason": "r", "issue": "#1", "against": "baseline"}], full=False)
     assert any(r["accepted"] == "#1" for r in out)
     bad = "*/" + key.split("/", 1)[1]          # a glob in the scenario part must not match
-    out, _ = diff.apply_accepted(rows, [{"key": bad, "reason": "r", "issue": "#1"}], full=False)
+    out, _ = diff.apply_accepted(rows, [{"key": bad, "reason": "r", "issue": "#1", "against": "baseline"}], full=False)
     assert not any(r["accepted"] for r in out)
+
+
+def test_against_filters_and_is_checked():
+    rows = diff.diff([step("original"), view("original")], [step("port"), view("port", panel="now")], DOC)
+    key = next(r["key"] for r in rows if r["class"] == "fact-differs")
+    orig = [{"key": key, "reason": "r", "issue": "#383", "against": "original"}]
+    out, failed = diff.apply_accepted(rows, orig, full=True, against="baseline")
+    assert failed == set() and not any(r["accepted"] for r in out)
+    out, failed = diff.apply_accepted(rows, orig, full=True, against="original")
+    assert failed == set() and any(r["accepted"] == "#383" for r in out)
+    assert diff.apply_accepted(rows, [dict(orig[0], against="nightly")], full=False)[1] == {"A-against"}
