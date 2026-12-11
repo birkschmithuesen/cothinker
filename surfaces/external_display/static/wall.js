@@ -370,6 +370,8 @@ function refitHint() {
 // really loaded, so the fit never keeps a fallback-font width.
 if (document.fonts && document.fonts.load) {
   document.fonts.load(`800 45px ${cssVar("--heading-font", "sans-serif")}`).then(() => refitHint(), () => {});
+  // The transition word must not paint in the fallback: load the display face up front.
+  document.fonts.load(`800 45px ${cssVar("--display-font", "sans-serif")}`).catch(() => {});
 }
 
 let liveCueIndex = null, liveCueHint, lastHintSpeaking = false, lastHintFallback = null;
@@ -3183,7 +3185,7 @@ function applyRoomMode(mode) {
     roomModeIconEl = buildRoomModeIconEl();
     roomModeWordEl = document.createElement("p");
     Object.assign(roomModeWordEl.style, { fontSize: "min(16vw, 20vh)",
-      fontFamily: "var(--heading-font)", fontWeight: "800", letterSpacing: "0.02em",
+      fontFamily: "var(--display-font)", fontWeight: "800", letterSpacing: "0.02em",
       lineHeight: "1.1", margin: "0", textTransform: "uppercase" });
     roomModeSentenceEl = document.createElement("p");
     Object.assign(roomModeSentenceEl.style, { fontSize: "min(4vw, 4vh)",
