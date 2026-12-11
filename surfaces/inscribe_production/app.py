@@ -42,7 +42,7 @@ from shared.session_runtime import ARTEFACT_NAME, PHASE_BAR
 from shared.surface import UserAction
 
 from . import guide as guide_views
-from . import limits, page, progress, workbench
+from . import limits, page, phase_complete, progress, workbench
 from .audio import AudioHub
 from .extensions import Extension, ExtensionSet, load_extensions
 from .group_view import GroupView
@@ -343,18 +343,26 @@ def create_app(host: SessionHost, *, template_dir: Path | str | None = None,
             else:
                 raise Refusal(400, page_text["invalid_phase"])
             payload = {"to": target}
-        # A tap on any phase moves there, forward or back; the engine records
-        # the move with this person as the cause.
+        change_phase(group, payload, person_of(data))
+        return JSONResponse({"ok": True, "phase": group.runtime.phases.current().id})
+
+    def change_phase(group: Group, payload: dict, person: str, announce=None) -> None:
+        """A tap on any phase moves there, forward or back; the engine records
+        the move with this person as the cause. `announce(number)` is told the
+        new phase number when the phase really changed, before its intro."""
+        phases = group.runtime.cfg.template.phases
         view = view_of(group)
+        before = group.runtime.phases.current().id
         # An interview still open is closed while interview-round and condense are
         # still active, so it is written up and does not stay open in later phases.
-        current = next(p for p in phases if p.id == group.runtime.phases.current().id)
+        current = next(p for p in phases if p.id == before)
         if progress.RECORDING_BLOCK in current.blocks and progress.is_recording(view.visible_intents()):
-            act(group, interview_actions[False], "tap", person_of(data), {})
+            act(group, interview_actions[False], "tap", person, {})
         view.sync()              # the intro of the phase being left, if nobody has read it yet
-        act(group, PHASE_BAR, "tap", person_of(data), payload)
+        act(group, PHASE_BAR, "tap", person, payload)
+        if announce is not None and group.runtime.phases.current().id != before:
+            announce([p.id for p in phases].index(group.runtime.phases.current().id) + 1)
         view.sync()              # the intro of the entered phase, even if nobody polls in between
-        return JSONResponse({"ok": True, "phase": group.runtime.phases.current().id})
 
     def button(group: Group = Depends(guard(limits.BUCKET_MESSAGE)), data: dict = Depends(json_body)):
         view = view_of(group)
@@ -364,7 +372,24 @@ def create_app(host: SessionHost, *, template_dir: Path | str | None = None,
         allowed = [value for _label, value in (message or {}).get("knoepfe") or []]
         if not message or not isinstance(chosen, str) or chosen not in allowed:
             raise Refusal(400, texts_of(group)["chat"]["error_button"])
+        if message.get("shortcut") is not None:
+            return phase_shortcut(group, view, message_id, chosen, person_of(data))
         act(group, message["intent_id"], "choose", person_of(data), {"value": chosen})
+        return accepted({"post_id": message_id})
+
+    def phase_shortcut(group: Group, view: GroupView, message_id: int, chosen: str, person: str):
+        """The two buttons under a phase-complete message (issue #397): "Continue
+        to phase N" moves the group there, as a tap on the phase bar does, and says
+        where it is now; "Change something first" keeps the phase and answers."""
+        taken = view.take_shortcut(message_id, chosen)
+        if taken is None:
+            raise Refusal(400, texts_of(group)["chat"]["error_button"])
+        kind, stage = taken
+        if kind == phase_complete.CONTINUE:
+            target = group.runtime.cfg.template.phases[stage - 1].id
+            change_phase(group, {"to": target}, person, announce=view.say_phase_moved)
+        else:
+            view.decline_offer(stage)
         return accepted({"post_id": message_id})
 
     #: chat/interview on/off -> the action the interview-round block (mode recording) takes

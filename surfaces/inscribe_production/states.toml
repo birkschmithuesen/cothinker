@@ -71,6 +71,28 @@ states = [
   "dashboard-ticker",
 ]
 
+# The chat of the group page declares its own states and variants (ADR 0035,
+# issue #397). Each state names what triggers it; `tests/test_phase_complete.py`
+# keeps one level-1 test per state. The design gate's `group-<phase>-chat`
+# reference images show the `phase-complete` state in the four phases that
+# offer a next stage (terms, questions, interviews, frame) and the
+# `conversation` state in the other three.
+[chat]
+states = [
+  "empty",                        # no message yet
+  "conversation",                 # the group's bubbles and the bot's answers
+  "phase-complete",               # the next stage's prerequisites are met: summary, hint, two shortcuts
+  "after-continue",               # "Continue to phase N": shortcuts used, phase moved, new intro
+  "after-change-something-first", # "Change something first": shortcuts used, bot stays silent
+  "renewed-after-a-change",       # the group changed something afterwards: the summary returns once
+  "interview-guide",              # phase 3: the interview-guide bubble after the intro
+]
+
+[chat.variants]
+phase-offered = ["terms", "questions", "interviews", "frame"]   # selection, cards and script offer nothing
+language = ["en", "de"]
+viewport = ["mobile", "laptop"]
+
 [viewports.mobile]
 width = 390
 height = 844

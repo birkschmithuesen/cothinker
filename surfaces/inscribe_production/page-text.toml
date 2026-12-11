@@ -205,6 +205,29 @@ selection = "Jetzt kommen die Interviews zurück: neben jede Szene lege ich die 
 cards = "Jetzt wird jede Szene zu einer Karte: worum es geht, wo, wer, was passiert, und die Interviewstellen, die sie tragen -- im Original. Eine Karte nach der anderen; ihr speichert sie oder sagt, was anders sein soll. Am Ende schaue ich einmal aufs Ganze, dann kommt das Stage Script."
 script = "Jetzt wird aus jeder Karte das Stage Script, in eurem Format -- Szene für Szene. Ihr lest sie im Script-Tab und speichert sie oder sagt, was anders sein soll."
 
+# The phase-complete message and its two shortcut buttons, as the original
+# build words them (head, one `Label: value` line per filled field, the
+# question, the buttons, the reply to "change something first", the hint
+# shown once before the first shortcut). `{name}` is "<number> · <title>".
+[de.phase_complete]
+head = "✅ Phase {name} abgeschlossen"
+ask = "Weiter zu Phase {name}?"
+continue = "Weiter zu Phase {name}"
+change = "Noch etwas ändern"
+stay = "Gut, wir bleiben hier."
+moved = "Wir sind jetzt bei {name}. Wenn das nicht stimmt, sagt es mir."
+hint = "Knöpfe sind Abkürzungen – ihr könnt immer auch einfach schreiben oder sprechen."
+terms = "Begriffe"
+questions = "Fragen"
+opening = "Eröffnung"
+closing = "Abschluss"
+interviews = "Interviews"
+analyses = "Auswertungen"
+analysed = "{count} ausgewertet"
+setting = "Rahmen"
+characters = "Figuren"
+scenes = "Szenenfolge"
+
 [de.workbench]
 hint = "Um etwas zu ändern, sagt es einfach dem Bot im Chat."
 empty = "Hier ist noch nichts."
@@ -470,6 +493,25 @@ frame = 'From here on we invent - freely, without material. You decide where you
 selection = "Now the interviews come back: next to every scene I place the passages that fit, with their word-for-word quote, and you sort them -- keep or drop. That is all this phase does. When you are done, tap Done; then you turn your selection into one card per scene."
 cards = "Now every scene becomes one card: what it is about, where, who, what happens, and the interview passages that carry it -- in the original. One card at a time; you save it or tell me what should change. At the end I take one look at the whole, then comes the Stage Script."
 script = "Now every card becomes the stage script, in your format -- scene by scene. You read each one in the Script tab and save it or tell me what should change."
+
+[en.phase_complete]
+head = "✅ Phase {name} complete"
+ask = "Continue to phase {name}?"
+continue = "Continue to phase {name}"
+change = "Change something first"
+stay = "Good, we'll stay here."
+moved = "We're now at {name}. If that's not right, tell me."
+hint = "Buttons are shortcuts – you can always just write or speak instead."
+terms = "Terms"
+questions = "Questions"
+opening = "Opening"
+closing = "Closing"
+interviews = "Interviews"
+analyses = "Analyses"
+analysed = "{count} analysed"
+setting = "Setting"
+characters = "Characters"
+scenes = "Scene sequence"
 
 [en.workbench]
 hint = "To change something, just tell the bot in the chat."
