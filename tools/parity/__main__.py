@@ -118,6 +118,30 @@ def _run(argv: list[str]) -> int:
 SUBCOMMANDS["run"] = _run
 
 
+def _diff(argv: list[str]) -> int:
+    from tools.parity import diff, report
+    ap = argparse.ArgumentParser(prog="tools.parity diff")
+    ap.add_argument("original", type=Path)
+    ap.add_argument("port", type=Path)
+    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--surfaces", default="")
+    ap.add_argument("--full", action="store_true")
+    ap.add_argument("--private", type=Path)
+    a = ap.parse_args(argv)
+    doc = matrix.load()
+    surfaces = set(filter(None, a.surfaces.split(","))) or None
+    rows = diff.diff(diff.read_snapshot(a.original / "snapshot.jsonl"), diff.read_snapshot(a.port / "snapshot.jsonl"),
+                     doc, surfaces=surfaces, base_dirs=(a.original, a.port))
+    rows, failed = diff.apply_accepted(rows, diff.load_accepted(), full=a.full)
+    summary = report.write(a.out, rows, failed, doc, private=a.private, base_dirs=(a.original, a.port))
+    print(summary)
+    unaccepted = [r for r in rows if r["class"] not in diff.INFO and not r["accepted"]]
+    return 0 if not failed and not unaccepted else 1
+
+
+SUBCOMMANDS["diff"] = _diff
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     if not argv or argv[0] not in SUBCOMMANDS:
