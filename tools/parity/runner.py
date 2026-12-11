@@ -89,7 +89,10 @@ def run(target, scenarios, doc: dict, out: Path, *, grace_s: float = 3.0) -> int
             fh.flush()
         for scen in scenarios:
             before = {t.ident for t in threading.enumerate()}
+            t0 = time.monotonic()
             all_ok &= run_scenario(target, scen, doc, out_t, write)
+            write({"schema": SNAPSHOT_SCHEMA, "kind": "scenario", "target": target.name, "scenario": scen.id,
+                   "steps": len(scen.steps), "seconds": round(time.monotonic() - t0, 1)})
             deadline = time.monotonic() + grace_s
             while True:
                 leaked = [t.name for t in threading.enumerate() if t.ident not in before and t.is_alive()]
@@ -99,3 +102,11 @@ def run(target, scenarios, doc: dict, out: Path, *, grace_s: float = 3.0) -> int
             if leaked:
                 raise ThreadLeak(f"{target.name} left threads running after {scen.id}: {leaked}")
     return 0 if all_ok else 1
+
+
+def summary(out_t: Path, target_name: str, rc: int) -> str:
+    rows = [json.loads(line) for line in (Path(out_t) / "snapshot.jsonl").read_text(encoding="utf-8").splitlines()
+            if line.strip()]
+    scen = [r for r in rows if r["kind"] == "scenario"]
+    return (f"run {target_name}: {len(scen)} scenario(s), {sum(r['steps'] for r in scen)} steps, "
+            f"{sum(r['seconds'] for r in scen):.1f} s, exit {rc}")
