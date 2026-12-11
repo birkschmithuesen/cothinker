@@ -46,6 +46,34 @@ SUBCOMMANDS: dict[str, Callable[[list[str]], int]] = {
 }
 
 
+def _scenarios(argv: list[str]) -> int:
+    from tools.parity import generate
+    ap = argparse.ArgumentParser(prog="tools.parity scenarios")
+    ap.add_argument("template")
+    ap.add_argument("format")
+    ap.add_argument("--listed-only", action="store_true")
+    a = ap.parse_args(argv)
+    try:
+        profile = generate.load_profile(a.template, a.format)
+        got = generate.generate(profile, generate.declared(profile), listed_only=a.listed_only)
+    except (FileNotFoundError, KeyError) as e:
+        print(f"scenarios: no level-3 profile {a.template}/{a.format} ({e})")
+        return 2
+    except generate.GenerationError as e:
+        for rule in sorted(e.failed):
+            print(f"FAIL {rule}")
+        return 1
+    for s in got:
+        print(s["id"])
+    listed = {e.get("name") or "" for e in profile.get("listed", [])}
+    print(f"scenarios {profile['name']}: {len(got)} ({sum(s['id'] in listed for s in got)} named listed), "
+          f"{sum(len(s['steps']) for s in got)} steps")
+    return 0
+
+
+SUBCOMMANDS["scenarios"] = _scenarios
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     if not argv or argv[0] not in SUBCOMMANDS:
