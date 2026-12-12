@@ -3,18 +3,18 @@ id = "inscribe-production-group-terms-chat-mobile"
 state = "group-terms-chat"
 device = "mobile"
 reference = "surfaces/inscribe_production/reference/group-terms-chat__mobile.png"
-design_source_commit = "9dd705fd"
+design_source_commit = "73d037063"
 masks = []
-note = "dark default look, example fixture data, signed off at gate D round 4"
+note = "dark default look, example fixture data, re-rendered on the merge of origin/main (display-face headings, phone phase-nav fit) with the phase-complete offer (issue #397)"
 
 [[reference]]
 id = "inscribe-production-group-terms-chat-laptop"
 state = "group-terms-chat"
 device = "laptop"
 reference = "surfaces/inscribe_production/reference/group-terms-chat__laptop.png"
-design_source_commit = "9dd705fd"
+design_source_commit = "73d037063"
 masks = []
-note = "dark default look, example fixture data, signed off at gate D round 4"
+note = "dark default look, example fixture data, re-rendered on the merge of origin/main (display-face headings, phone phase-nav fit) with the phase-complete offer (issue #397)"
 
 [[reference]]
 id = "inscribe-production-group-terms-workbench-mobile"
@@ -75,36 +75,36 @@ id = "inscribe-production-group-terms-listening-mobile"
 state = "group-terms-listening"
 device = "mobile"
 reference = "surfaces/inscribe_production/reference/group-terms-listening__mobile.png"
-design_source_commit = "ff09f3dce"
+design_source_commit = "73d037063"
 masks = []
-note = "dark default look, example fixture data, chat now holds the phase-complete offer with its two shortcuts (issue #397)"
+note = "dark default look, example fixture data, re-rendered on the merge of origin/main (display-face headings, phone phase-nav fit) with the phase-complete offer (issue #397)"
 
 [[reference]]
 id = "inscribe-production-group-terms-listening-laptop"
 state = "group-terms-listening"
 device = "laptop"
 reference = "surfaces/inscribe_production/reference/group-terms-listening__laptop.png"
-design_source_commit = "ff09f3dce"
+design_source_commit = "73d037063"
 masks = []
-note = "dark default look, example fixture data, chat now holds the phase-complete offer with its two shortcuts (issue #397)"
+note = "dark default look, example fixture data, re-rendered on the merge of origin/main (display-face headings, phone phase-nav fit) with the phase-complete offer (issue #397)"
 
 [[reference]]
 id = "inscribe-production-group-questions-chat-mobile"
 state = "group-questions-chat"
 device = "mobile"
 reference = "surfaces/inscribe_production/reference/group-questions-chat__mobile.png"
-design_source_commit = "9dd705fd"
+design_source_commit = "73d037063"
 masks = []
-note = "dark default look, example fixture data, signed off at gate D round 4"
+note = "dark default look, example fixture data, re-rendered on the merge of origin/main (display-face headings, phone phase-nav fit) with the phase-complete offer (issue #397)"
 
 [[reference]]
 id = "inscribe-production-group-questions-chat-laptop"
 state = "group-questions-chat"
 device = "laptop"
 reference = "surfaces/inscribe_production/reference/group-questions-chat__laptop.png"
-design_source_commit = "9dd705fd"
+design_source_commit = "73d037063"
 masks = []
-note = "dark default look, example fixture data, signed off at gate D round 4"
+note = "dark default look, example fixture data, re-rendered on the merge of origin/main (display-face headings, phone phase-nav fit) with the phase-complete offer (issue #397)"
 
 [[reference]]
 id = "inscribe-production-group-questions-workbench-mobile"
@@ -165,36 +165,36 @@ id = "inscribe-production-group-questions-listening-mobile"
 state = "group-questions-listening"
 device = "mobile"
 reference = "surfaces/inscribe_production/reference/group-questions-listening__mobile.png"
-design_source_commit = "ff09f3dce"
+design_source_commit = "73d037063"
 masks = []
-note = "dark default look, example fixture data, chat now holds the phase-complete offer with its two shortcuts (issue #397)"
+note = "dark default look, example fixture data, re-rendered on the merge of origin/main (display-face headings, phone phase-nav fit) with the phase-complete offer (issue #397)"
 
 [[reference]]
 id = "inscribe-production-group-questions-listening-laptop"
 state = "group-questions-listening"
 device = "laptop"
 reference = "surfaces/inscribe_production/reference/group-questions-listening__laptop.png"
-design_source_commit = "ff09f3dce"
+design_source_commit = "73d037063"
 masks = []
-note = "dark default look, example fixture data, chat now holds the phase-complete offer with its two shortcuts (issue #397)"
+note = "dark default look, example fixture data, re-rendered on the merge of origin/main (display-face headings, phone phase-nav fit) with the phase-complete offer (issue #397)"
 
 [[reference]]
 id = "inscribe-production-group-interviews-chat-mobile"
 state = "group-interviews-chat"
 device = "mobile"
 reference = "surfaces/inscribe_production/reference/group-interviews-chat__mobile.png"
-design_source_commit = "9dd705fd"
+design_source_commit = "73d037063"
 masks = []
-note = "dark default look, example fixture data, signed off at gate D round 4"
+note = "dark default look, example fixture data, re-rendered on the merge of origin/main (display-face headings, phone phase-nav fit) with the phase-complete offer (issue #397)"
 
 [[reference]]
 id = "inscribe-production-group-interviews-chat-laptop"
 state = "group-interviews-chat"
 device = "laptop"
 reference = "surfaces/inscribe_production/reference/group-interviews-chat__laptop.png"
-design_source_commit = "9dd705fd"
+design_source_commit = "73d037063"
 masks = []
-note = "dark default look, example fixture data, signed off at gate D round 4"
+note = "dark default look, example fixture data, re-rendered on the merge of origin/main (display-face headings, phone phase-nav fit) with the phase-complete offer (issue #397)"
 
 [[reference]]
 id = "inscribe-production-group-interviews-workbench-mobile"
@@ -237,18 +237,18 @@ id = "inscribe-production-group-interviews-listening-mobile"
 state = "group-interviews-listening"
 device = "mobile"
 reference = "surfaces/inscribe_production/reference/group-interviews-listening__mobile.png"
-design_source_commit = "ff09f3dce"
+design_source_commit = "73d037063"
 masks = []
-note = "dark default look, example fixture data, chat now holds the phase-complete offer with its two shortcuts (issue #397)"
+note = "dark default look, example fixture data, re-rendered on the merge of origin/main (display-face headings, phone phase-nav fit) with the phase-complete offer (issue #397)"
 
 [[reference]]
 id = "inscribe-production-group-interviews-listening-laptop"
 state = "group-interviews-listening"
 device = "laptop"
 reference = "surfaces/inscribe_production/reference/group-interviews-listening__laptop.png"
-design_source_commit = "ff09f3dce"
+design_source_commit = "73d037063"
 masks = []
-note = "dark default look, example fixture data, chat now holds the phase-complete offer with its two shortcuts (issue #397)"
+note = "dark default look, example fixture data, re-rendered on the merge of origin/main (display-face headings, phone phase-nav fit) with the phase-complete offer (issue #397)"
 
 [[reference]]
 id = "inscribe-production-group-interviews-paused-mobile"
@@ -264,27 +264,27 @@ id = "inscribe-production-group-interviews-paused-laptop"
 state = "group-interviews-paused"
 device = "laptop"
 reference = "surfaces/inscribe_production/reference/group-interviews-paused__laptop.png"
-design_source_commit = "ff09f3dce"
+design_source_commit = "73d037063"
 masks = []
-note = "dark default look, example fixture data, chat now holds the phase-complete offer with its two shortcuts (issue #397)"
+note = "dark default look, example fixture data, re-rendered on the merge of origin/main (display-face headings, phone phase-nav fit) with the phase-complete offer (issue #397)"
 
 [[reference]]
 id = "inscribe-production-group-frame-chat-mobile"
 state = "group-frame-chat"
 device = "mobile"
 reference = "surfaces/inscribe_production/reference/group-frame-chat__mobile.png"
-design_source_commit = "9dd705fd"
+design_source_commit = "73d037063"
 masks = []
-note = "dark default look, example fixture data, signed off at gate D round 4"
+note = "dark default look, example fixture data, re-rendered on the merge of origin/main (display-face headings, phone phase-nav fit) with the phase-complete offer (issue #397)"
 
 [[reference]]
 id = "inscribe-production-group-frame-chat-laptop"
 state = "group-frame-chat"
 device = "laptop"
 reference = "surfaces/inscribe_production/reference/group-frame-chat__laptop.png"
-design_source_commit = "9dd705fd"
+design_source_commit = "73d037063"
 masks = []
-note = "dark default look, example fixture data, signed off at gate D round 4"
+note = "dark default look, example fixture data, re-rendered on the merge of origin/main (display-face headings, phone phase-nav fit) with the phase-complete offer (issue #397)"
 
 [[reference]]
 id = "inscribe-production-group-frame-workbench-mobile"
@@ -345,18 +345,18 @@ id = "inscribe-production-group-frame-listening-mobile"
 state = "group-frame-listening"
 device = "mobile"
 reference = "surfaces/inscribe_production/reference/group-frame-listening__mobile.png"
-design_source_commit = "ff09f3dce"
+design_source_commit = "73d037063"
 masks = []
-note = "dark default look, example fixture data, chat now holds the phase-complete offer with its two shortcuts (issue #397)"
+note = "dark default look, example fixture data, re-rendered on the merge of origin/main (display-face headings, phone phase-nav fit) with the phase-complete offer (issue #397)"
 
 [[reference]]
 id = "inscribe-production-group-frame-listening-laptop"
 state = "group-frame-listening"
 device = "laptop"
 reference = "surfaces/inscribe_production/reference/group-frame-listening__laptop.png"
-design_source_commit = "ff09f3dce"
+design_source_commit = "73d037063"
 masks = []
-note = "dark default look, example fixture data, chat now holds the phase-complete offer with its two shortcuts (issue #397)"
+note = "dark default look, example fixture data, re-rendered on the merge of origin/main (display-face headings, phone phase-nav fit) with the phase-complete offer (issue #397)"
 
 [[reference]]
 id = "inscribe-production-group-selection-chat-mobile"
@@ -372,9 +372,9 @@ id = "inscribe-production-group-selection-chat-laptop"
 state = "group-selection-chat"
 device = "laptop"
 reference = "surfaces/inscribe_production/reference/group-selection-chat__laptop.png"
-design_source_commit = "ff09f3dce"
+design_source_commit = "73d037063"
 masks = []
-note = "dark default look, example fixture data, chat now holds the phase-complete offer with its two shortcuts (issue #397)"
+note = "dark default look, example fixture data, re-rendered on the merge of origin/main (display-face headings, phone phase-nav fit) with the phase-complete offer (issue #397)"
 
 [[reference]]
 id = "inscribe-production-group-selection-workbench-mobile"
@@ -453,9 +453,9 @@ id = "inscribe-production-group-cards-chat-mobile"
 state = "group-cards-chat"
 device = "mobile"
 reference = "surfaces/inscribe_production/reference/group-cards-chat__mobile.png"
-design_source_commit = "ff09f3dce"
+design_source_commit = "73d037063"
 masks = []
-note = "dark default look, example fixture data, re-rendered after the phase-complete offer changed the chat scroll position by a sub-pixel (issue #397)"
+note = "dark default look, example fixture data, re-rendered on the merge of origin/main (display-face headings, phone phase-nav fit) with the phase-complete offer (issue #397)"
 
 [[reference]]
 id = "inscribe-production-group-cards-chat-laptop"
@@ -525,9 +525,9 @@ id = "inscribe-production-group-cards-listening-mobile"
 state = "group-cards-listening"
 device = "mobile"
 reference = "surfaces/inscribe_production/reference/group-cards-listening__mobile.png"
-design_source_commit = "ff09f3dce"
+design_source_commit = "73d037063"
 masks = []
-note = "dark default look, example fixture data, chat now holds the phase-complete offer with its two shortcuts (issue #397)"
+note = "dark default look, example fixture data, re-rendered on the merge of origin/main (display-face headings, phone phase-nav fit) with the phase-complete offer (issue #397)"
 
 [[reference]]
 id = "inscribe-production-group-cards-listening-laptop"
@@ -741,9 +741,9 @@ id = "inscribe-production-dashboard-ticker-mobile"
 state = "dashboard-ticker"
 device = "mobile"
 reference = "surfaces/inscribe_production/reference/dashboard-ticker__mobile.png"
-design_source_commit = "9dd705fd"
+design_source_commit = "73d037063"
 masks = []
-note = "dark default look, example fixture data, signed off at gate D round 4"
+note = "dark default look, example fixture data, re-rendered on the merge of origin/main (display-face headings, phone phase-nav fit) with the phase-complete offer (issue #397)"
 
 [[reference]]
 id = "inscribe-production-dashboard-ticker-laptop"
@@ -759,9 +759,9 @@ id = "inscribe-production-group-terms-chat-phase-complete-mobile"
 state = "group-terms-chat-phase-complete"
 device = "mobile"
 reference = "surfaces/inscribe_production/reference/group-terms-chat-phase-complete__mobile.png"
-design_source_commit = "ec098956e"
+design_source_commit = "73d037063"
 masks = []
-note = "dark default look, example fixture data, chat after the phase-complete offer (issue #397)"
+note = "dark default look, example fixture data, re-rendered on the merge of origin/main (display-face headings, phone phase-nav fit) with the phase-complete offer (issue #397)"
 
 [[reference]]
 id = "inscribe-production-group-terms-chat-phase-complete-laptop"
@@ -777,9 +777,9 @@ id = "inscribe-production-group-terms-chat-after-continue-mobile"
 state = "group-terms-chat-after-continue"
 device = "mobile"
 reference = "surfaces/inscribe_production/reference/group-terms-chat-after-continue__mobile.png"
-design_source_commit = "ec098956e"
+design_source_commit = "73d037063"
 masks = []
-note = "dark default look, example fixture data, chat after the phase-complete offer (issue #397)"
+note = "dark default look, example fixture data, re-rendered on the merge of origin/main (display-face headings, phone phase-nav fit) with the phase-complete offer (issue #397)"
 
 [[reference]]
 id = "inscribe-production-group-terms-chat-after-continue-laptop"
@@ -795,9 +795,9 @@ id = "inscribe-production-group-terms-chat-after-change-something-first-mobile"
 state = "group-terms-chat-after-change-something-first"
 device = "mobile"
 reference = "surfaces/inscribe_production/reference/group-terms-chat-after-change-something-first__mobile.png"
-design_source_commit = "ec098956e"
+design_source_commit = "73d037063"
 masks = []
-note = "dark default look, example fixture data, chat after the phase-complete offer (issue #397)"
+note = "dark default look, example fixture data, re-rendered on the merge of origin/main (display-face headings, phone phase-nav fit) with the phase-complete offer (issue #397)"
 
 [[reference]]
 id = "inscribe-production-group-terms-chat-after-change-something-first-laptop"
@@ -813,9 +813,9 @@ id = "inscribe-production-group-terms-chat-renewed-after-a-change-mobile"
 state = "group-terms-chat-renewed-after-a-change"
 device = "mobile"
 reference = "surfaces/inscribe_production/reference/group-terms-chat-renewed-after-a-change__mobile.png"
-design_source_commit = "ec098956e"
+design_source_commit = "73d037063"
 masks = []
-note = "dark default look, example fixture data, chat after the phase-complete offer (issue #397)"
+note = "dark default look, example fixture data, re-rendered on the merge of origin/main (display-face headings, phone phase-nav fit) with the phase-complete offer (issue #397)"
 
 [[reference]]
 id = "inscribe-production-group-terms-chat-renewed-after-a-change-laptop"
@@ -831,9 +831,9 @@ id = "inscribe-production-group-questions-chat-phase-complete-mobile"
 state = "group-questions-chat-phase-complete"
 device = "mobile"
 reference = "surfaces/inscribe_production/reference/group-questions-chat-phase-complete__mobile.png"
-design_source_commit = "ec098956e"
+design_source_commit = "73d037063"
 masks = []
-note = "dark default look, example fixture data, chat after the phase-complete offer (issue #397)"
+note = "dark default look, example fixture data, re-rendered on the merge of origin/main (display-face headings, phone phase-nav fit) with the phase-complete offer (issue #397)"
 
 [[reference]]
 id = "inscribe-production-group-questions-chat-phase-complete-laptop"
@@ -849,9 +849,9 @@ id = "inscribe-production-group-questions-chat-after-continue-mobile"
 state = "group-questions-chat-after-continue"
 device = "mobile"
 reference = "surfaces/inscribe_production/reference/group-questions-chat-after-continue__mobile.png"
-design_source_commit = "ec098956e"
+design_source_commit = "73d037063"
 masks = []
-note = "dark default look, example fixture data, chat after the phase-complete offer (issue #397)"
+note = "dark default look, example fixture data, re-rendered on the merge of origin/main (display-face headings, phone phase-nav fit) with the phase-complete offer (issue #397)"
 
 [[reference]]
 id = "inscribe-production-group-questions-chat-after-continue-laptop"
@@ -867,9 +867,9 @@ id = "inscribe-production-group-questions-chat-after-change-something-first-mobi
 state = "group-questions-chat-after-change-something-first"
 device = "mobile"
 reference = "surfaces/inscribe_production/reference/group-questions-chat-after-change-something-first__mobile.png"
-design_source_commit = "ec098956e"
+design_source_commit = "73d037063"
 masks = []
-note = "dark default look, example fixture data, chat after the phase-complete offer (issue #397)"
+note = "dark default look, example fixture data, re-rendered on the merge of origin/main (display-face headings, phone phase-nav fit) with the phase-complete offer (issue #397)"
 
 [[reference]]
 id = "inscribe-production-group-questions-chat-after-change-something-first-laptop"
@@ -885,9 +885,9 @@ id = "inscribe-production-group-questions-chat-renewed-after-a-change-mobile"
 state = "group-questions-chat-renewed-after-a-change"
 device = "mobile"
 reference = "surfaces/inscribe_production/reference/group-questions-chat-renewed-after-a-change__mobile.png"
-design_source_commit = "ec098956e"
+design_source_commit = "73d037063"
 masks = []
-note = "dark default look, example fixture data, chat after the phase-complete offer (issue #397)"
+note = "dark default look, example fixture data, re-rendered on the merge of origin/main (display-face headings, phone phase-nav fit) with the phase-complete offer (issue #397)"
 
 [[reference]]
 id = "inscribe-production-group-questions-chat-renewed-after-a-change-laptop"
@@ -903,9 +903,9 @@ id = "inscribe-production-group-interviews-chat-phase-complete-mobile"
 state = "group-interviews-chat-phase-complete"
 device = "mobile"
 reference = "surfaces/inscribe_production/reference/group-interviews-chat-phase-complete__mobile.png"
-design_source_commit = "ec098956e"
+design_source_commit = "73d037063"
 masks = []
-note = "dark default look, example fixture data, chat after the phase-complete offer (issue #397)"
+note = "dark default look, example fixture data, re-rendered on the merge of origin/main (display-face headings, phone phase-nav fit) with the phase-complete offer (issue #397)"
 
 [[reference]]
 id = "inscribe-production-group-interviews-chat-phase-complete-laptop"
@@ -921,9 +921,9 @@ id = "inscribe-production-group-interviews-chat-after-continue-mobile"
 state = "group-interviews-chat-after-continue"
 device = "mobile"
 reference = "surfaces/inscribe_production/reference/group-interviews-chat-after-continue__mobile.png"
-design_source_commit = "ec098956e"
+design_source_commit = "73d037063"
 masks = []
-note = "dark default look, example fixture data, chat after the phase-complete offer (issue #397)"
+note = "dark default look, example fixture data, re-rendered on the merge of origin/main (display-face headings, phone phase-nav fit) with the phase-complete offer (issue #397)"
 
 [[reference]]
 id = "inscribe-production-group-interviews-chat-after-continue-laptop"
@@ -939,9 +939,9 @@ id = "inscribe-production-group-interviews-chat-after-change-something-first-mob
 state = "group-interviews-chat-after-change-something-first"
 device = "mobile"
 reference = "surfaces/inscribe_production/reference/group-interviews-chat-after-change-something-first__mobile.png"
-design_source_commit = "ec098956e"
+design_source_commit = "73d037063"
 masks = []
-note = "dark default look, example fixture data, chat after the phase-complete offer (issue #397)"
+note = "dark default look, example fixture data, re-rendered on the merge of origin/main (display-face headings, phone phase-nav fit) with the phase-complete offer (issue #397)"
 
 [[reference]]
 id = "inscribe-production-group-interviews-chat-after-change-something-first-laptop"
@@ -957,9 +957,9 @@ id = "inscribe-production-group-interviews-chat-renewed-after-a-change-mobile"
 state = "group-interviews-chat-renewed-after-a-change"
 device = "mobile"
 reference = "surfaces/inscribe_production/reference/group-interviews-chat-renewed-after-a-change__mobile.png"
-design_source_commit = "ec098956e"
+design_source_commit = "73d037063"
 masks = []
-note = "dark default look, example fixture data, chat after the phase-complete offer (issue #397)"
+note = "dark default look, example fixture data, re-rendered on the merge of origin/main (display-face headings, phone phase-nav fit) with the phase-complete offer (issue #397)"
 
 [[reference]]
 id = "inscribe-production-group-interviews-chat-renewed-after-a-change-laptop"
@@ -975,9 +975,9 @@ id = "inscribe-production-group-frame-chat-phase-complete-mobile"
 state = "group-frame-chat-phase-complete"
 device = "mobile"
 reference = "surfaces/inscribe_production/reference/group-frame-chat-phase-complete__mobile.png"
-design_source_commit = "ec098956e"
+design_source_commit = "73d037063"
 masks = []
-note = "dark default look, example fixture data, chat after the phase-complete offer (issue #397)"
+note = "dark default look, example fixture data, re-rendered on the merge of origin/main (display-face headings, phone phase-nav fit) with the phase-complete offer (issue #397)"
 
 [[reference]]
 id = "inscribe-production-group-frame-chat-phase-complete-laptop"
@@ -993,9 +993,9 @@ id = "inscribe-production-group-frame-chat-after-continue-mobile"
 state = "group-frame-chat-after-continue"
 device = "mobile"
 reference = "surfaces/inscribe_production/reference/group-frame-chat-after-continue__mobile.png"
-design_source_commit = "ec098956e"
+design_source_commit = "73d037063"
 masks = []
-note = "dark default look, example fixture data, frame chat after Continue: the final check \"Is this final?\" with its two buttons (issue #397)"
+note = "dark default look, example fixture data, re-rendered on the merge of origin/main (display-face headings, phone phase-nav fit) with the phase-complete offer (issue #397)"
 
 [[reference]]
 id = "inscribe-production-group-frame-chat-after-continue-laptop"
@@ -1011,9 +1011,9 @@ id = "inscribe-production-group-frame-chat-after-change-something-first-mobile"
 state = "group-frame-chat-after-change-something-first"
 device = "mobile"
 reference = "surfaces/inscribe_production/reference/group-frame-chat-after-change-something-first__mobile.png"
-design_source_commit = "ec098956e"
+design_source_commit = "73d037063"
 masks = []
-note = "dark default look, example fixture data, chat after the phase-complete offer (issue #397)"
+note = "dark default look, example fixture data, re-rendered on the merge of origin/main (display-face headings, phone phase-nav fit) with the phase-complete offer (issue #397)"
 
 [[reference]]
 id = "inscribe-production-group-frame-chat-after-change-something-first-laptop"
@@ -1029,9 +1029,9 @@ id = "inscribe-production-group-frame-chat-renewed-after-a-change-mobile"
 state = "group-frame-chat-renewed-after-a-change"
 device = "mobile"
 reference = "surfaces/inscribe_production/reference/group-frame-chat-renewed-after-a-change__mobile.png"
-design_source_commit = "ec098956e"
+design_source_commit = "73d037063"
 masks = []
-note = "dark default look, example fixture data, chat after the phase-complete offer (issue #397)"
+note = "dark default look, example fixture data, re-rendered on the merge of origin/main (display-face headings, phone phase-nav fit) with the phase-complete offer (issue #397)"
 
 [[reference]]
 id = "inscribe-production-group-frame-chat-renewed-after-a-change-laptop"
