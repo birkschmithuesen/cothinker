@@ -5,7 +5,7 @@ h1, h2, p, ul, dl { margin: 0; }
 ul { padding: 0; list-style: none; }
 .top { display: flex; align-items: baseline; gap: var(--ct-space-24); margin-bottom: var(--ct-space-16); }
 .brand { color: var(--ct-accent); font-weight: 600; font-size: var(--ct-size-lg); }
-h1 { font-size: var(--ct-size-lg); font-weight: 400; }
+h1 { font-family: var(--ct-font-display); font-weight: 800; font-size: var(--ct-size-lg); }
 [data-running="true"] h1 { color: var(--ct-ok); }
 .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--ct-space-16); }
 section { background: var(--ct-sheet); border: 1px solid var(--ct-rule); border-radius: var(--ct-radius-8);
@@ -13,7 +13,7 @@ section { background: var(--ct-sheet); border: 1px solid var(--ct-rule); border-
 section[data-panel="control"] { grid-column: span 3; display: flex; flex-wrap: wrap; gap: var(--ct-space-16); align-items: center; }
 section[data-panel="chat"] { grid-column: span 3; }
 #chat-frame { width: 100%; min-height: calc(var(--ct-space-64) * 6); border: 0; }
-h2 { font-size: var(--ct-size-sm); color: var(--ct-muted); font-weight: 600; margin-bottom: var(--ct-space-8); }
+h2 { font-family: var(--ct-font-display); font-weight: 800; font-size: var(--ct-size-sm); color: var(--ct-muted); margin-bottom: var(--ct-space-8); }
 dl { display: grid; grid-template-columns: auto 1fr; gap: var(--ct-space-4) var(--ct-space-12); }
 dt { color: var(--ct-muted); }
 dd { margin: 0; font-family: var(--ct-font-mono); }

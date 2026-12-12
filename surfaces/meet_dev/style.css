@@ -5,8 +5,8 @@ body { margin: 0; padding: var(--ct-space-16); display: flex; flex-direction: co
 h1, h2, p, ol { margin: 0; }
 .top { display: flex; align-items: baseline; gap: var(--ct-space-16); margin-bottom: var(--ct-space-16); }
 .brand { color: var(--ct-accent); font-weight: 600; font-size: var(--ct-size-lg); }
-h1 { font-size: var(--ct-size-lg); font-weight: 400; }
-h2 { font-size: var(--ct-size-md); font-weight: 600; color: var(--ct-muted); margin-bottom: var(--ct-space-8); }
+h1 { font-family: var(--ct-font-display); font-weight: 800; font-size: var(--ct-size-lg); }
+h2 { font-family: var(--ct-font-display); font-weight: 800; font-size: var(--ct-size-md); color: var(--ct-muted); margin-bottom: var(--ct-space-8); }
 .columns { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--ct-space-16); }
 .pane { min-height: 0; display: flex; flex-direction: column; background: var(--ct-sheet);
         border: 1px solid var(--ct-rule); border-radius: var(--ct-radius-8); padding: var(--ct-space-12); }
