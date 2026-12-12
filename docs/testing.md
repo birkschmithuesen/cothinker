@@ -37,6 +37,10 @@ expresses. `python3 -m tools.parity coverage` fails when a declared state is exp
   format's scenarios and compares the run with `docs/parity/baselines/<template>-<format>/`. It
   prints the run time. Exit 0: no difference that `docs/parity/accepted.toml` does not list.
 - `--listed-only` runs only the listed combinations and the hand-written files.
+- The run result counts too. `check` fails on a failed step, on any step that is not `ok` and is not
+  named in `docs/parity/step-allowlist.toml`, and on a non-zero run exit without a failed step. An
+  allowlist entry (`status`, `do`, `reason`, `owner`, `issue`, `why`) is written by hand; on a full
+  run (not `--listed-only`) an entry that matches no step is stale and fails the check.
 - The pass criterion is the structured record (facts, reached states, messages). Screenshots
   are evidence only.
 
