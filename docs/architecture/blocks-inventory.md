@@ -596,4 +596,5 @@ surfaces/external_display/scenario.py                                           
 surfaces/external_display/room_source.py                                         surface:external-display
 surfaces/external_display/strings.py                                             surface:external-display
 surfaces/external_display/theme_layout.py                                        surface:external-display
+surfaces/external_display/reference/render_references.py                         surface:external-display
 ```
