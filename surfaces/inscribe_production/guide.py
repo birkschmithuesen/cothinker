@@ -63,6 +63,6 @@ def page_html(title: str, guide: Guide | None, language: str) -> str:
                           f'<p class="sagen">{e(guide.closing)}</p></div>')
     body = (f"<h1>{e(title)}</h1>\n" + "\n".join(pieces)
             + f'\n<a class="zurueck" href="./">{e(text["back"])}</a>')
-    css = (page._tokens_css() + page.static_text("look-b-base.css") + page.look_dark_css()
+    css = (page._tokens_css() + page.static_text("look-b-base.css") + page.display_face_css() + page.look_dark_css()
            + (page.PACKAGE / "look-guide.css").read_text(encoding="utf-8"))
     return page._shell(text["title"].format(title=title), css, body, "", language)

@@ -208,9 +208,9 @@ note = "ported; comments with internal references dropped, instance wording move
 
 [[file]]
 path = "surfaces/external_display/static/wall-theme.css"
-sha256 = "764d69d57815841f4054d9e26522c1a28c8a5f3c92a09bbb11e58cd04fb8d8a3"
+sha256 = "8b11b0a9bc0b9d1856ebb97b1e28dd7d1b6f67fd4bcbd7a8a7e621680c601a4e"
 reviewed = true
-note = "ported; comments with internal references dropped, instance wording moved to content"
+note = "ported; comments with internal references dropped, instance wording moved to content; the only later change is the heading typeface (display face, ADR 0036 / issue 409)"
 
 [[file]]
 path = "surfaces/external_display/static/wall-theme.js"
