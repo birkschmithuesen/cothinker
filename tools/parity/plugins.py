@@ -12,7 +12,8 @@ from pathlib import Path
 
 ENV = "PARITY_PLUGIN_PATH"
 BUILTIN = {"port": "tools.parity.targets.port:PortTarget",
-           "port-production": "tools.parity.targets.port_production:PortProductionTarget"}
+           "port-production": "tools.parity.targets.port_production:PortProductionTarget",
+           "port-quote-wall": "tools.parity.targets.port_quote_wall:PortQuoteWallTarget"}
 
 
 def plugin_dir(given: str | None) -> Path | None:

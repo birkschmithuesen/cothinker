@@ -14,11 +14,12 @@ from pathlib import Path
 SCHEMA = "cothinker-parity-matrix/1"
 MANIFEST_SCHEMA = "cothinker-surface/1"
 SURFACES = ("phone", "tdesk", "odesk", "wall", "floor", "room", "results", "feedback",
-            "group", "monitor", "ticker")
+            "group", "monitor", "ticker", "station", "qwall", "curation")
 FACT_TYPES = ("enum", "bool", "count", "text")
 EVENT_DIRS = ("s2c", "c2s", "poll")
 ROW_ID = re.compile(r"^M-(%s)-[a-z0-9]+(-[a-z0-9]+)*$" % "|".join(SURFACES))
-EVIDENCE = re.compile(r"^original:[A-Za-z0-9_./-]+:\d+(-\d+)?$")
+# `original:` cites the older build; `port:` cites this repository (a template with no older build)
+EVIDENCE = re.compile(r"^(original|port):[A-Za-z0-9_./-]+:\d+(-\d+)?$")
 COUNT_PRED = re.compile(r"^(>=|==)\d+$")
 # the original's four acceptance scenarios (M section 4); valid as pins next to module names
 ACCEPTANCE_SCENARIOS = frozenset({"intro-06-late-joiner", "live-02-turn-timeout",

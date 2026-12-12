@@ -21,3 +21,5 @@ python3 -m pytest -q tests/test_quote_wall_template.py
 ## Start here
 
 `templates/quote-wall/template.toml`
+
+States, variants and level 3: `surfaces/quote_wall/surface.toml` declares them, `level3.toml` generates the scenarios; see `docs/testing.md` ("The quote wall").
