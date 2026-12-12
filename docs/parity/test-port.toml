@@ -96,12 +96,14 @@ verdict = "ported"
 to = ["state:M-phone-login-mic-allowed", "state:M-phone-login-mic-blocked", "state:M-phone-login-mic-busy", "state:M-odesk-mic-gate-ok", "state:M-odesk-mic-gate-blocked"]
 
 [workshop.hub_mic_restart_graceful_shutdown]
-verdict = "not-applicable"
-reason = "tests an internal mechanism with no visible state"
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
 
 [workshop.hub_mic_restart_restore]
-verdict = "not-applicable"
-reason = "tests an internal mechanism with no visible state"
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
 
 [workshop.hub_ops_metrics]
 verdict = "ported"
@@ -120,8 +122,9 @@ verdict = "ported"
 to = ["blocks/poster/tests/test_poster.py::test_poster_route_serves_artefact"]
 
 [workshop.hub_prologue_seats_show_prologue]
-verdict = "not-applicable"
-reason = "tests an internal mechanism with no visible state"
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
 
 [workshop.hub_q3_turn_done_flush]
 verdict = "ported"
@@ -160,16 +163,19 @@ verdict = "ported"
 to = ["state:M-phone-panel-seat-taken", "state:M-phone-mic-refused", "state:M-phone-seat-taken-busy", "state:M-odesk-alert-seat-conflict"]
 
 [workshop.hub_seats_file]
-verdict = "not-applicable"
-reason = "tests an internal mechanism with no visible state"
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
 
 [workshop.hub_setting_check_replay]
-verdict = "not-applicable"
-reason = "tests an internal mechanism with no visible state"
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
 
 [workshop.hub_short_link]
-verdict = "not-applicable"
-reason = "tests an internal mechanism with no visible state"
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
 
 [workshop.hub_speak_queue_unified]
 verdict = "ported"
@@ -180,16 +186,18 @@ verdict = "not-applicable"
 reason = "tests an internal mechanism with no visible state"
 
 [workshop.hub_start_seat_mic]
-verdict = "not-applicable"
-reason = "tests an internal mechanism with no visible state"
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
 
 [workshop.hub_strings_js_route]
 verdict = "not-applicable"
 reason = "tests an internal mechanism with no visible state"
 
 [workshop.hub_talk_share_waits_voiceprint]
-verdict = "not-applicable"
-reason = "tests an internal mechanism with no visible state"
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
 
 [workshop.hub_turn_auto_start]
 verdict = "ported"
@@ -204,8 +212,9 @@ verdict = "ported"
 to = ["state:M-floor-mic-badge", "state:M-odesk-ring-mic-missing"]
 
 [workshop.own_role_stays]
-verdict = "not-applicable"
-reason = "tests an internal mechanism with no visible state"
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
 
 [workshop.phone_fit]
 verdict = "deferred"
@@ -368,12 +377,14 @@ issue = "#402"
 reason = "browser layout check without a declared state yet"
 
 [workshop.wall_themes_q8]
-verdict = "not-applicable"
-reason = "tests an internal mechanism with no visible state"
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
 
 [workshop.wall_themes_step]
-verdict = "not-applicable"
-reason = "tests an internal mechanism with no visible state"
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
 
 [workshop.wall_themes_strength]
 verdict = "not-applicable"
@@ -384,8 +395,9 @@ verdict = "not-applicable"
 reason = "tests the original's own test tooling"
 
 [workshop.wall_wifi]
-verdict = "not-applicable"
-reason = "tests an internal mechanism with no visible state"
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
 
 [workshop.workshop_app]
 verdict = "ported"
@@ -412,8 +424,9 @@ verdict = "ported"
 to = ["tests/test_block_timer_phases.py::test_drift_and_projected_end_match_hub_golden_on_a_cue_sequence", "blocks/timer/tests/test_timer.py::test_anchor_survives_restart_without_a_move", "tests/test_inscribe_workshop_desk.py::test_reset_returns_to_first_cue"]
 
 [workshop.workshop_cue_back_interview]
-verdict = "not-applicable"
-reason = "tests an internal mechanism with no visible state"
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
 
 [workshop.workshop_cue_pointer_hub]
 verdict = "ported"
@@ -526,8 +539,9 @@ verdict = "not-applicable"
 reason = "tests an internal mechanism with no visible state"
 
 [workshop.workshop_hot_reload]
-verdict = "not-applicable"
-reason = "tests an internal mechanism with no visible state"
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
 
 [workshop.workshop_hub]
 verdict = "not-applicable"
@@ -550,8 +564,9 @@ verdict = "not-applicable"
 reason = "tests an internal mechanism with no visible state"
 
 [workshop.workshop_hub_speaking_person]
-verdict = "not-applicable"
-reason = "tests an internal mechanism with no visible state"
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
 
 [workshop.workshop_hub_views]
 verdict = "ported"
@@ -573,12 +588,14 @@ issue = "#402"
 reason = "port has no test for this pure function yet"
 
 [workshop.workshop_label_filter_hub]
-verdict = "not-applicable"
-reason = "tests an internal mechanism with no visible state"
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
 
 [workshop.workshop_language]
-verdict = "not-applicable"
-reason = "tests an internal mechanism with no visible state"
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
 
 [workshop.workshop_language_guard]
 verdict = "ported"
@@ -669,8 +686,9 @@ verdict = "ported"
 to = ["blocks/poster/tests/test_poster.py::test_strip_matches_golden"]
 
 [workshop.workshop_probe_demo]
-verdict = "not-applicable"
-reason = "tests an internal mechanism with no visible state"
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
 
 [workshop.workshop_prologue_check]
 verdict = "ported"
@@ -848,8 +866,9 @@ issue = "#402"
 reason = "browser behaviour check without a declared state yet"
 
 [workshop.workshop_strings_file]
-verdict = "not-applicable"
-reason = "tests an internal mechanism with no visible state"
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
 
 [workshop.workshop_table_grid_transition_live]
 verdict = "deferred"
@@ -898,16 +917,18 @@ verdict = "ported"
 to = ["state:M-phone-panel-vorstellen"]
 
 [workshop.workshop_wall]
-verdict = "not-applicable"
-reason = "tests an internal mechanism with no visible state"
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
 
 [workshop.workshop_wall_cue_pointer]
 verdict = "ported"
 to = ["state:M-wall-hint-interview", "state:M-wall-hint-feedback", "state:M-wall-goodbye", "state:M-wall-transition-time-travel"]
 
 [workshop.workshop_wall_details]
-verdict = "not-applicable"
-reason = "tests an internal mechanism with no visible state"
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
 
 [workshop.workshop_wall_embed_deadline]
 verdict = "not-applicable"
@@ -918,8 +939,9 @@ verdict = "ported"
 to = ["state:M-wall-empty-groups", "state:M-wall-no-empty-groups"]
 
 [workshop.workshop_wall_english_fixture]
-verdict = "not-applicable"
-reason = "tests an internal mechanism with no visible state"
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
 
 [workshop.workshop_wall_exclusion_zones]
 verdict = "not-applicable"
@@ -976,8 +998,9 @@ issue = "#402"
 reason = "browser layout check without a declared state yet"
 
 [workshop.workshop_wall_persons]
-verdict = "not-applicable"
-reason = "tests an internal mechanism with no visible state"
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
 
 [workshop.workshop_wall_poster_repel]
 verdict = "deferred"
@@ -1079,8 +1102,9 @@ verdict = "not-applicable"
 reason = "tests an internal mechanism with no visible state"
 
 [workshop.workshop_wall_wifi]
-verdict = "not-applicable"
-reason = "tests an internal mechanism with no visible state"
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
 
 [workshop.workshop_wall_wifi_page]
 verdict = "deferred"
