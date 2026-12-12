@@ -23,6 +23,7 @@ from .pick import MAX_SENTENCES, MAX_WORDS, MIN_WORDS, Unit, fallback, rank, ver
 from .reply import parse_reply, system_prompt, user_prompt
 
 BLOCK_ID = "quote-pick"
+DEFAULT_MODEL_TIMEOUT_S = 60
 
 
 class QuotePickBlock:
@@ -33,12 +34,17 @@ class QuotePickBlock:
         self._ctx: Optional[BlockContext] = None
         self._criteria: list[str] = []
         self._bounds: dict = {}
+        self._timeout_s: float = float(DEFAULT_MODEL_TIMEOUT_S)
 
     def start(self, ctx: BlockContext, config: Mapping[str, object]) -> None:
         criteria = config.get("criteria")
         if not isinstance(criteria, list) or not criteria or not all(
                 isinstance(c, str) and c.strip() for c in criteria):
             raise BlockError("quote-pick: `criteria` must be a non-empty list of non-empty strings")
+        timeout = config.get("model_timeout_s", DEFAULT_MODEL_TIMEOUT_S)
+        if isinstance(timeout, bool) or not isinstance(timeout, (int, float)) or timeout <= 0:
+            raise BlockError("quote-pick: `model_timeout_s` must be a positive number of seconds")
+        self._timeout_s = float(timeout)
         self._ctx = ctx
         self._criteria = [c.strip() for c in criteria]
         self._bounds = {"min_words": int(config.get("min_words", MIN_WORDS)),
@@ -85,7 +91,8 @@ class QuotePickBlock:
             raw = llm.complete(
                 system_prompt(language, self._criteria, min_words=self._bounds["min_words"],
                               max_words=self._bounds["max_words"]),
-                user_prompt(c.get("question") or "", transcript))
+                user_prompt(c.get("question") or "", transcript),
+                timeout_s=self._timeout_s)
             candidates = parse_reply(raw)
         except Exception:  # noqa: BLE001 -- a failing model must never cost the poster
             self._trace("quote_pick_model_failed")
