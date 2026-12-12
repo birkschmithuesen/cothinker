@@ -46,7 +46,7 @@ def check(tmp_path, monkeypatch):
     monkeypatch.setattr(baseline, "TARGET_FOR_DOMAIN", {"workshop": "fake", "production": "fake"})
     monkeypatch.setattr("tools.parity.diff.load_accepted", lambda *a, **k: [])
 
-    def go(rows, rc_run=0, allow=None, extra=()):
+    def go(rows, rc_run=0, allow=None, extra=(), fmt="workshop"):
         write(tmp_path / "base", rows)
 
         def fake_run(target, scens, doc, out, **kw):
@@ -55,7 +55,7 @@ def check(tmp_path, monkeypatch):
         monkeypatch.setattr(runner, "run", fake_run)
         al = tmp_path / "allow.toml"
         al.write_text(allow if allow is not None else "allowed = []\n", encoding="utf-8")
-        return cli.main(["check", "inscribe", "workshop", "--out", str(tmp_path / "out"),
+        return cli.main(["check", "inscribe", fmt, "--out", str(tmp_path / "out"),
                          "--baseline", str(tmp_path / "base"), "--step-allowlist", str(al), *extra])
     return go
 
@@ -87,6 +87,22 @@ def test_an_allowlisted_unsupported_step_passes(check):
 def test_an_allowlisted_failed_step_passes_when_the_run_exits_one(check):
     allow = ALLOW.replace('"unsupported"', '"failed"').replace("tap_start", "seat_not_joined")
     assert check(snapshot("failed", "seat_not_joined"), rc_run=1, allow=allow) == 0
+
+
+PROD_ALLOW = ALLOW.replace('target = "workshop"', 'target = "production"')
+
+
+def test_check_judges_a_production_run_against_the_production_entries(check):
+    assert check(snapshot("unsupported", "tap_start"), allow=PROD_ALLOW, fmt="production") == 0
+
+
+def test_check_does_not_excuse_a_production_run_with_workshop_entries(check, capsys):
+    assert check(snapshot("unsupported", "tap_start"), allow=ALLOW, fmt="production") == 1
+    assert "FAIL step unsupported: s/a (tap: tap_start)" in capsys.readouterr().out
+
+
+def test_check_does_not_excuse_a_workshop_run_with_production_entries(check):
+    assert check(snapshot("unsupported", "tap_start"), allow=PROD_ALLOW, fmt="workshop") == 1
 
 
 def test_a_stale_allowlist_entry_fails(check):
