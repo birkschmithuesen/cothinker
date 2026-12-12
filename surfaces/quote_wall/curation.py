@@ -17,6 +17,7 @@ from typing import Callable, Mapping, Optional
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import FileResponse
 
+from shared.bearer import bearer_token
 from shared.results_store import iso_utc
 from surfaces.contract.quote_curation import ActiveChange, CurationItem, CurationList
 from surfaces.operator.auth import check_token
@@ -40,7 +41,7 @@ def create_curation_router(*, list_items: Callable[[], list[dict]],
         if not password:
             raise HTTPException(status_code=503, detail="curation password not configured")
         header = request.headers.get("authorization", "")
-        candidate = header[len("Bearer "):] if header.startswith("Bearer ") else None
+        candidate = bearer_token(header)
         if not check_token(candidate, password):
             raise HTTPException(status_code=401, detail="missing or invalid curation password")
 

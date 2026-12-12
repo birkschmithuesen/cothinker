@@ -17,6 +17,7 @@ from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 
+from shared.bearer import bearer_token
 from surfaces.operator.auth import check_token
 from surfaces.operator.backend import (
     AlreadyRunningError,
@@ -65,7 +66,7 @@ def create_app(
 
     def require_auth(request: Request) -> None:
         header = request.headers.get("authorization", "")
-        candidate = header[len("Bearer "):] if header.startswith("Bearer ") else None
+        candidate = bearer_token(header)
         if not check_token(candidate, token):
             # Never echoes `candidate`: the detail names only the check that
             # failed, never the value that failed it.
