@@ -9,6 +9,7 @@ from tools.parity import __main__ as cli
 from tools.parity import baseline, plugins, runner, scenario
 
 ALLOW = """[[allowed]]
+target = "workshop"
 status = "unsupported"
 do = "tap"
 reason = "tap_start"
@@ -107,23 +108,44 @@ def test_the_committed_allowlist_is_well_formed():
     assert entries and all(e["owner"] and e["issue"].startswith("#") and e["why"] for e in entries)
 
 
-def test_the_committed_baselines_are_covered_by_the_committed_allowlist_without_stale_entries():
+@pytest.mark.parametrize("fmt", ["workshop", "production"])
+def test_each_committed_baseline_alone_is_covered_without_stale_entries(fmt):
+    """The check judges one target per run: the other target's entries must not count as stale."""
     from tools.parity import diff, steps
-    entries, used_rows = steps.load(), []
-    for name in ("inscribe-workshop", "inscribe-production"):
-        rows = diff.read_snapshot(baseline.BASELINES / name / baseline.SNAPSHOT)
-        assert steps.judge(rows, entries, full=False) == [], name
-        used_rows += rows
-    assert steps.judge(used_rows, entries, full=True) == []
+    rows = diff.read_snapshot(baseline.BASELINES / f"inscribe-{fmt}" / baseline.SNAPSHOT)
+    assert steps.judge(rows, steps.load(), full=False, target=fmt) == []
+    assert steps.judge(rows, steps.load(), full=True, target=fmt) == []
 
 
 def _row(status, do="tap", reason="tap_start"):
     return {"kind": "step", "scenario": "s", "step": "a", "do": do, "status": status, "reason": reason}
 
 
+def _entry(**kw):
+    return {"target": "workshop", "status": "unsupported", "do": "tap", "reason": "tap_start",
+            "owner": "o", "issue": "#1", "why": "w", **kw}
+
+
 def test_an_entry_reviewed_for_one_status_does_not_excuse_another_status():
     from tools.parity import steps
-    entry = {"status": "unsupported", "do": "tap", "reason": "tap_start", "owner": "o", "issue": "#1", "why": "w"}
-    assert steps.judge([_row("unsupported")], [entry], full=True) == []
-    problems = steps.judge([_row("failed")], [entry], full=False)
+    assert steps.judge([_row("unsupported")], [_entry()], full=True, target="workshop") == []
+    problems = steps.judge([_row("failed")], [_entry()], full=False, target="workshop")
     assert problems == ["step failed: s/a (tap: tap_start)"]
+
+
+def test_an_entry_of_the_other_target_neither_excuses_a_step_nor_goes_stale():
+    from tools.parity import steps
+    assert steps.judge([], [_entry()], full=True, target="production") == []
+    assert steps.judge([_row("unsupported")], [_entry()], full=True, target="production") == [
+        "step unsupported: s/a (tap: tap_start)"]
+
+
+@pytest.mark.parametrize("target", [None, "", "both", "port"])
+def test_an_entry_without_a_known_target_is_refused(target):
+    from tools.parity import steps
+    entry = _entry()
+    del entry["target"]
+    if target is not None:
+        entry["target"] = target
+    assert steps.malformed([entry])
+    assert steps.judge([_row("unsupported")], [entry], full=False, target="workshop")

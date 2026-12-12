@@ -30,7 +30,7 @@ On a host with the original trees, set `PARITY_ORIGINAL_WORKSHOP_TREE` and
 `check` fails on a failed step and on a step that is not `ok` unless `docs/parity/step-allowlist.toml`
 names it (owner, issue, reason). The committed baselines hold 39 `unsupported` and 4 `failed` steps
 (workshop: 11 kinds incl. `tap_start` x30; production: macros and `phase_pre` / `phase_post`); each kind
-has one allowlist entry.
+has one allowlist entry per target (`target = "workshop"` or `"production"`).
 
 Decision: none of them is implemented in this change. `tap_start` (and `tap_pick`, `tap_done`,
 `desk_force_start`, `desk_release_seat`) stay unsupported on purpose: the port's Room does not handle
