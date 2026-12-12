@@ -6,7 +6,18 @@ import tomllib
 from pathlib import Path
 
 SCHEMA = "cothinker-parity-test-port/1"
-VERDICTS = ("ported", "not-applicable")
+VERDICTS = ("ported", "not-applicable", "deferred")
+# The closed list of reasons a module may be not-applicable; a new reason needs a maintainer decision.
+NOT_APPLICABLE_REASONS = (
+    "module absent at the original commit",
+    "tests the meeting consumer, not a workshop surface",
+    "tests a deployment script / systemd unit",
+    "tests a paid model prompt, not visible behaviour",
+    "tests original-only content",
+    "tests the original's own test tooling",
+    "tests an internal mechanism with no visible state",
+)
+_ISSUE = re.compile(r"^#[0-9]+$")
 TEST_PORT = Path(__file__).resolve().parents[2] / "docs" / "parity" / "test-port.toml"
 _NODE = re.compile(
     r"^((?:tests|(?:blocks|surfaces)/[A-Za-z0-9_-]+/tests)/[A-Za-z0-9_/]+\.py)::([A-Za-z_][A-Za-z0-9_]*)$"
@@ -46,13 +57,18 @@ def check(entries: dict, *, modules: set[str], scenarios: set[str], states: set[
         failed.add("T-complete")
     for e in entries.values():
         v = e.get("verdict")
-        if v not in VERDICTS or "rows" in e or (v == "ported" and "reason" in e) or (v == "not-applicable" and "to" in e):
+        if v not in VERDICTS or "rows" in e or (v == "ported" and ("reason" in e or "issue" in e)) or (v == "not-applicable" and "issue" in e) or (v != "ported" and "to" in e):
             failed.add("T-one-verdict")
             continue
         if v == "ported" and (not e.get("to") or not all(_target_ok(t, scenarios, states, repo) for t in e["to"])):
             failed.add("T-target-exists")
-        if v == "not-applicable" and not str(e.get("reason", "")).strip():
+        if v == "not-applicable" and e.get("reason") not in NOT_APPLICABLE_REASONS:
             failed.add("T-reason")
+        if v == "deferred":
+            if not str(e.get("reason", "")).strip():
+                failed.add("T-reason")
+            if not _ISSUE.match(str(e.get("issue", ""))):
+                failed.add("T-deferred-issue")
     return failed
 
 
@@ -83,6 +99,8 @@ def render_md(entries: dict) -> str:
     for name in sorted(entries, key=lambda n: (n.startswith("interview:"), n)):
         e = entries[name]
         where = ", ".join(e.get("to", [])) or e.get("reason", "")
+        if e["verdict"] == "deferred":
+            where = f"{e['issue']}: {where}"
         out.append(f"| `{name}` | {e['verdict']} | {where} |")
     counts = {v: sum(1 for e in entries.values() if e["verdict"] == v) for v in VERDICTS}
     out += ["", "Totals: " + ", ".join(f"{v} {n}" for v, n in counts.items()), ""]
