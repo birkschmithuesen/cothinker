@@ -233,15 +233,18 @@ def _conform(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(prog="tools.parity conform")
     ap.add_argument("snapshot", type=Path)
     ap.add_argument("--surfaces", default="")
+    ap.add_argument("--unreached", type=Path, default=accept.UNREACHED)
     a = ap.parse_args(argv)
     rows = diff.read_snapshot(a.snapshot / "snapshot.jsonl")
     ran = {r["scenario"] for r in rows}
     scens = [s for s in scenario.load_all() if s.id in ran]
-    fails = accept.conform(rows, scens, surfaces=set(filter(None, a.surfaces.split(","))) or None)
+    fails, known = accept.conform_report(rows, scens, surfaces=set(filter(None, a.surfaces.split(","))) or None,
+                                         unreached=accept.load_unreached(a.unreached))
     for f in fails:
         print(f"CONFORM {f['scenario']}/{f['step']}/{f['surface']} {f['row']} {f['why']}")
     if not fails:
-        print(f"conform ok: {sum(len(ids) for s in scens for st in s.steps for ids in st.expect.values())} expectations")
+        print(f"conform ok: {sum(len(ids) for s in scens for st in s.steps for ids in st.expect.values())} "
+              f"expectations, {len({k['row'] for k in known})} rows known unreached ({len(known)} expectations)")
     return 1 if fails else 0
 
 
