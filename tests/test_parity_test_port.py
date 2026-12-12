@@ -144,3 +144,12 @@ def test_modules_that_assert_something_visible_are_not_filed_as_internal():
         e = entries[name]
         assert e["verdict"] != "not-applicable" or e["reason"] != "tests an internal mechanism with no visible state", name
         assert e["verdict"] == "deferred" and e["issue"] == "#402", name
+
+
+def test_a_retired_state_is_not_an_expected_state():
+    from tools.parity import scenario, test_port
+    doc = {"rows": [{"id": "M-a-live", "surface": "phone"}, {"id": "M-a-old", "surface": "phone", "retired": True}]}
+    scen = scenario.parse({"schema": scenario.SCHEMA, "id": "s", "domain": "workshop", "tables": ["01"],
+                           "surfaces": ["phone"], "steps": [
+                               {"id": "a", "do": "checkpoint", "expect": {"phone": ["M-a-live", "M-a-old"]}}]})
+    assert test_port.expected_states(doc, [scen]) == {"M-a-live"}
