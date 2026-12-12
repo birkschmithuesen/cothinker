@@ -31,6 +31,7 @@ import json
 import os
 import re
 import time
+from dataclasses import asdict
 from pathlib import Path
 from typing import Callable
 
@@ -379,9 +380,16 @@ def create_app(host: SessionHost, *, template_dir: Path | str | None = None,
             raise Refusal(400, texts_of(group)["chat"]["error_request"])
         if len(text) > limits.MAX_EDIT_CHARS:
             raise Refusal(400, texts_of(group)["chat"]["error_long"])
-        act(group, f"edit:{scene}:{language}", "edit", person_of(data),
-            {"scene": scene, "language": language, "text": text})
-        return accepted({"scene": scene, "language": language})
+        action = UserAction(intent_id=f"edit:{scene}:{language}", kind="edit", person=person_of(data),
+                            payload={"scene": scene, "language": language, "text": text}, at=clock())
+        # dispatch is synchronous: the piece's answer is back before this returns
+        answers = group.runtime.collect("action", asdict(action), "piece-model")
+        shown = {"scene": scene, "language": language}
+        if any("scene_cards" in a for a in answers):
+            return JSONResponse({**shown, "stored": True})
+        refused = next((a["text_refused"] for a in answers if "text_refused" in a), None)
+        return JSONResponse({**shown, "stored": False, "error": (refused or {}).get("error", "dropped"),
+                             "note": (refused or {}).get("note", "")}, status_code=409)
 
     #: chat/interview on/off -> the action the interview-round block (mode recording) takes
     interview_actions = {True: "start_interview", False: "end_interview"}

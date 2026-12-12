@@ -21,7 +21,11 @@
         text: form.querySelector('textarea').value
       })
     }).then(function (r) {
-      say(panel.getAttribute(r.ok ? 'data-saved' : 'data-error'));
+      // "saved" only when the piece answered that it stored the text
+      return r.ok ? r.json().then(function (d) { return d && d.stored === true; },
+                                  function () { return false; }) : false;
+    }).then(function (stored) {
+      say(panel.getAttribute(stored ? 'data-saved' : 'data-error'));
     }).catch(function () { say(panel.getAttribute('data-error')); });
   });
 })();

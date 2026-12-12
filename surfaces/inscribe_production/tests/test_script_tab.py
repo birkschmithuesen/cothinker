@@ -98,11 +98,27 @@ def test_script_tab_has_an_edit_form_per_scene_and_language(setup):
 def test_edit_post_becomes_an_edit_action(setup):
     client, group, _data = setup
     seen = []
-    group.runtime.act = lambda action: seen.append(action)
+
+    def collect(kind, payload, from_id):
+        seen.append((kind, from_id, payload["kind"], payload["payload"]))
+        return [{"from": "piece-model", "scene_cards": []}]
+    group.runtime.collect = collect
     sent = client.post(f"/g/{TOKEN}/chat/edit", json={"scene": 2, "language": "en", "text": "Exact words."})
-    assert sent.status_code == 202
-    assert [(a.kind, a.payload) for a in seen] == [
-        ("edit", {"scene": 2, "language": "en", "text": "Exact words."})]
+    assert sent.status_code == 200 and sent.json()["stored"] is True
+    assert seen == [("action", "piece-model", "edit", {"scene": 2, "language": "en", "text": "Exact words."})]
     for bad in ({"scene": "x", "language": "en", "text": "t"}, {"scene": 1, "language": "EN!", "text": "t"},
                 {"scene": 1, "language": "en", "text": 5}):
         assert client.post(f"/g/{TOKEN}/chat/edit", json=bad).status_code == 400
+
+
+def test_edit_post_reports_a_refusal_or_a_dropped_event_as_not_stored(setup):
+    client, group, _data = setup
+    body = {"scene": 1, "language": "en", "text": "t"}
+    group.runtime.collect = lambda *a: [{"from": "piece-model", "text_refused": {
+        "scene": 1, "language": "en", "error": "busy", "note": "a run is writing"}}]
+    refused = client.post(f"/g/{TOKEN}/chat/edit", json=body)
+    assert refused.status_code == 409 and refused.json()["stored"] is False
+    assert refused.json()["note"] == "a run is writing"
+    group.runtime.collect = lambda *a: []
+    dropped = client.post(f"/g/{TOKEN}/chat/edit", json=body)
+    assert dropped.status_code == 409 and dropped.json()["error"] == "dropped"

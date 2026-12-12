@@ -348,6 +348,6 @@ id = "script"
 format = "production"
 titles = { en = "Stage Script", de = "Buehnenskript" }
 goal = { en = "Write the stage script in your group's format, scene by scene." }
-blocks = ["write-text", "dramaturgy-checks", "translation", "characters", "export", "conversation-agent", "status-line"]
+blocks = ["piece-model", "write-text", "dramaturgy-checks", "translation", "characters", "export", "conversation-agent", "status-line"]
 surfaces = ["inscribe-production"]
 enter_when = ["group"]
