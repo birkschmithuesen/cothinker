@@ -79,10 +79,13 @@ def declared() -> dict:
 
 
 def parse_state(state: str) -> tuple[str, str | None, str | None]:
-    """`group-<phase>-<tab>`, `dashboard-<phase>` or `dashboard-ticker`;
+    """`group-<phase>-<tab>`, `dashboard-<phase>`, `dashboard-ticker` or
+    `script-edit-<language>` (the script view's edit part, issue #87);
     anything undeclared is refused."""
     if state not in declared()["states"]:
         raise ValueError(f"unknown state: {state!r} (not declared in states.toml)")
+    if state.startswith("script-edit-"):
+        return "script-edit", "script", state.rsplit("-", 1)[1]
     if state == "dashboard-ticker":
         return "ticker", None, None
     if state.startswith("dashboard-"):
@@ -226,7 +229,11 @@ class Gate:
             return page
         self._at("group-a", TOKEN, phase)
         page.goto(self.group_url)
-        if tab in TAB_BUTTON:
+        if family == "script-edit":
+            self._open_tab(page, state, TAB_BUTTON["script"])
+            page.locator(f"#tb-edit-{tab} summary").click()
+            page.wait_for_selector(f"#tb-edit-{tab}[open] textarea", timeout=SETTLE_MS)
+        elif tab in TAB_BUTTON:
             self._open_tab(page, state, TAB_BUTTON[tab])
         elif tab in ("listening", "paused"):
             target = "#interview" if phase == INTERVIEW_PHASE else "#diskussion"

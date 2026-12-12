@@ -1,0 +1,10 @@
+{
+  "text": "Alice enters and looks for the key.\nBob stays by the door.\n\nALICE: Where is the key?\n\"I never had it.\"\nBOB: I never had it.\nALICE: You said that before.\n\nBOB leaves.",
+  "counters_before": {
+    "open_markers": 2,
+    "quote_boxes": 1,
+    "interview_numbers": 2,
+    "numbered_beats": 2,
+    "header_blocks": 2
+  }
+}

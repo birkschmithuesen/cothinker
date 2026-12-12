@@ -12,7 +12,9 @@ the existing version final). It answers with `block_output {"from": "piece-model
 [...]}`, the piece's live scenes as the piece holds them (`id`, `order`, `title`, `card_type`,
 `card_about`, `points`, `card_quotes`, `card_confirmed`, `text`, `final`, `text_versions`), which
 is what write-text reads its cards from. A refused save is reported as `block_output {"from":
-"piece-model", "text_refused": {"scene", "language", "error"}}`.
+"piece-model", "text_refused": {"scene", "language", "error"}}`. The production surface's
+edit action (`action` with `kind` `edit` and a `{"scene", "language", "text"}` payload) is stored
+as a `group-manual` version and answered the same way (a busy run adds a `note`).
 
 The class is a handler on a `PieceStore`; registering it as a block in a session is the later
 wiring issue."""
@@ -23,7 +25,7 @@ from typing import Mapping, Sequence
 from shared.modules import CoreEvent
 
 from .store import PieceStore, live
-from .texts import save_scene_text
+from .texts import save_manual_text, save_scene_text
 
 BLOCK_ID = "piece-model"
 TEXT_SOURCES = ("write-text",)
@@ -40,8 +42,28 @@ class PieceEvents:
     def __init__(self, store: PieceStore) -> None:
         self.store = store
 
+    def _manual_edit(self, ev: CoreEvent) -> Sequence[CoreEvent]:
+        """A `UserAction(kind="edit", payload={"scene", "language", "text"})` from the production
+        surface: the group's word-exact text, saved as a `group-manual` version. A refusal (a
+        text run is busy, unknown scene) is answered with a `text_refused` note for the group."""
+        body = ev.payload.get("payload")
+        if not isinstance(body, Mapping):
+            return ()
+        scene, language, text = (body.get(k) for k in ("scene", "language", "text"))
+        if (not isinstance(scene, int) or isinstance(scene, bool) or not isinstance(language, str)
+                or not isinstance(text, str)):
+            return ()
+        result = save_manual_text(self.store, scene, language, text)
+        if not result["ok"]:
+            return [CoreEvent("block_output", {"from": BLOCK_ID, "text_refused": {
+                "scene": scene, "language": language, "error": result["error"],
+                "note": result["data"].get("note", "")}})]
+        return [scene_cards_event(self.store)]
+
     def on_event(self, ev: CoreEvent) -> Sequence[CoreEvent]:
         payload = ev.payload
+        if ev.kind == "action" and payload.get("kind") == "edit":
+            return self._manual_edit(ev)
         if ev.kind != "block_output" or payload.get("from") not in TEXT_SOURCES:
             return ()
         body = payload.get("text")
