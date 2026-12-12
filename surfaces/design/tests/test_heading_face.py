@@ -32,7 +32,7 @@ HEADINGS = {
     S + "room_display/style.css": ["#headline", "h2", "h3"],
     S + "inscribe_production/monitor.css": ["h1", ".monitor-card h2", ".monitor-card h3", ".ticker-content h3"],
     S + "inscribe_production/look-dark.css": [
-        "h1", "h2", "h3", ".sheet-inhalt h3", "#ux-ansage b"],
+        "h1", "h2", "h3", ".sheet-inhalt h3", "#ux-ansage b", ".phasenav-aktuell"],
 }
 
 DISPLAY = "var(--ct-font-display)"
