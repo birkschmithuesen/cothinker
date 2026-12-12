@@ -305,10 +305,9 @@ def test_grounding_audit_flags_a_scripted_ungrounded_reply(production):
 def test_export_script_after_phase_7(production):
     day = _two_days(production)
     assert day.current_phase == PHASE_ORDER[-1]
-    # The scripted day-2 turn exported the script, the scene texts having been
-    # saved earlier: the export block is only active in the script phase, and
-    # piece-model is not, so the scene rows reach it by replaying piece-model's
-    # own scene-cards event from the persisted piece.
+    # The scene texts were saved while export was not yet an active block (it is only active in
+    # the script phase), so export never saw piece-model's scene cards: replay piece-model's own
+    # scene-cards event from the persisted piece so export holds the rows.
     store = PieceStore(StateStore(day.group.group_dir / ".blocks" / "piece-model"))
     event = scene_cards_event(store)
     day.runtime.dispatch(event.kind, event.payload)
@@ -423,8 +422,10 @@ def test_script_tab_edit_form_keys_by_scene_id_not_order(production):
     by_title = {s["title"]: s for s in day.piece()["scenes"]}
     assert by_title["Crossing"]["order"] == 1 and by_title["Crossing"]["id"] != 1
     _status, tab = _http(day, "GET", "parts/textbuch")
-    for scene in by_title.values():
-        assert f'data-scene="{scene["id"]}" data-language="{LANGUAGE}"' in tab
+    for title, scene in by_title.items():
+        # this scene's own form (title and text) carries this scene's id, not its order
+        assert (f'data-scene="{scene["id"]}" data-language="{LANGUAGE}"><label>{title}'
+                f'<textarea name="text" lang="{LANGUAGE}">{scene["text"][LANGUAGE]}</textarea>') in tab
 
 
 def test_script_tab_poll_does_not_make_other_blocks_rewrite_the_piece(production):
