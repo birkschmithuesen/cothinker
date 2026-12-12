@@ -254,7 +254,7 @@ def create_app(host: SessionHost, *, template_dir: Path | str | None = None,
         # the piece's live scenes (id, title, text per language), as its own block answers a query;
         # empty when piece-model is not an active block of the phase
         answers = group.runtime.collect("block_output", {"scene_cards_query": {}}, "piece-model")
-        scenes = next((a["scene_cards"] for a in answers if "scene_cards" in a), [])
+        scenes = next((a["scene_rows"] for a in answers if "scene_rows" in a), [])
         return workbench.script_html(group.group_id, group.language,
                                      view.visible_intents(), artefact_dir, scenes)
 

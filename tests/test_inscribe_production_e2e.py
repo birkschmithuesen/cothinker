@@ -427,6 +427,18 @@ def test_script_tab_edit_form_keys_by_scene_id_not_order(production):
         assert f'data-scene="{scene["id"]}" data-language="{LANGUAGE}"' in tab
 
 
+def test_script_tab_poll_does_not_make_other_blocks_rewrite_the_piece(production):
+    day = _two_days(production)
+    cache = Path(day.runtime.cfg.session_dir) / ".blocks" / "export" / "piece_cache.json"
+    assert not cache.exists()                       # nothing told export the piece changed yet
+    answers = day.runtime.collect("block_output", {"scene_cards_query": {}}, "piece-model")
+    assert any("scene_rows" in a for a in answers) and not any("scene_cards" in a for a in answers)
+    for _ in range(2):
+        status, _tab = _http(day, "GET", "parts/textbuch")
+        assert status == 200
+    assert not cache.exists()                       # a poll is no "piece changed" for export
+
+
 def test_script_tab_edit_reaches_the_piece_in_the_script_phase(production):
     day = _two_days(production)
     assert day.current_phase == "script"

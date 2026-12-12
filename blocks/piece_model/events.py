@@ -33,9 +33,19 @@ CARD_FIELDS = ("id", "order", "title", "card_type", "card_about", "points", "car
                "card_confirmed", "text", "final", "text_versions")
 
 
+def _rows(store: PieceStore) -> list[dict]:
+    return [{k: s[k] for k in CARD_FIELDS if k in s} for s in live(store.read())]
+
+
 def scene_cards_event(store: PieceStore) -> CoreEvent:
-    rows = [{k: s[k] for k in CARD_FIELDS if k in s} for s in live(store.read())]
-    return CoreEvent("block_output", {"from": BLOCK_ID, "scene_cards": rows})
+    return CoreEvent("block_output", {"from": BLOCK_ID, "scene_cards": _rows(store)})
+
+
+def scene_rows_event(store: PieceStore) -> CoreEvent:
+    """The answer to a surface's query. It carries `scene_rows`, not `scene_cards`: blocks read
+    `scene_cards` as "the piece changed" (write-text saves its book, export writes its cache), and a
+    read-only poll must not trigger that."""
+    return CoreEvent("block_output", {"from": BLOCK_ID, "scene_rows": _rows(store)})
 
 
 class PieceEvents:
@@ -65,7 +75,7 @@ class PieceEvents:
         if ev.kind == "action" and payload.get("kind") == "edit":
             return self._manual_edit(ev)
         if ev.kind == "block_output" and "scene_cards_query" in payload:
-            return [scene_cards_event(self.store)]       # a surface asks for the live scenes
+            return [scene_rows_event(self.store)]        # a surface asks for the live scenes
         if ev.kind != "block_output" or payload.get("from") not in TEXT_SOURCES:
             return ()
         body = payload.get("text")
