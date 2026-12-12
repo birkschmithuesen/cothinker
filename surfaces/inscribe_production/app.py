@@ -44,6 +44,7 @@ from shared.surface import UserAction
 from . import guide as guide_views
 from . import limits, page, progress, workbench
 from .audio import AudioHub
+from .dashboard import _font
 from .extensions import Extension, ExtensionSet, load_extensions
 from .group_view import GroupView
 from .listen_offer import ListenOffer, previous_application
@@ -505,6 +506,12 @@ def create_app(host: SessionHost, *, template_dir: Path | str | None = None,
             if path is not None:
                 group_pages.add_api_route("/" + path, handlers[name], methods=[method],
                                           include_in_schema=shown)
+    # The display face (ADR 0036): the pages name `fonts/<flat-name>.woff2`,
+    # which resolves next to the page. The shared files are not secret.
+    @group_pages.get("/fonts/{name}")
+    def font(name: str):
+        return _font(name)
+
     app.include_router(group_pages)
 
     @app.get("/health")

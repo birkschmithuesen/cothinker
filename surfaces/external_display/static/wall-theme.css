@@ -7,7 +7,7 @@
   --label-color: var(--ct-ink);
   --hint-feedback-color: var(--ct-ink);
   --label-font: var(--ct-font-sans);
-  --heading-font: var(--ct-font-sans);
+  --heading-font: var(--ct-font-display);
   --display-font: var(--ct-font-display);
   --label-outline-width: 3;
   --label-outline-color: var(--ct-surface);
@@ -132,7 +132,7 @@ body[data-wall-empty="1"] .wall-motto {
   text-align: center;
   white-space: nowrap;
 }
-.wall-wifi-heading { font-weight: bold; }
+.wall-wifi-heading { font-family: var(--heading-font); font-weight: 800; font-synthesis: none; }
 
 
 /* (a) large serif italic, oversized typographic quotation marks, a small-cap
