@@ -177,6 +177,15 @@ def test_a_ported_module_that_targets_only_unreached_states_is_counted_apart():
     assert counts == {"ported": 3, "ported (state unreached)": 1, "not-applicable": 0, "deferred": 1}
 
 
+def test_the_check_summary_splits_ported_from_ported_state_unreached(capsys):
+    from tools.parity.__main__ import _test_port_check
+    rc = _test_port_check([])
+    out = capsys.readouterr().out
+    assert rc == 0, out
+    assert "ported (state unreached) " in out
+    assert " ported " in out.replace("ported (state unreached) ", "")
+
+
 def test_one_reachable_state_or_any_other_target_keeps_a_module_ported():
     only = test_port.state_unreached(_split_entries(), unreached={"S-1", "S-2", "S-3"})
     assert only == {"a", "b"}
