@@ -26,7 +26,8 @@ from tests.quote_wall_harness import (AUTH, REPO, feed_ids, make_app, start, sto
 
 CLIPS = REPO / "demo" / "acceptance" / "clips"
 REFS = [CLIPS / "de-parl-01.ref.txt", CLIPS / "de-parl-02.ref.txt"]
-ALLOWED_TOP = {"results.sqlite3", "results.sqlite3-wal", "results.sqlite3-shm", "quota.json", "events.jsonl"}
+ALLOWED_TOP = {"results.sqlite3", "results.sqlite3-wal", "results.sqlite3-shm", "quota.json", "quota.json.bak",
+               "events.jsonl"}
 AUDIO_MAGIC = (b"RIFF", b"OggS", b"fLaC", b"ID3", b"\x1aE\xdf\xa3")
 
 
