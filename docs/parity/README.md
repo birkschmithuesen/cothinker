@@ -24,3 +24,27 @@ commands are described in `docs/testing.md`.
 Checks: `python3 -m tools.parity matrix-check` and `python3 -m pytest -q tests/test_parity_matrix*.py`.
 On a host with the original trees, set `PARITY_ORIGINAL_WORKSHOP_TREE` and
 `PARITY_ORIGINAL_INTERVIEW_TREE` and the evidence test checks every cited line.
+
+## Steps the port target does not drive yet
+
+`check` fails on a failed step and on a step that is not `ok` unless `docs/parity/step-allowlist.toml`
+names it (owner, issue, reason). The committed baselines hold 39 `unsupported` and 4 `failed` steps
+(workshop: 11 kinds incl. `tap_start` x30; production: macros and `phase_pre` / `phase_post`); each kind
+has one allowlist entry.
+
+Decision: none of them is implemented in this change. `tap_start` (and `tap_pick`, `tap_done`,
+`desk_force_start`, `desk_release_seat`) stay unsupported on purpose: the port's Room does not handle
+those phone messages yet (`PORT_UNHANDLED_TAPS` in `tools/parity/targets/port.py`), so a target that
+sent them would make the run disagree with the committed baseline, and re-promoting the baseline needs
+a real 50-minute run. They are allowlisted under #402. The four `reconnect` steps fail with
+`seat_not_joined` (the scenario reconnects a seat it never joined on this target); they are allowlisted
+under #384. Baseline re-promotion for newly implemented steps is pending.
+
+The `parity: scripted STT stream dropped` thread dump is expected: `stt drop` raises it on purpose
+and the port's reader thread ends on it. It is filtered in `tools/parity/fakes/scripted_stt.py`; any
+other thread exception still prints.
+
+## What this branch does not claim
+
+The real reproduction of a recorded original run, and the first original baseline, live in the private
+half of the repository pair. Acceptance 1 of #384 is not claimed here.

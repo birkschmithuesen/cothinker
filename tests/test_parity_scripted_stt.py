@@ -77,3 +77,28 @@ def test_banked_pcm_does_not_release_a_later_line_at_once():
     sess.say("one two three four", turn_id="t1")
     sess.send_pcm(SECOND)                               # 2 words worth, not the whole line
     assert sess.pending_words() == 2                    # flush() would force the rest, so look at the backlog
+
+
+def test_the_scripted_drop_in_a_reader_thread_prints_no_traceback(monkeypatch):
+    seen = []
+    monkeypatch.setattr(threading, "excepthook", lambda args: seen.append(str(args.exc_value)))
+    scripted_stt.ScriptedStt(["01"])
+    sess = scripted_stt.ScriptedSession(CFG, "01")
+    t = threading.Thread(target=lambda: list(sess.events()))
+    t.start()
+    sess.drop()
+    t.join(5)
+    assert seen == []
+
+
+def test_another_exception_in_a_thread_is_still_reported(monkeypatch):
+    seen = []
+    monkeypatch.setattr(threading, "excepthook", lambda args: seen.append(str(args.exc_value)))
+    scripted_stt.ScriptedStt(["01"])
+
+    def boom():
+        raise ConnectionError("something else")
+    t = threading.Thread(target=boom)
+    t.start()
+    t.join(5)
+    assert seen == ["something else"]

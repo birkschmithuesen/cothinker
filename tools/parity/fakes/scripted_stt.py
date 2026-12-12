@@ -16,6 +16,24 @@ from shared.stt import SttConfig, TranscriptEvent, run_stages
 
 _END = object()
 _turns = itertools.count(1)
+DROP_MESSAGE = "parity: scripted STT stream dropped"
+
+
+def _silence_expected_drop() -> None:
+    """A scripted `stt drop` raises ConnectionError out of `events()` on purpose: it is the stream
+    failure the scenario simulates, and the port's reader thread (`feed_finals`) lets it end the
+    thread. That thread dump is therefore expected, not a failure of the run, and is not printed;
+    every other exception in any thread still goes to the previous `threading.excepthook`."""
+    if getattr(threading.excepthook, "parity_quiet_drop", False):
+        return
+    previous = threading.excepthook
+
+    def hook(args) -> None:
+        if args.exc_type is ConnectionError and str(args.exc_value) == DROP_MESSAGE:
+            return
+        previous(args)
+    hook.parity_quiet_drop = True
+    threading.excepthook = hook
 
 
 class ScriptedSession:
@@ -81,7 +99,7 @@ class ScriptedSession:
             item = self._q.get()
             if item is _END:
                 if self._failed:
-                    raise ConnectionError("parity: scripted STT stream dropped")
+                    raise ConnectionError(DROP_MESSAGE)
                 return
             yield item
 
@@ -101,6 +119,7 @@ class ScriptedStt:
     """`Room(open_stt=stt.open, stt_config=...)`: binds one session per table in open order."""
 
     def __init__(self, tables: Sequence[str], **kw) -> None:
+        _silence_expected_drop()
         self._tables = [str(t) for t in tables]
         self._kw = kw
         self.by_table: dict[str, ScriptedSession] = {}
