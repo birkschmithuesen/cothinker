@@ -23,7 +23,7 @@ EMPTY = "No scene yet — the play will be here as soon as there is one."
 
 @pytest.fixture
 def setup(make_host):
-    host = make_host()
+    host = make_host(load=fixture.fixture_loader())     # the real piece-model, as in a session
     group = host.start_group("group-a", TOKEN, language="en")
     return TestClient(app_module.create_app(host)), group, fixture.load()["group-a"]
 
@@ -74,7 +74,7 @@ def test_the_page_carries_the_script_body(setup):
 
 import html  # noqa: E402
 
-from surfaces.inscribe_production import page  # noqa: E402
+from surfaces.inscribe_production import page, workbench  # noqa: E402
 
 
 @pytest.mark.parametrize("phase", PHASES)
@@ -93,6 +93,19 @@ def test_script_tab_has_an_edit_form_per_scene_and_language(setup):
     body = _at(client, group, data, "script")
     assert 'id="tb-edit-en"' in body and 'class="tb-edit-form" data-scene="1" data-language="en"' in body
     assert page.page_text("en")["script"]["edit_save"] in body
+    assert ">ARRIVAL: example text.</textarea>" in body       # the piece's current text
+
+
+def test_the_edit_view_keys_by_scene_id_and_prefills_the_text():
+    text = page.page_text("en")["script"]
+    scenes = [{"id": 7, "order": 1, "title": "Dock", "text": {"en": "A <b> line."}},
+              {"id": 3, "order": 2, "title": "Quay", "text": {"de": "Nur deutsch."}},
+              {"order": 3, "title": "no id"}]
+    view = workbench._edit_view(text, "en", scenes)
+    assert 'data-scene="7" data-language="en"' in view and 'data-scene="3" data-language="en"' in view
+    assert 'data-scene="1"' not in view and "no id" not in view       # never the order
+    assert ">A &lt;b&gt; line.</textarea>" in view
+    assert '<textarea name="text" lang="en"></textarea>' in view      # no text in this language yet
 
 
 def test_edit_post_becomes_an_edit_action(setup):

@@ -64,6 +64,8 @@ class PieceEvents:
         payload = ev.payload
         if ev.kind == "action" and payload.get("kind") == "edit":
             return self._manual_edit(ev)
+        if ev.kind == "block_output" and "scene_cards_query" in payload:
+            return [scene_cards_event(self.store)]       # a surface asks for the live scenes
         if ev.kind != "block_output" or payload.get("from") not in TEXT_SOURCES:
             return ()
         body = payload.get("text")
