@@ -5,7 +5,7 @@ body {
   background: var(--ct-surface); color: var(--ct-ink);
   font-family: var(--ct-font-sans); font-size: var(--ct-size-md);
 }
-h1 { font-size: var(--ct-size-xl); margin: 0 0 var(--ct-space-16); }
+h1 { font-family: var(--ct-font-display); font-weight: 800; font-size: var(--ct-size-xl); margin: 0 0 var(--ct-space-16); }
 form { display: flex; gap: var(--ct-space-12); align-items: center; flex-wrap: wrap; }
 input, button { font: inherit; padding: var(--ct-space-8) var(--ct-space-12); border-radius: var(--ct-radius-6); }
 input { border: 1px solid var(--ct-rule); background: var(--ct-sheet); color: var(--ct-ink); }

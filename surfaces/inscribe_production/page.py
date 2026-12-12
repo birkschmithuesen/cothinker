@@ -127,6 +127,18 @@ def look_dark_css() -> str:
 
 
 @lru_cache(maxsize=1)
+def display_face_css() -> str:
+    """The display face (ADR 0036) for the group pages: the Unbounded 800
+    `@font-face` rules and `--ct-font-display`, taken from the generated
+    `tokens.css` so the page names no font itself. The files are served at
+    `fonts/<name>` next to the page."""
+    css = (PACKAGE / "tokens.css").read_text(encoding="utf-8")
+    faces = [m.group(0) for m in re.finditer(r"@font-face \{[^}]*\}", css) if "Unbounded" in m.group(0)]
+    token = re.search(r"  --ct-font-display:[^;]+;", css).group(0)
+    return "\n".join(faces) + "\n:root {\n" + token + "\n}\n"
+
+
+@lru_cache(maxsize=1)
 def _all_text() -> dict:
     return tomllib.loads(PAGE_TEXT.read_text(encoding="utf-8"))
 
@@ -782,7 +794,7 @@ def group_page(title: str, language: str, entries: Sequence[PhaseEntry], chat: C
                     ".panel-buehne")
         + static_text("mobile-shell.css.fmt").format(tabs_reihenfolge="order: 1;")
         + static_text("look-b-stepper.css")
-        + look_dark_css())
+        + display_face_css() + look_dark_css())
     script = (
         static_text("viewport-height.js")
         + _filled(static_text("combined-page.js"), {

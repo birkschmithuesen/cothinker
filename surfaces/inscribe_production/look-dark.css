@@ -64,3 +64,8 @@
 .wb .zeit a, .tb .wege a { color: var(--signal); }
 .wb-begriffe dd, .wb dd:has(> pre.leitfaden) { margin: 0 0 .25rem 1rem; }
 .wb-begriffe .zeit, .wb dd > .zeit, .tb .hinweis-druck { color: var(--text-leise); }
+
+/* Headings use the display face (ADR 0036); Unbounded ships in 800 only, so no
+ * other weight is asked for. Body text, buttons, inputs and chat stay on the
+ * page's own reading face. */
+h1, h2, h3, .sheet-inhalt h3, #ux-ansage b { font-family: var(--ct-font-display); font-weight: 800; }

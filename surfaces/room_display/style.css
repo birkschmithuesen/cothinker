@@ -10,7 +10,7 @@ h1, h2, h3, p, ol, ul { margin: 0; }
 ol, ul { padding: 0; list-style: none; }
 .top { grid-area: top; display: flex; align-items: baseline; gap: var(--ct-space-32); }
 .brand { font-size: var(--ct-display-brand); font-weight: 600; color: var(--ct-accent); }
-#headline { font-size: var(--ct-display-agenda); font-weight: 400; flex: 1; }
+#headline { font-family: var(--ct-font-display); font-weight: 800; font-size: var(--ct-display-agenda); flex: 1; }
 .state { font-family: var(--ct-font-mono); font-size: var(--ct-display-note); }
 .state::before { content: "● "; }
 [data-state="idle"] .state { color: var(--ct-ok); }
@@ -26,8 +26,8 @@ ol, ul { padding: 0; list-style: none; }
   background: var(--ct-sheet); border: 1px solid var(--ct-rule);
   border-radius: var(--ct-radius-16); padding: var(--ct-space-24);
 }
-h2 { font-size: var(--ct-display-note); color: var(--ct-muted); font-weight: 400; margin-bottom: var(--ct-space-12); }
-h3 { font-size: var(--ct-display-note); color: var(--ct-accent); margin-top: var(--ct-space-16); }
+h2 { font-family: var(--ct-font-display); font-weight: 800; font-size: var(--ct-display-note); color: var(--ct-muted); margin-bottom: var(--ct-space-12); }
+h3 { font-family: var(--ct-font-display); font-weight: 800; font-size: var(--ct-display-note); color: var(--ct-accent); margin-top: var(--ct-space-16); }
 .agenda-item { font-size: var(--ct-display-agenda); }
 .agenda-time { font-family: var(--ct-font-mono); font-size: var(--ct-display-value); }
 .agenda-time.over { color: var(--ct-signal); }
