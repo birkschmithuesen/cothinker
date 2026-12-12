@@ -135,7 +135,8 @@ def display_face_css() -> str:
     css = (PACKAGE / "tokens.css").read_text(encoding="utf-8")
     faces = [m.group(0) for m in re.finditer(r"@font-face \{[^}]*\}", css) if "Unbounded" in m.group(0)]
     token = re.search(r"  --ct-font-display:[^;]+;", css).group(0)
-    return "\n".join(faces) + "\n:root {\n" + token + "\n}\n"
+    sizes = "\n".join(re.findall(r"  --ct-size-[a-z]+:[^;]+;", css))
+    return "\n".join(faces) + "\n:root {\n" + token + "\n" + sizes + "\n}\n"
 
 
 @lru_cache(maxsize=1)
