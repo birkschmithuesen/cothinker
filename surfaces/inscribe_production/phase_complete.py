@@ -36,6 +36,11 @@ TRUNCATE = 120
 SEPARATOR = " · "
 #: the two shortcut buttons carry these data values: "<kind>:<stage>"
 CONTINUE, STAY = "phase", "stay"
+#: the frame phase asks "Is this final?" before it moves on (the original's
+#: final check): "Continue" to this stage shows that question, and only
+#: CONFIRM, its first button, moves; REVISE keeps the group in the phase
+FINAL_CHECK_STAGE = 5
+CONFIRM, REVISE = "confirm", "revise"
 
 
 def shorten(value: str, limit: int = TRUNCATE) -> str:

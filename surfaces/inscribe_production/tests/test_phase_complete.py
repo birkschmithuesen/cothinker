@@ -165,6 +165,102 @@ def test_change_something_first_keeps_the_phase_and_answers(rig):
     assert rig.press(offer["id"], "stay:2").status_code == 400
 
 
+FINAL_ASK_EN = "Is this final? If anything is wrong or missing, just tell me now and I'll change it."
+ALL_CORRECT_EN = "All correct – start interview selection"
+
+
+def _frame_offer(rig):
+    rig.goto("frame")
+    rig.state()
+    rig.seed("frame")
+    return _offer(rig.messages())
+
+
+@covers("final-check")
+def test_frame_continue_asks_first_and_does_not_move(rig):
+    offer = _frame_offer(rig)
+    assert offer["knoepfe"][0][1] == "phase:5"
+    assert rig.press(offer["id"], "phase:5").status_code == 202
+    assert rig.phase == "frame"
+    messages = rig.messages()
+    assert next(m for m in messages if m["id"] == offer["id"])["knoepfe"] == []
+    ask = messages[-1]
+    assert ask["text"] == FINAL_ASK_EN
+    assert ask["knoepfe"] == [[ALL_CORRECT_EN, "confirm:5"], ["Change something", "revise:5"]]
+    assert not any(m["text"].startswith("We're now at") for m in messages)
+
+
+@covers("final-check-all-correct")
+def test_all_correct_moves_to_interview_selection_and_greets_it(rig):
+    offer = _frame_offer(rig)
+    rig.press(offer["id"], "phase:5")
+    ask = rig.messages()[-1]
+    assert rig.press(ask["id"], "confirm:5").status_code == 202
+    assert rig.phase == "selection"
+    messages = rig.messages()
+    assert next(m for m in messages if m["id"] == ask["id"])["knoepfe"] == []
+    tail = [m["text"] for m in messages if m["id"] > ask["id"]]
+    assert tail[0] == "We're now at 5 · Interview Selection. If that's not right, tell me."
+    assert rig.press(ask["id"], "confirm:5").status_code == 400
+
+
+@covers("final-check-change-something")
+def test_change_something_keeps_the_frame_phase_and_asks_what_to_change(rig):
+    offer = _frame_offer(rig)
+    rig.press(offer["id"], "phase:5")
+    ask = rig.messages()[-1]
+    assert rig.press(ask["id"], "revise:5").status_code == 202
+    assert rig.phase == "frame"
+    messages = rig.messages()
+    assert next(m for m in messages if m["id"] == ask["id"])["knoepfe"] == []
+    assert messages[-1]["text"] == "What should I change? Just tell me."
+    assert messages[-1]["knoepfe"] == []
+    assert rig.press(ask["id"], "revise:5").status_code == 400
+    assert rig.press(ask["id"], "confirm:5").status_code == 400
+    assert rig.phase == "frame"
+
+
+def test_the_frame_check_returns_after_a_change_and_asks_again(rig):
+    offer = _frame_offer(rig)
+    rig.press(offer["id"], "phase:5")
+    rig.press(rig.messages()[-1]["id"], "revise:5")
+    rig.data = {**rig.data, "piece": {**rig.data["piece"],
+                "frame": {**rig.data["piece"]["frame"], "place": "a quay, east side"}}}
+    rig.seed("frame")
+    again = _offers(rig.messages())
+    assert len(again) == 1 and "a quay, east side" in again[0]["text"]
+    rig.press(again[0]["id"], "phase:5")
+    assert rig.messages()[-1]["text"] == FINAL_ASK_EN
+    assert rig.phase == "frame"
+
+
+def test_a_stale_confirm_for_a_phase_already_reached_is_refused(rig):
+    from surfaces.inscribe_production.extensions import ExtensionSet
+    from surfaces.inscribe_production.group_view import GroupView
+    rig.goto("frame")
+    view = GroupView(rig.group.runtime, ExtensionSet())
+    view.sync()
+    rig.seed("frame")
+    view.sync()
+    offer = next(m for m in view.messages if m.get("shortcut"))
+    assert view.take_shortcut(offer["id"], "phase:5") == ("phase", 5)
+    view.ask_final(5)
+    ask = view.messages[-1]
+    rig.goto("selection")                 # a phase-bar tap; the view has not synced
+    assert ask["knoepfe"]
+    assert view.take_shortcut(ask["id"], "confirm:5") is None
+    assert rig.phase == "selection"
+
+
+def test_the_german_final_check_uses_the_german_words(make_host):
+    rig = _rig(make_host, language="de")
+    offer = _frame_offer(rig)
+    rig.press(offer["id"], "phase:5")
+    ask = rig.messages()[-1]
+    assert ask["text"].startswith("Ist das endgültig?")
+    assert [d for _, d in ask["knoepfe"]] == ["confirm:5", "revise:5"]
+
+
 @covers("renewed-after-a-change")
 def test_the_offer_returns_once_after_the_group_changed_something(rig):
     rig.state()
