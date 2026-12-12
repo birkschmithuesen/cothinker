@@ -65,3 +65,29 @@ def test_cli_diff_without_snapshot_exits_2(tmp_path):
     r = subprocess.run([sys.executable, "-m", "tools.parity", "diff", str(tmp_path / "a"), str(tmp_path / "b"),
                         "--out", str(tmp_path / "o")], cwd=REPO, capture_output=True, text=True)
     assert r.returncode == 2 and r.stdout.startswith("diff: no snapshot.jsonl in ")
+
+
+def snap_two(path: Path, panel_t: str) -> Path:
+    """A baseline holding scenarios `s` and `t`."""
+    snap(path, "board")
+    rows = [json.loads(line) for line in (path / baseline.SNAPSHOT).read_text(encoding="utf-8").splitlines()]
+    extra = [dict(r, scenario="t") for r in rows]
+    for r in extra:
+        if r["kind"] == "view":
+            r["facts"] = {"phone.panel": panel_t}
+    (path / baseline.SNAPSHOT).write_text("".join(json.dumps(r) + "\n" for r in rows + extra), encoding="utf-8")
+    return path
+
+
+def test_listed_only_compares_only_the_scenarios_that_ran(tmp_path):
+    b = snap_two(tmp_path / "b", "board")
+    r = snap(tmp_path / "r", "board")  # only scenario `s` ran
+    assert baseline.compare(b, r, tmp_path / "full", accepted=[])[0] == 1  # full check: `t` is missing
+    rc, summary = baseline.compare(b, r, tmp_path / "o", accepted=[], listed_only=True)
+    assert rc == 0 and "0 unaccepted" in summary
+
+
+def test_listed_only_still_fails_on_a_real_difference(tmp_path):
+    b = snap_two(tmp_path / "b", "board")
+    r = snap(tmp_path / "r", "now")
+    assert baseline.compare(b, r, tmp_path / "o", accepted=[], listed_only=True)[0] == 1

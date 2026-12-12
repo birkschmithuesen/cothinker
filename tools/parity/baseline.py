@@ -20,10 +20,14 @@ TARGET_FOR_DOMAIN = {"workshop": "port", "production": "port-production"}
 
 def compare(base: Path, run: Path, out: Path, *, against: str = "baseline", full: bool = False,
             surfaces: set[str] | None = None, private: Path | None = None,
-            accepted: list[dict] | None = None) -> tuple[int, str]:
+            accepted: list[dict] | None = None, listed_only: bool = False) -> tuple[int, str]:
     doc = matrix.load()
     base, run = Path(base), Path(run)
-    rows = diff.diff(diff.read_snapshot(base / SNAPSHOT), diff.read_snapshot(run / SNAPSHOT), doc,
+    base_rows, run_rows = diff.read_snapshot(base / SNAPSHOT), diff.read_snapshot(run / SNAPSHOT)
+    if listed_only:  # a partial run is compared with the same scenarios of the baseline only
+        ran = {r.get("scenario") for r in run_rows}
+        base_rows = [r for r in base_rows if r.get("scenario") in ran]
+    rows = diff.diff(base_rows, run_rows, doc,
                      surfaces=surfaces, base_dirs=(base, run))
     rows, failed = diff.apply_accepted(rows, diff.load_accepted() if accepted is None else accepted,
                                        full=full, against=against)
