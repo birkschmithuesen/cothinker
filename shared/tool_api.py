@@ -18,6 +18,7 @@ from typing import Mapping
 
 from fastapi import APIRouter, HTTPException, Request
 
+from shared.bearer import bearer_token
 from shared.modules import ToolSpec
 
 TOKEN_HEADER = "Authorization"
@@ -57,10 +58,7 @@ def describe(spec: ToolSpec) -> dict:
 
 
 def _bearer_token(request: Request) -> str | None:
-    header = request.headers.get(TOKEN_HEADER)
-    if not header or not header.startswith("Bearer "):
-        return None
-    return header[len("Bearer "):]
+    return bearer_token(request.headers.get(TOKEN_HEADER))
 
 
 def _resolve(registry: ScopeRegistry, scope: str, request: Request) -> object:
