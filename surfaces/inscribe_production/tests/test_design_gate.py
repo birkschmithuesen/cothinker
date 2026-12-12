@@ -90,3 +90,33 @@ def test_an_interview_left_open_by_one_state_does_not_lock_the_next(chromium, tm
             page.wait_for_selector('#diskussion[data-laeuft="1"]', timeout=design_gate.SETTLE_MS)
         finally:
             page.context.close()
+
+
+def _page_of(base: str, token: str) -> str:
+    import urllib.request
+    with urllib.request.urlopen(f"{base}/g/{token}/", timeout=5) as response:
+        return response.read().decode()
+
+
+def test_every_chat_state_shows_the_group_name_of_normal_use_in_its_title(tmp_path):
+    # The title line is the group's id; a chat state is rendered on a group of
+    # its own, and it must not show an id made up for the state.
+    with design_gate.Gate(tmp_path) as gate:
+        plain = _page_of(gate.base, design_gate.TOKEN)
+        for phase, step in (("terms", "phase-complete"), ("frame", "after-continue"),
+                            ("questions", "after-change-something-first")):
+            base, token = gate._chat_at(phase, step)
+            html = _page_of(base, token)
+            assert "<h1>group-a</h1>" in html and "<h1>group-a</h1>" in plain
+            assert f"gate-{phase}" not in html
+
+
+def test_the_frame_chat_after_continue_shows_the_final_check_with_both_buttons(tmp_path):
+    import json
+    import urllib.request
+    with design_gate.Gate(tmp_path) as gate:
+        base, token = gate._chat_at("frame", "after-continue")
+        with urllib.request.urlopen(f"{base}/g/{token}/chat/state", timeout=5) as response:
+            messages = json.loads(response.read())["nachrichten"]
+        assert messages[-1]["text"].startswith("Is this final?")
+        assert [d for _, d in messages[-1]["knoepfe"]] == ["confirm:5", "revise:5"]

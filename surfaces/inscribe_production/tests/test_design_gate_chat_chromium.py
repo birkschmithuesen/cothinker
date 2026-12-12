@@ -54,3 +54,8 @@ def test_after_change_something_first_stays_and_has_no_shortcut(chromium, gate):
 def test_renewed_offer_has_the_changed_material_and_its_shortcuts(chromium, gate):
     text, buttons = _chat(chromium, gate, "group-frame-chat-renewed-after-a-change")
     assert "a quay, east side" in text and buttons == 2
+
+
+def test_frame_after_continue_shows_the_final_check_and_its_two_buttons(chromium, gate):
+    text, buttons = _chat(chromium, gate, "group-frame-chat-after-continue")
+    assert "Is this final?" in text and "We're now at" not in text and buttons == 2
