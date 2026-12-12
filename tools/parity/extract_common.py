@@ -44,7 +44,7 @@ def phone_facts(dom: Mapping, doc: dict, resume_kinds: Mapping[str, str]) -> dic
 # Phone telemetry the client sends on its own clock (voice-level samples, "shown" acknowledgements,
 # rate-limited client log lines): how many arrive in a step, and whether one lands before or after a
 # step boundary, is timing, not behaviour. They are not recorded, so two runs of one build diff clean.
-TELEMETRY_TYPES = frozenset({"vad", "shown", "client_log"})
+TELEMETRY_TYPES = frozenset({"vad", "shown", "client_log", "gain_cal"})
 
 
 def map_events(frames: Sequence[Mapping], table: Mapping[str, str], doc: dict) -> list[dict]:
