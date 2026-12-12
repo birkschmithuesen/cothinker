@@ -56,3 +56,12 @@ the rows it may not reach yet: 145 workshop rows (phone 46, odesk 41, wall 23, t
 floor 8, feedback 6, room 1) and 28 production rows (group 17, monitor 6, ticker 5), generated once
 from the committed baselines and reviewed. Entries sitting only on allowlisted steps carry #402, the
 rest #384.
+
+## Test-port verdicts
+
+Pending maintainer decision (requested on #384): the third verdict `deferred` and the two
+not-applicable reasons added with it are not yet approved; ADR 0035 rule 7 and #384 know only
+`ported` and `not applicable`. The 50 modules once filed as "tests an internal mechanism with no
+visible state" were re-read against the original at 2da3bf02: 24 workshop modules assert something
+a surface shows and are now `deferred` (#402); 15 stay not-applicable. The 11 interview modules of
+that reason could not be re-read (their sources are not in this clone) and are unchanged.

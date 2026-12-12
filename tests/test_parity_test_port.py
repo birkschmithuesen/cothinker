@@ -123,3 +123,24 @@ def test_the_seven_absent_modules_are_not_applicable():
 def test_markdown_shows_deferred_entries_with_their_issue():
     md = test_port.render_md({"m": {"verdict": "deferred", "issue": "#402", "reason": "later"}})
     assert "| `m` | deferred | #402: later |" in md
+
+
+# Modules whose original test asserts something a participant or operator sees (wall content, phone
+# panels, Wi-Fi QR, speaker glow, floor markers, shown strings). They were once filed as
+# "tests an internal mechanism with no visible state"; that reason must not come back for them.
+VISIBLE_MODULES = (
+    "hub_mic_restart_graceful_shutdown hub_mic_restart_restore hub_prologue_seats_show_prologue hub_seats_file "
+    "hub_setting_check_replay hub_short_link hub_start_seat_mic hub_talk_share_waits_voiceprint own_role_stays "
+    "wall_themes_q8 wall_themes_step wall_wifi workshop_cue_back_interview workshop_hot_reload "
+    "workshop_hub_speaking_person workshop_label_filter_hub workshop_language workshop_probe_demo "
+    "workshop_strings_file workshop_wall workshop_wall_details workshop_wall_english_fixture "
+    "workshop_wall_persons workshop_wall_wifi").split()
+
+
+def test_modules_that_assert_something_visible_are_not_filed_as_internal():
+    from tools.parity import test_port
+    entries = test_port.load()
+    for name in VISIBLE_MODULES:
+        e = entries[name]
+        assert e["verdict"] != "not-applicable" or e["reason"] != "tests an internal mechanism with no visible state", name
+        assert e["verdict"] == "deferred" and e["issue"] == "#402", name
