@@ -9,7 +9,9 @@
 `items` holds published items `{id, kind, active, published_at, changed_at,
 payload}`; `contributions` holds each contribution's transcript and crew
 name. One connection per call (thread-safe without a pool), WAL so the feed
-can read while the release block writes. Never holds audio."""
+can read while the release block writes. Never holds audio. A database with a
+newer `user_version` is refused (`SchemaVersionError`); an older one (0, the
+version before stamping) is migrated by the idempotent schema script."""
 from __future__ import annotations
 
 import json
@@ -41,6 +43,10 @@ def _item(row: tuple) -> dict:
             "changed_at": changed_at, "payload": json.loads(payload)}
 
 
+class SchemaVersionError(RuntimeError):
+    """The database was written by a newer release; this one must not touch it."""
+
+
 class ResultsStore:
     def __init__(self, path: Path) -> None:
         self.path = Path(path)
@@ -56,8 +62,14 @@ class ResultsStore:
             # Every call makes sure the schema exists: the retention purge may
             # delete the file under a live store, and a fresh connection would
             # otherwise open a tableless database.
+            version = conn.execute("PRAGMA user_version").fetchone()[0]
+            if version > SCHEMA_VERSION:
+                raise SchemaVersionError(
+                    f"{self.path.name} has schema version {version}, newer than the {SCHEMA_VERSION} "
+                    "this release understands; upgrade the software instead of opening it")
             conn.executescript(_SCHEMA)
-            conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+            if version < SCHEMA_VERSION:     # 0: unversioned or purged; the tables are idempotent
+                conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
             with conn:
                 yield conn
         finally:
