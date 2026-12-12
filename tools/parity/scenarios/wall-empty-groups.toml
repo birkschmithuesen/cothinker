@@ -1,0 +1,49 @@
+schema = "cothinker-parity-scenario/1"
+id = "wall-empty-groups"
+title = "three tables, only the first answers, and the operator toggles of the room displays"
+domain = "workshop"
+tables = ["01", "02", "03"]
+surfaces = ["wall", "floor", "room"]
+
+[[steps]]
+id = "cue-3"
+do = "cue"
+cue = "3"
+expect = { wall = ["M-wall-empty-groups"], floor = ["M-floor-qr-gate-open"] }
+
+[[steps]]
+id = "answer-table-01"
+do = "say"
+table = "01"
+seat = 1
+line = "answer-short-1"
+
+[[steps]]
+id = "cue-8"
+do = "cue"
+cue = "8"
+expect = { wall = ["M-wall-no-empty-groups"] }
+
+[[steps]]
+id = "floor-blackout"
+do = "macro"
+name = "floor-blackout"
+expect = { floor = ["M-floor-blackout"] }
+
+[[steps]]
+id = "floor-testgrid"
+do = "macro"
+name = "floor-testgrid"
+expect = { floor = ["M-floor-testgrid"] }
+
+[[steps]]
+id = "floor-feedback-circle"
+do = "macro"
+name = "floor-feedback-circle"
+expect = { floor = ["M-floor-feedback-circle"] }
+
+[[steps]]
+id = "room-projection"
+do = "macro"
+name = "room-projection"
+expect = { room = ["M-room-projection"] }

@@ -84,3 +84,13 @@ def test_the_loop_without_a_date_never_purges(tmp_path):
     fill(tmp_path)
     run_loop(tmp_path, [date(2099, 1, 1)], delete_after=None)
     assert (tmp_path / "results.sqlite3").exists()
+
+
+def test_a_live_store_survives_a_purge_of_its_data_dir(tmp_path):
+    from shared.results_store import ResultsStore
+    store = ResultsStore(tmp_path / "results.sqlite3")
+    store.publish({"id": "quote-1", "kind": "quote", "active": True, "published_at": 1,
+                   "changed_at": 1, "payload": {"quote": "Q"}})
+    purge(tmp_path)
+    assert store.items() == []
+    assert store.get("quote-1") is None

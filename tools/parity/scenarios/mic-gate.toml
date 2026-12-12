@@ -1,0 +1,51 @@
+schema = "cothinker-parity-scenario/1"
+id = "mic-gate"
+title = "four seats join with four microphone outcomes and the desk forces the start"
+domain = "workshop"
+tables = ["01"]
+browser_seats = { "01" = [1, 2, 3, 4] }
+surfaces = ["phone", "odesk"]
+
+[[steps]]
+id = "join-allowed"
+do = "join"
+table = "01"
+seat = 1
+mic = "allowed"
+expect = { phone = ["M-phone-login-mic-allowed"] }
+
+[[steps]]
+id = "join-blocked"
+do = "join"
+table = "01"
+seat = 2
+mic = "blocked"
+expect = { phone = ["M-phone-login-mic-blocked"], odesk = ["M-odesk-mic-gate-blocked", "M-odesk-ring-mic-missing", "M-odesk-force-start"] }
+
+[[steps]]
+id = "join-busy"
+do = "join"
+table = "01"
+seat = 3
+mic = "busy"
+expect = { phone = ["M-phone-login-mic-busy"] }
+
+[[steps]]
+id = "join-hang"
+do = "join"
+table = "01"
+seat = 4
+mic = "hang"
+expect = { phone = ["M-phone-login-mic-pending"] }
+
+[[steps]]
+id = "force-start"
+do = "desk"
+action = "force_start"
+expect = { odesk = ["M-odesk-mic-gate-override", "M-odesk-tile-red", "M-odesk-alert-mic-speaking-red"] }
+
+[[steps]]
+id = "wait-amber"
+do = "wait"
+until = "mic-amber"
+expect = { odesk = ["M-odesk-alert-mic-missing-amber", "M-odesk-tile-amber"] }

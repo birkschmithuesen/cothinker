@@ -1,0 +1,195 @@
+# surfaces/inscribe_production/surface.toml
+# The surface manifest (ADR 0035 rules 1-2). `[views.<view>]` is one view of this surface in the
+# parity vocabulary: `states` are its declared visible states (the parity matrix rows), each with
+# the condition that triggers it; `[views.<view>.facts.*]` are the facts the states are written in.
+# The design gate's render list stays in states.toml. Rows hold ids, identifiers from the original's
+# code, counts and conditions only -- never text of the original content.
+schema = "cothinker-surface/1"
+name = "inscribe_production"
+
+[views.group]
+title = "InScribe Production group page"
+origin = "interview"
+port = "surfaces/inscribe_production (/g/{token}/)"
+
+states = [
+  { id = "M-group-phase-pre", state = "before the first phase", when = { "group.phase" = "pre" }, trigger = "group created, no phase started", evidence = ["original:interview_theater/web_vereint.py:2649-2652"], pinned_by = ["interview:roadmap"] },
+  { id = "M-group-phase-1", state = "phase 1", when = { "group.phase" = "1" }, trigger = "phase 1 active", evidence = ["original:interview_theater/web_vereint.py:2649-2652"], pinned_by = ["interview:roadmap"] },
+  { id = "M-group-phase-2", state = "phase 2", when = { "group.phase" = "2" }, trigger = "phase 2 active", evidence = ["original:interview_theater/web_vereint.py:2649-2652"], pinned_by = ["interview:roadmap"] },
+  { id = "M-group-phase-3", state = "phase 3", when = { "group.phase" = "3" }, trigger = "phase 3 active", evidence = ["original:interview_theater/web_vereint.py:2649-2652"], pinned_by = ["interview:roadmap"] },
+  { id = "M-group-phase-4", state = "phase 4", when = { "group.phase" = "4" }, trigger = "phase 4 active", evidence = ["original:interview_theater/web_vereint.py:2649-2652"], pinned_by = ["interview:roadmap"] },
+  { id = "M-group-phase-5", state = "phase 5", when = { "group.phase" = "5" }, trigger = "phase 5 active", evidence = ["original:interview_theater/web_vereint.py:2649-2652"], pinned_by = ["interview:roadmap"] },
+  { id = "M-group-phase-6", state = "phase 6", when = { "group.phase" = "6" }, trigger = "phase 6 active", evidence = ["original:interview_theater/web_vereint.py:2649-2652"], pinned_by = ["interview:roadmap"] },
+  { id = "M-group-phase-7", state = "phase 7", when = { "group.phase" = "7" }, trigger = "phase 7 active", evidence = ["original:interview_theater/web_vereint.py:2649-2652"], pinned_by = ["interview:roadmap"] },
+  { id = "M-group-phase-post", state = "after the last phase", when = { "group.phase" = "post" }, trigger = "all phases done", evidence = ["original:interview_theater/web_vereint.py:2649-2652"], pinned_by = ["interview:roadmap"] },
+  { id = "M-group-tab-cothinker-visible", state = "CoThinker tab visible", when = { "group.tab_cothinker" = true }, trigger = "discussion active or cards in the CoThinker", evidence = ["original:interview_theater/web_vereint.py:2649-2652"], pinned_by = ["interview:web_vereint_cothinker_status"] },
+  { id = "M-group-tab-cothinker-hidden", state = "CoThinker tab hidden", when = { "group.tab_cothinker" = false }, trigger = "no discussion and no cards", evidence = ["original:interview_theater/web_vereint.py:2649-2652"], pinned_by = ["interview:web_vereint_cothinker_status"] },
+  { id = "M-group-tab-chat", state = "chat tab", when = { "group.tab" = "chat" }, trigger = "default tab", evidence = ["original:interview_theater/web_vereint.py:2609"], pinned_by = ["interview:web_vereint"] },
+  { id = "M-group-tab-workbench", state = "workbench tab", when = { "group.tab" = "stand" }, trigger = "workbench tab chosen", evidence = ["original:interview_theater/web.py:4119"], pinned_by = ["interview:werkbank_vereint"] },
+  { id = "M-group-tab-script", state = "script tab", when = { "group.tab" = "textbuch" }, trigger = "script tab chosen", evidence = ["original:interview_theater/web.py:5391"], pinned_by = ["interview:web_textbuch"] },
+  { id = "M-group-tab-cothinker", state = "CoThinker tab", when = { "group.tab" = "buehne" }, trigger = "CoThinker tab chosen", evidence = ["original:interview_theater/web.py:3654"], pinned_by = ["interview:buehne_nav_js"] },
+  { id = "M-group-no-chat", state = "no chat", when = { "group.chat" = false }, trigger = "no chat for the group", evidence = ["original:interview_theater/web_vereint.py:2635"], pinned_by = ["interview:web_vereint"] },
+  { id = "M-group-workbench-editable", state = "workbench editable", when = { "group.workbench_editable" = true }, trigger = "the phase allows editing", evidence = ["original:interview_theater/web_vereint.py:2631"], pinned_by = ["interview:werkbank_schalter"] },
+  { id = "M-group-workbench-readonly", state = "workbench read-only", when = { "group.workbench_editable" = false }, trigger = "the phase forbids editing", evidence = ["original:interview_theater/web_vereint.py:2631"], pinned_by = ["interview:werkbank_schalter"] },
+  { id = "M-group-workbench-terms", state = "workbench: terms", when = { "group.workbench_content" = "terms" }, trigger = "phase number selects terms", evidence = ["original:interview_theater/web.py:3961"], pinned_by = ["interview:begriffsboard_web"] },
+  { id = "M-group-workbench-questions", state = "workbench: questions", when = { "group.workbench_content" = "questions" }, trigger = "phase number selects questions", evidence = ["original:interview_theater/web.py:3973"], pinned_by = ["interview:fragen_sortieren"] },
+  { id = "M-group-workbench-interviews", state = "workbench: interviews", when = { "group.workbench_content" = "interviews" }, trigger = "phase number selects interviews", evidence = ["original:interview_theater/web.py:3980"], pinned_by = ["interview:werkbank_web"] },
+  { id = "M-group-workbench-frame", state = "workbench: frame", when = { "group.workbench_content" = "frame" }, trigger = "phase number selects the frame", evidence = ["original:interview_theater/web.py:3986"], pinned_by = ["interview:werkbank_web"] },
+  { id = "M-group-interview-mode", state = "interview mode", when = { "group.interview_mode" = true }, trigger = "interview mode switched on", evidence = ["original:interview_theater/web_daten.py:2435"], pinned_by = ["interview:web_vereint_strom_js"] },
+  { id = "M-group-interview-button", state = "interview button offered", when = { "group.interview_button" = true }, trigger = "interview possible in this phase", evidence = ["original:interview_theater/web_daten.py:2448"], pinned_by = ["interview:web_vereint"] },
+  { id = "M-group-discussion-button", state = "discussion button offered", when = { "group.discussion_button" = true }, trigger = "discussion possible", evidence = ["original:interview_theater/web_daten.py:2467"], pinned_by = ["interview:web_vereint"] },
+]
+
+[views.group.facts."group.phase"]
+type = "enum"
+values = ["pre", "1", "2", "3", "4", "5", "6", "7", "post"]
+says = "working phase of the group"
+evidence = ["original:interview_theater/web_vereint.py:2649-2652"]
+
+[views.group.facts."group.tab"]
+type = "enum"
+values = ["chat", "stand", "textbuch", "buehne"]
+says = "active tab (chat, workbench, script, CoThinker)"
+evidence = ["original:interview_theater/web_vereint.py:2609"]
+
+[views.group.facts."group.tab_cothinker"]
+type = "bool"
+says = "CoThinker tab visible (discussion active or cards in the CoThinker)"
+evidence = ["original:interview_theater/web_vereint.py:2649-2652"]
+
+[views.group.facts."group.chat"]
+type = "bool"
+says = "chat present"
+evidence = ["original:interview_theater/web_vereint.py:2635"]
+
+[views.group.facts."group.workbench_editable"]
+type = "bool"
+says = "workbench editable"
+evidence = ["original:interview_theater/web_vereint.py:2631"]
+
+[views.group.facts."group.workbench_content"]
+type = "enum"
+values = ["none", "terms", "questions", "interviews", "frame"]
+says = "workbench content branch by phase number"
+evidence = ["original:interview_theater/web.py:3961", "original:interview_theater/web.py:3973", "original:interview_theater/web.py:3980", "original:interview_theater/web.py:3986"]
+
+[views.group.facts."group.workbench_phase"]
+type = "enum"
+values = ["open", "active", "done"]
+says = "workbench phase marker"
+evidence = ["original:interview_theater/web.py:4137-4139"]
+
+[views.group.facts."group.interview_mode"]
+type = "bool"
+says = "interview mode on (since a timestamp)"
+evidence = ["original:interview_theater/web_daten.py:2435", "original:interview_theater/web_daten.py:2444"]
+
+[views.group.facts."group.interview_button"]
+type = "bool"
+says = "interview button shown in the chat footer"
+evidence = ["original:interview_theater/web_daten.py:2448"]
+
+[views.group.facts."group.discussion_button"]
+type = "bool"
+says = "discussion button shown in the chat footer"
+evidence = ["original:interview_theater/web_daten.py:2467"]
+
+[views.group.facts."group.stepper"]
+type = "count"
+says = "phase stepper segments"
+evidence = ["original:interview_theater/web_vereint.py:2633"]
+
+[views.monitor]
+title = "InScribe Production operator monitor"
+origin = "interview"
+port = "surfaces/inscribe_production/dashboard.py (/dashboard/{token})"
+
+states = [
+  { id = "M-monitor-groups", state = "group cards", when = { "monitor.groups" = ">=1" }, trigger = "groups exist", evidence = ["original:interview_theater/web.py:2379"], pinned_by = ["interview:web_dashboard_gestalt"] },
+  { id = "M-monitor-no-groups", state = "no group cards", when = { "monitor.groups" = "==0" }, trigger = "no group", evidence = ["original:interview_theater/web.py:2379"], pinned_by = ["interview:web_dashboard_gestalt"] },
+  { id = "M-monitor-interview-badge", state = "interview badge", when = { "monitor.interview_badge" = ">=1" }, trigger = "a group is in interview mode", evidence = ["original:interview_theater/web.py:2413"], pinned_by = ["interview:dashboard_interviews_voll"] },
+  { id = "M-monitor-attention", state = "attention marker", when = { "monitor.attention" = ">=1" }, trigger = "a group needs attention", evidence = ["original:interview_theater/web.py:2790"], pinned_by = ["interview:web_dashboard_fragen"] },
+  { id = "M-monitor-log-collapsed", state = "log collapsed", when = { "monitor.log_collapsed" = true }, trigger = "profile collapses the log", evidence = ["original:interview_theater/web.py:2398"], pinned_by = ["interview:web_dashboard_gestalt"] },
+  { id = "M-monitor-translated", state = "translated", when = { "monitor.translated" = true }, trigger = "profile translates to English", evidence = ["original:interview_theater/web.py:2405"], pinned_by = ["interview:web_dashboard_uebersetzung"] },
+  { id = "M-monitor-progress-post", state = "progress after the last phase", when = { "monitor.progress" = "post" }, trigger = "group finished", evidence = ["original:interview_theater/web.py:2768"], pinned_by = ["interview:web_dashboard_gestalt"] },
+]
+
+[views.monitor.facts."monitor.groups"]
+type = "count"
+says = "group cards on the monitor"
+evidence = ["original:interview_theater/web.py:2379"]
+
+[views.monitor.facts."monitor.progress"]
+type = "enum"
+values = ["pre", "1", "2", "3", "4", "5", "6", "7", "post"]
+says = "progress marker of the first group card"
+evidence = ["original:interview_theater/web.py:2487", "original:interview_theater/web.py:2768"]
+
+[views.monitor.facts."monitor.interview_badge"]
+type = "count"
+says = "group cards showing the interview badge"
+evidence = ["original:interview_theater/web.py:2413"]
+
+[views.monitor.facts."monitor.attention"]
+type = "count"
+says = "group cards showing an attention marker"
+evidence = ["original:interview_theater/web.py:2790"]
+
+[views.monitor.facts."monitor.log_collapsed"]
+type = "bool"
+says = "log collapsed by profile switch"
+evidence = ["original:interview_theater/web.py:2398"]
+
+[views.monitor.facts."monitor.designed"]
+type = "bool"
+says = "designed look by profile switch"
+evidence = ["original:interview_theater/web.py:2401"]
+
+[views.monitor.facts."monitor.translated"]
+type = "bool"
+says = "English translation by profile switch"
+evidence = ["original:interview_theater/web.py:2405"]
+
+[views.ticker]
+title = "InScribe Production operator ticker"
+origin = "interview"
+port = "surfaces/inscribe_production/dashboard.py (/dashboard/{token}/ticker)"
+
+states = [
+  { id = "M-ticker-empty", state = "no entries", when = { "ticker.entries" = "==0" }, trigger = "ticker file empty or not configured", evidence = ["original:interview_theater/web.py:2723", "original:interview_theater/web.py:2735"], pinned_by = ["interview:web_ticker"] },
+  { id = "M-ticker-newest", state = "newest entry marked", when = { "ticker.entries" = ">=1", "ticker.newest" = true }, trigger = "entries exist; the first is the newest", evidence = ["original:interview_theater/web.py:2746"], pinned_by = ["interview:web_ticker"] },
+  { id = "M-ticker-aged", state = "entries with age", when = { "ticker.aged" = ">=1" }, trigger = "entries older than the age threshold", evidence = ["original:interview_theater/web.py:2591"], pinned_by = ["interview:web_ticker"] },
+  { id = "M-ticker-status-running", state = "status running", when = { "ticker.status" = "running" }, trigger = "ticker source running", evidence = ["original:interview_theater/web.py:2627"], pinned_by = ["interview:ticker_status_lauf"] },
+  { id = "M-ticker-status-stopped", state = "status stopped", when = { "ticker.status" = "stopped" }, trigger = "ticker source stopped", evidence = ["original:interview_theater/web.py:2627"], pinned_by = ["interview:ticker_status_lauf"] },
+]
+
+[views.ticker.facts."ticker.entries"]
+type = "count"
+says = "ticker entries"
+evidence = ["original:interview_theater/web.py:2550"]
+
+[views.ticker.facts."ticker.newest"]
+type = "bool"
+says = "first entry marked newest"
+evidence = ["original:interview_theater/web.py:2746"]
+
+[views.ticker.facts."ticker.aged"]
+type = "count"
+says = "entries shown with an age"
+evidence = ["original:interview_theater/web.py:2591", "original:interview_theater/web.py:2599"]
+
+[views.ticker.facts."ticker.status"]
+type = "enum"
+values = ["none", "running", "stopped"]
+says = "ticker status line"
+evidence = ["original:interview_theater/web.py:2627"]
+
+# --- variants (ADR 0035 rule 2) --------------------------------------------------------------
+# Whether a group switches its interview mode on in the interview phase.
+
+[variants.interview]
+says = "the group's interview mode in the interview phase"
+values = ["off", "on"]
+
+[variants.interview.on.on]
+steps = [{ at = "interviews", do = "macro", name = "interview-on" }]

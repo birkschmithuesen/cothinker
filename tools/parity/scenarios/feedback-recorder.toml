@@ -1,0 +1,40 @@
+schema = "cothinker-parity-scenario/1"
+id = "feedback-recorder"
+title = "the feedback recorder goes through idle, recording, saving and the failure states"
+domain = "workshop"
+tables = ["01"]
+browser_seats = { "01" = [1] }
+surfaces = ["phone", "feedback"]
+
+[[steps]]
+id = "cue-8"
+do = "cue"
+cue = "8"
+expect = { feedback = ["M-feedback-idle", "M-feedback-404"] }
+
+[[steps]]
+id = "mic-allowed"
+do = "join"
+table = "01"
+seat = 1
+mic = "allowed"
+
+[[steps]]
+id = "record"
+do = "macro"
+name = "feedback-record"
+expect = { feedback = ["M-feedback-recording", "M-feedback-uploading", "M-feedback-saved"] }
+
+[[steps]]
+id = "mic-blocked"
+do = "mic"
+table = "01"
+seat = 1
+state = "blocked"
+expect = { feedback = ["M-feedback-denied", "M-feedback-unsupported"] }
+
+[[steps]]
+id = "upload-fail"
+do = "macro"
+name = "feedback-upload-fail"
+expect = { feedback = ["M-feedback-failed"] }

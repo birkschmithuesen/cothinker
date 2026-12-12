@@ -56,11 +56,22 @@ def describe(spec: ToolSpec) -> dict:
     }
 
 
-def _bearer_token(request: Request) -> str | None:
-    header = request.headers.get(TOKEN_HEADER)
-    if not header or not header.startswith("Bearer "):
+def bearer_token(header: str | None) -> str | None:
+    """The token of a `Bearer <token>` header, or None for any other header.
+
+    The scheme name is case-insensitive (RFC 7235 §2.1, RFC 6750); the token
+    that follows is opaque and stays exact. Comparing it is the caller's job,
+    in constant time."""
+    if not header:
         return None
-    return header[len("Bearer "):]
+    scheme, sep, token = header.partition(" ")
+    if not sep or scheme.lower() != "bearer":
+        return None
+    return token
+
+
+def _bearer_token(request: Request) -> str | None:
+    return bearer_token(request.headers.get(TOKEN_HEADER))
 
 
 def _resolve(registry: ScopeRegistry, scope: str, request: Request) -> object:

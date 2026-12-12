@@ -93,3 +93,35 @@ def test_the_counter_file_holds_no_audio_only_numbers(tmp_path):
     quota(tmp_path).add(3.0)
     data = json.loads((tmp_path / "quota.json").read_text())
     assert data == {"version": 1, "used_s": 3.0, "warned": False, "exhausted": False}
+
+
+def test_a_garbage_counter_file_does_not_crash_and_counts_as_used_up(tmp_path):
+    (tmp_path / "quota.json").write_text("{not json", encoding="utf-8")
+    q = quota(tmp_path)
+    assert q.may_start() is False
+
+
+def test_an_empty_counter_file_does_not_crash_and_counts_as_used_up(tmp_path):
+    (tmp_path / "quota.json").write_text("", encoding="utf-8")
+    q = quota(tmp_path)
+    assert q.may_start() is False
+
+
+def test_a_corrupt_counter_file_falls_back_to_the_last_good_value(tmp_path):
+    q = quota(tmp_path)
+    q.add(10.0)
+    q.add(5.0)
+    (tmp_path / "quota.json").write_text('{"used_s": 1', encoding="utf-8")   # truncated
+    again = quota(tmp_path)
+    assert again.used_s == 10.0 and again.may_start() is True
+
+
+def test_a_corrupt_counter_file_never_overwrites_the_last_good_backup(tmp_path):
+    q = quota(tmp_path)
+    q.add(10.0)
+    q.add(5.0)                      # quota.json holds 15, the .bak holds 10
+    good = json.loads((tmp_path / "quota.json.bak").read_text(encoding="utf-8"))
+    (tmp_path / "quota.json").write_text('{"used_s": 1', encoding="utf-8")   # truncated
+    q.add(1.0)                      # the writer sees a corrupt file and must not copy it
+    backup = json.loads((tmp_path / "quota.json.bak").read_text(encoding="utf-8"))
+    assert backup == good and backup["used_s"] == 10.0

@@ -1,0 +1,274 @@
+schema = "cothinker-parity-scenario/1"
+id = "full-day-five"
+title = "five people at table 01 and a second table over the wire walk through all twelve cues"
+domain = "workshop"
+tables = ["01", "02"]
+browser_seats = { "01" = [1, 2, 3, 4, 5] }
+surfaces = ["phone", "tdesk", "tdesk:views", "odesk", "wall", "floor", "room"]
+
+[[steps]]
+id = "cue-0"
+do = "cue"
+cue = "0"
+expect = { wall = ["M-wall-hint-arrive", "M-wall-transition-welcome", "M-wall-room-mode-transition", "M-wall-steps-band"], phone = ["M-phone-scene-waiting"], room = ["M-room-fit"], odesk = ["M-odesk-status-no-seats", "M-odesk-room-chip-idle"] }
+
+[[steps]]
+id = "p1-join"
+do = "join"
+table = "01"
+seat = 1
+mic = "allowed"
+expect = { phone = ["M-phone-login-mic-pending", "M-phone-mic-granted"], odesk = ["M-odesk-tile-idle"] }
+
+[[steps]]
+id = "p2-join"
+do = "join"
+table = "01"
+seat = 2
+mic = "allowed"
+
+[[steps]]
+id = "p3-join"
+do = "join"
+table = "01"
+seat = 3
+mic = "allowed"
+
+[[steps]]
+id = "p4-join"
+do = "join"
+table = "01"
+seat = 4
+mic = "allowed"
+
+[[steps]]
+id = "p5-join"
+do = "join"
+table = "01"
+seat = 5
+mic = "allowed"
+expect = { odesk = ["M-odesk-mic-gate-ok", "M-odesk-ring-all-mic-ok"], phone = ["M-phone-mic-status-not-yet"] }
+
+[[steps]]
+id = "t2-p1-join"
+do = "join"
+table = "02"
+seat = 1
+mic = "allowed"
+
+[[steps]]
+id = "t2-p2-join"
+do = "join"
+table = "02"
+seat = 2
+mic = "allowed"
+
+[[steps]]
+id = "t2-p3-join"
+do = "join"
+table = "02"
+seat = 3
+mic = "allowed"
+
+[[steps]]
+id = "t2-p4-join"
+do = "join"
+table = "02"
+seat = 4
+mic = "allowed"
+
+[[steps]]
+id = "t2-p5-join"
+do = "join"
+table = "02"
+seat = 5
+mic = "allowed"
+
+[[steps]]
+id = "cue-0b"
+do = "cue"
+cue = "0b"
+expect = { wall = ["M-wall-hint-login", "M-wall-empty", "M-wall-legend"], floor = ["M-floor-grid-faded"], tdesk = ["M-tdesk-layout-seats", "M-tdesk-size-big"] }
+
+[[steps]]
+id = "cue-1"
+do = "cue"
+cue = "1"
+expect = { wall = ["M-wall-hint-role-finding"], phone = ["M-phone-panel-role-finding"] }
+
+[[steps]]
+id = "cue-1b"
+do = "cue"
+cue = "1b"
+expect = { odesk = ["M-odesk-status-vorstellen"], phone = ["M-phone-panel-vorstellen", "M-phone-panel-combined"], tdesk = ["M-tdesk-phase-bar-auto"] }
+
+[[steps]]
+id = "intro-1"
+do = "say"
+table = "01"
+seat = 1
+line = "intro-short-1"
+
+[[steps]]
+id = "intro-2"
+do = "say"
+table = "01"
+seat = 2
+line = "intro-short-2"
+
+[[steps]]
+id = "intro-3"
+do = "say"
+table = "01"
+seat = 3
+line = "intro-short-3"
+
+[[steps]]
+id = "intro-4"
+do = "say"
+table = "01"
+seat = 4
+line = "intro-short-4"
+
+[[steps]]
+id = "intro-5"
+do = "say"
+table = "01"
+seat = 5
+line = "intro-short-5"
+expect = { floor = ["M-floor-table-complete"] }
+
+[[steps]]
+id = "cue-2"
+do = "cue"
+cue = "2"
+expect = { wall = ["M-wall-transition-time-travel"] }
+
+[[steps]]
+id = "cue-3"
+do = "cue"
+cue = "3"
+expect = { wall = ["M-wall-hint-interview", "M-wall-room-mode-work"], odesk = ["M-odesk-status-interview", "M-odesk-q0-ready", "M-odesk-qr-gate-open"], phone = ["M-phone-panel-interview-mic", "M-phone-panel-interview-questions", "M-phone-panel-timer", "M-phone-panel-now", "M-phone-turn-listening", "M-phone-control-locked", "M-phone-mic-button-disabled"], floor = ["M-floor-no-seat-qr"] }
+
+[[steps]]
+id = "pick"
+do = "tap"
+table = "01"
+seat = 2
+control = "pick"
+expect = { phone = ["M-phone-panel-pick"] }
+
+[[steps]]
+id = "start"
+do = "tap"
+table = "01"
+seat = 1
+control = "start"
+expect = { phone = ["M-phone-mic-button-start", "M-phone-turn-detected", "M-phone-control-unlocked"], tdesk = ["M-tdesk-pending", "M-tdesk-stt-live"], odesk = ["M-odesk-next-due", "M-odesk-room-chip-held"] }
+
+[[steps]]
+id = "answer-1"
+do = "say"
+table = "01"
+seat = 1
+line = "answer-short-1"
+expect = { phone = ["M-phone-turn-answering", "M-phone-mic-status-recording", "M-phone-mic-button-done"], odesk = ["M-odesk-room-chip-live", "M-odesk-tile-ok"] }
+
+[[steps]]
+id = "done"
+do = "tap"
+table = "01"
+seat = 1
+control = "done"
+expect = { phone = ["M-phone-mic-status-paused"], odesk = ["M-odesk-go-due"] }
+
+[[steps]]
+id = "answer-2"
+do = "say"
+table = "01"
+seat = 2
+line = "answer-short-2"
+
+[[steps]]
+id = "answer-3"
+do = "say"
+table = "01"
+seat = 3
+line = "answer-short-3"
+
+[[steps]]
+id = "answer-4"
+do = "say"
+table = "01"
+seat = 4
+line = "answer-short-4"
+
+[[steps]]
+id = "answer-5"
+do = "say"
+table = "01"
+seat = 5
+line = "answer-short-5"
+
+[[steps]]
+id = "cue-4"
+do = "cue"
+cue = "4"
+expect = { wall = ["M-wall-transition-envision"] }
+
+[[steps]]
+id = "cue-5"
+do = "cue"
+cue = "5"
+expect = { wall = ["M-wall-hint-sort", "M-wall-terms"], odesk = ["M-odesk-status-sort"], phone = ["M-phone-panel-mic", "M-phone-panel-setting-check", "M-phone-panel-all", "M-phone-mic-button-speak"], tdesk = ["M-tdesk-layout-views", "M-tdesk-size-phone", "M-tdesk-solo", "M-tdesk-demo"] }
+
+[[steps]]
+id = "discussion-1"
+do = "say"
+table = "01"
+seat = 1
+line = "discussion-1"
+
+[[steps]]
+id = "discussion-2"
+do = "say"
+table = "01"
+seat = 2
+line = "discussion-2"
+
+[[steps]]
+id = "cue-6"
+do = "cue"
+cue = "6"
+expect = { wall = ["M-wall-hint-prologue", "M-wall-posters"], odesk = ["M-odesk-status-prologue", "M-odesk-prologue-writing"], phone = ["M-phone-panel-prologue", "M-phone-panel-prologue-timer"] }
+
+[[steps]]
+id = "wait-prologue"
+do = "wait"
+seconds = 30
+expect = { odesk = ["M-odesk-prologue-done", "M-odesk-prologue-poster", "M-odesk-alert-prologue-late"], phone = ["M-phone-scene-ready", "M-phone-scene-late"], tdesk = ["M-tdesk-timer-over"] }
+
+[[steps]]
+id = "cue-7"
+do = "cue"
+cue = "7"
+expect = { wall = ["M-wall-transition-feedback"], phone = ["M-phone-scene-failed", "M-phone-mic-status-off"] }
+
+[[steps]]
+id = "cue-8"
+do = "cue"
+cue = "8"
+expect = { wall = ["M-wall-hint-feedback", "M-wall-feedback"], odesk = ["M-odesk-status-feedback"], phone = ["M-phone-feedback-live", "M-phone-feedback-audio"] }
+
+[[steps]]
+id = "feedback-1"
+do = "say"
+table = "01"
+seat = 1
+line = "feedback-1"
+
+[[steps]]
+id = "cue-9"
+do = "cue"
+cue = "9"
+expect = { wall = ["M-wall-goodbye"], phone = ["M-phone-goodbye", "M-phone-room-mode"] }

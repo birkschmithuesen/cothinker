@@ -1,6 +1,7 @@
-"""The parity state matrix: load the head file plus its per-surface files, and validate.
+"""The parity state matrix: load the head file plus the surface manifests, and validate.
 
-`load` merges `docs/parity/state-matrix.toml` and the files it includes into one dict:
+`load` merges `docs/parity/state-matrix.toml` and the `[views.*]` of the surface manifests it
+lists (`surfaces/<name>/surface.toml`, ADR 0035 rule 1) into one dict:
 {schema, origins, surfaces, events, facts: {name: {..., surface}}, rows: [{..., surface}],
 modules: set of original test module names}. `validate` returns the ids of the failed
 rules; an empty set means valid (design section 4.5)."""
@@ -11,6 +12,7 @@ import tomllib
 from pathlib import Path
 
 SCHEMA = "cothinker-parity-matrix/1"
+MANIFEST_SCHEMA = "cothinker-surface/1"
 SURFACES = ("phone", "tdesk", "odesk", "wall", "floor", "room", "results", "feedback",
             "group", "monitor", "ticker")
 FACT_TYPES = ("enum", "bool", "count", "text")
@@ -39,20 +41,29 @@ def read_modules(path: Path = MODULES) -> set[str]:
     return names
 
 
+def manifest_paths(head: Path = DEFAULT_HEAD) -> list[Path]:
+    """The surface manifests the head lists, in order (ADR 0035 rule 1)."""
+    head = Path(head)
+    doc = tomllib.loads(head.read_text(encoding="utf-8"))
+    return [(head.parent / rel).resolve() for rel in doc.get("manifests", [])]
+
+
 def load(head: Path = DEFAULT_HEAD) -> dict:
     head = Path(head)
     doc = tomllib.loads(head.read_text(encoding="utf-8"))
+    surfaces: dict[str, dict] = {}
     facts: dict[str, dict] = {}
     rows: list[dict] = []
-    for rel in doc.get("include", []):
-        part = tomllib.loads((head.parent / rel).read_text(encoding="utf-8"))
-        surface = part.get("surface")
-        for name, fact in part.get("facts", {}).items():
-            facts[name] = {"surface": surface, **fact}
-        for row in part.get("rows", []):
-            rows.append({"surface": surface, **row})
+    for path in manifest_paths(head):
+        man = tomllib.loads(path.read_text(encoding="utf-8"))
+        for view, spec in man.get("views", {}).items():
+            surfaces[view] = {k: v for k, v in spec.items() if k not in ("facts", "states")}
+            for name, fact in spec.get("facts", {}).items():
+                facts[name] = {"surface": view, **fact}
+            for row in spec.get("states", []):
+                rows.append({"surface": view, **row})
     return {"schema": doc.get("schema"), "origins": doc.get("origins", {}),
-            "surfaces": doc.get("surfaces", {}), "events": doc.get("events", {}),
+            "surfaces": surfaces, "events": doc.get("events", {}),
             "facts": facts, "rows": rows, "modules": read_modules(head.parent / MODULES.name)}
 
 

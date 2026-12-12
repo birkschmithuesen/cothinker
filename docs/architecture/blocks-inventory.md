@@ -493,6 +493,7 @@ surfaces/guest_view/landing.py                                                  
 surfaces/guest_view/pages.py                                                     surface:guest-view
 surfaces/guest_view/room_source.py                                               surface:guest-view
 surfaces/guest_view/strings.py                                                   surface:guest-view
+surfaces/guest_view/reference/render_references.py                                    surface:guest-view
 surfaces/feedback_recorder/__init__.py                                           surface:feedback-recorder
 surfaces/feedback_recorder/__main__.py                                           surface:feedback-recorder
 surfaces/feedback_recorder/app.py                                                surface:feedback-recorder

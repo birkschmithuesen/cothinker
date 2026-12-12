@@ -120,3 +120,29 @@ def test_the_frame_chat_after_continue_shows_the_final_check_with_both_buttons(t
             messages = json.loads(response.read())["nachrichten"]
         assert messages[-1]["text"].startswith("Is this final?")
         assert [d for _, d in messages[-1]["knoepfe"]] == ["confirm:5", "revise:5"]
+
+class _RecordingPage:
+    """A page that records the order of evaluate() and screenshot() calls."""
+
+    def __init__(self):
+        self.calls = []
+
+    def evaluate(self, script, arg=None):
+        self.calls.append(("evaluate", script, arg))
+
+    def screenshot(self, path):
+        self.calls.append(("screenshot", path))
+
+
+def test_capture_freezes_animations_at_one_fixed_phase_before_the_screenshot(tmp_path):
+    page = _RecordingPage()
+    design_gate.capture(page, tmp_path / "x.png")
+    assert [c[0] for c in page.calls] == ["evaluate", "screenshot"]
+    _, script, arg = page.calls[0]
+    assert "getAnimations" in script and "pause" in script and "currentTime" in script
+    assert arg == design_gate.FREEZE_AT_MS
+
+
+def test_every_screenshot_of_the_gate_goes_through_capture():
+    import inspect
+    assert inspect.getsource(design_gate).count(".screenshot(") == 1  # only inside capture()

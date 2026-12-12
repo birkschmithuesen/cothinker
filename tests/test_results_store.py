@@ -104,3 +104,29 @@ def test_republishing_replaces_the_payload(tmp_path):
     changed["payload"] = {"quote": "A new wording.", "crew": "Blue Herons"}
     again = store.publish(changed)
     assert (again["payload"], again["changed_at"]) == (changed["payload"], 9000)
+
+
+def test_a_newer_schema_version_is_refused_with_a_clear_error(tmp_path):
+    import pytest
+    from shared.results_store import SCHEMA_VERSION
+    path = tmp_path / "results.sqlite3"
+    conn = sqlite3.connect(path)
+    conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION + 1}")
+    conn.close()
+    with pytest.raises(RuntimeError, match="newer"):
+        ResultsStore(path)
+
+
+def test_an_unversioned_older_database_is_migrated_and_keeps_its_items(tmp_path):
+    from shared.results_store import SCHEMA_VERSION
+    path = tmp_path / "results.sqlite3"
+    ResultsStore(path).publish({"id": "quote-1", "kind": "quote", "active": True, "published_at": 1,
+                                "changed_at": 1, "payload": {"quote": "Q"}})
+    conn = sqlite3.connect(path)
+    conn.execute("PRAGMA user_version = 0")
+    conn.close()
+    store = ResultsStore(path)
+    assert store.get("quote-1") is not None
+    conn = sqlite3.connect(path)
+    assert conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
+    conn.close()

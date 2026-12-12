@@ -1,0 +1,197 @@
+[[reference]]
+id = "guest-view-landing-phone"
+state = "landing"
+device = "mobile"
+reference = "surfaces/guest_view/reference/landing__phone.png"
+design_source_commit = "b477ea40"
+masks = []
+note = "390x844 @2x, full page, dark default look, example fixture; signed off on issue #84"
+
+[[reference]]
+id = "guest-view-landing-desktop"
+state = "landing"
+device = "laptop"
+reference = "surfaces/guest_view/reference/landing__desktop.png"
+design_source_commit = "b477ea40"
+masks = []
+note = "1440x900 @1x, full page, dark default look, example fixture; signed off on issue #84"
+
+[[reference]]
+id = "guest-view-overview-empty-phone"
+state = "overview-empty"
+device = "mobile"
+reference = "surfaces/guest_view/reference/overview-empty__phone.png"
+design_source_commit = "b477ea40"
+masks = []
+note = "390x844 @2x, full page, dark default look, example fixture; signed off on issue #84"
+
+[[reference]]
+id = "guest-view-overview-empty-desktop"
+state = "overview-empty"
+device = "laptop"
+reference = "surfaces/guest_view/reference/overview-empty__desktop.png"
+design_source_commit = "b477ea40"
+masks = []
+note = "1440x900 @1x, full page, dark default look, example fixture; signed off on issue #84"
+
+[[reference]]
+id = "guest-view-overview-one-phone"
+state = "overview-one"
+device = "mobile"
+reference = "surfaces/guest_view/reference/overview-one__phone.png"
+design_source_commit = "b477ea40"
+masks = []
+note = "390x844 @2x, full page, dark default look, example fixture; signed off on issue #84"
+
+[[reference]]
+id = "guest-view-overview-one-desktop"
+state = "overview-one"
+device = "laptop"
+reference = "surfaces/guest_view/reference/overview-one__desktop.png"
+design_source_commit = "b477ea40"
+masks = []
+note = "1440x900 @1x, full page, dark default look, example fixture; signed off on issue #84"
+
+[[reference]]
+id = "guest-view-overview-pending-phone"
+state = "overview-pending"
+device = "mobile"
+reference = "surfaces/guest_view/reference/overview-pending__phone.png"
+design_source_commit = "b477ea40"
+masks = []
+note = "390x844 @2x, full page, dark default look, example fixture; signed off on issue #84"
+
+[[reference]]
+id = "guest-view-overview-pending-desktop"
+state = "overview-pending"
+device = "laptop"
+reference = "surfaces/guest_view/reference/overview-pending__desktop.png"
+design_source_commit = "b477ea40"
+masks = []
+note = "1440x900 @1x, full page, dark default look, example fixture; signed off on issue #84"
+
+[[reference]]
+id = "guest-view-overview-all-phone"
+state = "overview-all"
+device = "mobile"
+reference = "surfaces/guest_view/reference/overview-all__phone.png"
+design_source_commit = "b477ea40"
+masks = []
+note = "390x844 @2x, full page, dark default look, example fixture; signed off on issue #84"
+
+[[reference]]
+id = "guest-view-overview-all-desktop"
+state = "overview-all"
+device = "laptop"
+reference = "surfaces/guest_view/reference/overview-all__desktop.png"
+design_source_commit = "b477ea40"
+masks = []
+note = "1440x900 @1x, full page, dark default look, example fixture; signed off on issue #84"
+
+[[reference]]
+id = "guest-view-root-overview-phone"
+state = "root-overview"
+device = "mobile"
+reference = "surfaces/guest_view/reference/root-overview__phone.png"
+design_source_commit = "b477ea40"
+masks = []
+note = "390x844 @2x, full page, dark default look, example fixture; signed off on issue #84"
+
+[[reference]]
+id = "guest-view-root-overview-desktop"
+state = "root-overview"
+device = "laptop"
+reference = "surfaces/guest_view/reference/root-overview__desktop.png"
+design_source_commit = "b477ea40"
+masks = []
+note = "1440x900 @1x, full page, dark default look, example fixture; signed off on issue #84"
+
+[[reference]]
+id = "guest-view-prologue-pending-phone"
+state = "prologue-pending"
+device = "mobile"
+reference = "surfaces/guest_view/reference/prologue-pending__phone.png"
+design_source_commit = "b477ea40"
+masks = []
+note = "390x844 @2x, full page, dark default look, example fixture; signed off on issue #84"
+
+[[reference]]
+id = "guest-view-prologue-pending-desktop"
+state = "prologue-pending"
+device = "laptop"
+reference = "surfaces/guest_view/reference/prologue-pending__desktop.png"
+design_source_commit = "b477ea40"
+masks = []
+note = "1440x900 @1x, full page, dark default look, example fixture; signed off on issue #84"
+
+[[reference]]
+id = "guest-view-prologue-phone"
+state = "prologue"
+device = "mobile"
+reference = "surfaces/guest_view/reference/prologue__phone.png"
+design_source_commit = "b477ea40"
+masks = []
+note = "390x844 @2x, full page, dark default look, example fixture; signed off on issue #84"
+
+[[reference]]
+id = "guest-view-prologue-desktop"
+state = "prologue"
+device = "laptop"
+reference = "surfaces/guest_view/reference/prologue__desktop.png"
+design_source_commit = "b477ea40"
+masks = []
+note = "1440x900 @1x, full page, dark default look, example fixture; signed off on issue #84"
+
+[[reference]]
+id = "guest-view-graph-phone"
+state = "graph"
+device = "mobile"
+reference = "surfaces/guest_view/reference/graph__phone.png"
+design_source_commit = "b477ea40"
+masks = []
+note = "390x844 @2x, full page, dark default look, example fixture; signed off on issue #84"
+
+[[reference]]
+id = "guest-view-graph-desktop"
+state = "graph"
+device = "laptop"
+reference = "surfaces/guest_view/reference/graph__desktop.png"
+design_source_commit = "b477ea40"
+masks = []
+note = "1440x900 @1x, full page, dark default look, example fixture; signed off on issue #84"
+
+[[reference]]
+id = "guest-view-graph-no-themes-phone"
+state = "graph-no-themes"
+device = "mobile"
+reference = "surfaces/guest_view/reference/graph-no-themes__phone.png"
+design_source_commit = "b477ea40"
+masks = []
+note = "390x844 @2x, full page, dark default look, example fixture; signed off on issue #84"
+
+[[reference]]
+id = "guest-view-graph-no-themes-desktop"
+state = "graph-no-themes"
+device = "laptop"
+reference = "surfaces/guest_view/reference/graph-no-themes__desktop.png"
+design_source_commit = "b477ea40"
+masks = []
+note = "1440x900 @1x, full page, dark default look, example fixture; signed off on issue #84"
+
+[[reference]]
+id = "guest-view-graph-empty-phone"
+state = "graph-empty"
+device = "mobile"
+reference = "surfaces/guest_view/reference/graph-empty__phone.png"
+design_source_commit = "b477ea40"
+masks = []
+note = "390x844 @2x, full page, dark default look, example fixture; signed off on issue #84"
+
+[[reference]]
+id = "guest-view-graph-empty-desktop"
+state = "graph-empty"
+device = "laptop"
+reference = "surfaces/guest_view/reference/graph-empty__desktop.png"
+design_source_commit = "b477ea40"
+masks = []
+note = "1440x900 @1x, full page, dark default look, example fixture; signed off on issue #84"

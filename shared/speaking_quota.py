@@ -13,7 +13,9 @@ because the state is one number and two flags."""
 from __future__ import annotations
 
 import json
+import logging
 import os
+import shutil
 import tempfile
 import threading
 from pathlib import Path
@@ -21,6 +23,7 @@ from typing import Callable
 
 BYTES_PER_S = 32000          # s16le mono 16 kHz, as the in-process STT engine
 FILE_VERSION = 1
+log = logging.getLogger(__name__)
 
 
 def seconds_of_pcm(n_bytes: int) -> float:
@@ -44,10 +47,32 @@ class SpeakingQuota:
         self._warn_at = self.budget_s * warn_ratio
         self._on_warn, self._on_exhausted = on_warn, on_exhausted
         self._lock = threading.Lock()
-        data = json.loads(self.path.read_text(encoding="utf-8")) if self.path.exists() else {}
+        data = self._load()
         self._used = float(data.get("used_s", 0.0))
         self._warned = bool(data.get("warned", False))
         self._exhausted = bool(data.get("exhausted", False))
+
+    @property
+    def _backup(self) -> Path:
+        return self.path.with_name(self.path.name + ".bak")
+
+    def _load(self) -> dict:
+        """The counter file's content. A corrupt or truncated file is never fatal:
+        the last good copy is used if there is one, otherwise the budget counts
+        as used up (the conservative reading)."""
+        if not self.path.exists():
+            return {}
+        for source in (self.path, self._backup):
+            try:
+                data = json.loads(source.read_text(encoding="utf-8"))
+                if isinstance(data, dict):
+                    float(data.get("used_s", 0.0))
+                    return data
+                raise ValueError("not an object")
+            except (OSError, ValueError, TypeError) as exc:
+                log.warning("speaking quota: %s is unreadable (%s)", source.name, type(exc).__name__)
+        log.warning("speaking quota: no readable counter file; treating the budget as used up")
+        return {"used_s": self.budget_s, "warned": True, "exhausted": True}
 
     @property
     def used_s(self) -> float:
@@ -81,6 +106,12 @@ class SpeakingQuota:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         data = {"version": FILE_VERSION, "used_s": self._used, "warned": self._warned,
                 "exhausted": self._exhausted}
+        if self.path.exists():
+            try:                      # keep the last good file as the fallback
+                json.loads(self.path.read_text(encoding="utf-8"))
+                shutil.copyfile(self.path, self._backup)
+            except (OSError, ValueError):
+                pass
         fd, tmp = tempfile.mkstemp(dir=self.path.parent, prefix=".quota.", suffix=".tmp")
         with os.fdopen(fd, "w", encoding="utf-8") as fh:
             json.dump(data, fh)

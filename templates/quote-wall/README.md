@@ -6,7 +6,7 @@ A kiosk station: a group picks one of three questions, types a crew name, speaks
 
 ## API / entry points
 
-`template.toml`. Run by `python3 -m gateway.quote_wall_host serve --instance DIR --data-dir DIR`; the instance sets `[quote_wall]`, `[secrets] curation_password` and may override `[blocks.quote-station] questions` and `[blocks.quote-pick] criteria` (see `instances/example-quote-wall/instance.toml`).
+`template.toml`. Run by `python3 -m gateway.quote_wall_host serve --instance DIR --data-dir DIR`; the instance sets `[quote_wall]`, `[secrets] curation_password` and may override `[blocks.quote-station] questions` and `[blocks.quote-pick] criteria`; `[blocks.quote-pick] model_timeout_s` (default 60) sets how long the model may take per pick before the fallback quote is used — reasoning models need a larger value and a larger `max_tokens` (see `instances/example-quote-wall/instance.toml`).
 
 ## Governing ADR
 
