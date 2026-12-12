@@ -72,6 +72,29 @@ def check(entries: dict, *, modules: set[str], scenarios: set[str], states: set[
     return failed
 
 
+STATE_UNREACHED = "ported (state unreached)"
+
+
+def state_unreached(entries: dict, *, unreached: set[str]) -> set[str]:
+    """Ported modules whose every target is a `state:<id>` that sits on unreached.toml."""
+    out = set()
+    for name, e in entries.items():
+        to = e.get("to", [])
+        if e.get("verdict") == "ported" and to and all(t.startswith("state:") and t[6:] in unreached for t in to):
+            out.add(name)
+    return out
+
+
+def split_counts(entries: dict, *, unreached: set[str]) -> dict[str, int]:
+    """Verdict counts with `ported` split: modules whose states the port never reaches count apart."""
+    apart = state_unreached(entries, unreached=unreached)
+    counts = {v: sum(1 for e in entries.values() if e["verdict"] == v) for v in VERDICTS}
+    counts["ported"] -= len(apart)
+    out = {"ported": counts["ported"], STATE_UNREACHED: len(apart)}
+    out.update({v: counts[v] for v in VERDICTS if v != "ported"})
+    return out
+
+
 def _q(s: str) -> str:
     return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
