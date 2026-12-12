@@ -1,0 +1,29 @@
+name: diag-pixels
+on:
+  pull_request:
+    branches: [main]
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b # v5.3.0
+        with:
+          python-version: "3.11"
+      - run: pip install pytest pyyaml jsonschema -r requirements-dev.txt -r requirements.txt
+      - run: pip install -r surfaces/contract/requirements.txt
+      - run: playwright install chromium
+      - name: probe
+        run: |
+          mkdir -p /tmp/art
+          { fc-list | sort; echo ---; for f in serif sans-serif monospace system-ui; do echo "$f -> $(fc-match "$f")"; done; pip list 2>/dev/null | grep -i -E "playwright|pillow|numpy"; ls ~/.cache/ms-playwright; } > /tmp/art/env.txt 2>&1
+      - name: test
+        run: python -m pytest -q -rf --basetemp=/tmp/bt surfaces/inscribe_production/tests/test_reference_images_chromium.py > /tmp/art/pytest.txt 2>&1 || true
+      - name: collect
+        if: always()
+        run: find /tmp/bt -name '*.png' -exec cp {} /tmp/art/ \; ; ls /tmp/art | wc -l
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pixels
+          path: /tmp/art
