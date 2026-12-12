@@ -168,7 +168,8 @@ def _check(argv: list[str]) -> int:
     rc_run = runner.run(target, scenario.for_format(a.template, a.format, listed_only=a.listed_only),
                         matrix.load(), a.out)
     print(runner.summary(a.out / target.name, name, rc_run))
-    rc, summary = baseline.compare(base, a.out / target.name, a.out / "report", full=not a.listed_only)
+    rc, summary = baseline.compare(base, a.out / target.name, a.out / "report", full=not a.listed_only,
+                                   listed_only=a.listed_only)
     print(summary)
     return rc
 
