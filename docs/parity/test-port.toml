@@ -72,8 +72,9 @@ verdict = "not-applicable"
 reason = "module absent at the original commit"
 
 [workshop.hub_discussion_not_seat_turn]
-verdict = "not-applicable"
-reason = "tests an internal mechanism with no visible state"
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
 
 [workshop.hub_discussion_seats_panel]
 verdict = "ported"
@@ -131,8 +132,9 @@ verdict = "ported"
 to = ["blocks/interview_round/tests/test_interview_round_seats.py::test_turn_done_flush"]
 
 [workshop.hub_restart_bound_roles]
-verdict = "not-applicable"
-reason = "tests an internal mechanism with no visible state"
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
 
 [workshop.hub_seat_after_skip_roles]
 verdict = "ported"
@@ -143,8 +145,9 @@ verdict = "ported"
 to = ["state:M-phone-turn-detected"]
 
 [workshop.hub_seat_hello_start_lock_log]
-verdict = "not-applicable"
-reason = "tests an internal mechanism with no visible state"
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
 
 [workshop.hub_seat_label_filter]
 verdict = "ported"
@@ -155,8 +158,9 @@ verdict = "ported"
 to = ["state:M-phone-mic-granted"]
 
 [workshop.hub_seat_role_binding_stable]
-verdict = "not-applicable"
-reason = "tests an internal mechanism with no visible state"
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
 
 [workshop.hub_seat_wins]
 verdict = "ported"
@@ -1160,8 +1164,9 @@ verdict = "ported"
 to = ["state:M-group-workbench-questions"]
 
 [interview.p2_livefix]
-verdict = "not-applicable"
-reason = "tests an internal mechanism with no visible state"
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
 
 [interview.phasen_summary_werkbank]
 verdict = "deferred"
@@ -1178,20 +1183,23 @@ issue = "#402"
 reason = "no declared state or port test for this yet"
 
 [interview.schaerfung_cothinker]
-verdict = "not-applicable"
-reason = "tests an internal mechanism with no visible state"
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
 
 [interview.ticker_status_lauf]
 verdict = "ported"
 to = ["state:M-ticker-status-running", "state:M-ticker-status-stopped"]
 
 [interview.web]
-verdict = "not-applicable"
-reason = "tests an internal mechanism with no visible state"
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
 
 [interview.web_auswahl]
-verdict = "not-applicable"
-reason = "tests an internal mechanism with no visible state"
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
 
 [interview.web_chat_buehne_link]
 verdict = "deferred"
@@ -1228,8 +1236,9 @@ verdict = "not-applicable"
 reason = "tests the original's own test tooling"
 
 [interview.web_koerper]
-verdict = "not-applicable"
-reason = "tests an internal mechanism with no visible state"
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
 
 [interview.web_kopfzeilen]
 verdict = "not-applicable"
@@ -1275,8 +1284,9 @@ verdict = "not-applicable"
 reason = "tests the original's own test tooling"
 
 [interview.web_vereint_nachladen]
-verdict = "not-applicable"
-reason = "tests an internal mechanism with no visible state"
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
 
 [interview.web_vereint_sprache]
 verdict = "deferred"
@@ -1288,8 +1298,9 @@ verdict = "ported"
 to = ["state:M-group-interview-mode"]
 
 [interview.web_vereint_textbuch_nachladen]
-verdict = "not-applicable"
-reason = "tests an internal mechanism with no visible state"
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
 
 [interview.werkbank_bitgleich]
 verdict = "not-applicable"
