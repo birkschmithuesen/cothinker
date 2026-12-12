@@ -2,6 +2,7 @@
 """The port target runs a short scenario in Chromium (skips without Playwright/Chromium)."""
 import json
 import re
+import types
 from pathlib import Path
 
 import pytest
@@ -118,3 +119,40 @@ def test_stop_releases_everything_when_a_close_raises():
         t.stop()
     assert closed == ["desk"]
     assert socket.socket.connect is before
+
+
+def _dirty(t):
+    key = ("phone", "seat1")
+    t._frames[key] = [{"dir": "s2c", "json": {"type": "turn"}}]
+    t._last_turn[key] = {"type": "turn", "state": "ready"}
+    t._http[key] = "200"
+    t._seat_reason[key] = "taken"
+    t._polls["/wall/room_mode.json"] = {"mode": "work"}
+    t.stack, t.stt = types.SimpleNamespace(stop=lambda: None), object()
+
+
+def _assert_clean(t):
+    assert not (t._frames or t._last_turn or t._http or t._seat_reason or t._polls)
+    assert t.stack is None and t.stt is None
+
+
+def test_stop_clears_every_per_scenario_cache():
+    t = PortTarget()
+    _dirty(t)
+    t.stop()
+    _assert_clean(t)
+
+
+def test_a_second_scenario_starts_with_clean_state(monkeypatch):
+    pytest.importorskip("playwright.sync_api")
+    t = PortTarget()
+    _dirty(t)  # what the previous scenario left behind
+    seen = {}
+    monkeypatch.setattr(t, "_start", lambda *a: seen.update(clean=not (
+        t._frames or t._last_turn or t._http or t._seat_reason or t._polls)))
+    t.start(SMOKE, Path("."))
+    try:
+        assert seen == {"clean": True}
+        _assert_clean(t)
+    finally:
+        t.stop()

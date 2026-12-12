@@ -59,6 +59,13 @@ class PortTarget:
         self._desks: dict[str, PortDesk] = {}
         self._polls: dict[str, object] = {}
         self._tmp = None
+        self.stack = self.stt = None
+
+    def _reset_state(self) -> None:
+        """Forget everything one scenario learned; the next one must not see it."""
+        for cache in (self._frames, self._last_turn, self._http, self._seat_reason, self._polls):
+            cache.clear()
+        self.stack = self.stt = None
 
     def available(self) -> str | None:
         try:
@@ -72,6 +79,7 @@ class PortTarget:
     # --- lifecycle --------------------------------------------------------
     def start(self, scen, out: Path) -> None:
         from playwright.sync_api import sync_playwright
+        self._reset_state()
         self.scen = scen
         self.lines = speech_lines()
         self.guard = NetGuard().install()
@@ -141,9 +149,8 @@ class PortTarget:
             attempt(self._browser.close)
         if self._pw is not None:
             attempt(self._pw.stop)
-        stack = getattr(self, "stack", None)
-        if stack is not None:
-            attempt(stack.stop)
+        if self.stack is not None:
+            attempt(self.stack.stop)
         guard = getattr(self, "guard", None)
         if guard is not None:
             attempt(guard.uninstall)
@@ -153,6 +160,7 @@ class PortTarget:
         self._pages.clear()
         self._wire.clear()
         self._desks.clear()
+        self._reset_state()
         if errors:
             raise errors[0]
 
