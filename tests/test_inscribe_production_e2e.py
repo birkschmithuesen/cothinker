@@ -444,3 +444,16 @@ def test_script_tab_edit_of_an_unknown_scene_is_not_reported_as_saved(production
     status, body = _http(day, "POST", "chat/edit",
                          {"scene": 999, "language": LANGUAGE, "text": "nowhere"})
     assert status == 409 and json.loads(body)["stored"] is False
+
+
+def test_script_tab_edit_over_the_cap_is_refused_and_not_stored(production):
+    from surfaces.inscribe_production import limits
+    day = _two_days(production)
+    scene = day.piece()["scenes"][0]
+    before = scene["text"][LANGUAGE]
+    status, _body = _http(day, "POST", "chat/edit", {
+        "scene": scene["id"], "language": LANGUAGE, "text": "x" * (limits.MAX_EDIT_CHARS + 1)})
+    assert status == 400
+    stored = day.piece()["scenes"][0]
+    assert stored["text"][LANGUAGE] == before
+    assert all(v["source"] != "group-manual" for v in stored["text_versions"][LANGUAGE])

@@ -152,3 +152,70 @@ def test_scene_cards_query_is_answered_with_the_live_scenes_by_id(tmp_path):
     assert len(answer) == 1 and answer[0].payload["from"] == "piece-model"
     [card] = answer[0].payload["scene_cards"]
     assert card["id"] == 1 and card["text"]["en"] == "Model draft."
+
+
+def _edit_action(payload) -> CoreEvent:
+    return CoreEvent("action", {"intent_id": "edit:1:en", "kind": "edit", "payload": payload})
+
+
+def test_manual_version_after_a_model_version_is_kept_against_a_translation(tmp_path):
+    store = make_store(tmp_path)
+    save_scene_text(store, 1, "en", "Model draft.", "text_run")
+    save_manual_text(store, 1, "en", "By hand.")           # the manual version is the second one
+
+    refused = save_scene_text(store, 1, "en", "Machine translation.", "translation")
+
+    assert refused["ok"] is False and refused["error"].startswith("manual_version")
+    assert [v["source"] for v in scene_of(store)["text_versions"]["en"]] == ["text_run", MANUAL_SOURCE]
+    assert scene_of(store)["text"]["en"] == "By hand."
+
+
+def test_a_model_version_after_an_older_manual_one_is_the_latest_and_may_be_replaced(tmp_path):
+    store = make_store(tmp_path)
+    store.update("seed", "agent", lambda p: p["scenes"][0].update(text_versions={"en": [
+        {"text": "By hand.", "source": MANUAL_SOURCE}, {"text": "Model later.", "source": "text_run"}]},
+        text={"en": "Model later."}))
+
+    saved = save_scene_text(store, 1, "en", "Newer model text.", "translation")
+
+    assert saved["ok"] is True
+    assert scene_of(store)["text"]["en"] == "Newer model text."
+    assert [v["source"] for v in scene_of(store)["text_versions"]["en"]] == [
+        MANUAL_SOURCE, "text_run", "translation"]
+
+
+def test_edit_action_event_is_stored_as_a_group_manual_version(tmp_path):
+    store = make_store(tmp_path)
+    save_scene_text(store, 1, "en", "Model draft.", "text_run")
+
+    answer = PieceEvents(store).on_event(_edit_action({"scene": 1, "language": "en", "text": "Typed."}))
+
+    assert [e.payload["from"] for e in answer] == ["piece-model"]
+    [card] = answer[0].payload["scene_cards"]
+    assert card["text"]["en"] == "Typed."
+    assert scene_of(store)["text_versions"]["en"][-1] == {"text": "Typed.", "source": MANUAL_SOURCE}
+
+
+def test_malformed_edit_action_payloads_are_ignored(tmp_path):
+    store = make_store(tmp_path)
+    rev = store.read()["rev"]
+    events = PieceEvents(store)
+
+    for bad in (None, "text", [1, "en", "x"], {"scene": "1", "language": "en", "text": "x"},
+                {"scene": True, "language": "en", "text": "x"}, {"scene": 1, "language": 5, "text": "x"},
+                {"scene": 1, "language": "en", "text": None}, {"scene": 1, "language": "en"}):
+        assert list(events.on_event(_edit_action(bad))) == [], bad
+    assert store.read()["rev"] == rev and "text_versions" not in scene_of(store)
+
+
+def test_refused_edit_event_carries_the_conflict_note_for_a_busy_run(tmp_path):
+    store = make_store(tmp_path)
+    save_scene_text(store, 1, "en", "Draft.", "text_run")
+    store.set_busy(True)
+
+    [answer] = PieceEvents(store).on_event(_edit_action({"scene": 1, "language": "en", "text": "Typed."}))
+
+    refused = answer.payload["text_refused"]
+    assert refused["error"].startswith("conflict")
+    assert refused["note"] and "text run" in refused["note"]
+    assert scene_of(store)["text"]["en"] == "Draft."
