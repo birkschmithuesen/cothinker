@@ -6,7 +6,7 @@ Proposes one verbatim quote (one sentence or two adjacent sentences, 5-25 words)
 
 ## API / entry points
 
-Block `quote-pick` (`make_block()` in `__init__.py`). Consumes `block_output.contribution_ready`; answers `block_output.quote_picked` or `block_output.quote_none` (shapes: `docs/superpowers/specs/2026-12-09-quote-wall-design.md` §4.1). Config: `criteria` (required list of plain-language strings), `min_words` (5), `max_words` (25), `max_sentences` (2). Traces: `quote_pick_dropped` (`reason`), `quote_pick_model_failed`, `quote_pick_fallback`.
+Block `quote-pick` (`make_block()` in `__init__.py`). Consumes `block_output.contribution_ready`; answers `block_output.quote_picked` or `block_output.quote_none` (shapes: `docs/superpowers/specs/2026-12-09-quote-wall-design.md` §4.1). Config: `criteria` (required list of plain-language strings), `min_words` (5), `max_words` (25), `max_sentences` (2), `model_timeout_s` (60; positive seconds, passed as `llm.complete(..., timeout_s=...)`). A self-hosted reasoning model with thinking on can need 40-120 s per pick: raise `model_timeout_s` and the model's `max_tokens` for it. When the timeout passes the deterministic fallback quote is used and the station keeps showing "poster in progress" (`pending`) until then. Traces: `quote_pick_dropped` (`reason`), `quote_pick_model_failed`, `quote_pick_fallback`.
 
 ## Governing ADR
 
