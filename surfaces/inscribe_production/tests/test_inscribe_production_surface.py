@@ -106,7 +106,7 @@ def _production_phase_ids() -> list[str]:
 def test_states_toml_declares_every_phase_state():
     """The design gate's state list holds five group states per production
     phase of the template (chat, workbench, script, co-thinker, listening),
-    the paused interview state, one monitor state per phase and the ticker
+    the paused interview state, the two script edit states, one monitor state per phase and the ticker
     (and nothing else), and both viewports are declared."""
     phases = _production_phase_ids()
     assert phases, "template declares no production phases"
@@ -115,9 +115,10 @@ def test_states_toml_declares_every_phase_state():
     # the page hides the CoThinker tab in these phases (page.py COTHINKER_PHASES)
     expected -= {"group-interviews-cothinker", "group-script-cothinker"}
     expected |= {"group-interviews-paused"}
+    expected |= {"script-edit-de", "script-edit-en"}
     expected |= {f"dashboard-{phase}" for phase in phases}
     expected |= {"dashboard-ticker"}
-    assert len(expected) == 42
+    assert len(expected) == 44
     declared = reference_diff.load_states(SURFACE / "states.toml")
     assert declared == expected
 

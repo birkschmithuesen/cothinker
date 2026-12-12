@@ -86,3 +86,23 @@ def test_script_tab_links_where_we_are_and_hints_printing(setup, phase):
     hint = f'<p class="hinweis-druck leer">{html.escape(text["print_hint"])}</p>'
     assert link in body and hint in body
     assert body.index('class="tb-title"') < body.index(link) < body.index(hint)
+
+
+def test_script_tab_has_an_edit_form_per_scene_and_language(setup):
+    client, group, data = setup
+    body = _at(client, group, data, "script")
+    assert 'id="tb-edit-en"' in body and 'class="tb-edit-form" data-scene="1" data-language="en"' in body
+    assert page.page_text("en")["script"]["edit_save"] in body
+
+
+def test_edit_post_becomes_an_edit_action(setup):
+    client, group, _data = setup
+    seen = []
+    group.runtime.act = lambda action: seen.append(action)
+    sent = client.post(f"/g/{TOKEN}/chat/edit", json={"scene": 2, "language": "en", "text": "Exact words."})
+    assert sent.status_code == 202
+    assert [(a.kind, a.payload) for a in seen] == [
+        ("edit", {"scene": 2, "language": "en", "text": "Exact words."})]
+    for bad in ({"scene": "x", "language": "en", "text": "t"}, {"scene": 1, "language": "EN!", "text": "t"},
+                {"scene": 1, "language": "en", "text": 5}):
+        assert client.post(f"/g/{TOKEN}/chat/edit", json=bad).status_code == 400
