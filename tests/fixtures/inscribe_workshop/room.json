@@ -1,0 +1,118 @@
+{
+  "description": "Invented room for the InScribe Workshop end-to-end test: two tables of three seats, one scripted pass through all twelve cues. Utterances are the speech engine's finals, `phone` entries are taps a seat makes on its phone, `desk` entries are the operator's desk controls, and `backends` entries are what the model and image backends would have handed the blocks (the test fakes those backends, so their results are data).",
+  "tables": ["01", "02"],
+  "seats": [1, 2, 3],
+  "clock_start_s": 1700000000,
+  "cues": [
+    {
+      "cue": "0",
+      "desk": [{"table": "01", "msg": {"action": "room_transition", "target": "welcome"}}]
+    },
+    {
+      "cue": "0b",
+      "enter": {"action": "cue_advance", "expected": 0},
+      "desk": [{"table": "01", "msg": {"action": "open_seat_qr_gate"}}],
+      "phone": [{"table": "all", "seat": 1, "msg": {"type": "vad", "speaking": true}}]
+    },
+    {
+      "cue": "1",
+      "enter": {"action": "cue_advance", "expected": 1},
+      "desk": [{"table": "01", "msg": {"action": "skip_roles"}}],
+      "utterances": [
+        {"table": "01", "final": {"speaker": "01:P1", "text": "Ada here, I will be the Weaver.", "turn_id": "u01", "at": 1700000100.0}},
+        {"table": "02", "final": {"speaker": "02:P2", "text": "Ben here, I take the Scout.", "turn_id": "u02", "at": 1700000101.0}}
+      ]
+    },
+    {
+      "cue": "1b",
+      "enter": {"action": "cue_advance", "expected": 2},
+      "phone": [
+        {"table": "all", "seat": 1, "msg": {"type": "vorstellen_speak", "id": "vs1"}},
+        {"table": "all", "seat": 1, "msg": {"type": "vorstellen_done", "id": "vd1"}},
+        {"table": "all", "seat": 2, "msg": {"type": "vorstellen_speak", "id": "vs2"}},
+        {"table": "all", "seat": 2, "msg": {"type": "vorstellen_done", "id": "vd2"}}
+      ],
+      "utterances": [
+        {"table": "01", "final": {"speaker": "01:P1", "text": "I am Ada and I keep the lantern lit.", "turn_id": "u03", "at": 1700000200.0}},
+        {"table": "02", "final": {"speaker": "02:P2", "text": "I am Ben and I draw the maps.", "turn_id": "u04", "at": 1700000201.0}}
+      ]
+    },
+    {
+      "cue": "2",
+      "enter": {"action": "cue_advance", "expected": 3},
+      "desk": [{"table": "01", "msg": {"action": "room_transition", "target": "time_travel"}}]
+    },
+    {
+      "cue": "3",
+      "enter": {"action": "cue_advance", "expected": 4},
+      "phone": [
+        {"table": "all", "seat": 1, "msg": {"type": "turn_start", "t": 1.0, "id": "ts1"}},
+        {"table": "all", "seat": 1, "do": "pick_first_option"},
+        {"table": "all", "seat": 1, "msg": {"type": "turn_done", "t": 3.0, "id": "td1"}}
+      ],
+      "utterances": [
+        {"table": "01", "final": {"speaker": "01:P1", "text": "The bridge is gone and the lantern stays lit.", "turn_id": "u05", "t_start": 1.0, "t_end": 4.0, "at": 1700000300.0}},
+        {"table": "01", "final": {"speaker": "01:P1", "text": "Cleo says the river took the old garden.", "turn_id": "u06", "t_start": 4.0, "t_end": 7.0, "at": 1700000304.0}},
+        {"table": "02", "final": {"speaker": "02:P1", "text": "Our harbour keeps one light for every ship.", "turn_id": "u07", "t_start": 1.0, "t_end": 4.0, "at": 1700000301.0}}
+      ],
+      "desk": [{"table": "01", "msg": {"action": "pass_turn"}}],
+      "backends": [
+        {"table": "all", "block_output": {"from": "capture-bullets", "kind": "bullet", "answer_id": "a1", "person": "P1", "bullets": ["The bridge is gone", "The lantern stays lit"], "terms": [], "final": true}}
+      ]
+    },
+    {
+      "cue": "4",
+      "enter": {"action": "cue_advance", "expected": 5},
+      "desk": [{"table": "01", "msg": {"action": "room_mode_end"}}]
+    },
+    {
+      "cue": "5",
+      "enter": {"action": "cue_advance", "expected": 6},
+      "utterances": [
+        {"table": "01", "final": {"speaker": "01:P2", "text": "Ben thinks the garden and the river belong together.", "turn_id": "u08", "at": 1700000500.0}},
+        {"table": "02", "final": {"speaker": "02:P3", "text": "Cleo wants the map to be wrong on purpose.", "turn_id": "u09", "at": 1700000501.0}}
+      ],
+      "backends": [
+        {"table": "all", "intent": {"id": "setting:hint", "block": "setting-round", "kind": "status", "audience": "room", "payload": {"level": 1, "open": ["where"], "text": "Where does this happen?"}}},
+        {"table": "all", "intent": {"id": "setting:check", "block": "setting-round", "kind": "artefact", "audience": "room", "payload": {"type": "setting_check", "ok": true, "missing": []}}},
+        {"table": "01", "intent": {"id": "condense:discussion", "block": "condense", "kind": "artefact", "audience": "room", "payload": {"mode": "discussion", "points": [{"w": "who", "status": "standing", "bold": ["a lantern keeper and two children"], "struck": [], "open": [], "replaced": []}, {"w": "where", "status": "open", "bold": [], "struck": [], "open": ["by the river"], "replaced": []}]}}}
+      ]
+    },
+    {
+      "cue": "6",
+      "enter": {"action": "cue_advance", "expected": 7},
+      "backends": [
+        {"table": "01", "intent": {"id": "write-text:scene_state", "block": "write-text", "kind": "artefact", "audience": "room", "payload": {"type": "scene_state", "state": "ready", "version": 1, "started_at": 2000, "prologue": {"narration": "The lantern keeper counted the stones of the old bridge.", "lines": [{"role": "Keeper", "text": "We start where the water is calm."}]}}}},
+        {"table": "01", "intent": {"id": "poster:{table}","block": "poster", "kind": "artefact", "audience": "room", "payload": {"artefact": "poster-01.png", "title": "The Lake Keeps Its Names", "w": 900, "h": 1200, "version": 1}}},
+        {"table": "02", "intent": {"id": "write-text:scene_state", "block": "write-text", "kind": "artefact", "audience": "room", "payload": {"type": "scene_state", "state": "waiting", "version": 0, "started_at": 2000}}}
+      ]
+    },
+    {
+      "cue": "7",
+      "enter": {"action": "cue_advance", "expected": 8},
+      "desk": [{"table": "01", "msg": {"action": "room_go"}}]
+    },
+    {
+      "cue": "8",
+      "enter": {"action": "cue_advance", "expected": 9},
+      "phone": [
+        {"table": "all", "seat": 1, "msg": {"type": "speak_request", "id": "sr1"}},
+        {"table": "all", "seat": 1, "msg": {"type": "speak_done", "id": "sd1"}},
+        {"table": "all", "seat": 2, "msg": {"type": "speak_request", "id": "sr2"}}
+      ],
+      "utterances": [
+        {"table": "01", "final": {"speaker": "01:P1", "text": "Ada liked how quiet the bridge scene was.", "turn_id": "u10", "at": 1700000900.0}}
+      ],
+      "backends": [
+        {"table": "room", "intent": {"id": "talk:feedback", "block": "speaking-share", "kind": "status", "audience": "room", "payload": {"seconds": {"01:P1": 42.0, "01:P2": 18.0, "02:P1": 30.0}, "average_seconds": 30.0, "participants": 3}}}
+      ]
+    },
+    {
+      "cue": "9",
+      "enter": {"action": "cue_advance", "expected": 10},
+      "utterances": [
+        {"table": "02", "final": {"speaker": "02:P3", "text": "Thank you, Cleo and Ben and Ada.", "turn_id": "u11", "at": 1700001000.0}}
+      ]
+    }
+  ]
+}
