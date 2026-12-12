@@ -48,3 +48,11 @@ other thread exception still prints.
 
 The real reproduction of a recorded original run, and the first original baseline, live in the private
 half of the repository pair. Acceptance 1 of #384 is not claimed here.
+
+## Rows conform may not reach yet
+
+`python3 -m tools.parity conform <run>` is part of CI. `docs/parity/unreached.toml` lists, per target,
+the rows it may not reach yet: 145 workshop rows (phone 46, odesk 41, wall 23, tdesk 11, results 9,
+floor 8, feedback 6, room 1) and 28 production rows (group 17, monitor 6, ticker 5), generated once
+from the committed baselines and reviewed. Entries sitting only on allowlisted steps carry #402, the
+rest #384.

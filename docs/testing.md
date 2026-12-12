@@ -41,6 +41,11 @@ expresses. `python3 -m tools.parity coverage` fails when a declared state is exp
   named in `docs/parity/step-allowlist.toml`, and on a non-zero run exit without a failed step. An
   allowlist entry (`status`, `do`, `reason`, `owner`, `issue`, `why`) is written by hand; on a full
   run (not `--listed-only`) an entry that matches no step is stale and fails the check.
+- `python3 -m tools.parity conform parity-out/<name>/port` (production: `.../port-production`) fails
+  when a row a step expects is not reached on that run. CI runs it after each `check` step on the
+  same output. `docs/parity/unreached.toml` is the reviewed list of rows it may not reach yet (`target`,
+  `row`, `reason`, `issue`, `owner`; written by hand, never by the tools): a listed row is reported as
+  known unreached, and a listed row whose expectations all conform is a stale entry and fails.
 - The pass criterion is the structured record (facts, reached states, messages). Screenshots
   are evidence only.
 

@@ -27,11 +27,17 @@ jobs:
         id: parity_workshop
         timeout-minutes: 75
         run: python -m tools.parity check inscribe workshop --out parity-out/workshop
+      - name: parity conform (workshop)
+        if: ${{ !cancelled() && steps.parity_workshop.outcome != 'skipped' }}
+        run: python -m tools.parity conform parity-out/workshop/port
       - name: parity level 3 (production)
         id: parity_production
-        if: success() || steps.parity_workshop.outcome == 'failure'
+        if: ${{ !cancelled() && steps.parity_workshop.outcome != 'skipped' }}
         timeout-minutes: 20
         run: python -m tools.parity check inscribe production --out parity-out/production
+      - name: parity conform (production)
+        if: ${{ !cancelled() && steps.parity_production.outcome != 'skipped' }}
+        run: python -m tools.parity conform parity-out/production/port-production
       - name: upload parity output
         if: failure()
         uses: actions/upload-artifact@v4
