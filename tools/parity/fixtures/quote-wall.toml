@@ -1,0 +1,19 @@
+# tools/parity/fixtures/quote-wall.toml
+# What the fake speech-to-text hears at the quote wall (level 3, ADR 0035 rule 4). Keys are what
+# scenarios cite (`speech` steps); each value is the sentences the engine "hears" in order. Invented
+# English; no real content. The names in `insult-or-name` are invented.
+[lines]
+spoken = [
+  "The old lake path should stay open for everyone.",
+  "We met there every summer as children and learned to swim.",
+  "Please keep the benches under the big chestnut tree.",
+]
+off-topic = [
+  "My cousin bought a second-hand bicycle last week and it already needs a new chain.",
+  "The bus to the airport leaves at eleven if the roads are dry.",
+]
+insult-or-name = [
+  "Jordan Example is a fool and the whole committee is useless.",
+  "Nobody asked for this ugly fence anyway.",
+]
+empty = []

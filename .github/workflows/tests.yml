@@ -40,6 +40,14 @@ jobs:
       - name: parity conform (production)
         if: ${{ !cancelled() && steps.parity_production.outcome != 'skipped' }}
         run: python -m tools.parity conform parity-out/production/port-production
+      - name: parity level 3 (quote wall)
+        id: parity_quote_wall
+        if: ${{ !cancelled() && steps.parity_workshop.outcome != 'skipped' }}
+        timeout-minutes: 10
+        run: python -m tools.parity check quote-wall example --out parity-out/quote-wall
+      - name: parity conform (quote wall)
+        if: ${{ !cancelled() && steps.parity_quote_wall.outcome != 'skipped' }}
+        run: python -m tools.parity conform parity-out/quote-wall/port-quote-wall
       - name: upload parity output
         if: failure()
         uses: actions/upload-artifact@v4

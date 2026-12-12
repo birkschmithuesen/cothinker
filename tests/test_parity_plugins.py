@@ -36,7 +36,7 @@ def test_missing_plugin_file_is_a_reason_not_an_error(tmp_path):
 
 def test_builtin_names_never_need_a_plugin(monkeypatch):
     monkeypatch.delenv(plugins.ENV, raising=False)
-    assert set(plugins.BUILTIN) == {"port", "port-production"}
+    assert set(plugins.BUILTIN) == {"port", "port-production", "port-quote-wall"}
 
 
 def test_importing_the_harness_loads_no_plugin():

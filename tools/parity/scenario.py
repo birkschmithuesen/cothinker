@@ -13,7 +13,8 @@ SCHEMA = "cothinker-parity-scenario/1"
 HERE = Path(__file__).resolve().parent
 SCENARIO_DIR = HERE / "scenarios"
 SPEECH = HERE / "fixtures" / "speech.toml"
-DOMAINS = ("workshop", "production")
+QUOTE_SPEECH = HERE / "fixtures" / "quote-wall.toml"
+DOMAINS = ("workshop", "production", "quote-wall")
 ACTIONS: dict[str, tuple[str, ...]] = {
     "cue": ("cue",), "join": ("table", "seat", "mic"), "leave": ("table", "seat"),
     "reconnect": ("table", "seat"), "mic": ("table", "seat", "state"),
@@ -21,10 +22,20 @@ ACTIONS: dict[str, tuple[str, ...]] = {
     "stt": ("table", "event"), "wait": (), "checkpoint": (), "macro": ("name",),
     "phase": ("phase",), "chat": ("group", "line"),
 }
-DOMAIN_ACTIONS = {
-    "workshop": frozenset(ACTIONS) - {"phase", "chat"},
-    "production": frozenset({"phase", "chat", "wait", "checkpoint", "macro"}),
+# the quote wall's steps (surfaces/quote_wall/surface.toml, section "variants")
+QUOTE_ACTIONS: dict[str, tuple[str, ...]] = {
+    "quota": ("fraction", "margin_s"), "choose": ("option",), "crew": ("text",), "speech": ("line",),
+    "model": ("mode",), "record": ("op",), "audio": ("seconds",), "net": ("op",), "complete": (),
+    "seed": ("posters",), "curate": ("action",), "next": (), "tick": ("seconds",), "purge": (),
 }
+ACTIONS.update(QUOTE_ACTIONS)
+DOMAIN_ACTIONS = {
+    "workshop": frozenset(ACTIONS) - {"phase", "chat"} - frozenset(QUOTE_ACTIONS),
+    "production": frozenset({"phase", "chat", "wait", "checkpoint", "macro"}),
+    "quote-wall": frozenset({"phase"}) | frozenset(QUOTE_ACTIONS),
+}
+QUOTE_MODEL_MODES = ("ok", "unavailable", "no-verbatim", "no-candidates", "timeout")
+QUOTE_CURATE = ("wrong-password", "open", "deactivate", "reactivate")
 MIC_JOIN = ("allowed", "blocked", "busy", "hang")
 MIC_STATES = MIC_JOIN + ("suspended", "resume")
 WAITS = ("turn-timeout", "dead-seat-skip", "mic-amber", "settle")
@@ -71,7 +82,7 @@ def load(path: Path) -> Scenario:
 
 
 # the template formats whose level-3 scenarios are generated (templates/<template>/level3.toml)
-PROFILES = (("inscribe", "workshop"), ("inscribe", "production"))
+PROFILES = (("inscribe", "workshop"), ("inscribe", "production"), ("quote-wall", "example"))
 
 
 def generated(template: str, fmt: str, *, listed_only: bool = False) -> list[Scenario]:
@@ -101,6 +112,11 @@ def speech_lines(path: Path = SPEECH) -> dict[str, str]:
     return dict(tomllib.loads(Path(path).read_text(encoding="utf-8")).get("lines", {}))
 
 
+def quote_speech(path: Path = QUOTE_SPEECH) -> dict[str, list[str]]:
+    """What the fake STT hears at the quote wall: key -> the sentences (none for silence)."""
+    return {k: list(v) for k, v in tomllib.loads(Path(path).read_text(encoding="utf-8")).get("lines", {}).items()}
+
+
 def _seat_ok(st: dict) -> bool:
     return "seat" not in st or (isinstance(st["seat"], int) and 1 <= st["seat"] <= 5)
 
@@ -120,6 +136,22 @@ def _values_ok(do: str, st: dict) -> bool:
         return st["event"] in STT_EVENTS
     if do == "say":
         return st.get("speaker", "known") in ("known", "unknown")
+    if do == "quota":
+        return all(isinstance(st[k], (int, float)) and st[k] >= 0 for k in ("fraction", "margin_s")) and st["fraction"] <= 1
+    if do == "model":
+        return st["mode"] in QUOTE_MODEL_MODES
+    if do == "record":
+        return st["op"] in ("start", "stop")
+    if do == "net":
+        return st["op"] in ("drop", "restore")
+    if do == "curate":
+        return st["action"] in QUOTE_CURATE
+    if do == "speech":
+        return st["line"] in quote_speech()
+    if do in ("audio", "tick"):
+        return isinstance(st["seconds"], (int, float)) and st["seconds"] > 0
+    if do == "seed":
+        return isinstance(st["posters"], int) and st["posters"] >= 1
     if do == "wait":
         sec = st.get("seconds")
         return (isinstance(sec, (int, float)) and sec > 0) or st.get("until") in WAITS

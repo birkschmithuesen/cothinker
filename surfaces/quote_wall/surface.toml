@@ -159,7 +159,7 @@ evidence = ["port:surfaces/quote_wall/static/curation.js:46"]
 # audio path (live socket and chunk upload; taps still reach the host): audio spoken while it is
 # down waits in the browser buffer and goes up as late chunks on restore; `complete` ends the
 # upload; `seed` publishes earlier posters; `curate` is the curator's page (wrong-password | open
-# | deactivate | reactivate); `next` taps next; `tick` moves the host clock.
+# | deactivate | reactivate); `next` taps next; `tick` moves the host clock; `purge` closes the host as the retention purge does.
 
 [variants.quota]
 says = "speaking-time budget used before the group starts"
@@ -312,3 +312,14 @@ steps = [{ at = "choose", do = "curate", action = "wrong-password" }]
 
 [variants.curation.on.open-empty]
 steps = [{ at = "choose", do = "curate", action = "open" }]
+
+[variants.retention]
+says = "the retention date passed: the host closes (the purge itself is tested by tests/test_quote_wall_retention.py)"
+values = ["running", "closed"]
+listed_only = ["closed"]
+
+[variants.retention.on.running]
+steps = []
+
+[variants.retention.on.closed]
+steps = [{ at = "done", do = "purge" }]
