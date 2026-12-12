@@ -14,7 +14,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from surfaces.inscribe_production import app as app_module
-from surfaces.inscribe_production import fixture
+from surfaces.inscribe_production import fixture, workbench
 
 PHASES = ["terms", "questions", "interviews", "frame", "selection", "cards", "script"]
 TOKEN = "tok-a"
@@ -135,3 +135,10 @@ def test_edit_post_reports_a_refusal_or_a_dropped_event_as_not_stored(setup):
     group.runtime.collect = lambda *a: []
     dropped = client.post(f"/g/{TOKEN}/chat/edit", json=body)
     assert dropped.status_code == 409 and dropped.json()["error"] == "dropped"
+
+
+def test_the_edit_forms_render_with_scenes_but_without_an_exported_script(tmp_path):
+    scenes = [{"id": 4, "order": 1, "title": "Dock", "text": {"en": "A line."}}]
+    body = workbench.script_html("group-a", "en", [], tmp_path, scenes)       # no .md artefact
+    assert 'class="tb-edit-form" data-scene="4" data-language="en"' in body
+    assert ">A line.</textarea>" in body

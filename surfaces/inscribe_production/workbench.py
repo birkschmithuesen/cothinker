@@ -169,11 +169,11 @@ def script_html(group_id: str, language: str, intents: Sequence[ViewIntent],
         if overview:
             content += (f'<h3>{e(text["scenes"])}</h3><ol class="tb-scenes">'
                         + "".join(f"<li>{e(s.get('title', ''))}</li>" for s in overview) + "</ol>")
-        if scenes:
-            by_order = sorted(scenes, key=lambda s: s.get("order") if isinstance(s.get("order"), int) else 0)
-            content += "".join(_edit_view(text, lang, by_order)
-                               for lang in sorted({f.language for f in md} | {language}
-                                                  | set(page.page_languages())))
+    if scenes:
+        by_order = sorted(scenes, key=lambda s: s.get("order") if isinstance(s.get("order"), int) else 0)
+        content += "".join(_edit_view(text, lang, by_order)
+                           for lang in sorted({f.language for f in md} | {language}
+                                              | set(page.page_languages())))
     content += f'<p class="hinweis-druck leer">{e(text["print_hint"])}</p>'
     stamp = hashlib.sha256(content.encode("utf-8")).hexdigest()[:16]
     return f'<div class="tb" data-stempel="{stamp}">{content}</div>'
