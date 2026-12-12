@@ -45,15 +45,19 @@ class ResultsStore:
     def __init__(self, path: Path) -> None:
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        with self._connect() as conn:
-            conn.executescript(_SCHEMA)
-            conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+        with self._connect():
+            pass
 
     @contextmanager
     def _connect(self) -> Iterator[sqlite3.Connection]:
         conn = sqlite3.connect(self.path, timeout=5.0)
         try:
             conn.execute("PRAGMA journal_mode=WAL")
+            # Every call makes sure the schema exists: the retention purge may
+            # delete the file under a live store, and a fresh connection would
+            # otherwise open a tableless database.
+            conn.executescript(_SCHEMA)
+            conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
             with conn:
                 yield conn
         finally:
