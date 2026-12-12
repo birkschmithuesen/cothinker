@@ -278,6 +278,7 @@ blocks/characters/store.py                                                      
 blocks/piece_model/decisions.py                                                   block:piece-model
 blocks/piece_model/pending.py                                                     block:piece-model
 blocks/piece_model/questions.py                                                   block:piece-model
+blocks/piece_model/tools_final.py                                                block:piece-model
 blocks/piece_model/tools_decisions.py                                            block:piece-model
 blocks/piece_model/tools_pending.py                                              block:piece-model
 blocks/piece_model/tools_questions.py                                            block:piece-model
@@ -314,6 +315,7 @@ blocks/write_text/__init__.py                                                   
 blocks/write_text/long/__init__.py                                               block:write-text
 blocks/write_text/long/revise.py                                                 block:write-text
 blocks/write_text/long/scene.py                                                  block:write-text
+blocks/write_text/long/finalize.py                                               block:write-text
 blocks/write_text/long/script.py                                                 block:write-text
 blocks/write_text/long/stage_card.py                                             block:write-text
 blocks/write_text/long/work_lines.py                                             block:write-text
