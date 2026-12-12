@@ -14,7 +14,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from surfaces.inscribe_production import app as app_module
-from surfaces.inscribe_production import fixture
+from surfaces.inscribe_production import fixture, workbench
 
 PHASES = ["terms", "questions", "interviews", "frame", "selection", "cards", "script"]
 TOKEN = "tok-a"
@@ -23,7 +23,7 @@ EMPTY = "No scene yet — the play will be here as soon as there is one."
 
 @pytest.fixture
 def setup(make_host):
-    host = make_host()
+    host = make_host(load=fixture.fixture_loader())     # the real piece-model, as in a session
     group = host.start_group("group-a", TOKEN, language="en")
     return TestClient(app_module.create_app(host)), group, fixture.load()["group-a"]
 
@@ -74,7 +74,7 @@ def test_the_page_carries_the_script_body(setup):
 
 import html  # noqa: E402
 
-from surfaces.inscribe_production import page  # noqa: E402
+from surfaces.inscribe_production import page, workbench  # noqa: E402
 
 
 @pytest.mark.parametrize("phase", PHASES)
@@ -86,3 +86,59 @@ def test_script_tab_links_where_we_are_and_hints_printing(setup, phase):
     hint = f'<p class="hinweis-druck leer">{html.escape(text["print_hint"])}</p>'
     assert link in body and hint in body
     assert body.index('class="tb-title"') < body.index(link) < body.index(hint)
+
+
+def test_script_tab_has_an_edit_form_per_scene_and_language(setup):
+    client, group, data = setup
+    body = _at(client, group, data, "script")
+    assert 'id="tb-edit-en"' in body and 'class="tb-edit-form" data-scene="1" data-language="en"' in body
+    assert page.page_text("en")["script"]["edit_save"] in body
+    assert ">ARRIVAL: example text.</textarea>" in body       # the piece's current text
+
+
+def test_the_edit_view_keys_by_scene_id_and_prefills_the_text():
+    text = page.page_text("en")["script"]
+    scenes = [{"id": 7, "order": 1, "title": "Dock", "text": {"en": "A <b> line."}},
+              {"id": 3, "order": 2, "title": "Quay", "text": {"de": "Nur deutsch."}},
+              {"order": 3, "title": "no id"}]
+    view = workbench._edit_view(text, "en", scenes)
+    assert 'data-scene="7" data-language="en"' in view and 'data-scene="3" data-language="en"' in view
+    assert 'data-scene="1"' not in view and "no id" not in view       # never the order
+    assert ">A &lt;b&gt; line.</textarea>" in view
+    assert '<textarea name="text" lang="en"></textarea>' in view      # no text in this language yet
+
+
+def test_edit_post_becomes_an_edit_action(setup):
+    client, group, _data = setup
+    seen = []
+
+    def collect(kind, payload, from_id):
+        seen.append((kind, from_id, payload["kind"], payload["payload"]))
+        return [{"from": "piece-model", "scene_cards": []}]
+    group.runtime.collect = collect
+    sent = client.post(f"/g/{TOKEN}/chat/edit", json={"scene": 2, "language": "en", "text": "Exact words."})
+    assert sent.status_code == 200 and sent.json()["stored"] is True
+    assert seen == [("action", "piece-model", "edit", {"scene": 2, "language": "en", "text": "Exact words."})]
+    for bad in ({"scene": "x", "language": "en", "text": "t"}, {"scene": 1, "language": "EN!", "text": "t"},
+                {"scene": 1, "language": "en", "text": 5}):
+        assert client.post(f"/g/{TOKEN}/chat/edit", json=bad).status_code == 400
+
+
+def test_edit_post_reports_a_refusal_or_a_dropped_event_as_not_stored(setup):
+    client, group, _data = setup
+    body = {"scene": 1, "language": "en", "text": "t"}
+    group.runtime.collect = lambda *a: [{"from": "piece-model", "text_refused": {
+        "scene": 1, "language": "en", "error": "busy", "note": "a run is writing"}}]
+    refused = client.post(f"/g/{TOKEN}/chat/edit", json=body)
+    assert refused.status_code == 409 and refused.json()["stored"] is False
+    assert refused.json()["note"] == "a run is writing"
+    group.runtime.collect = lambda *a: []
+    dropped = client.post(f"/g/{TOKEN}/chat/edit", json=body)
+    assert dropped.status_code == 409 and dropped.json()["error"] == "dropped"
+
+
+def test_the_edit_forms_render_with_scenes_but_without_an_exported_script(tmp_path):
+    scenes = [{"id": 4, "order": 1, "title": "Dock", "text": {"en": "A line."}}]
+    body = workbench.script_html("group-a", "en", [], tmp_path, scenes)       # no .md artefact
+    assert 'class="tb-edit-form" data-scene="4" data-language="en"' in body
+    assert ">A line.</textarea>" in body

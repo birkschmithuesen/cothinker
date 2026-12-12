@@ -31,6 +31,7 @@ import json
 import os
 import re
 import time
+from dataclasses import asdict
 from pathlib import Path
 from typing import Callable
 
@@ -83,6 +84,7 @@ ROUTES: tuple[tuple[str, str, str | None, str], ...] = (
     ("POST", "chat/selection-done", "chat/auswahl_fertig", "selection_done"),
     ("POST", "chat/card", "chat/karte", "card"),
     ("POST", "chat/start", None, "start"),
+    ("POST", "chat/edit", None, "edit"),
     ("POST", "chat/audio", None, "audio"),
     ("POST", "chat/calibration", "chat/kalibrierung", "calibration"),
     ("POST", "chat/buffer", "chat/puffer", "buffer"),
@@ -249,8 +251,12 @@ def create_app(host: SessionHost, *, template_dir: Path | str | None = None,
     def script_body(group: Group, view: GroupView) -> str:
         view.sync()
         artefact_dir = Path(group.runtime.cfg.session_dir) / "artefacts"
+        # the piece's live scenes (id, title, text per language), as its own block answers a query;
+        # empty when piece-model is not an active block of the phase
+        answers = group.runtime.collect("block_output", {"scene_cards_query": {}}, "piece-model")
+        scenes = next((a["scene_rows"] for a in answers if "scene_rows" in a), [])
         return workbench.script_html(group.group_id, group.language,
-                                     view.visible_intents(), artefact_dir)
+                                     view.visible_intents(), artefact_dir, scenes)
 
     def phase_entries(group: Group) -> list[page.PhaseEntry]:
         runtime = group.runtime
@@ -366,6 +372,28 @@ def create_app(host: SessionHost, *, template_dir: Path | str | None = None,
             raise Refusal(400, texts_of(group)["chat"]["error_button"])
         act(group, message["intent_id"], "choose", person_of(data), {"value": chosen})
         return accepted({"post_id": message_id})
+
+    _LANGUAGE = re.compile(r"^[a-z]{2,3}$")
+
+    def edit(group: Group = Depends(guard(limits.BUCKET_MESSAGE)), data: dict = Depends(json_body)):
+        """The script view's edit form: a scene text of one language, word for word. The piece
+        block stores it as a group-manual version (or answers with a conflict note)."""
+        scene, language, text = int_field(data, "scene"), data.get("language"), data.get("text")
+        if (scene is None or not isinstance(language, str) or not _LANGUAGE.match(language)
+                or not isinstance(text, str)):
+            raise Refusal(400, texts_of(group)["chat"]["error_request"])
+        if len(text) > limits.MAX_EDIT_CHARS:
+            raise Refusal(400, texts_of(group)["chat"]["error_long"])
+        action = UserAction(intent_id=f"edit:{scene}:{language}", kind="edit", person=person_of(data),
+                            payload={"scene": scene, "language": language, "text": text}, at=clock())
+        # dispatch is synchronous: the piece's answer is back before this returns
+        answers = group.runtime.collect("action", asdict(action), "piece-model")
+        shown = {"scene": scene, "language": language}
+        if any("scene_cards" in a for a in answers):
+            return JSONResponse({**shown, "stored": True})
+        refused = next((a["text_refused"] for a in answers if "text_refused" in a), None)
+        return JSONResponse({**shown, "stored": False, "error": (refused or {}).get("error", "dropped"),
+                             "note": (refused or {}).get("note", "")}, status_code=409)
 
     #: chat/interview on/off -> the action the interview-round block (mode recording) takes
     interview_actions = {True: "start_interview", False: "end_interview"}
@@ -499,7 +527,7 @@ def create_app(host: SessionHost, *, template_dir: Path | str | None = None,
     handlers = {"send": send, "phase": phase, "button": button, "interview": interview,
                 "audio": audio, "calibration": calibration, "buffer": buffer,
                 "selection": selection, "selection_done": selection_done, "card": card,
-                "start": start, "state": state, "stream": stream, "files": files}
+                "start": start, "edit": edit, "state": state, "stream": stream, "files": files}
     for method, canonical, static_script_path, name in ROUTES:
         for path, shown in ((canonical, True), (static_script_path, False)):
             if path is not None:

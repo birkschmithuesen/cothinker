@@ -18,6 +18,10 @@
 # The phase ids are those of the production format in templates/inscribe/
 # template.toml; the test keeps both lists in step.
 #
+# `script-edit-<lang>` (issue #87) is the script view with the edit part of
+# that language opened: one text field per scene, saved as the group's own
+# version.
+#
 # The per-group progress monitor has one state per phase,
 # `dashboard-<phase>` (two example groups, the second one phase ahead of
 # the first), and `dashboard-ticker` is its ticker page. The single
@@ -61,6 +65,8 @@ states = [
   "group-script-workbench",
   "group-script-script",
   "group-script-listening",
+  "script-edit-de",
+  "script-edit-en",
   "dashboard-terms",
   "dashboard-questions",
   "dashboard-interviews",

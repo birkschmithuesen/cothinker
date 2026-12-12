@@ -225,6 +225,11 @@ downloads = "Downloads"
 scenes = "Szenen"
 where_we_are = "‹ Arbeitsstand"
 print_hint = "Zum Ausdrucken: die Druckfunktion des Browsers — je Szene eine Seite, ohne Leisten und Farben."
+edit_heading = "Text bearbeiten ({language})"
+edit_hint = "Euer Wortlaut wird als eure eigene Fassung gespeichert; kein Lauf und keine Übersetzung überschreibt ihn."
+edit_save = "Speichern"
+edit_saved = "Gespeichert."
+edit_error = "Nicht gespeichert — versucht es gleich noch einmal (vielleicht schreibt gerade ein Lauf an diesem Text)."
 
 # The interview guide: chat bubble, Workbench block and page /g/<token>/guide.
 [de.guide]
@@ -491,6 +496,11 @@ downloads = "Downloads"
 scenes = "Scenes"
 where_we_are = "‹ Where we are"
 print_hint = "To print: use your browser's print function — one page per scene, without bars and colours."
+edit_heading = "Edit text ({language})"
+edit_hint = "Your wording is saved as your own version; no run and no translation overwrites it."
+edit_save = "Save"
+edit_saved = "Saved."
+edit_error = "Not saved — please try again in a moment (a run may be writing this text right now)."
 
 # The interview guide: chat bubble, Workbench block and page /g/<token>/guide.
 [en.guide]

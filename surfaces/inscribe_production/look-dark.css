@@ -64,3 +64,13 @@
 .wb .zeit a, .tb .wege a { color: var(--signal); }
 .wb-begriffe dd, .wb dd:has(> pre.leitfaden) { margin: 0 0 .25rem 1rem; }
 .wb-begriffe .zeit, .wb dd > .zeit, .tb .hinweis-druck { color: var(--text-leise); }
+
+/* The script view's edit forms (issue #87): token values only. */
+.tb-edit { margin-top: var(--radius); }
+.tb-edit textarea { display: block; width: 100%; box-sizing: border-box; background: var(--grund-2);
+                    color: var(--text); border: 1px solid var(--rand); border-radius: var(--radius);
+                    min-height: var(--tippflaeche); font: inherit; }
+.tb-edit button { background: var(--grund-2); color: var(--text); border: 1px solid var(--rand);
+                  border-radius: var(--radius); min-height: var(--tippflaeche); font: inherit; }
+.tb-edit textarea:focus-visible, .tb-edit button:focus-visible { outline: medium solid var(--signal); }
+.tb-edit-note { color: var(--text-leise); }
