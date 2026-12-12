@@ -580,6 +580,7 @@ surfaces/inscribe_production/fixture.py                                         
 surfaces/inscribe_production/guide.py                                            surface:inscribe-production
 surfaces/inscribe_production/intro.py                                            surface:inscribe-production
 surfaces/inscribe_production/progress.py                                         surface:inscribe-production
+surfaces/inscribe_production/phase_complete.py                                    surface:inscribe-production
 surfaces/inscribe_production/workbench.py                                        surface:inscribe-production
 surfaces/inscribe_workshop/desk.py                                               surface:inscribe-workshop
 surfaces/inscribe_workshop/audio.py                                              surface:inscribe-workshop

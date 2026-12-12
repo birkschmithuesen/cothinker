@@ -53,6 +53,21 @@ TAB_BUTTON = {"workbench": "stand", "script": "textbuch", "cothinker": "buehne"}
 CHROMIUM_ARGS = ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream",
                  "--disable-partial-raster"]
 INTERVIEW_PHASE = "interviews"
+#: the group page's chat after the phase-complete offer (ADR 0035, `[chat]` of
+#: states.toml); `group-<phase>-chat-<step>` for each phase that offers a next stage
+CHAT_STEPS = ("phase-complete", "after-continue", "after-change-something-first",
+              "renewed-after-a-change")
+CHAT_TABS = tuple(f"chat-{step}" for step in CHAT_STEPS)
+#: what a group changes after declining the offer, per phase (fixture data in, out)
+CHANGES = {
+    "terms": lambda d: {**d, "terms": [*d["terms"], "tide"]},
+    "questions": lambda d: {**d, "questions": [*d["questions"], "Who closes the gate?"],
+                            "question_terms": None},
+    "interviews": lambda d: {**d, "interviews": [*d["interviews"], {
+        "id": "iv-3", "name": "Interview 3", "summary": "A third voice talked about the quay at dawn.",
+        "findings": [{"topic": "dawn", "short": "dawn", "quote": "the quay wakes before we do"}]}]},
+    "frame": lambda d: {**d, "piece": {**d["piece"], "frame": {**d["piece"]["frame"], "place": "a quay, east side"}}},
+}
 SETTLE_MS = 15000
 # The ticker prints clock times and ages ("03:26", "4 min ago") from the wall
 # clock and the local timezone; the design gate pins both for the ticker state
@@ -148,34 +163,46 @@ class Gate:
         self.groups: dict = {}
         self.data: dict = {}
         self._listening = False
+        self.host = None
+        self._chats: dict[str, tuple[str, str]] = {}
         self._now: float | None = None
 
-    def __enter__(self) -> "Gate":
+    def _serve(self, data_dir: Path):
+        """A session host on `data_dir` and the group page's server on it:
+        `(host, base_url)`; the server stops with the gate."""
         from shared import instance as shared_instance
         from surfaces.contract.check import _ServerThread
         from . import app as app_module
-        from . import dashboard, fixture, limits
+        from . import fixture, limits
         from .audio import AudioHub
         from .session_host import SessionHost
 
         llm = fixture.FixtureLlm()
-        host = SessionHost(data_root=self._directory / "data",
+        host = SessionHost(data_root=data_dir,
                            instance=shared_instance.load(REPO / "instances" / "example"),
                            tool_url="http://127.0.0.1:9", log=lambda m: None,
                            operator_token=OPERATOR_TOKEN,
                            load=fixture.fixture_loader(), llm_for=lambda package: llm)
+        hub = AudioHub(host, engine_factory=lambda speakers: FixtureEngine(), log=lambda m: None)
+        server = _ServerThread(app_module.create_app(
+            host, audio_hub=hub, listen_offer=self._offer,
+            # A render run moves a phase per state; no real group does.
+            limiter=limits.RateLimiter(limits={bucket: (10_000, window) for bucket, (_, window) in limits.LIMITS.items()})))
+        base = server.start()
+        self._servers.append(server)
+        return host, base
+
+    def __enter__(self) -> "Gate":
+        from surfaces.contract.check import _ServerThread
+        from . import dashboard, fixture
+
+        host, self.base = self._serve(self._directory / "data")
+        self.host = host
         self.groups = {
             "group-a": host.start_group("group-a", TOKEN, language="en"),
             "group-b": host.start_group("group-b", TOKEN_B, language="en"),
         }
         self.data = fixture.load()
-        hub = AudioHub(host, engine_factory=lambda speakers: FixtureEngine(), log=lambda m: None)
-        group_server = _ServerThread(app_module.create_app(
-            host, audio_hub=hub, listen_offer=self._offer,
-            # A render run moves a phase per state; no real group does.
-            limiter=limits.RateLimiter(limits={bucket: (10_000, window) for bucket, (_, window) in limits.LIMITS.items()})))
-        self.base = group_server.start()
-        self._servers.append(group_server)
         monitor_server = _ServerThread(dashboard.create_app(host, clock=lambda: self._now if self._now is not None else time.time()))
         self.monitor_base = monitor_server.start()
         self._servers.append(monitor_server)
@@ -199,16 +226,58 @@ class Gate:
     def monitor_url(self) -> str:
         return f"{self.monitor_base}/dashboard/{OPERATOR_TOKEN}"
 
-    def _post(self, token: str, route: str, body: dict) -> None:
+    def _post(self, token: str, route: str, body: dict, base: str | None = None) -> None:
         request = urllib.request.Request(
-            f"{self.base}/g/{token}/{route}", method="POST", data=json.dumps(body).encode(),
+            f"{base or self.base}/g/{token}/{route}", method="POST", data=json.dumps(body).encode(),
             headers={"Content-Type": "application/json"})
         with urllib.request.urlopen(request, timeout=5):
             pass
 
-    def _goto_phase(self, token: str, phase: str) -> None:
+    def _get(self, token: str, route: str, base: str | None = None) -> dict:
+        with urllib.request.urlopen(f"{base or self.base}/g/{token}/{route}", timeout=5) as response:
+            return json.loads(response.read())
+
+    def _chat_at(self, phase: str, step: str) -> tuple[str, str]:
+        """A fresh group brought through `step` of the chat (see CHAT_STEPS);
+        the server's base URL and its link token. A fresh group, because the
+        offer depends on what the group had when the phase began: the earlier
+        phases' material is on the board and the page has been read once
+        before the phase's own is added. It lives on a host of its own so that
+        it is called "group-a", as the page names a group in normal use (the
+        title line shows the group's id), not by a name made up for the state."""
+        from . import fixture
+        key = f"{phase}-{step}"
+        if key in self._chats:                     # the other viewport: the same group, as it ended
+            return self._chats[key]
+        host, base = self._serve(self._directory / "chats" / key)
+        token = TOKEN
+        self._chats[key] = (base, token)
+        group = host.start_group("group-a", token, language="en")
+        ids = [p.id for p in group.runtime.cfg.template.phases]
+        data = self.data["group-a"]
+        index = ids.index(phase)
+        if index:
+            fixture.seed(group, ids[index - 1], data)
+            self._goto_phase(token, phase, base)
+        self._get(token, "chat/state", base)                # the phase begins here
+        fixture.seed(group, phase, data)
+        if step == "phase-complete":
+            return base, token
+        offer = next((m for m in self._get(token, "chat/state", base)["nachrichten"]
+                      if any(d.startswith("phase:") for _, d in m["knoepfe"])), None)
+        if offer is None:
+            raise RuntimeError(f"{phase}-{step}: the group has no phase-complete offer")
+        kind = "phase" if step == "after-continue" else "stay"
+        data_value = next(d for _, d in offer["knoepfe"] if d.startswith(f"{kind}:"))
+        self._post(token, "chat/button", {"message_id": offer["id"], "data": data_value}, base)
+        if step == "renewed-after-a-change":
+            fixture.seed(group, phase, CHANGES[phase](data))
+            self._get(token, "chat/state", base)
+        return base, token
+
+    def _goto_phase(self, token: str, phase: str, base: str | None = None) -> None:
         # The phase handler closes an interview a previous state left open.
-        self._post(token, "chat/phase", {"confirmed": True, "phase": phase})
+        self._post(token, "chat/phase", {"confirmed": True, "phase": phase}, base)
 
     def _at(self, group_id: str, token: str, phase: str) -> None:
         from . import fixture
@@ -275,6 +344,27 @@ class Gate:
             self._at("group-a", TOKEN, phase)
             self._at("group-b", TOKEN_B, ids[(ids.index(phase) + 1) % len(ids)])
             page.goto(self.monitor_url)
+            return page
+        if tab in CHAT_TABS:
+            base, token = self._chat_at(phase, tab[len("chat-"):])
+            page.goto(f"{base}/g/{token}/")
+            page.wait_for_selector(".blase", timeout=SETTLE_MS)
+            if tab == "chat-after-continue":
+                # The chat opens at its end, below the new phase's intro (and the
+                # interview guide): bring the greeting of the move into view. In
+                # the frame phase "Continue" asks "Is this final?" first and
+                # nothing has moved: that question is what the state shows.
+                marker = "Is this final?" if phase == "frame" else "We're now at"
+                shown = page.evaluate(
+                    """marker => {
+                        const bubbles = [...document.querySelectorAll('.blase')]
+                          .filter(b => b.textContent.includes(marker));
+                        if (!bubbles.length) return false;
+                        bubbles[bubbles.length - 1].scrollIntoView({block: 'start'});
+                        return true;
+                    }""", marker)
+                if not shown:
+                    raise RuntimeError(f"{state}: the chat shows no {marker!r} bubble")
             return page
         self._at("group-a", TOKEN, phase)
         page.goto(self.group_url)

@@ -28,6 +28,7 @@ SAME_IN_BOTH = {
     ("monitor", "ticker_link"),
     ("monitor", "no_time"), ("monitor", "title"), ("monitor", "ticker_title"),
     ("monitor", "log"), ("monitor", "setting"),
+    ("phase_complete", "interviews"),
 }
 GERMAN = re.compile(r"Zuh(oe|ö)ren|H(oe|ö)rt|Beenden|aufnehmen|Handy|bitte|nicht|noch|Gruppe|Seite|Rueckgaengig|Abkürzung|Schließen")
 

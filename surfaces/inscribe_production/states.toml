@@ -23,6 +23,12 @@
 # the first), and `dashboard-ticker` is its ticker page. The single
 # `dashboard` state is gone.
 #
+# The chat after the phase-complete offer (the `[chat]` states below) is
+# `group-<phase>-chat-<step>` for the phases that offer a next stage (terms,
+# questions, interviews, frame): `-chat-phase-complete`, `-chat-after-continue`,
+# `-chat-after-change-something-first` and `-chat-renewed-after-a-change`
+# (design_gate.py CHAT_STEPS).
+#
 # Every state is rendered at both viewports below (the `device` key of a
 # reference entry names one of them). Every state has a reference image
 # under reference/ (Design-Signoff commit).
@@ -61,6 +67,22 @@ states = [
   "group-script-workbench",
   "group-script-script",
   "group-script-listening",
+  "group-terms-chat-phase-complete",
+  "group-terms-chat-after-continue",
+  "group-terms-chat-after-change-something-first",
+  "group-terms-chat-renewed-after-a-change",
+  "group-questions-chat-phase-complete",
+  "group-questions-chat-after-continue",
+  "group-questions-chat-after-change-something-first",
+  "group-questions-chat-renewed-after-a-change",
+  "group-interviews-chat-phase-complete",
+  "group-interviews-chat-after-continue",
+  "group-interviews-chat-after-change-something-first",
+  "group-interviews-chat-renewed-after-a-change",
+  "group-frame-chat-phase-complete",
+  "group-frame-chat-after-continue",
+  "group-frame-chat-after-change-something-first",
+  "group-frame-chat-renewed-after-a-change",
   "dashboard-terms",
   "dashboard-questions",
   "dashboard-interviews",
@@ -70,6 +92,31 @@ states = [
   "dashboard-script",
   "dashboard-ticker",
 ]
+
+# The chat of the group page declares its own states and variants (ADR 0035,
+# issue #397). Each state names what triggers it; `tests/test_phase_complete.py`
+# keeps one level-1 test per state. The design gate's `group-<phase>-chat`
+# reference images show the `phase-complete` state in the four phases that
+# offer a next stage (terms, questions, interviews, frame) and the
+# `conversation` state in the other three.
+[chat]
+states = [
+  "empty",                        # no message yet
+  "conversation",                 # the group's bubbles and the bot's answers
+  "phase-complete",               # the next stage's prerequisites are met: summary, hint, two shortcuts
+  "after-continue",               # "Continue to phase N": shortcuts used, phase moved, new intro
+  "after-change-something-first", # "Change something first": shortcuts used, bot stays silent
+  "renewed-after-a-change",       # the group changed something afterwards: the summary returns once
+  "interview-guide",              # phase 3: the interview-guide bubble after the intro
+  "final-check",                  # frame: "Continue" asks "Is this final?" first, two buttons
+  "final-check-all-correct",      # frame: "All correct": the group moves to the interview selection
+  "final-check-change-something", # frame: "Change something": the group stays and says what to change
+]
+
+[chat.variants]
+phase-offered = ["terms", "questions", "interviews", "frame"]   # selection, cards and script offer nothing
+language = ["en", "de"]
+viewport = ["mobile", "laptop"]
 
 [viewports.mobile]
 width = 390
