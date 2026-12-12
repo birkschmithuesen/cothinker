@@ -121,6 +121,7 @@ def wait_posted(posted, timeout_s=5.0):
     return posted
 
 
+@pytest.mark.reaches("M-station-choose-question")
 def test_choose_shows_one_button_per_question(station):
     page, _ = station(frames_with(IDLE))
     assert page.eval_on_selector_all("#questions button", "bs => bs.map(b => b.dataset.option)") == ["q1", "q2", "q3"]
@@ -146,6 +147,7 @@ def test_the_crew_field_stops_at_the_limit(station):
     assert len(page.input_value("#crew")) == 24
 
 
+@pytest.mark.reaches("M-station-enter-name")
 def test_ok_posts_the_crew_name(station):
     page, posted = station(frames_with(NAME))
     for key in "BLUE":
@@ -154,6 +156,7 @@ def test_ok_posts_the_crew_name(station):
     assert wait_posted(posted) == [{"kind": "edit", "intent_id": "station:crew", "text": "BLUE"}]
 
 
+@pytest.mark.reaches("M-station-ready-to-record")
 def test_start_posts_a_record_tap(station):
     page, posted = station(frames_with(SPEAK))
     page.click("#record")
@@ -161,6 +164,7 @@ def test_start_posts_a_record_tap(station):
                                     "payload": {"op": "start"}}]
 
 
+@pytest.mark.reaches("M-station-offline-will-send-later")
 def test_an_unreachable_audio_socket_shows_offline_will_be_sent_later(station):
     recording = SPEAK.model_copy(update={"recording": True, "contribution_id": "c-1765280300000-2",
                                          "started_at": time.time()})
@@ -176,11 +180,13 @@ def test_an_unreachable_audio_socket_shows_offline_will_be_sent_later(station):
     assert page.inner_text("#net") == "Offline: your recording is kept and sent later."
 
 
+@pytest.mark.reaches("M-station-poster-shown")
 def test_the_poster_shows_the_quote(station):
     page, _ = station(frames_with(POSTER))
     assert page.inner_text("#poster blockquote") == "The lake should stay open for everyone."
 
 
+@pytest.mark.reaches("M-station-paused-quota")
 def test_a_paused_station_shows_paused_and_disables_start(station):
     page, _ = station(frames_with(SPEAK.model_copy(update={"paused": True, "paused_reason": "quota"})))
     assert (page.is_visible("#paused"), page.is_disabled("#record")) == (True, True)
@@ -188,3 +194,36 @@ def test_a_paused_station_shows_paused_and_disables_start(station):
 
 def test_station_css_uses_tokens_only():
     assert literals((STATIC / "station.css").read_text(encoding="utf-8")) == []
+
+
+@pytest.mark.reaches("M-station-recording")
+def test_a_recording_station_shows_stop_and_a_countdown(station):
+    recording = SPEAK.model_copy(update={"recording": True, "contribution_id": "c-1765280300000-2",
+                                         "started_at": time.time()})
+    page, _ = station(frames_with(recording))
+    page.wait_for_function("document.getElementById('countdown').textContent !== ''")
+    assert page.inner_text("#record") == "Stop"
+
+
+@pytest.mark.reaches("M-station-paused-closed")
+def test_a_closed_station_shows_closed_and_disables_start(station):
+    page, _ = station(frames_with(SPEAK.model_copy(update={"paused": True, "paused_reason": "closed"})))
+    assert (page.inner_text("#paused-text"), page.is_disabled("#record")) == ("The station is closed.", True)
+
+
+@pytest.mark.reaches("M-station-poster-pending")
+def test_a_pending_poster_shows_the_waiting_text(station):
+    page, _ = station(frames_with(POSTER.model_copy(update={"poster_state": "pending", "poster": None})))
+    assert (page.inner_text("#poster-status"), page.is_hidden("#poster")) == ("Picking your quote …", True)
+
+
+@pytest.mark.reaches("M-station-poster-none")
+def test_a_poster_without_a_quote_says_so(station):
+    page, _ = station(frames_with(POSTER.model_copy(update={"poster_state": "no_quote", "poster": None})))
+    assert (page.inner_text("#poster-status").startswith("No sentence fit"), page.is_hidden("#poster")) == (True, True)
+
+
+@pytest.mark.reaches("M-station-done")
+def test_the_done_phase_shows_the_thank_you_screen(station):
+    page, _ = station(frames_with(POSTER.model_copy(update={"phase": "done"})))
+    assert (page.get_attribute("html", "data-phase"), page.is_visible("#next-done")) == ("done", True)
