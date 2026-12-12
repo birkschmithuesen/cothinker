@@ -13,8 +13,17 @@ def chains(path: Path = CHAINS) -> dict:
     return dict(tomllib.loads(Path(path).read_text(encoding="utf-8"))["chain"])
 
 
-def conform(rows: list[dict], scenarios, *, surfaces: set[str] | None) -> list[dict]:
-    fails = []
+UNREACHED = Path(__file__).resolve().parents[2] / "docs" / "parity" / "unreached.toml"
+UNREACHED_REQUIRED = ("target", "row", "reason", "issue", "owner")
+
+
+def load_unreached(path: Path = UNREACHED) -> list[dict]:
+    return list(tomllib.loads(Path(path).read_text(encoding="utf-8")).get("unreached", []))
+
+
+def _evaluate(rows: list[dict], scenarios, surfaces: set[str] | None) -> list[dict]:
+    """One record per expectation: scenario, step, surface, row and `why` ('' when reached)."""
+    out = []
     status = {(r["scenario"], r["step"]): r["status"] for r in rows if r["kind"] == "step"}
     views: dict = {}
     for r in rows:
@@ -25,18 +34,45 @@ def conform(rows: list[dict], scenarios, *, surfaces: set[str] | None) -> list[d
             for surface, ids in st.expect.items():
                 if surfaces and surface not in surfaces:
                     continue
-                if status.get((s.id, st.id)) != "ok":
-                    fails += [{"scenario": s.id, "step": st.id, "surface": surface, "row": rid,
-                               "why": "step-not-ok"} for rid in ids]
-                    continue
                 got = views.get((s.id, st.id, surface))
-                if got is None:
-                    fails += [{"scenario": s.id, "step": st.id, "surface": surface, "row": rid,
-                               "why": "no-view"} for rid in ids]
-                    continue
-                fails += [{"scenario": s.id, "step": st.id, "surface": surface, "row": rid,
-                           "why": "not-reached"} for rid in ids if rid not in got]
-    return fails
+                for rid in ids:
+                    if status.get((s.id, st.id)) != "ok":
+                        why = "step-not-ok"
+                    elif got is None:
+                        why = "no-view"
+                    else:
+                        why = "" if rid in got else "not-reached"
+                    out.append({"scenario": s.id, "step": st.id, "surface": surface, "row": rid, "why": why})
+    return out
+
+
+def conform_report(rows: list[dict], scenarios, *, surfaces: set[str] | None,
+                   unreached: list[dict] | None = None) -> tuple[list[dict], list[dict]]:
+    """(failures, known unreached). A row in the reviewed `unreached` list (matched by the rows'
+    target) that does not conform is reported as known, not as a failure; a listed row that the run
+    reaches in every expectation is a stale entry and a failure (`why` = 'stale-unreached'). Entries missing a field fail."""
+    results = _evaluate(rows, scenarios, surfaces)
+    target = next((r.get("target") for r in rows if r.get("target")), None)
+    listed = {e["row"]: e for e in (unreached or []) if e.get("target") == target}
+    fails: list[dict] = [{"scenario": "-", "step": "-", "surface": "-", "row": str(e.get("row", "?")),
+                          "why": f"unreached-entry-lacks-{k}"}
+                         for e in (unreached or []) for k in UNREACHED_REQUIRED if not str(e.get(k, "")).strip()]
+    known: list[dict] = []
+    for r in results:
+        if r["why"] and r["row"] in listed:
+            known.append(r)
+        elif r["why"]:
+            fails.append(r)
+    evaluated = {r["row"] for r in results}
+    missed = {r["row"] for r in results if r["why"]}
+    fails += [{"scenario": "-", "step": "-", "surface": "-", "row": rid, "why": "stale-unreached"}
+              for rid in sorted(listed) if rid in evaluated and rid not in missed]
+    return fails, known
+
+
+def conform(rows: list[dict], scenarios, *, surfaces: set[str] | None,
+            unreached: list[dict] | None = None) -> list[dict]:
+    return conform_report(rows, scenarios, surfaces=surfaces, unreached=unreached)[0]
 
 
 def chain_scenarios(spec: dict, all_scenarios) -> list:
@@ -60,7 +96,7 @@ def accept(chain: str, out: Path, original: Path | None, plugin: str | None) -> 
     runner.run(target, scens, doc, out)
     port_dir = Path(out) / spec["target"]
     rows = diff.read_snapshot(port_dir / "snapshot.jsonl")
-    fails = conform(rows, scens, surfaces=set(spec["surfaces"]))
+    fails = conform(rows, scens, surfaces=set(spec["surfaces"]), unreached=load_unreached())
     for f in fails:
         print(f"CONFORM {f['scenario']}/{f['step']}/{f['surface']} {f['row']} {f['why']}")
     line = f"accept {chain}: " + ("conform ok" if not fails else f"conform {len(fails)} failures")

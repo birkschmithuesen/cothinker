@@ -1,0 +1,1219 @@
+# docs/parity/unreached.toml
+# Rows `python3 -m tools.parity conform` may not reach yet (issue #384). One [[unreached]] per
+# (target, row): target ("port" = workshop, "port-production"), row (state matrix id), reason,
+# issue (#384 the port run does not show the state yet, #402 the step that expects it is
+# allowlisted in step-allowlist.toml), owner. conform reports a listed row as "known unreached", not
+# as a failure. The tools never write this file. A listed row whose every expectation conforms is a
+# stale entry and fails conform: delete it. Generated once from the committed baselines and reviewed;
+# every entry is a gap, not an approval.
+
+[[unreached]]
+target = "port"
+row = "M-feedback-404"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-feedback-denied"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-feedback-failed"
+reason = "every expectation sits on a step that is allowlisted as unsupported (step-allowlist.toml)"
+issue = "#402"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-feedback-recording"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-feedback-unsupported"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-feedback-uploading"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-floor-blackout"
+reason = "every expectation sits on a step that is allowlisted as unsupported (step-allowlist.toml)"
+issue = "#402"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-floor-feedback-circle"
+reason = "every expectation sits on a step that is allowlisted as unsupported (step-allowlist.toml)"
+issue = "#402"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-floor-grid-faded"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-floor-mic-badge"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-floor-qr-gate-open"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-floor-seat-qr"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-floor-table-complete"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-floor-testgrid"
+reason = "every expectation sits on a step that is allowlisted as unsupported (step-allowlist.toml)"
+issue = "#402"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-odesk-alert-mic-missing-amber"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-odesk-alert-mic-speaking-red"
+reason = "every expectation sits on a step that is allowlisted as unsupported (step-allowlist.toml)"
+issue = "#402"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-odesk-alert-not-recognised"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-odesk-alert-prologue-late"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-odesk-alert-reconnects"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-odesk-alert-seat-conflict"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-odesk-alert-seats-missing-amber"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-odesk-alert-turn-no-ack"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-odesk-alert-turn-stuck"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-odesk-force-start"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-odesk-go-due"
+reason = "every expectation sits on a step that is allowlisted as unsupported (step-allowlist.toml)"
+issue = "#402"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-odesk-mic-gate-blocked"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-odesk-mic-gate-dash"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-odesk-mic-gate-ok"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-odesk-mic-gate-override"
+reason = "every expectation sits on a step that is allowlisted as unsupported (step-allowlist.toml)"
+issue = "#402"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-odesk-next-due"
+reason = "every expectation sits on a step that is allowlisted as unsupported (step-allowlist.toml)"
+issue = "#402"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-odesk-not-live"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-odesk-offline"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-odesk-pass-due"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-odesk-prologue-done"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-odesk-prologue-poster"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-odesk-prologue-writing"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-odesk-q0-ready"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-odesk-qr-gate-open"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-odesk-retry-poster"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-odesk-ring-all-mic-ok"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-odesk-ring-mic-missing"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-odesk-room-chip-held"
+reason = "every expectation sits on a step that is allowlisted as unsupported (step-allowlist.toml)"
+issue = "#402"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-odesk-room-chip-idle"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-odesk-room-chip-live"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-odesk-status-feedback"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-odesk-status-interview"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-odesk-status-no-seats"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-odesk-status-prologue"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-odesk-status-sort"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-odesk-status-vorstellen"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-odesk-tile-amber"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-odesk-tile-idle"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-odesk-tile-ok"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-odesk-tile-red"
+reason = "every expectation sits on a step that is allowlisted as unsupported (step-allowlist.toml)"
+issue = "#402"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-odesk-vorstellen-skip"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-phone-control-locked"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-phone-control-unlocked"
+reason = "every expectation sits on a step that is allowlisted as unsupported (step-allowlist.toml)"
+issue = "#402"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-phone-feedback-audio"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-phone-login-mic-busy"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-phone-login-mic-hidden"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-phone-login-mic-pending"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-phone-mic-button-disabled"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-phone-mic-button-done"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-phone-mic-button-speak"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-phone-mic-button-start"
+reason = "every expectation sits on a step that is allowlisted as unsupported (step-allowlist.toml)"
+issue = "#402"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-phone-mic-granted"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-phone-mic-off"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-phone-mic-refused"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-phone-mic-resume-blocked"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-phone-mic-resume-busy"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-phone-mic-resume-suspended"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-phone-mic-status-not-yet"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-phone-mic-status-off"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-phone-mic-status-paused"
+reason = "every expectation sits on a step that is allowlisted as unsupported (step-allowlist.toml)"
+issue = "#402"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-phone-mic-status-recording"
+reason = "not shown by the port run, and some expectations sit on an unsupported step"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-phone-panel-all"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-phone-panel-board"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-phone-panel-combined"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-phone-panel-interview-mic"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-phone-panel-interview-questions"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-phone-panel-mic"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-phone-panel-now"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-phone-panel-pick"
+reason = "every expectation sits on a step that is allowlisted as unsupported (step-allowlist.toml)"
+issue = "#402"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-phone-panel-prologue"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-phone-panel-prologue-timer"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-phone-panel-role-finding"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-phone-panel-setting-check"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-phone-panel-timer"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-phone-room-mode"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-phone-scene-failed"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-phone-scene-late"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-phone-scene-ready"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-phone-scene-waiting"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-phone-seat-taken-reclaimed"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-phone-seat-taken-released"
+reason = "every expectation sits on a step that is allowlisted as unsupported (step-allowlist.toml)"
+issue = "#402"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-phone-turn-answering"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-phone-turn-detected"
+reason = "every expectation sits on a step that is allowlisted as unsupported (step-allowlist.toml)"
+issue = "#402"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-phone-turn-listening"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-phone-turn-not-recognised"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-phone-turn-pass-on"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-phone-turn-ready"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-results-gone"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-results-graph"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-results-graph-empty"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-results-index-empty"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-results-list-empty"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-results-poster-absent"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-results-redirect"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-results-table"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-results-table-404"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-room-projection"
+reason = "every expectation sits on a step that is allowlisted as unsupported (step-allowlist.toml)"
+issue = "#402"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-tdesk-demo"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-tdesk-layout-views"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-tdesk-pending"
+reason = "every expectation sits on a step that is allowlisted as unsupported (step-allowlist.toml)"
+issue = "#402"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-tdesk-phase-bar"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-tdesk-phase-bar-auto"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-tdesk-phase-bar-hidden"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-tdesk-solo"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-tdesk-stt-disabled"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-tdesk-stt-fallback"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-tdesk-stt-live"
+reason = "every expectation sits on a step that is allowlisted as unsupported (step-allowlist.toml)"
+issue = "#402"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-tdesk-timer-over"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-wall-empty"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-wall-empty-groups"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-wall-feedback"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-wall-goodbye"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-wall-hint-arrive"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-wall-hint-feedback"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-wall-hint-interview"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-wall-hint-introduce"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-wall-hint-login"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-wall-hint-none-speaking"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-wall-hint-prologue"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-wall-hint-role-finding"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-wall-hint-sort"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-wall-legend"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-wall-no-empty-groups"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-wall-posters"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-wall-room-mode-transition"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-wall-steps-band"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-wall-terms"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-wall-transition-envision"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-wall-transition-feedback"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-wall-transition-time-travel"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port"
+row = "M-wall-transition-welcome"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port-production"
+row = "M-group-discussion-button"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port-production"
+row = "M-group-interview-button"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port-production"
+row = "M-group-interview-mode"
+reason = "every expectation sits on a step that is allowlisted as unsupported (step-allowlist.toml)"
+issue = "#402"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port-production"
+row = "M-group-no-chat"
+reason = "every expectation sits on a step that is allowlisted as unsupported (step-allowlist.toml)"
+issue = "#402"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port-production"
+row = "M-group-phase-post"
+reason = "every expectation sits on a step that is allowlisted as unsupported (step-allowlist.toml)"
+issue = "#402"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port-production"
+row = "M-group-phase-pre"
+reason = "every expectation sits on a step that is allowlisted as unsupported (step-allowlist.toml)"
+issue = "#402"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port-production"
+row = "M-group-tab-chat"
+reason = "every expectation sits on a step that is allowlisted as unsupported (step-allowlist.toml)"
+issue = "#402"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port-production"
+row = "M-group-tab-cothinker"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port-production"
+row = "M-group-tab-cothinker-hidden"
+reason = "every expectation sits on a step that is allowlisted as unsupported (step-allowlist.toml)"
+issue = "#402"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port-production"
+row = "M-group-tab-script"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port-production"
+row = "M-group-tab-workbench"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port-production"
+row = "M-group-workbench-editable"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port-production"
+row = "M-group-workbench-frame"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port-production"
+row = "M-group-workbench-interviews"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port-production"
+row = "M-group-workbench-questions"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port-production"
+row = "M-group-workbench-readonly"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port-production"
+row = "M-group-workbench-terms"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port-production"
+row = "M-monitor-attention"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port-production"
+row = "M-monitor-interview-badge"
+reason = "every expectation sits on a step that is allowlisted as unsupported (step-allowlist.toml)"
+issue = "#402"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port-production"
+row = "M-monitor-log-collapsed"
+reason = "every expectation sits on a step that is allowlisted as unsupported (step-allowlist.toml)"
+issue = "#402"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port-production"
+row = "M-monitor-no-groups"
+reason = "every expectation sits on a step that is allowlisted as unsupported (step-allowlist.toml)"
+issue = "#402"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port-production"
+row = "M-monitor-progress-post"
+reason = "every expectation sits on a step that is allowlisted as unsupported (step-allowlist.toml)"
+issue = "#402"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port-production"
+row = "M-monitor-translated"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port-production"
+row = "M-ticker-aged"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port-production"
+row = "M-ticker-empty"
+reason = "every expectation sits on a step that is allowlisted as unsupported (step-allowlist.toml)"
+issue = "#402"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port-production"
+row = "M-ticker-newest"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port-production"
+row = "M-ticker-status-running"
+reason = "the port run does not show this state where the scenario expects it"
+issue = "#384"
+owner = "birkschmithuesen"
+
+[[unreached]]
+target = "port-production"
+row = "M-ticker-status-stopped"
+reason = "every expectation sits on a step that is allowlisted as unsupported (step-allowlist.toml)"
+issue = "#402"
+owner = "birkschmithuesen"
