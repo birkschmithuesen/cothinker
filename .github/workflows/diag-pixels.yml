@@ -12,7 +12,7 @@ jobs:
           python-version: "3.11"
       - run: pip install pytest pyyaml jsonschema -r requirements-dev.txt -r requirements.txt
       - run: pip install -r surfaces/contract/requirements.txt
-      - run: playwright install chromium
+      - run: pip install playwright==1.65.2 && playwright install chromium
       - name: probe
         run: |
           mkdir -p /tmp/art
