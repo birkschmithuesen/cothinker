@@ -141,7 +141,9 @@ VISIBLE_MODULES = (
     "hub_restart_bound_roles "
     # interview pages and Telegram texts: page text, sort lists, panels, button labels
     "interview:p2_livefix interview:schaerfung_cothinker interview:web interview:web_auswahl "
-    "interview:web_koerper interview:web_vereint_nachladen interview:web_vereint_textbuch_nachladen").split()
+    "interview:web_koerper interview:web_vereint_nachladen interview:web_vereint_textbuch_nachladen "
+    # the 403 body is the read-only notice a user sees
+    "interview:werkbank_post").split()
 
 
 def test_modules_that_assert_something_visible_are_not_filed_as_internal():

@@ -1311,8 +1311,9 @@ verdict = "not-applicable"
 reason = "tests the original's own test tooling"
 
 [interview.werkbank_post]
-verdict = "not-applicable"
-reason = "tests an internal mechanism with no visible state"
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
 
 [interview.werkbank_schalter]
 verdict = "ported"
