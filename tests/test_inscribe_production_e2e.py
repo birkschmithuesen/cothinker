@@ -387,3 +387,60 @@ def test_no_conversation_text_in_event_traces(production):
     for _event, fields in tap.calls:
         for value in fields.values():
             assert not (isinstance(value, str) and " " in value)
+
+
+# ------------------------------------------- the script tab's edit (issue #87)
+
+def _http(day: Day, method: str, path: str, body: dict | None = None) -> tuple[int, str]:
+    request = urllib.request.Request(
+        f"{day.base}/g/{day.link_token}/{path}", method=method,
+        data=json.dumps(body).encode() if body is not None else None,
+        headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(request, timeout=10) as answer:
+            return answer.status, answer.read().decode()
+    except urllib.error.HTTPError as err:
+        return err.code, err.read().decode()
+
+
+def test_script_tab_edit_form_comes_from_the_real_piece(production):
+    day = _two_days(production)
+    assert day.current_phase == "script"
+    scenes = day.piece()["scenes"]
+    status, tab = _http(day, "GET", "parts/textbuch")
+    assert status == 200 and 'class="tb-edit-form"' in tab
+    for scene in scenes:
+        form = f'class="tb-edit-form" data-scene="{scene["id"]}" data-language="{LANGUAGE}"'
+        assert form in tab
+        assert f'>{scene["text"][LANGUAGE]}</textarea>' in tab
+
+
+def test_script_tab_edit_form_keys_by_scene_id_not_order(production):
+    day = _two_days(production)
+    first, second = day.piece()["scenes"]
+    moved, is_error = day.agent.call("reorder_scenes", {"order": [second["id"], first["id"]]})
+    assert not is_error and moved["ok"]
+    by_title = {s["title"]: s for s in day.piece()["scenes"]}
+    assert by_title["Crossing"]["order"] == 1 and by_title["Crossing"]["id"] != 1
+    _status, tab = _http(day, "GET", "parts/textbuch")
+    for scene in by_title.values():
+        assert f'data-scene="{scene["id"]}" data-language="{LANGUAGE}"' in tab
+
+
+def test_script_tab_edit_reaches_the_piece_in_the_script_phase(production):
+    day = _two_days(production)
+    assert day.current_phase == "script"
+    scene = day.piece()["scenes"][0]
+    status, body = _http(day, "POST", "chat/edit",
+                         {"scene": scene["id"], "language": LANGUAGE, "text": "MIRA: By hand."})
+    assert status == 200 and json.loads(body)["stored"] is True
+    stored = day.piece()["scenes"][0]
+    assert stored["text"][LANGUAGE] == "MIRA: By hand."
+    assert stored["text_versions"][LANGUAGE][-1] == {"text": "MIRA: By hand.", "source": "group-manual"}
+
+
+def test_script_tab_edit_of_an_unknown_scene_is_not_reported_as_saved(production):
+    day = _two_days(production)
+    status, body = _http(day, "POST", "chat/edit",
+                         {"scene": 999, "language": LANGUAGE, "text": "nowhere"})
+    assert status == 409 and json.loads(body)["stored"] is False
