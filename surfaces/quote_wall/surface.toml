@@ -1,0 +1,325 @@
+# surfaces/quote_wall/surface.toml
+# The surface manifest (ADR 0035 rules 1-2) of the quote wall: the station, the room display's
+# quote-wall layout and the curation page. `[views.<view>]` is one view; its `states` are the
+# visible states, each with the condition that triggers it; `[views.<view>.facts.*]` are the facts
+# the states are written in. Level 1 reaches every state with a test marked
+# `@pytest.mark.reaches("<state id>")` (`python3 -m tools.state_coverage quote_wall`). Level 3
+# generates its scenarios from `[variants.*]` (`templates/quote-wall/level3.toml`). Facts name
+# kinds and counts, never the text an instance shows: text is a `text` fact (hashed by the runner).
+schema = "cothinker-surface/1"
+name = "quote_wall"
+state_coverage = true
+
+# --- station ---------------------------------------------------------------------------------
+
+[views.station]
+title = "the station: one group at a time chooses a question, types a crew name, speaks"
+origin = "quote-wall"
+port = "surfaces/quote_wall"
+
+states = [
+  { id = "M-station-choose-question", state = "one button per configured question", when = { "station.phase" = "choose", "station.paused" = "none" }, trigger = "the station is idle: after start, after a group is done, or after the done timer", evidence = ["port:surfaces/quote_wall/static/station.js:103"], unpinned = "the template has no earlier build and no earlier test" },
+  { id = "M-station-enter-name", state = "crew name keyboard", when = { "station.phase" = "name" }, trigger = "a configured question was chosen", evidence = ["port:surfaces/quote_wall/static/station.js:104"], unpinned = "the template has no earlier build and no earlier test" },
+  { id = "M-station-ready-to-record", state = "start button, countdown idle", when = { "station.phase" = "speak", "station.recording" = false, "station.paused" = "none" }, trigger = "a crew name of 1 to crew_max_chars characters was accepted", evidence = ["port:blocks/quote_station/__init__.py:89"], unpinned = "the template has no earlier build and no earlier test" },
+  { id = "M-station-recording", state = "stop button and countdown", when = { "station.recording" = true, "station.net" = "online" }, trigger = "the start tap was accepted while the quota allows a recording", evidence = ["port:blocks/quote_station/__init__.py:96"], unpinned = "the template has no earlier build and no earlier test" },
+  { id = "M-station-offline-will-send-later", state = "offline notice: the recording is kept and sent later", when = { "station.net" = "offline" }, trigger = "the audio socket is unreachable or dropped; chunks stay in the browser buffer until the network is back", evidence = ["port:surfaces/quote_wall/static/offline-buffer.js:1"], unpinned = "the template has no earlier build and no earlier test" },
+  { id = "M-station-paused-quota", state = "paused notice, start disabled", when = { "station.paused" = "quota" }, trigger = "the speaking-time budget is used up", evidence = ["port:blocks/quote_station/__init__.py:134"], unpinned = "the template has no earlier build and no earlier test" },
+  { id = "M-station-paused-closed", state = "paused notice (closed), start disabled", when = { "station.paused" = "closed" }, trigger = "the retention purge closed the host", evidence = ["port:blocks/quote_station/__init__.py:140"], unpinned = "the template has no earlier build and no earlier test" },
+  { id = "M-station-poster-pending", state = "poster status: pending", when = { "station.phase" = "poster", "station.poster" = "pending" }, trigger = "the recording stopped and the quote pick has not answered yet", evidence = ["port:surfaces/quote_wall/static/station.js:89"], unpinned = "the template has no earlier build and no earlier test" },
+  { id = "M-station-poster-shown", state = "poster with quote, crew and question", when = { "station.phase" = "poster", "station.poster" = "ready" }, trigger = "the quote pick returned a quote for this contribution", evidence = ["port:surfaces/quote_wall/static/station.js:82"], unpinned = "the template has no earlier build and no earlier test" },
+  { id = "M-station-poster-none", state = "poster status: no quote found", when = { "station.phase" = "poster", "station.poster" = "no_quote" }, trigger = "the transcript is empty or holds no sentence unit within the word bounds", evidence = ["port:surfaces/quote_wall/static/station.js:90"], unpinned = "the template has no earlier build and no earlier test" },
+  { id = "M-station-done", state = "thank-you screen", when = { "station.phase" = "done" }, trigger = "the group tapped next, or poster_s passed with the poster settled", evidence = ["port:blocks/quote_station/__init__.py:102"], unpinned = "the template has no earlier build and no earlier test" },
+]
+
+[views.station.facts."station.phase"]
+type = "enum"
+values = ["choose", "name", "speak", "poster", "done"]
+says = "the station's phase (section shown)"
+evidence = ["port:surfaces/contract/quote_wall.py:34"]
+
+[views.station.facts."station.recording"]
+type = "bool"
+says = "the microphone is open"
+evidence = ["port:surfaces/contract/quote_wall.py:41"]
+
+[views.station.facts."station.paused"]
+type = "enum"
+values = ["none", "quota", "closed"]
+says = "why no new recording may start"
+evidence = ["port:surfaces/contract/quote_wall.py:43", "port:surfaces/contract/quote_wall.py:44"]
+
+[views.station.facts."station.poster"]
+type = "enum"
+values = ["none", "pending", "ready", "no_quote"]
+says = "the poster block's state"
+evidence = ["port:surfaces/contract/quote_wall.py:45"]
+
+[views.station.facts."station.net"]
+type = "enum"
+values = ["online", "offline"]
+says = "whether the browser buffer holds audio it could not send"
+evidence = ["port:surfaces/quote_wall/static/station.js:29"]
+
+[views.station.facts."station.crew"]
+type = "text"
+says = "the accepted crew name"
+evidence = ["port:surfaces/contract/quote_wall.py:37"]
+
+[views.station.facts."station.question"]
+type = "text"
+says = "the chosen question's text"
+evidence = ["port:surfaces/contract/quote_wall.py:36"]
+
+[views.station.facts."station.quote"]
+type = "text"
+says = "the quote on the station's poster"
+evidence = ["port:surfaces/contract/quote_wall.py:25"]
+
+# --- wall (the room display's quote-wall layout) ----------------------------------------------
+
+[views.qwall]
+title = "the room display's quote-wall layout: ticker and poster carousel"
+origin = "quote-wall"
+port = "surfaces/room_display"
+
+states = [
+  { id = "M-qwall-empty", state = "empty text", when = { "qwall.posters" = "==0", "qwall.ticker" = "==0" }, trigger = "no active poster and no live line", evidence = ["port:surfaces/room_display/quote-wall.js:61"], unpinned = "the template has no earlier build and no earlier test" },
+  { id = "M-qwall-ticker", state = "live ticker of the current contribution", when = { "qwall.ticker" = ">=1" }, trigger = "the current contribution has at least one final line", evidence = ["port:surfaces/room_display/quote-wall.js:46"], unpinned = "the template has no earlier build and no earlier test" },
+  { id = "M-qwall-poster", state = "one poster", when = { "qwall.posters" = "==1" }, trigger = "exactly one active poster", evidence = ["port:surfaces/room_display/quote-wall.js:17"], unpinned = "the template has no earlier build and no earlier test" },
+  { id = "M-qwall-carousel", state = "posters rotate, newest first", when = { "qwall.posters" = ">=2" }, trigger = "two or more active posters", evidence = ["port:surfaces/room_display/quote-wall.js:55"], unpinned = "the template has no earlier build and no earlier test" },
+  { id = "M-qwall-station-paused", state = "station line: paused", when = { "qwall.station" = "paused" }, trigger = "the station is paused for quota", evidence = ["port:surfaces/room_display/quote-wall.js:29"], unpinned = "the template has no earlier build and no earlier test" },
+]
+
+[views.qwall.facts."qwall.posters"]
+type = "count"
+says = "active posters on the wall"
+evidence = ["port:surfaces/contract/quote_wall.py:67"]
+
+[views.qwall.facts."qwall.ticker"]
+type = "count"
+says = "lines in the live ticker"
+evidence = ["port:surfaces/contract/quote_wall.py:65"]
+
+[views.qwall.facts."qwall.station"]
+type = "enum"
+values = ["none", "open", "recording", "paused", "closed"]
+says = "the station line on the wall"
+evidence = ["port:surfaces/room_display/quote-wall.js:29"]
+
+[views.qwall.facts."qwall.newest"]
+type = "text"
+says = "the newest poster's quote"
+evidence = ["port:surfaces/room_display/quote-wall.js:39"]
+
+# --- curation ----------------------------------------------------------------------------------
+
+[views.curation]
+title = "the password-protected curation list"
+origin = "quote-wall"
+port = "surfaces/quote_wall"
+
+states = [
+  { id = "M-curation-login", state = "password form", when = { "curation.auth" = "login" }, trigger = "page opened, not logged in", evidence = ["port:surfaces/quote_wall/static/curation.js:22"], unpinned = "the template has no earlier build and no earlier test" },
+  { id = "M-curation-login-error", state = "password form with error", when = { "curation.auth" = "denied" }, trigger = "a wrong password was sent", evidence = ["port:surfaces/quote_wall/static/curation.js:24"], unpinned = "the template has no earlier build and no earlier test" },
+  { id = "M-curation-list-empty", state = "list with empty text", when = { "curation.auth" = "listed", "curation.items" = "==0" }, trigger = "logged in, no quote published yet", evidence = ["port:surfaces/quote_wall/static/curation.js:60"], unpinned = "the template has no earlier build and no earlier test" },
+  { id = "M-curation-list", state = "list of quotes, newest first", when = { "curation.auth" = "listed", "curation.items" = ">=1" }, trigger = "logged in, at least one quote published", evidence = ["port:surfaces/quote_wall/static/curation.js:57"], unpinned = "the template has no earlier build and no earlier test" },
+  { id = "M-curation-item-deactivated", state = "a row marked inactive", when = { "curation.inactive" = ">=1" }, trigger = "a curator deactivated a quote; it leaves the wall and the feed", evidence = ["port:surfaces/quote_wall/static/curation.js:46"], unpinned = "the template has no earlier build and no earlier test" },
+]
+
+[views.curation.facts."curation.auth"]
+type = "enum"
+values = ["login", "denied", "listed"]
+says = "login form, refused password, or the list"
+evidence = ["port:surfaces/quote_wall/static/curation.js:22"]
+
+[views.curation.facts."curation.items"]
+type = "count"
+says = "rows in the list"
+evidence = ["port:surfaces/quote_wall/static/curation.js:58"]
+
+[views.curation.facts."curation.inactive"]
+type = "count"
+says = "rows marked inactive"
+evidence = ["port:surfaces/quote_wall/static/curation.js:46"]
+
+
+# --- variants (ADR 0035 rule 2) ---------------------------------------------------------------
+# The skeleton of a level-3 scenario is the template's phases (choose, name, speak, poster, done):
+# a `phase` step marks the start of each, and a variant's steps follow the marker named by `at`.
+# Inside one phase the steps run in declaration order of the variants below: quota, question,
+# name, transcript, pick, network, groups, curation. The first value of each variant is its
+# default; `listed_only` values run only in the explicitly listed combinations of the profile.
+#
+# Steps (target `port-quote-wall`; fakes only, no network, no model call): `quota` restarts the
+# host over a data dir whose speaking-time counter holds `fraction` of the budget less `margin_s`
+# seconds; `choose` taps a question; `crew` types a crew name; `speech` is what the fake STT
+# hears (`line` is a key of tools/parity/fixtures/quote-wall.toml); `model` is what the fake model
+# answers (ok | unavailable | no-verbatim | no-candidates | timeout); `record` taps start or stop;
+# `audio` speaks `seconds` of audio over the live socket; `net` drops or restores the station's
+# audio path (live socket and chunk upload; taps still reach the host): audio spoken while it is
+# down waits in the browser buffer and goes up as late chunks on restore; `complete` ends the
+# upload; `seed` publishes earlier posters; `curate` is the curator's page (wrong-password | open
+# | deactivate | reactivate); `next` taps next; `tick` moves the host clock; `purge` closes the host as the retention purge does.
+
+[variants.quota]
+says = "speaking-time budget used before the group starts"
+values = ["under", "at-80", "exhausted", "reaches-100"]
+listed_only = ["reaches-100"]
+
+[variants.quota.on.under]
+steps = [{ at = "choose", do = "quota", fraction = 0.0, margin_s = 0 }]
+
+[variants.quota.on.at-80]
+steps = [{ at = "choose", do = "quota", fraction = 0.8, margin_s = 4 }]
+
+[variants.quota.on.exhausted]
+steps = [{ at = "choose", do = "quota", fraction = 1.0, margin_s = 0 }]
+
+[variants.quota.on.reaches-100]
+steps = [{ at = "choose", do = "quota", fraction = 1.0, margin_s = 4 }]
+
+[variants.question]
+says = "which configured question the group chooses"
+values = ["q1", "q2", "q3"]
+
+[variants.question.on.q1]
+steps = [{ at = "choose", do = "choose", option = "q1" }]
+
+[variants.question.on.q2]
+steps = [{ at = "choose", do = "choose", option = "q2" }]
+
+[variants.question.on.q3]
+steps = [{ at = "choose", do = "choose", option = "q3" }]
+
+[variants.name]
+says = "the crew name the group types; a name the station refuses is typed again"
+values = ["short", "long", "empty"]
+
+[variants.name.on.short]
+steps = [{ at = "name", do = "crew", text = "Blue Herons" }]
+
+[variants.name.on.long]
+steps = [{ at = "name", do = "crew", text = "The Extremely Long Named Crew" },
+         { at = "name", do = "crew", text = "Long Crew" }]
+
+[variants.name.on.empty]
+steps = [{ at = "name", do = "crew", text = "" },
+         { at = "name", do = "crew", text = "Blue Herons" }]
+
+[variants.transcript]
+says = "what the group says"
+values = ["spoken", "off-topic", "insult-or-name", "empty"]
+listed_only = ["off-topic", "insult-or-name", "empty"]
+
+[variants.transcript.on.spoken]
+steps = [{ at = "speak", do = "speech", line = "spoken" }]
+
+[variants.transcript.on.off-topic]
+steps = [{ at = "speak", do = "speech", line = "off-topic" }]
+
+[variants.transcript.on.insult-or-name]
+steps = [{ at = "speak", do = "speech", line = "insult-or-name" }]
+
+[variants.transcript.on.empty]
+steps = [{ at = "speak", do = "speech", line = "empty" }]
+
+[variants.pick]
+says = "what the quote-pick model does"
+values = ["model-ok", "unavailable", "no-verbatim", "no-candidates", "timeout"]
+listed_only = ["no-candidates", "timeout"]
+
+[variants.pick.on.model-ok]
+steps = [{ at = "speak", do = "model", mode = "ok" }]
+
+[variants.pick.on.unavailable]
+steps = [{ at = "speak", do = "model", mode = "unavailable" }]
+
+[variants.pick.on.no-verbatim]
+steps = [{ at = "speak", do = "model", mode = "no-verbatim" }]
+
+[variants.pick.on.no-candidates]
+steps = [{ at = "speak", do = "model", mode = "no-candidates" }]
+
+[variants.pick.on.timeout]
+steps = [{ at = "speak", do = "model", mode = "timeout" }]
+
+[variants.network]
+says = "the station's audio path while the group speaks"
+values = ["stable", "drops-mid-recording", "reconnect-late"]
+
+[variants.network.on.stable]
+steps = [{ at = "speak", do = "record", op = "start" },
+         { at = "speak", do = "audio", seconds = 8 },
+         { at = "poster", do = "record", op = "stop" },
+         { at = "poster", do = "complete" }]
+
+[variants.network.on.drops-mid-recording]
+steps = [{ at = "speak", do = "record", op = "start" },
+         { at = "speak", do = "audio", seconds = 3 },
+         { at = "speak", do = "net", op = "drop" },
+         { at = "speak", do = "audio", seconds = 5 },
+         { at = "poster", do = "record", op = "stop" },
+         { at = "poster", do = "net", op = "restore" },
+         { at = "poster", do = "complete" }]
+
+[variants.network.on.reconnect-late]
+steps = [{ at = "speak", do = "net", op = "drop" },
+         { at = "speak", do = "record", op = "start" },
+         { at = "speak", do = "audio", seconds = 8 },
+         { at = "poster", do = "record", op = "stop" },
+         { at = "poster", do = "net", op = "restore" },
+         { at = "poster", do = "complete" }]
+
+[variants.groups]
+says = "what happens after the first poster: one group, or a second one stepping up while it is shown"
+values = ["one", "second-during-poster"]
+listed_only = ["second-during-poster"]
+
+[variants.groups.on.one]
+steps = [{ at = "done", do = "next" }]
+
+[variants.groups.on.second-during-poster]
+steps = [{ at = "poster", do = "choose", option = "q2" },
+         { at = "poster", do = "crew", text = "Second Crew" },
+         { at = "poster", do = "record", op = "start" },
+         { at = "done", do = "next" },
+         { at = "done", do = "next" },
+         { at = "done", do = "choose", option = "q2" },
+         { at = "done", do = "crew", text = "Second Crew" },
+         { at = "done", do = "record", op = "start" }]
+
+[variants.curation]
+says = "what the curator does; a seeded earlier poster makes the wall a carousel"
+values = ["none", "deactivate", "reactivate", "wrong-password", "open-empty"]
+listed_only = ["wrong-password", "open-empty"]
+
+[variants.curation.on.none]
+steps = []
+
+[variants.curation.on.deactivate]
+steps = [{ at = "choose", do = "seed", posters = 1 },
+         { at = "poster", do = "curate", action = "open" },
+         { at = "poster", do = "curate", action = "deactivate" }]
+
+[variants.curation.on.reactivate]
+steps = [{ at = "choose", do = "seed", posters = 1 },
+         { at = "poster", do = "curate", action = "open" },
+         { at = "poster", do = "curate", action = "deactivate" },
+         { at = "poster", do = "curate", action = "reactivate" }]
+
+[variants.curation.on.wrong-password]
+steps = [{ at = "choose", do = "curate", action = "wrong-password" }]
+
+[variants.curation.on.open-empty]
+steps = [{ at = "choose", do = "curate", action = "open" }]
+
+[variants.retention]
+says = "the retention date passed: the host closes (the purge itself is tested by tests/test_quote_wall_retention.py)"
+values = ["running", "closed"]
+listed_only = ["closed"]
+
+[variants.retention.on.running]
+steps = []
+
+[variants.retention.on.closed]
+steps = [{ at = "done", do = "purge" }]

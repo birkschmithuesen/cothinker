@@ -15,7 +15,7 @@ from tools.parity import diff, matrix, report
 REPO = Path(__file__).resolve().parents[2]
 BASELINES = REPO / "docs" / "parity" / "baselines"
 SNAPSHOT = "snapshot.jsonl"
-TARGET_FOR_DOMAIN = {"workshop": "port", "production": "port-production"}
+TARGET_FOR_DOMAIN = {"workshop": "port", "production": "port-production", "quote-wall": "port-quote-wall"}
 
 
 def compare(base: Path, run: Path, out: Path, *, against: str = "baseline", full: bool = False,

@@ -70,6 +70,7 @@ def login(page, password):
     page.click("#login-button")
 
 
+@pytest.mark.reaches("M-curation-login-error")
 def test_a_wrong_password_shows_the_error_and_no_list(page_and_store):
     page, _ = page_and_store
     login(page, "nope")
@@ -77,6 +78,7 @@ def test_a_wrong_password_shows_the_error_and_no_list(page_and_store):
     assert page.is_hidden("#list")
 
 
+@pytest.mark.reaches("M-curation-list")
 def test_the_right_password_lists_the_quotes_newest_first(page_and_store):
     page, _ = page_and_store
     login(page, PASSWORD)
@@ -84,9 +86,25 @@ def test_the_right_password_lists_the_quotes_newest_first(page_and_store):
     assert page.eval_on_selector_all("#list li", "els => els.map(e => e.dataset.item)") == ["quote-c-2", "quote-c-1"]
 
 
+@pytest.mark.reaches("M-curation-item-deactivated")
 def test_deactivating_a_row_reaches_the_server_and_marks_the_row(page_and_store):
     page, store = page_and_store
     login(page, PASSWORD)
     page.click('#list li[data-item="quote-c-1"] button')
     page.wait_for_selector('#list li[data-item="quote-c-1"][data-active="false"]', timeout=3000)  # under the 10 s auto-refresh
     assert store.items["quote-c-1"]["active"] is False
+
+
+@pytest.mark.reaches("M-curation-login")
+def test_the_page_opens_on_the_password_form(page_and_store):
+    page, _ = page_and_store
+    assert (page.is_visible("#login"), page.is_hidden("#list")) == (True, True)
+
+
+@pytest.mark.reaches("M-curation-list-empty")
+def test_a_logged_in_curator_sees_the_empty_text_before_any_quote(page_and_store):
+    page, store = page_and_store
+    store.items.clear()
+    login(page, PASSWORD)
+    page.wait_for_function("document.getElementById('status').textContent !== ''")
+    assert page.query_selector_all("#list li") == []

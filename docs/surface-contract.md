@@ -388,5 +388,10 @@ session can differ for it. The design gate's render list stays in the surface's 
   values other variants' steps use as `{name}`) and `steps` (scenario steps, each with `at`, the
   cue or phase it follows).
 
+- `state_coverage = true` (top level) opts the surface in to the level-1 check: every state needs a
+  test marked `@pytest.mark.reaches("<id>")` (`python3 -m tools.state_coverage <surface>`). A surface
+  with no earlier build cites `port:<path>:<line>` as evidence instead of `original:...`, and gives
+  `unpinned` instead of `pinned_by`.
+
 `python3 -m tools.parity matrix-check` validates the states, `tests/test_parity_variants.py` the
 variants. `docs/testing.md` describes how level 3 turns them into scenarios.
