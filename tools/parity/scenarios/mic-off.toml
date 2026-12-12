@@ -1,0 +1,38 @@
+schema = "cothinker-parity-scenario/1"
+id = "mic-off"
+title = "the microphone is switched off while the poster is still being made"
+domain = "workshop"
+tables = ["01"]
+browser_seats = { "01" = [1, 2] }
+surfaces = ["phone", "odesk"]
+
+[[steps]]
+id = "p1-join"
+do = "join"
+table = "01"
+seat = 1
+mic = "allowed"
+
+[[steps]]
+id = "p2-join"
+do = "join"
+table = "01"
+seat = 2
+mic = "allowed"
+
+[[steps]]
+id = "cue-6"
+do = "cue"
+cue = "6"
+
+[[steps]]
+id = "wait-poster"
+do = "wait"
+seconds = 30
+expect = { odesk = ["M-odesk-retry-poster"] }
+
+[[steps]]
+id = "cue-8"
+do = "cue"
+cue = "8"
+expect = { phone = ["M-phone-mic-off", "M-phone-audio-off"] }

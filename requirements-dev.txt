@@ -3,3 +3,6 @@ Pillow
 
 # demo/acceptance/segmentation.py: word-error-rate and alignment.
 jiwer==4.0.0
+
+# tools/parity/generate.py: pairwise level-3 scenarios (ADR 0035 rule 4).
+allpairspy==2.5.1

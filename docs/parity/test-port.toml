@@ -1,0 +1,1332 @@
+schema = "cothinker-parity-test-port/1"
+
+[workshop.cue_table]
+verdict = "not-applicable"
+reason = "tests original-only content"
+
+[workshop.design_gate_hub_url]
+verdict = "not-applicable"
+reason = "tests original-only content"
+
+[workshop.design_gate_phone_capture]
+verdict = "not-applicable"
+reason = "tests original-only content"
+
+[workshop.design_gate_phone_checks]
+verdict = "not-applicable"
+reason = "tests original-only content"
+
+[workshop.design_gate_wall_coords]
+verdict = "not-applicable"
+reason = "tests original-only content"
+
+[workshop.discussion_eval_phone_ui]
+verdict = "deferred"
+issue = "#402"
+reason = "browser behaviour check without a declared state yet"
+
+[workshop.feedback_e2e]
+verdict = "ported"
+to = ["tests/test_feedback_round.py::test_feedback_recording_matches_golden"]
+
+[workshop.feedback_points]
+verdict = "ported"
+to = ["tests/test_condense_one_day.py::test_feedback_points_match_golden"]
+
+[workshop.floor_demo_build]
+verdict = "not-applicable"
+reason = "tests a deployment script / systemd unit"
+
+[workshop.gp_desk_discussion_w_line]
+verdict = "deferred"
+issue = "#402"
+reason = "port has no test for this pure function yet"
+
+[workshop.gp_desk_mic_gate]
+verdict = "ported"
+to = ["state:M-phone-seat-taken-released", "state:M-odesk-tile-amber", "state:M-odesk-tile-red", "state:M-odesk-mic-gate-dash", "state:M-odesk-mic-gate-ok", "state:M-odesk-mic-gate-blocked", "state:M-odesk-mic-gate-override", "state:M-odesk-force-start", "state:M-odesk-ring-mic-missing", "state:M-odesk-ring-all-mic-ok", "state:M-odesk-alert-mic-missing-amber", "state:M-odesk-alert-mic-speaking-red"]
+
+[workshop.gp_desk_retry_poster]
+verdict = "ported"
+to = ["state:M-odesk-prologue-writing", "state:M-odesk-prologue-done", "state:M-odesk-prologue-poster", "state:M-odesk-retry-poster"]
+
+[workshop.gp_desk_room_look_transition]
+verdict = "deferred"
+issue = "#402"
+reason = "room-look control path has no port test yet"
+
+[workshop.gp_desk_room_wide_strips]
+verdict = "ported"
+to = ["state:M-odesk-tile-idle", "state:M-odesk-tile-ok", "state:M-odesk-room-chip-idle", "state:M-odesk-room-chip-held", "state:M-odesk-room-chip-live"]
+
+[workshop.gp_desk_transcript_history]
+verdict = "ported"
+to = ["state:M-tdesk-stt-live"]
+
+[workshop.hub_board_start_seat]
+verdict = "ported"
+to = ["state:M-phone-panel-board"]
+
+[workshop.hub_config]
+verdict = "not-applicable"
+reason = "module absent at the original commit"
+
+[workshop.hub_discussion_not_seat_turn]
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
+
+[workshop.hub_discussion_seats_panel]
+verdict = "ported"
+to = ["state:M-phone-panel-setting-check"]
+
+[workshop.hub_feedback_keywords_reset]
+verdict = "not-applicable"
+reason = "module absent at the original commit"
+
+[workshop.hub_interview_clock_from_intro]
+verdict = "ported"
+to = ["blocks/interview_round/tests/test_interview_round_seats.py::test_interview_clock_starts_from_intro_end"]
+
+[workshop.hub_interview_connected_ring]
+verdict = "ported"
+to = ["state:M-odesk-alert-seats-missing-amber"]
+
+[workshop.hub_login_gate]
+verdict = "ported"
+to = ["state:M-phone-login-mic-allowed", "state:M-phone-login-mic-blocked", "state:M-phone-login-mic-busy", "state:M-odesk-mic-gate-ok", "state:M-odesk-mic-gate-blocked"]
+
+[workshop.hub_mic_restart_graceful_shutdown]
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
+
+[workshop.hub_mic_restart_restore]
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
+
+[workshop.hub_ops_metrics]
+verdict = "ported"
+to = ["state:M-odesk-alert-turn-stuck", "state:M-odesk-alert-turn-no-ack", "state:M-odesk-alert-reconnects"]
+
+[workshop.hub_own_question_pick]
+verdict = "ported"
+to = ["state:M-phone-turn-answering"]
+
+[workshop.hub_pass_turn]
+verdict = "ported"
+to = ["state:M-phone-turn-pass-on", "state:M-odesk-pass-due"]
+
+[workshop.hub_phone_poster]
+verdict = "ported"
+to = ["blocks/poster/tests/test_poster.py::test_poster_route_serves_artefact"]
+
+[workshop.hub_prologue_seats_show_prologue]
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
+
+[workshop.hub_q3_turn_done_flush]
+verdict = "ported"
+to = ["blocks/interview_round/tests/test_interview_round_seats.py::test_turn_done_flush"]
+
+[workshop.hub_restart_bound_roles]
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
+
+[workshop.hub_seat_after_skip_roles]
+verdict = "ported"
+to = ["state:M-odesk-vorstellen-skip"]
+
+[workshop.hub_seat_enrolled_label_detect]
+verdict = "ported"
+to = ["state:M-phone-turn-detected"]
+
+[workshop.hub_seat_hello_start_lock_log]
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
+
+[workshop.hub_seat_label_filter]
+verdict = "ported"
+to = ["state:M-phone-turn-not-recognised", "state:M-odesk-alert-not-recognised"]
+
+[workshop.hub_seat_person_view_state]
+verdict = "ported"
+to = ["state:M-phone-mic-granted"]
+
+[workshop.hub_seat_role_binding_stable]
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
+
+[workshop.hub_seat_wins]
+verdict = "ported"
+to = ["state:M-phone-panel-seat-taken", "state:M-phone-mic-refused", "state:M-phone-seat-taken-busy", "state:M-odesk-alert-seat-conflict"]
+
+[workshop.hub_seats_file]
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
+
+[workshop.hub_setting_check_replay]
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
+
+[workshop.hub_short_link]
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
+
+[workshop.hub_speak_queue_unified]
+verdict = "ported"
+to = ["tests/test_speak_queue.py::test_first_request_becomes_speaker_immediately", "tests/test_speak_queue.py::test_second_request_queued_behind_nobody", "tests/test_speak_queue.py::test_takeover_by_head_ends_current_speakers_contribution"]
+
+[workshop.hub_stale_label_binding]
+verdict = "not-applicable"
+reason = "tests an internal mechanism with no visible state"
+
+[workshop.hub_start_seat_mic]
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
+
+[workshop.hub_strings_js_route]
+verdict = "not-applicable"
+reason = "tests an internal mechanism with no visible state"
+
+[workshop.hub_talk_share_waits_voiceprint]
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
+
+[workshop.hub_turn_auto_start]
+verdict = "ported"
+to = ["state:M-phone-turn-ready"]
+
+[workshop.login_gate]
+verdict = "ported"
+to = ["state:M-phone-login-mic-allowed", "state:M-phone-login-mic-blocked", "state:M-phone-login-mic-busy", "state:M-phone-login-mic-pending", "state:M-phone-login-mic-hidden"]
+
+[workshop.mic_badge_reported_only]
+verdict = "ported"
+to = ["state:M-floor-mic-badge", "state:M-odesk-ring-mic-missing"]
+
+[workshop.own_role_stays]
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
+
+[workshop.phone_fit]
+verdict = "deferred"
+issue = "#402"
+reason = "port has no test for this pure function yet"
+
+[workshop.phone_frame_standard]
+verdict = "ported"
+to = ["state:M-phone-panel-board", "state:M-phone-panel-interview-mic"]
+
+[workshop.role_enroll]
+verdict = "ported"
+to = ["state:M-phone-panel-role-finding"]
+
+[workshop.room_config]
+verdict = "deferred"
+issue = "#402"
+reason = "port has no test for this pure function yet"
+
+[workshop.room_grid]
+verdict = "ported"
+to = ["state:M-floor-grid-faded", "state:M-floor-testgrid"]
+
+[workshop.room_talk_time]
+verdict = "ported"
+to = ["tests/test_room_talk_time.py::test_average_over_all_40_present_not_over_the_2_who_spoke"]
+
+[workshop.start_seats_spread]
+verdict = "ported"
+to = ["blocks/interview_round/tests/test_interview_round_seats.py::test_turn_order_matches_golden", "blocks/interview_round/tests/test_interview_round_seats.py::test_connected_ring_matches_golden"]
+
+[workshop.table_frame_band]
+verdict = "deferred"
+issue = "#402"
+reason = "browser layout check without a declared state yet"
+
+[workshop.table_login_mic]
+verdict = "ported"
+to = ["state:M-phone-panel-board", "state:M-phone-login-mic-allowed", "state:M-phone-login-mic-blocked", "state:M-phone-login-mic-busy", "state:M-phone-login-mic-pending", "state:M-phone-login-mic-hidden"]
+
+[workshop.table_own_turn_live]
+verdict = "deferred"
+issue = "#402"
+reason = "port has no test for this pure function yet"
+
+[workshop.table_pulse_cue_gating]
+verdict = "deferred"
+issue = "#402"
+reason = "port has no test for this pure function yet"
+
+[workshop.table_q5_order]
+verdict = "deferred"
+issue = "#402"
+reason = "browser layout check without a declared state yet"
+
+[workshop.table_speak_queue_sticky]
+verdict = "ported"
+to = ["state:M-phone-mic-button-speak"]
+
+[workshop.table_state_login_gate]
+verdict = "ported"
+to = ["state:M-phone-login-mic-allowed", "state:M-phone-login-mic-blocked", "state:M-phone-login-mic-busy", "state:M-phone-login-mic-pending", "state:M-phone-login-mic-hidden"]
+
+[workshop.table_your_turn_start_lock]
+verdict = "ported"
+to = ["state:M-phone-control-locked", "state:M-phone-control-unlocked"]
+
+[workshop.wall_demo_build]
+verdict = "not-applicable"
+reason = "tests a deployment script / systemd unit"
+
+[workshop.wall_demo_tables]
+verdict = "not-applicable"
+reason = "tests a deployment script / systemd unit"
+
+[workshop.wall_feedback_layout]
+verdict = "ported"
+to = ["state:M-wall-feedback"]
+
+[workshop.wall_geometry]
+verdict = "not-applicable"
+reason = "tests original-only content"
+
+[workshop.wall_hint_feedback_wording]
+verdict = "ported"
+to = ["state:M-wall-hint-feedback"]
+
+[workshop.wall_hint_fit]
+verdict = "ported"
+to = ["surfaces/external_display/tests/test_external_display_hint_fit.py::test_hint_element_is_scaled_to_fit_and_stays_on_one_line"]
+
+[workshop.wall_hint_look]
+verdict = "deferred"
+issue = "#402"
+reason = "browser layout check without a declared state yet"
+
+[workshop.wall_hint_timer]
+verdict = "ported"
+to = ["state:M-wall-hint-arrive", "state:M-wall-hint-introduce", "state:M-wall-hint-role-finding", "state:M-wall-hint-interview", "state:M-wall-hint-sort"]
+
+[workshop.wall_hub_identity]
+verdict = "ported"
+to = ["state:M-wall-terms"]
+
+[workshop.wall_legend]
+verdict = "ported"
+to = ["state:M-wall-legend"]
+
+[workshop.wall_person_symbol_measure_browser]
+verdict = "deferred"
+issue = "#402"
+reason = "browser layout check without a declared state yet"
+
+[workshop.wall_q0b_seat_ring_browser]
+verdict = "deferred"
+issue = "#402"
+reason = "browser layout check without a declared state yet"
+
+[workshop.wall_q8_cross_table_merge]
+verdict = "not-applicable"
+reason = "module absent at the original commit"
+
+[workshop.wall_q8_no_duplicates]
+verdict = "ported"
+to = ["state:M-wall-feedback"]
+
+[workshop.wall_q8_open_page_sync]
+verdict = "not-applicable"
+reason = "module absent at the original commit"
+
+[workshop.wall_q8_poster_repel]
+verdict = "ported"
+to = ["state:M-wall-posters", "state:M-wall-feedback"]
+
+[workshop.wall_q8_transition]
+verdict = "ported"
+to = ["state:M-wall-transition-feedback"]
+
+[workshop.wall_term_growth_367]
+verdict = "not-applicable"
+reason = "module absent at the original commit"
+
+[workshop.wall_theme_layout]
+verdict = "deferred"
+issue = "#402"
+reason = "port has no test for this pure function yet"
+
+[workshop.wall_themes]
+verdict = "ported"
+to = ["blocks/contrast_pairs/tests/test_contrast_pairs.py::test_wall_themes_matches_golden"]
+
+[workshop.wall_themes_machine]
+verdict = "deferred"
+issue = "#402"
+reason = "port has no test for this pure function yet"
+
+[workshop.wall_themes_page]
+verdict = "deferred"
+issue = "#402"
+reason = "browser layout check without a declared state yet"
+
+[workshop.wall_themes_q8]
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
+
+[workshop.wall_themes_step]
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
+
+[workshop.wall_themes_strength]
+verdict = "not-applicable"
+reason = "tests the original's own test tooling"
+
+[workshop.wall_themes_style]
+verdict = "not-applicable"
+reason = "tests the original's own test tooling"
+
+[workshop.wall_wifi]
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
+
+[workshop.workshop_app]
+verdict = "ported"
+to = ["state:M-results-list-empty"]
+
+[workshop.workshop_block]
+verdict = "ported"
+to = ["state:M-phone-panel-mic", "state:M-wall-hint-sort"]
+
+[workshop.workshop_bullets]
+verdict = "ported"
+to = ["tests/test_capture_bullets_one_day.py::test_is_real_answer_or_boundary", "tests/test_capture_bullets_one_day.py::test_pairing_matches_golden", "tests/test_capture_bullets_one_day.py::test_final_notes_match_golden"]
+
+[workshop.workshop_client_log]
+verdict = "not-applicable"
+reason = "tests an internal mechanism with no visible state"
+
+[workshop.workshop_contrast]
+verdict = "ported"
+to = ["surfaces/design/tests/test_contrast.py::test_contrast_ratio_matches_known_wcag_examples", "surfaces/design/tests/test_contrast.py::test_default_theme_ink_and_muted_on_surface_and_sheet_meet_4_5"]
+
+[workshop.workshop_cue_actuals_hub]
+verdict = "ported"
+to = ["tests/test_block_timer_phases.py::test_drift_and_projected_end_match_hub_golden_on_a_cue_sequence", "blocks/timer/tests/test_timer.py::test_anchor_survives_restart_without_a_move", "tests/test_inscribe_workshop_desk.py::test_reset_returns_to_first_cue"]
+
+[workshop.workshop_cue_back_interview]
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
+
+[workshop.workshop_cue_pointer_hub]
+verdict = "ported"
+to = ["state:M-odesk-go-due"]
+
+[workshop.workshop_dark_mode]
+verdict = "ported"
+to = ["surfaces/design/tests/test_contrast.py::test_default_theme_is_dark_and_main_content_ink_meets_7_to_1"]
+
+[workshop.workshop_dark_mode_phones]
+verdict = "deferred"
+issue = "#402"
+reason = "browser layout check without a declared state yet"
+
+[workshop.workshop_desk]
+verdict = "ported"
+to = ["state:M-tdesk-layout-seats", "state:M-tdesk-layout-views", "state:M-tdesk-size-phone", "state:M-tdesk-size-big", "state:M-tdesk-solo"]
+
+[workshop.workshop_desk_control]
+verdict = "ported"
+to = ["state:M-tdesk-phase-bar-hidden", "state:M-tdesk-timer-over", "state:M-tdesk-pending", "state:M-tdesk-demo", "state:M-odesk-not-live", "state:M-odesk-next-due", "state:M-odesk-offline"]
+
+[workshop.workshop_discussion_eval_hub]
+verdict = "ported"
+to = ["tests/test_condense_one_day.py::test_discussion_eval_matches_golden", "tests/test_condense_one_day.py::test_sweep_runs_on_schedule_from_ticks"]
+
+[workshop.workshop_dossier]
+verdict = "ported"
+to = ["blocks/contrast_pairs/tests/test_contrast_pairs.py::test_dossier_matches_golden"]
+
+[workshop.workshop_echo]
+verdict = "ported"
+to = ["tests/test_capture_bullets_one_day.py::test_echo_rolling_matches_golden"]
+
+[workshop.workshop_effects_control]
+verdict = "deferred"
+issue = "#402"
+reason = "room-look control path has no port test yet"
+
+[workshop.workshop_fake_hub]
+verdict = "not-applicable"
+reason = "tests the original's own test tooling"
+
+[workshop.workshop_fallback]
+verdict = "ported"
+to = ["state:M-tdesk-stt-live", "state:M-tdesk-stt-fallback", "state:M-tdesk-stt-disabled"]
+
+[workshop.workshop_feedback]
+verdict = "ported"
+to = ["state:M-phone-goodbye"]
+
+[workshop.workshop_feedback_eval_hub]
+verdict = "ported"
+to = ["tests/test_condense_one_day.py::test_feedback_points_match_golden", "tests/test_capture_terms_table.py::test_eval_terms_routed_to_board"]
+
+[workshop.workshop_feedback_rec]
+verdict = "ported"
+to = ["state:M-feedback-idle", "state:M-feedback-recording", "state:M-feedback-uploading", "state:M-feedback-saved", "state:M-feedback-failed", "state:M-feedback-denied", "state:M-feedback-unsupported", "state:M-feedback-404"]
+
+[workshop.workshop_floor_calibrate]
+verdict = "ported"
+to = ["state:M-floor-testgrid"]
+
+[workshop.workshop_floor_feedback_circle]
+verdict = "ported"
+to = ["state:M-floor-feedback-circle"]
+
+[workshop.workshop_floor_layout]
+verdict = "deferred"
+issue = "#402"
+reason = "port has no test for this pure function yet"
+
+[workshop.workshop_floor_markers]
+verdict = "ported"
+to = ["state:M-floor-seat-marker"]
+
+[workshop.workshop_floor_markers_render]
+verdict = "ported"
+to = ["state:M-floor-mic-badge", "state:M-floor-table-complete"]
+
+[workshop.workshop_floor_page]
+verdict = "ported"
+to = ["state:M-floor-blackout"]
+
+[workshop.workshop_floor_qrcode]
+verdict = "ported"
+to = ["state:M-floor-seat-qr", "state:M-floor-no-seat-qr"]
+
+[workshop.workshop_floor_room_look_live]
+verdict = "deferred"
+issue = "#402"
+reason = "room-look control path has no port test yet"
+
+[workshop.workshop_floor_spot]
+verdict = "deferred"
+issue = "#402"
+reason = "browser layout check without a declared state yet"
+
+[workshop.workshop_flow]
+verdict = "ported"
+to = ["blocks/interview_round/tests/test_interview_round_seats.py::test_question_deck_matches_golden"]
+
+[workshop.workshop_frame_band]
+verdict = "deferred"
+issue = "#402"
+reason = "browser layout check without a declared state yet"
+
+[workshop.workshop_gain_cal_takeover]
+verdict = "not-applicable"
+reason = "tests an internal mechanism with no visible state"
+
+[workshop.workshop_hot_reload]
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
+
+[workshop.workshop_hub]
+verdict = "not-applicable"
+reason = "tests the original's own test tooling"
+
+[workshop.workshop_hub_attribution_mic]
+verdict = "ported"
+to = ["tests/test_stt_mic_holder.py::test_holder_at_exact_change_picks_new_holder", "tests/test_stt_mic_holder.py::test_final_gets_the_holder_at_its_audio_start_not_now"]
+
+[workshop.workshop_hub_echo_pairs]
+verdict = "not-applicable"
+reason = "module absent at the original commit"
+
+[workshop.workshop_hub_feedback_mode]
+verdict = "ported"
+to = ["state:M-phone-feedback-live", "state:M-phone-feedback-audio"]
+
+[workshop.workshop_hub_parts]
+verdict = "not-applicable"
+reason = "tests an internal mechanism with no visible state"
+
+[workshop.workshop_hub_speaking_person]
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
+
+[workshop.workshop_hub_views]
+verdict = "ported"
+to = ["state:M-phone-mic-granted", "state:M-phone-mic-refused"]
+
+[workshop.workshop_item_diff]
+verdict = "deferred"
+issue = "#402"
+reason = "port has no test for this pure function yet"
+
+[workshop.workshop_js]
+verdict = "deferred"
+issue = "#402"
+reason = "port has no test for this pure function yet"
+
+[workshop.workshop_js_object_literal]
+verdict = "deferred"
+issue = "#402"
+reason = "port has no test for this pure function yet"
+
+[workshop.workshop_label_filter_hub]
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
+
+[workshop.workshop_language]
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
+
+[workshop.workshop_language_guard]
+verdict = "ported"
+to = ["tests/test_language_guard.py::test_matches_language", "tests/test_language_guard.py::test_detects_german"]
+
+[workshop.workshop_latency]
+verdict = "not-applicable"
+reason = "tests an internal mechanism with no visible state"
+
+[workshop.workshop_login_line]
+verdict = "deferred"
+issue = "#402"
+reason = "port has no test for this pure function yet"
+
+[workshop.workshop_login_line_gate_browser]
+verdict = "not-applicable"
+reason = "module absent at the original commit"
+
+[workshop.workshop_manual_phases]
+verdict = "ported"
+to = ["state:M-tdesk-phase-bar", "state:M-tdesk-phase-bar-auto"]
+
+[workshop.workshop_mic_button]
+verdict = "ported"
+to = ["state:M-phone-turn-listening", "state:M-phone-mic-button-start", "state:M-phone-mic-button-done", "state:M-phone-mic-button-disabled", "state:M-phone-mic-status-recording", "state:M-phone-mic-status-paused", "state:M-phone-mic-status-off", "state:M-phone-mic-status-not-yet"]
+
+[workshop.workshop_mic_off]
+verdict = "ported"
+to = ["state:M-phone-audio-off", "state:M-phone-mic-off"]
+
+[workshop.workshop_mic_resume]
+verdict = "ported"
+to = ["state:M-phone-mic-resume-suspended", "state:M-phone-mic-resume-busy", "state:M-phone-mic-resume-blocked"]
+
+[workshop.workshop_motion]
+verdict = "deferred"
+issue = "#402"
+reason = "port has no test for this pure function yet"
+
+[workshop.workshop_no_stray_literals]
+verdict = "not-applicable"
+reason = "tests the original's own test tooling"
+
+[workshop.workshop_object_icons]
+verdict = "ported"
+to = ["tests/test_external_display_symbols.py::test_fixture_instance_serves_its_two_symbols"]
+
+[workshop.workshop_ops_state]
+verdict = "ported"
+to = ["state:M-odesk-status-no-seats", "state:M-odesk-status-interview", "state:M-odesk-status-sort", "state:M-odesk-status-prologue", "state:M-odesk-status-feedback", "state:M-odesk-status-vorstellen"]
+
+[workshop.workshop_page]
+verdict = "ported"
+to = ["state:M-phone-mic-granted", "state:M-phone-panel-interview-questions", "state:M-phone-goodbye", "state:M-phone-panel-prologue"]
+
+[workshop.workshop_passive_view]
+verdict = "ported"
+to = ["state:M-phone-panel-combined"]
+
+[workshop.workshop_phone_one_screen]
+verdict = "deferred"
+issue = "#402"
+reason = "browser layout check without a declared state yet"
+
+[workshop.workshop_phones]
+verdict = "ported"
+to = ["state:M-phone-mic-granted", "state:M-phone-mic-refused", "state:M-phone-panel-timer", "state:M-phone-panel-now"]
+
+[workshop.workshop_pinned_action]
+verdict = "deferred"
+issue = "#402"
+reason = "browser layout check without a declared state yet"
+
+[workshop.workshop_poster]
+verdict = "ported"
+to = ["state:M-results-poster-absent"]
+
+[workshop.workshop_poster_agent]
+verdict = "ported"
+to = ["blocks/poster/tests/test_poster_accept.py::test_motif_with_lettering_word_is_rejected", "blocks/poster/tests/test_poster_accept.py::test_agent_run_returns_the_string_field"]
+
+[workshop.workshop_poster_motif]
+verdict = "ported"
+to = ["blocks/poster/tests/test_poster.py::test_motif_matches_golden", "blocks/poster/tests/test_poster_accept.py::test_title_plain_is_accepted_and_quotes_are_stripped"]
+
+[workshop.workshop_poster_strip]
+verdict = "ported"
+to = ["blocks/poster/tests/test_poster.py::test_strip_matches_golden"]
+
+[workshop.workshop_probe_demo]
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
+
+[workshop.workshop_prologue_check]
+verdict = "ported"
+to = ["tests/test_write_text_prologue.py::test_scene_matches_golden"]
+
+[workshop.workshop_prologue_editor]
+verdict = "ported"
+to = ["tests/test_write_text_prologue.py::test_run_matches_golden"]
+
+[workshop.workshop_prologue_fast]
+verdict = "ported"
+to = ["tests/test_write_text_prologue.py::test_fast_path_matches_golden"]
+
+[workshop.workshop_prologue_genre]
+verdict = "not-applicable"
+reason = "tests a paid model prompt, not visible behaviour"
+
+[workshop.workshop_prologue_hint]
+verdict = "ported"
+to = ["state:M-phone-scene-late", "state:M-phone-scene-failed"]
+
+[workshop.workshop_prologue_input]
+verdict = "ported"
+to = ["tests/test_write_text_prologue.py::test_input_collection_matches_golden"]
+
+[workshop.workshop_prologue_one_screen]
+verdict = "ported"
+to = ["state:M-phone-panel-prologue"]
+
+[workshop.workshop_prologue_orchestrator]
+verdict = "ported"
+to = ["tests/test_write_text_prologue.py::test_orchestrator_matches_golden"]
+
+[workshop.workshop_prologue_premise]
+verdict = "ported"
+to = ["tests/test_write_text_prologue.py::test_premise_matches_golden"]
+
+[workshop.workshop_prologue_run]
+verdict = "ported"
+to = ["tests/test_write_text_prologue.py::test_run_matches_golden"]
+
+[workshop.workshop_prologue_run_profiles]
+verdict = "ported"
+to = ["tests/test_write_text_prologue.py::test_run_matches_golden"]
+
+[workshop.workshop_prologue_style]
+verdict = "not-applicable"
+reason = "tests a paid model prompt, not visible behaviour"
+
+[workshop.workshop_prologue_time]
+verdict = "ported"
+to = ["state:M-phone-panel-prologue-timer", "state:M-odesk-alert-prologue-late"]
+
+[workshop.workshop_q2q3_ui]
+verdict = "ported"
+to = ["state:M-phone-panel-board", "state:M-phone-mic-button-speak"]
+
+[workshop.workshop_q3_entry_roles]
+verdict = "ported"
+to = ["state:M-phone-panel-interview-mic", "state:M-phone-panel-interview-questions", "state:M-phone-turn-answering", "state:M-phone-mic-button-done"]
+
+[workshop.workshop_q5_wall_live]
+verdict = "ported"
+to = ["tests/test_capture_terms_table.py::test_terms_from_utterances_match_golden"]
+
+[workshop.workshop_questions]
+verdict = "ported"
+to = ["state:M-phone-panel-interview-questions"]
+
+[workshop.workshop_release]
+verdict = "ported"
+to = ["state:M-phone-scene-ready", "state:M-results-index", "state:M-results-table", "state:M-results-table-404"]
+
+[workshop.workshop_results]
+verdict = "ported"
+to = ["state:M-results-landing", "state:M-results-redirect", "state:M-results-index-empty", "state:M-results-graph", "state:M-results-graph-empty", "state:M-results-gone"]
+
+[workshop.workshop_room_grid_seam]
+verdict = "deferred"
+issue = "#402"
+reason = "browser layout check without a declared state yet"
+
+[workshop.workshop_room_login_lines]
+verdict = "deferred"
+issue = "#402"
+reason = "browser layout check without a declared state yet"
+
+[workshop.workshop_room_look]
+verdict = "ported"
+to = ["tests/test_external_display.py::test_layout_from_instance_content_with_generic_default"]
+
+[workshop.workshop_room_look_apply]
+verdict = "deferred"
+issue = "#402"
+reason = "port has no test for this pure function yet"
+
+[workshop.workshop_room_look_hub]
+verdict = "deferred"
+issue = "#402"
+reason = "room-look control path has no port test yet"
+
+[workshop.workshop_room_mode]
+verdict = "ported"
+to = ["state:M-wall-transition-welcome", "state:M-wall-transition-envision"]
+
+[workshop.workshop_room_mode_floor]
+verdict = "ported"
+to = ["state:M-floor-grid-faded"]
+
+[workshop.workshop_room_mode_phone]
+verdict = "ported"
+to = ["state:M-phone-room-mode"]
+
+[workshop.workshop_room_mode_wall]
+verdict = "ported"
+to = ["state:M-wall-room-mode-work", "state:M-wall-room-mode-transition"]
+
+[workshop.workshop_room_page]
+verdict = "ported"
+to = ["state:M-room-projection", "state:M-room-fit"]
+
+[workshop.workshop_scene]
+verdict = "ported"
+to = ["tests/test_write_text_prologue.py::test_scene_matches_golden", "tests/test_write_text_prologue.py::test_time_budget"]
+
+[workshop.workshop_scroll_stripe_devices]
+verdict = "deferred"
+issue = "#402"
+reason = "browser layout check without a declared state yet"
+
+[workshop.workshop_seat]
+verdict = "ported"
+to = ["state:M-phone-panel-seat-taken", "state:M-phone-seat-taken-busy", "state:M-phone-seat-taken-reclaimed", "state:M-phone-panel-board", "state:M-phone-mic-granted"]
+
+[workshop.workshop_seat_qr_gate_hub]
+verdict = "ported"
+to = ["state:M-odesk-qr-gate-open", "state:M-floor-qr-gate-open", "state:M-floor-qr-gate-closed"]
+
+[workshop.workshop_seat_reload]
+verdict = "ported"
+to = ["state:M-phone-seat-taken-reclaimed"]
+
+[workshop.workshop_setting]
+verdict = "ported"
+to = ["blocks/setting_round/tests/test_setting_round.py::test_block_round_matches_golden"]
+
+[workshop.workshop_setting_answer]
+verdict = "ported"
+to = ["blocks/setting_round/tests/test_setting_round.py::test_setting_answer_matches_golden"]
+
+[workshop.workshop_setting_check]
+verdict = "ported"
+to = ["state:M-phone-panel-setting-check"]
+
+[workshop.workshop_skin]
+verdict = "deferred"
+issue = "#402"
+reason = "port has no test for this pure function yet"
+
+[workshop.workshop_small_tables]
+verdict = "ported"
+to = ["scenario:small-table-2", "scenario:small-table-3"]
+
+[workshop.workshop_sort]
+verdict = "ported"
+to = ["state:M-phone-panel-mic"]
+
+[workshop.workshop_start_from_desk]
+verdict = "ported"
+to = ["state:M-odesk-q0-ready"]
+
+[workshop.workshop_start_race]
+verdict = "deferred"
+issue = "#402"
+reason = "browser behaviour check without a declared state yet"
+
+[workshop.workshop_strings_file]
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
+
+[workshop.workshop_table_grid_transition_live]
+verdict = "deferred"
+issue = "#402"
+reason = "browser behaviour check without a declared state yet"
+
+[workshop.workshop_table_views]
+verdict = "ported"
+to = ["state:M-phone-panel-interview-mic", "state:M-phone-panel-timer", "state:M-phone-panel-now", "state:M-phone-panel-all", "state:M-phone-panel-pick"]
+
+[workshop.workshop_term_merge]
+verdict = "ported"
+to = ["blocks/merge_terms/tests/test_merge_terms.py::test_merge_matches_golden", "blocks/merge_terms/tests/test_merge_terms.py::test_no_merge_below_threshold"]
+
+[workshop.workshop_terms]
+verdict = "ported"
+to = ["state:M-wall-terms"]
+
+[workshop.workshop_test_pages]
+verdict = "not-applicable"
+reason = "tests the original's own test tooling"
+
+[workshop.workshop_test_pages_hub]
+verdict = "not-applicable"
+reason = "tests the original's own test tooling"
+
+[workshop.workshop_textfiles]
+verdict = "not-applicable"
+reason = "tests an internal mechanism with no visible state"
+
+[workshop.workshop_trace]
+verdict = "not-applicable"
+reason = "tests an internal mechanism with no visible state"
+
+[workshop.workshop_trace_quiet_events]
+verdict = "not-applicable"
+reason = "tests an internal mechanism with no visible state"
+
+[workshop.workshop_transcript_strip]
+verdict = "deferred"
+issue = "#402"
+reason = "browser behaviour check without a declared state yet"
+
+[workshop.workshop_vorstellen_mic_open]
+verdict = "ported"
+to = ["state:M-phone-panel-vorstellen"]
+
+[workshop.workshop_wall]
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
+
+[workshop.workshop_wall_cue_pointer]
+verdict = "ported"
+to = ["state:M-wall-hint-interview", "state:M-wall-hint-feedback", "state:M-wall-goodbye", "state:M-wall-transition-time-travel"]
+
+[workshop.workshop_wall_details]
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
+
+[workshop.workshop_wall_embed_deadline]
+verdict = "not-applicable"
+reason = "tests an internal mechanism with no visible state"
+
+[workshop.workshop_wall_empty_groups]
+verdict = "ported"
+to = ["state:M-wall-empty-groups", "state:M-wall-no-empty-groups"]
+
+[workshop.workshop_wall_english_fixture]
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
+
+[workshop.workshop_wall_exclusion_zones]
+verdict = "not-applicable"
+reason = "tests original-only content"
+
+[workshop.workshop_wall_feedback_hint]
+verdict = "ported"
+to = ["state:M-wall-hint-feedback"]
+
+[workshop.workshop_wall_feedback_look]
+verdict = "ported"
+to = ["state:M-wall-goodbye"]
+
+[workshop.workshop_wall_feedback_step]
+verdict = "ported"
+to = ["state:M-wall-feedback"]
+
+[workshop.workshop_wall_grid_transition_live]
+verdict = "ported"
+to = ["state:M-wall-transition-time-travel"]
+
+[workshop.workshop_wall_login_line_live_browser]
+verdict = "deferred"
+issue = "#402"
+reason = "browser behaviour check without a declared state yet"
+
+[workshop.workshop_wall_mic_browser]
+verdict = "deferred"
+issue = "#402"
+reason = "browser behaviour check without a declared state yet"
+
+[workshop.workshop_wall_object_icon_browser]
+verdict = "deferred"
+issue = "#402"
+reason = "browser behaviour check without a declared state yet"
+
+[workshop.workshop_wall_overlap]
+verdict = "deferred"
+issue = "#402"
+reason = "browser layout check without a declared state yet"
+
+[workshop.workshop_wall_page]
+verdict = "ported"
+to = ["state:M-wall-empty"]
+
+[workshop.workshop_wall_person_overlap]
+verdict = "deferred"
+issue = "#402"
+reason = "browser layout check without a declared state yet"
+
+[workshop.workshop_wall_person_symbol_browser]
+verdict = "deferred"
+issue = "#402"
+reason = "browser layout check without a declared state yet"
+
+[workshop.workshop_wall_persons]
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
+
+[workshop.workshop_wall_poster_repel]
+verdict = "deferred"
+issue = "#402"
+reason = "port has no test for this pure function yet"
+
+[workshop.workshop_wall_poster_visible_timing]
+verdict = "ported"
+to = ["state:M-wall-posters"]
+
+[workshop.workshop_wall_preview10]
+verdict = "not-applicable"
+reason = "tests the original's own test tooling"
+
+[workshop.workshop_wall_prologue]
+verdict = "deferred"
+issue = "#402"
+reason = "browser behaviour check without a declared state yet"
+
+[workshop.workshop_wall_prologue_hint]
+verdict = "ported"
+to = ["state:M-wall-hint-prologue"]
+
+[workshop.workshop_wall_q0b_prego]
+verdict = "ported"
+to = ["state:M-wall-hint-login"]
+
+[workshop.workshop_wall_repel]
+verdict = "deferred"
+issue = "#402"
+reason = "port has no test for this pure function yet"
+
+[workshop.workshop_wall_reset_browser]
+verdict = "deferred"
+issue = "#402"
+reason = "browser behaviour check without a declared state yet"
+
+[workshop.workshop_wall_room_look]
+verdict = "deferred"
+issue = "#402"
+reason = "room-look control path has no port test yet"
+
+[workshop.workshop_wall_room_look_graph_live]
+verdict = "deferred"
+issue = "#402"
+reason = "room-look control path has no port test yet"
+
+[workshop.workshop_wall_room_look_live]
+verdict = "deferred"
+issue = "#402"
+reason = "room-look control path has no port test yet"
+
+[workshop.workshop_wall_separators]
+verdict = "deferred"
+issue = "#402"
+reason = "browser layout check without a declared state yet"
+
+[workshop.workshop_wall_sky]
+verdict = "deferred"
+issue = "#402"
+reason = "port has no test for this pure function yet"
+
+[workshop.workshop_wall_sky_layer]
+verdict = "deferred"
+issue = "#402"
+reason = "browser layout check without a declared state yet"
+
+[workshop.workshop_wall_speaking_browser]
+verdict = "ported"
+to = ["state:M-wall-hint-none-speaking"]
+
+[workshop.workshop_wall_static_imports]
+verdict = "not-applicable"
+reason = "tests the original's own test tooling"
+
+[workshop.workshop_wall_steps]
+verdict = "ported"
+to = ["state:M-wall-steps-band"]
+
+[workshop.workshop_wall_style_tokens]
+verdict = "ported"
+to = ["surfaces/design/tests/test_no_hardcoded_colors.py::test_no_surface_stylesheet_hardcodes_a_colour"]
+
+[workshop.workshop_wall_timer]
+verdict = "deferred"
+issue = "#402"
+reason = "browser layout check without a declared state yet"
+
+[workshop.workshop_wall_venue]
+verdict = "not-applicable"
+reason = "tests original-only content"
+
+[workshop.workshop_wall_venue_anchor]
+verdict = "not-applicable"
+reason = "tests original-only content"
+
+[workshop.workshop_wall_watchdog]
+verdict = "not-applicable"
+reason = "tests an internal mechanism with no visible state"
+
+[workshop.workshop_wall_wifi]
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
+
+[workshop.workshop_wall_wifi_page]
+verdict = "deferred"
+issue = "#402"
+reason = "browser behaviour check without a declared state yet"
+
+[workshop.workshop_writing_scene]
+verdict = "ported"
+to = ["state:M-phone-scene-waiting", "state:M-phone-scene-late", "state:M-phone-scene-failed"]
+
+[interview.bedarf_werkbank]
+verdict = "deferred"
+issue = "#402"
+reason = "no declared state or port test for this yet"
+
+[interview.begriffsboard_web]
+verdict = "ported"
+to = ["state:M-group-workbench-terms"]
+
+[interview.buehne_markdown]
+verdict = "deferred"
+issue = "#402"
+reason = "port has no test for this pure function yet"
+
+[interview.buehne_markdown_js]
+verdict = "deferred"
+issue = "#402"
+reason = "port has no test for this pure function yet"
+
+[interview.buehne_nav_js]
+verdict = "ported"
+to = ["state:M-group-tab-cothinker"]
+
+[interview.buehne_tafel_struktur]
+verdict = "deferred"
+issue = "#402"
+reason = "no declared state or port test for this yet"
+
+[interview.buehnenkarte]
+verdict = "not-applicable"
+reason = "tests a paid model prompt, not visible behaviour"
+
+[interview.dashboard_interviews_voll]
+verdict = "ported"
+to = ["state:M-monitor-interview-badge"]
+
+[interview.fragen_auswertung]
+verdict = "ported"
+to = ["tests/test_interview_questions_long.py::test_question_evaluation_matches_golden"]
+
+[interview.fragen_sortieren]
+verdict = "ported"
+to = ["state:M-group-workbench-questions"]
+
+[interview.p2_livefix]
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
+
+[interview.phasen_summary_werkbank]
+verdict = "deferred"
+issue = "#402"
+reason = "no declared state or port test for this yet"
+
+[interview.roadmap]
+verdict = "ported"
+to = ["state:M-group-phase-pre", "state:M-group-phase-1", "state:M-group-phase-2", "state:M-group-phase-3", "state:M-group-phase-4", "state:M-group-phase-5", "state:M-group-phase-6", "state:M-group-phase-7", "state:M-group-phase-post"]
+
+[interview.roadmap_werkbank]
+verdict = "deferred"
+issue = "#402"
+reason = "no declared state or port test for this yet"
+
+[interview.schaerfung_cothinker]
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
+
+[interview.ticker_status_lauf]
+verdict = "ported"
+to = ["state:M-ticker-status-running", "state:M-ticker-status-stopped"]
+
+[interview.web]
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
+
+[interview.web_auswahl]
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
+
+[interview.web_chat_buehne_link]
+verdict = "deferred"
+issue = "#402"
+reason = "port has no test for this pure function yet"
+
+[interview.web_dashboard_en]
+verdict = "deferred"
+issue = "#402"
+reason = "no declared state or port test for this yet"
+
+[interview.web_dashboard_fragen]
+verdict = "ported"
+to = ["state:M-monitor-attention"]
+
+[interview.web_dashboard_gestalt]
+verdict = "ported"
+to = ["state:M-monitor-groups", "state:M-monitor-no-groups", "state:M-monitor-log-collapsed", "state:M-monitor-progress-post"]
+
+[interview.web_dashboard_token]
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
+
+[interview.web_dashboard_uebersetzung]
+verdict = "ported"
+to = ["state:M-monitor-translated"]
+
+[interview.web_daten_werkbank]
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
+
+[interview.web_gestalt_css]
+verdict = "not-applicable"
+reason = "tests the original's own test tooling"
+
+[interview.web_koerper]
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
+
+[interview.web_kopfzeilen]
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
+
+[interview.web_skript]
+verdict = "deferred"
+issue = "#402"
+reason = "port has no test for this pure function yet"
+
+[interview.web_sprache]
+verdict = "deferred"
+issue = "#402"
+reason = "no declared state or port test for this yet"
+
+[interview.web_textbuch]
+verdict = "ported"
+to = ["state:M-group-tab-script"]
+
+[interview.web_ticker]
+verdict = "ported"
+to = ["state:M-ticker-empty", "state:M-ticker-newest", "state:M-ticker-aged"]
+
+[interview.web_vereint]
+verdict = "ported"
+to = ["state:M-group-tab-chat", "state:M-group-no-chat", "state:M-group-interview-button", "state:M-group-discussion-button"]
+
+[interview.web_vereint_auswahl_hash_js]
+verdict = "deferred"
+issue = "#402"
+reason = "port has no test for this pure function yet"
+
+[interview.web_vereint_bitgleich]
+verdict = "not-applicable"
+reason = "tests the original's own test tooling"
+
+[interview.web_vereint_cothinker_status]
+verdict = "ported"
+to = ["state:M-group-tab-cothinker-visible", "state:M-group-tab-cothinker-hidden"]
+
+[interview.web_vereint_js_syntax]
+verdict = "not-applicable"
+reason = "tests the original's own test tooling"
+
+[interview.web_vereint_nachladen]
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
+
+[interview.web_vereint_sprache]
+verdict = "deferred"
+issue = "#402"
+reason = "no declared state or port test for this yet"
+
+[interview.web_vereint_strom_js]
+verdict = "ported"
+to = ["state:M-group-interview-mode"]
+
+[interview.web_vereint_textbuch_nachladen]
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
+
+[interview.werkbank_bitgleich]
+verdict = "not-applicable"
+reason = "tests the original's own test tooling"
+
+[interview.werkbank_gestalt]
+verdict = "not-applicable"
+reason = "tests the original's own test tooling"
+
+[interview.werkbank_post]
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
+
+[interview.werkbank_schalter]
+verdict = "ported"
+to = ["state:M-group-workbench-editable", "state:M-group-workbench-readonly"]
+
+[interview.werkbank_vereint]
+verdict = "ported"
+to = ["state:M-group-tab-workbench"]
+
+[interview.werkbank_web]
+verdict = "ported"
+to = ["state:M-group-workbench-interviews", "state:M-group-workbench-frame"]
+

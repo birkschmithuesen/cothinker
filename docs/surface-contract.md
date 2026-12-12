@@ -368,3 +368,25 @@ instead of `EventSource`, since `EventSource` cannot carry the
 `surfaces/operator/models.py` by
 `python3 -m surfaces.operator.generate_spec`, drift-checked by
 `tests/test_operator_spec.py`, exactly like the participant contract's.
+
+## Declared states and variants (ADR 0035)
+
+Every surface has a manifest `surfaces/<surface>/surface.toml` (`schema = "cothinker-surface/1"`,
+`name = "<surface>"`). It declares what the surface can look like and along which dimensions a
+session can differ for it. The design gate's render list stays in the surface's `states.toml`.
+
+- `[views.<view>]` is one view of the surface (`phone`, `wall`, `group`, ...), with `title`,
+  `origin` (the build it was ported from), `port` (where it is served) and `states = [...]`. One
+  state per visible state: `id` (`M-<view>-<name>`), `state` (in words), `when` (the facts that
+  identify it), `trigger` (the condition in words), `evidence` and `pinned_by` (the tests that
+  pin it).
+- `[views.<view>.facts."<view>.<fact>"]` declares the facts the states are written in: `type`
+  (`enum`, `bool`, `count`, `text`), `values` for enums, `says`, `evidence`.
+- `[variants.<name>]` declares one dimension: `values` (slugs, the first is the default), `says`,
+  and optionally `listed_only` (values that run only when a level-3 profile lists them).
+  `[variants.<name>.on.<value>]` gives what that value does in a scenario: `set` (placeholder
+  values other variants' steps use as `{name}`) and `steps` (scenario steps, each with `at`, the
+  cue or phase it follows).
+
+`python3 -m tools.parity matrix-check` validates the states, `tests/test_parity_variants.py` the
+variants. `docs/testing.md` describes how level 3 turns them into scenarios.

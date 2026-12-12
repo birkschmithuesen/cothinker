@@ -119,3 +119,15 @@ def test_a_font_named_by_the_tokens_is_served_and_nothing_else_from_that_directo
     ok = c.get("/curation/fonts/archivo-400-latin.woff2")
     assert (ok.status_code, ok.headers["content-type"], c.get("/curation/fonts/PROVENANCE.json").status_code,
             c.get("/curation/fonts/..%2Ftokens.css").status_code) == (200, "font/woff2", 404, 404)
+
+
+def test_the_bearer_scheme_is_case_insensitive():
+    _, c = client()
+    for scheme in ("bearer", "BEARER", "Bearer"):
+        r = c.get("/curation/api/items", headers={"Authorization": f"{scheme} {PASSWORD}"})
+        assert r.status_code == 200, scheme
+
+
+def test_the_token_itself_stays_case_sensitive():
+    _, c = client()
+    assert c.get("/curation/api/items", headers={"Authorization": f"bearer {PASSWORD.upper()}"}).status_code == 401

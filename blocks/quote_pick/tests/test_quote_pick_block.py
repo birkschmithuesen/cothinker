@@ -114,3 +114,44 @@ def test_other_events_are_ignored(tmp_path):
 def test_missing_criteria_refuse_to_start(tmp_path):
     with pytest.raises(BlockError):
         make(tmp_path, config={})
+
+
+class SlowLlm:
+    """A model that needs `latency_s` per call and honours `timeout_s` like the real client."""
+
+    def __init__(self, reply, latency_s):
+        self.reply, self.latency_s, self.timeouts = reply, latency_s, []
+
+    def complete(self, system, user, *, timeout_s=60):
+        self.timeouts.append(timeout_s)
+        if self.latency_s > timeout_s:
+            raise TimeoutError("model request timed out")
+        return self.reply
+
+
+def test_a_slow_model_within_the_configured_timeout_gives_a_model_pick(tmp_path):
+    llm = SlowLlm(model(("The lake should stay open for everyone.", 5)), latency_s=110)
+    block, _ = make(tmp_path, llm, {**CONFIG, "model_timeout_s": 180})
+    assert out_of(block.on_event(ready()))["quote_picked"]["source"] == "model"
+    assert llm.timeouts == [180]
+
+
+def test_the_default_model_timeout_is_60_seconds(tmp_path):
+    llm = SlowLlm(model(("The lake should stay open for everyone.", 5)), latency_s=0)
+    block, _ = make(tmp_path, llm)
+    block.on_event(ready())
+    assert llm.timeouts == [60]
+
+
+def test_exceeding_the_configured_timeout_still_gives_the_fallback(tmp_path):
+    llm = SlowLlm(model(("The lake should stay open for everyone.", 5)), latency_s=110)
+    block, traces = make(tmp_path, llm, {**CONFIG, "model_timeout_s": 90})
+    picked = out_of(block.on_event(ready()))["quote_picked"]
+    assert picked["source"] == "fallback"
+    assert ("quote_pick_model_failed", {}) in traces
+
+
+@pytest.mark.parametrize("bad", [0, -5, "x", True])
+def test_an_invalid_model_timeout_refuses_to_start(tmp_path, bad):
+    with pytest.raises(BlockError):
+        make(tmp_path, None, {**CONFIG, "model_timeout_s": bad})

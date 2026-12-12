@@ -11,7 +11,8 @@ One `SessionRuntime` over the `quote-wall` template (blocks `quote-station`,
 `/events`) fed by `QuoteWallPlayer`; the station's actions and live audio;
 the routers of the chains (upload, curation, feed); the pages under `/pages/`.
 Audio lives only in memory (ChunkLedger, STT sessions); the data dir holds
-`results.sqlite3`, `quota.json`, `events.jsonl` and the runtime's `station/`.
+`results.sqlite3`, `quota.json` (with its `quota.json.bak` last-good copy),
+`events.jsonl` and the runtime's `station/`.
 
     python3 -m gateway.quote_wall_host serve --instance DIR --data-dir DIR [--fixture-engine REF.txt ...]
     python3 -m gateway.quote_wall_host check DIR
