@@ -306,9 +306,9 @@ Generated from `docs/parity/test-port.toml`; do not edit by hand.
 | `interview:web_vereint_textbuch_nachladen` | deferred | #402: asserts what a surface shows; no matrix row or scenario ports it yet |
 | `interview:werkbank_bitgleich` | not-applicable | tests the original's own test tooling |
 | `interview:werkbank_gestalt` | not-applicable | tests the original's own test tooling |
-| `interview:werkbank_post` | not-applicable | tests an internal mechanism with no visible state |
+| `interview:werkbank_post` | deferred | #402: asserts what a surface shows; no matrix row or scenario ports it yet |
 | `interview:werkbank_schalter` | ported | state:M-group-workbench-editable, state:M-group-workbench-readonly |
 | `interview:werkbank_vereint` | ported | state:M-group-tab-workbench |
 | `interview:werkbank_web` | ported | state:M-group-workbench-interviews, state:M-group-workbench-frame |
 
-Totals: ported 153, not-applicable 51, deferred 102
+Totals: ported 153, not-applicable 50, deferred 103
