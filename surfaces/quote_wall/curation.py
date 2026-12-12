@@ -17,8 +17,8 @@ from typing import Callable, Mapping, Optional
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import FileResponse
 
-from shared.bearer import bearer_token
 from shared.results_store import iso_utc
+from shared.tool_api import bearer_token
 from surfaces.contract.quote_curation import ActiveChange, CurationItem, CurationList
 from surfaces.operator.auth import check_token
 

@@ -18,7 +18,6 @@ from typing import Mapping
 
 from fastapi import APIRouter, HTTPException, Request
 
-from shared.bearer import bearer_token
 from shared.modules import ToolSpec
 
 TOKEN_HEADER = "Authorization"
@@ -55,6 +54,20 @@ def describe(spec: ToolSpec) -> dict:
         "inputSchema": spec.parameters,
         "annotations": {"readOnlyHint": spec.read_only},
     }
+
+
+def bearer_token(header: str | None) -> str | None:
+    """The token of a `Bearer <token>` header, or None for any other header.
+
+    The scheme name is case-insensitive (RFC 7235 §2.1, RFC 6750); the token
+    that follows is opaque and stays exact. Comparing it is the caller's job,
+    in constant time."""
+    if not header:
+        return None
+    scheme, sep, token = header.partition(" ")
+    if not sep or scheme.lower() != "bearer":
+        return None
+    return token
 
 
 def _bearer_token(request: Request) -> str | None:

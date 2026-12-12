@@ -17,7 +17,7 @@ from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 
-from shared.bearer import bearer_token
+from shared.tool_api import bearer_token
 from surfaces.operator.auth import check_token
 from surfaces.operator.backend import (
     AlreadyRunningError,
