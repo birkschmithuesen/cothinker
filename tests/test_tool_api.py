@@ -150,3 +150,14 @@ def test_two_scopes_never_see_each_others_tools_or_state():
                               json={"arguments": {}})
     assert resp_cross.status_code == 403
     assert len(runtime_b.calls) == 1
+
+
+def test_list_tools_accepts_a_lower_case_bearer_scheme():
+    app, registry = make_app()
+    registry.register("g1", "secret", FakeRuntime("g1"))
+    client = TestClient(app)
+    for scheme in ("bearer", "BEARER"):
+        resp = client.get("/scopes/g1/tools", headers={"Authorization": f"{scheme} secret"})
+        assert resp.status_code == 200
+    resp = client.get("/scopes/g1/tools", headers={"Authorization": "bearer SECRET"})
+    assert resp.status_code == 403
