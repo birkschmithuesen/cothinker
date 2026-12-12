@@ -17,6 +17,8 @@ jobs:
       - run: playwright install chromium
       - name: install ffmpeg
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: state coverage (quote wall)
+        run: python -m tools.state_coverage quote_wall
       - name: pytest (root)
         id: pytest_root
         run: python -m pytest -q -rf --junitxml=junit.xml

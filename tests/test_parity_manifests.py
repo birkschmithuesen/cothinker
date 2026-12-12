@@ -8,13 +8,14 @@ from tools.parity import matrix
 PORT = {"phone": "inscribe_workshop", "tdesk": "inscribe_workshop", "odesk": "inscribe_workshop",
         "wall": "external_display", "floor": "external_display", "room": "external_display",
         "results": "guest_view", "feedback": "feedback_recorder",
-        "group": "inscribe_production", "monitor": "inscribe_production", "ticker": "inscribe_production"}
+        "group": "inscribe_production", "monitor": "inscribe_production", "ticker": "inscribe_production",
+        "station": "quote_wall", "qwall": "quote_wall", "curation": "quote_wall"}
 
 
 def test_head_lists_one_manifest_per_port_surface():
     names = [p.parent.name for p in matrix.manifest_paths()]
     assert names == ["inscribe_workshop", "external_display", "guest_view", "feedback_recorder",
-                     "inscribe_production"]
+                     "inscribe_production", "quote_wall"]
 
 
 def test_every_view_lives_in_its_port_surface_manifest():
@@ -34,4 +35,4 @@ def test_no_separate_matrix_files_remain():
 
 def test_loaded_matrix_is_unchanged_in_size():
     doc = matrix.load()
-    assert (len(doc["rows"]), len(doc["facts"]), len(doc["events"]), len(doc["surfaces"])) == (202, 106, 33, 11)
+    assert (len(doc["rows"]), len(doc["facts"]), len(doc["events"]), len(doc["surfaces"])) == (223, 121, 39, 14)

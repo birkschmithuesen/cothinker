@@ -2,11 +2,15 @@
 # Rows hold ids, identifiers from the original's code, counts and conditions only --
 # never text of the original content.
 schema = "cothinker-parity-matrix/1"
-manifests = ["../../surfaces/inscribe_workshop/surface.toml", "../../surfaces/external_display/surface.toml", "../../surfaces/guest_view/surface.toml", "../../surfaces/feedback_recorder/surface.toml", "../../surfaces/inscribe_production/surface.toml"]
+manifests = ["../../surfaces/inscribe_workshop/surface.toml", "../../surfaces/external_display/surface.toml", "../../surfaces/guest_view/surface.toml", "../../surfaces/feedback_recorder/surface.toml", "../../surfaces/inscribe_production/surface.toml", "../../surfaces/quote_wall/surface.toml"]
 
 [origins.workshop]
 title = "the original workshop build"
 commit = "2da3bf02"
+
+[origins.quote-wall]
+title = "the quote-wall template: no earlier build, its states are declared from the port"
+commit = "none"
 
 [origins.interview]
 title = "the interview-theater build, original of the InScribe Production surfaces"
@@ -226,3 +230,39 @@ surface = "ticker"
 says = "ticker entry added"
 evidence = ["original:interview_theater/web.py:2550"]
 count_stable = false
+
+[events."ev.station.action"]
+dir = "c2s"
+surface = "station"
+says = "a station tap: choose a question, type the crew name, start or stop, next"
+evidence = ["port:surfaces/quote_wall/static/station.js:53"]
+
+[events."ev.station.audio"]
+dir = "c2s"
+surface = "station"
+says = "one second of live audio over the socket"
+evidence = ["port:gateway/quote_wall_host.py:454"]
+
+[events."ev.station.late-chunk"]
+dir = "c2s"
+surface = "station"
+says = "one buffered chunk sent after the network came back"
+evidence = ["port:surfaces/quote_wall/upload.py:95"]
+
+[events."ev.station.complete"]
+dir = "c2s"
+surface = "station"
+says = "the end of the recording: the chunk count"
+evidence = ["port:surfaces/quote_wall/upload.py:106"]
+
+[events."ev.curation.list"]
+dir = "c2s"
+surface = "curation"
+says = "the curator's page asks for the list"
+evidence = ["port:surfaces/quote_wall/curation.py:70"]
+
+[events."ev.curation.change"]
+dir = "c2s"
+surface = "curation"
+says = "the curator deactivates or re-activates a quote"
+evidence = ["port:surfaces/quote_wall/curation.py:76"]
