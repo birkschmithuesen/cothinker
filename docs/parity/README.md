@@ -16,6 +16,11 @@ Files: `state-matrix.toml` (head: schema, origins, events), the surface manifest
 Citing a row from a port chain: write the id in backticks, for example `M-phone-mic-resume-suspended`.
 Ids are never renumbered; a wrong row gets `retired = "<reason>"`.
 
+States and variants are declared in the surface manifests; level-3 scenarios are generated from
+them, run against the port and compared with the committed baselines in `baselines/`. The
+test-port list `test-port.toml` gives every test module of the older build one verdict. The
+commands are described in `docs/testing.md`.
+
 Checks: `python3 -m tools.parity matrix-check` and `python3 -m pytest -q tests/test_parity_matrix*.py`.
 On a host with the original trees, set `PARITY_ORIGINAL_WORKSHOP_TREE` and
 `PARITY_ORIGINAL_INTERVIEW_TREE` and the evidence test checks every cited line.
