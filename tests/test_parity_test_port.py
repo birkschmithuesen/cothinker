@@ -143,7 +143,9 @@ VISIBLE_MODULES = (
     "interview:p2_livefix interview:schaerfung_cothinker interview:web interview:web_auswahl "
     "interview:web_koerper interview:web_vereint_nachladen interview:web_vereint_textbuch_nachladen "
     # the 403 body is the read-only notice a user sees
-    "interview:werkbank_post").split()
+    "interview:werkbank_post "
+    # the 500 and 404 pages, the status of each workbench row, what `/` shows with and without a token
+    "interview:web_kopfzeilen interview:web_daten_werkbank interview:web_dashboard_token").split()
 
 
 def test_modules_that_assert_something_visible_are_not_filed_as_internal():
@@ -184,8 +186,13 @@ def test_the_check_summary_splits_ported_from_ported_state_unreached(capsys):
     rc = _test_port_check([])
     out = capsys.readouterr().out
     assert rc == 0, out
-    assert "ported (state unreached) " in out
-    assert " ported " in out.replace("ported (state unreached) ", "")
+    import re
+    from tools.parity import accept
+    n = int(re.search(r"ported \(state unreached\) (\d+)", out).group(1))
+    expected = len(test_port.state_unreached(test_port.load(),
+                                             unreached={u["row"] for u in accept.load_unreached()}))
+    assert n > 0
+    assert n == expected
 
 
 def test_one_reachable_state_or_any_other_target_keeps_a_module_ported():

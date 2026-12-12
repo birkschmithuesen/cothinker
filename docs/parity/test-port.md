@@ -285,12 +285,12 @@ Generated from `docs/parity/test-port.toml`; do not edit by hand.
 | `interview:web_dashboard_en` | deferred | #402: no declared state or port test for this yet |
 | `interview:web_dashboard_fragen` | ported | state:M-monitor-attention |
 | `interview:web_dashboard_gestalt` | ported | state:M-monitor-groups, state:M-monitor-no-groups, state:M-monitor-log-collapsed, state:M-monitor-progress-post |
-| `interview:web_dashboard_token` | not-applicable | tests an internal mechanism with no visible state |
+| `interview:web_dashboard_token` | deferred | #402: asserts what a surface shows; no matrix row or scenario ports it yet |
 | `interview:web_dashboard_uebersetzung` | ported | state:M-monitor-translated |
-| `interview:web_daten_werkbank` | not-applicable | tests an internal mechanism with no visible state |
+| `interview:web_daten_werkbank` | deferred | #402: asserts what a surface shows; no matrix row or scenario ports it yet |
 | `interview:web_gestalt_css` | not-applicable | tests the original's own test tooling |
 | `interview:web_koerper` | deferred | #402: asserts what a surface shows; no matrix row or scenario ports it yet |
-| `interview:web_kopfzeilen` | not-applicable | tests an internal mechanism with no visible state |
+| `interview:web_kopfzeilen` | deferred | #402: asserts what a surface shows; no matrix row or scenario ports it yet |
 | `interview:web_skript` | deferred | #402: port has no test for this pure function yet |
 | `interview:web_sprache` | deferred | #402: no declared state or port test for this yet |
 | `interview:web_textbuch` | ported | state:M-group-tab-script |
@@ -311,4 +311,4 @@ Generated from `docs/parity/test-port.toml`; do not edit by hand.
 | `interview:werkbank_vereint` | ported | state:M-group-tab-workbench |
 | `interview:werkbank_web` | ported | state:M-group-workbench-interviews, state:M-group-workbench-frame |
 
-Totals: ported 153, not-applicable 50, deferred 103
+Totals: ported 153, not-applicable 47, deferred 106
