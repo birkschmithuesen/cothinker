@@ -134,7 +134,14 @@ VISIBLE_MODULES = (
     "wall_themes_q8 wall_themes_step wall_wifi workshop_cue_back_interview workshop_hot_reload "
     "workshop_hub_speaking_person workshop_label_filter_hub workshop_language workshop_probe_demo "
     "workshop_strings_file workshop_wall workshop_wall_details workshop_wall_english_fixture "
-    "workshop_wall_persons workshop_wall_wifi").split()
+    "workshop_wall_persons workshop_wall_wifi "
+    # second re-read: what a seat's own phone is sent, what a phone shows before the desk's Go, who a
+    # discussion row names, which roles are offered after a restart
+    "hub_seat_role_binding_stable hub_seat_hello_start_lock_log hub_discussion_not_seat_turn "
+    "hub_restart_bound_roles "
+    # interview pages and Telegram texts: page text, sort lists, panels, button labels
+    "interview:p2_livefix interview:schaerfung_cothinker interview:web interview:web_auswahl "
+    "interview:web_koerper interview:web_vereint_nachladen interview:web_vereint_textbuch_nachladen").split()
 
 
 def test_modules_that_assert_something_visible_are_not_filed_as_internal():

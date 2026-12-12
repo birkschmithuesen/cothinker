@@ -21,7 +21,7 @@ Generated from `docs/parity/test-port.toml`; do not edit by hand.
 | `gp_desk_transcript_history` | ported | state:M-tdesk-stt-live |
 | `hub_board_start_seat` | ported | state:M-phone-panel-board |
 | `hub_config` | not-applicable | module absent at the original commit |
-| `hub_discussion_not_seat_turn` | not-applicable | tests an internal mechanism with no visible state |
+| `hub_discussion_not_seat_turn` | deferred | #402: asserts what a surface shows; no matrix row or scenario ports it yet |
 | `hub_discussion_seats_panel` | ported | state:M-phone-panel-setting-check |
 | `hub_feedback_keywords_reset` | not-applicable | module absent at the original commit |
 | `hub_interview_clock_from_intro` | ported | blocks/interview_round/tests/test_interview_round_seats.py::test_interview_clock_starts_from_intro_end |
@@ -35,13 +35,13 @@ Generated from `docs/parity/test-port.toml`; do not edit by hand.
 | `hub_phone_poster` | ported | blocks/poster/tests/test_poster.py::test_poster_route_serves_artefact |
 | `hub_prologue_seats_show_prologue` | deferred | #402: asserts what a surface shows; no matrix row or scenario ports it yet |
 | `hub_q3_turn_done_flush` | ported | blocks/interview_round/tests/test_interview_round_seats.py::test_turn_done_flush |
-| `hub_restart_bound_roles` | not-applicable | tests an internal mechanism with no visible state |
+| `hub_restart_bound_roles` | deferred | #402: asserts what a surface shows; no matrix row or scenario ports it yet |
 | `hub_seat_after_skip_roles` | ported | state:M-odesk-vorstellen-skip |
 | `hub_seat_enrolled_label_detect` | ported | state:M-phone-turn-detected |
-| `hub_seat_hello_start_lock_log` | not-applicable | tests an internal mechanism with no visible state |
+| `hub_seat_hello_start_lock_log` | deferred | #402: asserts what a surface shows; no matrix row or scenario ports it yet |
 | `hub_seat_label_filter` | ported | state:M-phone-turn-not-recognised, state:M-odesk-alert-not-recognised |
 | `hub_seat_person_view_state` | ported | state:M-phone-mic-granted |
-| `hub_seat_role_binding_stable` | not-applicable | tests an internal mechanism with no visible state |
+| `hub_seat_role_binding_stable` | deferred | #402: asserts what a surface shows; no matrix row or scenario ports it yet |
 | `hub_seat_wins` | ported | state:M-phone-panel-seat-taken, state:M-phone-mic-refused, state:M-phone-seat-taken-busy, state:M-odesk-alert-seat-conflict |
 | `hub_seats_file` | deferred | #402: asserts what a surface shows; no matrix row or scenario ports it yet |
 | `hub_setting_check_replay` | deferred | #402: asserts what a surface shows; no matrix row or scenario ports it yet |
@@ -273,14 +273,14 @@ Generated from `docs/parity/test-port.toml`; do not edit by hand.
 | `interview:dashboard_interviews_voll` | ported | state:M-monitor-interview-badge |
 | `interview:fragen_auswertung` | ported | tests/test_interview_questions_long.py::test_question_evaluation_matches_golden |
 | `interview:fragen_sortieren` | ported | state:M-group-workbench-questions |
-| `interview:p2_livefix` | not-applicable | tests an internal mechanism with no visible state |
+| `interview:p2_livefix` | deferred | #402: asserts what a surface shows; no matrix row or scenario ports it yet |
 | `interview:phasen_summary_werkbank` | deferred | #402: no declared state or port test for this yet |
 | `interview:roadmap` | ported | state:M-group-phase-pre, state:M-group-phase-1, state:M-group-phase-2, state:M-group-phase-3, state:M-group-phase-4, state:M-group-phase-5, state:M-group-phase-6, state:M-group-phase-7, state:M-group-phase-post |
 | `interview:roadmap_werkbank` | deferred | #402: no declared state or port test for this yet |
-| `interview:schaerfung_cothinker` | not-applicable | tests an internal mechanism with no visible state |
+| `interview:schaerfung_cothinker` | deferred | #402: asserts what a surface shows; no matrix row or scenario ports it yet |
 | `interview:ticker_status_lauf` | ported | state:M-ticker-status-running, state:M-ticker-status-stopped |
-| `interview:web` | not-applicable | tests an internal mechanism with no visible state |
-| `interview:web_auswahl` | not-applicable | tests an internal mechanism with no visible state |
+| `interview:web` | deferred | #402: asserts what a surface shows; no matrix row or scenario ports it yet |
+| `interview:web_auswahl` | deferred | #402: asserts what a surface shows; no matrix row or scenario ports it yet |
 | `interview:web_chat_buehne_link` | deferred | #402: port has no test for this pure function yet |
 | `interview:web_dashboard_en` | deferred | #402: no declared state or port test for this yet |
 | `interview:web_dashboard_fragen` | ported | state:M-monitor-attention |
@@ -289,7 +289,7 @@ Generated from `docs/parity/test-port.toml`; do not edit by hand.
 | `interview:web_dashboard_uebersetzung` | ported | state:M-monitor-translated |
 | `interview:web_daten_werkbank` | not-applicable | tests an internal mechanism with no visible state |
 | `interview:web_gestalt_css` | not-applicable | tests the original's own test tooling |
-| `interview:web_koerper` | not-applicable | tests an internal mechanism with no visible state |
+| `interview:web_koerper` | deferred | #402: asserts what a surface shows; no matrix row or scenario ports it yet |
 | `interview:web_kopfzeilen` | not-applicable | tests an internal mechanism with no visible state |
 | `interview:web_skript` | deferred | #402: port has no test for this pure function yet |
 | `interview:web_sprache` | deferred | #402: no declared state or port test for this yet |
@@ -300,10 +300,10 @@ Generated from `docs/parity/test-port.toml`; do not edit by hand.
 | `interview:web_vereint_bitgleich` | not-applicable | tests the original's own test tooling |
 | `interview:web_vereint_cothinker_status` | ported | state:M-group-tab-cothinker-visible, state:M-group-tab-cothinker-hidden |
 | `interview:web_vereint_js_syntax` | not-applicable | tests the original's own test tooling |
-| `interview:web_vereint_nachladen` | not-applicable | tests an internal mechanism with no visible state |
+| `interview:web_vereint_nachladen` | deferred | #402: asserts what a surface shows; no matrix row or scenario ports it yet |
 | `interview:web_vereint_sprache` | deferred | #402: no declared state or port test for this yet |
 | `interview:web_vereint_strom_js` | ported | state:M-group-interview-mode |
-| `interview:web_vereint_textbuch_nachladen` | not-applicable | tests an internal mechanism with no visible state |
+| `interview:web_vereint_textbuch_nachladen` | deferred | #402: asserts what a surface shows; no matrix row or scenario ports it yet |
 | `interview:werkbank_bitgleich` | not-applicable | tests the original's own test tooling |
 | `interview:werkbank_gestalt` | not-applicable | tests the original's own test tooling |
 | `interview:werkbank_post` | not-applicable | tests an internal mechanism with no visible state |
@@ -311,4 +311,4 @@ Generated from `docs/parity/test-port.toml`; do not edit by hand.
 | `interview:werkbank_vereint` | ported | state:M-group-tab-workbench |
 | `interview:werkbank_web` | ported | state:M-group-workbench-interviews, state:M-group-workbench-frame |
 
-Totals: ported 153, not-applicable 62, deferred 91
+Totals: ported 153, not-applicable 51, deferred 102
