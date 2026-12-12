@@ -90,3 +90,30 @@ def test_an_interview_left_open_by_one_state_does_not_lock_the_next(chromium, tm
             page.wait_for_selector('#diskussion[data-laeuft="1"]', timeout=design_gate.SETTLE_MS)
         finally:
             page.context.close()
+
+
+class _RecordingPage:
+    """A page that records the order of evaluate() and screenshot() calls."""
+
+    def __init__(self):
+        self.calls = []
+
+    def evaluate(self, script, arg=None):
+        self.calls.append(("evaluate", script, arg))
+
+    def screenshot(self, path):
+        self.calls.append(("screenshot", path))
+
+
+def test_capture_freezes_animations_at_one_fixed_phase_before_the_screenshot(tmp_path):
+    page = _RecordingPage()
+    design_gate.capture(page, tmp_path / "x.png")
+    assert [c[0] for c in page.calls] == ["evaluate", "screenshot"]
+    _, script, arg = page.calls[0]
+    assert "getAnimations" in script and "pause" in script and "currentTime" in script
+    assert arg == design_gate.FREEZE_AT_MS
+
+
+def test_every_screenshot_of_the_gate_goes_through_capture():
+    import inspect
+    assert inspect.getsource(design_gate).count(".screenshot(") == 1  # only inside capture()
