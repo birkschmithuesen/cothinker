@@ -62,6 +62,6 @@ rest #384.
 Pending maintainer decision (requested on #384): the third verdict `deferred` and the two
 not-applicable reasons added with it are not yet approved; ADR 0035 rule 7 and #384 know only
 `ported` and `not applicable`. The 50 modules once filed as "tests an internal mechanism with no
-visible state" were re-read against the original at 2da3bf02: 24 workshop modules assert something
-a surface shows and are now `deferred` (#402); 15 stay not-applicable. The 11 interview modules of
-that reason could not be re-read (their sources are not in this clone) and are unchanged.
+visible state" were re-read against the original at 2da3bf02 (the interview modules against
+a4485ce): 28 workshop modules and 7 interview modules assert something a surface shows and are now
+`deferred` (#402); 11 workshop and 4 interview modules stay not-applicable.
