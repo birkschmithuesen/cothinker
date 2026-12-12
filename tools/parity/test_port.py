@@ -76,7 +76,12 @@ STATE_UNREACHED = "ported (state unreached)"
 
 
 def state_unreached(entries: dict, *, unreached: set[str]) -> set[str]:
-    """Ported modules whose every target is a `state:<id>` that sits on unreached.toml."""
+    """Ported modules whose every target is a `state:<id>` that sits on unreached.toml.
+
+    `unreached` holds row ids listed under any target. That is safe today: measured on the
+    committed lists, every listed row is listed for each target whose scenarios expect it, so no
+    state is unreached on one target and reached on the other. Revisit if that stops holding.
+    """
     out = set()
     for name, e in entries.items():
         to = e.get("to", [])
