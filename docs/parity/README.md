@@ -65,3 +65,8 @@ not-applicable reasons added with it are not yet approved; ADR 0035 rule 7 and #
 visible state" were re-read against the original at 2da3bf02 (the interview modules against
 a4485ce): 28 workshop modules and 7 interview modules assert something a surface shows and are now
 `deferred` (#402); 11 workshop and 4 interview modules stay not-applicable.
+
+`test-port-check` splits the `ported` count: a module whose every target is a `state:<id>` on
+`unreached.toml` is printed as `ported (state unreached)`, since `conform` passes those states only
+because they are listed as known gaps. A module with at least one reachable target stays `ported`.
+Its verdict in `test-port.toml` is unchanged.

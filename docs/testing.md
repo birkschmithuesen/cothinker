@@ -72,7 +72,9 @@ once with the same runner (a plugin target, `--plugin PATH`). The recording is t
 
 `docs/parity/test-port.toml` gives every test module of the older build one verdict.
 `python3 -m tools.parity test-port-check` validates it and prints
-`test-port ok: <n> modules, ported <p>, not-applicable <n>, deferred <d>`;
+`test-port ok: <n> modules, ported <p>, ported (state unreached) <u>, not-applicable <n>, deferred <d>`;
+a `ported` module whose every target is a `state:<id>` listed in `docs/parity/unreached.toml` is
+counted as `ported (state unreached)`, because the port run never shows those states;
 `python3 -m tools.parity test-port-md` writes the generated twin `docs/parity/test-port.md`.
 
 - `ported`: `to` names a scenario, an expected state or a test in this repository.

@@ -299,7 +299,8 @@ def _test_port_check(argv: list[str]) -> int:
         print(f"FAIL {rule}")
     if failed:
         return 1
-    counts = {v: sum(1 for e in entries.values() if e["verdict"] == v) for v in test_port.VERDICTS}
+    from tools.parity import accept
+    counts = test_port.split_counts(entries, unreached={u["row"] for u in accept.load_unreached()})
     print(f"test-port ok: {len(entries)} modules, " + ", ".join(f"{v} {n}" for v, n in counts.items()))
     return 0
 

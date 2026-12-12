@@ -160,3 +160,23 @@ def test_a_retired_state_is_not_an_expected_state():
                            "surfaces": ["phone"], "steps": [
                                {"id": "a", "do": "checkpoint", "expect": {"phone": ["M-a-live", "M-a-old"]}}]})
     assert test_port.expected_states(doc, [scen]) == {"M-a-live"}
+
+
+def _split_entries():
+    return {
+        "a": {"verdict": "ported", "to": ["state:S-1", "state:S-2"]},
+        "b": {"verdict": "ported", "to": ["state:S-1", "state:S-3"]},
+        "c": {"verdict": "ported", "to": ["scenario:x"]},
+        "d": {"verdict": "ported", "to": ["state:S-1", "scenario:x"]},
+        "e": {"verdict": "deferred", "reason": "r", "issue": "#1"},
+    }
+
+
+def test_a_ported_module_that_targets_only_unreached_states_is_counted_apart():
+    counts = test_port.split_counts(_split_entries(), unreached={"S-1", "S-2"})
+    assert counts == {"ported": 3, "ported (state unreached)": 1, "not-applicable": 0, "deferred": 1}
+
+
+def test_one_reachable_state_or_any_other_target_keeps_a_module_ported():
+    only = test_port.state_unreached(_split_entries(), unreached={"S-1", "S-2", "S-3"})
+    assert only == {"a", "b"}
