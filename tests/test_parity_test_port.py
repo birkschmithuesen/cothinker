@@ -7,7 +7,7 @@ import pytest
 from tools.parity import matrix, test_port
 
 REPO = Path(__file__).resolve().parents[1]
-MODULES = {"hub_pass_turn", "hub_config", "wall_hint_timer", "interview:web_ticker"}
+MODULES = {"hub_pass_turn", "hub_config", "wall_hint_timer", "interview:web_ticker", "deferred_mod"}
 SCEN = {"pass-turn", "production-interview"}
 STATES = {"M-wall-hint-interview", "M-wall-hint-prologue"}
 GOOD = {
@@ -15,6 +15,7 @@ GOOD = {
     "hub_config": {"verdict": "not-applicable", "reason": "module absent at the original commit"},
     "wall_hint_timer": {"verdict": "ported", "to": ["state:M-wall-hint-interview", "state:M-wall-hint-prologue"]},
     "interview:web_ticker": {"verdict": "ported", "to": ["tests/test_parity_test_port.py::test_good_list"]},
+    "deferred_mod": {"verdict": "deferred", "issue": "#402", "reason": "port has no test for this yet"},
 }
 
 
@@ -39,7 +40,25 @@ CASES = [
     ("T-one-verdict", broken(lambda e: e["hub_pass_turn"].update(verdict="covered"))),
     ("T-target-exists", broken(lambda e: e["hub_pass_turn"].update(to=["scenario:nope"]))),
     ("T-reason", broken(lambda e: e["hub_config"].update(reason=" "))),
+    ("T-deferred-issue", broken(lambda e: e["deferred_mod"].pop("issue"))),
 ]
+
+
+def test_a_reason_outside_the_closed_list_is_reported():
+    assert check(broken(lambda e: e["hub_config"].update(reason="not on the list"))()) == {"T-reason"}
+
+
+def test_the_two_new_reasons_are_accepted():
+    for reason in ("tests the original's own test tooling", "tests an internal mechanism with no visible state"):
+        assert check(broken(lambda e: e["hub_config"].update(reason=reason))()) == set()
+
+
+def test_a_malformed_deferred_issue_is_reported():
+    assert check(broken(lambda e: e["deferred_mod"].update(issue="402"))()) == {"T-deferred-issue"}
+
+
+def test_a_deferred_entry_needs_a_reason():
+    assert check(broken(lambda e: e["deferred_mod"].update(reason=""))()) == {"T-reason"}
 
 
 @pytest.mark.parametrize("rule, make", CASES, ids=[c[0] for c in CASES])
@@ -48,7 +67,7 @@ def test_each_rule_fails_alone(rule, make):
 
 
 def test_unknown_module_is_not_complete():
-    e = dict(GOOD, not_in_list={"verdict": "not-applicable", "reason": "x"})
+    e = dict(GOOD, not_in_list={"verdict": "not-applicable", "reason": "tests original-only content"})
     assert check(e) == {"T-complete"}
 
 
@@ -99,3 +118,8 @@ def test_the_seven_absent_modules_are_not_applicable():
               "wall_term_growth_367", "workshop_hub_echo_pairs", "workshop_login_line_gate_browser"}
     assert {n for n in absent if e[n] == {"verdict": "not-applicable",
                                           "reason": "module absent at the original commit"}} == absent
+
+
+def test_markdown_shows_deferred_entries_with_their_issue():
+    md = test_port.render_md({"m": {"verdict": "deferred", "issue": "#402", "reason": "later"}})
+    assert "| `m` | deferred | #402: later |" in md
