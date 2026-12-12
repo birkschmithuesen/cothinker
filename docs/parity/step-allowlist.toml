@@ -1,0 +1,133 @@
+# docs/parity/step-allowlist.toml
+# Reviewed run steps that are not "ok" (issue #384). `check` fails on any failed or unsupported step
+# unless one [[allowed]] names it: status, do (step kind), reason (as in snapshot.jsonl), optional
+# scenario (glob), owner, issue, why. The tools never write this file; an entry that matches no step
+# of a full run is stale and fails the check. Each entry is a gap in what the port does today, not
+# an approval: it goes away when the step is implemented and the baseline re-promoted.
+
+# inscribe-workshop: 4 step(s)
+[[allowed]]
+status = "failed"
+do = "reconnect"
+reason = "seat_not_joined"
+scenario = "*connection-reconnect*"
+owner = "birkschmithuesen"
+issue = "#384"
+why = "the scripted reconnect names a seat the scenario never joined on this target (see docs/parity/README.md)"
+
+# inscribe-workshop: 1 step(s)
+[[allowed]]
+status = "unsupported"
+do = "desk"
+reason = "desk_force_start"
+owner = "birkschmithuesen"
+issue = "#402"
+why = "the port target does not drive this step yet; deferred (see docs/parity/README.md)"
+
+# inscribe-workshop: 1 step(s)
+[[allowed]]
+status = "unsupported"
+do = "desk"
+reason = "desk_release_seat"
+owner = "birkschmithuesen"
+issue = "#402"
+why = "the port target does not drive this step yet; deferred (see docs/parity/README.md)"
+
+# inscribe-production: 3 step(s)
+[[allowed]]
+status = "unsupported"
+do = "macro"
+reason = "macro"
+owner = "birkschmithuesen"
+issue = "#402"
+why = "the port target does not drive this step yet; deferred (see docs/parity/README.md)"
+
+# inscribe-workshop: 1 step(s)
+[[allowed]]
+status = "unsupported"
+do = "macro"
+reason = "macro_feedback-upload-fail"
+owner = "birkschmithuesen"
+issue = "#402"
+why = "the port target does not drive this step yet; deferred (see docs/parity/README.md)"
+
+# inscribe-workshop: 1 step(s)
+[[allowed]]
+status = "unsupported"
+do = "macro"
+reason = "macro_floor-blackout"
+owner = "birkschmithuesen"
+issue = "#402"
+why = "the port target does not drive this step yet; deferred (see docs/parity/README.md)"
+
+# inscribe-workshop: 1 step(s)
+[[allowed]]
+status = "unsupported"
+do = "macro"
+reason = "macro_floor-feedback-circle"
+owner = "birkschmithuesen"
+issue = "#402"
+why = "the port target does not drive this step yet; deferred (see docs/parity/README.md)"
+
+# inscribe-workshop: 1 step(s)
+[[allowed]]
+status = "unsupported"
+do = "macro"
+reason = "macro_floor-testgrid"
+owner = "birkschmithuesen"
+issue = "#402"
+why = "the port target does not drive this step yet; deferred (see docs/parity/README.md)"
+
+# inscribe-workshop: 1 step(s)
+[[allowed]]
+status = "unsupported"
+do = "macro"
+reason = "macro_room-projection"
+owner = "birkschmithuesen"
+issue = "#402"
+why = "the port target does not drive this step yet; deferred (see docs/parity/README.md)"
+
+# inscribe-production: 1 step(s)
+[[allowed]]
+status = "unsupported"
+do = "phase"
+reason = "phase_post"
+owner = "birkschmithuesen"
+issue = "#402"
+why = "the port target does not drive this step yet; deferred (see docs/parity/README.md)"
+
+# inscribe-production: 1 step(s)
+[[allowed]]
+status = "unsupported"
+do = "phase"
+reason = "phase_pre"
+owner = "birkschmithuesen"
+issue = "#402"
+why = "the port target does not drive this step yet; deferred (see docs/parity/README.md)"
+
+# inscribe-workshop: 1 step(s)
+[[allowed]]
+status = "unsupported"
+do = "tap"
+reason = "tap_done"
+owner = "birkschmithuesen"
+issue = "#402"
+why = "the port target does not drive this step yet; deferred (see docs/parity/README.md)"
+
+# inscribe-workshop: 1 step(s)
+[[allowed]]
+status = "unsupported"
+do = "tap"
+reason = "tap_pick"
+owner = "birkschmithuesen"
+issue = "#402"
+why = "the port target does not drive this step yet; deferred (see docs/parity/README.md)"
+
+# inscribe-workshop: 30 step(s)
+[[allowed]]
+status = "unsupported"
+do = "tap"
+reason = "tap_start"
+owner = "birkschmithuesen"
+issue = "#402"
+why = "the port target does not drive this step yet; deferred (see docs/parity/README.md)"

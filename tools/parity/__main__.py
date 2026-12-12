@@ -140,13 +140,14 @@ def _diff(argv: list[str]) -> int:
 
 
 def _check(argv: list[str]) -> int:
-    from tools.parity import baseline, generate, plugins, runner, scenario
+    from tools.parity import baseline, diff, generate, plugins, runner, scenario, steps
     ap = argparse.ArgumentParser(prog="tools.parity check")
     ap.add_argument("template")
     ap.add_argument("format")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--baseline", type=Path)
     ap.add_argument("--listed-only", action="store_true")
+    ap.add_argument("--step-allowlist", type=Path, default=steps.ALLOWLIST)
     a = ap.parse_args(argv)
     try:
         profile = generate.load_profile(a.template, a.format)
@@ -171,7 +172,17 @@ def _check(argv: list[str]) -> int:
     rc, summary = baseline.compare(base, a.out / target.name, a.out / "report", full=not a.listed_only,
                                    listed_only=a.listed_only)
     print(summary)
-    return rc
+    # The run result counts: a failed step, a step that is not ok and not reviewed, or a
+    # non-zero run exit must fail the check even when the diff against the baseline is empty.
+    # The runner exits 1 exactly when a step failed; an allowlisted failed step is therefore
+    # explained, any other non-zero exit is not.
+    run_rows = diff.read_snapshot(a.out / target.name / baseline.SNAPSHOT)
+    problems = steps.judge(run_rows, steps.load(a.step_allowlist), full=not a.listed_only)
+    if rc_run and not any(r.get("kind") == "step" and r["status"] == "failed" for r in run_rows):
+        problems.append(f"run exited {rc_run} without a failed step")
+    for p in problems:
+        print(f"FAIL {p}")
+    return 1 if rc or problems else 0
 
 
 def _baseline_promote(argv: list[str]) -> int:
