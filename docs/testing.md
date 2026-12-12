@@ -81,3 +81,8 @@ once with the same runner (a plugin target, `--plugin PATH`). The recording is t
   A new reason needs a maintainer decision.
 - `deferred`: not ported yet. It must carry `issue = "#<n>"` naming an open follow-up issue and a
   one-line `reason`; without the issue the check fails with `T-deferred-issue`.
+
+Pending maintainer decision (requested on #384): the third verdict `deferred` and the two
+not-applicable reasons added with it are not yet approved. ADR 0035 rule 7 and #384 know only
+`ported` and `not applicable`. A module that asserts something a participant or operator sees is
+never `not-applicable` for "an internal mechanism with no visible state"; it is `deferred` (#402).

@@ -27,13 +27,13 @@ Generated from `docs/parity/test-port.toml`; do not edit by hand.
 | `hub_interview_clock_from_intro` | ported | blocks/interview_round/tests/test_interview_round_seats.py::test_interview_clock_starts_from_intro_end |
 | `hub_interview_connected_ring` | ported | state:M-odesk-alert-seats-missing-amber |
 | `hub_login_gate` | ported | state:M-phone-login-mic-allowed, state:M-phone-login-mic-blocked, state:M-phone-login-mic-busy, state:M-odesk-mic-gate-ok, state:M-odesk-mic-gate-blocked |
-| `hub_mic_restart_graceful_shutdown` | not-applicable | tests an internal mechanism with no visible state |
-| `hub_mic_restart_restore` | not-applicable | tests an internal mechanism with no visible state |
+| `hub_mic_restart_graceful_shutdown` | deferred | #402: asserts what a surface shows; no matrix row or scenario ports it yet |
+| `hub_mic_restart_restore` | deferred | #402: asserts what a surface shows; no matrix row or scenario ports it yet |
 | `hub_ops_metrics` | ported | state:M-odesk-alert-turn-stuck, state:M-odesk-alert-turn-no-ack, state:M-odesk-alert-reconnects |
 | `hub_own_question_pick` | ported | state:M-phone-turn-answering |
 | `hub_pass_turn` | ported | state:M-phone-turn-pass-on, state:M-odesk-pass-due |
 | `hub_phone_poster` | ported | blocks/poster/tests/test_poster.py::test_poster_route_serves_artefact |
-| `hub_prologue_seats_show_prologue` | not-applicable | tests an internal mechanism with no visible state |
+| `hub_prologue_seats_show_prologue` | deferred | #402: asserts what a surface shows; no matrix row or scenario ports it yet |
 | `hub_q3_turn_done_flush` | ported | blocks/interview_round/tests/test_interview_round_seats.py::test_turn_done_flush |
 | `hub_restart_bound_roles` | not-applicable | tests an internal mechanism with no visible state |
 | `hub_seat_after_skip_roles` | ported | state:M-odesk-vorstellen-skip |
@@ -43,18 +43,18 @@ Generated from `docs/parity/test-port.toml`; do not edit by hand.
 | `hub_seat_person_view_state` | ported | state:M-phone-mic-granted |
 | `hub_seat_role_binding_stable` | not-applicable | tests an internal mechanism with no visible state |
 | `hub_seat_wins` | ported | state:M-phone-panel-seat-taken, state:M-phone-mic-refused, state:M-phone-seat-taken-busy, state:M-odesk-alert-seat-conflict |
-| `hub_seats_file` | not-applicable | tests an internal mechanism with no visible state |
-| `hub_setting_check_replay` | not-applicable | tests an internal mechanism with no visible state |
-| `hub_short_link` | not-applicable | tests an internal mechanism with no visible state |
+| `hub_seats_file` | deferred | #402: asserts what a surface shows; no matrix row or scenario ports it yet |
+| `hub_setting_check_replay` | deferred | #402: asserts what a surface shows; no matrix row or scenario ports it yet |
+| `hub_short_link` | deferred | #402: asserts what a surface shows; no matrix row or scenario ports it yet |
 | `hub_speak_queue_unified` | ported | tests/test_speak_queue.py::test_first_request_becomes_speaker_immediately, tests/test_speak_queue.py::test_second_request_queued_behind_nobody, tests/test_speak_queue.py::test_takeover_by_head_ends_current_speakers_contribution |
 | `hub_stale_label_binding` | not-applicable | tests an internal mechanism with no visible state |
-| `hub_start_seat_mic` | not-applicable | tests an internal mechanism with no visible state |
+| `hub_start_seat_mic` | deferred | #402: asserts what a surface shows; no matrix row or scenario ports it yet |
 | `hub_strings_js_route` | not-applicable | tests an internal mechanism with no visible state |
-| `hub_talk_share_waits_voiceprint` | not-applicable | tests an internal mechanism with no visible state |
+| `hub_talk_share_waits_voiceprint` | deferred | #402: asserts what a surface shows; no matrix row or scenario ports it yet |
 | `hub_turn_auto_start` | ported | state:M-phone-turn-ready |
 | `login_gate` | ported | state:M-phone-login-mic-allowed, state:M-phone-login-mic-blocked, state:M-phone-login-mic-busy, state:M-phone-login-mic-pending, state:M-phone-login-mic-hidden |
 | `mic_badge_reported_only` | ported | state:M-floor-mic-badge, state:M-odesk-ring-mic-missing |
-| `own_role_stays` | not-applicable | tests an internal mechanism with no visible state |
+| `own_role_stays` | deferred | #402: asserts what a surface shows; no matrix row or scenario ports it yet |
 | `phone_fit` | deferred | #402: port has no test for this pure function yet |
 | `phone_frame_standard` | ported | state:M-phone-panel-board, state:M-phone-panel-interview-mic |
 | `role_enroll` | ported | state:M-phone-panel-role-finding |
@@ -92,18 +92,18 @@ Generated from `docs/parity/test-port.toml`; do not edit by hand.
 | `wall_themes` | ported | blocks/contrast_pairs/tests/test_contrast_pairs.py::test_wall_themes_matches_golden |
 | `wall_themes_machine` | deferred | #402: port has no test for this pure function yet |
 | `wall_themes_page` | deferred | #402: browser layout check without a declared state yet |
-| `wall_themes_q8` | not-applicable | tests an internal mechanism with no visible state |
-| `wall_themes_step` | not-applicable | tests an internal mechanism with no visible state |
+| `wall_themes_q8` | deferred | #402: asserts what a surface shows; no matrix row or scenario ports it yet |
+| `wall_themes_step` | deferred | #402: asserts what a surface shows; no matrix row or scenario ports it yet |
 | `wall_themes_strength` | not-applicable | tests the original's own test tooling |
 | `wall_themes_style` | not-applicable | tests the original's own test tooling |
-| `wall_wifi` | not-applicable | tests an internal mechanism with no visible state |
+| `wall_wifi` | deferred | #402: asserts what a surface shows; no matrix row or scenario ports it yet |
 | `workshop_app` | ported | state:M-results-list-empty |
 | `workshop_block` | ported | state:M-phone-panel-mic, state:M-wall-hint-sort |
 | `workshop_bullets` | ported | tests/test_capture_bullets_one_day.py::test_is_real_answer_or_boundary, tests/test_capture_bullets_one_day.py::test_pairing_matches_golden, tests/test_capture_bullets_one_day.py::test_final_notes_match_golden |
 | `workshop_client_log` | not-applicable | tests an internal mechanism with no visible state |
 | `workshop_contrast` | ported | surfaces/design/tests/test_contrast.py::test_contrast_ratio_matches_known_wcag_examples, surfaces/design/tests/test_contrast.py::test_default_theme_ink_and_muted_on_surface_and_sheet_meet_4_5 |
 | `workshop_cue_actuals_hub` | ported | tests/test_block_timer_phases.py::test_drift_and_projected_end_match_hub_golden_on_a_cue_sequence, blocks/timer/tests/test_timer.py::test_anchor_survives_restart_without_a_move, tests/test_inscribe_workshop_desk.py::test_reset_returns_to_first_cue |
-| `workshop_cue_back_interview` | not-applicable | tests an internal mechanism with no visible state |
+| `workshop_cue_back_interview` | deferred | #402: asserts what a surface shows; no matrix row or scenario ports it yet |
 | `workshop_cue_pointer_hub` | ported | state:M-odesk-go-due |
 | `workshop_dark_mode` | ported | surfaces/design/tests/test_contrast.py::test_default_theme_is_dark_and_main_content_ink_meets_7_to_1 |
 | `workshop_dark_mode_phones` | deferred | #402: browser layout check without a declared state yet |
@@ -130,19 +130,19 @@ Generated from `docs/parity/test-port.toml`; do not edit by hand.
 | `workshop_flow` | ported | blocks/interview_round/tests/test_interview_round_seats.py::test_question_deck_matches_golden |
 | `workshop_frame_band` | deferred | #402: browser layout check without a declared state yet |
 | `workshop_gain_cal_takeover` | not-applicable | tests an internal mechanism with no visible state |
-| `workshop_hot_reload` | not-applicable | tests an internal mechanism with no visible state |
+| `workshop_hot_reload` | deferred | #402: asserts what a surface shows; no matrix row or scenario ports it yet |
 | `workshop_hub` | not-applicable | tests the original's own test tooling |
 | `workshop_hub_attribution_mic` | ported | tests/test_stt_mic_holder.py::test_holder_at_exact_change_picks_new_holder, tests/test_stt_mic_holder.py::test_final_gets_the_holder_at_its_audio_start_not_now |
 | `workshop_hub_echo_pairs` | not-applicable | module absent at the original commit |
 | `workshop_hub_feedback_mode` | ported | state:M-phone-feedback-live, state:M-phone-feedback-audio |
 | `workshop_hub_parts` | not-applicable | tests an internal mechanism with no visible state |
-| `workshop_hub_speaking_person` | not-applicable | tests an internal mechanism with no visible state |
+| `workshop_hub_speaking_person` | deferred | #402: asserts what a surface shows; no matrix row or scenario ports it yet |
 | `workshop_hub_views` | ported | state:M-phone-mic-granted, state:M-phone-mic-refused |
 | `workshop_item_diff` | deferred | #402: port has no test for this pure function yet |
 | `workshop_js` | deferred | #402: port has no test for this pure function yet |
 | `workshop_js_object_literal` | deferred | #402: port has no test for this pure function yet |
-| `workshop_label_filter_hub` | not-applicable | tests an internal mechanism with no visible state |
-| `workshop_language` | not-applicable | tests an internal mechanism with no visible state |
+| `workshop_label_filter_hub` | deferred | #402: asserts what a surface shows; no matrix row or scenario ports it yet |
+| `workshop_language` | deferred | #402: asserts what a surface shows; no matrix row or scenario ports it yet |
 | `workshop_language_guard` | ported | tests/test_language_guard.py::test_matches_language, tests/test_language_guard.py::test_detects_german |
 | `workshop_latency` | not-applicable | tests an internal mechanism with no visible state |
 | `workshop_login_line` | deferred | #402: port has no test for this pure function yet |
@@ -164,7 +164,7 @@ Generated from `docs/parity/test-port.toml`; do not edit by hand.
 | `workshop_poster_agent` | ported | blocks/poster/tests/test_poster_accept.py::test_motif_with_lettering_word_is_rejected, blocks/poster/tests/test_poster_accept.py::test_agent_run_returns_the_string_field |
 | `workshop_poster_motif` | ported | blocks/poster/tests/test_poster.py::test_motif_matches_golden, blocks/poster/tests/test_poster_accept.py::test_title_plain_is_accepted_and_quotes_are_stripped |
 | `workshop_poster_strip` | ported | blocks/poster/tests/test_poster.py::test_strip_matches_golden |
-| `workshop_probe_demo` | not-applicable | tests an internal mechanism with no visible state |
+| `workshop_probe_demo` | deferred | #402: asserts what a surface shows; no matrix row or scenario ports it yet |
 | `workshop_prologue_check` | ported | tests/test_write_text_prologue.py::test_scene_matches_golden |
 | `workshop_prologue_editor` | ported | tests/test_write_text_prologue.py::test_run_matches_golden |
 | `workshop_prologue_fast` | ported | tests/test_write_text_prologue.py::test_fast_path_matches_golden |
@@ -207,7 +207,7 @@ Generated from `docs/parity/test-port.toml`; do not edit by hand.
 | `workshop_sort` | ported | state:M-phone-panel-mic |
 | `workshop_start_from_desk` | ported | state:M-odesk-q0-ready |
 | `workshop_start_race` | deferred | #402: browser behaviour check without a declared state yet |
-| `workshop_strings_file` | not-applicable | tests an internal mechanism with no visible state |
+| `workshop_strings_file` | deferred | #402: asserts what a surface shows; no matrix row or scenario ports it yet |
 | `workshop_table_grid_transition_live` | deferred | #402: browser behaviour check without a declared state yet |
 | `workshop_table_views` | ported | state:M-phone-panel-interview-mic, state:M-phone-panel-timer, state:M-phone-panel-now, state:M-phone-panel-all, state:M-phone-panel-pick |
 | `workshop_term_merge` | ported | blocks/merge_terms/tests/test_merge_terms.py::test_merge_matches_golden, blocks/merge_terms/tests/test_merge_terms.py::test_no_merge_below_threshold |
@@ -219,12 +219,12 @@ Generated from `docs/parity/test-port.toml`; do not edit by hand.
 | `workshop_trace_quiet_events` | not-applicable | tests an internal mechanism with no visible state |
 | `workshop_transcript_strip` | deferred | #402: browser behaviour check without a declared state yet |
 | `workshop_vorstellen_mic_open` | ported | state:M-phone-panel-vorstellen |
-| `workshop_wall` | not-applicable | tests an internal mechanism with no visible state |
+| `workshop_wall` | deferred | #402: asserts what a surface shows; no matrix row or scenario ports it yet |
 | `workshop_wall_cue_pointer` | ported | state:M-wall-hint-interview, state:M-wall-hint-feedback, state:M-wall-goodbye, state:M-wall-transition-time-travel |
-| `workshop_wall_details` | not-applicable | tests an internal mechanism with no visible state |
+| `workshop_wall_details` | deferred | #402: asserts what a surface shows; no matrix row or scenario ports it yet |
 | `workshop_wall_embed_deadline` | not-applicable | tests an internal mechanism with no visible state |
 | `workshop_wall_empty_groups` | ported | state:M-wall-empty-groups, state:M-wall-no-empty-groups |
-| `workshop_wall_english_fixture` | not-applicable | tests an internal mechanism with no visible state |
+| `workshop_wall_english_fixture` | deferred | #402: asserts what a surface shows; no matrix row or scenario ports it yet |
 | `workshop_wall_exclusion_zones` | not-applicable | tests original-only content |
 | `workshop_wall_feedback_hint` | ported | state:M-wall-hint-feedback |
 | `workshop_wall_feedback_look` | ported | state:M-wall-goodbye |
@@ -237,7 +237,7 @@ Generated from `docs/parity/test-port.toml`; do not edit by hand.
 | `workshop_wall_page` | ported | state:M-wall-empty |
 | `workshop_wall_person_overlap` | deferred | #402: browser layout check without a declared state yet |
 | `workshop_wall_person_symbol_browser` | deferred | #402: browser layout check without a declared state yet |
-| `workshop_wall_persons` | not-applicable | tests an internal mechanism with no visible state |
+| `workshop_wall_persons` | deferred | #402: asserts what a surface shows; no matrix row or scenario ports it yet |
 | `workshop_wall_poster_repel` | deferred | #402: port has no test for this pure function yet |
 | `workshop_wall_poster_visible_timing` | ported | state:M-wall-posters |
 | `workshop_wall_preview10` | not-applicable | tests the original's own test tooling |
@@ -260,7 +260,7 @@ Generated from `docs/parity/test-port.toml`; do not edit by hand.
 | `workshop_wall_venue` | not-applicable | tests original-only content |
 | `workshop_wall_venue_anchor` | not-applicable | tests original-only content |
 | `workshop_wall_watchdog` | not-applicable | tests an internal mechanism with no visible state |
-| `workshop_wall_wifi` | not-applicable | tests an internal mechanism with no visible state |
+| `workshop_wall_wifi` | deferred | #402: asserts what a surface shows; no matrix row or scenario ports it yet |
 | `workshop_wall_wifi_page` | deferred | #402: browser behaviour check without a declared state yet |
 | `workshop_writing_scene` | ported | state:M-phone-scene-waiting, state:M-phone-scene-late, state:M-phone-scene-failed |
 | `interview:bedarf_werkbank` | deferred | #402: no declared state or port test for this yet |
@@ -311,4 +311,4 @@ Generated from `docs/parity/test-port.toml`; do not edit by hand.
 | `interview:werkbank_vereint` | ported | state:M-group-tab-workbench |
 | `interview:werkbank_web` | ported | state:M-group-workbench-interviews, state:M-group-workbench-frame |
 
-Totals: ported 153, not-applicable 86, deferred 67
+Totals: ported 153, not-applicable 62, deferred 91
