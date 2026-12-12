@@ -208,20 +208,34 @@ class GroupView:
                     or data not in [d for _, d in message["knoepfe"]]):
                 return None
             kind, _, stage = data.partition(":")
-            if kind == phase_complete.CONTINUE and int(stage) <= self._current_number():
+            if (kind in (phase_complete.CONTINUE, phase_complete.CONFIRM)
+                    and int(stage) <= self._current_number()):
                 return None                   # stale: the group is already there or beyond
             message["knoepfe"] = []
             self.revision += 1
             message["rev"] = self.revision
             return kind, int(stage)
 
-    def decline_offer(self, stage: int) -> None:
-        """"Change something first": the offer rests until the group changes something."""
+    def decline_offer(self, stage: int, answer: str = "stay") -> None:
+        """"Change something first" (or "Change something" of the final check):
+        the offer rests until the group changes something; `answer` is the
+        key of the bot's reply in the phase_complete texts."""
         with self._lock:
             self.sync()
             self._offered = -abs(stage)
             self._rejected_signature = self._material_signature()
-            self._append(BOT, self._text("phase_complete")["stay"], [])
+            self._append(BOT, self._text("phase_complete")[answer], [])
+
+    def ask_final(self, stage: int) -> None:
+        """The final check before `stage`: "Is this final?" with its two buttons.
+        Nothing moves until the group presses the first one."""
+        with self._lock:
+            self.sync()
+            text = self._text("phase_complete")
+            self._append(BOT, text["final_ask"],
+                         [(text["final_ok"], f"{phase_complete.CONFIRM}:{stage}"),
+                          (text["final_change"], f"{phase_complete.REVISE}:{stage}")],
+                         shortcut=stage)
 
     def say_phase_moved(self, number: int) -> None:
         with self._lock:

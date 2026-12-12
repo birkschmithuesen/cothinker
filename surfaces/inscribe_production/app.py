@@ -385,9 +385,13 @@ def create_app(host: SessionHost, *, template_dir: Path | str | None = None,
         if taken is None:
             raise Refusal(400, texts_of(group)["chat"]["error_button"])
         kind, stage = taken
-        if kind == phase_complete.CONTINUE:
+        if kind == phase_complete.CONTINUE and stage == phase_complete.FINAL_CHECK_STAGE:
+            view.ask_final(stage)             # "Is this final?" first; nothing moves yet
+        elif kind in (phase_complete.CONTINUE, phase_complete.CONFIRM):
             target = group.runtime.cfg.template.phases[stage - 1].id
             change_phase(group, {"to": target}, person, announce=view.say_phase_moved)
+        elif kind == phase_complete.REVISE:
+            view.decline_offer(stage, "final_change_ask")
         else:
             view.decline_offer(stage)
         return accepted({"post_id": message_id})

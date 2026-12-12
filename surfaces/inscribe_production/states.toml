@@ -108,6 +108,9 @@ states = [
   "after-change-something-first", # "Change something first": shortcuts used, bot stays silent
   "renewed-after-a-change",       # the group changed something afterwards: the summary returns once
   "interview-guide",              # phase 3: the interview-guide bubble after the intro
+  "final-check",                  # frame: "Continue" asks "Is this final?" first, two buttons
+  "final-check-all-correct",      # frame: "All correct": the group moves to the interview selection
+  "final-check-change-something", # frame: "Change something": the group stays and says what to change
 ]
 
 [chat.variants]
