@@ -52,3 +52,12 @@ def test_rules_fail_alone():
                              "surfaces": ["phone"]}, "steps": [{"id": "a", "do": "checkpoint",
                                                                  "expect": {"phone": ["M-phone-panel-board", "M-phone-old"]}}]})
     assert coverage.check(small2, [bad]) == {"C-unknown-row"}
+
+
+def test_a_retired_row_that_no_scenario_expects_is_not_uncovered():
+    doc = {"rows": [{"id": "M-a-live", "surface": "phone"}, {"id": "M-a-old", "surface": "phone", "retired": True}]}
+    scen = scenario.parse({"schema": scenario.SCHEMA, "id": "s", "domain": "workshop", "tables": ["01"],
+                           "surfaces": ["phone"], "steps": [
+                               {"id": "a", "do": "checkpoint", "expect": {"phone": ["M-a-live"]}}]})
+    assert coverage.uncovered(doc, [scen]) == []
+    assert coverage.uncovered(doc, []) == ["M-a-live"]
