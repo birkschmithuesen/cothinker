@@ -39,8 +39,10 @@ expresses. `python3 -m tools.parity coverage` fails when a declared state is exp
 - `--listed-only` runs only the listed combinations and the hand-written files.
 - The run result counts too. `check` fails on a failed step, on any step that is not `ok` and is not
   named in `docs/parity/step-allowlist.toml`, and on a non-zero run exit without a failed step. An
-  allowlist entry (`status`, `do`, `reason`, `owner`, `issue`, `why`) is written by hand; on a full
-  run (not `--listed-only`) an entry that matches no step is stale and fails the check.
+  allowlist entry (`target`, `status`, `do`, `reason`, `owner`, `issue`, `why`) is written by hand.
+  `target` is `workshop` or `production` (the format being checked) and is required: a missing or
+  unknown target is an error, never "both". An entry counts only for its own target's run; on a full
+  run (not `--listed-only`) an entry of that target that matches no step is stale and fails the check.
 - `python3 -m tools.parity conform parity-out/<name>/port` (production: `.../port-production`) fails
   when a row a step expects is not reached on that run. CI runs it after each `check` step on the
   same output. `docs/parity/unreached.toml` is the reviewed list of rows it may not reach yet (`target`,

@@ -177,7 +177,8 @@ def _check(argv: list[str]) -> int:
     # The runner exits 1 exactly when a step failed; an allowlisted failed step is therefore
     # explained, any other non-zero exit is not.
     run_rows = diff.read_snapshot(a.out / target.name / baseline.SNAPSHOT)
-    problems = steps.judge(run_rows, steps.load(a.step_allowlist), full=not a.listed_only)
+    problems = steps.judge(run_rows, steps.load(a.step_allowlist), full=not a.listed_only,
+                         target=a.format)
     if rc_run and not any(r.get("kind") == "step" and r["status"] == "failed" for r in run_rows):
         problems.append(f"run exited {rc_run} without a failed step")
     for p in problems:
