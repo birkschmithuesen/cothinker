@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import tempfile
 import time
@@ -46,9 +47,48 @@ TOKEN_B = "design-gate-b"
 OPERATOR_TOKEN = "design-gate-operator"
 GROUP_TABS = ("chat", "workbench", "script", "cothinker", "listening")
 TAB_BUTTON = {"workbench": "stand", "script": "textbuch", "cothinker": "buehne"}
-CHROMIUM_ARGS = ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"]
+# --disable-partial-raster: Chromium re-rasterises only the dirty part of a
+# layer, and where that tile edge falls decides the anti-aliasing of a ring's
+# edge (2 pixels of the record button flipped in ~1 of 4 renders).
+CHROMIUM_ARGS = ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream",
+                 "--disable-partial-raster"]
 INTERVIEW_PHASE = "interviews"
 SETTLE_MS = 15000
+# The ticker prints clock times and ages ("03:26", "4 min ago") from the wall
+# clock and the local timezone; the design gate pins both for the ticker state
+# (2026-12-01 03:30 UTC) so two renders are byte-identical.
+TICKER_NOW = 1796095800.0
+TICKER_TZ = "UTC"
+# Phase (ms) every CSS animation is frozen at before a screenshot. The record
+# button pulses (`ux-puls`, 0.7 s / 1.1 s, infinite), so a screenshot taken
+# at a wall-clock moment differs from render to render; the references were
+# captured on such a render. Pausing each animation at one fixed currentTime
+# makes the render deterministic without touching a reference. The value was
+# chosen by measurement (lowest worst diff ratio against the references over
+# all 84 states: 0.0064 at 50 ms, 0.0177 or worse at every other step of a
+# 0..1100 ms sweep).
+FREEZE_AT_MS = 50
+FREEZE_SCRIPT = (
+    # An endless animation (the pulse) is paused at one phase; a finite one (a
+    # 90 ms colour transition that may or may not still run) is finished, so
+    # its end state shows whenever it started. A pause only takes hold once
+    # the animation is ready, so the time is set after that, and a frame is
+    # waited for so the screenshot sees it.
+    "async at => { for (const a of document.getAnimations()) {"
+    " if (a.effect.getComputedTiming().endTime === Infinity) {"
+    " a.pause(); await a.ready; a.currentTime = at; } else { a.finish(); } }"
+    " await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); }")
+
+
+def freeze_animations(page, at_ms: float | None = None) -> None:
+    """Pause every animation of `page` at the same phase (default `FREEZE_AT_MS`)."""
+    page.evaluate(FREEZE_SCRIPT, FREEZE_AT_MS if at_ms is None else at_ms)
+
+
+def capture(page, path) -> None:
+    """The one way the gate writes a screenshot: animations frozen first."""
+    freeze_animations(page)
+    page.screenshot(path=str(path))
 
 
 class FixtureEngine:
@@ -108,6 +148,7 @@ class Gate:
         self.groups: dict = {}
         self.data: dict = {}
         self._listening = False
+        self._now: float | None = None
 
     def __enter__(self) -> "Gate":
         from shared import instance as shared_instance
@@ -135,7 +176,7 @@ class Gate:
             limiter=limits.RateLimiter(limits={bucket: (10_000, window) for bucket, (_, window) in limits.LIMITS.items()})))
         self.base = group_server.start()
         self._servers.append(group_server)
-        monitor_server = _ServerThread(dashboard.create_app(host))
+        monitor_server = _ServerThread(dashboard.create_app(host, clock=lambda: self._now if self._now is not None else time.time()))
         self.monitor_base = monitor_server.start()
         self._servers.append(monitor_server)
         return self
@@ -214,9 +255,20 @@ class Gate:
         if family == "ticker":
             for group_id, group in self.groups.items():
                 fixture.seed_notes(group, self.data[group_id]["notes"],
-                                   ages_min=self.data[group_id].get("note_ages_min", ()), now=time.time(),
+                                   ages_min=self.data[group_id].get("note_ages_min", ()), now=TICKER_NOW,
                                    tech=self.data[group_id].get("note_tech", ()))
-            page.goto(f"{self.monitor_url}/ticker")
+            self._now, old_tz = TICKER_NOW, os.environ.get("TZ")
+            os.environ["TZ"] = TICKER_TZ
+            time.tzset()
+            try:
+                page.goto(f"{self.monitor_url}/ticker")
+            finally:
+                self._now = None
+                if old_tz is None:
+                    os.environ.pop("TZ", None)
+                else:
+                    os.environ["TZ"] = old_tz
+                time.tzset()
             return page
         if family == "dashboard":
             ids = [p.id for p in self.groups["group-a"].runtime.cfg.template.phases]
@@ -276,7 +328,7 @@ def main(argv: list[str] | None = None) -> int:
         with sync_playwright() as playwright:
             browser = launch_chromium(playwright)
             page = gate.render(browser, args.state, args.viewport)
-            page.screenshot(path=str(args.out))
+            capture(page, args.out)
             browser.close()
     print(f"wrote {args.out}")
     return 0
@@ -291,7 +343,7 @@ def _render_all(out_dir: Path, viewport: str) -> int:
             for state in declared()["states"]:
                 page = gate.render(browser, state, viewport)
                 path = out_dir / f"{state}__{viewport}.png"
-                page.screenshot(path=str(path))
+                capture(page, path)
                 page.context.close()
                 print(f"wrote {path}")
             browser.close()
