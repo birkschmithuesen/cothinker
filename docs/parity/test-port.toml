@@ -1220,16 +1220,18 @@ verdict = "ported"
 to = ["state:M-monitor-groups", "state:M-monitor-no-groups", "state:M-monitor-log-collapsed", "state:M-monitor-progress-post"]
 
 [interview.web_dashboard_token]
-verdict = "not-applicable"
-reason = "tests an internal mechanism with no visible state"
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
 
 [interview.web_dashboard_uebersetzung]
 verdict = "ported"
 to = ["state:M-monitor-translated"]
 
 [interview.web_daten_werkbank]
-verdict = "not-applicable"
-reason = "tests an internal mechanism with no visible state"
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
 
 [interview.web_gestalt_css]
 verdict = "not-applicable"
@@ -1241,8 +1243,9 @@ issue = "#402"
 reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
 
 [interview.web_kopfzeilen]
-verdict = "not-applicable"
-reason = "tests an internal mechanism with no visible state"
+verdict = "deferred"
+issue = "#402"
+reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
 
 [interview.web_skript]
 verdict = "deferred"
