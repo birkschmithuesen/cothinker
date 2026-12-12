@@ -147,6 +147,7 @@ def seed(group, phase_id: str, data: Mapping) -> None:
         board.remove(status_id)
     script_file = artefacts / script_name(language)
     if _phase_index(group, SECTION_PHASE["script"]) <= upto:
+        seed_piece_scenes(group, data["piece"]["scenes"], language)
         artefacts.mkdir(parents=True, exist_ok=True)
         script_file.write_text(data["script_md"], encoding="utf-8")
     elif script_file.exists():
@@ -158,6 +159,20 @@ def seed(group, phase_id: str, data: Mapping) -> None:
                                              data.get("guide_closing", "")), encoding="utf-8")
     elif guide_file.exists():
         guide_file.unlink()
+
+
+def seed_piece_scenes(group, scenes: Sequence[Mapping], language: str) -> None:
+    """Puts the example scenes into the group's real piece-model (its own tools and its own
+    text event, as a running session does), once; the Script tab's edit forms read them there."""
+    runtime = group.runtime
+    if runtime.call_tool("read_piece", {"view": "summary"})["data"].get("scenes"):
+        return
+    for scene in scenes:
+        runtime.call_tool("add_scene", {"title": scene["title"]})
+    for number, scene in enumerate(scenes, 1):
+        runtime.dispatch("block_output", {"from": "write-text", "text": {
+            "scene": number, "language": language, "source": "agent",
+            "text": f"{scene['title'].upper()}: example text."}})
 
 
 def seed_notes(group, notes: Sequence[str], ages_min: Sequence[float] = (),
@@ -208,7 +223,7 @@ class _Idle:
         pass
 
 
-def fixture_loader(real: frozenset[str] = frozenset({"interview-round", "condense"})
+def fixture_loader(real: frozenset[str] = frozenset({"interview-round", "condense", "piece-model"})
                    ) -> Callable[[str], object]:
     """The block loader of the design gate and the flow tests: the real
     block for each package in `real`, an idle one for every other."""

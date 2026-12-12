@@ -141,3 +141,14 @@ def test_edit_view_states_declared():
     doc = tomllib.loads(STATES.read_text(encoding="utf-8"))
     for lang in ("de", "en"):
         assert f"script-edit-{lang}" in doc["states"]
+
+
+def test_scene_cards_query_is_answered_with_the_live_scenes_by_id(tmp_path):
+    store = make_store(tmp_path)
+    save_scene_text(store, 1, "en", "Model draft.", "text_run")
+
+    answer = PieceEvents(store).on_event(CoreEvent("block_output", {"scene_cards_query": {}}))
+
+    assert len(answer) == 1 and answer[0].payload["from"] == "piece-model"
+    [card] = answer[0].payload["scene_cards"]
+    assert card["id"] == 1 and card["text"]["en"] == "Model draft."
