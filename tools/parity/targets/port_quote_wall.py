@@ -23,6 +23,8 @@ from tools.parity.scenario import quote_speech
 from tools.parity.target import RawCapture, StepFailed, SurfaceView, UnsupportedAction
 from tools.parity.vocab import UNEXPRESSIBLE, sha8
 
+INSTANCE_ENV = "PARITY_QUOTE_WALL_INSTANCE"   # an instance directory to run with its own content
+EXAMPLE = Path(__file__).resolve().parents[3] / "instances" / "example-quote-wall"
 PASSWORD = "parity-curation"  # pragma: allowlist secret
 BUDGET_S = 100.0                 # the speaking-time budget of a run: 100 s, so a quota step is small
 START_S = 1_900_000_000.0
@@ -78,7 +80,7 @@ class PortQuoteWallTarget:
         self.now = START_S
         self.model = FakeModel()
         self.sentences = quote_speech()["spoken"]
-        self._env = os.environ.get("EXAMPLE_CURATION_PASSWORD")
+        self._env_name = self._env = None
         try:
             self._boot()
         except BaseException:
@@ -95,8 +97,10 @@ class PortQuoteWallTarget:
         from gateway.quote_wall_fixture_engine import FixtureEngine
         from gateway.quote_wall_host import create_host_app
         from shared.instance import load
-        cfg = from_instance(load(Path(__file__).resolve().parents[3] / "instances" / "example-quote-wall"))
+        cfg = from_instance(load(Path(os.environ.get(INSTANCE_ENV) or EXAMPLE)))
         cfg = replace(cfg, late_pace=0.0, quota_hours=BUDGET_S / 3600)
+        if self._env_name is None:
+            self._env_name, self._env = cfg.curation_password_env, os.environ.get(cfg.curation_password_env)
         os.environ[cfg.curation_password_env] = PASSWORD
         app = create_host_app(cfg, data_dir=self.data, stt_engine=lambda speakers: FixtureEngine(list(self.sentences)),
                               llm_for=lambda block_id: self.model if block_id == "quote-pick" else None,
@@ -119,10 +123,11 @@ class PortQuoteWallTarget:
                 fn()
             except Exception as exc:  # noqa: BLE001
                 errors.append(exc)
-        if self._env is None:
-            os.environ.pop("EXAMPLE_CURATION_PASSWORD", None)
-        else:
-            os.environ["EXAMPLE_CURATION_PASSWORD"] = self._env
+        if self._env_name is not None:
+            if self._env is None:
+                os.environ.pop(self._env_name, None)
+            else:
+                os.environ[self._env_name] = self._env
         self._tmp = self.guard = None
         if errors:
             raise errors[0]

@@ -25,6 +25,10 @@ Checks: `python3 -m tools.parity matrix-check` and `python3 -m pytest -q tests/t
 On a host with the original trees, set `PARITY_ORIGINAL_WORKSHOP_TREE` and
 `PARITY_ORIGINAL_INTERVIEW_TREE` and the evidence test checks every cited line.
 
+The quote-wall template (`templates/quote-wall/level3.toml`, format `example`, target `port-quote-wall`) has no
+older build; its rows cite `port:<path>:<line>` and its baseline and report are in `baselines/quote-wall-example/` and
+`reports/quote-wall-example.md`.
+
 ## Steps the port target does not drive yet
 
 `check` fails on a failed step and on a step that is not `ok` unless `docs/parity/step-allowlist.toml`

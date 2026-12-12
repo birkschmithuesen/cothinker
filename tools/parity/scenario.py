@@ -2,6 +2,7 @@
 """Scenario files of the parity harness (design section 5): one script, both builds."""
 from __future__ import annotations
 
+import os
 import tomllib
 from dataclasses import dataclass
 from pathlib import Path
@@ -112,8 +113,12 @@ def speech_lines(path: Path = SPEECH) -> dict[str, str]:
     return dict(tomllib.loads(Path(path).read_text(encoding="utf-8")).get("lines", {}))
 
 
-def quote_speech(path: Path = QUOTE_SPEECH) -> dict[str, list[str]]:
+QUOTE_SPEECH_ENV = "PARITY_QUOTE_WALL_SPEECH"   # an instance's own speech lines (same keys)
+
+
+def quote_speech(path: Path | None = None) -> dict[str, list[str]]:
     """What the fake STT hears at the quote wall: key -> the sentences (none for silence)."""
+    path = path or os.environ.get(QUOTE_SPEECH_ENV) or QUOTE_SPEECH
     return {k: list(v) for k, v in tomllib.loads(Path(path).read_text(encoding="utf-8")).get("lines", {}).items()}
 
 

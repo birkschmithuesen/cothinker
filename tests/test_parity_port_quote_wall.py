@@ -127,3 +127,19 @@ def test_the_committed_report_states_the_numbers_of_the_current_scenario_set():
     assert f"| Scenarios | {len(scens)}: {len(pairs)} generated" in text
     assert f"| Steps | {steps} " in text
     assert f"{len(LISTED)} listed combinations" in text
+
+
+def test_an_instance_can_give_its_own_speech_lines(tmp_path, monkeypatch):
+    own = tmp_path / "lines.toml"
+    own.write_text('[lines]\nspoken = ["Our own sentence is long enough to be picked."]\n', encoding="utf-8")
+    monkeypatch.setenv(scenario.QUOTE_SPEECH_ENV, str(own))
+    assert scenario.quote_speech() == {"spoken": ["Our own sentence is long enough to be picked."]}
+
+
+def test_an_instance_directory_can_replace_the_example(tmp_path, monkeypatch):
+    from tools.parity.targets import port_quote_wall
+    monkeypatch.setenv(port_quote_wall.INSTANCE_ENV, str(tmp_path / "missing"))
+    target = PortQuoteWallTarget()
+    with pytest.raises(Exception):
+        target.start(scenario.for_format("quote-wall", "example", listed_only=True)[0], tmp_path)
+    assert target.guard is None
