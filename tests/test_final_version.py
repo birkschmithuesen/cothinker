@@ -150,7 +150,8 @@ def test_scene_cards_query_is_answered_with_the_live_scenes_by_id(tmp_path):
     answer = PieceEvents(store).on_event(CoreEvent("block_output", {"scene_cards_query": {}}))
 
     assert len(answer) == 1 and answer[0].payload["from"] == "piece-model"
-    [card] = answer[0].payload["scene_cards"]
+    assert "scene_cards" not in answer[0].payload       # no block may read a query as a change
+    [card] = answer[0].payload["scene_rows"]
     assert card["id"] == 1 and card["text"]["en"] == "Model draft."
 
 
