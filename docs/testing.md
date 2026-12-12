@@ -56,3 +56,19 @@ baselines, and runs the same commands against them in its own CI (ADR 0015). Its
 content stay private. When an instance replaces an older build, that build's behaviour is recorded
 once with the same runner (a plugin target, `--plugin PATH`). The recording is the first baseline
 (`diff --against original`), and every test of the older build gets a verdict in a test-port list.
+
+### The test-port list
+
+`docs/parity/test-port.toml` gives every test module of the older build one verdict.
+`python3 -m tools.parity test-port-check` validates it and prints
+`test-port ok: <n> modules, ported <p>, not-applicable <n>, deferred <d>`;
+`python3 -m tools.parity test-port-md` writes the generated twin `docs/parity/test-port.md`.
+
+- `ported`: `to` names a scenario, an expected state or a test in this repository.
+- `not-applicable`: `reason` is one of a closed list: "module absent at the original commit",
+  "tests the meeting consumer, not a workshop surface", "tests a deployment script / systemd unit",
+  "tests a paid model prompt, not visible behaviour", "tests original-only content",
+  "tests the original's own test tooling", "tests an internal mechanism with no visible state".
+  A new reason needs a maintainer decision.
+- `deferred`: not ported yet. It must carry `issue = "#<n>"` naming an open follow-up issue and a
+  one-line `reason`; without the issue the check fails with `T-deferred-issue`.
