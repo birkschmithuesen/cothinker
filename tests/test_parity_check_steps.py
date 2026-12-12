@@ -115,3 +115,15 @@ def test_the_committed_baselines_are_covered_by_the_committed_allowlist_without_
         assert steps.judge(rows, entries, full=False) == [], name
         used_rows += rows
     assert steps.judge(used_rows, entries, full=True) == []
+
+
+def _row(status, do="tap", reason="tap_start"):
+    return {"kind": "step", "scenario": "s", "step": "a", "do": do, "status": status, "reason": reason}
+
+
+def test_an_entry_reviewed_for_one_status_does_not_excuse_another_status():
+    from tools.parity import steps
+    entry = {"status": "unsupported", "do": "tap", "reason": "tap_start", "owner": "o", "issue": "#1", "why": "w"}
+    assert steps.judge([_row("unsupported")], [entry], full=True) == []
+    problems = steps.judge([_row("failed")], [entry], full=False)
+    assert problems == ["step failed: s/a (tap: tap_start)"]

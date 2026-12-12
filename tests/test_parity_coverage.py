@@ -61,3 +61,12 @@ def test_a_retired_row_that_no_scenario_expects_is_not_uncovered():
                                {"id": "a", "do": "checkpoint", "expect": {"phone": ["M-a-live"]}}]})
     assert coverage.uncovered(doc, [scen]) == []
     assert coverage.uncovered(doc, []) == ["M-a-live"]
+
+
+def test_a_step_that_expects_a_retired_row_is_reported_unknown():
+    doc = {"rows": [{"id": "M-a-live", "surface": "phone"}, {"id": "M-a-old", "surface": "phone", "retired": True}]}
+    scen = scenario.parse({"schema": scenario.SCHEMA, "id": "s", "domain": "workshop", "tables": ["01"],
+                           "surfaces": ["phone"], "steps": [
+                               {"id": "a", "do": "checkpoint", "expect": {"phone": ["M-a-live", "M-a-old"]}}]})
+    assert coverage.unknown(doc, [scen]) == ["s/a/M-a-old"]
+    assert coverage.check(doc, [scen]) == {"C-unknown-row"}
