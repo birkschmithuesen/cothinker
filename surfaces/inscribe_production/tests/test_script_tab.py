@@ -142,3 +142,38 @@ def test_the_edit_forms_render_with_scenes_but_without_an_exported_script(tmp_pa
     body = workbench.script_html("group-a", "en", [], tmp_path, scenes)       # no .md artefact
     assert 'class="tb-edit-form" data-scene="4" data-language="en"' in body
     assert ">A line.</textarea>" in body
+
+
+def test_each_edit_form_has_a_finalise_button_next_to_save(setup):
+    client, group, data = setup
+    body = _at(client, group, data, "script")
+    texts = page.page_text("en")["script"]
+    assert texts["edit_finalise"] and page.page_text("de")["script"]["edit_finalise"]
+    assert body.count(f'data-action="finalize">{texts["edit_finalise"]}</button>') == 6   # three scenes, two languages
+    assert body.index(texts["edit_save"] + "</button>") < body.index(texts["edit_finalise"] + "</button>")
+    assert 'data-finalised=' in body
+
+
+def test_finalise_post_becomes_an_edit_action_without_a_text(setup):
+    client, group, _data = setup
+    seen = []
+
+    def collect(kind, payload, from_id):
+        seen.append(payload["payload"])
+        return [{"from": "piece-model", "scene_cards": []}]
+    group.runtime.collect = collect
+    sent = client.post(f"/g/{TOKEN}/chat/edit", json={"scene": 2, "language": "en", "finalize": True})
+    assert sent.status_code == 200 and sent.json()["stored"] is True
+    assert seen == [{"scene": 2, "language": "en", "finalize": True}]
+    assert client.post(f"/g/{TOKEN}/chat/edit", json={"scene": 2, "language": "en"}).status_code == 400
+
+
+def test_finalise_post_stores_the_final_version_in_the_real_piece(setup):
+    client, group, data = setup
+    _at(client, group, data, "script")
+    sent = client.post(f"/g/{TOKEN}/chat/edit", json={"scene": 1, "language": "en", "finalize": True})
+    assert sent.status_code == 200 and sent.json()["stored"] is True
+    scene = group.runtime.call_tool("read_piece", {"view": "summary"})
+    assert scene["ok"]
+    check = group.runtime.call_tool("final_text_check", {"scene": 1, "language": "en"})
+    assert check["data"]["clean"] is True

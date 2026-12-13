@@ -136,11 +136,13 @@ def _edit_view(text: dict, language: str, scenes: Sequence[Mapping]) -> str:
             f'<label>{e(scene.get("title", ""))}'
             f'<textarea name="text" lang="{e(language, quote=True)}">{e(current)}</textarea></label>'
             f'<button type="submit">{e(text["edit_save"])}</button>'
+            f'<button type="button" data-action="finalize">{e(text["edit_finalise"])}</button>'
             f'<p class="tb-edit-note" role="status" hidden></p></form>')
     if not forms:
         return ""
     return (f'<details class="tb-edit" id="tb-edit-{e(language, quote=True)}" '
             f'data-language="{e(language, quote=True)}" data-saved="{e(text["edit_saved"], quote=True)}" '
+            f'data-finalised="{e(text["edit_finalised"], quote=True)}" '
             f'data-error="{e(text["edit_error"], quote=True)}">'
             f'<summary>{e(text["edit_heading"].format(language=language.upper()))}</summary>'
             f'<p class="tb-edit-hint">{e(text["edit_hint"])}</p>{"".join(forms)}</details>')

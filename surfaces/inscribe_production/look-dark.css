@@ -93,4 +93,5 @@ body .tabs button { font-family: var(--schrift-lesen); }
 .tb-edit button { background: var(--grund-2); color: var(--text); border: 1px solid var(--rand);
                   border-radius: var(--radius); min-height: var(--tippflaeche); font: inherit; }
 .tb-edit textarea:focus-visible, .tb-edit button:focus-visible { outline: medium solid var(--signal); }
+.tb-edit button + button { margin-left: var(--radius); }
 .tb-edit-note { color: var(--text-leise); }

@@ -31,7 +31,8 @@ def test_the_state_shows_the_opened_editor_in_the_first_screen(gate, chromium, s
         height = page.viewport_size["height"]
         first = page.locator(f"#tb-edit-{state[-2:]}[open] textarea").first
         save = page.locator(f"#tb-edit-{state[-2:]}[open] button[type=submit]").first
-        for control in (first, save):
+        finalise = page.locator(f"#tb-edit-{state[-2:]}[open] button[data-action=finalize]").first
+        for control in (first, save, finalise):
             box = control.bounding_box()
             assert box is not None, "the control is not rendered"
             assert 0 <= box["y"] and box["y"] + box["height"] <= height, (box, height)

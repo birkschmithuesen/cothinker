@@ -409,13 +409,15 @@ def create_app(host: SessionHost, *, template_dir: Path | str | None = None,
         """The script view's edit form: a scene text of one language, word for word. The piece
         block stores it as a group-manual version (or answers with a conflict note)."""
         scene, language, text = int_field(data, "scene"), data.get("language"), data.get("text")
+        finalize = data.get("finalize") is True          # the Finalise button sends no text
         if (scene is None or not isinstance(language, str) or not _LANGUAGE.match(language)
-                or not isinstance(text, str)):
+                or not (finalize or isinstance(text, str))):
             raise Refusal(400, texts_of(group)["chat"]["error_request"])
-        if len(text) > limits.MAX_EDIT_CHARS:
+        if not finalize and len(text) > limits.MAX_EDIT_CHARS:
             raise Refusal(400, texts_of(group)["chat"]["error_long"])
         action = UserAction(intent_id=f"edit:{scene}:{language}", kind="edit", person=person_of(data),
-                            payload={"scene": scene, "language": language, "text": text}, at=clock())
+                            payload=({"scene": scene, "language": language, "finalize": True} if finalize
+                                 else {"scene": scene, "language": language, "text": text}), at=clock())
         # dispatch is synchronous: the piece's answer is back before this returns
         answers = group.runtime.collect("action", asdict(action), "piece-model")
         shown = {"scene": scene, "language": language}
