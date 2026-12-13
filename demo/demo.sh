@@ -188,6 +188,8 @@ do_status() {
   grep '"event": "tap"' "$LOG_DIR/tap.log" 2>/dev/null | tail -n 1 \
     | grep -o -E '"(chunks|tracks|rms)": *[0-9.]+' | tr '\n' ' '
   echo
+  python3 "$DEMO_KIT/demo/screens_status.py" "$RUN_DIR/session.path" 2>/dev/null \
+    || echo "screens: unknown"
   echo "listening:"
   ss -tlnH 2>/dev/null | grep -E "$PORT_RE" | awk '{print $4}'
 }

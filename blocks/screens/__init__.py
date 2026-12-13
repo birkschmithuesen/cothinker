@@ -48,6 +48,7 @@ BLOCK_ID = "screens"
 HOST_ID = "host"
 REGISTER_INTENT_ID = "screens:register"
 STATE_FILE = "screens.json"
+CONNECTED_FILE = "connected.json"
 ALL = "all"
 # The same pattern as `gateway/screen_marker.py` and the surface's route.
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,31}$")
@@ -164,6 +165,19 @@ class ScreensBlock:
             self._seen[name] = {"width": width, "height": height,
                                 "orientation": orientation,
                                 "last_seen": self._ctx.clock()}
+            self._publish_connected()
+
+    def _publish_connected(self) -> None:
+        """`connected.json` beside the screens' files: what `demo.sh status`
+        reads (ADR 0037). A report older than `ttl_s` means gone."""
+        screens = [{"name": n, "width": s["width"], "height": s["height"],
+                    "orientation": s["orientation"], "last_seen": s["last_seen"]}
+                   for n, s in sorted(self._seen.items())]
+        try:
+            self._ctx.state.write(CONNECTED_FILE, {"ttl_s": CONNECTED_TTL_S,
+                                                   "screens": screens})
+        except OSError:
+            pass        # a status convenience only
 
     def _on_order(self, order: Mapping) -> None:
         raw = order.get("blocks")

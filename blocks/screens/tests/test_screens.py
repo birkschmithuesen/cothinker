@@ -236,3 +236,15 @@ def test_screen_lines_say_name_size_and_what_is_showing(tmp_path):
     assert lines == [
         "screen 1: 1920x1080 landscape, showing \"Roadmap\" (revision 1)",
         "screen 2: 800x1280 portrait, showing nothing"]
+
+
+def test_connected_screens_are_published_for_the_kit_status(tmp_path):
+    """`demo.sh status` lists the connected screens from this file (ADR 0037)."""
+    import json
+    block, _ = _block(tmp_path)
+    block.on_event(_register("1"))
+    block.on_event(_register("2", 800, 1280, "portrait"))
+    data = json.loads((tmp_path / "screens" / "connected.json").read_text())
+    assert data["ttl_s"] == CONNECTED_TTL_S
+    assert {s["name"]: (s["width"], s["height"], s["last_seen"])
+            for s in data["screens"]} == {"1": (1920, 1080, NOW[0]), "2": (800, 1280, NOW[0])}
