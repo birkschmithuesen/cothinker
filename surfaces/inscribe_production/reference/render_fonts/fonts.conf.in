@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<!DOCTYPE fontconfig SYSTEM "fonts.dtd">
+<!-- CoThinker: the only font set the reference-image test renders with.
+     Chromium is started with FONTCONFIG_FILE pointing at a copy of this file
+     (@DIR@ = this directory, @CACHE@ = a scratch directory), so the machine's
+     own fonts, font versions and fontconfig defaults cannot change a pixel. -->
+<fontconfig>
+  <dir>@DIR@</dir>
+  <!-- Emoji: an 11 MB colour font is not copied into the repo; the system's
+       Noto Color Emoji (present on the CI runner and the reference machine)
+       is the one outside font. -->
+  <dir>/usr/share/fonts/truetype/noto</dir>
+  <cachedir>@CACHE@</cachedir>
+  <match target="pattern">
+    <edit name="antialias" mode="assign"><bool>true</bool></edit>
+    <edit name="hinting" mode="assign"><bool>true</bool></edit>
+    <edit name="hintstyle" mode="assign"><const>hintslight</const></edit>
+    <edit name="rgba" mode="assign"><const>none</const></edit>
+    <edit name="autohint" mode="assign"><bool>false</bool></edit>
+    <edit name="embeddedbitmap" mode="assign"><bool>true</bool></edit>
+  </match>
+  <!-- The faces the page's font stacks name (page.py `_SANS`, `_SERIF`, `_MONO`)
+       resolve to the bundled Liberation faces. -->
+  <alias binding="same"><family>Helvetica Neue</family><accept><family>Liberation Sans</family></accept></alias>
+  <alias binding="same"><family>Arial</family><accept><family>Liberation Sans</family></accept></alias>
+  <alias binding="same"><family>Times New Roman</family><accept><family>Liberation Serif</family></accept></alias>
+  <alias binding="same"><family>Courier New</family><accept><family>Liberation Mono</family></accept></alias>
+  <alias><family>sans-serif</family><prefer><family>Liberation Sans</family></prefer></alias>
+  <alias><family>serif</family><prefer><family>Liberation Serif</family></prefer></alias>
+  <alias><family>monospace</family><prefer><family>Liberation Mono</family></prefer></alias>
+</fontconfig>
