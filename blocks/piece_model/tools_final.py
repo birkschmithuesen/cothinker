@@ -31,6 +31,12 @@ def final_text_check(store: PieceStore, scene: int, language: str) -> dict:
             "warnings": [], "rev": rev, "error": None}
 
 
+def finalize_scene_text(store: PieceStore, scene: int, language: str) -> dict:
+    """The deterministic final version of one scene text (the tool and the surface's Finalise
+    action share it)."""
+    return final_version(store, scene, language, finalize_text)
+
+
 def make_tools(store: PieceStore) -> list[ToolSpec]:
     params = {"type": "object", "properties": {"scene": {"type": "integer"},
                                                "language": {"type": "string"}},
@@ -42,7 +48,7 @@ def make_tools(store: PieceStore) -> list[ToolSpec]:
             "boxes or interview numbers as plain text, no numbered beats or header blocks) and "
             "mark it final.",
             params,
-            lambda scene, language: final_version(store, scene, language, finalize_text)),
+            lambda scene, language: finalize_scene_text(store, scene, language)),
         ToolSpec(
             "final_text_check",
             "Count what a final text must not carry (open markers, quote boxes, interview "

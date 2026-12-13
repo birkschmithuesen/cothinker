@@ -220,3 +220,34 @@ def test_refused_edit_event_carries_the_conflict_note_for_a_busy_run(tmp_path):
     assert refused["error"].startswith("conflict")
     assert refused["note"] and "text run" in refused["note"]
     assert scene_of(store)["text"]["en"] == "Draft."
+
+
+def test_finalize_action_stores_the_final_version_with_clean_counters(tmp_path):
+    # the production surface's Finalise button: an edit action flagged `finalize` (issue #405)
+    store = make_store(tmp_path)
+    save_manual_text(store, 1, "en", "1. KITCHEN\nA line.\n")
+    events = PieceEvents(store).on_event(CoreEvent("action", {"kind": "edit", "payload": {
+        "scene": 1, "language": "en", "finalize": True}}))
+    assert [e.payload.get("from") for e in events] == ["piece-model"] and "scene_cards" in events[0].payload
+    scene = scene_of(store)
+    assert scene["final"]["en"] is True and scene["text_versions"]["en"][-1]["final"] is True
+    check = tool(store, "final_text_check")(scene=1, language="en")
+    assert check["data"]["clean"] is True and not any(check["data"]["counters"].values())
+
+
+def test_finalize_action_is_refused_like_a_save_while_a_text_run_is_busy(tmp_path):
+    from blocks.piece_model.texts import Busy
+    store = make_store(tmp_path)
+    save_manual_text(store, 1, "en", "A line.")
+    store.update = lambda *a, **k: (_ for _ in ()).throw(Busy())
+    events = PieceEvents(store).on_event(CoreEvent("action", {"kind": "edit", "payload": {
+        "scene": 1, "language": "en", "finalize": True}}))
+    refused = events[0].payload["text_refused"]
+    assert refused["error"].startswith("conflict") and refused["note"]
+
+
+def test_finalize_action_without_a_text_is_refused(tmp_path):
+    store = make_store(tmp_path)
+    events = PieceEvents(store).on_event(CoreEvent("action", {"kind": "edit", "payload": {
+        "scene": 1, "language": "en", "finalize": True}}))
+    assert events[0].payload["text_refused"]["error"].startswith("no_text")

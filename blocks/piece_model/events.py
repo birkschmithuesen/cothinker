@@ -14,7 +14,8 @@ the existing version final). It answers with `block_output {"from": "piece-model
 is what write-text reads its cards from. A refused save is reported as `block_output {"from":
 "piece-model", "text_refused": {"scene", "language", "error"}}`. The production surface's
 edit action (`action` with `kind` `edit` and a `{"scene", "language", "text"}` payload) is stored
-as a `group-manual` version and answered the same way (a busy run adds a `note`).
+as a `group-manual` version and answered the same way (a busy run adds a `note`). With
+`"finalize": true` (and no text) the same action finalises the stored text of that language.
 
 The class is a handler on a `PieceStore`; registering it as a block in a session is the later
 wiring issue."""
@@ -26,6 +27,7 @@ from shared.modules import CoreEvent
 
 from .store import PieceStore, live
 from .texts import save_manual_text, save_scene_text
+from .tools_final import finalize_scene_text
 
 BLOCK_ID = "piece-model"
 TEXT_SOURCES = ("write-text",)
@@ -60,10 +62,12 @@ class PieceEvents:
         if not isinstance(body, Mapping):
             return ()
         scene, language, text = (body.get(k) for k in ("scene", "language", "text"))
+        finalize = body.get("finalize") is True          # the Finalise button: no text travels
         if (not isinstance(scene, int) or isinstance(scene, bool) or not isinstance(language, str)
-                or not isinstance(text, str)):
+                or not (finalize or isinstance(text, str))):
             return ()
-        result = save_manual_text(self.store, scene, language, text)
+        result = (finalize_scene_text(self.store, scene, language) if finalize
+                  else save_manual_text(self.store, scene, language, text))
         if not result["ok"]:
             return [CoreEvent("block_output", {"from": BLOCK_ID, "text_refused": {
                 "scene": scene, "language": language, "error": result["error"],
