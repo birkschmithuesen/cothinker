@@ -77,7 +77,9 @@ async function register() {
   });
   // Rate limited (a second screen of the same browser profile), or the API is
   // down or unreachable (a restart, a network gap): try again soon, not only
-  // at the next heartbeat.
+  // at the next heartbeat. Not pinned by a browser test: the stream's "open"
+  // handler re-registers as well, and that is the only path guaranteed to
+  // run once the API is back; this retry just shortens the gap.
   if (status === 429 || status === 0 || status >= 500) scheduleRetry();
 }
 
