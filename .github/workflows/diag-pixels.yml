@@ -17,6 +17,8 @@ jobs:
         run: |
           mkdir -p /tmp/art
           { fc-list | sort; echo ---; for f in serif sans-serif monospace system-ui; do echo "$f -> $(fc-match "$f")"; done; pip list 2>/dev/null | grep -i -E "playwright|pillow|numpy"; ls ~/.cache/ms-playwright; } > /tmp/art/env.txt 2>&1
+      - name: fonts
+        run: python tools/ci/probe_fonts.py > /tmp/art/fonts.txt 2>&1 || true
       - name: test
         run: python -m pytest -q -rf --basetemp=/tmp/bt surfaces/inscribe_production/tests/test_reference_images_chromium.py > /tmp/art/pytest.txt 2>&1 || true
       - name: collect
