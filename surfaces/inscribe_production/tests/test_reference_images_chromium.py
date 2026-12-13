@@ -9,6 +9,7 @@
 #   python3 -m pytest -q surfaces/inscribe_production/tests/test_reference_images_chromium.py
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -23,8 +24,21 @@ pytest.importorskip("playwright.sync_api")
 from surfaces.inscribe_production import design_gate  # noqa: E402
 from tools.design_gate import reference_diff  # noqa: E402
 
+FONTS = REPO / "surfaces" / "inscribe_production" / "reference" / "render_fonts"
 MANIFEST = REPO / "surfaces" / "inscribe_production" / "reference" / "manifest.toml"
 ENTRIES = reference_diff.load_manifest(MANIFEST)
+
+
+def pinned_font_env(scratch: Path) -> dict:
+    """The browser's environment with fontconfig pinned to the font files in
+    `reference/render_fonts/`. The references were made with those exact
+    Liberation faces; the CI runner ships other versions of them (and other
+    hinting defaults), which moved most renders over the limit."""
+    conf = scratch / "fonts.conf"
+    conf.write_text((FONTS / "fonts.conf.in").read_text(encoding="utf-8")
+                    .replace("@DIR@", str(FONTS)).replace("@CACHE@", str(scratch / "fc-cache")),
+                    encoding="utf-8")
+    return {**os.environ, "FONTCONFIG_FILE": str(conf)}
 
 
 @pytest.fixture(scope="module")
@@ -33,7 +47,8 @@ def rendering(tmp_path_factory):
     out = tmp_path_factory.mktemp("references")
     try:
         with design_gate.Gate(tmp_path_factory.mktemp("gate")) as gate, sync_playwright() as playwright:
-            browser = design_gate.launch_chromium(playwright)
+            browser = design_gate.launch_chromium(
+                playwright, env=pinned_font_env(tmp_path_factory.mktemp("fontconfig")))
             try:
                 yield gate, browser, out
             finally:

@@ -146,8 +146,10 @@ def parse_state(state: str) -> tuple[str, str | None, str | None]:
     return "group", phase, tab
 
 
-def launch_chromium(playwright):
-    return playwright.chromium.launch(headless=True, args=CHROMIUM_ARGS)
+def launch_chromium(playwright, env: dict | None = None):
+    """`env` replaces the browser's environment (None: inherit), e.g. to point
+    fontconfig at a pinned font set."""
+    return playwright.chromium.launch(headless=True, args=CHROMIUM_ARGS, env=env)
 
 
 class Gate:
