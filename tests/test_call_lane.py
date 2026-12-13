@@ -1195,3 +1195,28 @@ def test_topic_listener_skips_the_hosts_own_topic_echo():
     listener({"from": "topics", "condensed": {}})
     assert HOST_FROM == "host"
     assert got == [{"id": "t1", "title": "Budget"}]
+
+
+# ---- screens overview (ADR 0037 rule 3) ----
+def test_screens_overview_says_no_screens_connected_when_the_block_is_wired_but_empty():
+    lane, state, writer, rec, clock = _lane("sc1")
+    lane.screen_lines = lambda: []
+    text = lane._screens_text()
+    assert "keine Bildschirme verbunden" in text
+    assert "kein Bildschirm offen" in text
+    lane.stop()
+
+
+def test_screens_overview_is_empty_without_the_block():
+    lane, state, writer, rec, clock = _lane("sc2")
+    assert lane.screen_lines is None
+    assert lane._screens_text() == ""
+    lane.stop()
+
+
+def test_screens_overview_lists_connected_screens_without_the_no_screen_line():
+    lane, state, writer, rec, clock = _lane("sc3")
+    lane.screen_lines = lambda: ["screen a: 10x10 landscape, showing nothing"]
+    text = lane._screens_text()
+    assert "screen a:" in text and "keine Bildschirme verbunden" not in text
+    lane.stop()
