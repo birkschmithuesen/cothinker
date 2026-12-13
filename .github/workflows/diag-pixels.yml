@@ -16,7 +16,7 @@ jobs:
       - name: probe
         run: |
           mkdir -p /tmp/art
-          { fc-list | sort; echo ---; for f in serif sans-serif monospace system-ui; do echo "$f -> $(fc-match "$f")"; done; pip list 2>/dev/null | grep -i -E "playwright|pillow|numpy"; ls ~/.cache/ms-playwright; } > /tmp/art/env.txt 2>&1
+          { fc-list | sort; echo ---; for f in serif sans-serif monospace system-ui; do echo "$f -> $(fc-match "$f")"; done; pip list 2>/dev/null | grep -i -E "playwright|pillow|numpy"; ls ~/.cache/ms-playwright; dpkg -l | grep -i -E 'fonts-|fontconfig|freetype' | awk '{print $2,$3}'; md5sum /usr/share/fonts/truetype/liberation/*.ttf /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf; fc-match -v 'Liberation Sans' | grep -E 'hint|antialias|rgba|lcdfilter'; head -2 /etc/os-release; } > /tmp/art/env.txt 2>&1
       - name: fonts
         run: python tools/ci/probe_fonts.py > /tmp/art/fonts.txt 2>&1 || true
       - name: test
