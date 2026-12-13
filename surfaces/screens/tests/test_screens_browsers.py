@@ -316,3 +316,76 @@ def test_a_session_switch_replaces_content_even_with_a_lower_revision(tmp_path, 
         thread.join(timeout=2)
         api.stop()
         static.stop()
+
+
+def _restart_contract(session, api, while_down=lambda: None):
+    """Stops the contract app and starts a fresh one on the same port: what a
+    stack restart does to an open page. `while_down` runs in between."""
+    port = int(api.url.rsplit(":", 1)[1])
+    api._server.force_exit = True       # a killed process: open streams drop at once
+    api.stop()
+    while_down()
+    import uvicorn
+    config = uvicorn.Config(session.app(cors_origins=["*"]), host="127.0.0.1",
+                            port=port, log_level="warning")
+    server = uvicorn.Server(config)
+    thread = threading.Thread(target=server.run, daemon=True)
+    thread.start()
+    deadline = time.monotonic() + 5
+    while not server.started and time.monotonic() < deadline:
+        time.sleep(0.01)
+    assert server.started, "the restarted contract did not come up"
+    return server, thread
+
+
+def test_a_screen_reconnects_after_a_contract_restart_and_then_shows_an_order(
+        tmp_path):
+    """ADR 0037 rule 4: no page reload. The block forgets the screen while the
+    contract is down (as after the connection timeout); the open page has to
+    register again on its own, quicker than its 15 s heartbeat, and then show
+    an order."""
+    session = Session(tmp_path)
+    stop = threading.Event()
+
+    def pump():
+        while not stop.is_set():
+            session.reader.poll()
+            time.sleep(0.15)
+
+    pump_thread = threading.Thread(target=pump, daemon=True)
+    pump_thread.start()
+    api = _ServerThread(session.app(cors_origins=["*"]))
+    api.url = api.start()
+    static = _StaticServerThread(SURFACE_DIR)
+    url = f"{static.start()}/index.html?api={api.url}/&name=1"
+    restarted = None
+    try:
+        with sync_playwright() as pw:
+            browser, page = _open(pw, url, 1280, 720)
+            try:
+                _wait_connected(session, ["1"])
+                session.order(fence("1", BIG_TEXT))
+                _wait_text(page, "Friday we ship.", session)
+                # Take the heartbeat out of the picture: only a re-register on
+                # reconnect may bring the screen back within the wait below.
+                page.evaluate("""() => { for (let i = 1; i < 10000; i++) clearInterval(i); }""")
+
+                def forget():       # the gap outlasted the connection timeout
+                    with session.blocks.get("screens")._lock:
+                        session.blocks.get("screens")._seen.clear()
+
+                restarted = _restart_contract(session, api, while_down=forget)
+                assert session.blocks.get("screens").connected() == []
+                _wait_connected(session, ["1"])         # on its own; no goto, no reload
+
+                session.order(fence("1", DIAGRAM))
+                _wait_text(page, "Listen", session)
+            finally:
+                browser.close()
+    finally:
+        stop.set()
+        pump_thread.join(timeout=2)
+        if restarted:
+            restarted[0].should_exit = True
+            restarted[1].join(timeout=5)
+        static.stop()
