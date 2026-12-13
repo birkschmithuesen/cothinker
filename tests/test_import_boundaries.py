@@ -49,6 +49,8 @@ WORKSHOP_IMPORT_ALLOWLIST = frozenset({
 # boundaries elsewhere.
 CROSS_BLOCK_IMPORT_ALLOWLIST = frozenset({
     ("blocks/dramaturgy_checks/prologue.py", "write_text"),
+    # issue #87: the final-version tools use write-text's pure clean-up functions
+    ("blocks/piece_model/tools_final.py", "write_text"),
 })
 
 

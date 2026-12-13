@@ -15,7 +15,7 @@ from __future__ import annotations
 import hashlib
 import html
 from pathlib import Path
-from typing import Callable, Sequence
+from typing import Callable, Mapping, Sequence
 
 from shared.phases import PhaseSpec
 from shared.surface import ViewIntent
@@ -121,8 +121,35 @@ def workbench_html(group_id: str, phases: Sequence[PhaseSpec], current: str, lan
             f'<p class="wb-hint">{e(text["hint"])}</p>{"".join(blocks)}</div>')
 
 
+def _edit_view(text: dict, language: str, scenes: Sequence[Mapping]) -> str:
+    """The script view's edit part for one language (state `script-edit-<language>`): one form per
+    scene with the current text; the page script posts it as `chat/edit`, which becomes the
+    group's `UserAction(kind="edit", payload={"scene", "language", "text"})`."""
+    forms = []
+    for scene in scenes:
+        number = scene.get("id")
+        if not isinstance(number, int) or isinstance(number, bool):
+            continue
+        current = (scene.get("text") or {}).get(language, "") if isinstance(scene.get("text"), Mapping) else ""
+        forms.append(
+            f'<form class="tb-edit-form" data-scene="{number}" data-language="{e(language, quote=True)}">'
+            f'<label>{e(scene.get("title", ""))}'
+            f'<textarea name="text" lang="{e(language, quote=True)}">{e(current)}</textarea></label>'
+            f'<button type="submit">{e(text["edit_save"])}</button>'
+            f'<p class="tb-edit-note" role="status" hidden></p></form>')
+    if not forms:
+        return ""
+    return (f'<details class="tb-edit" id="tb-edit-{e(language, quote=True)}" '
+            f'data-language="{e(language, quote=True)}" data-saved="{e(text["edit_saved"], quote=True)}" '
+            f'data-error="{e(text["edit_error"], quote=True)}">'
+            f'<summary>{e(text["edit_heading"].format(language=language.upper()))}</summary>'
+            f'<p class="tb-edit-hint">{e(text["edit_hint"])}</p>{"".join(forms)}</details>')
+
+
 def script_html(group_id: str, language: str, intents: Sequence[ViewIntent],
-                artefact_dir: Path) -> str:
+                artefact_dir: Path, scenes: Sequence[Mapping] = ()) -> str:
+    """`scenes` are the piece's live scenes as piece-model reports them (`id`, `order`, `title`,
+    `text` per language); the edit forms are built from them, keyed by `id`."""
     text = page.page_text(language)["script"]
     files = progress.script_of(intents, lambda n: (artefact_dir / n).is_file())
     md = [f for f in files if f.format == "md"]
@@ -138,10 +165,15 @@ def script_html(group_id: str, language: str, intents: Sequence[ViewIntent],
                         for f in files)
         content += (f'<div class="tb-text">{body}</div>'
                     f'<h3>{e(text["downloads"])}</h3><ul class="tb-downloads">{links}</ul>')
-        scenes = ((progress.piece_of(intents) or {}).get("scenes")) or []
-        if scenes:
+        overview = ((progress.piece_of(intents) or {}).get("scenes")) or []
+        if overview:
             content += (f'<h3>{e(text["scenes"])}</h3><ol class="tb-scenes">'
-                        + "".join(f"<li>{e(s.get('title', ''))}</li>" for s in scenes) + "</ol>")
+                        + "".join(f"<li>{e(s.get('title', ''))}</li>" for s in overview) + "</ol>")
+    if scenes:
+        by_order = sorted(scenes, key=lambda s: s.get("order") if isinstance(s.get("order"), int) else 0)
+        content += "".join(_edit_view(text, lang, by_order)
+                           for lang in sorted({f.language for f in md} | {language}
+                                              | set(page.page_languages())))
     content += f'<p class="hinweis-druck leer">{e(text["print_hint"])}</p>'
     stamp = hashlib.sha256(content.encode("utf-8")).hexdigest()[:16]
     return f'<div class="tb" data-stempel="{stamp}">{content}</div>'

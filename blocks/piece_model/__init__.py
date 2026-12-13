@@ -22,7 +22,7 @@ from typing import Mapping, Optional, Sequence
 from shared.blocks import BLOCK_API_VERSION, BlockContext
 from shared.modules import CoreEvent, ToolSpec
 
-from . import tools_decisions, tools_pending, tools_questions, tools_read, tools_structure
+from . import tools_decisions, tools_final, tools_pending, tools_questions, tools_read, tools_structure
 from .events import BLOCK_ID, PieceEvents
 from .store import PieceStore
 
@@ -56,7 +56,8 @@ class PieceModelBlock:
                 *tools_structure.make_tools(store),
                 *tools_decisions.make_tools(store),
                 *tools_pending.make_tools(store),
-                *tools_questions.make_tools(store)]
+                *tools_questions.make_tools(store),
+                *tools_final.make_tools(store)]
 
 
 def make_block() -> PieceModelBlock:

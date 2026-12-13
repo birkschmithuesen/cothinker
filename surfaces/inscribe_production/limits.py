@@ -64,6 +64,7 @@ LIMITS: dict[str, tuple[int, int]] = {
 
 #: Single-event caps of the previous application.
 MAX_TEXT_CHARS = 4000
+MAX_EDIT_CHARS = 40000       # one scene text edited by hand (under MAX_POST_BYTES)
 MAX_POST_BYTES = 64 * 1024
 MAX_AUDIO_BYTES = 8 * 1024 * 1024
 
