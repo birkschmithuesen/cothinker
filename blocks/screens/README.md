@@ -35,7 +35,7 @@ Screens report name, viewport size and orientation (and a heartbeat every ~15 s)
 
 ## Standard module
 
-Screens ships with the core and is maintained and tested like the core modules (ADR 0037). It works as soon as a template enables it. With no screen connected, the call-lane overview says "no screens connected", so the agent answers an order with "no screen is open" instead of writing HTML that is refused. A page re-registers on its own after a stack restart or a network gap, and `demo.sh status` lists the connected screens (`screens:` line, read from `screens/connected.json` in the session folder).
+Screens ships with the core and is maintained and tested like the core modules (ADR 0037). It works as soon as a template enables it. With no screen connected, the call-lane overview says "no screens connected", so the agent answers an order with "no screen is open" instead of writing HTML that is refused. A page re-registers on its own after a stack restart or a network gap, and `demo.sh status` lists the connected screens (`screens:` line, read from `screens/connected.json` in the session folder, which the block writes there itself rather than into its `.blocks/screens/` state folder).
 
 ## States and variants (ADR 0035)
 

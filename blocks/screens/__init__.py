@@ -32,6 +32,7 @@ The HTML is stored as given and served only through the sandboxed route
 """
 from __future__ import annotations
 
+import json
 import os
 import re
 import threading
@@ -173,9 +174,16 @@ class ScreensBlock:
         screens = [{"name": n, "width": s["width"], "height": s["height"],
                     "orientation": s["orientation"], "last_seen": s["last_seen"]}
                    for n, s in sorted(self._seen.items())]
+        # Under the session folder's `screens/`, not `ctx.state`: the state
+        # root is `<session>/.blocks/screens/` (or a group's), and the kit's
+        # reader looks at `<session>/screens/connected.json`.
+        path = self._ctx.session_dir / "screens" / CONNECTED_FILE
         try:
-            self._ctx.state.write(CONNECTED_FILE, {"ttl_s": CONNECTED_TTL_S,
-                                                   "screens": screens})
+            path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = path.with_suffix(".tmp")
+            tmp.write_text(json.dumps({"ttl_s": CONNECTED_TTL_S, "screens": screens}),
+                           encoding="utf-8")
+            os.replace(tmp, path)
         except OSError:
             pass        # a status convenience only
 
