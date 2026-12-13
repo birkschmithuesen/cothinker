@@ -169,10 +169,14 @@ def seed_piece_scenes(group, scenes: Sequence[Mapping], language: str) -> None:
         return
     for scene in scenes:
         runtime.call_tool("add_scene", {"title": scene["title"]})
+    from . import page
+    # one text per language the page has copy for, so every edit form opens prefilled
+    languages = [language, *(l for l in page.page_languages() if l != language)]
     for number, scene in enumerate(scenes, 1):
-        runtime.dispatch("block_output", {"from": "write-text", "text": {
-            "scene": number, "language": language, "source": "agent",
-            "text": f"{scene['title'].upper()}: example text."}})
+        for lang in languages:
+            runtime.dispatch("block_output", {"from": "write-text", "text": {
+                "scene": number, "language": lang, "source": "agent",
+                "text": f"{scene['title'].upper()}: example text."}})
 
 
 def seed_notes(group, notes: Sequence[str], ages_min: Sequence[float] = (),

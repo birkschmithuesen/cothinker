@@ -100,10 +100,11 @@ def freeze_animations(page, at_ms: float | None = None) -> None:
     page.evaluate(FREEZE_SCRIPT, FREEZE_AT_MS if at_ms is None else at_ms)
 
 
-def capture(page, path) -> None:
-    """The one way the gate writes a screenshot: animations frozen first."""
+def capture(page, path, full_page: bool = False) -> None:
+    """The one way the gate writes a screenshot: animations frozen first.
+    `full_page` captures the whole scrollable page instead of the viewport."""
     freeze_animations(page)
-    page.screenshot(path=str(path))
+    page.screenshot(path=str(path), **({"full_page": True} if full_page else {}))
 
 
 class FixtureEngine:
@@ -377,6 +378,14 @@ class Gate:
             self._open_tab(page, state, TAB_BUTTON["script"])
             page.locator(f"#tb-edit-{tab} summary").click()
             page.wait_for_selector(f"#tb-edit-{tab}[open] textarea", timeout=SETTLE_MS)
+            # the opened editor is what the state shows: bring it to the top, just under
+            # the sticky tab bar
+            page.evaluate(
+                """id => {
+                    const bar = document.querySelector('.tabs');
+                    document.getElementById(id).scrollIntoView({block: 'start'});
+                    window.scrollBy(0, -(bar ? bar.getBoundingClientRect().height : 0));
+                }""", f"tb-edit-{tab}")
         elif tab in TAB_BUTTON:
             self._open_tab(page, state, TAB_BUTTON[tab])
         elif tab in ("listening", "paused"):
@@ -403,6 +412,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("out", nargs="?", type=Path)
     parser.add_argument("--all", type=Path, metavar="OUT_DIR", dest="all_dir")
     parser.add_argument("--viewport", default="mobile", choices=sorted(declared()["viewports"]))
+    parser.add_argument("--full-page", action="store_true",
+                        help="capture the whole scrollable page, not only the viewport")
     args = parser.parse_args(argv)
     if args.all_dir is not None:
         if args.state is not None or args.out is not None:
@@ -427,7 +438,7 @@ def main(argv: list[str] | None = None) -> int:
         with sync_playwright() as playwright:
             browser = launch_chromium(playwright)
             page = gate.render(browser, args.state, args.viewport)
-            capture(page, args.out)
+            capture(page, args.out, full_page=args.full_page)
             browser.close()
     print(f"wrote {args.out}")
     return 0

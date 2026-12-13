@@ -130,8 +130,8 @@ class _RecordingPage:
     def evaluate(self, script, arg=None):
         self.calls.append(("evaluate", script, arg))
 
-    def screenshot(self, path):
-        self.calls.append(("screenshot", path))
+    def screenshot(self, path, **options):
+        self.calls.append(("screenshot", path, options))
 
 
 def test_capture_freezes_animations_at_one_fixed_phase_before_the_screenshot(tmp_path):
@@ -141,6 +141,19 @@ def test_capture_freezes_animations_at_one_fixed_phase_before_the_screenshot(tmp
     _, script, arg = page.calls[0]
     assert "getAnimations" in script and "pause" in script and "currentTime" in script
     assert arg == design_gate.FREEZE_AT_MS
+
+
+def test_capture_takes_the_whole_page_only_when_asked(tmp_path):
+    page = _RecordingPage()
+    design_gate.capture(page, tmp_path / "x.png")
+    design_gate.capture(page, tmp_path / "y.png", full_page=True)
+    shots = [c for c in page.calls if c[0] == "screenshot"]
+    assert shots[0][2] == {} and shots[1][2] == {"full_page": True}
+
+
+def test_the_cli_offers_a_full_page_option():
+    import inspect
+    assert "--full-page" in inspect.getsource(design_gate.main)
 
 
 def test_every_screenshot_of_the_gate_goes_through_capture():

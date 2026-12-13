@@ -80,6 +80,11 @@ h1, h2, h3, .sheet-inhalt h3, #ux-ansage b, .phasenav-aktuell { font-family: var
   .phasenav-zurueck, .phasenav-vor { font-size: var(--ct-size-xs); max-width: none; }
 }
 
+/* The tab labels read in the page's reading face (the tab bar's own rule asks for
+ * the script serif); the view titles are as strong as the other headings. */
+body .tabs button { font-family: var(--schrift-lesen); }
+.tb-title { color: var(--text); }
+
 /* The script view's edit forms (issue #87): token values only. */
 .tb-edit { margin-top: var(--radius); }
 .tb-edit textarea { display: block; width: 100%; box-sizing: border-box; background: var(--grund-2);
