@@ -72,7 +72,7 @@ def test_reference_matches_the_gate_render(rendering, entry):
     page = gate.render(browser, entry.state, entry.device)
     live = out / f"{entry.state}__{entry.device}.png"
     try:
-        design_gate.capture(page, live)
+        design_gate.capture(page, live, full_page=entry.state.startswith("script-edit-"))
     finally:
         page.context.close()
     result = reference_diff.diff_images(entry.reference, live, masks=entry.masks,

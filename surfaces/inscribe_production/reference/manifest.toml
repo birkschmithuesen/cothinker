@@ -1041,3 +1041,39 @@ reference = "surfaces/inscribe_production/reference/group-frame-chat-renewed-aft
 design_source_commit = "ec098956e"
 masks = []
 note = "dark default look, example fixture data, chat after the phase-complete offer (issue #397)"
+
+[[reference]]
+id = "inscribe-production-script-edit-de-mobile"
+state = "script-edit-de"
+device = "mobile"
+reference = "surfaces/inscribe_production/reference/script-edit-de__mobile.png"
+design_source_commit = "e8a91e913"
+masks = []
+note = "dark default look, example fixture data, full page, edit view approved in issue #405"
+
+[[reference]]
+id = "inscribe-production-script-edit-de-laptop"
+state = "script-edit-de"
+device = "laptop"
+reference = "surfaces/inscribe_production/reference/script-edit-de__laptop.png"
+design_source_commit = "e8a91e913"
+masks = []
+note = "dark default look, example fixture data, full page, edit view approved in issue #405"
+
+[[reference]]
+id = "inscribe-production-script-edit-en-mobile"
+state = "script-edit-en"
+device = "mobile"
+reference = "surfaces/inscribe_production/reference/script-edit-en__mobile.png"
+design_source_commit = "e8a91e913"
+masks = []
+note = "dark default look, example fixture data, full page, edit view approved in issue #405"
+
+[[reference]]
+id = "inscribe-production-script-edit-en-laptop"
+state = "script-edit-en"
+device = "laptop"
+reference = "surfaces/inscribe_production/reference/script-edit-en__laptop.png"
+design_source_commit = "e8a91e913"
+masks = []
+note = "dark default look, example fixture data, full page, edit view approved in issue #405"
