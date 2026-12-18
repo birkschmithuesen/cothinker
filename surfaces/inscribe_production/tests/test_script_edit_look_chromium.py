@@ -91,3 +91,31 @@ def test_the_title_of_the_script_view_is_readable(gate, chromium, viewport):
     assert _contrast(colours["bg"], colours["color"]) >= 4.5, colours
     # the title is as strong as the other headings of the view, not the muted tone of the base look
     assert colours["color"] == colours["sibling"], colours
+
+
+@pytest.mark.parametrize("viewport", VIEWPORTS)
+def test_the_print_hint_is_readable(gate, chromium, viewport):
+    page = _rendered(gate, chromium, "script-edit-de", viewport)
+    try:
+        look = page.evaluate(
+            "() => { const h = document.querySelector('.tb .hinweis-druck');"
+            " return {color: getComputedStyle(h).color, opacity: getComputedStyle(h).opacity,"
+            " bg: getComputedStyle(document.body).backgroundColor}; }")
+    finally:
+        page.context.close()
+    assert look["opacity"] == "1", look
+    assert _contrast(look["bg"], look["color"]) >= 4.5, look
+
+
+@pytest.mark.parametrize("viewport", VIEWPORTS)
+def test_the_button_row_keeps_a_gap_to_the_next_scene_label(gate, chromium, viewport):
+    page = _rendered(gate, chromium, "script-edit-de", viewport)
+    try:
+        gap = page.evaluate(
+            "() => { const f = document.querySelectorAll('#tb-edit-de form.tb-edit-form');"
+            " const a = f[0].querySelector('button[data-action=finalize]').getBoundingClientRect();"
+            " const b = f[1].querySelector('label').getBoundingClientRect();"
+            " return b.top - a.bottom; }")
+    finally:
+        page.context.close()
+    assert gap >= 16, gap

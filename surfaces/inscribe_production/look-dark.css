@@ -95,3 +95,9 @@ body .tabs button { font-family: var(--schrift-lesen); }
 .tb-edit textarea:focus-visible, .tb-edit button:focus-visible { outline: medium solid var(--signal); }
 .tb-edit button + button { margin-left: var(--radius); }
 .tb-edit-note { color: var(--text-leise); }
+
+/* Notes on the script view (issue #405): the print hint keeps the muted token at full strength
+ * (the base `.leer` also dims it to .45, which fails the contrast); a scene's button row has
+ * room before the next scene's label. */
+.tb .hinweis-druck { opacity: 1; }
+.tb-edit-form + .tb-edit-form { margin-top: var(--radius-gross); }
