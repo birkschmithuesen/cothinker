@@ -39,9 +39,9 @@ id = "inscribe-production-group-terms-script-mobile"
 state = "group-terms-script"
 device = "mobile"
 reference = "surfaces/inscribe_production/reference/group-terms-script__mobile.png"
-design_source_commit = "9dd705fd"
+design_source_commit = "e8a91e913"
 masks = []
-note = "dark default look, example fixture data, signed off at gate D round 4"
+note = "dark default look, example fixture data, re-rendered for the tab font and heading rules of the approved edit view (issue #405)"
 
 [[reference]]
 id = "inscribe-production-group-terms-script-laptop"
@@ -129,9 +129,9 @@ id = "inscribe-production-group-questions-script-mobile"
 state = "group-questions-script"
 device = "mobile"
 reference = "surfaces/inscribe_production/reference/group-questions-script__mobile.png"
-design_source_commit = "9dd705fd"
+design_source_commit = "e8a91e913"
 masks = []
-note = "dark default look, example fixture data, signed off at gate D round 4"
+note = "dark default look, example fixture data, re-rendered for the tab font and heading rules of the approved edit view (issue #405)"
 
 [[reference]]
 id = "inscribe-production-group-questions-script-laptop"
@@ -219,9 +219,9 @@ id = "inscribe-production-group-interviews-script-mobile"
 state = "group-interviews-script"
 device = "mobile"
 reference = "surfaces/inscribe_production/reference/group-interviews-script__mobile.png"
-design_source_commit = "9dd705fd"
+design_source_commit = "e8a91e913"
 masks = []
-note = "dark default look, example fixture data, signed off at gate D round 4"
+note = "dark default look, example fixture data, re-rendered for the tab font and heading rules of the approved edit view (issue #405)"
 
 [[reference]]
 id = "inscribe-production-group-interviews-script-laptop"
@@ -309,9 +309,9 @@ id = "inscribe-production-group-frame-script-mobile"
 state = "group-frame-script"
 device = "mobile"
 reference = "surfaces/inscribe_production/reference/group-frame-script__mobile.png"
-design_source_commit = "9dd705fd"
+design_source_commit = "e8a91e913"
 masks = []
-note = "dark default look, example fixture data, signed off at gate D round 4"
+note = "dark default look, example fixture data, re-rendered for the tab font and heading rules of the approved edit view (issue #405)"
 
 [[reference]]
 id = "inscribe-production-group-frame-script-laptop"
@@ -399,9 +399,9 @@ id = "inscribe-production-group-selection-script-mobile"
 state = "group-selection-script"
 device = "mobile"
 reference = "surfaces/inscribe_production/reference/group-selection-script__mobile.png"
-design_source_commit = "9dd705fd"
+design_source_commit = "e8a91e913"
 masks = []
-note = "dark default look, example fixture data, signed off at gate D round 4"
+note = "dark default look, example fixture data, re-rendered for the tab font and heading rules of the approved edit view (issue #405)"
 
 [[reference]]
 id = "inscribe-production-group-selection-script-laptop"
@@ -489,9 +489,9 @@ id = "inscribe-production-group-cards-script-mobile"
 state = "group-cards-script"
 device = "mobile"
 reference = "surfaces/inscribe_production/reference/group-cards-script__mobile.png"
-design_source_commit = "9dd705fd"
+design_source_commit = "e8a91e913"
 masks = []
-note = "dark default look, example fixture data, signed off at gate D round 4"
+note = "dark default look, example fixture data, re-rendered for the tab font and heading rules of the approved edit view (issue #405)"
 
 [[reference]]
 id = "inscribe-production-group-cards-script-laptop"
@@ -552,9 +552,9 @@ id = "inscribe-production-group-script-chat-laptop"
 state = "group-script-chat"
 device = "laptop"
 reference = "surfaces/inscribe_production/reference/group-script-chat__laptop.png"
-design_source_commit = "9dd705fd"
+design_source_commit = "e8a91e913"
 masks = []
-note = "dark default look, example fixture data, signed off at gate D round 4"
+note = "dark default look, example fixture data, re-rendered for the tab font and heading rules of the approved edit view (issue #405)"
 
 [[reference]]
 id = "inscribe-production-group-script-workbench-mobile"
@@ -579,18 +579,18 @@ id = "inscribe-production-group-script-script-mobile"
 state = "group-script-script"
 device = "mobile"
 reference = "surfaces/inscribe_production/reference/group-script-script__mobile.png"
-design_source_commit = "9dd705fd"
+design_source_commit = "e8a91e913"
 masks = []
-note = "dark default look, example fixture data, signed off at gate D round 4"
+note = "dark default look, example fixture data, re-rendered for the tab font and heading rules of the approved edit view (issue #405)"
 
 [[reference]]
 id = "inscribe-production-group-script-script-laptop"
 state = "group-script-script"
 device = "laptop"
 reference = "surfaces/inscribe_production/reference/group-script-script__laptop.png"
-design_source_commit = "9dd705fd"
+design_source_commit = "e8a91e913"
 masks = []
-note = "dark default look, example fixture data, signed off at gate D round 4"
+note = "dark default look, example fixture data, re-rendered for the tab font and heading rules of the approved edit view (issue #405)"
 
 [[reference]]
 id = "inscribe-production-group-script-listening-mobile"
@@ -606,9 +606,9 @@ id = "inscribe-production-group-script-listening-laptop"
 state = "group-script-listening"
 device = "laptop"
 reference = "surfaces/inscribe_production/reference/group-script-listening__laptop.png"
-design_source_commit = "9dd705fd"
+design_source_commit = "e8a91e913"
 masks = []
-note = "dark default look, example fixture data, signed off at gate D round 4"
+note = "dark default look, example fixture data, re-rendered for the tab font and heading rules of the approved edit view (issue #405)"
 
 [[reference]]
 id = "inscribe-production-dashboard-terms-mobile"
