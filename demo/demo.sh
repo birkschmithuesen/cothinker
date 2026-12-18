@@ -7,7 +7,8 @@
 #
 # Non-secret settings come from ${DEMO_ENV:-$HOME/.config/cothinker-demo/demo.env}
 # (KEY=value lines): DEMO_HOME, JITSI_DIR, optional DEMO_REPO, DEMO_UNITS,
-# DEMO_UNIT_PREFIX, DEMO_PORTS, DEMO_STT_PORT, DEMO_CDP_PORT (demo/README.md).
+# DEMO_UNIT_PREFIX, DEMO_PORTS, DEMO_STT_PORT, DEMO_CDP_PORT, and for the block
+# skills COTHINKER_TEMPLATE + HERMES_PROFILE_DIR_CALL (demo/README.md).
 # Secrets stay in secrets.env and are only read by the units (and, for
 # minting the bot's join URL, by this script). Nothing secret is printed.
 set -uo pipefail
@@ -151,6 +152,14 @@ start_all() {
   # without a restart of its own.
   printf 'DEMO_SESSION_POINTER=%s\n' "$RUN_DIR/session.path" >"$RUN_DIR/contract.env" || return 1
 
+  # ADR 0037: the enabled blocks' call-profile skills (e.g. screens) go into
+  # the call lane's profile now, never by hand. Same variable names as the
+  # consumer unit (HERMES_PROFILE_DIR_CALL, COTHINKER_TEMPLATE).
+  python3 "$DEMO_KIT/demo/install_block_skills.py" --repo "$DEMO_REPO" \
+    --template "${COTHINKER_TEMPLATE:-}" \
+    --profile "${HERMES_PROFILE_DIR_CALL:-$HOME/.hermes/profiles/cothinker-lanes}" \
+    || { echo "FAIL: installing block skills" >&2; return 1; }
+
   local u
   for u in $DEMO_UNITS; do
     sc start "$(unit "$u")" || { echo "FAIL: start $u" >&2; return 1; }
@@ -179,6 +188,8 @@ do_status() {
   grep '"event": "tap"' "$LOG_DIR/tap.log" 2>/dev/null | tail -n 1 \
     | grep -o -E '"(chunks|tracks|rms)": *[0-9.]+' | tr '\n' ' '
   echo
+  python3 "$DEMO_KIT/demo/screens_status.py" "$RUN_DIR/session.path" 2>/dev/null \
+    || echo "screens: unknown"
   echo "listening:"
   ss -tlnH 2>/dev/null | grep -E "$PORT_RE" | awk '{print $4}'
 }

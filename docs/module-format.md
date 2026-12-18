@@ -195,6 +195,15 @@ and which directory it points at, is decided by the calling code (the hub
 or consumer wiring a module into a running session) — not by
 `shared/modules.py` itself.
 
+## Standard modules
+
+Some blocks ship with the core and work as soon as a template enables them,
+with no instance work (a standard module). Today: `screens` (ADR 0037) -- free
+agent output on one to four fullscreen browsers, only on an order. A template
+enables it with `[[blocks]] id = "screens"` plus the id in a phase's `blocks`;
+the deployment kit then installs the block's `profile/skills/*` into the call
+lane's profile when it starts the stack. See `blocks/screens/README.md`.
+
 ## Loading modules
 
 ```python

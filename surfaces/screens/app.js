@@ -75,8 +75,18 @@ async function register() {
     kind: "tap", intent_id: "screens:register", target: name,
     payload: { op: "register", name, ...viewport() },
   });
-  // Rate limited (a second screen of the same browser profile): try again.
-  if (status === 429) setTimeout(register, RETRY_MS);
+  // Rate limited (a second screen of the same browser profile), or the API is
+  // down or unreachable (a restart, a network gap): try again soon, not only
+  // at the next heartbeat. Not pinned by a browser test: the stream's "open"
+  // handler re-registers as well, and that is the only path guaranteed to
+  // run once the API is back; this retry just shortens the gap.
+  if (status === 429 || status === 0 || status >= 500) scheduleRetry();
+}
+
+let retryTimer = 0;
+function scheduleRetry() {
+  if (retryTimer) return;
+  retryTimer = setTimeout(() => { retryTimer = 0; register(); }, RETRY_MS);
 }
 
 function show(entry) {
@@ -114,7 +124,9 @@ function listen() {
   // The snapshot again once the stream is open (and after every reconnect):
   // an order played while this screen was still connecting is in the
   // snapshot, not on the stream; anything later arrives on the stream.
-  source.addEventListener("open", loadSnapshot);
+  // The stream opening again also means the API was away: the screen may be
+  // forgotten there (ADR 0037), so it registers again at once, no reload.
+  source.addEventListener("open", () => { register(); loadSnapshot(); });
   source.addEventListener("view-intent", (event) => {
     let intent;
     try {

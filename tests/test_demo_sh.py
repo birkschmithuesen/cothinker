@@ -196,3 +196,47 @@ def test_status_follows_unit_prefix_and_ports_from_demo_env(tmp_path):
     listening = r.stdout.split("listening:", 1)[1]
     assert "127.0.0.1:7051" in listening
     assert "8092" not in listening
+
+
+def _status_env(tmp_path, run_ts_now=None):
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir(exist_ok=True)
+    _fake_command(bin_dir, "systemctl", "echo inactive\nexit 3\n")
+    _fake_command(bin_dir, "curl", "exit 7\n")
+    _fake_command(bin_dir, "ss", "exit 0\n")
+    demo_env = tmp_path / "demo.env"
+    demo_env.write_text("DEMO_HOME=%s\nJITSI_DIR=%s\nDEMO_UNITS=\"stt\"\nDEMO_KIT=%s\n" % (tmp_path, tmp_path, ROOT))
+    return {"PATH": "%s:%s" % (bin_dir, os.environ["PATH"]), "HOME": str(tmp_path),
+            "DEMO_ENV": str(demo_env), "XDG_RUNTIME_DIR": str(tmp_path / "run")}
+
+
+def test_status_lists_the_connected_screens(tmp_path):
+    """ADR 0037 rule 4: the kit status shows which screens are connected."""
+    import json
+    import time
+    env = _status_env(tmp_path)
+    session = tmp_path / "session"
+    (session / "screens").mkdir(parents=True)
+    now = time.time()
+    (session / "screens" / "connected.json").write_text(json.dumps({
+        "ttl_s": 45.0, "screens": [
+            {"name": "1", "width": 1920, "height": 1080, "orientation": "landscape",
+             "last_seen": now - 5},
+            {"name": "old", "width": 800, "height": 600, "orientation": "landscape",
+             "last_seen": now - 500}]}))
+    run = tmp_path / "run" / "cothinker-demo"
+    run.mkdir(parents=True)
+    (run / "session.path").write_text(str(session) + "\n")
+    r = subprocess.run(["bash", SH, "status"], capture_output=True, text=True,
+                       timeout=30, env=env)
+    assert r.returncode == 0, r.stderr
+    assert "screens: 1 (1920x1080 landscape)" in r.stdout
+    assert "old" not in r.stdout
+
+
+def test_status_says_no_screens_connected_without_a_session(tmp_path):
+    env = _status_env(tmp_path)
+    r = subprocess.run(["bash", SH, "status"], capture_output=True, text=True,
+                       timeout=30, env=env)
+    assert r.returncode == 0, r.stderr
+    assert "screens: none connected" in r.stdout
