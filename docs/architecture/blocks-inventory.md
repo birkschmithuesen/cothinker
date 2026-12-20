@@ -4,14 +4,17 @@ Every Python source module of this repository maps to **exactly one**
 target: a building block, a part of the STT module, a surface, the core
 runtime behind the five APIs (see [target.md](target.md)), or `retire`.
 The machine-checked mapping is the fenced `inventory` block at the end of
-this file; the tables below are generated from it and add line counts.
+this file: `inventory_check.py` verifies that every source file has exactly
+one known target. The tables below are maintained by hand; nothing
+regenerates them, so their line counts are approximate and can lag the tree
+(`--table` prints current per-target counts).
 
 **Used by:** `core` = part of the single code base this repository holds
-today. `Reflect` = one of the 12 blocks confirmed by Birk for the Reflect
-template (only 8 of those 12 have code in this repository today; the other
-3 — condense, speaker queue, write text — are not
-yet built here). `templates` = reserved for per-instance template files;
-none exist in this repository yet. **Built** = how many separate source
+today. `Reflect` = a block that `templates/reflect/template.toml` lists (16
+blocks today, all built here; see the Reflect check below). `InScribe`,
+`one-day format` and `inscribe` = blocks the InScribe template or the
+one-day format uses. Templates live in `templates/` (`reflect`, `inscribe`,
+`meet-dev`, `quote-wall`). **Built** = how many separate source
 files implement the target in this repository (always `1×` here — this
 inventory counts one code base, not several).
 
@@ -23,7 +26,8 @@ From the repository root:
 python3 docs/architecture/inventory_check.py
 ```
 
-Expected output (these two lines, with the real counts; exit code 0):
+Expected output (these two lines, with the real counts; exit code 0; `<N>`
+stands for the current file count, the same number twice):
 
 ```
 cothinker@HEAD: <N> source files, <N> mapped, 0 unmapped, 0 stale, 0 unknown targets
@@ -32,15 +36,15 @@ OK
 
 "Source file" = every `*.py` in the scoped trees (`gateway stage shared stt
 graph modules blocks templates surfaces`) that is not under a `tests/`
-directory and is not `conftest.py`. `blocks/`, `templates/` and
-`surfaces/` do not exist yet in this repository and so contribute 0 files
-today; later waves of the target architecture create them and the
-inventory grows to cover them. When code moves, the count changes; a new
+directory and is not `conftest.py`. `blocks/` (41 block folders),
+`templates/` (4 templates, mostly data files) and `surfaces/` (the surface
+packages) are all part of that scope. When
+code moves, the count changes; a new
 module without a row prints `unmapped: <path>` and `FAIL` — this is what
 `tests/test_architecture_inventory.py` enforces in the test suite.
 
-`--table` prints the per-target file lists with line counts that the
-tables below are built from.
+`--table` prints the per-target file lists with line counts, for updating
+the tables below by hand.
 
 ## Blocks
 
@@ -50,12 +54,12 @@ tables below are built from.
 | topic change | Capture | `blocks/topics/detect.py` 571, `hysteresis.py` 95, `laya_worker.py` 138, `title.py` 202 — 1006 | Reflect | 1× |
 | decisions / tasks / open questions | Capture | `blocks/decisions_tasks_questions/{decide,decider,openrouter_jev,policy,policy_runner,questions}.py` — 2688 (`gateway/proposals.py` 68 stays in the session host) | Reflect | 1× |
 | capture bullets | Condense + write | `blocks/capture_bullets/__init__.py` 204, `parse.py` 111, `live_notes.py` 228, `mishear.py` 43, `pairing.py` 61, `echo.py` 138 | Reflect | 2× (InScribe Workshop) |
-| minutes document | Condense + write | `shared/minutes_format.py` 454, `blocks/minutes_document/__init__.py` 130, `blocks/minutes_document/minutes.py` 235 (the session host's `gateway/raw_transcript.py` writes the file) | Reflect | 1× |
-| write text | Condense + write | `blocks/write_text/__init__.py` 248, `blocks/write_text/long/*.py` 2030 (the long format: scene text and stage script from the confirmed cards, revision, shortening, acceptance per language, script notes, stage card, work lines, the length frame and its quarter-factor plan, the post pass and language pass, the frame phase's short-story draft), `blocks/write_text/tools.py` 103 (the two read-only editor tools `pick_questions`, `collect_answers`), `blocks/write_text/prologue/*.py` 5846 (the one-day prologue incl. the editor round, `prologue_editor.py`; the form check `prologue_check.py` it depends on is carried here until the dramaturgy-checks block takes it over) | core | 1× |
+| minutes document | Condense + write | `shared/minutes_format.py` 630, `blocks/minutes_document/__init__.py` 143, `blocks/minutes_document/minutes.py` 235 (the session host's `gateway/raw_transcript.py` writes the file) | Reflect | 1× |
+| write text | Condense + write | `blocks/write_text/__init__.py` 248, `blocks/write_text/long/*.py` 2030 (the long format: scene text and stage script from the confirmed cards, revision, shortening, acceptance per language, script notes, stage card, work lines, the length frame and its quarter-factor plan, the post pass and language pass, the frame phase's short-story draft), `blocks/write_text/tools.py` 103 (the two read-only editor tools `pick_questions` and `collect_answers`; the latter replaces the old profile-skill script `collect_answers.py`), `blocks/write_text/prologue/*.py` 5846 (the one-day prologue incl. the editor round, `prologue_editor.py`; the form check `prologue_check.py` it depends on is carried here until the dramaturgy-checks block takes it over) | core | 1× |
 | mirroring / coach question | Agent behaviour | `blocks/mirroring_coach/context.py` 130, `coach.py` 588 (the call lane in `gateway/call_lane.py` and scheduling in `lanes.py`/`agent_lane.py` belong to the Agent API) — 718 | Reflect | 1× |
 | knowledge link (vault) | Agent behaviour | `blocks/knowledge_link/__init__.py` 123, `blocks/knowledge_link/wiki.py` 408, `shared/wiki_names.py` 49 (`graph/*.py`, the vault-note library, is a core library: `core:session`) | Reflect | 1× |
-| status line | Show + share | `blocks/status_line/__init__.py` 143, `group.py` 57, `line.py` 24 — 224 | Reflect | 1× |
-| graph (session / results / terms) | Show + share | `blocks/graph/__init__.py` 192, `session_graph.py` 386, `results.py` 70 — 648 | Reflect | 1× |
+| status line | Show + share | `blocks/status_line/__init__.py` 147, `group.py` 57, `line.py` 24 — 228 | Reflect | 1× |
+| graph (session / results / terms) | Show + share | `blocks/graph/__init__.py` 196, `session_graph.py` 386, `results.py` 70 — 652 | Reflect | 1× |
 | speaking share (talk share + room talk time) | Show + share | `blocks/speaking_share/__init__.py` 86, `talk_share.py` 148, `room_talk_time.py` 108 — 342 | Reflect | 1× |
 | timer (planned items, drift, projected end) | Time | `blocks/timer/clock.py` 59, `blocks/timer/__init__.py` 164 — 223 | Reflect | 1× |
 | speaker queue | Show + share | `blocks/speaker_queue/__init__.py` 149, `queue.py` 82, `round.py` 56 — 287 | Reflect | 1× |
@@ -177,7 +181,7 @@ write_text | action,agent_reply,block_output,failed,phase | scene text; editor r
 | core — Module API | 213 | `shared/modules.py` 169, `modules/example_echo/module.py` 44 | core |
 | surface — stage | 5197 | `stage/stage.py` 2953, `gateway/stage_state.py` 1618, `gateway/stage_surface.py` 311, `shared/text.py` 54, `stage_image.py` 107, `gateway/stage_texts.py` 154 | core |
 | surface — guest view | 85 | `surfaces/guest_view/__init__.py` 13, `app.py` 72 | core |
-| retire | 1924 | STT engines dropped by decision 25: `stt_server/backends/infomaniak_whisper_backend.py` 475, `vosk_backend.py` 78, `whisper_streaming_backend.py` 303, `_vendored_whisper_streaming/` 980, `test_vosk.py` 88 | — |
+| retire | 1924 | STT engines the target drops (decision 25) but that are still tracked and still reachable from the engine registry `stt_server/backends/__init__.py` (`get_backend_class`, `BACKENDS`): `stt_server/backends/infomaniak_whisper_backend.py` 475, `vosk_backend.py` 78, `whisper_streaming_backend.py` 303, `_vendored_whisper_streaming/` 980, `test_vosk.py` 88 | — |
 
 ## Targets
 
