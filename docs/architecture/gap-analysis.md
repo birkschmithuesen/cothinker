@@ -1,4 +1,12 @@
-# Gap analysis — today's code vs. the target architecture
+# Gap analysis — snapshot at fe3351d4 (historical)
+
+> **Historical snapshot — not current.** This file was written at `fe3351d4`,
+> before the port. It describes trees (`workshop/`, `kg/`, `kg2/`, `knoepfe/`)
+> that are not in this repository, and its figures and `file:line` claims do
+> not describe today's code. For the per-claim verdicts see
+> [drift-audit-2026-12.judged.md](drift-audit-2026-12.judged.md): all 9
+> summary rows below are STALE or FALSE. The body is kept unchanged as a
+> record.
 
 Compares the code at `fe3351d4` with [target.md](target.md), one section per
 layer. Every number below was measured with the command shown next to it
