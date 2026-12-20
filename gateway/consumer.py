@@ -70,7 +70,8 @@ from shared.minutes_format import (DEFAULT_MODE, MODES, TAGS, Entry,  # noqa: E4
                           topic_line, with_marker)
 from shared.minutes_format import is_v2 as is_v2_text  # noqa: E402
 from shared.minutes_format import _ROH_LINE_RE  # noqa: E402
-from stage_state import PARKED, StageState, scrub  # noqa: E402
+from stage_state import (PARKED, TOO_MANY, TOO_SOON, StageState,  # noqa: E402
+                         scrub)
 from stage_state import (detect_agenda_command,  # noqa: E402
                          meeting_deadline, parse_agenda, planned_start)
 from stage_texts import status as render_status  # noqa: E402
@@ -589,7 +590,7 @@ gilt als nicht geliefert.
 Der Wert von `quote` wird maschinell im Transkript gesucht (Zeichen fuer
 Zeichen, nur Gross/Kleinschreibung und Zeilenumbrueche sind egal). Findet die
 Pruefung ihn nicht WOERTLICH, wird dein ganzer Vorschlag verworfen — die
-Buehne bleibt leer, und niemand sagt dir warum.
+Buehne bleibt leer. Du erfaehrst es im naechsten Lauf unter ABGELEHNT.
 
 Deshalb, ohne Ausnahme:
   • Nimm eine Zeichenkette, die GENAU SO im Abschnitt oben steht. Kopiere sie.
@@ -630,6 +631,10 @@ Neu gesprochen seit deiner letzten Runde:
 # thread block -- enough to see one or two earlier topics, small enough to
 # stay cheap (card's range: 3-5).
 THREAD_BULLETS = 4
+# Rejected proposals told back to the agent: how many per note, and how
+# many characters of the action kind / rejected quote are echoed.
+REJECTION_NOTE_MAX = 5
+REJECTION_ECHO_CHARS = 80
 
 
 def recent_verlauf(protocol_text: str, n: int = THREAD_BULLETS) -> list:
@@ -1547,8 +1552,13 @@ def build_prompt(protocol_path, block, state,
                  project_dir=None, first_turn: bool = True,
                  file_names=None, topic_criterion: bool = False,
                  thread: list | None = None,
-                 *, policy_ask_id: str = "") -> str:
+                 *, policy_ask_id: str = "",
+                 rejection_note: str = "") -> str:
     """The prompt for one run.
+
+    `rejection_note`: what the stage turned down since the last run
+    (`StageWriter.take_rejection_note()`), appended to the situation text
+    after the follow-up note. "" changes nothing.
 
     `topic_criterion` (C2 measure 1, default OFF): on the first turn only,
     splices TOPIC_CRITERION in right after the `topic` bullet's anchor
@@ -1603,7 +1613,8 @@ def build_prompt(protocol_path, block, state,
                 f"{body}")
         return DELTA_PROMPT.format(
             block=block.text,
-            situation=backlog_note + order_note + state.follow_up_note(),
+            situation=(backlog_note + order_note + state.follow_up_note()
+                   + rejection_note),
             open_state=open_state,
             thread=thread_block)
     template = AGENT_PROMPT
@@ -1628,7 +1639,8 @@ def build_prompt(protocol_path, block, state,
         # none of the background the agent is being pointed at.
         folder=Path(project_dir if project_dir is not None
                     else Path(protocol_path).parent),
-        situation=backlog_note + order_note + state.follow_up_note(),
+        situation=(backlog_note + order_note + state.follow_up_note()
+                   + rejection_note),
         open_state=open_state)
 
 
@@ -2292,6 +2304,11 @@ class StageWriter:
         # to the EFFECTIVE change, and a turn that changed nothing has no
         # such change to measure to. Read before and after a turn.
         self.applied = 0
+        # What the stage turned down in the ingests since the last prompt;
+        # `take_rejection_note()` hands it to the next run, once.
+        self._rejections: list[tuple[str, str, str]] = []
+        self._rejections_dropped = 0
+        self._rejections_lock = threading.Lock()
         # Three threads write the stage: the ticker (twice a second), the
         # SSE reader (on every utterance) and the agent thread (per turn).
         # They share ONE temporary file name, so two interleaved writes
@@ -2701,6 +2718,48 @@ class StageWriter:
             self.log("protocol step failed:", repr(e))
         return False
 
+    def _note_rejection(self, action, reason: str) -> None:
+        """Remember one rejected proposal for the next prompt: the reason,
+        the action kind and -- for a quote failure -- the quote itself, so
+        the agent sees what it got wrong. Bounded: count and length."""
+        kind = action.get("action") if isinstance(action, dict) else None
+        kind = scrub(str(kind))[:REJECTION_ECHO_CHARS] if kind else "?"
+        quote = ""
+        if (isinstance(action, dict) and reason in ("quote not spoken", "no quote")
+                and isinstance(action.get("quote"), str)):
+            quote = scrub(action["quote"])[:REJECTION_ECHO_CHARS]
+        with self._rejections_lock:
+            if len(self._rejections) >= REJECTION_NOTE_MAX:
+                self._rejections_dropped += 1
+                return
+            self._rejections.append((kind, reason, quote))
+
+    def take_rejection_note(self) -> str:
+        """The prompt supplement for proposals the stage turned down, or "".
+
+        Like `StageState.follow_up_note()` it rides on the NEXT run that is
+        due anyway, never an extra run. Unlike it, it is consumed: the list
+        is emptied here, so the note stands for exactly one turn. German in
+        the prompt's ASCII transliteration, like the rest of the prompt."""
+        with self._rejections_lock:
+            items, self._rejections = self._rejections, []
+            more, self._rejections_dropped = self._rejections_dropped, 0
+        if not items:
+            return ""
+        lines = ["", "⛔ ABGELEHNT — diese Vorschlaege der letzten Runde "
+                     "hat die Buehne nicht uebernommen:"]
+        for kind, reason, quote in items:
+            if reason in (TOO_SOON, TOO_MANY, PARKED):
+                lines.append(
+                    f"- {kind}: {reason} — die Bremse hat gewirkt, nicht "
+                    f"erneut senden.")
+            else:
+                echo = f' Zitat: "{quote}".' if quote else ""
+                lines.append(f"- {kind}: {reason}.{echo}")
+        if more:
+            lines.append(f"- und {more} weitere.")
+        return "\n".join(lines) + "\n"
+
     def _tag_entry(self, action: dict) -> None:
         """A `tag_entry` proposal. Handled before `StageState.apply()`,
         which knows only surface actions and would call it unknown."""
@@ -2717,6 +2776,7 @@ class StageWriter:
         if reason:
             self.log("proposal rejected:", reason, str(action)[:120])
             self.trace("proposal_rejected", reason=reason.replace(" ", "_"))
+            self._note_rejection(action, reason)
 
     @staticmethod
     def _counts_as_change(action: dict) -> int:
@@ -2818,6 +2878,7 @@ class StageWriter:
                     self.log("proposal rejected:", fehlend, str(action)[:120])
                     self.trace("proposal_rejected",
                                reason=fehlend.replace(" ", "_"))
+                    self._note_rejection(action, fehlend)
                     continue
             # Before the state's lock: `marker_for()` takes level 2's own.
             oid, mark = self._order(action)
@@ -2844,6 +2905,7 @@ class StageWriter:
                 # the space becomes an underscore because the trace takes
                 # tokens only ("no text" -> "no_text", see shared/events.py).
                 self.trace("proposal_rejected", reason=reason.replace(" ", "_"))
+                self._note_rejection(action, reason)
                 # A parked notice IS a change of the surface: a dimmed line
                 # appears and the entry goes off to the protocol. It is a
                 # rejection only from the agent's side, and counting it as
@@ -3875,7 +3937,8 @@ def main() -> int:
                 file_names=file_names,
                 # Level 2's own open question is Robo's to evaluate: the
                 # agent sees it marked as such, not as one to resolve.
-                policy_ask_id=orders["open_ask_id"])
+                policy_ask_id=orders["open_ask_id"],
+                rejection_note=writer.take_rejection_note())
             if a.dry_agent:
                 log("  [dry] prompt would be:",
                     prompt[:120].replace("\n", " "), "…")
