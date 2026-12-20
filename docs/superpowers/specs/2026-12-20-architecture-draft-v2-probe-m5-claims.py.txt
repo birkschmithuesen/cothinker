@@ -1,0 +1,151 @@
+#!/usr/bin/env python3
+"""M5 probe: drift-audit claim extraction, dry run (sizing only).
+
+Run from the repository root:
+    python3 docs/superpowers/specs/2026-12-20-architecture-draft-v2-probe-m5-claims.py.txt
+
+Sources (the drift audit's scope): AGENTS.md, README.md, docs/architecture.md,
+docs/architecture/*.md, docs/*-format.md, every tracked */README.md outside
+vendored code, and every ADR whose status line starts with "accepted".
+
+Per source it counts candidate claims by kind:
+  path     backticked or bare repo path that contains "/" or ends in a known suffix
+  module   dotted Python module (`a.b` / `a.b.c`) in backticks
+  command  a line inside a ```bash/```sh/```console fence, or `python3 ...` inline code
+  port     :NNNN or "port NNNN"
+  env      UPPER_SNAKE identifier with at least one "_" (env vars, constants)
+  block    blocks/<name> or a kebab id that a template.toml lists
+  symbol   backticked identifier followed by "()" or a CamelCase identifier in backticks
+A mechanical pre-check for `path` claims: does the path exist in the tracked
+tree (prefix match for directories)? The count of non-resolving paths is a
+lower bound for FALSE/STALE path claims, not a verdict. Never writes.
+"""
+from __future__ import annotations
+
+import re
+import subprocess
+import sys
+import tomllib
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], check=True,
+                           capture_output=True, text=True).stdout.strip())
+TRACKED = subprocess.run(["git", "-C", str(ROOT), "ls-files"], check=True,
+                         capture_output=True, text=True).stdout.splitlines()
+TRACKED_SET = set(TRACKED)
+DIRS = {"/".join(p.split("/")[:i]) for p in TRACKED for i in range(1, p.count("/") + 1)}
+SUFFIX = (".py", ".md", ".toml", ".json", ".jsonl", ".yaml", ".yml", ".html", ".js", ".css",
+          ".sh", ".txt", ".png", ".svg")
+TOPS = {p.split("/", 1)[0] for p in TRACKED if "/" in p}
+
+BLOCK_IDS: set[str] = set()
+for t in TRACKED:
+    if t.startswith("templates/") and t.endswith("/template.toml"):
+        for b in tomllib.loads((ROOT / t).read_text(encoding="utf-8")).get("blocks", []):
+            BLOCK_IDS.add(b["id"])
+            BLOCK_IDS.add(b.get("block", b["id"]))
+
+
+def sources() -> list[str]:
+    out = []
+    for p in TRACKED:
+        if p in ("AGENTS.md", "README.md", "docs/architecture.md"):
+            out.append(p)
+        elif re.fullmatch(r"docs/architecture/[^/]+\.md", p) or re.fullmatch(r"docs/[^/]+-format\.md", p):
+            out.append(p)
+        elif p.endswith("/README.md") and "/vendor/" not in p and not p.startswith(("docs/adr/", "docs/superpowers/")):
+            out.append(p)
+        elif re.fullmatch(r"docs/adr/\d{4}-.*\.md", p):
+            head = (ROOT / p).read_text(encoding="utf-8")[:600]
+            m = re.search(r"\*\*Status:\*\*\s*([^\n]+)", head)
+            if m and m.group(1).strip().lower().startswith("accepted"):
+                out.append(p)
+    return sorted(set(out))
+
+
+RX = {
+    "path": re.compile(r"(?<![\w./-])((?:[\w.-]+/)+[\w.*{}-]*|[\w-]+(?:%s))(?![\w/])" % "|".join(
+        re.escape(s) for s in SUFFIX)),
+    "module": re.compile(r"`([a-z_]\w*(?:\.[a-z_]\w*){1,3})`"),
+    "port": re.compile(r"(?::|\bport\s+)(\d{4,5})\b", re.I),
+    "env": re.compile(r"\b([A-Z][A-Z0-9]*_[A-Z0-9_]+)\b"),
+    "symbol": re.compile(r"`([A-Za-z_]\w*)\(\)`|`([A-Z][a-z]+[A-Z]\w*)`"),
+    "block": re.compile(r"\bblocks/([a-z_]+)|`([a-z]+(?:-[a-z]+)+)`"),
+}
+
+
+def path_resolves(p: str, base: str) -> bool:
+    """True if `p` exists from the repo root or relative to the source's directory."""
+    p = p.strip("`").rstrip(".,:;)")
+    if "*" in p or "{" in p or "<" in p:
+        return True  # patterns are human-judged, not pre-checked
+    p = p.removeprefix("./").rstrip("/")
+    cands = [p]
+    if base:
+        cands.append(str(Path(base, p)))
+        cands.append(str(Path(base, p).resolve().relative_to(ROOT))
+                     if Path(ROOT, base, p).resolve().is_relative_to(ROOT) else p)
+    return any(c in TRACKED_SET or c in DIRS for c in cands)
+
+
+def extract(text: str, base: str = "") -> tuple[Counter, int, int]:
+    c: Counter = Counter()
+    unresolved = checked = 0
+    fence = None
+    for line in text.splitlines():
+        m = re.match(r"^\s*```(\w*)", line)
+        if m:
+            fence = None if fence is not None else (m.group(1) or "plain")
+            continue
+        if fence in ("bash", "sh", "console", "shell"):
+            if line.strip() and not line.lstrip().startswith("#"):
+                c["command"] += 1
+            continue
+        c["command"] += len(re.findall(r"`python3? [^`]+`", line))
+        for kind, rx in RX.items():
+            for hit in rx.finditer(line):
+                val = next(g for g in hit.groups() if g)
+                if kind == "path":
+                    first = val.removeprefix("./").split("/", 1)[0]
+                    local = base and Path(ROOT, base, first).exists()
+                    if "/" in val and first not in TOPS and not val.startswith(".") and not local:
+                        continue  # prose like "and/or", URLs' tails
+                    checked += 1
+                    if not path_resolves(val, base):
+                        unresolved += 1
+                        UNRESOLVED.append(f"{base or '.'}: {val}")
+                if kind == "block" and "-" in val and val not in BLOCK_IDS:
+                    continue
+                c[kind] += 1
+    return c, checked, unresolved
+
+
+UNRESOLVED: list[str] = []
+KINDS = ["path", "module", "command", "port", "env", "block", "symbol"]
+total = Counter()
+tot_checked = tot_unres = 0
+rows = []
+for s in sources():
+    c, checked, unres = extract((ROOT / s).read_text(encoding="utf-8"), str(Path(s).parent).strip("."))
+    total.update(c)
+    tot_checked += checked
+    tot_unres += unres
+    rows.append((s, c, checked, unres))
+
+print(f"sources: {len(rows)}")
+print(f"candidate_claims_total: {sum(total.values())}")
+for k in KINDS:
+    print(f"  {k}: {total[k]}")
+print(f"path_claims_checked: {tot_checked}")
+print(f"path_claims_not_resolving: {tot_unres}")
+print(f"  of_which_contain_slash: {sum('/' in u.split(': ', 1)[1] for u in UNRESOLVED)}"
+      "  (bare names like `hysteresis.py` are usually short forms or runtime session files)")
+print()
+print("| source | " + " | ".join(KINDS) + " | sum | paths not resolving |")
+print("|---|" + "---:|" * (len(KINDS) + 2))
+for s, c, checked, unres in sorted(rows, key=lambda r: -sum(r[1].values())):
+    print(f"| {s} | " + " | ".join(str(c[k]) for k in KINDS) + f" | {sum(c.values())} | {unres} |")
+if "--unresolved" in sys.argv:
+    print()
+    print("\n".join(UNRESOLVED))

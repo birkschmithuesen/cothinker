@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+"""M4 probe: block folders vs. the inventory vs. manifests.
+
+Run from the repository root:
+    python3 docs/superpowers/specs/2026-12-20-architecture-draft-v2-probe-m4-blocks.py.txt
+
+Reads tracked files only (git ls-files); never writes. Stdlib only.
+Prints one `key: value` line per number, then the per-folder table.
+"""
+from __future__ import annotations
+
+import re
+import subprocess
+import tomllib
+from pathlib import Path
+
+ROOT = Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], check=True,
+                           capture_output=True, text=True).stdout.strip())
+
+
+def tracked(*paths: str) -> list[str]:
+    out = subprocess.run(["git", "-C", str(ROOT), "ls-files", "--", *paths],
+                         check=True, capture_output=True, text=True).stdout
+    return out.splitlines()
+
+
+files = tracked("blocks")
+folders = sorted({p.split("/")[1] for p in files
+                  if p.count("/") >= 2 and not p.split("/")[1].startswith("__")})
+has = lambda folder, name: f"blocks/{folder}/{name}" in files  # noqa: E731
+has_tests = lambda folder: any(p.startswith(f"blocks/{folder}/tests/") for p in files)  # noqa: E731
+
+inv = (ROOT / "docs/architecture/blocks-inventory.md").read_text(encoding="utf-8")
+targets_block = re.search(r"```targets\n(.*?)```", inv, re.S).group(1)
+block_targets = sorted(l.split()[0] for l in targets_block.splitlines()
+                       if l.startswith("block:"))
+table = inv.split("## Blocks", 1)[1].split("## STT module", 1)[0]
+table_rows = [l for l in table.splitlines() if l.startswith("| ") and not l.startswith("| Block")]
+row_names = [l.split("|")[1].strip() for l in table_rows]
+dup_rows = sorted({n for n in row_names if row_names.count(n) > 1})
+
+inv_rows = re.search(r"```inventory cothinker\n(.*?)```", inv, re.S).group(1)
+mapped_block_folders = sorted({l.split()[0].split("/")[1] for l in inv_rows.splitlines()
+                               if l.startswith("blocks/") and l.count("/") >= 2})
+
+templates = {}
+for t in tracked("templates"):
+    if t.endswith("/template.toml"):
+        data = tomllib.loads((ROOT / t).read_text(encoding="utf-8"))
+        templates[t.split("/")[1]] = [b.get("block", b["id"]) for b in data.get("blocks", [])]
+used = sorted({b.replace("-", "_") for ids in templates.values() for b in ids})
+
+print(f"block_folders: {len(folders)}")
+print(f"with_README.md: {sum(has(f, 'README.md') for f in folders)}")
+print(f"with_PROVENANCE.toml: {sum(has(f, 'PROVENANCE.toml') for f in folders)}")
+print(f"with_tests_dir: {sum(has_tests(f) for f in folders)}")
+print(f"inventory_block_targets: {len(block_targets)}")
+print(f"inventory_blocks_table_rows: {len(table_rows)}")
+print(f"inventory_blocks_table_duplicate_names: {dup_rows}")
+print(f"folders_with_file_rows_in_inventory: {len(mapped_block_folders)}")
+print(f"folders_without_file_rows: {sorted(set(folders) - set(mapped_block_folders))}")
+print(f"block_target_ids_without_folder: "
+      f"{sorted(t for t in block_targets if t.split(':')[1].replace('-', '_') not in folders)}")
+print(f"folders_without_block_target: "
+      f"{sorted(f for f in folders if 'block:' + f.replace('_', '-') not in block_targets)}")
+for name, ids in sorted(templates.items()):
+    print(f"template_{name}_blocks: {len(ids)}")
+print(f"folders_used_by_no_template: {sorted(set(folders) - set(used))}")
+print()
+print("folder | README | PROVENANCE | tests | templates")
+for f in folders:
+    tpls = ",".join(n for n, ids in sorted(templates.items())
+                    if f in {b.replace('-', '_') for b in ids}) or "-"
+    print(f"{f} | {int(has(f, 'README.md'))} | {int(has(f, 'PROVENANCE.toml'))} | "
+          f"{int(has_tests(f))} | {tpls}")
