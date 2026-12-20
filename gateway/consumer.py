@@ -844,6 +844,10 @@ def session_paths(folder: Path, day: str, title: str | None,
                 "decisions": folder / f"decisions-{day}.jsonl",
                 "thought_end": folder / SESSION_FILES["thought_end"],
                 "agenda": folder / SESSION_FILES["agenda"],
+                # A failed run's carried text: dated like the protocol, as the
+                # project folder outlives the day and a wake order carried
+                # over from yesterday must not start today's meeting.
+                "carry": folder / f"agent_carry-{day}.json",
                 "flat": True}
     # Which of the known names does this project already use? The stage
     # reads all of them, so the consumer must not blindly create the
@@ -878,6 +882,7 @@ def session_paths(folder: Path, day: str, title: str | None,
             "decisions": ordner / f"decisions-{day}.jsonl",
             "thought_end": ordner / SESSION_FILES["thought_end"],
             "agenda": ordner / SESSION_FILES["agenda"],
+            "carry": ordner / "agent_carry.json",
             "flat": False}
 
 
@@ -1833,10 +1838,12 @@ class RunQueue:
 
     def __init__(self, run: Callable[[Block], bool],
                  max_chars: int = MAX_BATCH_CHARS,
-                 carry_max: int = MAX_CARRY_CHARS) -> None:
+                 carry_max: int = MAX_CARRY_CHARS,
+                 carry_path: Path | None = None) -> None:
         self.run = run
         self.max_chars = max_chars
         self.carry_max = carry_max
+        self.carry_path = Path(carry_path) if carry_path is not None else None
         self._calls: deque = deque()
         self._normal: deque = deque()
         self._cond = threading.Condition()
@@ -1846,6 +1853,37 @@ class RunQueue:
         self.counted = 0
         self.failed = 0
         self.batched = 0
+        self._load_carry()
+
+    # -------------------------------------------------------------- carry file
+    def _load_carry(self) -> None:
+        """Pick up what a previous process left unprocessed. Never raises."""
+        if self.carry_path is None or not self.carry_path.is_file():
+            return
+        try:
+            data = json.loads(self.carry_path.read_text(encoding="utf-8"))
+            sentences = [s for s in data["sentences"] if isinstance(s, str)]
+        except Exception as e:            # noqa: BLE001 -- a bad file is no reason to stop
+            log("carry file unreadable, ignored:", repr(e))
+            return
+        self._carry = self._trim(sentences)
+        self._carry_wake = bool(data.get("wake"))
+        if self._carry:
+            log(f"  {len(self.carry_text())} chars carried over from the last start")
+
+    def _save_carry(self) -> None:
+        """Mirror the in-memory carry to disk; empty carry removes the file."""
+        if self.carry_path is None:
+            return
+        try:
+            if self._carry:
+                atomic_write_text(self.carry_path, json.dumps(
+                    {"sentences": self._carry, "wake": self._carry_wake},
+                    ensure_ascii=False))
+            else:
+                self.carry_path.unlink(missing_ok=True)
+        except Exception as e:            # noqa: BLE001 -- never cost the turn
+            log("carry file not written:", repr(e))
 
     # -------------------------------------------------------------- queue
     def enqueue(self, b: Block) -> int:
@@ -1925,6 +1963,8 @@ class RunQueue:
             self.failed += 1
             self._carry = self._trim(b.sentences)
             self._carry_wake = b.wake_word
+        self._save_carry()
+        if not erfolg:
             log(f"  not processed — {len(self.carry_text())} chars carry "
                 f"into the next run")
         return erfolg
@@ -4106,7 +4146,8 @@ def main() -> int:
     if lanes is not None:
         wire_screens(session_blocks, lanes)     # issue #314; no-op without the block
 
-    queue = RunQueue(run=run_turn, max_chars=a.max_batch)
+    queue = RunQueue(run=run_turn, max_chars=a.max_batch,
+                     carry_path=orte["carry"])
     if lanes is not None and decisions is not None and decisions.policy_on:
         # ADR 0026: under --lanes level 2's orders get their own turns on
         # the serial worker -- enqueued by the decider result hook, only

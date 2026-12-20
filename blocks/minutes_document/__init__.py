@@ -16,7 +16,9 @@ Input, `block_output` payload keys (other keys are ignored):
   before it.
 - `entry {"tag", "text", "stamp", "names"}`
 - `bullet {"text", "stamp"}` and `condensed {"text", "stamp"}`: filed as a
-  `notiz` entry. Nothing produces these two yet.
+  `notiz` entry. A `condensed` with empty text and `not_condensed` set (the
+  condense block gave up on a topic) is filed as a "not condensed" line
+  naming `title`, in the session language.
 - `topic {"title", "stamp"}`
 
 Write events (`entry`, `bullet`, `condensed`, `topic`) must be dispatched
@@ -55,6 +57,20 @@ ARTEFACT_NAME = "protokoll.md"
 
 BLOCK_ID = "minutes-document"
 
+# The line a reader of the protocol finds for a topic the condense block gave
+# up on (empty text, `not_condensed` set). Wording lives here, per session
+# language; unknown languages fall back to English.
+_NOT_CONDENSED = {
+    "de": "Nicht verdichtet: Thema „{title}“ – keine Zusammenfassung vorhanden.",
+    "en": "Not condensed: topic “{title}” – no summary available.",
+}
+
+
+def not_condensed_line(language: str, title: object) -> str:
+    template = _NOT_CONDENSED.get(str(language or "en")[:2].lower(), _NOT_CONDENSED["en"])
+    return template.format(title=str(title or "").strip() or "?")
+
+
 _CHANGED = CoreEvent("block_output",
                      {"minutes_changed": {"name": ARTEFACT_NAME}})
 
@@ -66,6 +82,9 @@ class MinutesDocumentBlock:
     def __init__(self) -> None:
         self._ctx: Optional[BlockContext] = None
         self._doc: Optional[MinutesDocument] = None
+        # topic id -> title from `topic` events, so a not-condensed report
+        # that carries only the id can still name the topic.
+        self._titles: dict[str, str] = {}
 
     def start(self, ctx: BlockContext, config: Mapping[str, object]) -> None:
         self._ctx = ctx
@@ -95,9 +114,17 @@ class MinutesDocumentBlock:
                                 stamp=e.get("stamp"), names=e.get("names"))
         elif "bullet" in p or "condensed" in p:
             e = p.get("bullet") or p.get("condensed") or {}
-            res = doc.add_entry("notiz", e.get("text"), stamp=e.get("stamp"))
+            text = e.get("text")
+            if not str(text or "").strip() and e.get("not_condensed"):
+                # A topic the condense block gave up on: say so in the protocol.
+                language = self._ctx.language if self._ctx is not None else "en"
+                title = e.get("title") or self._titles.get(str(e.get("topic_id")))
+                text = not_condensed_line(language, title)
+            res = doc.add_entry("notiz", text, stamp=e.get("stamp"))
         else:
             e = p["topic"] or {}
+            if e.get("id") is not None and e.get("title"):
+                self._titles[str(e["id"])] = str(e["title"])
             res = EntryResult(doc.open_topic(e.get("title"), e.get("stamp")))
         out = [_CHANGED] if res.reason == "" else []
         return out + [_result_event(res)]
