@@ -352,6 +352,7 @@ ADR 0038, and the maintainer decides in the ADR review.
 | Term today | Canonical | Sense | Occurs (M3, total; top dirs) | Status |
 |---|---|---|---|---|
 | block, `blocks/`, `Block*` | **plugin**, `plugins/`, `Plugin*` | working unit | word 8123 (blocks 2647, tests 1886, docs 744+153+912); identifiers 2430; path 1170 | **decided** (Block → Plugin) |
+| plugin (parity harness: `tools/parity/plugins.py`, `--plugin`, `PARITY_PLUGIN_PATH`) | **target directory** (`--targets`, `PARITY_TARGETS_PATH`; old flag/env kept as aliases) | where the parity runner finds original targets | 135 total, of which tools 16 + tests 19; docs/superpowers 96 is plan history | proposed. Must be freed before "plugin" becomes canonical, otherwise the word collides. |
 | block (`Block`, `BlockBuilder`, `block_done`, "cuts speech into blocks") | **segment** | transcript piece | inside the 8123 above; `gateway/segmenter.py:75,95`, `consumer.py:4060` | proposed |
 | block host, `BlockHost` | **kernel**, `Kernel` | the router | 143 (tests 75, blocks 23, gateway 20) | proposed |
 | event bus (meeting path) | kernel (routing) | — | 205, of which 194 in `stt/` (STT-internal, unchanged) | proposed: deprecated outside `stt/` |

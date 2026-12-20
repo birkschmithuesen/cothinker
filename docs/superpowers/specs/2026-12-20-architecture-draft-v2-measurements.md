@@ -214,6 +214,13 @@ matter for the rename:
 - **"glossary" already exists in the code**, as the correction stage's name
   list (`gateway/correction.py:141` `build_glossary`, 17 hits in `gateway/`).
   That is neither the meeting glossary nor the development glossary.
+- **"plugin" is already taken** by the parity harness:
+  `tools/parity/plugins.py` ("the original targets live in a plugin
+  directory"), `--plugin`, `PARITY_PLUGIN_PATH`. That accounts for the 16
+  `tools` and 19 `tests` hits; the 96 in `docs/superpowers` are plan
+  history. Command: `grep -rln -i -w -E "plugins?" tools tests --include=*.py`.
+  Output: 5 files, all of the parity harness (`tools/parity/{__main__,accept,plugins}.py`,
+  `tests/test_parity_plugins.py`, `tests/test_parity_check_steps.py`).
 - "event bus": 194 of 205 hits are inside `stt/`, the STT server's internal
   dispatcher. The meeting path has no event bus. It has the synchronous
   `BlockHost.dispatch` (`shared/blocks.py:171-202`).
