@@ -23,6 +23,25 @@ reference.
 | block | A working unit that a template lists, for example the one that condenses a topic. | — | `shared/blocks.py::Block` | Block |
 | module | A packaging unit that adds tools and phases to an instance. | — | `shared/modules.py::Module` | Module |
 | contract | The agreed interface between a surface and the core, for external designers; say "surface contract". | — | `surfaces/contract/models.py` | Contract |
+| control panel | The operator console panel for starting, stopping and switching a project. | — | `surfaces/operator_console/texts.js` | Control, Project, Title |
+| services | The background services of a session and whether each one is running. | — | `surfaces/operator_console/texts.js` | Services |
+| participants | The people currently in the meeting. | — | `surfaces/operator_console/texts.js` | Participants |
+| speech recognition | The component that turns the room's speech into text. | STT | `surfaces/operator_console/texts.js` | Speech recognition |
+| session | One run of a meeting, from start to stop, with its agenda and its saved results. | — | `surfaces/operator_console/texts.js` | Session |
+| last Robo call | The most recent time the room called the agent, and whether it answered. | — | `surfaces/operator_console/texts.js` | Last Robo call |
+| Robo | The name of the agent that answers the room. | — | `surfaces/operator_console/texts.js` | Robo |
+| errors | Problems a session reports, shown with a level of info, warning or error. | — | `surfaces/operator_console/texts.js` | Errors |
+| disk | The free disk space and how long recording will last on it. | — | `surfaces/operator_console/texts.js` | Disk |
+| updates | The state of the installed software and available updates. | — | `surfaces/operator_console/texts.js` | Updates |
+| configuration | The settings an instance runs with, and whether each is complete. | — | `surfaces/operator_console/texts.js` | Configuration |
+| meeting chat | The chat thread in which participants type tasks for the agent. | — | `surfaces/operator_console/texts.js` | Meeting chat, Chat |
+| CoThinker | The name of the product. | — | `surfaces/operator_console/texts.js` | CoThinker, Operator |
+| speaker queue | The list of people who asked for the floor. | — | `stage/stage.py::PARTICIPATE_HTML` | Wortmeldung, Fertig |
+| agenda step | Moving the stage to the previous or next agenda item. | — | `stage/stage.py::PARTICIPATE_HTML` | Vorheriger Punkt, Nächster Punkt, ◀ Punkt, Punkt ▶ |
+| share link | A link that lets someone else open the stage. | — | `stage/stage.py::PARTICIPATE_HTML` | Link teilen, Schließen |
+| join | Entering your name to take part in the meeting from your own device. | — | `stage/stage.py::PARTICIPATE_HTML` | Wie heißt du?, Los, Später |
+| session graph | The picture of how the topics of a session connect, shown as a graph or as a Kanban board. | — | `stage/stage.py::graph_page` | Graph, Kanban |
+| listen toggle | The button that turns the stage's listening on and off. | — | `stage/stage.py::PARTICIPATE_HTML` | ⚪ |
 | consumer | Developer term; you will not see it. The process that runs a session. | — | `gateway/consumer.py` | — |
 
 ## Terms for developers

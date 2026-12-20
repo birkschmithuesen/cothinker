@@ -79,6 +79,8 @@ in [`docs/architecture.md`](docs/architecture.md).
 
 ## Quickstart
 
+New to the words on screen? See the [glossary](docs/glossary.md).
+
 With only Docker installed:
 
 ```bash
