@@ -73,7 +73,7 @@ findings = [
 
 ["group-b".piece]
 title = "Early market"
-frame = { place = "a market square", time = "morning" }
+frame = { setting = "a market square, morning", place = "a market square", time = "morning" }
 cast = [{ id = "c1", name = "Cleo" }]
 scenes = [
   { order = 1, phase = "opening", title = "Stalls", has_gap = true },
