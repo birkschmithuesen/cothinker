@@ -481,14 +481,26 @@ def test_route_skips_topic_block_when_no_topic_but_keeps_other_signals():
     assert guarded, "the other signals on the block must survive"
 
 
-def test_route_no_topic_also_drops_the_asked_topic():
+def test_route_no_topic_also_drops_the_asked_topic(monkeypatch):
+    import copy
     from blocks.decisions_tasks_questions import policy as pol
-    # 0.5 is below the act line; it is asked about where the mode asks
-    for mode in pol.POLICY:
+    # The real table never asks about a new topic, so give it an ask zone
+    # (act at 0.7, ask from 0.4) in every mode; 0.5 then lands in that zone.
+    table = copy.deepcopy(pol.POLICY)
+    for mode in table:
+        table[mode]["neues_thema"] = (0.7, 0.4)
+    monkeypatch.setattr(pol, "POLICY", table)
+
+    def asked_topics(out):
+        return [a for a in out if a.kind == "ask"
+                and getattr(a.about, "kind", None) == "topic_block"]
+
+    for mode in table:
         answers = ans(neues_thema=0.5)
-        out = pol.route(answers, mode, pol.PolicyState(), no_topic=True)
-        assert all(getattr(a.about, "kind", a.kind) != "topic_block"
-                   for a in out)
+        # positive control: without the guard the topic is asked about
+        assert asked_topics(pol.route(answers, mode, pol.PolicyState()))
+        guarded = pol.route(answers, mode, pol.PolicyState(), no_topic=True)
+        assert not asked_topics(guarded)
 
 
 def test_a_wake_block_is_no_topic_order_under_the_policy(tmp_path):
