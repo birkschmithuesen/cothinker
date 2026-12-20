@@ -35,6 +35,9 @@ def main() -> int:
         page = browser.new_page(viewport={"width": 1500, "height": 900})
         page.goto(html.as_uri())
         page.screenshot(path=str(png), full_page=True)
+        inv = HERE / "blocks-inventory.html"  # no hash record: a test pins its text, not its pixels
+        page.goto(inv.as_uri())
+        page.screenshot(path=str(inv.with_suffix(".png")), full_page=True)
         browser.close()
     record = {"html_sha256": "sha256:" + sha256(html), "png_sha256": "sha256:" + sha256(png)}  # prefix: bare hex trips detect-secrets
     (HERE / f"{NAME}.render.json").write_text(json.dumps(record, indent=2) + "\n")
