@@ -187,3 +187,10 @@ def test_every_state_leaves_no_unresolved_placeholder(name):
 
 def test_one_formulation_per_state_no_duplicates():
     assert len(set(STATES.values())) == len(STATES)
+
+
+def test_paused_says_nothing_is_being_written():
+    out = status("paused")
+    assert out["state"] == "paused"
+    assert "pausiert" in out["text"]
+    assert out["ticking"] is False

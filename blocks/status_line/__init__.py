@@ -63,6 +63,7 @@ class StatusLineBlock:
         self._queue_backlog = 0
         self._turn_running = False
         self._run_failed = False
+        self._paused = False
         self._last_emitted: tuple | None = None
         self._phase: str | None = None
         self._piece_rev = None
@@ -121,7 +122,12 @@ class StatusLineBlock:
         if "run_failed" in components:
             self._run_failed = components["run_failed"]
 
+        if "paused" in components:
+            self._paused = bool(components["paused"])
+
         states = ["listening"]
+        if self._paused:
+            states.append("paused")
         if self._queue_backlog > 1:
             states.append("backlog")
         if self._turn_running:

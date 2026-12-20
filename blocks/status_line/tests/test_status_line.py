@@ -49,7 +49,7 @@ def test_an_unknown_state_is_ignored():
 
 
 def test_precedence_matches_pick_order():
-    assert PRECEDENCE == ("failed", "working", "backlog", "listening")
+    assert PRECEDENCE == ("paused", "failed", "working", "backlog", "listening")
 
 
 # -- new: the Block wrapping pick() -----------------------------------------
@@ -151,3 +151,23 @@ def test_the_emitted_payload_never_carries_a_clock_value(tmp_path):
     assert set(emitted[-1].payload) == {"state", "detail"}
     assert "at" not in emitted[-1].payload
     assert "at" not in emitted[-1].payload["detail"]
+
+
+def test_paused_beats_everything():
+    assert pick(["listening", "backlog", "working", "failed", "paused"]) == "paused"
+
+
+def test_a_paused_session_emits_paused(tmp_path):
+    block, emitted = make_block(tmp_path)
+    dispatch_tick(block, {"queue_backlog": 0, "paused": True})
+    assert emitted[-1].id == "status:line"
+    assert emitted[-1].payload["state"] == "paused"
+
+
+def test_paused_is_sticky_until_a_tick_reports_resumed(tmp_path):
+    block, emitted = make_block(tmp_path)
+    dispatch_tick(block, {"paused": True})
+    dispatch_tick(block, {"queue_backlog": 0, "open_block_chars": 0})
+    assert emitted[-1].payload["state"] == "paused"
+    dispatch_tick(block, {"paused": False})
+    assert emitted[-1].payload["state"] == "listening"

@@ -61,6 +61,7 @@ STATES = {
                "lieber grob und aktuell",
     "failed": "💤 letzter Lauf verschluckt — Abschnitt kommt beim nächsten Mal "
               "wieder mit",
+    "paused": "⏸️ pausiert — es wird nichts mitgeschrieben",
 }
 
 
