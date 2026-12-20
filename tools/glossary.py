@@ -79,6 +79,33 @@ def parse(text: str) -> list[Entry]:
     return entries
 
 
+def structure_errors(text: str) -> list[str]:
+    """Report what `parse` skips: malformed term rows and missing sections."""
+    errors: list[str] = []
+    seen: set[str] = set()
+    section = None
+    for line in text.splitlines():
+        if line.startswith("## "):
+            heading = line[3:].strip()
+            section = next((s for prefix, s in SECTIONS
+                            if heading.startswith(prefix)), None)
+            if section:
+                seen.add(section)
+            continue
+        if section is None or not line.startswith("|"):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if cells[0] == "Term" or set(cells[0]) <= set("-: "):
+            continue
+        if len(cells) != 5:
+            errors.append(f"{GLOSSARY}: row '{cells[0]}' has {len(cells)} "
+                          "cells, expected 5")
+    for prefix, name in SECTIONS:
+        if name not in seen:
+            errors.append(f"{GLOSSARY}: no '{prefix}' section")
+    return errors
+
+
 def render_plugins(manifests: list[Manifest]) -> str:
     rows = ["| Plugin | Description | Folder | Audience |", "|---|---|---|---|"]
     for m in sorted(manifests, key=lambda m: (m.title, m.folder)):
@@ -161,6 +188,7 @@ def check(root: Path) -> list[str]:
     if not path.is_file():
         return errors + [f"{GLOSSARY}: missing"]
     text = path.read_text(encoding="utf-8")
+    errors += structure_errors(text)
     errors += code_ref_errors(parse(text), root)
     try:
         if regenerate(text, load_all(root)) != text:
