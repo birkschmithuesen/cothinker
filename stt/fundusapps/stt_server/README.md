@@ -1,31 +1,39 @@
 # STT Server
 
-Speech-to-text server with two pluggable backends — Vosk and faster-whisper —
-plus an operator display and the existing botland callback contract.
+Speech-to-text server with pluggable backends, plus an operator display and the
+existing botland callback contract.
 
 ## Backends
 
-- **Vosk** (default): low-latency, streaming partials, modest accuracy on German.
-  Runs on Linux and Windows.
-- **Whisper** (`large-v3-turbo` via `faster-whisper`): segment-based, high
-  accuracy on German, requires CUDA. Targets the Windows host with the RTX 3080.
+The backend is a required subcommand (there is no default):
 
-Switching is a CLI flag — see `scripts/run_stt.ps1` (`-Whisper`) and
-`scripts/run_stt.sh` (`--whisper`).
+- `vosk`: low-latency, streaming partials, modest accuracy on German.
+  Runs on Linux and Windows.
+- `whisper` (`large-v3-turbo` via `faster-whisper`): segment-based, high
+  accuracy on German, requires CUDA. Targets the Windows host with the RTX 3080.
+- `whisper-streaming`: streaming faster-whisper with LocalAgreement-2 partials.
+- `elevenlabs-scribe`: ElevenLabs Scribe.
+- `infomaniak-whisper`: Whisper through the Infomaniak API.
+- `speechmatics-rt`: Speechmatics real-time, with a custom vocabulary (below).
+
+Start it from `stt/` with `python -m fundusapps.stt_server <backend> [flags]`,
+e.g. `python -m fundusapps.stt_server whisper`.
 
 ## Quick start (Windows, Whisper)
 
 ```powershell
 .\venv\Scripts\Activate.ps1
-pip install -r requirements/requirements.txt
+pip install -r requirements-vserver.txt
 # If CUDA libs aren't auto-installed:
 pip install nvidia-cublas-cu12 nvidia-cudnn-cu12
 
 # One-time model download (~3 GB):
 python -c "from faster_whisper import WhisperModel; WhisperModel('large-v3-turbo', device='cuda', compute_type='float16')"
 
-.\scripts\run_stt.ps1 -Whisper
+python -m fundusapps.stt_server whisper
 ```
+
+Run these from the `stt/` folder.
 
 Operator UI: `http://localhost:5051/operator` (or `http://<lan-ip>:5051/operator`).
 
