@@ -156,8 +156,8 @@ class SttConfig:
     language: str = "de"
     speakers: tuple[Mapping[str, object], ...] | None = None
     max_speakers: int | None = None
-    max_delay_s: float = 1.0
-    eou_silence_s: float = 0.5
+    max_delay_s: float = 2.0
+    eou_silence_s: float = 1.0
     prefer_current_speaker: bool = False
     additional_vocab: tuple[Mapping[str, object], ...] | None = None
     engine_url: str | None = None
@@ -260,6 +260,8 @@ def open_stt(cfg: SttConfig, *, engine_factory: Callable | None = None) -> SttSo
     if cfg.transport == "inprocess":
         if cfg.engine != "speechmatics-eu":
             raise ValueError(f"engine {cfg.engine!r} is not available in-process")
+        from shared.speechmatics import check_eou_below_max_delay
+        check_eou_below_max_delay(cfg.max_delay_s, cfg.eou_silence_s)
         if engine_factory is None:
             if not cfg.api_key:
                 raise ValueError("an in-process STT session needs an api_key")

@@ -424,3 +424,53 @@ def test_stream_events_stops_after_close():
             return [ev async for ev in stream.events()]
 
     assert asyncio.run(scenario()) == []
+
+
+# ================================== end-of-utterance default and refusal (#192)
+def test_eou_default_is_one_second_and_below_max_delay():
+    params = inspect.signature(sm.SpeechmaticsStream.__init__).parameters
+    assert params["eou_silence_s"].default == 1.0
+    assert params["max_delay_s"].default == 2.0
+    assert params["eou_silence_s"].default < params["max_delay_s"].default
+
+
+def test_check_eou_accepts_eou_below_max_delay():
+    sm.check_eou_below_max_delay(2.0, 1.0)
+
+
+@pytest.mark.parametrize("max_delay, eou", [(2.0, 2.0), (1.0, 1.5), (0.7, 0.7)])
+def test_check_eou_refuses_eou_at_or_above_max_delay(max_delay, eou):
+    with pytest.raises(ValueError, match="end-of-utterance"):
+        sm.check_eou_below_max_delay(max_delay, eou)
+
+
+def test_stream_refuses_eou_equal_to_max_delay():
+    with pytest.raises(ValueError, match="end-of-utterance"):
+        sm.SpeechmaticsStream("key", "de", None, max_delay_s=2.0, eou_silence_s=2.0)
+
+
+def test_sm_config_refuses_eou_equal_to_max_delay():
+    with pytest.raises(ValueError, match="end-of-utterance"):
+        sm.sm_config(None, False, "de", 1.0, 1.0)
+
+
+def test_stream_logs_each_end_of_utterance_at_debug(caplog):
+    pytest.importorskip("websockets")
+    import logging
+    from fake_speechmatics import FakeSpeechmaticsServer
+
+    script = [
+        {"message": "EndOfUtterance", "metadata": {"start_time": 0.0, "end_time": 1.0}},
+        {"message": "EndOfTranscript"},
+    ]
+
+    async def scenario():
+        async with FakeSpeechmaticsServer(script=script) as srv:
+            stream = sm.SpeechmaticsStream("key", "de", None, url=srv.url)
+            await stream.start()
+            return [ev async for ev in stream.events()]
+
+    with caplog.at_level(logging.DEBUG, logger=sm.__name__):
+        asyncio.run(scenario())
+    lines = [r.getMessage() for r in caplog.records if "EndOfUtterance" in r.getMessage()]
+    assert len(lines) == 1 and "end_time=1.0" in lines[0]
