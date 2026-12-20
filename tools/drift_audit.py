@@ -466,6 +466,13 @@ def _cell(s: str, limit: int = 160) -> str:
     return s if len(s) <= limit else s[: limit - 1] + "…"
 
 
+TRUE_RULES = (
+    ("short form; tracked file of that name", "basename match anywhere in the tree"),
+    ("name appears in the code", "name found as text in tracked code"),
+    ("short form in a table row", "table-row short form"),
+)
+
+
 def report(claims: list[Claim], judged_md: str) -> str:
     mech = summary_line(claims)
     jr = judged_rows(judged_md)
@@ -499,6 +506,18 @@ def report(claims: list[Claim], judged_md: str) -> str:
         if k in by_kind:
             n = by_kind[k]
             lines.append(f"| {k} | {n['TRUE']} | {n['FALSE']} | {n['STALE']} | {n['UNVERIFIABLE']} |")
+    lines += ["", "## Mechanical TRUE path rows by matching rule", "",
+              "A TRUE path row rests on one of four rules. The last three are lenient: they accept "
+              "a name without proving that the doc points at that very file.", "",
+              "| rule | rows |", "|---|---:|"]
+    rule_n: Counter = Counter()
+    for c in claims:
+        if c.verdict == "TRUE" and c.kind == "path":
+            rule_n[next((name for prefix, name in TRUE_RULES if c.evidence.startswith(prefix)),
+                        "exact or relative path")] += 1
+    for name in ("exact or relative path", "basename match anywhere in the tree",
+                 "name found as text in tracked code", "table-row short form"):
+        lines.append(f"| {name} | {rule_n[name]} |")
     for verdict in ("FALSE", "STALE", "TRUE", "UNVERIFIABLE"):
         sel = [c for c in claims if c.verdict == verdict]
         lines += ["", f"## Mechanical claims: {verdict} ({len(sel)})", ""]

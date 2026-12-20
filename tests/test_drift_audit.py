@@ -131,3 +131,16 @@ def test_verify_of_zero_claims_is_an_error(tmp_path, capsys):
     empty.write_text("", encoding="utf-8")
     assert da.main(["--root", str(root), "verify", str(empty)]) != 0
     assert "no claims" in capsys.readouterr().err
+
+
+def test_report_counts_true_rows_by_lenient_rule():
+    mk = lambda i, ev: da.Claim(f"c{i}", "README.md", i, "path", "t", "v", "TRUE", ev)
+    claims = [mk(1, "tracked: a/b.py"),
+              mk(2, "short form; tracked file of that name: a/b.py (+1)"),
+              mk(3, "name appears in the code (runtime file or constant)"),
+              mk(4, "short form in a table row; the only tracked match is a/b.py")]
+    text = da.report(claims, "| x | y | z | TRUE |\n")
+    assert "| basename match anywhere in the tree | 1 |" in text
+    assert "| name found as text in tracked code | 1 |" in text
+    assert "| table-row short form | 1 |" in text
+    assert "| exact or relative path | 1 |" in text
