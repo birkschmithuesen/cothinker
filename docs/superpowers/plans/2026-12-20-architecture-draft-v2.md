@@ -84,6 +84,7 @@ Every work package (WP) is one GitHub issue and one pull request.
 | G2 Glossary + generator + check (b) | yes | G1 | M | `docs/glossary.md`, `tools/glossary.py` |
 | G3 Vocabulary lint (c), warn-only | yes | G2 | S | `.github/workflows/tests.yml`, `.vale.ini` |
 | G4 UI terms + README link (closes #365) | yes | G2 | S | `README.md`, `docs/glossary.md` |
+| D1 "How a meeting is processed" page (#366) | yes | G3, W1, W2 | S | `README.md`, `docs/how-it-works.md` |
 | S1 Characterization: fan-out and model requests | yes | — | M | `tests/consumer_harness.py` |
 | S2 Characterization: stage state and writer guard | yes | — | M | `tests/` only |
 | S3 Block → plugin slot table | yes | G1 | S | `docs/architecture/blocks-inventory.md`, `docs/architecture/inventory_check.py` |
@@ -1201,6 +1202,40 @@ git commit -s -m "docs: every stage and operator console term is in the glossary
 
 ---
 
+## WP D1: "How a meeting is processed" page (#366, non-terminology part)
+
+**Before ADR:** yes · **Depends on:** G3 (lint, implies G1/G2), W1 (drift-audit tool), W2 (the graphic of question 4) · **Size:** S · **Hot spots:** `README.md`, `docs/how-it-works.md` (new)
+
+Added by the planner after the plan run: #366 belongs to this effort. Its
+terminology part is covered by G2/G4. Its four questions are answered here,
+from today's code, so users get answers now. The refactor chains update the
+page when the behaviour changes (R-a, R-c name it in their files list).
+
+**GitHub issue:** #366 (exists). Comment on it: "The terminology part is
+covered by `docs/glossary.md`; this PR answers questions 1–4."
+
+**Files**
+- Create: `docs/how-it-works.md`, one section per question of #366:
+  1. why utterances are grouped (the segment cut: pause, maximum length,
+     wake word; `gateway/segmenter.py`, measurements M1 "Terms");
+  2. when blocks run and what each receives (during the session,
+     `BlockHost.dispatch` on every event; the per-segment model requests of
+     measurements M1; "code decides, the model only proposes");
+  3. several blocks: one result per block, how the stage combines them
+     (stage state, measurements M2);
+  4. the modularity graphic: what a line means (caption for the regenerated
+     diagram of W2).
+- Modify: `README.md` (one link next to the glossary link of G4).
+
+**Run/Expected**
+- Run: `grep -c '^## ' docs/how-it-works.md` → `4` or more, one per question.
+- Run: `python3 tools/drift_audit.py extract --sources docs/how-it-works.md | python3 tools/drift_audit.py verify - > /dev/null` → stderr shows `false: 0  stale: 0`.
+- Run: `python3 tools/glossary.py lint` → no finding in `docs/how-it-works.md` (warn mode prints findings; there must be none for this file).
+- Run: `grep -n 'how-it-works.md' README.md` → one hit.
+- Run: `python3 tools/publish_check.py --tree docs --skip-detect-secrets` → `CLEAN`.
+
+---
+
 ## WP S1: Characterization: segment fan-out and model requests per segment
 
 **Before ADR:** yes · **Depends on:** — · **Size:** M · **Hot spots:** `tests/consumer_harness.py` (a new optional parameter only)
@@ -2150,6 +2185,20 @@ def test_legacy_plugin_without_io_still_gets_every_dispatch(): ...
   - `grep -n "def dispatch" shared/kernel.py` → nothing (the broadcast is gone), or only a delegate to `publish`.
 
 ---
+
+## Planner review (after the plan run)
+
+Re-measured by the planner on `f1f270cad`, not taken from the plan run's report:
+
+- M2 (`probe-m2-stage-file.py.txt`) and M4 (`probe-m4-blocks.py.txt`) re-run: identical counts
+  (3 disk-write sites / 17 publish sites in 4 files / 24 state-mutate sites in 4 files; 41 block
+  folders, 12 `PROVENANCE.toml`). `grep -rln 'kind (==|!=) "block_output"' blocks` → 32 folders.
+- `gateway/consumer.py:4060/4075/4098/4140/2913` and `shared/blocks.py:171-175` read: they match
+  the cited roles. `git ls-files '*block.toml'` → 0; ADR 0035 line 29 names `block.toml`.
+- Added WP D1 (#366, the four user questions). This effort owns #366, and its terminology part is
+  covered by G2/G4.
+- Every task above carries Run/Expected lines (`### Task` and `### WP R-*` sections, checked by a
+  script that counts the `Run`/`Expected` lines per section).
 
 ## Self-review against the spec
 
