@@ -472,9 +472,11 @@ class TableWire:
 # The desk's messages are built by the surface from the room's state; they reach
 # desk sockets only, never a phone. Their bytes (field set, order, number formats,
 # envelope) are pinned by `tests/golden/inscribe_workshop/`.
+# `grid_fade` marks the transition at which the pages fade the grid (the layout's
+# grid milestone); the phone starts its grid ride on that flag, never on a label.
 ROOM_MODE_TRANSITIONS = {
     "welcome": {"label_key": "room.welcome", "colour": "#444444"},
-    "time_travel": {"label_key": "room.timeTravel", "colour": "#4A3ABF"},
+    "time_travel": {"label_key": "room.timeTravel", "colour": "#4A3ABF", "grid_fade": True},
     "envision": {"label_key": "room.envision", "colour": "#8A2F4F"},
     "feedback": {"label_key": "room.backPresent", "colour": "#C98A3E"},
 }

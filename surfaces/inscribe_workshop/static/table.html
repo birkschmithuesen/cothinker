@@ -283,7 +283,7 @@
      its own WebGL canvas, positioned absolute behind the icon/word/sentence (the
      overlay itself is `position: fixed`, the containing block this resolves against),
      `display: none` the rest of the time (including the entire "toggle off" case) --
-     table.js's own startRoomModeGridRide() turns it on only for room.timeTravel, with
+     table.js's own startRoomModeGridRide() turns it on only for the `grid_fade` transition, with
      the toggle on and reduced motion not requested. */
   #room-mode-grid-transition { position: absolute; inset: 0; width: 100%; height: 100%;
     display: none; pointer-events: none; }

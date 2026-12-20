@@ -281,7 +281,8 @@ class Desk:
     def _set_room_mode(self, mode: str, target: str | None, cause: str) -> None:
         """Set the room mode and tell every table's sockets, changed or not."""
         look = ROOM_MODE_TRANSITIONS.get(target) or {}
-        self.room.set_room_mode(mode, look.get("label_key"), look.get("colour"), cause)
+        self.room.set_room_mode(mode, look.get("label_key"), look.get("colour"), cause,
+                                grid_fade=bool(look.get("grid_fade")))
         payload = room_mode_live_payload(self.room.room_mode())
         for table in self.room.tables.values():
             table.emit("room_mode", payload)
