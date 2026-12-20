@@ -162,6 +162,51 @@ def test_piece_fields_are_read_from_the_board(make_host):
     assert "<p>a quay, before dawn</p>" in body and "<p><b>Ada</b> · <b>Ben</b></p>" in body
 
 
+def _piece(frame, cast=()):
+    return ViewIntent(id="piece:main", block="piece_model", kind="artefact", audience="room",
+                      payload={"frame": frame, "cast": [{"name": n} for n in cast], "scenes": []})
+
+
+def test_piece_fields_read_story_theme_conflict_and_title_and_setting_only_from_frame_setting():
+    from surfaces.inscribe_production import progress
+    fields = progress.piece_fields([_piece({
+        "title": "Tide", "setting": "a quay", "story": "A ferry fails.", "core_theme": "trust",
+        "main_conflict": "stay or leave", "format": "radio play"})])
+    assert fields["setting"] == "a quay"
+    assert (fields["title"], fields["story"], fields["core_theme"], fields["main_conflict"]) == (
+        "Tide", "A ferry fails.", "trust", "stay or leave")
+
+
+def test_piece_fields_leave_unset_frame_keys_empty():
+    from surfaces.inscribe_production import progress
+    fields = progress.piece_fields([_piece({"format": "radio play", "story": "  "})])
+    assert (fields["setting"], fields["title"], fields["story"],
+            fields["core_theme"], fields["main_conflict"]) == ("",) * 5
+
+
+def test_entry_shows_each_set_field_and_only_those():
+    body = _html(_progress(title="Tide", story="A ferry fails.", core_theme="trust"))
+    assert '<span class="monitor-piece-title">Tide</span>' in body
+    assert '<section class="monitor-story"><h3>Story</h3><p>A ferry fails.</p></section>' in body
+    assert '<section class="monitor-core-theme"><h3>Core theme</h3><p>trust</p></section>' in body
+    assert "monitor-main-conflict" not in body and "monitor-setting" not in body
+
+
+def test_entry_shows_the_main_conflict_and_no_title_when_unset():
+    body = _html(_progress(main_conflict="stay or leave"))
+    assert '<section class="monitor-main-conflict"><h3>Main conflict</h3><p>stay or leave</p></section>' in body
+    assert "monitor-piece-title" not in body
+
+
+def test_seeded_board_piece_shows_the_new_fields(make_host):
+    host = make_host()
+    group = host.start_group("group-a", "tok-a", language="en")
+    group.runtime.intents.put(_piece({"title": "Tide", "story": "A ferry fails.", "format": "x"}))
+    body = _page(host)
+    assert "<p>A ferry fails.</p>" in body and "Tide" in body
+    assert "monitor-core-theme" not in body and "monitor-main-conflict" not in body
+
+
 def test_no_piece_no_sections():
     body = _html(_progress())
     assert "monitor-setting" not in body and "monitor-characters" not in body

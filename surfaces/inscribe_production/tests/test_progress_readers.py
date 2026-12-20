@@ -94,7 +94,9 @@ def test_piece_is_any_piece_artefact():
 def test_the_setting_line_skips_empty_and_non_text_frame_values():
     frame = {"place": "a quay", "time": None, "mood": "  ", "n": 3, "extra": ["x"], "light": "dawn"}
     intent = _intent("piece:summary", {"title": "T", "frame": frame})
-    assert progress.piece_fields([intent])["setting"] == "a quay, dawn"
+    assert progress.piece_fields([intent])["setting"] == ""
+    frame["setting"] = " a quay at dawn "
+    assert progress.piece_fields([intent])["setting"] == "a quay at dawn"
 
 
 def test_script_lists_only_existing_files():

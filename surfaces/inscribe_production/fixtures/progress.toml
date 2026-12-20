@@ -41,7 +41,7 @@ findings = [
 
 ["group-a".piece]
 title = "Night harbour"
-frame = { place = "a quay", time = "before dawn" }
+frame = { setting = "a quay, before dawn", place = "a quay", time = "before dawn" }
 cast = [{ id = "c1", name = "Ada" }, { id = "c2", name = "Ben" }]
 scenes = [
   { order = 1, phase = "opening", title = "Arrival", has_gap = true },

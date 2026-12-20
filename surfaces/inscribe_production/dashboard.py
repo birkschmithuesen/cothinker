@@ -198,6 +198,11 @@ def _card(p: GroupProgress, text: Mapping[str, str], workbench: Mapping[str, str
     if p.setting:
         sections.append(f'<section class="monitor-setting"><h3>{e(text["setting"])}</h3>'
                         f"<p>{t(p.setting)}</p></section>")
+    for css, value, key in (("story", p.story, "story"), ("core-theme", p.core_theme, "core_theme"),
+                            ("main-conflict", p.main_conflict, "main_conflict")):
+        if value:
+            sections.append(f'<section class="monitor-{css}"><h3>{e(text[key])}</h3>'
+                            f"<p>{t(value)}</p></section>")
     if p.characters:
         sections.append(f'<section class="monitor-characters"><h3>{e(text["characters"])}</h3><p>'
                         + " · ".join(f"<b>{t(c)}</b>" for c in p.characters) + "</p></section>")
@@ -228,8 +233,9 @@ def _card(p: GroupProgress, text: Mapping[str, str], workbench: Mapping[str, str
     if p.link_token and group_href is not None:
         title = f'<a href="{e(group_href(p.link_token), quote=True)}">{title}</a>'
     badge = f'<span class="monitor-badge">{e(text["interview_mode"])}</span>' if p.recording else ""
+    theme = f'<span class="monitor-piece-title">{t(p.title)}</span>' if p.title else ""
     return (f'<li class="monitor-card" data-group="{e(p.group_id, quote=True)}" data-act="{p.number}">'
-            f'<div class="monitor-head"><h2>{title}</h2>{badge}</div>'
+            f'<div class="monitor-head"><h2>{title}</h2>{theme}{badge}</div>'
             f'<p class="monitor-act">{e(act)}</p>'
             f"{_bar(p)}{_attention(p, text)}{''.join(sections)}{log}</li>")
 
@@ -402,7 +408,7 @@ def _same_language(a: str, b: str) -> bool:
 
 def _card_texts(p: GroupProgress) -> list[str]:
     """Every free text a card shows through the translation lookup."""
-    texts = [p.setting, *p.characters, *p.terms]
+    texts = [p.title, p.setting, p.story, p.core_theme, p.main_conflict, *p.characters, *p.terms]
     for iv in p.interviews:
         texts += progress.short_forms(iv, limit=None)
     for g in p.question_groups:
