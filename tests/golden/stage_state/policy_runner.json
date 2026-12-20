@@ -1,0 +1,103 @@
+[
+ {
+  "state": {
+   "age_visible_after_s": 20,
+   "agenda": null,
+   "call_answer": "",
+   "decisions": [],
+   "follow_up_after_s": 120,
+   "headline": "",
+   "history": [],
+   "image": null,
+   "links": [],
+   "main": {
+    "collapsed_lines": 0,
+    "collapsed_markdown": "",
+    "id": "",
+    "markdown": "",
+    "set_at": ""
+   },
+   "mirror": "",
+   "notices": [],
+   "parked": 0,
+   "parked_entries": [],
+   "pending": [
+    {
+     "id": "P1",
+     "kind": "entry",
+     "label": "Aufgabe: Tabelle Raumkosten Freitag",
+     "since": "2026-01-01T10:00:00+00:00"
+    }
+   ],
+   "question": null,
+   "transcript_recent": [],
+   "version": 2
+  },
+  "step": "heard a task"
+ },
+ {
+  "state": {
+   "age_visible_after_s": 20,
+   "agenda": null,
+   "call_answer": "",
+   "decisions": [],
+   "follow_up_after_s": 120,
+   "headline": "",
+   "history": [],
+   "image": null,
+   "links": [],
+   "main": {
+    "collapsed_lines": 0,
+    "collapsed_markdown": "",
+    "id": "",
+    "markdown": "",
+    "set_at": ""
+   },
+   "mirror": "",
+   "notices": [],
+   "parked": 0,
+   "parked_entries": [],
+   "pending": [
+    {
+     "id": "P1",
+     "kind": "entry",
+     "label": "Aufgabe: Tabelle Raumkosten Freitag",
+     "since": "2026-01-01T10:00:00+00:00"
+    }
+   ],
+   "question": null,
+   "transcript_recent": [],
+   "version": 2
+  },
+  "step": "turn taken"
+ },
+ {
+  "state": {
+   "age_visible_after_s": 20,
+   "agenda": null,
+   "call_answer": "",
+   "decisions": [],
+   "follow_up_after_s": 120,
+   "headline": "",
+   "history": [],
+   "image": null,
+   "links": [],
+   "main": {
+    "collapsed_lines": 0,
+    "collapsed_markdown": "",
+    "id": "",
+    "markdown": "",
+    "set_at": ""
+   },
+   "mirror": "",
+   "notices": [],
+   "parked": 0,
+   "parked_entries": [],
+   "pending": [],
+   "question": null,
+   "transcript_recent": [],
+   "version": 2
+  },
+  "step": "delivered"
+ }
+]
