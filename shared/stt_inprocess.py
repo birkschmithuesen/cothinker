@@ -39,7 +39,7 @@ from typing import Callable, Iterator, List, Optional
 
 from shared.speechmatics import BYTES_PER_S
 from shared.stt import SttConfig, TranscriptEvent, run_stages
-from shared.utterance import UtteranceCollector
+from shared.utterance import DEFAULT_HOLD_S, UtteranceCollector
 
 BACKEND = "speechmatics-rt"
 RETRY_S = (1.0, 2.0, 5.0)
@@ -320,7 +320,7 @@ class _FlushHandoff:
 class _StreamState:
     """Per stream: its clock and its utterance collector."""
 
-    def __init__(self, no: int, emit: Callable) -> None:
+    def __init__(self, no: int, emit: Callable, hold_s: float = DEFAULT_HOLD_S) -> None:
         self.no = no
         self.clock: Optional[AudioClock] = None
         self.frag_times: tuple = (None, None)
@@ -330,7 +330,8 @@ class _StreamState:
                 {"stream": no, "volume": volume, "words": words}),
             on_fragment=lambda text, label, utt_id: emit(
                 self, "partial", text, label, self.frag_times[0], self.frag_times[1], utt_id,
-                {"confirmed": True}))
+                {"confirmed": True}),
+            hold_s=hold_s)
 
 
 class InprocessSession:
@@ -341,8 +342,10 @@ class InprocessSession:
                  buffer_s: float = BUFFER_S, retry_s=RETRY_S,
                  wall: Callable[[], float] = wall_ms,
                  send_timeout_s: float = SEND_TIMEOUT_S,
-                 log: Callable[[str], None] = _log.warning) -> None:
+                 log: Callable[[str], None] = _log.warning,
+                 hold_s: float = DEFAULT_HOLD_S) -> None:
         self._cfg = cfg
+        self._hold_s = hold_s
         self._factory = engine_factory
         self._wall = wall
         self._log = log
@@ -504,7 +507,7 @@ class InprocessSession:
     def _on_event(self, no: int, ev, clock: AudioClock) -> None:
         st = self._streams.get(no)
         if st is None:
-            st = self._streams[no] = _StreamState(no, self._emit)
+            st = self._streams[no] = _StreamState(no, self._emit, self._hold_s)
         st.clock = clock
         if ev.kind == "partial":
             if (ev.text or "").strip():
@@ -515,6 +518,9 @@ class InprocessSession:
             st.collector.on_final(ev.text, ev.speaker_label, ev.start_s, ev.end_s, ev.volume, ev.words)
         elif ev.kind == "eou":
             st.collector.on_eou()
+            left = st.collector.hold_remaining()
+            if left is not None:           # a held utterance still needs its timeout flush
+                self._loop.call_later(left + 0.01, st.collector.poll)
         # "error": the session already degraded and reconnects; nothing is emitted
 
     def _emit(self, st: _StreamState, kind: str, text: str, label, start, end,
