@@ -107,7 +107,7 @@ from gateway.block_host_wiring import (attribution_meta, build_session_blocks,  
                                        coach_block_config, dispatch_call_window_state,
                                        feed_utterance, make_agent_for,
                                        template_name_from_env, template_path_for,
-                                       wire_call_window, wire_meeting_chat,
+                                       topic_feed_hook, wire_call_window, wire_meeting_chat,
                                        wire_screens)
 from shared.block_registry import load_from  # noqa: E402
 from shared.session_runtime import SessionRuntime  # noqa: E402
@@ -3812,20 +3812,8 @@ def main() -> int:
             # (issue #39): the block's `topic` output reaches the call
             # lane through the host listener; this hook is what feeds
             # the block.
-            def _lanes_feeds_topics(result, snap, reason) -> None:
-                by_id = result.by_id()
-                previous = list(getattr(snap, "previous", None) or [])
-                block_text = str(getattr(snap, "block", "") or "")
-                lanes.note_decider_block(block_text)
-                session_blocks.dispatch("block_output", {"decider_result": {
-                    "neues_thema": (by_id.get("neues_thema") or {}).get("p"),
-                    "rueckkehr_thema":
-                        (by_id.get("rueckkehr_thema") or {}).get("p"),
-                    "block": block_text,
-                    "previous": str(previous[-1]) if previous else "",
-                }})
-
-            decisions.add_result_hook(_lanes_feeds_topics)
+            decisions.add_result_hook(
+                topic_feed_hook(session_blocks, lanes.note_decider_block))
         else:
             log("lanes: coach gets no topic signal -- needs COTHINKER_DECIDER")
 

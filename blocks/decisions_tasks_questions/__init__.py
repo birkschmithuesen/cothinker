@@ -169,6 +169,7 @@ class DecisionsBlock:
         self._wants_page: Callable = lambda text: False
         self._order_note_for: Callable = lambda wake_word: ""
         self._tasks: list = []
+        self._in_call = False      # the call window is open (`call_window` output)
 
     # ------------------------------------------------ block contract
     def start(self, ctx, config: Mapping[str, object]) -> None:
@@ -182,6 +183,8 @@ class DecisionsBlock:
                 self._on_turn_open(ev.payload["turn_open"])
             elif "turn_closed" in ev.payload:
                 self._on_turn_closed(ev.payload["turn_closed"])
+            elif isinstance(ev.payload.get("call_window"), Mapping):
+                self._in_call = ev.payload["call_window"].get("state") == "listening"
         return self._drain()
 
     def stop(self) -> None:
@@ -360,6 +363,8 @@ class DecisionsBlock:
         self._decider.submit(payload.get("text", ""),
                              reason=payload.get("reason", ""),
                              chars=payload.get("chars"), at=stamp,
+                             wake_word=bool(payload.get("wake_word")),
+                             in_call=self._in_call,
                              **_stage_context(state))
 
     def _on_result(self, result, snap, reason: str = "") -> None:
