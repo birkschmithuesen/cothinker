@@ -59,6 +59,35 @@ def test_a_built_service_carries_a_local_tag_not_a_pull():
     assert cc.unpinned_images(compose, []) == []
 
 
+def test_a_service_reusing_a_built_image_with_pull_never_is_not_a_pull():
+    compose = {"services": {"x": {"image": "cothinker:local", "pull_policy": "never"}}}
+    assert cc.unpinned_images(compose, []) == []
+    assert cc.pinned_refs(compose, []) == []
+
+
+# ---------------------------------------------------------- one build per tag
+def test_no_two_services_build_the_same_image_tag():
+    assert cc.duplicate_builds(COMPOSE) == {}
+
+
+def test_every_service_sharing_a_built_tag_reuses_it_without_pulling():
+    built = {s["image"] for s in COMPOSE["services"].values() if "build" in s}
+    for name, svc in COMPOSE["services"].items():
+        if "build" not in svc and svc.get("image") in built:
+            assert svc.get("pull_policy") == "never", name
+
+
+def test_two_services_building_the_same_tag_are_caught():
+    build = {"context": "."}
+    compose = {"services": {
+        "a": {"image": "app:local", "build": build},
+        "b": {"image": "app:local", "build": build},
+        "c": {"image": "other:local", "build": build},
+        "d": {"image": "app:local", "pull_policy": "never"},
+    }}
+    assert cc.duplicate_builds(compose) == {"app:local": ["a", "b"]}
+
+
 # ----------------------------------------------------------------- ports
 def test_the_hermes_api_port_is_never_published():
     hermes = COMPOSE["services"]["hermes"]

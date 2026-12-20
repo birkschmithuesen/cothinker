@@ -38,13 +38,25 @@ def interpolations(text: str) -> dict[str, list[tuple[str, str | None]]]:
     return out
 
 
+def duplicate_builds(compose: dict) -> dict[str, list[str]]:
+    """Image tags that more than one service builds: `{tag: [services]}`.
+    One build per tag; the other services reuse the image with
+    `pull_policy: never`."""
+    by_tag: dict[str, list[str]] = {}
+    for name, svc in (compose.get("services") or {}).items():
+        if "build" in svc and "image" in svc:
+            by_tag.setdefault(str(svc["image"]), []).append(name)
+    return {tag: names for tag, names in by_tag.items() if len(names) > 1}
+
+
 def unpinned_images(compose: dict, dockerfiles: list[str]) -> list[str]:
     """Every pulled image that is not `<repo>:<tag>@sha256:<64 hex>`: a
-    service's `image:` when it has no `build:` (a built service's image is
-    a local tag), and every Dockerfile `FROM`."""
+    service's `image:` when it has no `build:` and is not `pull_policy:
+    never` (a built service's image is a local tag, and so is one that
+    reuses another service's build), and every Dockerfile `FROM`."""
     bad = []
     for name, svc in (compose.get("services") or {}).items():
-        if "build" in svc:
+        if "build" in svc or svc.get("pull_policy") == "never":
             continue
         ref = str(svc.get("image", ""))
         if not PINNED.match(ref):
@@ -58,7 +70,7 @@ def unpinned_images(compose: dict, dockerfiles: list[str]) -> list[str]:
 
 def pinned_refs(compose: dict, dockerfiles: list[str]) -> list[str]:
     refs = [str(s["image"]) for s in (compose.get("services") or {}).values()
-            if "build" not in s and "image" in s]
+            if "build" not in s and s.get("pull_policy") != "never" and "image" in s]
     for text in dockerfiles:
         refs.extend(FROM_LINE.findall(text))
     return sorted(set(refs))

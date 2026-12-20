@@ -13,13 +13,26 @@
 
 name: cothinker
 
+# One build per image tag. `consumer` builds cothinker:local; stage, contract,
+# operator and meeting reuse that image (`pull_policy: never`) and start after
+# the consumer container, so the image exists when they are created. A
+# dedicated builder service was not needed: the consumer is always in the
+# default set (the meeting service is in profile jitsi).
 x-cothinker: &cothinker
   image: cothinker:local
-  build:
-    context: .
-    dockerfile: deploy/Dockerfile
   volumes:
     - cothinker-data:/data
+
+x-cothinker-build: &cothinker-build
+  context: .
+  dockerfile: deploy/Dockerfile
+
+x-cothinker-reuse: &cothinker-reuse
+  <<: *cothinker
+  pull_policy: never
+  depends_on:
+    consumer:
+      condition: service_started
 
 x-stt-build: &stt-build
   context: .
@@ -53,6 +66,7 @@ services:
 
   consumer:
     <<: *cothinker
+    build: *cothinker-build
     command: ["python", "-m", "deploy.launch", "consumer"]
     environment:
       COTHINKER_AGENT: ${COTHINKER_AGENT:-fake}
@@ -66,7 +80,7 @@ services:
         required: false
 
   stage:
-    <<: *cothinker
+    <<: *cothinker-reuse
     command: ["python", "-m", "deploy.launch", "stage"]
     environment:
       STAGE_TOKEN: ${STAGE_TOKEN:-}
@@ -75,7 +89,7 @@ services:
       - "127.0.0.1:${STAGE_PORT:-8020}:8020"
 
   contract:
-    <<: *cothinker
+    <<: *cothinker-reuse
     command: ["python", "-m", "deploy.launch", "contract"]
     environment:
       CONTRACT_PORT: ${CONTRACT_PORT:-8092}
@@ -83,7 +97,7 @@ services:
       - "127.0.0.1:${CONTRACT_PORT:-8092}:8092"
 
   operator:
-    <<: *cothinker
+    <<: *cothinker-reuse
     command: ["python", "-m", "deploy.launch", "operator"]
     # Every variable of .env, so the console can report per group whether it
     # is configured. The console shows states and variable names, never a value.
@@ -159,8 +173,12 @@ services:
   # ---- profile whisper: fetch the local model once, before stt starts ----
   whisper-models:
     profiles: ["whisper"]
+    # Reuses the image `stt` builds (one build per tag). No depends_on on stt:
+    # stt waits for this service, which would be a cycle. `docker compose up`
+    # builds every service that has `build:` before it creates any container,
+    # and stt is in the default set, so the image exists by then.
     image: cothinker-stt:${STT_ENGINE:-replay}
-    build: *stt-build
+    pull_policy: never
     command: ["python", "-m", "deploy.stt_engine", "--prefetch"]
     environment:
       STT_ENGINE: ${STT_ENGINE:-replay}
@@ -240,7 +258,7 @@ services:
       - jitsi-prosody
 
   meeting:
-    <<: *cothinker
+    <<: *cothinker-reuse
     profiles: ["jitsi"]
     command: ["python", "-m", "deploy.launch", "meeting"]
     environment:
