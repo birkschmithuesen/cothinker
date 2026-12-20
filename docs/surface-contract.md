@@ -268,6 +268,29 @@ request).
 
 `surfaces/screens/` is the reference screens page.
 
+## Pausing a session
+
+A paused session records nothing. The in-process speech-to-text session
+(`shared/stt_inprocess.py`) has `pause()` and `resume()`: while paused, every
+audio frame sent to it is dropped, and the engine stream is closed once the
+audio handed over before the pause has gone through, so no paid stream stays
+open. `resume()` opens a new stream on the same session; nothing in the stack
+restarts. The session `state` reads `paused` in between.
+
+The `status:line` view intent carries the same state. The status-line block
+reads a sticky `paused` component from the tick (`true` while paused, `false`
+after resume); `paused` outranks every other state:
+
+```json
+{
+  "id": "status:line",
+  "block": "status-line",
+  "kind": "status",
+  "audience": "room",
+  "payload": {"state": "paused", "detail": {"count": 0, "failed": false}}
+}
+```
+
 ## Missing data
 
 If your surface needs a field the contract does not have, open an issue
