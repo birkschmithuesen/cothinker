@@ -456,3 +456,66 @@ def test_an_aufgabe_order_asks_for_person_and_due():
     assert '"person"' in text and '"due"' in text
     frage = pol.Action("tag_entry", "offene_frage", 0.9, True, tag="frage")
     assert pol.TASK_FIELDS_NOTE not in pol.order_text(frage, "A2", "x")
+
+
+# ------------------------- a wake order / call-window block is not a topic
+WAKE_TEXT = "Hey Robo, fass bitte kurz zusammen."
+
+
+def _topic_intents(rig):
+    return [i for i in rig.intents
+            if i.payload.get("op") == "announce"
+            and i.payload.get("kind") == "topic"]
+
+
+def test_route_skips_topic_block_when_no_topic_but_keeps_other_signals():
+    from blocks.decisions_tasks_questions import policy as pol
+    answers = ans(neues_thema=0.95, zuruf_robo=0.95)
+    state = pol.PolicyState()
+    plain = pol.route(answers, "sitzung", state)
+    assert "topic_block" in [a.kind for a in plain]
+    guarded = pol.route(answers, "sitzung", state, no_topic=True)
+    assert "topic_block" not in [a.kind for a in guarded]
+    assert [a.kind for a in guarded] == [a.kind for a in plain
+                                         if a.kind != "topic_block"]
+    assert guarded, "the other signals on the block must survive"
+
+
+def test_route_no_topic_also_drops_the_asked_topic():
+    from blocks.decisions_tasks_questions import policy as pol
+    # 0.5 is below the act line; it is asked about where the mode asks
+    for mode in pol.POLICY:
+        answers = ans(neues_thema=0.5)
+        out = pol.route(answers, mode, pol.PolicyState(), no_topic=True)
+        assert all(getattr(a.about, "kind", a.kind) != "topic_block"
+                   for a in out)
+
+
+def test_a_wake_block_is_no_topic_order_under_the_policy(tmp_path):
+    rig = Rig(tmp_path, policy=True, decide_fn=scripted(neues_thema=0.95))
+    rig.hear(WAKE_TEXT, wake_word=True, reason="wake")
+    rig.settle_decider()
+    note, _ = rig.turn_orders(segment(WAKE_TEXT, wake_word=True))
+    assert not _topic_intents(rig)
+    assert "`topic`-Aktion" not in note
+
+
+def test_a_block_in_an_open_call_window_is_no_topic_order(tmp_path):
+    rig = Rig(tmp_path, policy=True, decide_fn=scripted(neues_thema=0.95))
+    rig.blocks.dispatch("block_output", {"call_window": {
+        "state": "listening", "since": 1.0, "opened_by": "wake",
+        "closes_in_s": 5.0, "last_close": None}})
+    rig.hear("Bitte schreib auch noch die Kosten fuer den Strom auf.")
+    rig.settle_decider()
+    note, _ = rig.turn_orders(segment("Bitte schreib auch noch die Kosten."))
+    assert not _topic_intents(rig)
+    assert "`topic`-Aktion" not in note
+
+
+def test_an_ordinary_block_still_announces_the_topic_order(tmp_path):
+    rig = Rig(tmp_path, policy=True, decide_fn=scripted(neues_thema=0.95))
+    rig.hear("Jetzt sprechen wir ueber den Gartenzaun und die Nachbarn.")
+    rig.settle_decider()
+    note, _ = rig.turn_orders(segment("Jetzt sprechen wir ueber den Gartenzaun."))
+    assert _topic_intents(rig)
+    assert "`topic`-Aktion" in note
