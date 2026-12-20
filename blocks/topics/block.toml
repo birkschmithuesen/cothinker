@@ -1,0 +1,6 @@
+# CoThinker — block manifest (ADR 0035; glossary: docs/glossary.md is generated from this)
+[block]
+name = "topics"
+title = "Topics"
+description = "Detects topic changes in the conversation, confirms them so the topic does not flap, and titles each topic."
+audience = "developer"

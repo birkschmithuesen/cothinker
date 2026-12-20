@@ -1,0 +1,6 @@
+# CoThinker — block manifest (ADR 0035; glossary: docs/glossary.md is generated from this)
+[block]
+name = "dramaturgy-checks"
+title = "Dramaturgy checks"
+description = "Runs deterministic checks on a piece's scene texts and cards and only reports findings, without calling a model."
+audience = "developer"

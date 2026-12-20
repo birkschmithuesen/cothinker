@@ -1,0 +1,6 @@
+# CoThinker — block manifest (ADR 0035; glossary: docs/glossary.md is generated from this)
+[block]
+name = "capture-bullets"
+title = "Capture bullets"
+description = "Parses the agent's raw reply into bullets for course, decisions, tasks and open questions."
+audience = "developer"

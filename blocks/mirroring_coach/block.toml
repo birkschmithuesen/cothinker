@@ -1,0 +1,6 @@
+# CoThinker — block manifest (ADR 0035; glossary: docs/glossary.md is generated from this)
+[block]
+name = "mirroring-coach"
+title = "Mirroring coach"
+description = "Listens to the room and, at most once per topic, offers a mirror, a structure or a question, or stays silent."
+audience = "developer"

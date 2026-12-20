@@ -1,0 +1,6 @@
+# CoThinker — block manifest (ADR 0035; glossary: docs/glossary.md is generated from this)
+[block]
+name = "choice-list"
+title = "Choice list"
+description = "Lets people accept, reject or edit each item of an offered list and reports the result when the list is done."
+audience = "developer"

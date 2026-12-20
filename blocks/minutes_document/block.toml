@@ -1,0 +1,6 @@
+# CoThinker — block manifest (ADR 0035; glossary: docs/glossary.md is generated from this)
+[block]
+name = "minutes-document"
+title = "Minutes document"
+description = "Renders the sections of the minutes document and hands them to the host as an artefact."
+audience = "developer"

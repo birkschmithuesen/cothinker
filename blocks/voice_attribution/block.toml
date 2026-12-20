@@ -1,0 +1,6 @@
+# CoThinker — block manifest (ADR 0035; glossary: docs/glossary.md is generated from this)
+[block]
+name = "voice-attribution"
+title = "Voice attribution"
+description = "Tells the stage who is talking right now, from the speaker label of each utterance."
+audience = "user"
