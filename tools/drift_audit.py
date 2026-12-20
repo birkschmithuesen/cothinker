@@ -477,7 +477,9 @@ def report(claims: list[Claim], judged_md: str) -> str:
         "# Drift audit 2026-12", "",
         "Every checkable claim of the docs, checked against the code. "
         "Mechanical claims (path, module, command, port, env, block, symbol) are verified by "
-        "`tools/drift_audit.py`; prose claims are judged by hand in the table further down.", "",
+        "`tools/drift_audit.py`; prose claims are judged by hand in the table further down. "
+        "A mechanical FALSE or STALE row is a candidate: the triage after the judged table "
+        "separates real drift from run-time paths, instance paths and external references.", "",
         mech,
         f"judged prose rows: {len(jr)}  true: {jn['TRUE']}  false: {jn['FALSE']}  "
         f"stale: {jn['STALE']}  unverifiable: {jn['UNVERIFIABLE']}",
