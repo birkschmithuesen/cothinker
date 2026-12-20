@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+"""M3 probe: rename candidates -> occurrences per top-level directory.
+
+Run from the repository root:
+    python3 docs/superpowers/specs/2026-12-20-architecture-draft-v2-probe-m3-terms.py.txt
+
+Counts regex matches (case-insensitive unless the pattern says otherwise) in
+tracked text files (git ls-files, by extension). `docs/` is split into
+`docs/adr` (immutable history), `docs/superpowers` (plan history) and `docs`
+(the rest), because the vocabulary lint treats them differently. Never
+writes. Stdlib only. Output: a markdown table, one row per term.
+"""
+from __future__ import annotations
+
+import re
+import subprocess
+from collections import Counter, defaultdict
+from pathlib import Path
+
+ROOT = Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], check=True,
+                           capture_output=True, text=True).stdout.strip())
+TEXT_EXT = {".py", ".md", ".toml", ".html", ".js", ".css", ".yaml", ".yml", ".txt",
+            ".json", ".sh", ".cfg", ".ini", ".j2", ".svg"}
+EXCLUDE = ("docs/superpowers/specs/2026-12-20-architecture-draft-v2-",)  # this probe's own files
+
+# label -> regex. Word boundaries keep `blocks/` (a path) and `block` (prose) apart.
+TERMS: dict[str, str] = {
+    "block (word)": r"\bblocks?\b",
+    "Block*/block_* (identifier)": r"(?-i:\bBlock[A-Z]\w*|\b\w+_blocks?\b|\bblocks?_\w+)",
+    "blocks/ (path)": r"\bblocks/",
+    "plugin": r"\bplug-?ins?\b",
+    "module": r"\bmodules?\b",
+    "block host": r"\bblock[ _-]?host\b|\bBlockHost\b",
+    "session host": r"\bsession[ _-]?host\b",
+    "kernel": r"\bkernel\b",
+    "event bus": r"\bevent[ _-]?bus\b",
+    "consumer": r"\bconsumer\b",
+    "gateway": r"\bgateway\b",
+    "lane": r"\blanes?\b",
+    "contract": r"\bcontracts?\b",
+    "stage": r"\bstages?\b",
+    "buehne/Bühne": r"\bb(?:ue|ü)hne\w*",
+    "screens": r"\bscreens?\b",
+    "surface": r"\bsurfaces?\b",
+    "operator console": r"\boperator[ -]console\b",
+    "operator view": r"\boperator[ -]view\b",
+    "desk": r"\bdesk\b",
+    "hook": r"\bhooks?\b",
+    "glossary": r"\bglossar(?:y|ies)\b",
+    "term(s) (meeting terms)": r"\bterms?\b",
+    "Begriff* (German)": r"\bbegriff\w*",
+}
+
+
+def bucket(path: str) -> str:
+    if path.startswith("docs/adr/"):
+        return "docs/adr"
+    if path.startswith("docs/superpowers/"):
+        return "docs/superpowers"
+    return path.split("/", 1)[0] if "/" in path else "(root)"
+
+
+files = subprocess.run(["git", "-C", str(ROOT), "ls-files"], check=True,
+                       capture_output=True, text=True).stdout.splitlines()
+counts: dict[str, Counter] = defaultdict(Counter)
+buckets: set[str] = set()
+for f in files:
+    if Path(f).suffix not in TEXT_EXT or f.startswith(EXCLUDE) or "__pycache__" in f:
+        continue
+    try:
+        text = (ROOT / f).read_text(encoding="utf-8")
+    except (UnicodeDecodeError, FileNotFoundError):
+        continue
+    b = bucket(f)
+    buckets.add(b)
+    for label, rx in TERMS.items():
+        n = len(re.findall(rx, text, re.I))
+        if n:
+            counts[label][b] += n
+
+cols = sorted(buckets)
+print("| term | total | " + " | ".join(cols) + " |")
+print("|---|---:|" + "---:|" * len(cols))
+for label in TERMS:
+    c = counts[label]
+    print(f"| {label} | {sum(c.values())} | " + " | ".join(str(c.get(k, 0)) for k in cols) + " |")

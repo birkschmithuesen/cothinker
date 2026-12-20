@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+"""M1 probe (dynamic part): model requests per segment on a replayed fixture.
+
+Run from the repository root (no network, no keys; about 30-60 s):
+    python3 docs/superpowers/specs/2026-12-20-architecture-draft-v2-probe-m1-replay.py.txt [fixture]
+
+`fixture` is a file name under tests/fixtures/ (default reflect_two_speakers.jsonl;
+also used: reflect_meeting.jsonl). Replays the fixture's finals through the real
+gateway/consumer.py with the harness in tests/consumer_harness.py (fake STT
+server, fake worker = fake agent turns). Two profiles:
+
+  default   no flags, no COTHINKER_* env (the code defaults)
+  demo      --lanes --policy plus a scripted decider (the shape of the
+            deployed demo profile, demo/systemd/cothinker-demo-consumer.service,
+            with the network decider replaced by COTHINKER_DECIDER=script)
+
+Counts, per profile:
+  segments       `block_enqueued` + `segment` trace events in stage-events.jsonl
+                 (whichever the profile writes; reported separately)
+  agent_turns    lines in the fake worker's turn log (one per agent turn)
+  decider_calls  lines in decisions-*.jsonl under the project (one per decide() call)
+Condense and correction need INFOMANIAK_API_KEY and are not attached here;
+their per-topic / per-utterance counts are static (see the measurements file).
+Never writes outside a temporary directory.
+"""
+from __future__ import annotations
+
+import json
+import sys
+import tempfile
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "tests"))
+
+from consumer_harness import run_consumer  # noqa: E402
+
+FIXTURE = ROOT / "tests" / "fixtures" / (sys.argv[1] if len(sys.argv) > 1 else "reflect_two_speakers.jsonl")
+RULES = {"default": 0.0, "rules": [
+    {"match": "Werkstatt am Freitag", "answers": {"beschluss": 0.95}},
+    {"match": "Material bestellen", "answers": {"aufgabe": 0.95}},
+]}
+
+
+def finals() -> list[str]:
+    return [json.loads(l)["text"] for l in FIXTURE.read_text(encoding="utf-8").splitlines() if l.strip()]
+
+
+def lines(path: Path) -> list[str]:
+    return [l for l in path.read_text(encoding="utf-8").splitlines() if l.strip()] if path.exists() else []
+
+
+def profile(tmp: Path, name: str, flags: tuple[str, ...], env: dict) -> None:
+    run = run_consumer(tmp, finals=finals(), extra_args=flags, timeout_s=45,
+                       wait_for_worker_turns=0, env_extra=env)
+    events = Counter()
+    if run.session_dir:
+        for l in lines(run.session_dir / "stage-events.jsonl"):
+            events[json.loads(l).get("event", "?")] += 1
+    decider = sum(len(lines(p)) for p in run.project.rglob("decisions-*.jsonl"))
+    turns = len(lines(run.worker_log)) if run.worker_log else 0
+    print(f"[{name}] finals={len(finals())} timed_out={run.timed_out} returncode={run.returncode}")
+    print(f"[{name}] block_enqueued={events['block_enqueued']} run_started={events['run_started']}")
+    print(f"[{name}] agent_turns={turns} decider_calls={decider}")
+
+
+with tempfile.TemporaryDirectory() as d:
+    tmp = Path(d)
+    profile(tmp, "default", (), {})
+    script = tmp / "decider-script.json"
+    script.write_text(json.dumps(RULES), encoding="utf-8")
+    profile(tmp, "demo", ("--lanes", "--policy"),
+            {"COTHINKER_DECIDER": "script", "COTHINKER_DECIDER_SCRIPT": str(script)})
