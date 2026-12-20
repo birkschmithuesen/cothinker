@@ -8381,3 +8381,38 @@ def test_rejection_notes_are_capped(tmp_path):
     note = writer.take_rejection_note()
     assert note.count("\n") <= k.REJECTION_NOTE_MAX + 3
     assert "y" * 200 not in note
+
+
+def test_a_rejected_tag_entry_is_told_to_the_agent(tmp_path):
+    # No protocol port (v1): the entry cannot be filed, and the agent hears why.
+    writer, proposals = _rejection_writer(tmp_path)
+    _propose(proposals, {"action": "tag_entry", "tag": "decision",
+                         "text": "Wir nehmen Variante B."})
+    writer.ingest(spoken="Wir nehmen Variante B.")
+    prompt = _next_prompt(writer, writer.state)
+    assert "ABGELEHNT" in prompt
+    assert "tag_entry: v1 protocol" in prompt
+
+
+def test_a_rejected_graph_proposal_is_told_to_the_agent(tmp_path):
+    # No vault configured: the graph payload cannot be built.
+    writer, proposals = _rejection_writer(tmp_path)
+    _propose(proposals, {"action": "graph", "title": "Karte"})
+    writer.ingest(spoken="Zeig die Verbindungen.")
+    prompt = _next_prompt(writer, writer.state)
+    assert "ABGELEHNT" in prompt
+    assert "graph: no vault" in prompt
+
+
+def test_the_first_turn_prompt_carries_the_rejection_note(tmp_path):
+    writer, proposals = _rejection_writer(tmp_path)
+    _propose(proposals, {"action": "main", "markdown": "## Ungefragt",
+                         "quote": "Robo, tausch bitte die Flaeche aus"})
+    writer.ingest(spoken="Und dann reden wir ueber das Budget.")
+    block = k.Block(sentences=["Weiter."], start=0.0, end=1.0, reason="pause",
+                    wake_word=False)
+    prompt = k.build_prompt(Path("/tmp/p.md"), block, writer.state,
+                            first_turn=True,
+                            rejection_note=writer.take_rejection_note())
+    assert "ABGELEHNT" in prompt
+    assert "quote not spoken" in prompt
