@@ -42,6 +42,21 @@ The segmentation baseline in `demo/acceptance/baseline.yaml`
 `max_delay` 2.0 s and two repeats, it chose `eou=1.0` and records it as
 `stt.eou_silence`. At 0.5 s the boundary error exceeded the accepted bound.
 
+## Utterance hold after an end of utterance
+
+Call audio per track can carry zero-sample runs inside speech (no packets):
+on one measured track 12 per voiced minute, p50 0.58 s, p90 1.90 s
+(`gap_profiles` in `demo/acceptance/baseline.yaml`). A run of `eou_silence`
+or more fires an `EndOfUtterance` in the middle of a sentence. So
+`shared/utterance.py` does not flush on an end of utterance whose text lacks
+sentence punctuation (`. ? ! …`): it holds it for `DEFAULT_HOLD_S` = 1.9 s
+(constructor argument `hold_s`; 0 restores flush-on-every-EOU) and merges a
+continuation from the same speaker. A speaker change, the timeout, or a close
+or stream end flushes the held text; a sentence-final utterance flushes at
+once. The cost: a finished utterance without final punctuation appears up to
+1.9 s later. The 1.9 s is the p90 gap, which covers the 0.9 s of that gap
+left after a 1.0 s EOU plus about a second of confirmation latency.
+
 ## Refusal rule: eou_silence must be shorter than max_delay
 
 At eou = `max_delay` = 2.0 s no final was triggered by an end of utterance at
