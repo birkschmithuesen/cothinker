@@ -114,8 +114,8 @@ certificate is self-signed), `HERMES_PROFILE_DIR`, `LANE_MODEL`,
 `demo.sh start` also copies every enabled block's `profile/skills/*` (for
 example the `screens` skill) into the call lane's profile
 (`demo/install_block_skills.py`): the template comes from `COTHINKER_TEMPLATE`
-(empty = reflect), the profile from `HERMES_PROFILE_DIR_CALL` (default
-`~/.hermes/profiles/cothinker-lanes`), both read from `demo.env` like the
+(empty = reflect), the profile from `HERMES_PROFILE_DIR_CALL` (no default:
+it must be set, and the consumer unit refuses to start without it), both read from `demo.env` like the
 consumer unit reads them. `demo.sh status` ends with a `screens:` line listing
 the connected screen pages (`demo/screens_status.py`).
 

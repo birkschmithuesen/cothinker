@@ -30,12 +30,13 @@ Environment=COTHINKER_SESSION_POINTER=%t/cothinker-demo/session.path
 Environment=HERMES_PROFILE_DIR=%h/.hermes/profiles/cothinker-lanes
 # A second profile for the call lane only (with the `file` toolset, so an
 # order such as "note this down" can write to the project repo); defaults to
-# the same tool-free profile, a deployment overrides it in demo.env.
-Environment=HERMES_PROFILE_DIR_CALL=%h/.hermes/profiles/cothinker-lanes
+# no default: set it in demo.env. The ExecStartPre guard below makes the unit
+# fail to start when it is empty.
 Environment=LANE_MODEL=claude-sonnet-5
 Environment=LANE_PROVIDER=custom:anthropic_plan
 UnsetEnvironment=PYTHONPATH PYTHONHOME COTHINKER_DECIDER
 WorkingDirectory=@REPO@
+ExecStartPre=/bin/sh -c 'test -n "$$HERMES_PROFILE_DIR_CALL" || { echo "HERMES_PROFILE_DIR_CALL is not set (demo.env)" >&2; exit 1; }'
 # No --policy. --lanes is the call lane (instant acknowledgement, own agent
 # lane); both workers are passed explicitly, as in the standard unit.
 ExecStart=/usr/bin/python3 @REPO@/gateway/consumer.py --lanes --max-batch 2000 --stt http://127.0.0.1:5051 --project cothinker-demo --title "CoThinker Demo" --participants "" --mode sitzung --model ${LANE_MODEL} --provider ${LANE_PROVIDER} --worker-command "env PYTHONPATH=${HERMES_PYTHONPATH} @HERMES_PY@ @REPO@/gateway/worker.py --hermes-home ${HERMES_PROFILE_DIR} --model ${LANE_MODEL} --provider ${LANE_PROVIDER}" --lane-call-worker-command "env PYTHONPATH=${HERMES_PYTHONPATH} @HERMES_PY@ @REPO@/gateway/worker.py --hermes-home ${HERMES_PROFILE_DIR_CALL} --model ${LANE_MODEL} --provider ${LANE_PROVIDER} --no-history"

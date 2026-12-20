@@ -153,6 +153,34 @@ def test_demo_unit_entry_point_imports_and_runs_to_help(unit_name):
     assert "usage" in result.stdout.lower()
 
 
+CONSUMER_UNITS = [
+    SYSTEMD_DIR / "cothinker-demo-consumer.service",
+    ROOT / "demo/profiles/meet-dev/cothinker-demo-consumer.service",
+]
+
+
+@pytest.mark.parametrize("unit", CONSUMER_UNITS, ids=lambda p: p.parent.name)
+def test_consumer_unit_has_no_default_call_lane_profile(unit):
+    """Issue #196: a missing HERMES_PROFILE_DIR_CALL must fail loudly, not
+    silently run the call lane with a default profile."""
+    lines = unit.read_text().splitlines()
+    assert not [l for l in lines
+                if l.startswith("Environment=HERMES_PROFILE_DIR_CALL=")]
+
+
+@pytest.mark.parametrize("unit", CONSUMER_UNITS, ids=lambda p: p.parent.name)
+def test_consumer_unit_refuses_to_start_without_call_lane_profile(unit):
+    pre = [l for l in unit.read_text().splitlines()
+           if l.startswith("ExecStartPre=")]
+    assert any("HERMES_PROFILE_DIR_CALL" in l and "test -n" in l
+               for l in pre)
+
+
+def test_demo_sh_has_no_call_lane_profile_fallback():
+    text = (ROOT / "demo/demo.sh").read_text()
+    assert "HERMES_PROFILE_DIR_CALL:-" not in text
+
+
 def test_chrome_unit_starts_an_external_binary_not_python():
     text = (SYSTEMD_DIR / "cothinker-demo-chrome.service").read_text()
     assert "ExecStart=/usr/bin/google-chrome" in text
