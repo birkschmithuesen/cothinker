@@ -183,3 +183,36 @@ def test_empty_text_final_does_not_extend_the_open_line():
     t.on_final("Mira", "  ", "T2", at=1.0 + lt.MERGE_PAUSE_S)
     t.on_final("Mira", "two", "T3", at=1.0 + lt.MERGE_PAUSE_S + 1.0)
     assert [r[2] for r in t.recent] == ["one", "two"]
+
+
+# A line's (speaker_confidence, speaker_source) describe the whole line
+# (ADR 0030), so merging must never let one part's measurement speak for
+# another part that was attributed differently.
+
+def test_a_different_attribution_source_starts_a_new_line():
+    t = lt.LiveTranscript()
+    t.on_final("Mira", "measured", "T1", at=1.0,
+               speaker_confidence=0.8, speaker_source="embedding")
+    t.on_final("Mira", "split part", "T2", at=2.0)  # nothing measured
+    assert [r[2] for r in t.recent] == ["measured", "split part"]
+    assert t.recent_attribution == [(0.8, "embedding"), (None, None)]
+
+
+def test_a_measured_part_does_not_join_an_unmeasured_line():
+    t = lt.LiveTranscript()
+    t.on_final("Mira", "label", "T1", at=1.0, speaker_source="label")
+    t.on_final("Mira", "measured", "T2", at=2.0,
+               speaker_confidence=0.9, speaker_source="embedding")
+    assert [r[2] for r in t.recent] == ["label", "measured"]
+
+
+def test_a_merged_measured_line_keeps_its_weakest_cosine():
+    t = lt.LiveTranscript()
+    t.on_final("Mira", "one", "T1", at=1.0,
+               speaker_confidence=0.9, speaker_source="embedding")
+    t.on_final("Mira", "two", "T2", at=2.0,
+               speaker_confidence=0.7, speaker_source="embedding")
+    t.on_final("Mira", "three", "T3", at=3.0,
+               speaker_confidence=0.95, speaker_source="embedding")
+    assert [r[2] for r in t.recent] == ["one two three"]
+    assert t.recent_attribution == [(0.7, "embedding")]
