@@ -12,8 +12,8 @@ Companion documents:
 - [blocks-inventory.md](blocks-inventory.md) — every source module of today's
   four applications mapped to exactly one block, STT module part, phase
   engine, surface or core API (machine-checked).
-- [gap-analysis.md](gap-analysis.md) — today's code against this target,
-  measured per layer.
+- [gap-analysis.md](gap-analysis.md) — historical snapshot of the pre-port
+  tree (`fe3351d4`) against this target; not current.
 - Diagrams: [arch-en-v3.png](arch-en-v3.png) (layers and APIs),
   [stt-module-en.png](stt-module-en.png) (STT module internals),
   [blocks-inventory.png](blocks-inventory.png) (block inventory; outdated: it
