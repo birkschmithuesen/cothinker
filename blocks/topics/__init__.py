@@ -13,8 +13,11 @@ worker subprocess (`laya_worker`) and the asynchronous titler (`title`).
 until the decisions block takes that over):
 
     {"decider_result": {"neues_thema": p | None, "rueckkehr_thema": p | None,
-                        "block": str, "previous": str}}
+                        "block": str, "previous": str,
+                        "wake_word": bool, "in_call": bool}}
 
+A result flagged `wake_word` (a spoken order) or `in_call` (heard inside an
+open call window) is skipped entirely: never a topic change, never a title.
 It runs the hysteresis; on a confirmed NEW topic it emits the view intent `topic:<id>` (kind `status`, audience
 `room`) and the event `block_output {"topic": {"id", "title", "since",
 "provisional"}}` (a confirmed return emits only the event
@@ -73,6 +76,11 @@ class TopicsBlock:
             return ()
         result = ev.payload.get("decider_result")
         if result is None or self._hysteresis is None:
+            return ()
+        if result.get("wake_word") or result.get("in_call"):
+            # An order to the agent, or anything said inside an open call
+            # window, is not a topic: it neither moves the hysteresis nor
+            # becomes a title.
             return ()
         decision = self._hysteresis.on_result(
             result.get("neues_thema"), result.get("rueckkehr_thema"))
