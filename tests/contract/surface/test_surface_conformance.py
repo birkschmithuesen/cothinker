@@ -71,3 +71,34 @@ def test_the_intent_wait_has_headroom_for_a_loaded_runner():
     from surfaces.contract import check
 
     assert check.EVENT_TIMEOUT_S >= 45.0
+
+
+def test_a_slow_browser_start_still_sees_every_intent(tmp_path):
+    """The page's event stream connects 5 s after the fixture replay began;
+    the early intents must still reach it."""
+    report = run_check(str(MINIMAL_SURFACE), scenario="meeting", out=tmp_path, browser_start_delay_s=5.0)
+
+    failed = [check for check in report.checks if not check.passed]
+    assert not failed, f"unexpected failures: {failed}"
+
+
+def test_dropping_one_intent_still_fails_the_check(tmp_path, monkeypatch):
+    from surfaces.contract import check
+
+    real_build = check._build_app_from_frames
+
+    def build_dropping_one(frames):
+        for frame in frames:
+            if frame.view_intents:
+                frame.view_intents = frame.view_intents[:-1]
+                break
+        return real_build(frames)
+
+    monkeypatch.setattr(check, "_build_app_from_frames", build_dropping_one)
+    monkeypatch.setattr(check, "EVENT_TIMEOUT_S", 3.0)
+
+    report = run_check(str(MINIMAL_SURFACE), scenario="meeting", out=tmp_path)
+
+    assert not report.passed
+    assert any("intents arrived" in check_.reason for check_ in report.checks if not check_.passed), \
+        [c.to_dict() for c in report.checks]
