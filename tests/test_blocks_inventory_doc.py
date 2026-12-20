@@ -45,7 +45,7 @@ def test_quoted_check_output_is_the_real_output():
     real = subprocess.run([sys.executable, str(SCRIPT)], cwd=REPO,
                           capture_output=True, text=True).stdout.strip()
     text = DOC.read_text(encoding="utf-8")
-    m = re.search(r"Expected output[^\n]*\n\n```\n(.*?)\n```", text, re.S)
+    m = re.search(r"Expected output.*?:\n\n```\n(.*?)\n```", text, re.S)
     assert m, "expected-output example not found"
     # The counts change whenever a module is added; the doc quotes `<N>`
     # for them, so compare the real output with its two counts masked.
