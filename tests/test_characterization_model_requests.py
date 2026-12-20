@@ -153,7 +153,8 @@ def test_demo_profile_condense_requests_per_topic(tmp_path):
     90 s old (template.toml `min_topic_age_s`, not reachable from the command
     line), and condense runs when a topic closes. So the replay keeps real
     gaps (`finals_spacing_s`): three finals, the 2nd and 3rd each open a topic.
-    Slow on purpose (about 3 minutes of wall clock)."""
+    The spacing keeps a margin of 10 s over the hold so scheduler jitter cannot flip the result.
+    Slow on purpose (about 3.5 minutes of wall clock)."""
     script = tmp_path / "rules.json"
     script.write_text(json.dumps({"default": 0.0, "rules": [
         {"match": "naechster Punkt", "answers": {"neues_thema": 0.9}}]}), encoding="utf-8")
@@ -162,8 +163,8 @@ def test_demo_profile_condense_requests_per_topic(tmp_path):
               "Und der naechster Punkt ist die Werbung fuer die Veranstaltung."]
     proc, base = _start_fake_openai()
     try:
-        run = run_consumer(tmp_path, finals=spoken, extra_args=("--lanes", "--policy"), timeout_s=260,
-                           finals_spacing_s=92.0,
+        run = run_consumer(tmp_path, finals=spoken, extra_args=("--lanes", "--policy"), timeout_s=340,
+                           finals_spacing_s=100.0,
                            env_extra={"COTHINKER_DECIDER": "script", "COTHINKER_DECIDER_SCRIPT": str(script),
                                       "INFOMANIAK_API_KEY": "x",
                                       "COTHINKER_INFOMANIAK_BASE": base + "/v1"})
