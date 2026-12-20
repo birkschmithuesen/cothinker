@@ -157,7 +157,7 @@ start_all() {
   # consumer unit (HERMES_PROFILE_DIR_CALL, COTHINKER_TEMPLATE).
   python3 "$DEMO_KIT/demo/install_block_skills.py" --repo "$DEMO_REPO" \
     --template "${COTHINKER_TEMPLATE:-}" \
-    --profile "${HERMES_PROFILE_DIR_CALL:-$HOME/.hermes/profiles/cothinker-lanes}" \
+    --profile "${HERMES_PROFILE_DIR_CALL:?set HERMES_PROFILE_DIR_CALL in demo.env}" \
     || { echo "FAIL: installing block skills" >&2; return 1; }
 
   local u
