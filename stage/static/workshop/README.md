@@ -44,5 +44,3 @@ The look of the table phones (`surfaces/inscribe_workshop/static/table.html`).
   never a stagger.
 - **R7 Cheap paint.** No `backdrop-filter`, no `filter: blur`. The latency gates measure two
   animation frames after every change.
-
-Check a skin: `python3 scripts/acceptance-run.py demo-screens --out <dir> --profile workshop`.

@@ -94,7 +94,6 @@ tools/publish_check.py
 # scripts/: everything except the 8 MIXED files (card-id / person /
 # account operator identifiers).
 scripts/acceptance-control.py
-scripts/acceptance-run.py
 scripts/build-floor-demo.py
 scripts/demo-stage.py
 scripts/einrichten-aufnahmerechner.ps1
