@@ -52,3 +52,24 @@ def test_unreadable_carry_file_is_ignored(tmp_path):
     path.write_text("{not json", encoding="utf-8")
     q = k.RunQueue(run=lambda b: True, carry_path=path)
     assert q.carry_text() == ""
+
+
+def test_carry_file_is_per_day_in_flat_layout(tmp_path):
+    """Flat, the project folder outlives the day: yesterday's carry is not today's."""
+    (tmp_path / "protokoll-2026-05-01.md").write_text("x", encoding="utf-8")
+    old = k.session_paths(tmp_path, "2026-05-01", None)
+    assert old["flat"] and old["carry"] == tmp_path / "agent_carry-2026-05-01.json"
+    (tmp_path / "protokoll-2026-05-02.md").write_text("x", encoding="utf-8")
+    new = k.session_paths(tmp_path, "2026-05-02", None)
+    assert new["carry"] == tmp_path / "agent_carry-2026-05-02.json"
+    q1 = k.RunQueue(run=lambda b: False, carry_path=old["carry"])
+    q1.process(_block("Beschluss zwoelftausend."))
+    assert old["carry"].exists()
+    q2 = k.RunQueue(run=lambda b: True, carry_path=new["carry"])
+    assert q2.carry_text() == ""
+
+
+def test_carry_file_in_session_folder_keeps_its_plain_name(tmp_path):
+    paths = k.session_paths(tmp_path, "2026-05-02", "Round")
+    assert not paths["flat"]
+    assert paths["carry"] == paths["folder"] / "agent_carry.json"

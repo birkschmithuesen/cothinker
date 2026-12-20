@@ -168,6 +168,48 @@ def test_bullet_and_condensed_become_notes(tmp_path):
     assert "[notiz] kurz gefasst" in head
 
 
+def _given_up(title="Budget"):
+    return _ev(condensed={"topic_id": "t1", "title": title, "text": "", "quotes": [],
+                          "not_condensed": ["t1"]})
+
+
+@pytest.mark.parametrize("language,expected", [
+    ("de", "Nicht verdichtet: Thema „Budget“"),
+    ("en", "Not condensed: topic “Budget”"),
+])
+def test_a_topic_given_up_on_is_written_into_the_protocol(tmp_path, language, expected):
+    """The reader of the protocol sees that a topic was not condensed."""
+    p = _doc(tmp_path)
+    heads: list[str] = []
+    ctx = BlockContext(
+        instance=None, session_dir=tmp_path, state=StateStore(tmp_path / "st"),
+        agent=None, llm=None, language=language, clock=lambda: 0.0, emit=lambda i: None,
+        artefact=lambda name, text: heads.append(text))
+    b = MinutesDocumentBlock()
+    b.start(ctx, {})
+    _open(b, p)
+    out = b.on_event(_given_up())
+    assert _changes(out) and _result(out)["reason"] == ""
+    MinutesFile(p, threading.RLock()).write_sections(heads[-1])
+    text = p.read_text(encoding="utf-8")        # the protocol file itself
+    assert expected in text
+    assert split_raw(text)[1] == RAW
+
+
+def test_a_given_up_topic_without_title_is_named_from_its_topic_event(tmp_path):
+    """The condense block's no-segments report carries only the topic id; the
+    protocol line still names the topic by the title its `topic` event gave."""
+    p = _doc(tmp_path)
+    b, heads = _started(tmp_path)
+    _open(b, p)
+    b.on_event(_ev(topic={"id": "t1", "title": "Haushalt"}))
+    out = b.on_event(_ev(condensed={"topic_id": "t1", "text": "", "quotes": [],
+                                    "not_condensed": ["t1"]}))
+    assert _changes(out)
+    MinutesFile(p, threading.RLock()).write_sections(heads[-1])
+    assert "Nicht verdichtet: Thema „Haushalt“" in p.read_text(encoding="utf-8")
+
+
 def test_topic_opens_a_block(tmp_path):
     p = _doc(tmp_path)
     b, heads = _started(tmp_path)

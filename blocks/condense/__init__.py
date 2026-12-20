@@ -102,6 +102,10 @@ DEFAULT_PROMPT = "prompts/condense.{lang}.md"
 _TEMPLATE_DIR = Path(__file__).resolve().parents[2] / "templates" / "reflect"
 _MODE_PROMPTS_DIR = Path(__file__).resolve().parent / "prompts"
 DEFAULT_SWEEP_EVERY_S = 30.0
+# Minimum seconds (block clock) between two attempts at one topic. The host's
+# 1 s ticker would otherwise spend all attempts inside ~2 s, which rides out
+# no outage; this spaces them so a short LLM hiccup can pass.
+RETRY_MIN_INTERVAL_S = 15.0
 MAX_ATTEMPTS = 3          # first try + two retries on later ticks, then "not condensed"
 
 
@@ -437,7 +441,12 @@ class CondenseBlock:
         `MAX_ATTEMPTS` it is reported as not condensed, visibly."""
         if not self._failed:
             return ()
-        item = self._failed.pop(0)
+        now = self._ctx.clock() if self._ctx is not None else 0.0
+        due = next((i for i, it in enumerate(self._failed)
+                    if now - it.get("at", 0.0) >= RETRY_MIN_INTERVAL_S), None)
+        if due is None:
+            return ()
+        item = self._failed.pop(due)
         topic, attempts = item["topic"], item["attempts"] + 1
         out = self._condense_topic(topic, item["segments"], attempts)
         if (not out and self._failed and self._failed[-1]["topic"] is topic
@@ -455,7 +464,7 @@ class CondenseBlock:
                 payload={"topic_id": topic["id"], "title": topic["title"],
                          "text": "", "quotes": [], "not_condensed": True}))
         return (CoreEvent("block_output", {"from": self.id, "condensed": {
-            "topic_id": topic["id"], "text": "", "quotes": [],
+            "topic_id": topic["id"], "title": topic["title"], "text": "", "quotes": [],
             "not_condensed": [topic["id"]]}}),)
 
     def _condense_topic(self, topic: dict, segments: list,
@@ -464,6 +473,8 @@ class CondenseBlock:
         if ctx is None:
             return ()
         if not segments:                       # no topic is dropped: report it, no LLM call
+            # No title here: the minutes block names the topic from its own
+            # `topic` event (blocks/condense/tests pins this payload).
             return (CoreEvent("block_output", {"from": self.id, "condensed": {
                 "topic_id": topic["id"], "text": "", "quotes": [],
                 "not_condensed": [topic["id"]]}}),)
@@ -476,7 +487,8 @@ class CondenseBlock:
             # (shared/events.py); never conversation text.
             self._trace("condense_llm_failed", {"id": topic["id"], "kind": type(e).__name__})
             # Keep the segments: the next tick tries again (bounded).
-            self._failed.append({"topic": topic, "segments": segments, "attempts": attempts})
+            self._failed.append({"topic": topic, "segments": segments, "attempts": attempts,
+                                 "at": ctx.clock()})
             return ()
         if res.not_condensed:
             self._trace("condense_not_condensed", {"id": topic["id"], "count": len(res.not_condensed)})
