@@ -248,8 +248,14 @@ def enforce(action: Optional[Action]) -> Optional[Action]:
     return action
 
 
-def route(answers, mode: str, state: PolicyState) -> list:
-    """The actions this block sets off, in table order, ask last."""
+def route(answers, mode: str, state: PolicyState, *,
+          no_topic: bool = False) -> list:
+    """The actions this block sets off, in table order, ask last.
+
+    `no_topic`: the block is a spoken order (wake word) or was heard inside
+    an open call window, so it is never a new topic. The `topic_block`
+    action is skipped (acting and asking alike); the other signals on the
+    same block still count."""
     mode = mode if mode in POLICY else DEFAULT_MODE
     table, wirkung = POLICY[mode], SIGNAL_ACTIONS[mode]
     ps = probabilities(answers)
@@ -263,6 +269,8 @@ def route(answers, mode: str, state: PolicyState) -> list:
         if z == "none":
             continue
         for kind in wirkung.get(signal, ()):
+            if no_topic and kind == "topic_block":
+                continue
             a = _action(kind, signal, p, z == "act")
             if z == "ask":
                 a = Action("ask", signal, p, False, about=a)

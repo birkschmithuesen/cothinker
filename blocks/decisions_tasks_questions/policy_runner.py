@@ -191,7 +191,10 @@ class PolicyRunner:
                                 count=len(self._votes))
         self._refresh()
         # JEV-SITE: level-1 p values are interpreted here -- route() turns them into actions by table
-        for action in pol.route(result, self.mode, self.policy):
+        # A wake order or a block inside an open call window is no topic.
+        no_topic = bool(snap.wake_word or snap.in_call)
+        for action in pol.route(result, self.mode, self.policy,
+                                no_topic=no_topic):
             if action.kind == "wake" and reason == "wake":
                 continue          # the wake word already made it an order
             self._execute(action, marker(True), snap.block)
