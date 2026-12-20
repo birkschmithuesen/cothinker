@@ -1,0 +1,6 @@
+# CoThinker — block manifest (ADR 0035; glossary: docs/glossary.md is generated from this)
+[block]
+name = "interview-round"
+title = "Interview round"
+description = "Runs the interview cue at one table: who asks and who answers, turn start and end, passing, rewinding and the question deck."
+audience = "developer"

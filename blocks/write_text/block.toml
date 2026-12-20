@@ -1,0 +1,6 @@
+# CoThinker — block manifest (ADR 0035; glossary: docs/glossary.md is generated from this)
+[block]
+name = "write-text"
+title = "Write text"
+description = "Has the writer agent write one short scene from a table's setting, terms and bullets, then runs the editor round."
+audience = "developer"

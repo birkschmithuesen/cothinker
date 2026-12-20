@@ -1,0 +1,6 @@
+# CoThinker — block manifest (ADR 0035; glossary: docs/glossary.md is generated from this)
+[block]
+name = "call-window"
+title = "Call window"
+description = "Turns a tap on the stage into a call to the segmenter and shows the state of the call window that the wake word opens."
+audience = "developer"

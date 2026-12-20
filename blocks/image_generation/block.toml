@@ -1,0 +1,6 @@
+# CoThinker — block manifest (ADR 0035; glossary: docs/glossary.md is generated from this)
+[block]
+name = "image-generation"
+title = "Image generation"
+description = "Turns an image request from another block into an image artefact through the image provider the instance configures."
+audience = "developer"

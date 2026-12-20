@@ -1,0 +1,6 @@
+# CoThinker — block manifest (ADR 0035; glossary: docs/glossary.md is generated from this)
+[block]
+name = "forms-styles"
+title = "Forms and styles"
+description = "Offers the catalogue of theatre forms, scene forms and writing styles to the agent and records a scene's form and style choice."
+audience = "developer"

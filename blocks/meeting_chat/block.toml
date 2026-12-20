@@ -1,0 +1,6 @@
+# CoThinker — block manifest (ADR 0035; glossary: docs/glossary.md is generated from this)
+[block]
+name = "meeting-chat"
+title = "Meeting chat"
+description = "Lets participants type a task for the agent in a chat thread and brings the agent's answer back into the same thread."
+audience = "user"

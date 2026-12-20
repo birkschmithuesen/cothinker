@@ -1,0 +1,6 @@
+# CoThinker — block manifest (ADR 0035; glossary: docs/glossary.md is generated from this)
+[block]
+name = "feedback-round"
+title = "Feedback round"
+description = "Records what each seat says while feedback mode is open as one feedback entry per final utterance."
+audience = "developer"

@@ -1,0 +1,6 @@
+# CoThinker — block manifest (ADR 0035; glossary: docs/glossary.md is generated from this)
+[block]
+name = "speaking-share"
+title = "Speaking share"
+description = "Tracks each speaker's share of the talking time and how long each person held the floor."
+audience = "developer"
