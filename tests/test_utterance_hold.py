@@ -123,3 +123,29 @@ def test_hold_zero_restores_flush_on_every_eou():
     col.on_final("we should move the", "S1", 0.0, 2.0)
     col.on_eou()
     assert len(out) == 1
+
+
+def test_continuation_clears_the_stale_timer_of_the_first_eou():
+    col, out, clock = _make()
+    col.on_final("we should move the", "S1", 0.0, 2.0)
+    col.on_eou()
+    assert abs(col.hold_remaining() - DEFAULT_HOLD_S) < 1e-6
+    clock.t += 1.5
+    col.on_final("meeting to", "S1", 3.5, 4.5)      # same speaker, no EOU yet
+    assert col.hold_remaining() is None
+    clock.t += DEFAULT_HOLD_S - 1.5 + 0.05          # the first EOU's deadline passes
+    col.poll()
+    assert out == []                                # still speaking: nothing emitted
+    col.on_eou()
+    col.on_final("friday.", "S1", 5.0, 5.5)
+    col.on_eou()
+    assert out == [("we should move the meeting to friday.", "S1", 0.0, 5.5)]
+
+
+def test_poll_flushes_at_exactly_the_hold_deadline():
+    col, out, clock = _make()
+    col.on_final("we should move the", "S1", 0.0, 2.0)
+    col.on_eou()
+    clock.t += DEFAULT_HOLD_S
+    col.poll()
+    assert [o[0] for o in out] == ["we should move the"]
