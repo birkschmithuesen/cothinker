@@ -293,9 +293,11 @@ sp_sm.add_argument('--prefer-current-speaker', dest='prefer_current_speaker',
                    action='store_true', default=False,
                    help='Diarization prefer_current_speaker (off: measured fewer '
                         'speaker confusions on meeting audio).')
-sp_sm.add_argument('--eou-silence', dest='eou_silence', type=float, default=0.5,
+sp_sm.add_argument('--eou-silence', dest='eou_silence', type=float, default=1.0,
                    help='end_of_utterance_silence_trigger (s): silence that closes '
-                        'an utterance and releases the collected final.')
+                        'an utterance and releases the collected final. Must be '
+                        'shorter than --max-delay (the server refuses to start '
+                        'otherwise). 1.0 measured best, see docs/stt.md.')
 sp_sm.add_argument('--max-utt', dest='max_utt', type=float, default=20.0,
                    help='Publish a final after this many seconds of one speaker '
                         'even without an end of utterance.')
@@ -321,4 +323,14 @@ sp_sm.add_argument('--per-track-sidecar', dest='per_track_sidecar', default='',
                         'when its own --per-track tap flag is also set.')
 
 
+def validate_args(parser, ns):
+    """Refuse a configuration that cannot work; exits with a usage error."""
+    if getattr(ns, 'eou_silence', None) is not None and getattr(ns, 'max_delay', None) is not None:
+        if ns.eou_silence >= ns.max_delay:
+            parser.error(f'--eou-silence ({ns.eou_silence} s) must be shorter than '
+                         f'--max-delay ({ns.max_delay} s): the end-of-utterance '
+                         f'silence would never fire before the delayed final')
+
+
 args = parser.parse_args()
+validate_args(parser, args)

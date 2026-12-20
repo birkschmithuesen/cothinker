@@ -51,7 +51,7 @@ BACKEND_NAME = "speechmatics-rt"
 # without prefer_current_speaker raised name attribution 0.943 -> 0.971.
 DEFAULT_MAX_DELAY_S = 2.0
 DEFAULT_MAX_SPEAKERS = 10
-DEFAULT_EOU_SILENCE_S = 0.5
+DEFAULT_EOU_SILENCE_S = 1.0
 RATE = 16000
 
 # stt/fundusapps/stt_server/backends/<this file> -> repo root, so the
@@ -218,6 +218,8 @@ class SpeechmaticsRtBackend(RecognizerBackend):
         default_url, stream_cls = _import_stream()
         self._api_key = api_key
         self._language = language
+        from shared.speechmatics import check_eou_below_max_delay
+        check_eou_below_max_delay(float(max_delay_s), float(eou_silence_s))
         self._max_delay_s = float(max_delay_s)
         self._eou_silence_s = float(eou_silence_s)
         self._max_utt_s = float(max_utt_s)
