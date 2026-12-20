@@ -362,7 +362,7 @@ def test_eou_default_is_one_second_everywhere():
 def test_backend_refuses_eou_at_or_above_max_delay():
     import pytest
     with pytest.raises(ValueError, match="end-of-utterance"):
-        SpeechmaticsRtBackend(EventBus(), api_key="fake", max_delay_s=2.0, eou_silence_s=2.0)
+        SpeechmaticsRtBackend(EventBus(), api_key="fake", max_delay_s=2.0, eou_silence_s=2.0)  # pragma: allowlist secret
 
 
 def _sm_args_module():
