@@ -1,6 +1,6 @@
 # Drift audit 2026-12
 
-Every checkable claim of the docs, checked against the code. Mechanical claims (path, module, command, port, env, block, symbol) are verified by `tools/drift_audit.py`; prose claims are judged by hand in the table further down. A mechanical FALSE or STALE row is a candidate: the triage after the judged table separates real drift from run-time paths, instance paths and external references.
+Every checkable claim of the docs, checked against the code. Mechanical claims (path, module, command, port, env, block, symbol) are verified by `tools/drift_audit.py`; prose claims are judged by hand in the table further down. A mechanical FALSE or STALE row is a candidate: the triage after the judged table separates real drift from run-time paths, instance paths and external references. STALE on a path means it appears in the history of the clone the audit ran in; on a clone that holds only the public history the same row reads FALSE.
 
 claims: 2542  true: 2232  false: 61  stale: 71  unverifiable: 178
 judged prose rows: 151  true: 85  false: 25  stale: 35  unverifiable: 6
@@ -170,132 +170,132 @@ The first line is the script's own summary. The second counts the hand-judged ro
 
 | claim | source file:line | kind | evidence |
 |---|---|---|---|
-| `tests/test_surface_conformance.py` | docs/adr/0019-surface-contract-for-external-designers.md:36 | path | tests/test_surface_conformance.py is not tracked; last touched in history at ccc22ec98 |
+| `tests/test_surface_conformance.py` | docs/adr/0019-surface-contract-for-external-designers.md:36 | path | tests/test_surface_conformance.py is not tracked; it appears in the history of the audited clone |
 
 ### docs/adr/0035-declared-states-and-variants-generated-scenarios.md
 
 | claim | source file:line | kind | evidence |
 |---|---|---|---|
-| `block.toml` | docs/adr/0035-declared-states-and-variants-generated-scenarios.md:29 | path | no tracked file of that name; existed in history at a941297ac |
+| `block.toml` | docs/adr/0035-declared-states-and-variants-generated-scenarios.md:29 | path | no tracked file of that name; it appears in the history of the audited clone |
 
 ### docs/architecture/blocks-inventory.md
 
 | claim | source file:line | kind | evidence |
 |---|---|---|---|
-| `shared/profiles/skel/main/skills/prolog/scripts/collect_answers.py` | docs/architecture/blocks-inventory.md:55 | path | shared/profiles/skel/main/skills/prolog/scripts/collect_answers.py is not tracked; last touched in history at 00778b85f |
-| `stage/session_graph.py` | docs/architecture/blocks-inventory.md:71 | path | stage/session_graph.py is not tracked; last touched in history at 3cac80538 |
+| `shared/profiles/skel/main/skills/prolog/scripts/collect_answers.py` | docs/architecture/blocks-inventory.md:55 | path | shared/profiles/skel/main/skills/prolog/scripts/collect_answers.py is not tracked; it appears in the history of the audited clone |
+| `stage/session_graph.py` | docs/architecture/blocks-inventory.md:71 | path | stage/session_graph.py is not tracked; it appears in the history of the audited clone |
 
 ### docs/architecture/gap-analysis.md
 
 | claim | source file:line | kind | evidence |
 |---|---|---|---|
-| `workshop/hub.py` | docs/architecture/gap-analysis.md:15 | path | workshop/hub.py is not tracked; last touched in history at f670f4ad8 |
-| `workshop/hub.py` | docs/architecture/gap-analysis.md:37 | path | workshop/hub.py is not tracked; last touched in history at f670f4ad8 |
-| `workshop/hub.py` | docs/architecture/gap-analysis.md:39 | path | workshop/hub.py is not tracked; last touched in history at f670f4ad8 |
-| `workshop/stt_speechmatics.py` | docs/architecture/gap-analysis.md:41 | path | workshop/stt_speechmatics.py is not tracked; last touched in history at 8635c3e51 |
-| `workshop/hub.py` | docs/architecture/gap-analysis.md:44 | path | workshop/hub.py is not tracked; last touched in history at f670f4ad8 |
-| `workshop/hub.py` | docs/architecture/gap-analysis.md:45 | path | workshop/hub.py is not tracked; last touched in history at f670f4ad8 |
-| `workshop/stt_fallback.py` | docs/architecture/gap-analysis.md:73 | path | workshop/stt_fallback.py is not tracked; last touched in history at 8635c3e51 |
-| `workshop/hub.py` | docs/architecture/gap-analysis.md:73 | path | workshop/hub.py is not tracked; last touched in history at f670f4ad8 |
-| `scripts/stt-vserver.sh` | docs/architecture/gap-analysis.md:82 | path | scripts/stt-vserver.sh is not tracked; last touched in history at f78c226f9 |
-| `docs/operations.md` | docs/architecture/gap-analysis.md:84 | path | docs/operations.md is not tracked; last touched in history at 3b4a843b5 |
-| `docs/operations.md` | docs/architecture/gap-analysis.md:85 | path | docs/operations.md is not tracked; last touched in history at 3b4a843b5 |
-| `docs/stt.md` | docs/architecture/gap-analysis.md:91 | path | docs/stt.md is not tracked; last touched in history at eefebadf3 |
-| `tests/test_workshop_fallback.py` | docs/architecture/gap-analysis.md:95 | path | tests/test_workshop_fallback.py is not tracked; last touched in history at 7a3491e4e |
-| `workshop/role_enroll.py` | docs/architecture/gap-analysis.md:105 | path | workshop/role_enroll.py is not tracked; last touched in history at 8635c3e51 |
-| `text_anchor.py` | docs/architecture/gap-analysis.md:105 | path | no tracked file of that name; existed in history at 8635c3e51 |
-| `question_readout.py` | docs/architecture/gap-analysis.md:105 | path | no tracked file of that name; existed in history at 8635c3e51 |
-| `enrollment.py` | docs/architecture/gap-analysis.md:105 | path | no tracked file of that name; existed in history at 988eff8f4 |
-| `workshop/hub.py` | docs/architecture/gap-analysis.md:105 | path | workshop/hub.py is not tracked; last touched in history at f670f4ad8 |
-| `workshop/hub.py` | docs/architecture/gap-analysis.md:107 | path | workshop/hub.py is not tracked; last touched in history at f670f4ad8 |
-| `workshop/hub.py` | docs/architecture/gap-analysis.md:126 | path | workshop/hub.py is not tracked; last touched in history at f670f4ad8 |
-| `workshop/poster.py` | docs/architecture/gap-analysis.md:126 | path | workshop/poster.py is not tracked; last touched in history at 8635c3e51 |
-| `workshop/sort_themes.py` | docs/architecture/gap-analysis.md:127 | path | workshop/sort_themes.py is not tracked; last touched in history at 8635c3e51 |
-| `workshop/setting_check.py` | docs/architecture/gap-analysis.md:127 | path | workshop/setting_check.py is not tracked; last touched in history at 8635c3e51 |
-| `workshop/poster_agent.py` | docs/architecture/gap-analysis.md:128 | path | workshop/poster_agent.py is not tracked; last touched in history at 8635c3e51 |
-| `workshop/hooks.py` | docs/architecture/gap-analysis.md:128 | path | workshop/hooks.py is not tracked; last touched in history at 8635c3e51 |
-| `workshop/hub.py` | docs/architecture/gap-analysis.md:167 | path | workshop/hub.py is not tracked; last touched in history at f670f4ad8 |
-| `workshop/hub.py` | docs/architecture/gap-analysis.md:169 | path | workshop/hub.py is not tracked; last touched in history at f670f4ad8 |
-| `workshop/hub.py` | docs/architecture/gap-analysis.md:171 | path | workshop/hub.py is not tracked; last touched in history at f670f4ad8 |
-| `workshop/hub.py` | docs/architecture/gap-analysis.md:198 | path | workshop/hub.py is not tracked; last touched in history at f670f4ad8 |
-| `workshop/mic_off.py` | docs/architecture/gap-analysis.md:201 | path | workshop/mic_off.py is not tracked; last touched in history at 8635c3e51 |
-| `workshop/hub.py` | docs/architecture/gap-analysis.md:215 | path | workshop/hub.py is not tracked; last touched in history at f670f4ad8 |
-| `workshop/hub.py` | docs/architecture/gap-analysis.md:218 | path | workshop/hub.py is not tracked; last touched in history at f670f4ad8 |
-| `workshop/terms.py` | docs/architecture/gap-analysis.md:284 | path | workshop/terms.py is not tracked; last touched in history at 8635c3e51 |
-| `workshop/term_merge.py` | docs/architecture/gap-analysis.md:285 | path | workshop/term_merge.py is not tracked; last touched in history at 8635c3e51 |
-| `stage/session_graph.py` | docs/architecture/gap-analysis.md:287 | path | stage/session_graph.py is not tracked; last touched in history at 3cac80538 |
-| `workshop/results_graph.py` | docs/architecture/gap-analysis.md:287 | path | workshop/results_graph.py is not tracked; last touched in history at 8635c3e51 |
-| `workshop/hub.py` | docs/architecture/gap-analysis.md:295 | path | workshop/hub.py is not tracked; last touched in history at f670f4ad8 |
-| `workshop/hub.py` | docs/architecture/gap-analysis.md:298 | path | workshop/hub.py is not tracked; last touched in history at f670f4ad8 |
-| `workshop/static/timer.js` | docs/architecture/gap-analysis.md:298 | path | workshop/static/timer.js is not tracked; last touched in history at ae1279925 |
-| `workshop/speak_queue.py` | docs/architecture/gap-analysis.md:301 | path | workshop/speak_queue.py is not tracked; last touched in history at 8635c3e51 |
-| `workshop/static/speak-queue.js` | docs/architecture/gap-analysis.md:303 | path | workshop/static/speak-queue.js is not tracked; last touched in history at ae1279925 |
-| `workshop/talk_share.py` | docs/architecture/gap-analysis.md:304 | path | workshop/talk_share.py is not tracked; last touched in history at 8635c3e51 |
-| `workshop/room_talk_time.py` | docs/architecture/gap-analysis.md:305 | path | workshop/room_talk_time.py is not tracked; last touched in history at 47f3ada50 |
-| `docs/operations.md` | docs/architecture/gap-analysis.md:330 | path | docs/operations.md is not tracked; last touched in history at 3b4a843b5 |
-| `scripts/stt-vserver.sh` | docs/architecture/gap-analysis.md:333 | path | scripts/stt-vserver.sh is not tracked; last touched in history at f78c226f9 |
-| `tests/known_red.json` | docs/architecture/gap-analysis.md:348 | path | tests/known_red.json is not tracked; last touched in history at 9717af43e |
-| `tests/known_red.json` | docs/architecture/gap-analysis.md:349 | path | tests/known_red.json is not tracked; last touched in history at 9717af43e |
+| `workshop/hub.py` | docs/architecture/gap-analysis.md:15 | path | workshop/hub.py is not tracked; it appears in the history of the audited clone |
+| `workshop/hub.py` | docs/architecture/gap-analysis.md:37 | path | workshop/hub.py is not tracked; it appears in the history of the audited clone |
+| `workshop/hub.py` | docs/architecture/gap-analysis.md:39 | path | workshop/hub.py is not tracked; it appears in the history of the audited clone |
+| `workshop/stt_speechmatics.py` | docs/architecture/gap-analysis.md:41 | path | workshop/stt_speechmatics.py is not tracked; it appears in the history of the audited clone |
+| `workshop/hub.py` | docs/architecture/gap-analysis.md:44 | path | workshop/hub.py is not tracked; it appears in the history of the audited clone |
+| `workshop/hub.py` | docs/architecture/gap-analysis.md:45 | path | workshop/hub.py is not tracked; it appears in the history of the audited clone |
+| `workshop/stt_fallback.py` | docs/architecture/gap-analysis.md:73 | path | workshop/stt_fallback.py is not tracked; it appears in the history of the audited clone |
+| `workshop/hub.py` | docs/architecture/gap-analysis.md:73 | path | workshop/hub.py is not tracked; it appears in the history of the audited clone |
+| `scripts/stt-vserver.sh` | docs/architecture/gap-analysis.md:82 | path | scripts/stt-vserver.sh is not tracked; it appears in the history of the audited clone |
+| `docs/operations.md` | docs/architecture/gap-analysis.md:84 | path | docs/operations.md is not tracked; it appears in the history of the audited clone |
+| `docs/operations.md` | docs/architecture/gap-analysis.md:85 | path | docs/operations.md is not tracked; it appears in the history of the audited clone |
+| `docs/stt.md` | docs/architecture/gap-analysis.md:91 | path | docs/stt.md is not tracked; it appears in the history of the audited clone |
+| `tests/test_workshop_fallback.py` | docs/architecture/gap-analysis.md:95 | path | tests/test_workshop_fallback.py is not tracked; it appears in the history of the audited clone |
+| `workshop/role_enroll.py` | docs/architecture/gap-analysis.md:105 | path | workshop/role_enroll.py is not tracked; it appears in the history of the audited clone |
+| `text_anchor.py` | docs/architecture/gap-analysis.md:105 | path | no tracked file of that name; it appears in the history of the audited clone |
+| `question_readout.py` | docs/architecture/gap-analysis.md:105 | path | no tracked file of that name; it appears in the history of the audited clone |
+| `enrollment.py` | docs/architecture/gap-analysis.md:105 | path | no tracked file of that name; it appears in the history of the audited clone |
+| `workshop/hub.py` | docs/architecture/gap-analysis.md:105 | path | workshop/hub.py is not tracked; it appears in the history of the audited clone |
+| `workshop/hub.py` | docs/architecture/gap-analysis.md:107 | path | workshop/hub.py is not tracked; it appears in the history of the audited clone |
+| `workshop/hub.py` | docs/architecture/gap-analysis.md:126 | path | workshop/hub.py is not tracked; it appears in the history of the audited clone |
+| `workshop/poster.py` | docs/architecture/gap-analysis.md:126 | path | workshop/poster.py is not tracked; it appears in the history of the audited clone |
+| `workshop/sort_themes.py` | docs/architecture/gap-analysis.md:127 | path | workshop/sort_themes.py is not tracked; it appears in the history of the audited clone |
+| `workshop/setting_check.py` | docs/architecture/gap-analysis.md:127 | path | workshop/setting_check.py is not tracked; it appears in the history of the audited clone |
+| `workshop/poster_agent.py` | docs/architecture/gap-analysis.md:128 | path | workshop/poster_agent.py is not tracked; it appears in the history of the audited clone |
+| `workshop/hooks.py` | docs/architecture/gap-analysis.md:128 | path | workshop/hooks.py is not tracked; it appears in the history of the audited clone |
+| `workshop/hub.py` | docs/architecture/gap-analysis.md:167 | path | workshop/hub.py is not tracked; it appears in the history of the audited clone |
+| `workshop/hub.py` | docs/architecture/gap-analysis.md:169 | path | workshop/hub.py is not tracked; it appears in the history of the audited clone |
+| `workshop/hub.py` | docs/architecture/gap-analysis.md:171 | path | workshop/hub.py is not tracked; it appears in the history of the audited clone |
+| `workshop/hub.py` | docs/architecture/gap-analysis.md:198 | path | workshop/hub.py is not tracked; it appears in the history of the audited clone |
+| `workshop/mic_off.py` | docs/architecture/gap-analysis.md:201 | path | workshop/mic_off.py is not tracked; it appears in the history of the audited clone |
+| `workshop/hub.py` | docs/architecture/gap-analysis.md:215 | path | workshop/hub.py is not tracked; it appears in the history of the audited clone |
+| `workshop/hub.py` | docs/architecture/gap-analysis.md:218 | path | workshop/hub.py is not tracked; it appears in the history of the audited clone |
+| `workshop/terms.py` | docs/architecture/gap-analysis.md:284 | path | workshop/terms.py is not tracked; it appears in the history of the audited clone |
+| `workshop/term_merge.py` | docs/architecture/gap-analysis.md:285 | path | workshop/term_merge.py is not tracked; it appears in the history of the audited clone |
+| `stage/session_graph.py` | docs/architecture/gap-analysis.md:287 | path | stage/session_graph.py is not tracked; it appears in the history of the audited clone |
+| `workshop/results_graph.py` | docs/architecture/gap-analysis.md:287 | path | workshop/results_graph.py is not tracked; it appears in the history of the audited clone |
+| `workshop/hub.py` | docs/architecture/gap-analysis.md:295 | path | workshop/hub.py is not tracked; it appears in the history of the audited clone |
+| `workshop/hub.py` | docs/architecture/gap-analysis.md:298 | path | workshop/hub.py is not tracked; it appears in the history of the audited clone |
+| `workshop/static/timer.js` | docs/architecture/gap-analysis.md:298 | path | workshop/static/timer.js is not tracked; it appears in the history of the audited clone |
+| `workshop/speak_queue.py` | docs/architecture/gap-analysis.md:301 | path | workshop/speak_queue.py is not tracked; it appears in the history of the audited clone |
+| `workshop/static/speak-queue.js` | docs/architecture/gap-analysis.md:303 | path | workshop/static/speak-queue.js is not tracked; it appears in the history of the audited clone |
+| `workshop/talk_share.py` | docs/architecture/gap-analysis.md:304 | path | workshop/talk_share.py is not tracked; it appears in the history of the audited clone |
+| `workshop/room_talk_time.py` | docs/architecture/gap-analysis.md:305 | path | workshop/room_talk_time.py is not tracked; it appears in the history of the audited clone |
+| `docs/operations.md` | docs/architecture/gap-analysis.md:330 | path | docs/operations.md is not tracked; it appears in the history of the audited clone |
+| `scripts/stt-vserver.sh` | docs/architecture/gap-analysis.md:333 | path | scripts/stt-vserver.sh is not tracked; it appears in the history of the audited clone |
+| `tests/known_red.json` | docs/architecture/gap-analysis.md:348 | path | tests/known_red.json is not tracked; it appears in the history of the audited clone |
+| `tests/known_red.json` | docs/architecture/gap-analysis.md:349 | path | tests/known_red.json is not tracked; it appears in the history of the audited clone |
 
 ### docs/architecture/target.md
 
 | claim | source file:line | kind | evidence |
 |---|---|---|---|
-| `workshop/hub.py` | docs/architecture/target.md:379 | path | workshop/hub.py is not tracked; last touched in history at f670f4ad8 |
-| `workshop/static/` | docs/architecture/target.md:379 | path | workshop/static is not tracked; last touched in history at 9717af43e |
-| `workshop/conference_app.py` | docs/architecture/target.md:382 | path | workshop/conference_app.py is not tracked; last touched in history at f670f4ad8 |
+| `workshop/hub.py` | docs/architecture/target.md:379 | path | workshop/hub.py is not tracked; it appears in the history of the audited clone |
+| `workshop/static/` | docs/architecture/target.md:379 | path | workshop/static is not tracked; it appears in the history of the audited clone |
+| `workshop/conference_app.py` | docs/architecture/target.md:382 | path | workshop/conference_app.py is not tracked; it appears in the history of the audited clone |
 
 ### instances/README.md
 
 | claim | source file:line | kind | evidence |
 |---|---|---|---|
-| `docs/superpowers/specs/2026-11-12-repo-split-design.md` | instances/README.md:6 | path | docs/superpowers/specs/2026-11-12-repo-split-design.md is not tracked; last touched in history at b34fc45bb |
+| `docs/superpowers/specs/2026-11-12-repo-split-design.md` | instances/README.md:6 | path | docs/superpowers/specs/2026-11-12-repo-split-design.md is not tracked; it appears in the history of the audited clone |
 
 ### instances/example/README.md
 
 | claim | source file:line | kind | evidence |
 |---|---|---|---|
-| `tests/test_instance_example.py` | instances/example/README.md:7 | path | tests/test_instance_example.py is not tracked; last touched in history at 87cbabba3 |
+| `tests/test_instance_example.py` | instances/example/README.md:7 | path | tests/test_instance_example.py is not tracked; it appears in the history of the audited clone |
 
 ### publish/README.md
 
 | claim | source file:line | kind | evidence |
 |---|---|---|---|
-| `docs/superpowers/plans/2026-11-12-repo-split.md` | publish/README.md:27 | path | docs/superpowers/plans/2026-11-12-repo-split.md is not tracked; last touched in history at 7f9d77bb8 |
-| `docs/superpowers/specs/2026-11-12-repo-split-inventory/rules.toml` | publish/README.md:47 | path | docs/superpowers/specs/2026-11-12-repo-split-inventory/rules.toml is not tracked; last touched in history at 1b54ba9d5 |
+| `docs/superpowers/plans/2026-11-12-repo-split.md` | publish/README.md:27 | path | docs/superpowers/plans/2026-11-12-repo-split.md is not tracked; it appears in the history of the audited clone |
+| `docs/superpowers/specs/2026-11-12-repo-split-inventory/rules.toml` | publish/README.md:47 | path | docs/superpowers/specs/2026-11-12-repo-split-inventory/rules.toml is not tracked; it appears in the history of the audited clone |
 
 ### stage/static/workshop/README.md
 
 | claim | source file:line | kind | evidence |
 |---|---|---|---|
-| `workshop/static/table.html` | stage/static/workshop/README.md:3 | path | workshop/static/table.html is not tracked; last touched in history at 0710eafe1 |
-| `workshop/skin.py` | stage/static/workshop/README.md:7 | path | workshop/skin.py is not tracked; last touched in history at 8635c3e51 |
-| `tests/test_workshop_skin.py` | stage/static/workshop/README.md:21 | path | tests/test_workshop_skin.py is not tracked; last touched in history at e3144e9b8 |
-| `workshop/static/table.js` | stage/static/workshop/README.md:38 | path | workshop/static/table.js is not tracked; last touched in history at ae1279925 |
-| `workshop/static/prologue-make.js` | stage/static/workshop/README.md:39 | path | workshop/static/prologue-make.js is not tracked; last touched in history at ae1279925 |
-| `workshop/skin.py` | stage/static/workshop/README.md:43 | path | workshop/skin.py is not tracked; last touched in history at 8635c3e51 |
-| `tests/test_workshop_skin.py` | stage/static/workshop/README.md:51 | path | tests/test_workshop_skin.py is not tracked; last touched in history at e3144e9b8 |
+| `workshop/static/table.html` | stage/static/workshop/README.md:3 | path | workshop/static/table.html is not tracked; it appears in the history of the audited clone |
+| `workshop/skin.py` | stage/static/workshop/README.md:7 | path | workshop/skin.py is not tracked; it appears in the history of the audited clone |
+| `tests/test_workshop_skin.py` | stage/static/workshop/README.md:21 | path | tests/test_workshop_skin.py is not tracked; it appears in the history of the audited clone |
+| `workshop/static/table.js` | stage/static/workshop/README.md:38 | path | workshop/static/table.js is not tracked; it appears in the history of the audited clone |
+| `workshop/static/prologue-make.js` | stage/static/workshop/README.md:39 | path | workshop/static/prologue-make.js is not tracked; it appears in the history of the audited clone |
+| `workshop/skin.py` | stage/static/workshop/README.md:43 | path | workshop/skin.py is not tracked; it appears in the history of the audited clone |
+| `tests/test_workshop_skin.py` | stage/static/workshop/README.md:51 | path | tests/test_workshop_skin.py is not tracked; it appears in the history of the audited clone |
 
 ### surfaces/operator_console/README.md
 
 | claim | source file:line | kind | evidence |
 |---|---|---|---|
-| `pr-shots/operator_console/conformance` | surfaces/operator_console/README.md:30 | path | pr-shots/operator_console/conformance is not tracked; last touched in history at a1dc1061f |
+| `pr-shots/operator_console/conformance` | surfaces/operator_console/README.md:30 | path | pr-shots/operator_console/conformance is not tracked; it appears in the history of the audited clone |
 
 ### surfaces/room_display/README.md
 
 | claim | source file:line | kind | evidence |
 |---|---|---|---|
-| `pr-shots/room_display/conformance` | surfaces/room_display/README.md:31 | path | pr-shots/room_display/conformance is not tracked; last touched in history at a1dc1061f |
+| `pr-shots/room_display/conformance` | surfaces/room_display/README.md:31 | path | pr-shots/room_display/conformance is not tracked; it appears in the history of the audited clone |
 
 ### tools/pegeltest/README.md
 
 | claim | source file:line | kind | evidence |
 |---|---|---|---|
-| `workshop/static/table.js` | tools/pegeltest/README.md:8 | path | workshop/static/table.js is not tracked; last touched in history at ae1279925 |
-| `tests/test_pegeltest.py` | tools/pegeltest/README.md:13 | path | tests/test_pegeltest.py is not tracked; last touched in history at e3144e9b8 |
-| `upload_server.py` | tools/pegeltest/README.md:19 | path | no tracked file of that name; existed in history at 853c95bc6 |
-| `upload_server.py` | tools/pegeltest/README.md:28 | path | no tracked file of that name; existed in history at 853c95bc6 |
+| `workshop/static/table.js` | tools/pegeltest/README.md:8 | path | workshop/static/table.js is not tracked; it appears in the history of the audited clone |
+| `tests/test_pegeltest.py` | tools/pegeltest/README.md:13 | path | tests/test_pegeltest.py is not tracked; it appears in the history of the audited clone |
+| `upload_server.py` | tools/pegeltest/README.md:19 | path | no tracked file of that name; it appears in the history of the audited clone |
+| `upload_server.py` | tools/pegeltest/README.md:28 | path | no tracked file of that name; it appears in the history of the audited clone |
 
 
 ## Mechanical claims: TRUE (2232)
@@ -687,7 +687,7 @@ The document compares the code at `fe3351d4` with the target, before the port. E
 | Instance API: `shared/instance.py` (142 lines), modules list only | `docs/architecture/gap-analysis.md:23` | `shared/instance.py` has 142 lines and now also resolves `[template]` and `[blocks.<id>]` (`:49-58`), not only the module list. | STALE |
 | Section 5: `stage/stage.py` has "no write endpoint" (`grep do_POST` finds nothing) | `docs/architecture/gap-analysis.md:163-166` | `stage/stage.py:3053` `do_POST`. | FALSE |
 | Sections 7 and 9 to 11: the contents of `workshop/hub.py` and the `kg/`, `kg2/`, `knoepfe/` trees | `docs/architecture/gap-analysis.md:215-325` | None of these trees exists in this repository (`git ls-files workshop kg kg2 knoepfe` prints nothing); the 49 path claims of the mechanical pass that do not resolve are the same material. | STALE |
-| Section 2: the engines to drop are the defaults of the live paths (`scripts/stt-vserver.sh:237`, `docs/operations.md:101`, `:36`) | `docs/architecture/gap-analysis.md:77-88` | `scripts/stt-vserver.sh`, `docs/operations.md` and `docs/stt.md` are not tracked (they existed in history). | STALE |
+| Section 2: the engines to drop are the defaults of the live paths (`scripts/stt-vserver.sh:237`, `docs/operations.md:101`, `:36`) | `docs/architecture/gap-analysis.md:77-88` | `scripts/stt-vserver.sh`, `docs/operations.md` and `docs/stt.md` are not tracked. | STALE |
 | Section 8: `gateway/consumer.py` has 4817 lines | `docs/architecture/gap-analysis.md:261` | `wc -l gateway/consumer.py` → 4759. | STALE |
 
 ### Module READMEs that describe code that moved
@@ -696,13 +696,13 @@ The document compares the code at `fe3351d4` with the target, before the port. E
 |---|---|---|---|
 | `stage/` "only reads the session state" | `stage/README.md:5` | `stage/stage.py:3053` `do_POST`, `:2100` page POST to `/api/actions`. | FALSE |
 | The table-phone skin is served by the table hub, through `workshop/skin.py` `skin_file()` | `stage/static/workshop/README.md:7` | `workshop/skin.py` and the hub are gone; the skin is served by `surfaces/inscribe_workshop/app.py:46,74` (`SKIN_PREFIX = "skin/"`). | STALE |
-| The skin rules are checked by `tests/test_workshop_skin.py` | `stage/static/workshop/README.md:21,51` | The test is not tracked (it existed in history). | STALE |
+| The skin rules are checked by `tests/test_workshop_skin.py` | `stage/static/workshop/README.md:21,51` | The test is not tracked (it only appears in the history of the audited clone). | STALE |
 | The pegeltest page copies `workshop/static/table.js` capture constraints and is pinned by `tests/test_pegeltest.py` | `tools/pegeltest/README.md:8,13` | Neither `workshop/static/table.js` nor `tests/test_pegeltest.py` is tracked. | STALE |
 | `tools/pegeltest/` ships `upload_server.py` and `pegeltest-upload.service` | `tools/pegeltest/README.md:19,28` | The directory holds only `README.md`, `closer-warning.js`, `room.html`, `room-test-cross.html`, `warn-worklet.js`, `worklet.js`. | STALE |
 | The STT server README points at `scripts/run_stt.sh`, `scripts/run_stt.ps1` and `requirements/requirements.txt` | `stt/fundusapps/stt_server/README.md:13-20` | `stt/` has no `scripts/` or `requirements/` folder; the requirements file is `stt/requirements-vserver.txt`. | FALSE |
-| `instances/README.md` points at the repo-split design in `docs/superpowers/specs/` | `instances/README.md:6` | The file is not tracked (history only). | STALE |
+| `instances/README.md` points at the repo-split design in `docs/superpowers/specs/` | `instances/README.md:6` | The file is not tracked (it only appears in the history of the audited clone). | STALE |
 | `instances/example/README.md` names `tests/test_instance_example.py` | `instances/example/README.md:7` | Not tracked; the instance is covered by `tests/test_shared_instance.py`. | STALE |
-| `publish/README.md` names the repo-split plan and the inventory rules under `docs/superpowers/` | `publish/README.md:27,47` | Neither file is tracked (history only). | STALE |
+| `publish/README.md` names the repo-split plan and the inventory rules under `docs/superpowers/` | `publish/README.md:27,47` | Neither file is tracked (they only appear in the history of the audited clone). | STALE |
 | `publish/README.md`: `cp publish/hooks/pre-push .git/hooks/pre-push` | `publish/README.md:105` | `publish/hooks/pre-push` exists. | TRUE |
 
 ### Triage of the mechanical FALSE and STALE paths that are not drift
@@ -727,7 +727,7 @@ when the issues are filed.
 - **Cluster 4: READMEs that call the stage read-only, and a wrong repo-map row.** Doc fix. Issue #TBD. `README.md:60`, `stage/README.md:5` (the stage takes POSTs), `README.md:186` (`deploy/` does not hold `compose.yaml` and `.env.example`).
 - **Cluster 5: module READMEs that still describe the pre-port `workshop/` tree.** Doc fix. Issue #TBD. `stage/static/workshop/README.md` (skin served by a removed hub, removed tests) and `tools/pegeltest/README.md` (removed table.js, test and upload server).
 - **Cluster 6: `stt/fundusapps/stt_server/README.md` names scripts and a requirements path that are not in this repository.** Doc fix. Issue #TBD. Lines 13, 14, 20.
-- **Cluster 7: READMEs that link files which only exist in history.** Doc fix. Issue #TBD. `instances/README.md:6`, `instances/example/README.md:7`, `publish/README.md:27,47`, `stage/static/workshop/README.md:4`.
+- **Cluster 7: READMEs that link files which are not in the tree.** Doc fix. Issue #TBD. `instances/README.md:6`, `instances/example/README.md:7`, `publish/README.md:27,47`, `stage/static/workshop/README.md:4`.
 - **Cluster 8: blocks break the block rules (import each other, write session files directly).** Code-side. Issue #TBD. Two cross-block imports (`blocks/dramaturgy_checks/prologue.py:18`, `blocks/piece_model/tools_final.py:15`) and direct writes in four blocks (`decider.py:366`, `screens/__init__.py:184,224`, `export/pdf.py:60`, `write_text/prologue/*`). The rules sit in accepted ADR 0008 and `target.md:317-320`; whether to change the code or amend the ADR is the maintainer's call.
 - **Cluster 9: ADR 0022 test layout is only partly met.** Code-side. Issue #TBD. 12 components on the allow-list (3 templates, 2 surfaces, 7 blocks), no `templates/<name>/tests/`, 5 central `tests/test_block_*.py` files remain. Related: the allow-list already points at the tracking issue #153.
 - **Cluster 10: the STT server registry names an engine module that is not in the tree, and the FastAPI seam is unfinished for stage and STT.** Code-side. Issue #TBD. `backends/__init__.py:25-30,52` imports `elevenlabs_scribe_backend`, which is not tracked (two test files for it only skip); `stage/stage.py:74` and `stt/fundusapps/stt_server/app.py:5` are not on FastAPI (ADR 0017).

@@ -11,7 +11,8 @@ ADR whose status line starts with "accepted".
 
 Claim kinds: path, module, command, port, env, block, symbol (mechanical) and
 prose (judged by hand, never produced by `extract`). Verdicts: TRUE, FALSE,
-STALE (the path existed in history), UNVERIFIABLE.
+STALE (the path appears in the history of some ref of the audited clone; on a clone that holds only
+the public history such rows read FALSE), UNVERIFIABLE.
 
 Read-only: commands found in the docs are parsed with `shlex`, never run. The
 only subprocesses are `git ls-files` and `git log`.
@@ -293,9 +294,8 @@ def extract(root: Path, sources_: list[str] | None = None) -> list[Claim]:
 # --------------------------------------------------------------------------- verification
 
 def _history_verdict(idx: Index, spec: str, label: str) -> tuple[str, str]:
-    h = idx.history(spec)
-    if h:
-        return "STALE", f"{label} is not tracked; last touched in history at {h}"
+    if idx.history(spec):
+        return "STALE", f"{label} is not tracked; it appears in the history of the audited clone"
     return "FALSE", f"{label} is not tracked and never existed in history"
 
 
@@ -333,9 +333,8 @@ def _verify_path(c: Claim, idx: Index) -> tuple[str, str]:
             return "TRUE", f"short form; tracked file of that name: {same[0]}" + (f" (+{len(same) - 1})" if len(same) > 1 else "")
         if p in idx.code_blob:
             return "TRUE", "name appears in the code (runtime file or constant)"
-        h = idx.history(f":(glob)**/{p}")
-        if h:
-            return "STALE", f"no tracked file of that name; existed in history at {h}"
+        if idx.history(f":(glob)**/{p}"):
+            return "STALE", "no tracked file of that name; it appears in the history of the audited clone"
         return "FALSE", "no tracked file of that name and not mentioned in the code"
     # `pkg/mod.attr` names an attribute of a tracked module, not a file
     stem, _, attr = p.rpartition(".")
@@ -479,7 +478,9 @@ def report(claims: list[Claim], judged_md: str) -> str:
         "Mechanical claims (path, module, command, port, env, block, symbol) are verified by "
         "`tools/drift_audit.py`; prose claims are judged by hand in the table further down. "
         "A mechanical FALSE or STALE row is a candidate: the triage after the judged table "
-        "separates real drift from run-time paths, instance paths and external references.", "",
+        "separates real drift from run-time paths, instance paths and external references. "
+        "STALE on a path means it appears in the history of the clone the audit ran in; "
+        "on a clone that holds only the public history the same row reads FALSE.", "",
         mech,
         f"judged prose rows: {len(jr)}  true: {jn['TRUE']}  false: {jn['FALSE']}  "
         f"stale: {jn['STALE']}  unverifiable: {jn['UNVERIFIABLE']}",

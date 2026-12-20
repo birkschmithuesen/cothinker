@@ -184,7 +184,7 @@ The document compares the code at `fe3351d4` with the target, before the port. E
 | Instance API: `shared/instance.py` (142 lines), modules list only | `docs/architecture/gap-analysis.md:23` | `shared/instance.py` has 142 lines and now also resolves `[template]` and `[blocks.<id>]` (`:49-58`), not only the module list. | STALE |
 | Section 5: `stage/stage.py` has "no write endpoint" (`grep do_POST` finds nothing) | `docs/architecture/gap-analysis.md:163-166` | `stage/stage.py:3053` `do_POST`. | FALSE |
 | Sections 7 and 9 to 11: the contents of `workshop/hub.py` and the `kg/`, `kg2/`, `knoepfe/` trees | `docs/architecture/gap-analysis.md:215-325` | None of these trees exists in this repository (`git ls-files workshop kg kg2 knoepfe` prints nothing); the 49 path claims of the mechanical pass that do not resolve are the same material. | STALE |
-| Section 2: the engines to drop are the defaults of the live paths (`scripts/stt-vserver.sh:237`, `docs/operations.md:101`, `:36`) | `docs/architecture/gap-analysis.md:77-88` | `scripts/stt-vserver.sh`, `docs/operations.md` and `docs/stt.md` are not tracked (they existed in history). | STALE |
+| Section 2: the engines to drop are the defaults of the live paths (`scripts/stt-vserver.sh:237`, `docs/operations.md:101`, `:36`) | `docs/architecture/gap-analysis.md:77-88` | `scripts/stt-vserver.sh`, `docs/operations.md` and `docs/stt.md` are not tracked. | STALE |
 | Section 8: `gateway/consumer.py` has 4817 lines | `docs/architecture/gap-analysis.md:261` | `wc -l gateway/consumer.py` → 4759. | STALE |
 
 ### Module READMEs that describe code that moved
@@ -193,13 +193,13 @@ The document compares the code at `fe3351d4` with the target, before the port. E
 |---|---|---|---|
 | `stage/` "only reads the session state" | `stage/README.md:5` | `stage/stage.py:3053` `do_POST`, `:2100` page POST to `/api/actions`. | FALSE |
 | The table-phone skin is served by the table hub, through `workshop/skin.py` `skin_file()` | `stage/static/workshop/README.md:7` | `workshop/skin.py` and the hub are gone; the skin is served by `surfaces/inscribe_workshop/app.py:46,74` (`SKIN_PREFIX = "skin/"`). | STALE |
-| The skin rules are checked by `tests/test_workshop_skin.py` | `stage/static/workshop/README.md:21,51` | The test is not tracked (it existed in history). | STALE |
+| The skin rules are checked by `tests/test_workshop_skin.py` | `stage/static/workshop/README.md:21,51` | The test is not tracked (it only appears in the history of the audited clone). | STALE |
 | The pegeltest page copies `workshop/static/table.js` capture constraints and is pinned by `tests/test_pegeltest.py` | `tools/pegeltest/README.md:8,13` | Neither `workshop/static/table.js` nor `tests/test_pegeltest.py` is tracked. | STALE |
 | `tools/pegeltest/` ships `upload_server.py` and `pegeltest-upload.service` | `tools/pegeltest/README.md:19,28` | The directory holds only `README.md`, `closer-warning.js`, `room.html`, `room-test-cross.html`, `warn-worklet.js`, `worklet.js`. | STALE |
 | The STT server README points at `scripts/run_stt.sh`, `scripts/run_stt.ps1` and `requirements/requirements.txt` | `stt/fundusapps/stt_server/README.md:13-20` | `stt/` has no `scripts/` or `requirements/` folder; the requirements file is `stt/requirements-vserver.txt`. | FALSE |
-| `instances/README.md` points at the repo-split design in `docs/superpowers/specs/` | `instances/README.md:6` | The file is not tracked (history only). | STALE |
+| `instances/README.md` points at the repo-split design in `docs/superpowers/specs/` | `instances/README.md:6` | The file is not tracked (it only appears in the history of the audited clone). | STALE |
 | `instances/example/README.md` names `tests/test_instance_example.py` | `instances/example/README.md:7` | Not tracked; the instance is covered by `tests/test_shared_instance.py`. | STALE |
-| `publish/README.md` names the repo-split plan and the inventory rules under `docs/superpowers/` | `publish/README.md:27,47` | Neither file is tracked (history only). | STALE |
+| `publish/README.md` names the repo-split plan and the inventory rules under `docs/superpowers/` | `publish/README.md:27,47` | Neither file is tracked (they only appear in the history of the audited clone). | STALE |
 | `publish/README.md`: `cp publish/hooks/pre-push .git/hooks/pre-push` | `publish/README.md:105` | `publish/hooks/pre-push` exists. | TRUE |
 
 ### Triage of the mechanical FALSE and STALE paths that are not drift
@@ -224,7 +224,7 @@ when the issues are filed.
 - **Cluster 4: READMEs that call the stage read-only, and a wrong repo-map row.** Doc fix. Issue #TBD. `README.md:60`, `stage/README.md:5` (the stage takes POSTs), `README.md:186` (`deploy/` does not hold `compose.yaml` and `.env.example`).
 - **Cluster 5: module READMEs that still describe the pre-port `workshop/` tree.** Doc fix. Issue #TBD. `stage/static/workshop/README.md` (skin served by a removed hub, removed tests) and `tools/pegeltest/README.md` (removed table.js, test and upload server).
 - **Cluster 6: `stt/fundusapps/stt_server/README.md` names scripts and a requirements path that are not in this repository.** Doc fix. Issue #TBD. Lines 13, 14, 20.
-- **Cluster 7: READMEs that link files which only exist in history.** Doc fix. Issue #TBD. `instances/README.md:6`, `instances/example/README.md:7`, `publish/README.md:27,47`, `stage/static/workshop/README.md:4`.
+- **Cluster 7: READMEs that link files which are not in the tree.** Doc fix. Issue #TBD. `instances/README.md:6`, `instances/example/README.md:7`, `publish/README.md:27,47`, `stage/static/workshop/README.md:4`.
 - **Cluster 8: blocks break the block rules (import each other, write session files directly).** Code-side. Issue #TBD. Two cross-block imports (`blocks/dramaturgy_checks/prologue.py:18`, `blocks/piece_model/tools_final.py:15`) and direct writes in four blocks (`decider.py:366`, `screens/__init__.py:184,224`, `export/pdf.py:60`, `write_text/prologue/*`). The rules sit in accepted ADR 0008 and `target.md:317-320`; whether to change the code or amend the ADR is the maintainer's call.
 - **Cluster 9: ADR 0022 test layout is only partly met.** Code-side. Issue #TBD. 12 components on the allow-list (3 templates, 2 surfaces, 7 blocks), no `templates/<name>/tests/`, 5 central `tests/test_block_*.py` files remain. Related: the allow-list already points at the tracking issue #153.
 - **Cluster 10: the STT server registry names an engine module that is not in the tree, and the FastAPI seam is unfinished for stage and STT.** Code-side. Issue #TBD. `backends/__init__.py:25-30,52` imports `elevenlabs_scribe_backend`, which is not tracked (two test files for it only skip); `stage/stage.py:74` and `stt/fundusapps/stt_server/app.py:5` are not on FastAPI (ADR 0017).
