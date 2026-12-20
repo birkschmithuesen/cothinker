@@ -152,6 +152,11 @@ class State:
     hints: list = field(default_factory=list)
     mode: str = ""
     context_blocks: int = DEFAULT_CONTEXT_BLOCKS
+    # Facts about the block, not questions asked about it: a spoken order to
+    # the agent, or a block heard while the call window was open. Never sent
+    # to the model; the topic feed reads them to skip such blocks.
+    wake_word: bool = False
+    in_call: bool = False
 
     def push(self, text: str) -> None:
         """`text` becomes the current block; the old one joins `previous`,

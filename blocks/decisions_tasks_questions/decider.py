@@ -272,7 +272,8 @@ class DeciderWorker:
         self._thread.start()
 
     def submit(self, text, *, reason="", chars=None, heading="", topics=(),
-               hints=(), mode="", at=None) -> bool:
+               hints=(), mode="", at=None, wake_word=False,
+               in_call=False) -> bool:
         """Hand one finished block over. Never blocks, never raises.
 
         True when the block is queued; False when it was dropped (queue
@@ -294,7 +295,8 @@ class DeciderWorker:
                     topics=_texts(topics),
                     hints=_texts(hints),
                     mode=mode if isinstance(mode, str) else "",
-                    context_blocks=self._history.context_blocks)
+                    context_blocks=self._history.context_blocks,
+                    wake_word=bool(wake_word), in_call=bool(in_call))
                 if not isinstance(at, datetime):
                     at = datetime.now().astimezone()
                 kopf = {"block": self._counter, "at": at, "reason": reason,

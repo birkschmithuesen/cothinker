@@ -232,6 +232,31 @@ def dispatch_call_window_state(blocks: SessionRuntime, bb) -> None:
     blocks.dispatch("block_output", {"call_window": bb.state()})
 
 
+def topic_feed_hook(blocks: SessionRuntime,
+                    note_block: Optional[Callable[[str], None]] = None) -> Callable:
+    """The decider result hook that feeds the `topics` block.
+
+    `note_block(block_text)` runs just before the dispatch (the call lane
+    keeps the block text for its history entry)."""
+    def hook(result, snap, reason) -> None:
+        by_id = result.by_id()
+        previous = list(getattr(snap, "previous", None) or [])
+        block_text = str(getattr(snap, "block", "") or "")
+        if note_block is not None:
+            note_block(block_text)
+        blocks.dispatch("block_output", {"decider_result": {
+            "neues_thema": (by_id.get("neues_thema") or {}).get("p"),
+            "rueckkehr_thema": (by_id.get("rueckkehr_thema") or {}).get("p"),
+            "block": block_text,
+            "previous": str(previous[-1]) if previous else "",
+            # A spoken order, or a block heard inside an open call window,
+            # is never a topic: the `topics` block skips these.
+            "wake_word": bool(getattr(snap, "wake_word", False)),
+            "in_call": bool(getattr(snap, "in_call", False)),
+        }})
+    return hook
+
+
 HOST_LISTENER_ID = "host"
 
 
