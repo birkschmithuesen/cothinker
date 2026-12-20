@@ -1,8 +1,9 @@
 # CoThinker target architecture
 
 Status: accepted as a concept by Birk on 2026-11-20; the individual decisions
-are recorded as ADRs under [`docs/adr/`](../adr/README.md) with status
-`proposed` until each one is accepted. This document describes the shape and
+are recorded as ADRs under [`docs/adr/`](../adr/README.md). As of
+2026-12-20, 27 are accepted, 7 are still `proposed` and 1 is superseded
+(`docs/adr/` carries each one's current status). This document describes the shape and
 the interfaces; it does not repeat the reasoning — each section names the ADR
 that carries it.
 
@@ -15,7 +16,9 @@ Companion documents:
   measured per layer.
 - Diagrams: [arch-en-v3.png](arch-en-v3.png) (layers and APIs),
   [stt-module-en.png](stt-module-en.png) (STT module internals),
-  [blocks-inventory.png](blocks-inventory.png) (block inventory).
+  [blocks-inventory.png](blocks-inventory.png) (block inventory; outdated: it
+  still shows 12 Reflect blocks, the template now has 16 — the table in
+  blocks-inventory.md is the maintained one).
 
 Interface sketches below are Python `Protocol`/`dataclass` shapes. They fix
 names, directions and ownership; field lists are the minimum and grow
@@ -48,9 +51,9 @@ additively.
 
 **Network seams**: every process boundary (STT server, stage, workshop web
 app, External Display) is rebuilt on **FastAPI** when it is touched. Today
-`stage/stage.py` uses `http.server`, the STT server uses Flask, and the
-workshop hub uses websockets directly; each moves to FastAPI the next time it
-changes. Blocks, templates and the phase engine stay in-process behind the
+`stage/stage.py` uses `http.server`, and the STT server uses Flask; each
+moves to FastAPI the next time it changes. The InScribe Workshop web app
+(`surfaces/inscribe_workshop/app.py`) is already a FastAPI app. Blocks, templates and the phase engine stay in-process behind the
 block host and never gain a network hop of their own (ADR 0017).
 
 A session is an episode of an instance, not its lifespan: state that spans
@@ -69,8 +72,11 @@ graph across two days) belongs to the instance's project, not to the session.
 
 ### 2.1 STT API (ADR 0028, ADR 0004)
 
-One event type that *is* today's SSE wire (`stt/fundusapps/stt_server/events.py`,
-additive only — a field is never renamed or removed), and two transports.
+One event type that is meant to *be* today's SSE wire (additive only — a
+field is never renamed or removed), and two transports. Today the server
+class is `TranscriptionEvent` (`stt/fundusapps/stt_server/events.py`) and the
+consumer-side type is `TranscriptEvent` (`shared/stt.py`); the sketch below is
+the target unification under the consumer-side name.
 
 ```python
 @dataclass(frozen=True)
@@ -138,8 +144,10 @@ send **user actions** back. A surface never calls a block, a block never
 writes a surface's file.
 
 ```python
+# first eight kinds as decided; `shared/surface.py` today has sixteen
+# (adds voice, knowledge, listen, transcript, transcript_partial, tasks, chat, screen)
 INTENT_KINDS = {"prompt", "choice_list", "timer", "status", "artefact",   # decision 15
-                "queue", "share", "graph"}                                  # ADR 0018
+                "queue", "share", "graph", ...}                             # ADR 0018
 
 @dataclass(frozen=True)
 class ViewIntent:
@@ -200,8 +208,10 @@ at start, never at first use.
 
 ### 2.5 Instance API (ADR 0001)
 
-Today's `shared/instance.py` (`InstanceConfig`, `instance.toml`) grows
-additively:
+Today's `shared/instance.py` (`InstanceConfig`, `instance.toml`) reads only
+`[template]`, `[blocks.<id>]` and `[modules] enabled`. The `[stt]`,
+`[surfaces]` and `[modules] search` tables below are the target, not today's
+code; the file grows additively:
 
 ```toml
 [instance]   name = "example"  languages = ["de", "en"]
@@ -227,14 +237,19 @@ audio source ─► audio stage ─► engine ─► transcript pipeline ─► 
  browser PCM)     mic gate)     | local Whisper   ─► correction (display only) ──────┘─► display sink
 ```
 
-- **Pipeline stages** are pluggable and switched per instance (`[stt]
-  stages`): thought end (audio smart-turn or text-based), speaker labels
+- **Pipeline stages** are pluggable. Target: switched per instance (`[stt]
+  stages`). Today they are consumer flags (`gateway/consumer.py`), and only the
+  in-process transport runs stage objects (`shared/stt_inprocess.py`). The
+  stages: thought end (audio smart-turn or text-based), speaker labels
   (diarization label → name; enrollment), correction.
 - **Correction is display-only.** Its output goes to a display sink (its own
   file, a surface intent) and **never** back into the event stream that blocks
   and the agent consume. This is a prompt-injection boundary: a corrected text
   is model output and must not become model input. The type system enforces
-  it — the correction stage returns `CorrectionNote`, not `TranscriptEvent`.
+  it — the correction stage returns a separate result type, not
+  `TranscriptEvent`. Today that is `CorrectionResult` (`gateway/correction.py`);
+  the boundary holds by module structure and convention there, and
+  `CorrectionNote` below is the target name for the typed version.
 
 ```python
 class TranscriptStage(Protocol):
@@ -248,9 +263,11 @@ class DisplayStage(Protocol):            # correction
 
 - Every utterance reaches the raw transcript before any stage runs; a stage
   crash never costs raw material.
-- Both transports share engines and stages: the SSE server runs the pipeline
-  before publishing; the in-process transport runs the same stage objects in
-  the caller's process.
+- Target: both transports share engines and stages, the SSE server running
+  the pipeline before publishing. Today the SSE server only has the
+  thought-end tap (`stt/fundusapps/stt_server/__main__.py`); speaker labels
+  and correction run in the consumer, and the in-process transport runs stage
+  objects in the caller's process.
 
 ## 4. Phase engine (ADR 0009)
 
@@ -304,6 +321,7 @@ class BlockContext:
 @dataclass(frozen=True)
 class CoreEvent:
     kind: str     # "utterance" | "segment" | "phase" | "action" | "tick" | "block_output"
+                  # (today `shared/blocks.py` also has "agent_reply", "block", "cue", "partial")
     payload: Mapping[str, object]
 
 class Block(Protocol):
@@ -359,7 +377,8 @@ id = "timer"
 id = "session"
 blocks = ["capture-bullets", "topics", "decisions-tasks-questions", "condense",
           "minutes-document", "mirroring-coach", "knowledge-link", "timer",
-          "speaker-queue", "speaking-share", "status-line", "graph"]
+          "speaker-queue", "speaking-share", "status-line", "graph",
+          "voice-attribution", "call-window", "live-transcript", "meeting-chat"]
 surfaces = ["stage"]
 ```
 
@@ -376,10 +395,10 @@ surfaces = ["stage"]
 | Surface | Today | Renders |
 |---|---|---|
 | stage (meeting web view) | `stage/stage.py` + `gateway/stage_state.py` | intents of Reflect; read-only for viewers |
-| InScribe Workshop (one-day format) | `workshop/hub.py` + `workshop/static/` | phones, operator desk |
+| InScribe Workshop (one-day format) | `surfaces/inscribe_workshop/` | phones, operator desk |
 | InScribe Production (long format) | InScribe's own web stack | phases, chat, workbench |
-| External Display | `workshop/wall*.py`, floor pages; Kollektivgedächtnis screens | projection or screen, attachable to any template |
-| guest view | `workshop/conference_app.py`, public mirror | read-only |
+| External Display | `surfaces/external_display/`; Kollektivgedächtnis screens | projection or screen, attachable to any template |
+| guest view | `surfaces/guest_view/` | read-only |
 
 Telegram is not a target surface (ADR 0013).
 
@@ -387,7 +406,7 @@ Telegram is not a target surface (ADR 0013).
 
 | Instance | Template | Surfaces | Notes |
 |---|---|---|---|
-| a meeting | Reflect (ADR 0010): 12 blocks, one phase | stage (+ External Display optional) | STT over SSE from a recording machine |
+| a meeting | Reflect (ADR 0010): 16 blocks, one phase | stage (+ External Display optional) | STT over SSE from a recording machine |
 | a one-day workshop | InScribe, one-day format (ADR 0011) | InScribe Workshop, External Display (wall, floor) | STT in-process per table |
 | a production (InScribe long format) | InScribe, long format (ADR 0011) | InScribe Production | 6–7 phases over several days |
 | Kollektivgedächtnis | Kollektivgedächtnis: interview round → capture terms → merge terms → graph → condense to sentence + image generation | External Display (wall graph, dream screen), operator view | STT over SSE; lives in its own repository |
@@ -404,7 +423,9 @@ Telegram is not a target surface (ADR 0013).
   follow the instance's explicit configuration.
 - Correction output never flows back into model input (§3).
 
-## 10. Proposed ADRs
+## 10. ADRs behind this document
+
+Status lives in each ADR; at the time of writing 0001–0002, 0004–0018 and 0028 are accepted. ADR 0010's title still says 12 blocks (an accepted ADR is not rewritten); the template has 16.
 
 | ADR | Title | Sections |
 |---|---|---|
