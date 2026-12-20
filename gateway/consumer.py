@@ -3938,6 +3938,13 @@ def main() -> int:
                 # Level 2's own open question is Robo's to evaluate: the
                 # agent sees it marked as such, not as one to resolve.
                 policy_ask_id=orders["open_ask_id"],
+                # The note is consumed here, once. If this run then fails
+                # (worker down, reply unreadable), the agent never saw it
+                # and it is gone. Accepted on purpose: the failed block is
+                # carried to the next run, the agent proposes the same
+                # thing again, the stage rejects it again and that writes
+                # a fresh note. Re-queueing would need an in-flight copy
+                # of the list for a case that heals itself.
                 rejection_note=writer.take_rejection_note())
             if a.dry_agent:
                 log("  [dry] prompt would be:",
