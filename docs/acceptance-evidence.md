@@ -125,10 +125,25 @@ PASS segmentation.eou=1.0.share_short: 0.0879 <= bound 0.1091
 This green is not "pending F1 (#194)": `baseline.yaml`'s own
 `derive_bounds`/`separated_by` note (`boundary_error: eou=0.5 max 0.6125 >
 bound 0.5924`) shows the chosen config already separates cleanly from the
-pre-fix one; Part 4 did not end in a `NotSeparated` state. F1 (#194, the
-underlying EOU-inside-packet-gaps defect) is still open; the green row above
-is the already-deployed configuration-level mitigation (choosing `eou=1.0`),
-not a claim that #194 itself is fixed.
+pre-fix one; Part 4 did not end in a `NotSeparated` state. The green row
+above is the configuration-level mitigation (choosing `eou=1.0`) and, by
+itself, did not fix #194: gaps of 1.0 s or more (p90 1.90 s on the measured
+track) still fire an EndOfUtterance inside a sentence.
+
+The utterance hold (#194) closes that: `shared/utterance.py` holds a flushed
+utterance that does not end in sentence punctuation for `DEFAULT_HOLD_S` =
+1.9 s after the EOU and merges a same-speaker continuation into it; a speaker
+change, the timeout, or a close/stream end flushes it (nothing is lost).
+Derivation from `baseline.yaml`: gap profile `track-a` p50 0.58 s, p90
+1.90 s, 12.1 zero runs per voiced minute; `stt.eou_silence` 1.0 s, so up to
+0.9 s of the p90 gap is still ahead after the EOU, plus up to about a second
+of recogniser confirmation latency (`stt.max_delay` 2.0 s). The hold is
+level-1 tested (`tests/test_utterance_hold.py`, `tests/test_stt_inprocess.py`,
+the speechmatics-rt backend tests); the segmentation check above, run
+offline on the committed baseline numbers, is unchanged and green at the
+baseline bounds. It reads recorded numbers, so it does not by itself measure
+the hold: that needs a live or replayed gap-injected run after a deployment
+adopts it (not run here).
 
 Live (deferred, step 3 of the original plan): not run — needs a live run
 after a deployment adopts the chosen eou; the running demo units are never
