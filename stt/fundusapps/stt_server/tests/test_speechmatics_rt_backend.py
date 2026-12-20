@@ -392,18 +392,19 @@ def test_cli_refuses_eou_equal_to_max_delay():
 
 
 def test_cli_import_time_startup_refuses_eou_equal_to_max_delay(monkeypatch, capsys):
-    """The real startup path: importing args.py parses argv and validates it."""
+    """The real startup path: importing args.py parses argv and validates it.
+
+    Independent of what other tests did to sys.modules: drop any registered copy
+    (monkeypatch restores it afterwards) and import a fresh one.
+    """
     import importlib
     import sys as _sys
     import pytest
-    a = _sm_args_module()
-    try:
-        monkeypatch.setattr(_sys, "argv", ["pytest", "speechmatics-rt", "--max-delay", "2.0",
-                                           "--eou-silence", "2.0"])
-        with pytest.raises(SystemExit) as exc:
-            importlib.reload(a)
-        assert exc.value.code == 2
-        assert "--eou-silence" in capsys.readouterr().err
-    finally:
-        monkeypatch.setattr(_sys, "argv", ["pytest", "vosk"])
-        importlib.reload(a)  # leave the module in its normal state for later tests
+    monkeypatch.delitem(_sys.modules, "fundusapps.stt_server.args", raising=False)
+    monkeypatch.setattr(_sys, "argv", ["pytest", "speechmatics-rt", "--max-delay", "2.0",
+                                       "--eou-silence", "2.0"])
+    with pytest.raises(SystemExit) as exc:
+        importlib.import_module("fundusapps.stt_server.args")
+    assert exc.value.code == 2
+    assert "--eou-silence" in capsys.readouterr().err
+    assert "fundusapps.stt_server.args" not in _sys.modules  # no half-imported module left behind
