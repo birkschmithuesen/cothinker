@@ -4,7 +4,7 @@
 
 Feeds the stage's live transcript side panel: the last finished lines plus the one utterance currently in progress, built up live from STT partials.
 
-Consecutive finals of the same speaker extend one line; a speaker change, or a gap above `MERGE_PAUSE_S` (`blocks/live_transcript/transcript.py`) between finals, starts a new line (issue #375).
+Consecutive finals of the same speaker extend one line; a speaker change, or a gap above `MERGE_PAUSE_S` (`blocks/live_transcript/transcript.py`) between finals, starts a new line (issue #375). So does a final whose `speaker_source` differs from the open line's: a line's attribution covers all its text (ADR 0030), and a merged measured line keeps the lowest cosine of its parts.
 
 ## API / entry points
 

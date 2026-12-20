@@ -13,7 +13,10 @@ Tracks two things:
 - `recent`: the last `MAX_RECENT` FINISHED lines (oldest first), one per
   `utterance` CoreEvent (an STT final), except that consecutive finals of
   the same speaker are merged into one line until the speaker changes or
-  more than `MERGE_PAUSE_S` passes (issue #375).
+  more than `MERGE_PAUSE_S` passes (issue #375). A final whose
+  `speaker_source` differs from the open line's also starts a new line,
+  since a line's attribution describes all of its text (ADR 0030); a
+  merged measured line keeps the lowest cosine of its parts.
 - the ONE utterance currently in progress: its tentative text, replaced on
   every `partial` CoreEvent for the same `turn_id` and cleared (moved into
   `recent`, text emptied) when the matching final arrives. Re-emission of
@@ -77,10 +80,16 @@ class LiveTranscript:
                 self.recent
                 and self._last_final_at is not None
                 and self.recent[-1][0] == who
+                and self.recent_attribution[-1][1] == speaker_source
                 and at - self._last_final_at <= MERGE_PAUSE_S
             ):
                 _, started, prior = self.recent[-1]
                 self.recent[-1] = (who, started, f"{prior} {text}")
+                # The line's value must hold for every part: keep the weakest.
+                held, _ = self.recent_attribution[-1]
+                if held is not None and speaker_confidence is not None:
+                    held = min(held, speaker_confidence)
+                self.recent_attribution[-1] = (held, speaker_source)
             else:
                 self.recent.append((who, at, text))
                 self.recent_attribution.append((speaker_confidence, speaker_source))
