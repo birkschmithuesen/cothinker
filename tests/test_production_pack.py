@@ -230,3 +230,50 @@ def test_confirm_re_emits_scene_cards_and_a_query_still_gets_scene_rows(tmp_path
     assert out[0].payload["scene_cards"][0]["card_confirmed"] is True
     out = piece.on_event(CoreEvent("block_output", {"from": "surface", "scene_cards_query": True}))
     assert "scene_rows" in out[0].payload and "scene_cards" not in out[0].payload
+
+
+def _two_scene_pack(tmp_path):
+    """Two confirmed scenes with places and video cues, exported once, on the real BlockHost path."""
+    host, piece, files = _piece_and_export(tmp_path)
+    assert host.call_tool("add_scene", {"title": "First", "place": "the quay"})["ok"]
+    assert host.call_tool("add_scene", {"title": "Second", "place": "the square"})["ok"]
+    for n in (1, 2):
+        piece._store.update("t", "agent", lambda p, n=n: p["scenes"][n - 1].update(card_about="x"))
+        assert host.call_tool("confirm_scene_card", {"scene": n})["ok"]
+        assert host.call_tool("revise_scene", {"scene": n, "cues": {"video": f"clip {n}"}})["ok"]
+    assert host.call_tool("export_production_pack", {"language": "en"})["ok"]
+    return host, piece, files
+
+
+def test_remove_item_refreshes_the_cue_and_needs_files(tmp_path):
+    host, piece, files = _two_scene_pack(tmp_path)
+    assert "## 2. Second" in files["cues-en.md"]
+    assert host.call_tool("remove_item", {"kind": "scene", "id": 2})["ok"]
+    assert host.call_tool("export_production_pack", {"language": "en"})["ok"]
+    assert "Second" not in files["cues-en.md"]
+    assert "the square" not in _section(files["needs-en.md"], "Set")
+
+
+def test_reorder_scenes_refreshes_the_cue_order(tmp_path):
+    host, piece, files = _two_scene_pack(tmp_path)
+    assert host.call_tool("reorder_scenes", {"order": [2, 1]})["ok"]
+    assert host.call_tool("export_production_pack", {"language": "en"})["ok"]
+    cues = files["cues-en.md"]
+    assert cues.index("Second") < cues.index("First")
+
+
+def test_undo_last_change_refreshes_the_cue_file(tmp_path):
+    host, piece, files = _two_scene_pack(tmp_path)
+    assert host.call_tool("revise_scene", {"scene": 1, "cues": {"video": "waves"}})["ok"]
+    assert host.call_tool("undo_last_change", {})["ok"]
+    assert host.call_tool("export_production_pack", {"language": "en"})["ok"]
+    assert "waves" not in files["cues-en.md"]
+    assert "- Video: clip 1" in files["cues-en.md"]
+
+
+def test_add_scene_alone_reaches_the_cue_file(tmp_path):
+    host, piece, files = _piece_and_export(tmp_path)
+    assert host.call_tool("add_scene", {"title": "Harbour", "place": "the quay"})["ok"]
+    assert host.call_tool("export_production_pack", {"language": "en"})["ok"]
+    assert "(no scenes yet)" not in files["cues-en.md"]
+    assert "Harbour" in files["cues-en.md"]

@@ -12,9 +12,10 @@ the existing version final). It answers with `block_output {"from": "piece-model
 [...]}`, the piece's live scenes as the piece holds them (`id`, `order`, `title`, `place`, `cues`, `card_type`,
 `card_about`, `points`, `card_quotes`, `card_confirmed`, `text`, `final`, `text_versions`), which
 is what write-text reads its cards from. The same output follows the host's own
-`block_output {"from": "piece-model", "tool_call": {"tool": ...}}` after a successful `revise_scene`
-or `confirm_scene_card`, so a place, cue or confirmation changed after the last text save reaches
-the export block too. A refused save is reported as `block_output {"from":
+`block_output {"from": "piece-model", "tool_call": {"tool": ...}}` after a successful `add_scene`,
+`revise_scene`, `confirm_scene_card`, `reorder_scenes`, `remove_item` or `undo_last_change`, so a
+scene, place, cue, confirmation, order or removal changed after the last text save reaches the
+export block too. A refused save is reported as `block_output {"from":
 "piece-model", "text_refused": {"scene", "language", "error"}}`. The production surface's
 edit action (`action` with `kind` `edit` and a `{"scene", "language", "text"}` payload) is stored
 as a `group-manual` version and answered the same way (a busy run adds a `note`). With
@@ -34,7 +35,14 @@ from .tools_final import finalize_scene_text
 
 BLOCK_ID = "piece-model"
 TEXT_SOURCES = ("write-text",)
-CARD_CHANGING_TOOLS = ("revise_scene", "confirm_scene_card")
+# Every tool that changes a live scene row (place, cues, card, order, removal, existence) without a
+# text save. Decided per tool, see the export README: in = add_scene, revise_scene, confirm_scene_card,
+# reorder_scenes, remove_item, undo_last_change. Out = set_frame, add_figure (no scene field the pack
+# reads), the decision/question/pending tools (land_outcomes only lands decisions and questions),
+# write_scene_card (not a registered tool; its text path is the text save) and finalize_version (the
+# pack reads no text or final flag; the manual finalise action already re-emits).
+CARD_CHANGING_TOOLS = ("add_scene", "revise_scene", "confirm_scene_card", "reorder_scenes", "remove_item",
+                       "undo_last_change")
 CARD_FIELDS = ("id", "order", "title", "place", "cues", "card_type", "card_about", "points", "card_quotes",
                "card_confirmed", "text", "final", "text_versions")
 
