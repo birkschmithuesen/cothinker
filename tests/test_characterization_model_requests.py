@@ -115,3 +115,66 @@ def test_policy_runner_makes_one_extra_decide_call_per_result_early_on(tmp_path)
     assert len(calls) == 4
     hear("Satz 4")                        # afterwards no extra call any more
     assert len(calls) == 4
+
+
+def _start_fake_openai():
+    """tests/fake_openai.py as a subprocess on a free port (as test_deploy_ci does)."""
+    import subprocess
+    import time
+    import urllib.request
+
+    from consumer_harness import free_port
+
+    port = free_port()
+    proc = subprocess.Popen([sys.executable, str(Path(__file__).resolve().parent / "fake_openai.py"),
+                             "--port", str(port)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    base = f"http://127.0.0.1:{port}"
+    for _ in range(50):
+        try:
+            urllib.request.urlopen(base + "/v1/models", timeout=1).read()
+            return proc, base
+        except OSError:
+            time.sleep(0.1)
+    proc.kill()
+    raise RuntimeError("fake_openai did not start")
+
+
+def _chat_requests(base: str) -> int:
+    import urllib.request
+    with urllib.request.urlopen(base + "/requests", timeout=5) as r:
+        return json.loads(r.read())["chat_completions"]
+
+
+def test_demo_profile_condense_requests_per_topic(tmp_path):
+    """Condense sends at most 2 chat requests per topic output (1 try + 1 retry:
+    the fake server's reply does not match condense's reply schema).
+
+    The topics block confirms a topic only when the running one is already
+    90 s old (template.toml `min_topic_age_s`, not reachable from the command
+    line), and condense runs when a topic closes. So the replay keeps real
+    gaps (`finals_spacing_s`): three finals, the 2nd and 3rd each open a topic.
+    Slow on purpose (about 3 minutes of wall clock)."""
+    script = tmp_path / "rules.json"
+    script.write_text(json.dumps({"default": 0.0, "rules": [
+        {"match": "naechster Punkt", "answers": {"neues_thema": 0.9}}]}), encoding="utf-8")
+    spoken = ["Guten Abend zusammen, wir fangen an.",
+              "Dann kommt jetzt der naechster Punkt: das Budget fuer den Saal.",
+              "Und der naechster Punkt ist die Werbung fuer die Veranstaltung."]
+    proc, base = _start_fake_openai()
+    try:
+        run = run_consumer(tmp_path, finals=spoken, extra_args=("--lanes", "--policy"), timeout_s=260,
+                           finals_spacing_s=92.0,
+                           env_extra={"COTHINKER_DECIDER": "script", "COTHINKER_DECIDER_SCRIPT": str(script),
+                                      "INFOMANIAK_API_KEY": "x",
+                                      "COTHINKER_INFOMANIAK_BASE": base + "/v1"})
+        requests = _chat_requests(base)
+    finally:
+        proc.kill()
+        proc.wait()
+    events = [json.loads(l) for p in run.project.rglob("stage-events.jsonl") for l in _lines(p)]
+    topics = [e for e in events if e.get("event") == "policy_action" and e.get("kind") == "topic_block"]
+    assert len(topics) == 2
+    assert requests <= 2 * len(topics)
+    # Measured: condense runs when a topic closes, i.e. once here (the 1st
+    # topic closes as the 2nd opens), as 1 request + 1 retry.
+    assert requests == 2 * (len(topics) - 1)
