@@ -346,3 +346,65 @@ def test_vocab_flag_replaces_the_default_list(monkeypatch):
                                         {"content": "Wiki"}]
     finally:
         be.close()
+
+
+def test_eou_default_is_one_second_everywhere():
+    from fundusapps.stt_server.backends import speechmatics_rt_backend as m
+    assert m.DEFAULT_EOU_SILENCE_S == 1.0
+    assert m.DEFAULT_EOU_SILENCE_S < m.DEFAULT_MAX_DELAY_S
+    be = SpeechmaticsRtBackend(EventBus(), api_key="fake")
+    try:
+        assert be._eou_silence_s == 1.0
+    finally:
+        be.close()
+
+
+def test_backend_refuses_eou_at_or_above_max_delay():
+    import pytest
+    with pytest.raises(ValueError, match="end-of-utterance"):
+        SpeechmaticsRtBackend(EventBus(), api_key="fake", max_delay_s=2.0, eou_silence_s=2.0)  # pragma: allowlist secret
+
+
+def _sm_args_module():
+    import sys as _sys
+    orig = _sys.argv.copy()
+    _sys.argv = ["pytest", "vosk"]
+    try:
+        from fundusapps.stt_server import args as a
+    finally:
+        _sys.argv = orig
+    return a
+
+
+def test_cli_eou_default_is_one_second_and_valid():
+    a = _sm_args_module()
+    ns = a.parser.parse_args(["speechmatics-rt"])
+    assert ns.eou_silence == 1.0 and ns.max_delay == 2.0
+    a.validate_args(a.parser, ns)  # defaults must not trip the refusal
+
+
+def test_cli_refuses_eou_equal_to_max_delay():
+    import pytest
+    a = _sm_args_module()
+    ns = a.parser.parse_args(["speechmatics-rt", "--max-delay", "2.0", "--eou-silence", "2.0"])
+    with pytest.raises(SystemExit):
+        a.validate_args(a.parser, ns)
+
+
+def test_cli_import_time_startup_refuses_eou_equal_to_max_delay(monkeypatch, capsys):
+    """The real startup path: importing args.py parses argv and validates it.
+
+    Independent of what other tests did to sys.modules: drop any registered copy
+    (monkeypatch restores it afterwards) and import a fresh one.
+    """
+    import importlib
+    import sys as _sys
+    import pytest
+    monkeypatch.delitem(_sys.modules, "fundusapps.stt_server.args", raising=False)
+    monkeypatch.setattr(_sys, "argv", ["pytest", "speechmatics-rt", "--max-delay", "2.0",
+                                       "--eou-silence", "2.0"])
+    with pytest.raises(SystemExit) as exc:
+        importlib.import_module("fundusapps.stt_server.args")
+    assert exc.value.code == 2
+    assert "--eou-silence" in capsys.readouterr().err
+    assert "fundusapps.stt_server.args" not in _sys.modules  # no half-imported module left behind

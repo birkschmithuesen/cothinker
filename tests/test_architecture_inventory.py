@@ -44,3 +44,10 @@ def test_last_line_is_ok():
     r = _run()
     lines = r.stdout.strip().splitlines()
     assert lines[-1] == "OK", r.stdout
+
+
+def test_plugin_slot_table_matches_the_code():
+    r = subprocess.run([sys.executable, str(SCRIPT), "--plugins"], cwd=REPO,
+                       capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "0 mismatches" in r.stdout

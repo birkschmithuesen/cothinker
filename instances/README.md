@@ -3,7 +3,7 @@
 One directory per instance. An instance is configuration and content, never code and never run data
 (audio, transcripts, results stay in the backed-up data folders).
 
-- `instance.toml` — format in docs/superpowers/specs/2026-11-12-repo-split-design.md §5; secrets are
+- `instance.toml` — format in docs/instance-format.md; secrets are
   given as environment variable NAMES, never values.
 - `content/`, `profiles/`, `deploy/`, `acceptance/`, `scripts/`, `tests/`, `docs/`.
 - Check: `python3 -m shared.instance check instances/<name>`.

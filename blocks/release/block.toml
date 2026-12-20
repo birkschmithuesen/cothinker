@@ -1,0 +1,6 @@
+# CoThinker — block manifest (ADR 0035; glossary: docs/glossary.md is generated from this)
+[block]
+name = "release"
+title = "Release"
+description = "Publishes results, either one table at a time by the operator or item by item with staff able to deactivate each one."
+audience = "developer"

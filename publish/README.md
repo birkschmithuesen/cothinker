@@ -23,8 +23,7 @@ the path (or `META` for a commit-metadata hit).
 ## `publish/denylist-public.txt`
 
 Generic, public-safe pattern classes — never a literal operator value
-(AGENTS.md; Global Constraints of
-`docs/superpowers/plans/2026-11-12-repo-split.md`). Each non-comment line
+(AGENTS.md rules 6 and 7). Each non-comment line
 is either a literal substring (matched lower-cased) or a `re:<regex>`
 line. Current classes, one line each:
 
@@ -43,11 +42,9 @@ line. Current classes, one line each:
 - a PEM private-key header line (`-----BEGIN ... PRIVATE KEY-----`).
 - a Telegram-style bot-token shape (`\d{8,10}:[A-Za-z0-9_-]{35}`).
 
-These classes are the same ones named in
-`docs/superpowers/specs/2026-11-12-repo-split-inventory/rules.toml`
-(`operator_class` entries `card-id`, `ipv4-public`, `home-path`,
-`mount-path`, `email-real`), plus the two classes the K7 port adds
-(private-key header, bot-token shape).
+The first five classes (`card-id`, `ipv4-public`, `home-path`,
+`mount-path`, `email-real`) cover operator-specific values; the K7 port adds
+the last two (private-key header, bot-token shape).
 
 ## Private lists (`--private-list`)
 

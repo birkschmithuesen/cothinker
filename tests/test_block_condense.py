@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 
-from blocks.condense import CondenseBlock, condense, load_prompt
+from blocks.condense import RETRY_MIN_INTERVAL_S, CondenseBlock, condense, load_prompt
 from shared.blocks import BlockContext
 from shared.events import EventLog
 from shared.language_guard import detect_language
@@ -143,6 +143,79 @@ def test_llm_failure_emits_nothing(tmp_path):
     rows = [json.loads(line) for line in (tmp_path / "trace.jsonl").read_text().splitlines()]
     assert [(r["event"], r["id"], r["kind"]) for r in rows] == [
         ("condense_llm_failed", "t1", "RuntimeError")]
+
+
+class Clock:
+    def __init__(self):
+        self.now = 0.0
+
+    def __call__(self):
+        return self.now
+
+
+def _minutes_block(llm, emitted, traced, clock=None):
+    ctx = BlockContext(instance=None, session_dir=None, state=None, agent=None, llm=llm,
+                       language="de", clock=clock or (lambda: 0.0), emit=emitted.append,
+                       artefact=lambda n, t: None,
+                       trace=lambda event, fields: traced.append((event, dict(fields))))
+    block = CondenseBlock()
+    block.start(ctx, {"prompt": "prompts/condense.{lang}.md"})
+    block.on_event(CoreEvent("block_output", {"topic": {"id": "t1", "title": "Budget"}}))
+    block.on_event(CoreEvent("segment", {"id": 1, "text": SEGMENTS[0]["text"]}))
+    return block
+
+
+def test_failed_topic_is_retried_on_next_tick():
+    emitted, traced, clock = [], [], Clock()
+    llm = FakeLlm(RuntimeError("down"), reply(("t1", DE_TEXT, [])))
+    block = _minutes_block(llm, emitted, traced, clock)
+    assert block.on_event(CoreEvent("block_output", {"topic": {"id": "t1", "closed": True}})) == ()
+    clock.now = RETRY_MIN_INTERVAL_S
+    out = block.on_event(CoreEvent("tick", {"at": 1.0}))
+    assert [e.payload["condensed"]["text"] for e in out] == [DE_TEXT]
+    assert llm.calls[1][1]["segments"][0]["text"] == SEGMENTS[0]["text"]
+    assert [e.payload["text"] for e in emitted] == [DE_TEXT]
+    assert block.on_event(CoreEvent("tick", {"at": 2.0})) == ()      # nothing left to retry
+    assert len(llm.calls) == 2
+
+
+def test_topic_failing_every_retry_is_marked_not_condensed():
+    emitted, traced, clock = [], [], Clock()
+    llm = FakeLlm(*[RuntimeError("down")] * 3)
+    block = _minutes_block(llm, emitted, traced, clock)
+    assert block.on_event(CoreEvent("block_output", {"topic": {"id": "t1", "closed": True}})) == ()
+    clock.now += RETRY_MIN_INTERVAL_S
+    assert block.on_event(CoreEvent("tick", {"at": 1.0})) == ()
+    clock.now += RETRY_MIN_INTERVAL_S
+    out = block.on_event(CoreEvent("tick", {"at": 2.0}))
+    assert [e.payload["condensed"] for e in out] == [{
+        "topic_id": "t1", "title": "Budget", "text": "", "quotes": [], "not_condensed": ["t1"]}]
+    assert emitted[-1].payload["not_condensed"] is True
+    assert emitted[-1].payload["topic_id"] == "t1"
+    clock.now += RETRY_MIN_INTERVAL_S
+    assert block.on_event(CoreEvent("tick", {"at": 3.0})) == ()      # bounded: no fourth call
+    assert len(llm.calls) == 3
+
+
+def test_retries_are_spaced_by_a_minimum_interval():
+    """The 1 s ticker must not burn all attempts within a couple of seconds."""
+    emitted, traced, clock = [], [], Clock()
+    llm = FakeLlm(*[RuntimeError("down")] * 3)
+    block = _minutes_block(llm, emitted, traced, clock)
+    block.on_event(CoreEvent("block_output", {"topic": {"id": "t1", "closed": True}}))
+    for second in (1, 2, 3):                       # ticks inside the interval: no attempt
+        clock.now = float(second)
+        assert block.on_event(CoreEvent("tick", {"at": clock.now})) == ()
+    assert len(llm.calls) == 1
+    clock.now = RETRY_MIN_INTERVAL_S               # first retry is due
+    block.on_event(CoreEvent("tick", {"at": clock.now}))
+    assert len(llm.calls) == 2
+    clock.now += 1.0                               # a second later: not due again
+    assert block.on_event(CoreEvent("tick", {"at": clock.now})) == ()
+    assert len(llm.calls) == 2
+    clock.now += RETRY_MIN_INTERVAL_S
+    out = block.on_event(CoreEvent("tick", {"at": clock.now}))
+    assert len(llm.calls) == 3 and out[0].payload["condensed"]["not_condensed"] == ["t1"]
 
 
 def test_verbatim_quotes_lenient_case_and_whitespace():

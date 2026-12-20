@@ -1,0 +1,87 @@
+# Level 3 of the quote-wall template (ADR 0035 rule 4), read by tools/parity/generate.py.
+# One format, `example`: the example content of instances/example-quote-wall and the fake
+# participants, model and speech engine of tools/parity (no network, no paid model). An instance runs
+# the same file with its own content (docs/testing.md, "An instance runs the same level 3").
+# The surface manifest surfaces/quote_wall/surface.toml declares the variants; `advance = "phase"`
+# marks the start of each template phase, and a variant step follows the marker named by its `at`.
+schema = "cothinker-level3/1"
+
+[formats.example]
+domain = "quote-wall"
+surfaces = ["quote_wall"]
+views = ["station", "qwall", "curation"]
+advance = "phase"
+cues = ["choose", "name", "speak", "poster", "done"]
+
+# The explicitly listed combinations (every one is a scenario of its own). `expect` maps a generated
+# step id (`phase-<phase>`, `<variant>-<value>-<n>`) to the declared states that step must reach.
+
+[[formats.example.listed]]
+name = "off-topic-talk-fallback"
+values = { transcript = "off-topic", pick = "no-candidates" }
+expect = { "network-stable-2" = { qwall = ["M-qwall-ticker"] }, "network-stable-4" = { station = ["M-station-poster-shown"], qwall = ["M-qwall-poster"] } }
+
+[[formats.example.listed]]
+name = "insult-or-name-in-transcript"
+values = { transcript = "insult-or-name" }
+expect = { "network-stable-2" = { qwall = ["M-qwall-ticker"] }, "network-stable-4" = { station = ["M-station-poster-shown"] } }
+
+[[formats.example.listed]]
+name = "empty-transcript"
+values = { transcript = "empty" }
+expect = { "network-stable-4" = { station = ["M-station-poster-none"], qwall = ["M-qwall-empty"] } }
+
+[[formats.example.listed]]
+name = "network-drop-mid-recording-late-upload"
+values = { network = "drops-mid-recording" }
+expect = { "network-drops-mid-recording-2" = { station = ["M-station-recording"] }, "network-drops-mid-recording-4" = { station = ["M-station-offline-will-send-later"] }, "network-drops-mid-recording-5" = { station = ["M-station-poster-pending"] }, "network-drops-mid-recording-7" = { station = ["M-station-poster-shown"], qwall = ["M-qwall-poster"] } }
+
+[[formats.example.listed]]
+name = "network-reconnect-late"
+values = { network = "reconnect-late" }
+expect = { "network-reconnect-late-2" = { station = ["M-station-offline-will-send-later"] }, "network-reconnect-late-4" = { station = ["M-station-poster-pending"] }, "network-reconnect-late-6" = { station = ["M-station-poster-shown"] } }
+
+[[formats.example.listed]]
+name = "quota-at-80-percent"
+values = { quota = "at-80" }
+expect = { "phase-choose" = { curation = ["M-curation-login"] }, "question-q1-1" = { station = ["M-station-enter-name"] }, "name-short-1" = { station = ["M-station-ready-to-record"] }, "network-stable-2" = { station = ["M-station-recording"] }, "network-stable-4" = { station = ["M-station-poster-shown"] } }
+
+[[formats.example.listed]]
+name = "quota-reaches-100-percent"
+values = { quota = "reaches-100" }
+expect = { "network-stable-2" = { station = ["M-station-recording", "M-station-paused-quota"], qwall = ["M-qwall-station-paused"] }, "network-stable-4" = { station = ["M-station-poster-shown", "M-station-paused-quota"] } }
+
+[[formats.example.listed]]
+name = "quota-exhausted"
+values = { quota = "exhausted" }
+expect = { "quota-exhausted-1" = { station = ["M-station-paused-quota"], qwall = ["M-qwall-station-paused"] }, "network-stable-1" = { station = ["M-station-paused-quota"] } }
+
+[[formats.example.listed]]
+name = "model-timeout"
+values = { pick = "timeout" }
+expect = { "network-stable-4" = { station = ["M-station-poster-shown"] } }
+
+[[formats.example.listed]]
+name = "curation-deactivate-and-reactivate-while-poster-is-on-the-wall"
+values = { curation = "reactivate" }
+expect = { "curation-reactivate-1" = { qwall = ["M-qwall-poster"] }, "curation-reactivate-2" = { qwall = ["M-qwall-carousel"], curation = ["M-curation-list"] }, "curation-reactivate-3" = { qwall = ["M-qwall-poster"], curation = ["M-curation-item-deactivated"] }, "curation-reactivate-4" = { qwall = ["M-qwall-carousel"] } }
+
+[[formats.example.listed]]
+name = "second-group-while-a-poster-is-shown"
+values = { groups = "second-during-poster" }
+expect = { "groups-second-during-poster-3" = { station = ["M-station-poster-shown"] }, "groups-second-during-poster-4" = { station = ["M-station-done"] }, "groups-second-during-poster-5" = { station = ["M-station-choose-question"] }, "groups-second-during-poster-8" = { station = ["M-station-recording"] } }
+
+[[formats.example.listed]]
+name = "curation-wrong-password"
+values = { curation = "wrong-password" }
+expect = { "curation-wrong-password-1" = { curation = ["M-curation-login-error"] } }
+
+[[formats.example.listed]]
+name = "curation-opened-before-any-quote"
+values = { curation = "open-empty" }
+expect = { "curation-open-empty-1" = { curation = ["M-curation-list-empty"] }, "network-stable-4" = { curation = ["M-curation-list"] } }
+
+[[formats.example.listed]]
+name = "closed-after-the-retention-date"
+values = { retention = "closed" }
+expect = { "retention-closed-1" = { station = ["M-station-paused-closed"], qwall = ["M-qwall-empty"] } }

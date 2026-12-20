@@ -412,3 +412,25 @@ def test_desk_state_matches_golden(tmp_path):
                 desk.send_state(step["table"], captured)
         assert lines == expected["lines"], name
         room.stop()
+
+
+def test_the_phone_room_mode_flags_only_the_grid_milestone_transition(tmp_path):
+    """The phone starts its grid ride on `grid_fade`, not on a label: the time-travel
+    transition carries the flag, every other transition (and work) does not."""
+    room, desk = _room(tmp_path)
+    phone: list[dict] = []
+    conn = Connection(lambda line: phone.append(json.loads(line)) or True)
+    table = room.table("01")
+    table.connect(conn)
+    table.on_text(conn, json.dumps({"type": "hello", "seat": 1, "device": "dev-a"}))
+    for target in ("time_travel", "envision"):
+        phone.clear()
+        assert _go(desk, "room_transition", target=target) == {"ok": True}
+        live = [m for m in phone if m["type"] == "room_mode"]
+        assert live and all(m["mode"] == "transition" for m in live)
+        expected = True if target == "time_travel" else None
+        assert live[-1].get("grid_fade") is expected
+        assert room.room_mode().get("grid_fade") is expected
+    _go(desk, "room_go")
+    assert "grid_fade" not in room.room_mode()
+    room.stop()

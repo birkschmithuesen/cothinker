@@ -32,6 +32,7 @@ The HTML is stored as given and served only through the sandboxed route
 """
 from __future__ import annotations
 
+import json
 import os
 import re
 import threading
@@ -48,6 +49,7 @@ BLOCK_ID = "screens"
 HOST_ID = "host"
 REGISTER_INTENT_ID = "screens:register"
 STATE_FILE = "screens.json"
+CONNECTED_FILE = "connected.json"
 ALL = "all"
 # The same pattern as `gateway/screen_marker.py` and the surface's route.
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,31}$")
@@ -164,6 +166,26 @@ class ScreensBlock:
             self._seen[name] = {"width": width, "height": height,
                                 "orientation": orientation,
                                 "last_seen": self._ctx.clock()}
+            self._publish_connected()
+
+    def _publish_connected(self) -> None:
+        """`connected.json` beside the screens' files: what `demo.sh status`
+        reads (ADR 0037). A report older than `ttl_s` means gone."""
+        screens = [{"name": n, "width": s["width"], "height": s["height"],
+                    "orientation": s["orientation"], "last_seen": s["last_seen"]}
+                   for n, s in sorted(self._seen.items())]
+        # Under the session folder's `screens/`, not `ctx.state`: the state
+        # root is `<session>/.blocks/screens/` (or a group's), and the kit's
+        # reader looks at `<session>/screens/connected.json`.
+        path = self._ctx.session_dir / "screens" / CONNECTED_FILE
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = path.with_suffix(".tmp")
+            tmp.write_text(json.dumps({"ttl_s": CONNECTED_TTL_S, "screens": screens}),
+                           encoding="utf-8")
+            os.replace(tmp, path)
+        except OSError:
+            pass        # a status convenience only
 
     def _on_order(self, order: Mapping) -> None:
         raw = order.get("blocks")

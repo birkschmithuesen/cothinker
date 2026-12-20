@@ -205,6 +205,33 @@ selection = "Jetzt kommen die Interviews zurück: neben jede Szene lege ich die 
 cards = "Jetzt wird jede Szene zu einer Karte: worum es geht, wo, wer, was passiert, und die Interviewstellen, die sie tragen -- im Original. Eine Karte nach der anderen; ihr speichert sie oder sagt, was anders sein soll. Am Ende schaue ich einmal aufs Ganze, dann kommt das Stage Script."
 script = "Jetzt wird aus jeder Karte das Stage Script, in eurem Format -- Szene für Szene. Ihr lest sie im Script-Tab und speichert sie oder sagt, was anders sein soll."
 
+# The phase-complete message and its two shortcut buttons, as the original
+# build words them (head, one `Label: value` line per filled field, the
+# question, the buttons, the reply to "change something first", the hint
+# shown once before the first shortcut). `{name}` is "<number> · <title>".
+[de.phase_complete]
+head = "✅ Phase {name} abgeschlossen"
+ask = "Weiter zu Phase {name}?"
+continue = "Weiter zu Phase {name}"
+change = "Noch etwas ändern"
+stay = "Gut, wir bleiben hier."
+moved = "Wir sind jetzt bei {name}. Wenn das nicht stimmt, sagt es mir."
+hint = "Knöpfe sind Abkürzungen – ihr könnt immer auch einfach schreiben oder sprechen."
+final_ask = "Ist das endgültig? Wenn etwas falsch oder unvollständig ist, sagt es mir jetzt, ich ändere es."
+final_ok = "Alles richtig – Interviewauswahl starten"
+final_change = "Etwas ändern"
+final_change_ask = "Was soll ich ändern? Sagt es mir einfach."
+terms = "Begriffe"
+questions = "Fragen"
+opening = "Eröffnung"
+closing = "Abschluss"
+interviews = "Interviews"
+analyses = "Auswertungen"
+analysed = "{count} ausgewertet"
+setting = "Rahmen"
+characters = "Figuren"
+scenes = "Szenenfolge"
+
 [de.workbench]
 hint = "Um etwas zu ändern, sagt es einfach dem Bot im Chat."
 empty = "Hier ist noch nichts."
@@ -225,6 +252,13 @@ downloads = "Downloads"
 scenes = "Szenen"
 where_we_are = "‹ Arbeitsstand"
 print_hint = "Zum Ausdrucken: die Druckfunktion des Browsers — je Szene eine Seite, ohne Leisten und Farben."
+edit_heading = "Text bearbeiten ({language})"
+edit_hint = "Euer Wortlaut wird als eure eigene Fassung gespeichert; kein Lauf und keine Übersetzung überschreibt ihn. Finalisieren bereinigt den gespeicherten Text und macht ihn zur finalen Fassung — speichert vorher."
+edit_save = "Speichern"
+edit_finalise = "Finalisieren"
+edit_finalised = "Als finale Fassung gespeichert."
+edit_saved = "Gespeichert."
+edit_error = "Nicht gespeichert — versucht es gleich noch einmal (vielleicht schreibt gerade ein Lauf an diesem Text)."
 
 # The interview guide: chat bubble, Workbench block and page /g/<token>/guide.
 [de.guide]
@@ -471,6 +505,29 @@ selection = "Now the interviews come back: next to every scene I place the passa
 cards = "Now every scene becomes one card: what it is about, where, who, what happens, and the interview passages that carry it -- in the original. One card at a time; you save it or tell me what should change. At the end I take one look at the whole, then comes the Stage Script."
 script = "Now every card becomes the stage script, in your format -- scene by scene. You read each one in the Script tab and save it or tell me what should change."
 
+[en.phase_complete]
+head = "✅ Phase {name} complete"
+ask = "Continue to phase {name}?"
+continue = "Continue to phase {name}"
+change = "Change something first"
+stay = "Good, we'll stay here."
+moved = "We're now at {name}. If that's not right, tell me."
+hint = "Buttons are shortcuts – you can always just write or speak instead."
+final_ask = "Is this final? If anything is wrong or missing, just tell me now and I'll change it."
+final_ok = "All correct – start interview selection"
+final_change = "Change something"
+final_change_ask = "What should I change? Just tell me."
+terms = "Terms"
+questions = "Questions"
+opening = "Opening"
+closing = "Closing"
+interviews = "Interviews"
+analyses = "Analyses"
+analysed = "{count} analysed"
+setting = "Setting"
+characters = "Characters"
+scenes = "Scene sequence"
+
 [en.workbench]
 hint = "To change something, just tell the bot in the chat."
 empty = "Nothing here yet."
@@ -491,6 +548,13 @@ downloads = "Downloads"
 scenes = "Scenes"
 where_we_are = "‹ Where we are"
 print_hint = "To print: use your browser's print function — one page per scene, without bars and colours."
+edit_heading = "Edit text ({language})"
+edit_hint = "Your wording is saved as your own version; no run and no translation overwrites it. Finalise cleans the saved text and makes it the final version — save first."
+edit_save = "Save"
+edit_finalise = "Finalise"
+edit_finalised = "Saved as the final version."
+edit_saved = "Saved."
+edit_error = "Not saved — please try again in a moment (a run may be writing this text right now)."
 
 # The interview guide: chat bubble, Workbench block and page /g/<token>/guide.
 [en.guide]

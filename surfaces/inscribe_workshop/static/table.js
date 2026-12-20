@@ -5,7 +5,7 @@
 // Stage 0 is local: the page pulses on its own VAD and acks the painted change with
 // `shown`, so the latency trace gets the browser-side time. No text goes into an ack.
 import { STRINGS } from "./strings.js";
-import { PERSONS, initialState, applyEvent, onVad, onTapName,
+import { PERSONS, initialState, applyEvent, isGridRideMode, onVad, onTapName,
          interviewNextLabel, releaseButtonsVisible, releaseStatusVisible, speakerLabel,
          micLines, micButton, micStatusMode, doneTapFields, questionsLines, givenName, jobPart,
          talkShareRows, talkShareUnassignedWords, ownTalkShare, checklistRows,
@@ -1444,11 +1444,12 @@ function stopRoomModeGridRide() {
   canvas.style.display = "none";
 }
 
-function maybeStartRoomModeGridRide(labelKey, roomLook) {
+function maybeStartRoomModeGridRide(roomMode) {
   stopRoomModeGridRide();
-  // Same exact trigger as wall.js's fadeGridOnTimeTravel: only the
-  // "room.timeTravel" phase runs the ride, never later transitions.
-  if (roomModeKey(labelKey) !== "timeTravel") return;
+  // Same trigger as the wall's grid fade: only the transition the hub flags with
+  // `grid_fade` runs the ride, whatever its label.
+  if (!isGridRideMode(roomMode)) return;
+  const roomLook = roomMode.roomLook;
   const cfg = mergeRoomLook(PHONE_GRID_TRANSITION_CFG, roomLook);
   const params = resolveGridTransitionParams(cfg);
   // Same posture every other motion feature in this repo already takes
@@ -1472,7 +1473,7 @@ function onRoomMode() {
   const transition = !!(state.roomMode && state.roomMode.mode === "transition");
   document.body.dataset.roomMode = transition ? "transition" : "";
   if (transition) {
-    maybeStartRoomModeGridRide(state.roomMode.labelKey, state.roomMode.roomLook);
+    maybeStartRoomModeGridRide(state.roomMode);
     const word = roomModeText(state.roomMode.labelKey);
     $("room-mode-word").textContent = word;
     fitRoomModeWordFont(word);

@@ -95,6 +95,14 @@ enabled = ["example_echo"]
   this deployment loads, by name only; where those modules actually live on
   disk is a separate search-path concern, not part of the manifest.
 
+## Standard modules need no instance work
+
+A standard module such as `screens` (ADR 0037) is switched on by the
+*template* (`[[blocks]] id = "screens"`), not by the instance: the instance
+neither carries the block nor copies its agent skill. `demo.sh start` copies
+every enabled block's `profile/skills/*` into the call lane's profile
+(`HERMES_PROFILE_DIR_CALL`, template from `COTHINKER_TEMPLATE`).
+
 ## Loading an instance
 
 ```python

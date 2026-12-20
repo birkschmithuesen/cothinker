@@ -1,0 +1,6 @@
+# CoThinker — block manifest (ADR 0035; glossary: docs/glossary.md is generated from this)
+[block]
+name = "knowledge-link"
+title = "Knowledge link"
+description = "Finds which project notes a topic belongs to and answers topic changes with the matching notes."
+audience = "developer"

@@ -14,6 +14,7 @@ python3 -m pytest -q tests/test_write_text_prologue.py
 from __future__ import annotations
 
 import json
+import threading
 import time
 from pathlib import Path
 from types import SimpleNamespace
@@ -50,6 +51,24 @@ def _assert_matches_golden(case: str, tmp_path: Path, monkeypatch) -> None:
     assert sorted(got) == sorted(expected)
     for name in expected:
         assert got[name] == expected[name], f"{case}: scenario {name!r} differs from the golden file"
+
+
+def test_scene_golden_does_not_depend_on_pipeline_thread_speed(tmp_path, monkeypatch):
+    """The fast pipeline runs in a worker thread against the scenario's fake clock. A slow thread (a
+    loaded machine) must not see a later clock than the one the golden was recorded with: the step's
+    `now` is applied once the pumped result has arrived, not while the worker is still reading it."""
+    real_start = threading.Thread.start
+
+    def start_and_let_it_run(self):
+        real_start(self)
+        time.sleep(0.2)                              # the worker reads the clock before the main thread moves on
+
+    monkeypatch.setattr(threading.Thread, "start", start_and_let_it_run)
+    data = cases.load_case(GOLDEN, "scene")
+    instance = cases.make_instance(tmp_path, REPO, data["instance_files"])
+    monkeypatch.setenv("COTHINKER_INSTANCE_DIR", str(instance))
+    got = json.loads(json.dumps(cases.run_case(data, _namespace(), tmp_path), sort_keys=True))
+    assert got["fast_pipeline"] == _expected("scene")["fast_pipeline"]
 
 
 def test_orchestrator_matches_golden(tmp_path, monkeypatch):

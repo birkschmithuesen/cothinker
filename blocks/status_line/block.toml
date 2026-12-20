@@ -1,0 +1,6 @@
+# CoThinker — block manifest (ADR 0035; glossary: docs/glossary.md is generated from this)
+[block]
+name = "status-line"
+title = "Status line"
+description = "Picks the winning operating state from the component states and shows it only when the state or its detail changes."
+audience = "developer"

@@ -1,0 +1,6 @@
+# CoThinker — block manifest (ADR 0035; glossary: docs/glossary.md is generated from this)
+[block]
+name = "characters"
+title = "Characters"
+description = "Keeps a character sheet with language profile and speaking style for each figure of a piece, and detects speakers in scene texts."
+audience = "developer"

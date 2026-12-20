@@ -1,0 +1,6 @@
+# CoThinker — block manifest (ADR 0035; glossary: docs/glossary.md is generated from this)
+[block]
+name = "quote-station"
+title = "Quote station"
+description = "Guides one group at a time through choosing a question, typing a crew name, speaking and seeing the poster."
+audience = "user"

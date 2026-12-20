@@ -31,6 +31,7 @@ import json
 import os
 import re
 import time
+from dataclasses import asdict
 from pathlib import Path
 from typing import Callable
 
@@ -42,8 +43,9 @@ from shared.session_runtime import ARTEFACT_NAME, PHASE_BAR
 from shared.surface import UserAction
 
 from . import guide as guide_views
-from . import limits, page, progress, workbench
+from . import limits, page, phase_complete, progress, workbench
 from .audio import AudioHub
+from .dashboard import _font
 from .extensions import Extension, ExtensionSet, load_extensions
 from .group_view import GroupView
 from .listen_offer import ListenOffer, previous_application
@@ -83,6 +85,7 @@ ROUTES: tuple[tuple[str, str, str | None, str], ...] = (
     ("POST", "chat/selection-done", "chat/auswahl_fertig", "selection_done"),
     ("POST", "chat/card", "chat/karte", "card"),
     ("POST", "chat/start", None, "start"),
+    ("POST", "chat/edit", None, "edit"),
     ("POST", "chat/audio", None, "audio"),
     ("POST", "chat/calibration", "chat/kalibrierung", "calibration"),
     ("POST", "chat/buffer", "chat/puffer", "buffer"),
@@ -249,8 +252,12 @@ def create_app(host: SessionHost, *, template_dir: Path | str | None = None,
     def script_body(group: Group, view: GroupView) -> str:
         view.sync()
         artefact_dir = Path(group.runtime.cfg.session_dir) / "artefacts"
+        # the piece's live scenes (id, title, text per language), as its own block answers a query;
+        # empty when piece-model is not an active block of the phase
+        answers = group.runtime.collect("block_output", {"scene_cards_query": {}}, "piece-model")
+        scenes = next((a["scene_rows"] for a in answers if "scene_rows" in a), [])
         return workbench.script_html(group.group_id, group.language,
-                                     view.visible_intents(), artefact_dir)
+                                     view.visible_intents(), artefact_dir, scenes)
 
     def phase_entries(group: Group) -> list[page.PhaseEntry]:
         runtime = group.runtime
@@ -343,18 +350,26 @@ def create_app(host: SessionHost, *, template_dir: Path | str | None = None,
             else:
                 raise Refusal(400, page_text["invalid_phase"])
             payload = {"to": target}
-        # A tap on any phase moves there, forward or back; the engine records
-        # the move with this person as the cause.
+        change_phase(group, payload, person_of(data))
+        return JSONResponse({"ok": True, "phase": group.runtime.phases.current().id})
+
+    def change_phase(group: Group, payload: dict, person: str, announce=None) -> None:
+        """A tap on any phase moves there, forward or back; the engine records
+        the move with this person as the cause. `announce(number)` is told the
+        new phase number when the phase really changed, before its intro."""
+        phases = group.runtime.cfg.template.phases
         view = view_of(group)
+        before = group.runtime.phases.current().id
         # An interview still open is closed while interview-round and condense are
         # still active, so it is written up and does not stay open in later phases.
-        current = next(p for p in phases if p.id == group.runtime.phases.current().id)
+        current = next(p for p in phases if p.id == before)
         if progress.RECORDING_BLOCK in current.blocks and progress.is_recording(view.visible_intents()):
-            act(group, interview_actions[False], "tap", person_of(data), {})
+            act(group, interview_actions[False], "tap", person, {})
         view.sync()              # the intro of the phase being left, if nobody has read it yet
-        act(group, PHASE_BAR, "tap", person_of(data), payload)
+        act(group, PHASE_BAR, "tap", person, payload)
+        if announce is not None and group.runtime.phases.current().id != before:
+            announce([p.id for p in phases].index(group.runtime.phases.current().id) + 1)
         view.sync()              # the intro of the entered phase, even if nobody polls in between
-        return JSONResponse({"ok": True, "phase": group.runtime.phases.current().id})
 
     def button(group: Group = Depends(guard(limits.BUCKET_MESSAGE)), data: dict = Depends(json_body)):
         view = view_of(group)
@@ -364,8 +379,53 @@ def create_app(host: SessionHost, *, template_dir: Path | str | None = None,
         allowed = [value for _label, value in (message or {}).get("knoepfe") or []]
         if not message or not isinstance(chosen, str) or chosen not in allowed:
             raise Refusal(400, texts_of(group)["chat"]["error_button"])
+        if message.get("shortcut") is not None:
+            return phase_shortcut(group, view, message_id, chosen, person_of(data))
         act(group, message["intent_id"], "choose", person_of(data), {"value": chosen})
         return accepted({"post_id": message_id})
+
+    def phase_shortcut(group: Group, view: GroupView, message_id: int, chosen: str, person: str):
+        """The two buttons under a phase-complete message (issue #397): "Continue
+        to phase N" moves the group there, as a tap on the phase bar does, and says
+        where it is now; "Change something first" keeps the phase and answers."""
+        taken = view.take_shortcut(message_id, chosen)
+        if taken is None:
+            raise Refusal(400, texts_of(group)["chat"]["error_button"])
+        kind, stage = taken
+        if kind == phase_complete.CONTINUE and stage == phase_complete.FINAL_CHECK_STAGE:
+            view.ask_final(stage)             # "Is this final?" first; nothing moves yet
+        elif kind in (phase_complete.CONTINUE, phase_complete.CONFIRM):
+            target = group.runtime.cfg.template.phases[stage - 1].id
+            change_phase(group, {"to": target}, person, announce=view.say_phase_moved)
+        elif kind == phase_complete.REVISE:
+            view.decline_offer(stage, "final_change_ask")
+        else:
+            view.decline_offer(stage)
+        return accepted({"post_id": message_id})
+
+    _LANGUAGE = re.compile(r"^[a-z]{2,3}$")
+
+    def edit(group: Group = Depends(guard(limits.BUCKET_MESSAGE)), data: dict = Depends(json_body)):
+        """The script view's edit form: a scene text of one language, word for word. The piece
+        block stores it as a group-manual version (or answers with a conflict note)."""
+        scene, language, text = int_field(data, "scene"), data.get("language"), data.get("text")
+        finalize = data.get("finalize") is True          # the Finalise button sends no text
+        if (scene is None or not isinstance(language, str) or not _LANGUAGE.match(language)
+                or not (finalize or isinstance(text, str))):
+            raise Refusal(400, texts_of(group)["chat"]["error_request"])
+        if not finalize and len(text) > limits.MAX_EDIT_CHARS:
+            raise Refusal(400, texts_of(group)["chat"]["error_long"])
+        action = UserAction(intent_id=f"edit:{scene}:{language}", kind="edit", person=person_of(data),
+                            payload=({"scene": scene, "language": language, "finalize": True} if finalize
+                                 else {"scene": scene, "language": language, "text": text}), at=clock())
+        # dispatch is synchronous: the piece's answer is back before this returns
+        answers = group.runtime.collect("action", asdict(action), "piece-model")
+        shown = {"scene": scene, "language": language}
+        if any("scene_cards" in a for a in answers):
+            return JSONResponse({**shown, "stored": True})
+        refused = next((a["text_refused"] for a in answers if "text_refused" in a), None)
+        return JSONResponse({**shown, "stored": False, "error": (refused or {}).get("error", "dropped"),
+                             "note": (refused or {}).get("note", "")}, status_code=409)
 
     #: chat/interview on/off -> the action the interview-round block (mode recording) takes
     interview_actions = {True: "start_interview", False: "end_interview"}
@@ -499,12 +559,18 @@ def create_app(host: SessionHost, *, template_dir: Path | str | None = None,
     handlers = {"send": send, "phase": phase, "button": button, "interview": interview,
                 "audio": audio, "calibration": calibration, "buffer": buffer,
                 "selection": selection, "selection_done": selection_done, "card": card,
-                "start": start, "state": state, "stream": stream, "files": files}
+                "start": start, "edit": edit, "state": state, "stream": stream, "files": files}
     for method, canonical, static_script_path, name in ROUTES:
         for path, shown in ((canonical, True), (static_script_path, False)):
             if path is not None:
                 group_pages.add_api_route("/" + path, handlers[name], methods=[method],
                                           include_in_schema=shown)
+    # The display face (ADR 0036): the pages name `fonts/<flat-name>.woff2`,
+    # which resolves next to the page. The shared files are not secret.
+    @group_pages.get("/fonts/{name}")
+    def font(name: str):
+        return _font(name)
+
     app.include_router(group_pages)
 
     @app.get("/health")

@@ -28,6 +28,7 @@ SAME_IN_BOTH = {
     ("monitor", "ticker_link"),
     ("monitor", "no_time"), ("monitor", "title"), ("monitor", "ticker_title"),
     ("monitor", "log"), ("monitor", "setting"),
+    ("phase_complete", "interviews"),
 }
 GERMAN = re.compile(r"Zuh(oe|ö)ren|H(oe|ö)rt|Beenden|aufnehmen|Handy|bitte|nicht|noch|Gruppe|Seite|Rueckgaengig|Abkürzung|Schließen")
 
@@ -37,7 +38,8 @@ NEW_KEYS = {
     "phase_suggestion": set(PRODUCTION_PHASES),
     "workbench": {"hint", "empty", "interview_short", "interview_fallback", "place", "time",
                   "cast", "scenes", "card", "guide_label", "guide_link"},
-    "script": {"heading", "empty", "downloads", "scenes", "where_we_are", "print_hint"},
+    "script": {"heading", "empty", "downloads", "scenes", "where_we_are", "print_hint",
+               "edit_heading", "edit_hint", "edit_save", "edit_finalise", "edit_finalised", "edit_saved", "edit_error"},
     "guide": {"title", "chat_head", "opening", "questions", "closing", "empty", "back"},
     "monitor": {"heading", "as_of", "ticker_link", "act", "setting", "characters", "interviews", "terms", "questions", "sorting",
                 "log", "recordings", "none", "status_done", "status_running", "summaries", "scenes",

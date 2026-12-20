@@ -1,0 +1,6 @@
+# CoThinker — block manifest (ADR 0035; glossary: docs/glossary.md is generated from this)
+[block]
+name = "screens"
+title = "Screens"
+description = "Gives the agent one to four room screens, each a fullscreen browser, that it fills with any HTML on request."
+audience = "user"

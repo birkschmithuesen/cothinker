@@ -17,14 +17,15 @@ Environment=HERMES_PROFILE_DIR=%h/.hermes/profiles/cothinker-lanes
 # HERMES_PROFILE_DIR_CALL: a second profile for the call lane only (same
 # as HERMES_PROFILE_DIR but with the `file` toolset enabled, so "Hey Robo,
 # note this down" can write to the project repo); the coach lane keeps the
-# tool-free default. Defaults to the same tool-free profile (no file
-# writes); a deployment that wants write-on-request overrides it in
-# demo.env with its own profile directory.
-Environment=HERMES_PROFILE_DIR_CALL=%h/.hermes/profiles/cothinker-lanes
+# tool-free default. It has NO default here: set it in demo.env to the call
+# lane's own profile directory. The ExecStartPre guard below makes the unit
+# fail to start when it is empty (systemd expands an unset variable to
+# nothing, so removing the line alone would not be enough).
 Environment=LANE_MODEL=claude-sonnet-5
 Environment=LANE_PROVIDER=custom:anthropic_plan
 UnsetEnvironment=PYTHONPATH PYTHONHOME
 WorkingDirectory=@REPO@
+ExecStartPre=/bin/sh -c 'test -n "$$HERMES_PROFILE_DIR_CALL" || { echo "HERMES_PROFILE_DIR_CALL is not set (demo.env)" >&2; exit 1; }'
 # The default main and call-lane workers use profiles that may not exist:
 # both are passed explicitly. ${VAR} is expanded by systemd per argument. The
 # coach lane has no CLI flag of its own (gateway/consumer.py reads its worker

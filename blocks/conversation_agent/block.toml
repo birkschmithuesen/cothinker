@@ -1,0 +1,6 @@
+# CoThinker — block manifest (ADR 0035; glossary: docs/glossary.md is generated from this)
+[block]
+name = "conversation-agent"
+title = "Conversation agent"
+description = "Runs a group's conversation with the agent, one agent session per group, briefed with the prompt of the current phase."
+audience = "developer"

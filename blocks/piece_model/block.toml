@@ -1,0 +1,6 @@
+# CoThinker — block manifest (ADR 0035; glossary: docs/glossary.md is generated from this)
+[block]
+name = "piece-model"
+title = "Piece model"
+description = "Keeps the long format's piece of each group as one versioned JSON document with history and undo."
+audience = "developer"

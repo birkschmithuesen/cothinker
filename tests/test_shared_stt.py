@@ -223,3 +223,15 @@ def test_sse_read_timeout_propagates(monkeypatch):
     source = stt.open_stt(cfg)
     with pytest.raises(TimeoutError):
         list(source.events())
+
+
+def test_sttconfig_defaults_eou_one_second_below_max_delay():
+    cfg = stt.SttConfig(transport="inprocess", url="")
+    assert (cfg.max_delay_s, cfg.eou_silence_s) == (2.0, 1.0)
+
+
+def test_open_stt_inprocess_refuses_eou_at_max_delay():
+    cfg = stt.SttConfig(transport="inprocess", url="", api_key="k",
+                        max_delay_s=2.0, eou_silence_s=2.0)
+    with pytest.raises(ValueError, match="end-of-utterance"):
+        stt.open_stt(cfg)

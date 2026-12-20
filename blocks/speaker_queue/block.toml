@@ -1,0 +1,6 @@
+# CoThinker — block manifest (ADR 0035; glossary: docs/glossary.md is generated from this)
+[block]
+name = "speaker-queue"
+title = "Speaker queue"
+description = "Lets participants tap to request the floor, keeps the order and tells the stage who speaks and who waits."
+audience = "user"

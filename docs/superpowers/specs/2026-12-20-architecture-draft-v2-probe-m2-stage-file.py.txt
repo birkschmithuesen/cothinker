@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+"""M2 probe: who writes, feeds and reads the stage file `buehne.json`.
+
+Run from the repository root:
+    python3 docs/superpowers/specs/2026-12-20-architecture-draft-v2-probe-m2-stage-file.py.txt
+
+Scans tracked *.py outside tests/ directories (test writers are listed
+separately) for four patterns and prints `kind file:line` rows plus counts:
+
+  disk-write    the call that puts bytes on disk: `write_stage(` or a
+                `.write_text(` on a `buehne.json` path
+  publish       a call of the single writer object: `writer.write()`,
+                `self.writer.write()`, `self._writer.write()`
+  state-mutate  an in-memory StageState change outside gateway/stage_state.py:
+                `state.apply(`, `.confirmed_topic(`, `.announce(`, `.settle(`
+                on a name ending in `state`, or `setattr(self._state`
+  read          a path constant / reader: `BUEHNE_JSON`, `"buehne.json"` read
+                sites, `read_stage(`
+Never writes. Stdlib only.
+"""
+from __future__ import annotations
+
+import re
+import subprocess
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], check=True,
+                           capture_output=True, text=True).stdout.strip())
+files = [f for f in subprocess.run(["git", "-C", str(ROOT), "ls-files", "*.py"], check=True,
+                                   capture_output=True, text=True).stdout.splitlines()]
+
+PATTERNS = {
+    "disk-write": re.compile(r"\bwrite_stage\(|buehne\.json\"\)?\s*\)?\.write_text\("),
+    "publish": re.compile(r"\b(?:self\.)?_?writer\.write\(\)"),
+    "state-mutate": re.compile(r"\b\w*state\.(?:apply|confirmed_topic|announce|settle|tick|restore)\("
+                               r"|setattr\(self\._state"),
+    "read": re.compile(r"\bBUEHNE_JSON\b|\bread_stage\(|/ \"buehne\.json\"(?!\)\.write)"),
+}
+rows: list[tuple[str, str, int, bool]] = []
+for f in files:
+    is_test = "/tests/" in f or f.startswith("tests/")
+    try:
+        text = (ROOT / f).read_text(encoding="utf-8")
+    except (UnicodeDecodeError, FileNotFoundError):
+        continue
+    for i, line in enumerate(text.splitlines(), 1):
+        if line.lstrip().startswith("#"):
+            continue
+        for kind, rx in PATTERNS.items():
+            if kind == "state-mutate" and f == "gateway/stage_state.py":
+                continue
+            if rx.search(line) and not line.lstrip().startswith("def "):
+                rows.append((kind, f, i, is_test))
+
+by_kind = Counter(k for k, _, _, t in rows if not t)
+files_by_kind: dict[str, set[str]] = {}
+for k, f, _, t in rows:
+    if not t:
+        files_by_kind.setdefault(k, set()).add(f)
+for k in PATTERNS:
+    print(f"{k}: {by_kind[k]} sites in {len(files_by_kind.get(k, ()))} non-test files "
+          f"{sorted(files_by_kind.get(k, ()))}")
+print(f"test files touching the stage file: "
+      f"{len({f for k, f, _, t in rows if t and k in ('disk-write', 'read')})}")
+print()
+for k, f, i, t in rows:
+    if not t:
+        print(f"{k} {f}:{i}")

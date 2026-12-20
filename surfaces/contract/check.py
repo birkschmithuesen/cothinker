@@ -250,6 +250,7 @@ def _replay_and_collect(
     frames: list[Frame],
     out_dir: Path,
     screenshot_prefix: str,
+    browser_start_delay_s: float = 0.0,
 ):
     """Opens `surface_url` with `api=<contract_base>/` appended to its query
     string (a token-gated surface already carries its own `?t=...`, so this
@@ -296,6 +297,10 @@ def _replay_and_collect(
         page.add_init_script(_WRAP_EVENT_SOURCE_SCRIPT)
 
         open_url = _with_api_param(surface_url, contract_base)
+        if browser_start_delay_s:
+            # Simulates a slow browser start: the contract server's replay
+            # is already under way when the page's event stream connects.
+            time.sleep(browser_start_delay_s)
         page.goto(open_url, wait_until="load")
 
         deadline = time.monotonic() + overall_budget_s
@@ -332,7 +337,8 @@ def _replay_and_collect(
     return requests, console_messages, per_intent, final_html
 
 
-def run_check(surface: str, scenario: str = "meeting", out: str | Path | None = None) -> Report:
+def run_check(surface: str, scenario: str = "meeting", out: str | Path | None = None,
+              browser_start_delay_s: float = 0.0) -> Report:
     out_dir = Path(out) if out is not None else Path("conformance-out")
     out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -364,6 +370,7 @@ def run_check(surface: str, scenario: str = "meeting", out: str | Path | None = 
             frames=frames,
             out_dir=out_dir,
             screenshot_prefix="",
+            browser_start_delay_s=browser_start_delay_s,
         )
     finally:
         contract_server.stop()

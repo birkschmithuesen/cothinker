@@ -16,7 +16,7 @@ Environment=STT_AUDIO_DEVICES_SR=16000
 UnsetEnvironment=PYTHONPATH PYTHONHOME
 WorkingDirectory=@REPO@/stt
 ExecStartPre=/bin/mkdir -p @DEMO_HOME@/audio
-ExecStart=@REPO@/stt/.venv/bin/python -m fundusapps.stt_server --host 127.0.0.1 --port 5051 speechmatics-rt --language de --max-delay 2.0 --max-speakers 10 --per-track-sidecar ${DEMO_SIDECAR}
+ExecStart=@REPO@/stt/.venv/bin/python -m fundusapps.stt_server --host 127.0.0.1 --port 5051 speechmatics-rt --language de --max-delay 2.0 --eou-silence 1.0 --max-speakers 10 --per-track-sidecar ${DEMO_SIDECAR}
 StandardOutput=append:@DEMO_HOME@/logs/stt.log
 StandardError=inherit
 Restart=on-failure

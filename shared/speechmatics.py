@@ -24,9 +24,13 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 from collections import Counter
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from typing import AsyncIterator, Mapping, Sequence
+
+log = logging.getLogger(__name__)
 
 SPEECHMATICS_URL = "wss://eu.rt.speechmatics.com/v2"
 RATE = 16000
@@ -76,6 +80,18 @@ def additional_vocab_for_roles(roles: Sequence[Mapping[str, object]]) -> list[di
     return out
 
 
+def check_eou_below_max_delay(max_delay_s: float, eou_silence_s: float) -> None:
+    """Refuse an end-of-utterance silence that is not shorter than `max_delay`.
+
+    With eou >= max_delay no final was ever triggered by an end of utterance
+    in the measurement behind the 1.0 s default (docs/stt.md); finals only
+    arrived through the max-utterance flush, up to minutes late."""
+    if eou_silence_s >= max_delay_s:
+        raise ValueError(
+            f"end-of-utterance silence ({eou_silence_s} s) must be shorter than "
+            f"max_delay ({max_delay_s} s); lower eou_silence or raise max_delay")
+
+
 def sm_config(speakers: list[dict] | None, get_speakers: bool, language: str,
               max_delay_s: float, eou_silence_s: float, *,
               max_speakers: int | None = None,
@@ -111,6 +127,7 @@ def sm_config(speakers: list[dict] | None, get_speakers: bool, language: str,
     `get_speakers` -- never defaulted to a hardcoded value inside this
     function; `DEFAULT_SPEAKER_SENSITIVITY` below is the one place a
     caller may opt into the measured value."""
+    check_eou_below_max_delay(max_delay_s, eou_silence_s)
     dcfg: dict = {"max_speakers": effective_max_speakers(max_speakers),
                   "prefer_current_speaker": bool(prefer_current_speaker)}
     if speakers:
@@ -126,7 +143,6 @@ def sm_config(speakers: list[dict] | None, get_speakers: bool, language: str,
         "enable_partials": True,
         "max_delay": max_delay_s,
         "speaker_diarization_config": dcfg,
-        # ANNAHME 0.5 s; a later chain (S9) measures this.
         "conversation_config": {"end_of_utterance_silence_trigger": eou_silence_s},
         # MUST 4a: `{}` makes Speechmatics attach a per-word "volume"
         # alternative at all (docs.speechmatics.com/speech-to-text/features/audio-filtering --
@@ -213,11 +229,12 @@ class SpeechmaticsStream:
     """
 
     def __init__(self, key: str, language: str, speakers: list[dict] | None,
-                 max_delay_s: float = 1.0, eou_silence_s: float = 0.5,
+                 max_delay_s: float = 2.0, eou_silence_s: float = 1.0,
                  url: str = SPEECHMATICS_URL, *, max_speakers: int | None = None,
                  prefer_current_speaker: bool = False,
                  speaker_sensitivity: float | None = None,
                  additional_vocab: list[dict] | None = None) -> None:
+        check_eou_below_max_delay(max_delay_s, eou_silence_s)
         self._key = key
         self._language = language
         self._speakers = speakers
@@ -339,6 +356,10 @@ class SpeechmaticsStream:
                 if kind in ("AddPartialTranscript", "AddTranscript"):
                     await self._queue.put(self._transcript_event(kind, msg))
                 elif kind == "EndOfUtterance":
+                    meta = msg.get("metadata", {})
+                    log.debug("EndOfUtterance at %s: start_time=%s end_time=%s",
+                              datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
+                              meta.get("start_time"), meta.get("end_time"))
                     await self._queue.put(self._eou_event(msg))
                 elif kind == "EndOfTranscript":
                     break

@@ -106,7 +106,7 @@ def _production_phase_ids() -> list[str]:
 def test_states_toml_declares_every_phase_state():
     """The design gate's state list holds five group states per production
     phase of the template (chat, workbench, script, co-thinker, listening),
-    the paused interview state, one monitor state per phase and the ticker
+    the paused interview state, the two script edit states, one monitor state per phase and the ticker
     (and nothing else), and both viewports are declared."""
     phases = _production_phase_ids()
     assert phases, "template declares no production phases"
@@ -115,9 +115,14 @@ def test_states_toml_declares_every_phase_state():
     # the page hides the CoThinker tab in these phases (page.py COTHINKER_PHASES)
     expected -= {"group-interviews-cothinker", "group-script-cothinker"}
     expected |= {"group-interviews-paused"}
+    expected |= {"script-edit-de", "script-edit-en"}
     expected |= {f"dashboard-{phase}" for phase in phases}
     expected |= {"dashboard-ticker"}
-    assert len(expected) == 42
+    # the chat after the phase-complete offer, for the phases that offer a stage
+    expected |= {f"group-{phase}-chat-{step}" for phase in ("terms", "questions", "interviews", "frame")
+                 for step in ("phase-complete", "after-continue",
+                              "after-change-something-first", "renewed-after-a-change")}
+    assert len(expected) == 60
     declared = reference_diff.load_states(SURFACE / "states.toml")
     assert declared == expected
 
@@ -598,7 +603,8 @@ def test_extension_point_claims_by_prefix_and_kind(tmp_path):
     assert "Plain bubble" in page and "Pick one" in page
     assert "timer text" not in page
     texts = [m["text"] for m in client.get("/g/link-token-a/chat/state").json()["nachrichten"]]
-    assert texts[1:] == ["Plain bubble", "Pick one"]   # texts[0] is the phase intro
+    # texts[0] is the phase intro; the shortcut hint stands once before the first buttons
+    assert texts[1:] == ["Plain bubble", app_module.page.page_text("en")["phase_complete"]["hint"], "Pick one"]
 
 
 def test_page_references_only_the_assets_of_extensions_it_uses(tmp_path):

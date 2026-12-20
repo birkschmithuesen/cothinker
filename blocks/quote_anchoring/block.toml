@@ -1,0 +1,6 @@
+# CoThinker — block manifest (ADR 0035; glossary: docs/glossary.md is generated from this)
+[block]
+name = "quote-anchoring"
+title = "Quote anchoring"
+description = "Indexes a group's recorded interviews and anchors quotes to scenes only when they are verbatim."
+audience = "developer"

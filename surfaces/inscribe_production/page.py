@@ -127,8 +127,32 @@ def look_dark_css() -> str:
 
 
 @lru_cache(maxsize=1)
+def display_face_css() -> str:
+    """The display face (ADR 0036) for the group pages: the Unbounded 800
+    `@font-face` rules and `--ct-font-display`, taken from the generated
+    `tokens.css` so the page names no font itself. The files are served at
+    `fonts/<name>` next to the page."""
+    css = (PACKAGE / "tokens.css").read_text(encoding="utf-8")
+    faces = [m.group(0) for m in re.finditer(r"@font-face \{[^}]*\}", css) if "Unbounded" in m.group(0)]
+    token = re.search(r"  --ct-font-display:[^;]+;", css).group(0)
+    sizes = "\n".join(re.findall(r"  --ct-size-[a-z]+:[^;]+;", css))
+    return "\n".join(faces) + "\n:root {\n" + token + "\n" + sizes + "\n}\n"
+
+
+@lru_cache(maxsize=1)
+def script_edit_js() -> str:
+    """The authored script of the script view's edit forms (`script-edit.js`)."""
+    return (PACKAGE / "script-edit.js").read_text(encoding="utf-8")
+
+
+@lru_cache(maxsize=1)
 def _all_text() -> dict:
     return tomllib.loads(PAGE_TEXT.read_text(encoding="utf-8"))
+
+
+def page_languages() -> tuple[str, ...]:
+    """The languages the page has copy for (the top-level tables of `page-text.toml`)."""
+    return tuple(sorted(_all_text()))
 
 
 def page_text(language: str | None) -> dict[str, dict[str, str]]:
@@ -782,7 +806,7 @@ def group_page(title: str, language: str, entries: Sequence[PhaseEntry], chat: C
                     ".panel-buehne")
         + static_text("mobile-shell.css.fmt").format(tabs_reihenfolge="order: 1;")
         + static_text("look-b-stepper.css")
-        + look_dark_css())
+        + display_face_css() + look_dark_css())
     script = (
         static_text("viewport-height.js")
         + _filled(static_text("combined-page.js"), {
@@ -812,6 +836,7 @@ def group_page(title: str, language: str, entries: Sequence[PhaseEntry], chat: C
             "__AUSWAHL_FEHLER_NETZ__": js_text(phase_js["network_error"]),
             "__AUSWAHL_FEHLER_UNGUELTIG__": js_text(page["invalid_selection"]),
             "__KARTE_JA__": js_text(texts["js_selection"]["card_yes"])})
+        + script_edit_js()
         + _effects_script(texts))
     return _shell(title, css, "\n".join(body), script, language)
 

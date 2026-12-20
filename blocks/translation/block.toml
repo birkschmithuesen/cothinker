@@ -1,0 +1,6 @@
+# CoThinker — block manifest (ADR 0035; glossary: docs/glossary.md is generated from this)
+[block]
+name = "translation"
+title = "Translation"
+description = "Lets the agent produce another language's version of a scene and always stores it as a new version."
+audience = "developer"

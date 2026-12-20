@@ -1,0 +1,18 @@
+# tools/parity/fixtures/speech.toml
+# Invented English lines for the parity scenarios. Keys are what scenarios cite; the same key is
+# spoken on both builds. No original content.
+[lines]
+intro-short-1 = "Hello, I am the first person at this table and I like long walks by the river."
+intro-short-2 = "Hi, I am the second person, I build small wooden boats in my spare time."
+intro-short-3 = "Good evening, I am the third person and I collect old maps of harbour towns."
+intro-short-4 = "Hello everyone, I am the fourth person and I bake bread every Sunday morning."
+intro-short-5 = "Hi, I am the fifth person and I sing in a choir on Thursday evenings."
+answer-short-1 = "I think the lantern by the window tells us who is still awake in the house."
+answer-short-2 = "The old bridge matters because everyone crosses it on the way to the market."
+answer-short-3 = "A wool blanket on the bench means somebody expects a guest tonight."
+answer-short-4 = "The glasshouse keeps the oranges alive through the cold winter months."
+answer-short-5 = "Hammocks between the trees show that summer is the slow season here."
+discussion-1 = "I would like to add that the bridge and the market belong together in our story."
+discussion-2 = "Maybe the lantern is a signal for the boats coming back late at night."
+feedback-1 = "The best moment was when we found a shared word for the harbour."
+unknown-voice-1 = "Sorry to interrupt, I am just passing by and wanted to say hello to everyone."

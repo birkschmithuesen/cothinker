@@ -1,30 +1,28 @@
-# pegeltest — phone mic level vs. mouth distance
+# pegeltest — phone mic level and room-layout test pages
 
-Static web page (no dependencies) that measures a phone's microphone input level (dBFS) at fixed
-mouth distances: 10 s silence, then 15 s read-aloud each at 15 / 40 / 80 (flat on the table) /
-150 cm. Use it to set a "too quiet / closer to the mouth" threshold for any phone-mic project.
-First use: a workshop mic phone.
+Static pages and audio worklets (no dependencies) used to test a phone's microphone input level
+(dBFS) and the "move closer to the mouth" rule, plus two room-layout test screens.
 
-- Capture constraints match `workshop/static/table.js`: echoCancellation, noiseSuppression,
-  autoGainControl all `false`. These are requests only; the result JSON records what the browser
-  reports (`supported`, `settings`), because Safari/iOS does not support `autoGainControl` (MDN).
-- Output per step: speech level median/p90, distance to the room level, speech share, clipping.
-- "Warntest" mode: runs the SAME vad.js/closer-warning.js logic as the
-  table mic page (verbatim copies here, pinned identical by `tests/test_pegeltest.py`) and shows live
-  whether the "move closer" hint would fire, so the shipped rule (SNR/hold/hide) can be re-tested
-  before a rehearsal. Logs SNR per 100 ms into the uploaded JSON (`mode: "warntest"`). Thresholds
-  override the same way as the table mic page's URL params: `?closer_snr_db=`, `?closer_hold_s=`,
-  `?closer_hide_s=`.
-- At the end the page uploads the result JSON and the WAV to `./upload` (same origin), served by
-  `upload_server.py` (stdlib, 127.0.0.1, JSON <= 64 KB, WAV <= 32 MB, files never overwritten,
-  nothing served back). Share buttons stay as a fallback if the upload fails. The intro tells the
-  tester that result and recording are sent; record only voices that agreed to it.
+- `worklet.js` — mic level test: capture worklet (audio thread). It posts raw input blocks to the
+  main thread; all analysis happens there.
+- `closer-warning.js` — the "move closer" hint rule: a pure module that decides from the speech
+  level, the noise floor and the speaking state whether the hint would fire (thresholds SNR /
+  hold / hide). It takes its speaking state from the energy VAD in
+  `surfaces/inscribe_workshop/static/vad.js`.
+- `warn-worklet.js` — capture worklet for re-testing that rule: it posts a level message about every
+  100 ms (`{db, floor, speaking, dtMs}`) for `closer-warning.js` to consume. It imports `./vad.js`,
+  which is not shipped in this folder; serve a copy of
+  `surfaces/inscribe_workshop/static/vad.js` next to it.
+- `room.html` and `room-test-cross.html` — room test screens ("room - one screen" and "Room test:
+  one screen"), one static page each.
+- `scripts/pegeltest-replay.py` replays a recorded WAV through a Python port of the
+  `closer-warning.js` rule (`--closer-snr-db`, `--closer-hold-s`).
+- Capture constraints for a level test should match the table mic page
+  (`surfaces/inscribe_workshop/static/table.js`): echoCancellation, noiseSuppression and
+  autoGainControl all `false`. These are requests only; record what the browser reports, because
+  Safari/iOS does not support `autoGainControl` (MDN).
 - Mic sensitivity differs per phone model: measure each model in use, or set the threshold relative
   to the phone's own near-mouth level.
 
-Serve over https (getUserMedia needs a secure origin). Live copy on the operator's server,
-served at a fixed path (nginx `location /pegeltest/ { alias /var/www/pegeltest/; }`).
-Deploy: static files to `/var/www/pegeltest/`; receiver as user service
-`pegeltest-upload.service` (`upload_server.py --out ~/pegeltest-uploads --port 8796`); nginx
-`location = /pegeltest/upload { client_max_body_size 40m; proxy_pass http://127.0.0.1:8796; }`.
-Uploads are measurement data: they are deleted with the server wipe.
+Serve over https (getUserMedia needs a secure origin). Anything recorded this way is measurement
+data of a person's voice: record only voices that agreed to it, and delete it with the server wipe.

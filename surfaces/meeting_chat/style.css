@@ -4,7 +4,7 @@ body { margin: 0 auto; max-width: calc(var(--ct-space-64) * 12); padding: var(--
 h1, p, ol { margin: 0; }
 .top { display: flex; align-items: baseline; gap: var(--ct-space-16); margin-bottom: var(--ct-space-16); }
 .brand { color: var(--ct-accent); font-weight: 600; font-size: var(--ct-size-lg); }
-h1 { font-size: var(--ct-size-lg); font-weight: 400; }
+h1 { font-family: var(--ct-font-display); font-weight: 800; font-size: var(--ct-size-lg); }
 form { display: flex; gap: var(--ct-space-8); align-items: center; margin-bottom: var(--ct-space-16); }
 input, textarea { flex: 1; font: inherit; color: var(--ct-ink); background: var(--ct-sheet);
                   border: 1px solid var(--ct-rule); border-radius: var(--ct-radius-4); padding: var(--ct-space-8); }

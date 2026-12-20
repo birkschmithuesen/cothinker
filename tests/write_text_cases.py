@@ -507,7 +507,10 @@ def _run_scene_flow(env: Env, scenario: dict) -> dict:
     steps_out: list = []
     with env_vars({k: v for k, v in (scenario.get("env") or {}).items()}):
         for step in scenario["steps"]:
-            if "now" in step:
+            # A pump waits for a worker thread's result. Setting the fake clock first would race with that
+            # worker reading it (a slow or fast thread sees a different time); so the clock moves once the
+            # result has arrived, right before the main thread runs it.
+            if "now" in step and step["do"] != "pump":
                 env.t = float(step["now"])
             if "wall" in step:
                 wall["t"] = float(step["wall"])
@@ -525,9 +528,14 @@ def _run_scene_flow(env: Env, scenario: dict) -> dict:
             elif do == "pump":
                 for _ in range(step.get("n", 1)):
                     try:
-                        posts.get(timeout=step.get("timeout", 20))()
+                        posted = posts.get(timeout=step.get("timeout", 20))
                     except queue.Empty:
                         steps_out.append({"step": "pump timed out"})
+                        posted = None
+                    if "now" in step:
+                        env.t = float(step["now"])
+                    if posted is not None:
+                        posted()
             elif do == "write":
                 for name, body in step["files"].items():
                     (table.files.dir / name).write_text(body, encoding="utf-8")

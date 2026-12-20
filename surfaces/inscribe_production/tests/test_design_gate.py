@@ -92,6 +92,35 @@ def test_an_interview_left_open_by_one_state_does_not_lock_the_next(chromium, tm
             page.context.close()
 
 
+def _page_of(base: str, token: str) -> str:
+    import urllib.request
+    with urllib.request.urlopen(f"{base}/g/{token}/", timeout=5) as response:
+        return response.read().decode()
+
+
+def test_every_chat_state_shows_the_group_name_of_normal_use_in_its_title(tmp_path):
+    # The title line is the group's id; a chat state is rendered on a group of
+    # its own, and it must not show an id made up for the state.
+    with design_gate.Gate(tmp_path) as gate:
+        plain = _page_of(gate.base, design_gate.TOKEN)
+        for phase, step in (("terms", "phase-complete"), ("frame", "after-continue"),
+                            ("questions", "after-change-something-first")):
+            base, token = gate._chat_at(phase, step)
+            html = _page_of(base, token)
+            assert "<h1>group-a</h1>" in html and "<h1>group-a</h1>" in plain
+            assert f"gate-{phase}" not in html
+
+
+def test_the_frame_chat_after_continue_shows_the_final_check_with_both_buttons(tmp_path):
+    import json
+    import urllib.request
+    with design_gate.Gate(tmp_path) as gate:
+        base, token = gate._chat_at("frame", "after-continue")
+        with urllib.request.urlopen(f"{base}/g/{token}/chat/state", timeout=5) as response:
+            messages = json.loads(response.read())["nachrichten"]
+        assert messages[-1]["text"].startswith("Is this final?")
+        assert [d for _, d in messages[-1]["knoepfe"]] == ["confirm:5", "revise:5"]
+
 class _RecordingPage:
     """A page that records the order of evaluate() and screenshot() calls."""
 
@@ -101,8 +130,8 @@ class _RecordingPage:
     def evaluate(self, script, arg=None):
         self.calls.append(("evaluate", script, arg))
 
-    def screenshot(self, path):
-        self.calls.append(("screenshot", path))
+    def screenshot(self, path, **options):
+        self.calls.append(("screenshot", path, options))
 
 
 def test_capture_freezes_animations_at_one_fixed_phase_before_the_screenshot(tmp_path):
@@ -112,6 +141,19 @@ def test_capture_freezes_animations_at_one_fixed_phase_before_the_screenshot(tmp
     _, script, arg = page.calls[0]
     assert "getAnimations" in script and "pause" in script and "currentTime" in script
     assert arg == design_gate.FREEZE_AT_MS
+
+
+def test_capture_takes_the_whole_page_only_when_asked(tmp_path):
+    page = _RecordingPage()
+    design_gate.capture(page, tmp_path / "x.png")
+    design_gate.capture(page, tmp_path / "y.png", full_page=True)
+    shots = [c for c in page.calls if c[0] == "screenshot"]
+    assert shots[0][2] == {} and shots[1][2] == {"full_page": True}
+
+
+def test_the_cli_offers_a_full_page_option():
+    import inspect
+    assert "--full-page" in inspect.getsource(design_gate.main)
 
 
 def test_every_screenshot_of_the_gate_goes_through_capture():

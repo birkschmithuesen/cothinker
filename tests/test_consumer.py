@@ -8325,3 +8325,94 @@ def _setup_error_guard(request):
     global _SCENARIO_EXPECTS_FAILURES
     _SCENARIO_EXPECTS_FAILURES = request.node.originalname in _XFAIL_SCENARIOS
     yield
+
+
+def _rejection_writer(tmp_path):
+    from stage_state import StageState
+    proposals = tmp_path / "vorschlag.jsonl"
+    proposals.touch()
+    writer = k.StageWriter(tmp_path, StageState(), log=lambda *a: None,
+                           proposals=proposals)
+    return writer, proposals
+
+
+def _propose(proposals, action):
+    with proposals.open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(action) + "\n")
+
+
+def _next_prompt(writer, state):
+    block = k.Block(sentences=["Weiter."], start=0.0, end=1.0, reason="pause",
+                    wake_word=False)
+    return k.build_prompt(Path("/tmp/p.md"), block, state, first_turn=False,
+                          rejection_note=writer.take_rejection_note())
+
+
+def test_a_rejected_quote_is_told_to_the_agent_once(tmp_path):
+    writer, proposals = _rejection_writer(tmp_path)
+    _propose(proposals, {"action": "main", "markdown": "## Ungefragt",
+                         "quote": "Robo, tausch bitte die Flaeche aus"})
+    writer.ingest(spoken="Und dann reden wir ueber das Budget.")
+    first = _next_prompt(writer, writer.state)
+    assert "ABGELEHNT" in first
+    assert "quote not spoken" in first
+    assert "main" in first
+    assert "Robo, tausch bitte die Flaeche aus" in first
+    # Consumed once: the turn after carries nothing.
+    assert "ABGELEHNT" not in _next_prompt(writer, writer.state)
+
+
+def test_rate_limit_rejections_say_the_brake_worked(tmp_path):
+    writer, proposals = _rejection_writer(tmp_path)
+    for i in range(3):
+        _propose(proposals, {"action": "topic", "title": f"T{i}",
+                             "markdown": f"## Thema {i}"})
+    writer.ingest(spoken="")
+    prompt = _next_prompt(writer, writer.state)
+    assert "nicht erneut senden" in prompt
+
+
+def test_rejection_notes_are_capped(tmp_path):
+    writer, proposals = _rejection_writer(tmp_path)
+    for i in range(20):
+        _propose(proposals, {"action": "main", "markdown": "x",
+                             "quote": f"{i} " + "y" * 500})
+    writer.ingest(spoken="nichts")
+    note = writer.take_rejection_note()
+    assert note.count("\n") <= k.REJECTION_NOTE_MAX + 3
+    assert "y" * 200 not in note
+
+
+def test_a_rejected_tag_entry_is_told_to_the_agent(tmp_path):
+    # No protocol port (v1): the entry cannot be filed, and the agent hears why.
+    writer, proposals = _rejection_writer(tmp_path)
+    _propose(proposals, {"action": "tag_entry", "tag": "decision",
+                         "text": "Wir nehmen Variante B."})
+    writer.ingest(spoken="Wir nehmen Variante B.")
+    prompt = _next_prompt(writer, writer.state)
+    assert "ABGELEHNT" in prompt
+    assert "tag_entry: v1 protocol" in prompt
+
+
+def test_a_rejected_graph_proposal_is_told_to_the_agent(tmp_path):
+    # No vault configured: the graph payload cannot be built.
+    writer, proposals = _rejection_writer(tmp_path)
+    _propose(proposals, {"action": "graph", "title": "Karte"})
+    writer.ingest(spoken="Zeig die Verbindungen.")
+    prompt = _next_prompt(writer, writer.state)
+    assert "ABGELEHNT" in prompt
+    assert "graph: no vault" in prompt
+
+
+def test_the_first_turn_prompt_carries_the_rejection_note(tmp_path):
+    writer, proposals = _rejection_writer(tmp_path)
+    _propose(proposals, {"action": "main", "markdown": "## Ungefragt",
+                         "quote": "Robo, tausch bitte die Flaeche aus"})
+    writer.ingest(spoken="Und dann reden wir ueber das Budget.")
+    block = k.Block(sentences=["Weiter."], start=0.0, end=1.0, reason="pause",
+                    wake_word=False)
+    prompt = k.build_prompt(Path("/tmp/p.md"), block, writer.state,
+                            first_turn=True,
+                            rejection_note=writer.take_rejection_note())
+    assert "ABGELEHNT" in prompt
+    assert "quote not spoken" in prompt

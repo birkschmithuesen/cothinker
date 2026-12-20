@@ -6,7 +6,7 @@ Repository maintenance tooling: the publish gate that scans history and tree for
 
 ## API / entry points
 
-`publish_check.py` (publish gate, run in CI), `merge_guard.py`, `inventory/` (classifier and history scans), `design_gate/` (design-reference checks; `render_external_display` renders the External Display states against the example instance), `pegeltest/` (level-test page).
+`publish_check.py` (publish gate, run in CI), `drift_audit.py` (extracts the checkable claims of the docs and verifies them against the code; `extract`, `verify`, `report`), `merge_guard.py`, `inventory/` (classifier and history scans), `design_gate/` (design-reference checks; `render_external_display` renders the External Display states against the example instance), `pegeltest/` (level-test page).
 
 ## Governing ADR
 
@@ -15,7 +15,7 @@ Repository maintenance tooling: the publish gate that scans history and tree for
 ## Run its tests
 
 ```bash
-python3 -m pytest -q tests/test_publish_check.py tests/test_merge_guard.py tests/test_reference_diff.py
+python3 -m pytest -q tests/test_publish_check.py tests/test_merge_guard.py tests/test_reference_diff.py tests/test_drift_audit.py
 ```
 
 ## Start here

@@ -1,0 +1,37 @@
+schema = "cothinker-parity-scenario/1"
+id = "results-release"
+title = "two tables finish and the results page is released at the closing cue"
+domain = "workshop"
+tables = ["01", "02"]
+surfaces = ["results"]
+
+[[steps]]
+id = "landing"
+do = "checkpoint"
+expect = { results = ["M-results-landing", "M-results-redirect", "M-results-index-empty", "M-results-list-empty", "M-results-gone", "M-results-table-404", "M-results-graph-empty"] }
+
+[[steps]]
+id = "cue-6"
+do = "cue"
+cue = "6"
+
+[[steps]]
+id = "wait-poster"
+do = "wait"
+seconds = 30
+
+[[steps]]
+id = "cue-8"
+do = "cue"
+cue = "8"
+
+[[steps]]
+id = "cue-9"
+do = "cue"
+cue = "9"
+
+[[steps]]
+id = "release-accept"
+do = "macro"
+name = "release-accept"
+expect = { results = ["M-results-index", "M-results-table", "M-results-poster-absent", "M-results-graph"] }

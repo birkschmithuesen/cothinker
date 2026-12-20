@@ -4,7 +4,7 @@ A second, fully invented instance directory. Every string under this directory (
 name, hosts, role names, question text, dossier facts, poster style, profile content) is
 placeholder content written for this card. None of it is real session or operator material,
 and it carries no real instance or operator identifiers (checked by
-`tests/test_instance_example.py`).
+`tests/test_shared_instance.py` and `tests/contract/instance/test_instance_contract.py`).
 
 Purpose: give generic code and generic tests (the instance loader, question/role content
 checks, profile loading) something valid to run against without depending on the real

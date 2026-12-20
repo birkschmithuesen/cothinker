@@ -153,6 +153,12 @@ CALL_SCREENS_HEADER = (
     "Bildschirme im Raum (nur auf ausdruecklichen Auftrag bespielen, als "
     "Block ```screen:<name> ... ``` oder ```screen:all ... ```, siehe Skill "
     "screens):")
+# The block is on but no page is open (ADR 0037 rule 3): say so, so an order is
+# answered with "no screen is open" instead of HTML that would be refused.
+CALL_SCREENS_NONE = (
+    "Bildschirme im Raum: keine Bildschirme verbunden. Auf einen Auftrag "
+    "antworte, dass kein Bildschirm offen ist, und schreibe keinen "
+    "```screen:...```-Block.")
 CALL_SCREEN_SHOWN = "Auf dem Bildschirm: {names}."
 CALL_SCREEN_NOT_CONNECTED = "Nicht gezeigt (nicht verbunden): {names}."
 CALL_SCREEN_TOO_LARGE = "Nicht gezeigt (zu gross, höchstens 256 KiB): {names}."
@@ -698,8 +704,10 @@ class CallLane:
         except Exception as e:                # noqa: BLE001 -- never cost a turn
             self.log("call lane: screen overview failed:", type(e).__name__)
             return ""
-        if not lines:
+        if self.screen_lines is None:
             return ""
+        if not lines:
+            return CALL_SCREENS_NONE + "\n"
         return CALL_SCREENS_HEADER + "\n" + "\n".join(f"- {ln}" for ln in lines) + "\n"
 
     def _merge_calls(self, waiting: Job, new: Job) -> Job:

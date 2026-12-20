@@ -75,6 +75,39 @@ files = ["echo.json"]
   (`tests/contract/module/`, rule MOD-STATE, see `docs/contract-tests.md`)
   does require a module to write only the files it declares here.
 
+## `block.toml`
+
+Every block folder under `blocks/` holds a `block.toml` manifest (ADR 0035)
+that says what the block is called and what it does. `shared/manifest.py`
+loads it (`load_manifest`, `load_all`) and checks it (`manifest_errors`);
+`tests/test_block_manifests.py` runs that check over the repository.
+
+```toml
+[block]
+name = "condense"
+title = "Condense"
+description = "Turns the segments of one topic into a short text with verbatim quotes."
+audience = "developer"
+```
+
+All four fields of the `[block]` section are required and must not be empty:
+
+- `name` — the template id of the block. It must equal the folder name with
+  `_` written as `-`.
+- `title` — the human term for the block.
+- `description` — one sentence: it ends with a full stop, contains no other
+  sentence end (`. `) before that, and is shorter than 200 characters.
+- `audience` — `user` for a block whose output a participant sees by name in
+  a UI, otherwise `developer`.
+
+The loader skips `__pycache__` and every folder name starting with `_`.
+`PROVENANCE.toml` is a separate file; it records imported prompt files.
+
+The `[states]` and `[variants]` sections (ADR 0035) and the contract
+sections (ADR 0038, proposed) will join this same file later. The loader
+keeps the whole parsed file in `Manifest.raw`, so those sections need no
+change to it.
+
 ## The entry point class
 
 The class named by `entry` is instantiated by `load_module` with four
@@ -194,6 +227,15 @@ Who constructs the `StateStore` a module receives via `ModuleContext.state`,
 and which directory it points at, is decided by the calling code (the hub
 or consumer wiring a module into a running session) — not by
 `shared/modules.py` itself.
+
+## Standard modules
+
+Some blocks ship with the core and work as soon as a template enables them,
+with no instance work (a standard module). Today: `screens` (ADR 0037) -- free
+agent output on one to four fullscreen browsers, only on an order. A template
+enables it with `[[blocks]] id = "screens"` plus the id in a phase's `blocks`;
+the deployment kit then installs the block's `profile/skills/*` into the call
+lane's profile when it starts the stack. See `blocks/screens/README.md`.
 
 ## Loading modules
 

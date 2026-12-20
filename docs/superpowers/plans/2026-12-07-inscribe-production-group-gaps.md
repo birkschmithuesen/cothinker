@@ -2152,11 +2152,17 @@ No block, template, ADR or `static/` file changed. Words live in
 ## Not ported, and what each waits on
 
 - **1a "Phase N complete" summary with "Continue to phase N+1" / "Change
-  something first": not ported.** The values for the summary exist, but the
-  original offers it only when the *next phase's prerequisites* are met, and
-  `main` has no prerequisite model. Inventing a trigger rule here would be a
-  second, unreviewed version of what #353 has to decide first (ADR).
-  **Waits on #353.**
+  something first": ported in #397** (it was left out here, waiting on #353).
+  The chat now builds it from the group's board with the original's rule:
+  once per stage, when the board holds what the next stage takes (terms ->
+  stage 2, the interview guide -> 3, an analysed interview and none
+  recording -> 4, setting, characters and scenes -> 5) and the group has
+  produced something since it entered the phase. What stays different: stages
+  6 and 7 are not offered (the original's profile moves 5 -> 6 and 6 -> 7 by
+  its own state machine, and this board carries neither the interview
+  selection nor the scene cards), and the original's "last check" overview
+  before phase 5 is not ported. The rule reads the board and is not the
+  prerequisite model of #353; it is meant to be replaced by it.
 - Written/concept badge per scene in the Script tab: no intent carries a
   scene's text state. Waits on #86.
 - Phase-5 interview-selection list in the CoThinker tab: no block emits it. Waits on #86.

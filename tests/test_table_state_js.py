@@ -215,3 +215,32 @@ console.log(JSON.stringify({{ dirty, key: posterReleaseKey(s.release), title: s.
     out = _run_apply_event(evs, tmp_path, driver)
     assert out["dirty"] == [["release"], ["micOff"], ["discussionEval"]]
     assert out["key"] == "1:1" and out["title"] == "The Lake" and out["rows"] == 1
+
+
+GRID_RIDE_DRIVER = """
+import {{ initialState, applyEvent, isGridRideMode }} from {module_path};
+const s = initialState();
+applyEvent(s, JSON.parse(process.argv[2]));
+console.log(JSON.stringify({{ gridFade: s.roomMode.gridFade, ride: isGridRideMode(s.roomMode) }}));
+"""
+
+
+def _ride(ev: dict, tmp_path: Path) -> dict:
+    return _run_apply_event({"type": "room_mode", **ev}, tmp_path, GRID_RIDE_DRIVER)
+
+
+def test_the_phone_grid_ride_follows_the_grid_fade_flag_not_the_label(tmp_path):
+    other = {"mode": "transition", "label_key": "room.crossing", "colour": "#111111"}
+    assert _ride({**other, "grid_fade": True}, tmp_path)["ride"] is True
+    # the old trigger: the time-travel label without the flag starts nothing
+    tt = {"mode": "transition", "label_key": "room.timeTravel", "colour": "#4A3ABF"}
+    assert _ride(tt, tmp_path)["ride"] is False
+    assert _ride({"mode": "work", "grid_fade": True}, tmp_path)["ride"] is False
+    assert _ride({**other, "grid_fade": "yes"}, tmp_path)["ride"] is False
+
+
+def test_the_phone_grid_ride_is_not_keyed_on_a_label():
+    # mutant killed: the label compare put back next to the flag
+    text = (ROOT / "surfaces" / "inscribe_workshop" / "static" / "table.js").read_text(encoding="utf-8")
+    assert "timeTravel" not in text.split("function maybeStartRoomModeGridRide")[1].split("function onRoomMode")[0]
+    assert "isGridRideMode(" in text

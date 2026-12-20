@@ -206,3 +206,27 @@ def test_a_card_confirmed_after_the_last_text_save_reaches_the_needs_file(tmp_pa
                                              "tool_call": {"tool": "confirm_scene_card", "rev": 3}}))
     assert host.call_tool("export_production_pack", {"language": "en"})["ok"]
     assert "the quay" in _section(files["needs-en.md"], "Set")
+
+
+def test_confirming_through_the_registered_tool_refreshes_the_needs_file(tmp_path):
+    host, piece, files = _piece_and_export(tmp_path)
+    assert host.call_tool("add_scene", {"title": "Harbour", "place": "the quay"})["ok"]
+    piece._store.update("t", "agent", lambda p: p["scenes"][0].update(card_about="x"))
+    host.dispatch(scene_cards_event(piece._store))          # as at the last text save: unconfirmed
+    assert "confirm_scene_card" in {t.name for t in piece.tools()}
+    assert host.call_tool("confirm_scene_card", {"scene": 1})["ok"]
+    assert host.call_tool("export_production_pack", {"language": "en"})["ok"]
+    assert "the quay" in _section(files["needs-en.md"], "Set")
+
+
+def test_confirm_re_emits_scene_cards_and_a_query_still_gets_scene_rows(tmp_path):
+    host, piece, _ = _piece_and_export(tmp_path)
+    assert host.call_tool("add_scene", {"title": "Harbour", "place": "the quay"})["ok"]
+    piece._store.update("t", "agent", lambda p: p["scenes"][0].update(card_about="x"))
+    tool = next(t for t in piece.tools() if t.name == "confirm_scene_card")
+    assert tool.fn(scene=1)["ok"]
+    out = piece.on_event(CoreEvent("block_output", {"from": "piece-model",
+                                                    "tool_call": {"tool": "confirm_scene_card"}}))
+    assert out[0].payload["scene_cards"][0]["card_confirmed"] is True
+    out = piece.on_event(CoreEvent("block_output", {"from": "surface", "scene_cards_query": True}))
+    assert "scene_rows" in out[0].payload and "scene_cards" not in out[0].payload

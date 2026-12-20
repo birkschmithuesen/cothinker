@@ -1,0 +1,193 @@
+[
+ {
+  "action": "topic",
+  "discarded": 0,
+  "state": {
+   "age_visible_after_s": 20,
+   "agenda": null,
+   "call_answer": "",
+   "decisions": [],
+   "follow_up_after_s": 120,
+   "headline": "",
+   "history": [
+    {
+     "collapsed_lines": 0,
+     "collapsed_markdown": "",
+     "id": "M1",
+     "markdown": "About money.",
+     "set_at": "2026-01-01T10:00:00+00:00",
+     "title": "Budget"
+    }
+   ],
+   "image": null,
+   "links": [],
+   "main": {
+    "collapsed_lines": 0,
+    "collapsed_markdown": "",
+    "id": "M1",
+    "markdown": "About money.",
+    "set_at": "2026-01-01T10:00:00+00:00"
+   },
+   "mirror": "",
+   "notices": [],
+   "parked": 0,
+   "parked_entries": [],
+   "pending": [],
+   "question": null,
+   "transcript_recent": [],
+   "version": 2
+  }
+ },
+ {
+  "action": "decision",
+  "discarded": 0,
+  "state": {
+   "age_visible_after_s": 20,
+   "agenda": null,
+   "call_answer": "",
+   "decisions": [
+    {
+     "added_at": "2026-01-01T10:00:00+00:00",
+     "id": "D1",
+     "text": "We buy the lamp.",
+     "time": "10:00"
+    }
+   ],
+   "follow_up_after_s": 120,
+   "headline": "",
+   "history": [
+    {
+     "collapsed_lines": 0,
+     "collapsed_markdown": "",
+     "id": "M1",
+     "markdown": "About money.",
+     "set_at": "2026-01-01T10:00:00+00:00",
+     "title": "Budget"
+    }
+   ],
+   "image": null,
+   "links": [],
+   "main": {
+    "collapsed_lines": 0,
+    "collapsed_markdown": "",
+    "id": "M1",
+    "markdown": "About money.",
+    "set_at": "2026-01-01T10:00:00+00:00"
+   },
+   "mirror": "",
+   "notices": [],
+   "parked": 0,
+   "parked_entries": [],
+   "pending": [],
+   "question": null,
+   "transcript_recent": [],
+   "version": 2
+  }
+ },
+ {
+  "action": "question",
+  "discarded": 0,
+  "state": {
+   "age_visible_after_s": 20,
+   "agenda": null,
+   "call_answer": "",
+   "decisions": [
+    {
+     "added_at": "2026-01-01T10:00:00+00:00",
+     "id": "D1",
+     "text": "We buy the lamp.",
+     "time": "10:00"
+    }
+   ],
+   "follow_up_after_s": 120,
+   "headline": "",
+   "history": [
+    {
+     "collapsed_lines": 0,
+     "collapsed_markdown": "",
+     "id": "M1",
+     "markdown": "About money.",
+     "set_at": "2026-01-01T10:00:00+00:00",
+     "title": "Budget"
+    }
+   ],
+   "image": null,
+   "links": [],
+   "main": {
+    "collapsed_lines": 0,
+    "collapsed_markdown": "",
+    "id": "M1",
+    "markdown": "About money.",
+    "set_at": "2026-01-01T10:00:00+00:00"
+   },
+   "mirror": "",
+   "notices": [],
+   "parked": 0,
+   "parked_entries": [],
+   "pending": [],
+   "question": {
+    "follow_up": false,
+    "id": "Q1",
+    "raised_at": "2026-01-01T10:00:00+00:00",
+    "resolution": "",
+    "state": "open",
+    "text": "Who orders it?"
+   },
+   "transcript_recent": [],
+   "version": 2
+  }
+ },
+ {
+  "action": "resolve",
+  "discarded": 0,
+  "state": {
+   "age_visible_after_s": 20,
+   "agenda": null,
+   "call_answer": "",
+   "decisions": [
+    {
+     "added_at": "2026-01-01T10:00:00+00:00",
+     "id": "D1",
+     "text": "We buy the lamp.",
+     "time": "10:00"
+    }
+   ],
+   "follow_up_after_s": 120,
+   "headline": "",
+   "history": [
+    {
+     "collapsed_lines": 0,
+     "collapsed_markdown": "",
+     "id": "M1",
+     "markdown": "About money.",
+     "set_at": "2026-01-01T10:00:00+00:00",
+     "title": "Budget"
+    }
+   ],
+   "image": null,
+   "links": [],
+   "main": {
+    "collapsed_lines": 0,
+    "collapsed_markdown": "",
+    "id": "M1",
+    "markdown": "About money.",
+    "set_at": "2026-01-01T10:00:00+00:00"
+   },
+   "mirror": "",
+   "notices": [],
+   "parked": 0,
+   "parked_entries": [],
+   "pending": [],
+   "question": {
+    "follow_up": false,
+    "id": "Q1",
+    "raised_at": "2026-01-01T10:00:00+00:00",
+    "resolution": "Sam orders it.",
+    "state": "resolved",
+    "text": "Who orders it?"
+   },
+   "transcript_recent": [],
+   "version": 2
+  }
+ }
+]

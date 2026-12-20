@@ -1,0 +1,45 @@
+schema = "cothinker-parity-scenario/1"
+id = "production-interview"
+title = "a group switches into interview mode, chats, and switches back to discussion"
+domain = "production"
+surfaces = ["group", "monitor", "ticker"]
+
+[[steps]]
+id = "phase-interviews"
+do = "phase"
+phase = "interviews"
+expect = { group = ["M-group-interview-button", "M-group-discussion-button"] }
+
+[[steps]]
+id = "interview-on"
+do = "macro"
+name = "interview-on"
+expect = { group = ["M-group-interview-mode"], monitor = ["M-monitor-interview-badge"] }
+
+[[steps]]
+id = "chat-1"
+do = "chat"
+group = "a"
+line = "discussion-1"
+
+[[steps]]
+id = "chat-2"
+do = "chat"
+group = "a"
+line = "discussion-2"
+
+[[steps]]
+id = "chat-3"
+do = "chat"
+group = "a"
+line = "feedback-1"
+
+[[steps]]
+id = "wait-attention"
+do = "wait"
+seconds = 5
+
+[[steps]]
+id = "interview-off"
+do = "macro"
+name = "interview-off"

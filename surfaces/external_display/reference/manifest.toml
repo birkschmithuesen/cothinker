@@ -1,0 +1,773 @@
+[[reference]]
+id = "external-display-wall-0"
+state = "wall-0"
+device = "wall"
+reference = "surfaces/external_display/reference/wall-0.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "10800x1050, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-wall-0b-open"
+state = "wall-0b-open"
+device = "wall"
+reference = "surfaces/external_display/reference/wall-0b-open.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "10800x1050, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-wall-0b-login"
+state = "wall-0b-login"
+device = "wall"
+reference = "surfaces/external_display/reference/wall-0b-login.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "10800x1050, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-wall-0b"
+state = "wall-0b"
+device = "wall"
+reference = "surfaces/external_display/reference/wall-0b.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "10800x1050, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-wall-1"
+state = "wall-1"
+device = "wall"
+reference = "surfaces/external_display/reference/wall-1.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "10800x1050, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-wall-1b"
+state = "wall-1b"
+device = "wall"
+reference = "surfaces/external_display/reference/wall-1b.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "10800x1050, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-wall-1b-speak-P1"
+state = "wall-1b-speak-P1"
+device = "wall"
+reference = "surfaces/external_display/reference/wall-1b-speak-P1.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "10800x1050, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-wall-1b-speak-P2"
+state = "wall-1b-speak-P2"
+device = "wall"
+reference = "surfaces/external_display/reference/wall-1b-speak-P2.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "10800x1050, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-wall-1b-speak-P3"
+state = "wall-1b-speak-P3"
+device = "wall"
+reference = "surfaces/external_display/reference/wall-1b-speak-P3.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "10800x1050, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-wall-1b-speak-P4"
+state = "wall-1b-speak-P4"
+device = "wall"
+reference = "surfaces/external_display/reference/wall-1b-speak-P4.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "10800x1050, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-wall-1b-speak-P5"
+state = "wall-1b-speak-P5"
+device = "wall"
+reference = "surfaces/external_display/reference/wall-1b-speak-P5.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "10800x1050, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-wall-2"
+state = "wall-2"
+device = "wall"
+reference = "surfaces/external_display/reference/wall-2.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "10800x1050, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-wall-3"
+state = "wall-3"
+device = "wall"
+reference = "surfaces/external_display/reference/wall-3.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "10800x1050, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-wall-3-ask"
+state = "wall-3-ask"
+device = "wall"
+reference = "surfaces/external_display/reference/wall-3-ask.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "10800x1050, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-wall-3-picked"
+state = "wall-3-picked"
+device = "wall"
+reference = "surfaces/external_display/reference/wall-3-picked.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "10800x1050, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-wall-3-answer"
+state = "wall-3-answer"
+device = "wall"
+reference = "surfaces/external_display/reference/wall-3-answer.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "10800x1050, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-wall-3-listen"
+state = "wall-3-listen"
+device = "wall"
+reference = "surfaces/external_display/reference/wall-3-listen.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "10800x1050, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-wall-3-terms"
+state = "wall-3-terms"
+device = "wall"
+reference = "surfaces/external_display/reference/wall-3-terms.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "10800x1050, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-wall-4"
+state = "wall-4"
+device = "wall"
+reference = "surfaces/external_display/reference/wall-4.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "10800x1050, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-wall-5"
+state = "wall-5"
+device = "wall"
+reference = "surfaces/external_display/reference/wall-5.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "10800x1050, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-wall-5-nach-12"
+state = "wall-5-nach-12"
+device = "wall"
+reference = "surfaces/external_display/reference/wall-5-nach-12.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "10800x1050, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-wall-6"
+state = "wall-6"
+device = "wall"
+reference = "surfaces/external_display/reference/wall-6.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "10800x1050, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-wall-6-fertig"
+state = "wall-6-fertig"
+device = "wall"
+reference = "surfaces/external_display/reference/wall-6-fertig.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "10800x1050, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-wall-7"
+state = "wall-7"
+device = "wall"
+reference = "surfaces/external_display/reference/wall-7.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "10800x1050, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-wall-8"
+state = "wall-8"
+device = "wall"
+reference = "surfaces/external_display/reference/wall-8.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "10800x1050, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-wall-8-queue"
+state = "wall-8-queue"
+device = "wall"
+reference = "surfaces/external_display/reference/wall-8-queue.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "10800x1050, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-wall-8-graph"
+state = "wall-8-graph"
+device = "wall"
+reference = "surfaces/external_display/reference/wall-8-graph.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "10800x1050, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-wall-9"
+state = "wall-9"
+device = "wall"
+reference = "surfaces/external_display/reference/wall-9.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "10800x1050, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-floor-0"
+state = "floor-0"
+device = "floor"
+reference = "surfaces/external_display/reference/floor-0.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "3600x2000, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-floor-0b-open"
+state = "floor-0b-open"
+device = "floor"
+reference = "surfaces/external_display/reference/floor-0b-open.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "3600x2000, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-floor-0b-login"
+state = "floor-0b-login"
+device = "floor"
+reference = "surfaces/external_display/reference/floor-0b-login.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "3600x2000, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-floor-0b"
+state = "floor-0b"
+device = "floor"
+reference = "surfaces/external_display/reference/floor-0b.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "3600x2000, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-floor-1"
+state = "floor-1"
+device = "floor"
+reference = "surfaces/external_display/reference/floor-1.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "3600x2000, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-floor-1b"
+state = "floor-1b"
+device = "floor"
+reference = "surfaces/external_display/reference/floor-1b.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "3600x2000, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-floor-1b-speak-P1"
+state = "floor-1b-speak-P1"
+device = "floor"
+reference = "surfaces/external_display/reference/floor-1b-speak-P1.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "3600x2000, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-floor-1b-speak-P2"
+state = "floor-1b-speak-P2"
+device = "floor"
+reference = "surfaces/external_display/reference/floor-1b-speak-P2.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "3600x2000, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-floor-1b-speak-P3"
+state = "floor-1b-speak-P3"
+device = "floor"
+reference = "surfaces/external_display/reference/floor-1b-speak-P3.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "3600x2000, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-floor-1b-speak-P4"
+state = "floor-1b-speak-P4"
+device = "floor"
+reference = "surfaces/external_display/reference/floor-1b-speak-P4.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "3600x2000, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-floor-1b-speak-P5"
+state = "floor-1b-speak-P5"
+device = "floor"
+reference = "surfaces/external_display/reference/floor-1b-speak-P5.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "3600x2000, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-floor-2"
+state = "floor-2"
+device = "floor"
+reference = "surfaces/external_display/reference/floor-2.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "3600x2000, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-floor-3"
+state = "floor-3"
+device = "floor"
+reference = "surfaces/external_display/reference/floor-3.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "3600x2000, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-floor-3-ask"
+state = "floor-3-ask"
+device = "floor"
+reference = "surfaces/external_display/reference/floor-3-ask.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "3600x2000, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-floor-3-picked"
+state = "floor-3-picked"
+device = "floor"
+reference = "surfaces/external_display/reference/floor-3-picked.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "3600x2000, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-floor-3-answer"
+state = "floor-3-answer"
+device = "floor"
+reference = "surfaces/external_display/reference/floor-3-answer.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "3600x2000, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-floor-3-listen"
+state = "floor-3-listen"
+device = "floor"
+reference = "surfaces/external_display/reference/floor-3-listen.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "3600x2000, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-floor-3-terms"
+state = "floor-3-terms"
+device = "floor"
+reference = "surfaces/external_display/reference/floor-3-terms.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "3600x2000, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-floor-4"
+state = "floor-4"
+device = "floor"
+reference = "surfaces/external_display/reference/floor-4.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "3600x2000, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-floor-5"
+state = "floor-5"
+device = "floor"
+reference = "surfaces/external_display/reference/floor-5.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "3600x2000, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-floor-5-nach-12"
+state = "floor-5-nach-12"
+device = "floor"
+reference = "surfaces/external_display/reference/floor-5-nach-12.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "3600x2000, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-floor-6"
+state = "floor-6"
+device = "floor"
+reference = "surfaces/external_display/reference/floor-6.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "3600x2000, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-floor-6-fertig"
+state = "floor-6-fertig"
+device = "floor"
+reference = "surfaces/external_display/reference/floor-6-fertig.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "3600x2000, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-floor-7"
+state = "floor-7"
+device = "floor"
+reference = "surfaces/external_display/reference/floor-7.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "3600x2000, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-floor-8"
+state = "floor-8"
+device = "floor"
+reference = "surfaces/external_display/reference/floor-8.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "3600x2000, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-floor-8-queue"
+state = "floor-8-queue"
+device = "floor"
+reference = "surfaces/external_display/reference/floor-8-queue.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "3600x2000, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-floor-8-graph"
+state = "floor-8-graph"
+device = "floor"
+reference = "surfaces/external_display/reference/floor-8-graph.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "3600x2000, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-floor-9"
+state = "floor-9"
+device = "floor"
+reference = "surfaces/external_display/reference/floor-9.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "3600x2000, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-room-0"
+state = "room-0"
+device = "room"
+reference = "surfaces/external_display/reference/room-0.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "1920x1080, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-room-0b-open"
+state = "room-0b-open"
+device = "room"
+reference = "surfaces/external_display/reference/room-0b-open.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "1920x1080, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-room-0b-login"
+state = "room-0b-login"
+device = "room"
+reference = "surfaces/external_display/reference/room-0b-login.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "1920x1080, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-room-0b"
+state = "room-0b"
+device = "room"
+reference = "surfaces/external_display/reference/room-0b.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "1920x1080, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-room-1"
+state = "room-1"
+device = "room"
+reference = "surfaces/external_display/reference/room-1.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "1920x1080, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-room-1b"
+state = "room-1b"
+device = "room"
+reference = "surfaces/external_display/reference/room-1b.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "1920x1080, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-room-1b-speak-P1"
+state = "room-1b-speak-P1"
+device = "room"
+reference = "surfaces/external_display/reference/room-1b-speak-P1.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "1920x1080, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-room-1b-speak-P2"
+state = "room-1b-speak-P2"
+device = "room"
+reference = "surfaces/external_display/reference/room-1b-speak-P2.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "1920x1080, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-room-1b-speak-P3"
+state = "room-1b-speak-P3"
+device = "room"
+reference = "surfaces/external_display/reference/room-1b-speak-P3.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "1920x1080, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-room-1b-speak-P4"
+state = "room-1b-speak-P4"
+device = "room"
+reference = "surfaces/external_display/reference/room-1b-speak-P4.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "1920x1080, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-room-1b-speak-P5"
+state = "room-1b-speak-P5"
+device = "room"
+reference = "surfaces/external_display/reference/room-1b-speak-P5.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "1920x1080, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-room-2"
+state = "room-2"
+device = "room"
+reference = "surfaces/external_display/reference/room-2.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "1920x1080, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-room-3"
+state = "room-3"
+device = "room"
+reference = "surfaces/external_display/reference/room-3.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "1920x1080, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-room-3-ask"
+state = "room-3-ask"
+device = "room"
+reference = "surfaces/external_display/reference/room-3-ask.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "1920x1080, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-room-3-picked"
+state = "room-3-picked"
+device = "room"
+reference = "surfaces/external_display/reference/room-3-picked.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "1920x1080, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-room-3-answer"
+state = "room-3-answer"
+device = "room"
+reference = "surfaces/external_display/reference/room-3-answer.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "1920x1080, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-room-3-listen"
+state = "room-3-listen"
+device = "room"
+reference = "surfaces/external_display/reference/room-3-listen.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "1920x1080, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-room-3-terms"
+state = "room-3-terms"
+device = "room"
+reference = "surfaces/external_display/reference/room-3-terms.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "1920x1080, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-room-4"
+state = "room-4"
+device = "room"
+reference = "surfaces/external_display/reference/room-4.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "1920x1080, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-room-5"
+state = "room-5"
+device = "room"
+reference = "surfaces/external_display/reference/room-5.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "1920x1080, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-room-5-nach-12"
+state = "room-5-nach-12"
+device = "room"
+reference = "surfaces/external_display/reference/room-5-nach-12.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "1920x1080, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-room-6"
+state = "room-6"
+device = "room"
+reference = "surfaces/external_display/reference/room-6.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "1920x1080, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-room-6-fertig"
+state = "room-6-fertig"
+device = "room"
+reference = "surfaces/external_display/reference/room-6-fertig.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "1920x1080, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-room-7"
+state = "room-7"
+device = "room"
+reference = "surfaces/external_display/reference/room-7.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "1920x1080, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-room-8"
+state = "room-8"
+device = "room"
+reference = "surfaces/external_display/reference/room-8.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "1920x1080, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-room-8-queue"
+state = "room-8-queue"
+device = "room"
+reference = "surfaces/external_display/reference/room-8-queue.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "1920x1080, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-room-8-graph"
+state = "room-8-graph"
+device = "room"
+reference = "surfaces/external_display/reference/room-8-graph.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "1920x1080, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-room-9"
+state = "room-9"
+device = "room"
+reference = "surfaces/external_display/reference/room-9.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "1920x1080, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-wall-graph"
+state = "wall-graph"
+device = "wall"
+reference = "surfaces/external_display/reference/wall-graph.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "1280x800, dark default look, example instance; signed off on issue #82"
+
+[[reference]]
+id = "external-display-wall-timer"
+state = "wall-timer"
+device = "wall"
+reference = "surfaces/external_display/reference/wall-timer.png"
+design_source_commit = "d1a82224"
+masks = []
+note = "1280x800, dark default look, example instance; signed off on issue #82"

@@ -64,3 +64,40 @@
 .wb .zeit a, .tb .wege a { color: var(--signal); }
 .wb-begriffe dd, .wb dd:has(> pre.leitfaden) { margin: 0 0 .25rem 1rem; }
 .wb-begriffe .zeit, .wb dd > .zeit, .tb .hinweis-druck { color: var(--text-leise); }
+
+/* Headings use the display face (ADR 0036); Unbounded ships in 800 only, so no
+ * other weight is asked for. Body text, buttons, inputs and chat stay on the
+ * page's own reading face. */
+h1, h2, h3, .sheet-inhalt h3, #ux-ansage b, .phasenav-aktuell { font-family: var(--ct-font-display); font-weight: 800; }
+
+/* Unbounded 800 is wide: on a phone the phase label and the two side links
+ * would be cut by an ellipsis (issue #409). The sizes are tokens and the face
+ * stays the display face; the label takes a row of its own above the two side
+ * links, so no label has to share its width. */
+@media (max-width: 430px) {
+  .phasenav-zeile { flex-wrap: wrap; row-gap: 0; }
+  .phasenav-aktuell { font-size: var(--ct-size-xs); flex: 1 1 100%; order: -1; }
+  .phasenav-zurueck, .phasenav-vor { font-size: var(--ct-size-xs); max-width: none; }
+}
+
+/* The tab labels read in the page's reading face (the tab bar's own rule asks for
+ * the script serif); the view titles are as strong as the other headings. */
+body .tabs button { font-family: var(--schrift-lesen); }
+.tb-title { color: var(--text); }
+
+/* The script view's edit forms (issue #87): token values only. */
+.tb-edit { margin-top: var(--radius); }
+.tb-edit textarea { display: block; width: 100%; box-sizing: border-box; background: var(--grund-2);
+                    color: var(--text); border: 1px solid var(--rand); border-radius: var(--radius);
+                    min-height: var(--tippflaeche); font: inherit; }
+.tb-edit button { background: var(--grund-2); color: var(--text); border: 1px solid var(--rand);
+                  border-radius: var(--radius); min-height: var(--tippflaeche); font: inherit; }
+.tb-edit textarea:focus-visible, .tb-edit button:focus-visible { outline: medium solid var(--signal); }
+.tb-edit button + button { margin-left: var(--radius); }
+.tb-edit-note { color: var(--text-leise); }
+
+/* Notes on the script view (issue #405): the print hint keeps the muted token at full strength
+ * (the base `.leer` also dims it to .45, which fails the contrast); a scene's button row has
+ * room before the next scene's label. */
+.tb .hinweis-druck { opacity: 1; }
+.tb-edit-form + .tb-edit-form { margin-top: var(--radius-gross); }

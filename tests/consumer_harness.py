@@ -36,6 +36,7 @@ def free_port() -> int:
 # ------------------------------------------------------------------ fake STT
 class _SSE(BaseHTTPRequestHandler):
     finals: list[str] = []
+    spacing_s: float = 0.05
     stop: threading.Event
 
     def do_GET(self):  # noqa: N802
@@ -52,7 +53,7 @@ class _SSE(BaseHTTPRequestHandler):
                       "t_start": float(i * 4), "t_end": float(i * 4 + 3)}
                 self.wfile.write(f"data: {json.dumps(ev)}\n\n".encode())
                 self.wfile.flush()
-                time.sleep(0.05)
+                time.sleep(self.spacing_s)
             while not self.stop.wait(0.5):      # keep the stream open
                 self.wfile.write(b": keep-alive\n\n")
                 self.wfile.flush()
@@ -64,10 +65,12 @@ class _SSE(BaseHTTPRequestHandler):
 
 
 @contextmanager
-def fake_stt(finals):
-    """Yields the base URL of a fake STT server serving `finals`."""
+def fake_stt(finals, finals_spacing_s: float = 0.05):
+    """Yields the base URL of a fake STT server serving `finals`, one every
+    `finals_spacing_s` seconds."""
     stop = threading.Event()
-    handler = type("Handler", (_SSE,), {"finals": list(finals), "stop": stop})
+    handler = type("Handler", (_SSE,), {"finals": list(finals), "stop": stop,
+                                        "spacing_s": finals_spacing_s})
     srv = ThreadingHTTPServer(("127.0.0.1", 0), handler)
     srv.daemon_threads = True
     threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -124,7 +127,8 @@ def _read(path: Path) -> str:
 def run_consumer(tmp_path: Path, *, finals, extra_args=(),
                  timeout_s: float = 60,
                  wait_for_worker_turns: int = 0,
-                 seed=None, env_extra=None, until=None) -> ConsumerRun:
+                 seed=None, env_extra=None, until=None,
+                 finals_spacing_s: float = 0.05) -> ConsumerRun:
     """`seed(project)` runs before the consumer starts (files it should
     find); `env_extra` is added to the consumer's environment (the fake
     worker reads FAKE_WORKER_REPLY from it). `until(session_dir)`, when
@@ -153,7 +157,7 @@ def run_consumer(tmp_path: Path, *, finals, extra_args=(),
                GIT_COMMITTER_EMAIL="test@example.invalid",
                **(env_extra or {}))
     log_path = tmp_path / "consumer.log"
-    with fake_stt(finals) as stt_url, open(log_path, "w") as logf:
+    with fake_stt(finals, finals_spacing_s) as stt_url, open(log_path, "w") as logf:
         cmd = [sys.executable, str(CONSUMER), "--stt", stt_url,
                "--project", "demo", "--title", "Smoke Test",
                "--pause", "0.5", "--check-every", "0",
