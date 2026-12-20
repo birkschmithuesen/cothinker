@@ -145,6 +145,46 @@ def test_llm_failure_emits_nothing(tmp_path):
         ("condense_llm_failed", "t1", "RuntimeError")]
 
 
+def _minutes_block(llm, emitted, traced):
+    ctx = BlockContext(instance=None, session_dir=None, state=None, agent=None, llm=llm,
+                       language="de", clock=lambda: 0.0, emit=emitted.append,
+                       artefact=lambda n, t: None,
+                       trace=lambda event, fields: traced.append((event, dict(fields))))
+    block = CondenseBlock()
+    block.start(ctx, {"prompt": "prompts/condense.{lang}.md"})
+    block.on_event(CoreEvent("block_output", {"topic": {"id": "t1", "title": "Budget"}}))
+    block.on_event(CoreEvent("segment", {"id": 1, "text": SEGMENTS[0]["text"]}))
+    return block
+
+
+def test_failed_topic_is_retried_on_next_tick():
+    emitted, traced = [], []
+    llm = FakeLlm(RuntimeError("down"), reply(("t1", DE_TEXT, [])))
+    block = _minutes_block(llm, emitted, traced)
+    assert block.on_event(CoreEvent("block_output", {"topic": {"id": "t1", "closed": True}})) == ()
+    out = block.on_event(CoreEvent("tick", {"at": 1.0}))
+    assert [e.payload["condensed"]["text"] for e in out] == [DE_TEXT]
+    assert llm.calls[1][1]["segments"][0]["text"] == SEGMENTS[0]["text"]
+    assert [e.payload["text"] for e in emitted] == [DE_TEXT]
+    assert block.on_event(CoreEvent("tick", {"at": 2.0})) == ()      # nothing left to retry
+    assert len(llm.calls) == 2
+
+
+def test_topic_failing_every_retry_is_marked_not_condensed():
+    emitted, traced = [], []
+    llm = FakeLlm(*[RuntimeError("down")] * 3)
+    block = _minutes_block(llm, emitted, traced)
+    assert block.on_event(CoreEvent("block_output", {"topic": {"id": "t1", "closed": True}})) == ()
+    assert block.on_event(CoreEvent("tick", {"at": 1.0})) == ()
+    out = block.on_event(CoreEvent("tick", {"at": 2.0}))
+    assert [e.payload["condensed"] for e in out] == [{
+        "topic_id": "t1", "text": "", "quotes": [], "not_condensed": ["t1"]}]
+    assert emitted[-1].payload["not_condensed"] is True
+    assert emitted[-1].payload["topic_id"] == "t1"
+    assert block.on_event(CoreEvent("tick", {"at": 3.0})) == ()      # bounded: no fourth call
+    assert len(llm.calls) == 3
+
+
 def test_verbatim_quotes_lenient_case_and_whitespace():
     # Semantics of issue #42: shared normalisation, not a raw `q in t`.
     from blocks.condense.quotes import verbatim_quotes

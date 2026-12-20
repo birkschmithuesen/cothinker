@@ -102,6 +102,7 @@ DEFAULT_PROMPT = "prompts/condense.{lang}.md"
 _TEMPLATE_DIR = Path(__file__).resolve().parents[2] / "templates" / "reflect"
 _MODE_PROMPTS_DIR = Path(__file__).resolve().parent / "prompts"
 DEFAULT_SWEEP_EVERY_S = 30.0
+MAX_ATTEMPTS = 3          # first try + two retries on later ticks, then "not condensed"
 
 
 @dataclass(frozen=True)
@@ -184,6 +185,7 @@ class CondenseBlock:
         self._system: Optional[str] = None
         self._open: Optional[dict] = None
         self._segments: list = []
+        self._failed: list = []        # topics whose LLM call failed, waiting for a retry
         self._mode: str = "minutes"
         self._disc_state: Optional[dict] = None
         self._buffered_turns: list = []
@@ -257,6 +259,8 @@ class CondenseBlock:
         return self._on_minutes_event(ev)
 
     def _on_minutes_event(self, ev: CoreEvent) -> Sequence[CoreEvent]:
+        if ev.kind == "tick":
+            return self._retry_failed()
         if ev.kind == "segment":
             if self._open is not None and str(ev.payload.get("text", "")).strip():
                 self._segments.append({"id": ev.payload.get("id"), "text": str(ev.payload["text"])})
@@ -428,7 +432,34 @@ class CondenseBlock:
         if self._ctx is not None and self._ctx.trace is not None:
             self._ctx.trace(event, fields)
 
-    def _condense_topic(self, topic: dict, segments: list) -> Sequence[CoreEvent]:
+    def _retry_failed(self) -> Sequence[CoreEvent]:
+        """One tick: retry the oldest topic whose condensation failed. After
+        `MAX_ATTEMPTS` it is reported as not condensed, visibly."""
+        if not self._failed:
+            return ()
+        item = self._failed.pop(0)
+        topic, attempts = item["topic"], item["attempts"] + 1
+        out = self._condense_topic(topic, item["segments"], attempts)
+        if (not out and self._failed and self._failed[-1]["topic"] is topic
+                and attempts >= MAX_ATTEMPTS):
+            self._failed.pop()
+            return self._mark_not_condensed(topic)
+        return out
+
+    def _mark_not_condensed(self, topic: dict) -> Sequence[CoreEvent]:
+        ctx = self._ctx
+        self._trace("condense_gave_up", {"id": topic["id"]})
+        if ctx is not None:
+            ctx.emit(ViewIntent(
+                id=f"condense:{topic['id']}", block=self.id, kind="artefact", audience="room",
+                payload={"topic_id": topic["id"], "title": topic["title"],
+                         "text": "", "quotes": [], "not_condensed": True}))
+        return (CoreEvent("block_output", {"from": self.id, "condensed": {
+            "topic_id": topic["id"], "text": "", "quotes": [],
+            "not_condensed": [topic["id"]]}}),)
+
+    def _condense_topic(self, topic: dict, segments: list,
+                        attempts: int = 1) -> Sequence[CoreEvent]:
         ctx = self._ctx
         if ctx is None:
             return ()
@@ -440,10 +471,12 @@ class CondenseBlock:
             res = condense(segments, [topic], ctx.language, ctx.llm,
                            system=self._system,
                            log=lambda event: self._trace(event, {"id": topic["id"]}))
-        except Exception as e:  # noqa: BLE001 -- LLM failure: emit nothing
+        except Exception as e:  # noqa: BLE001 -- LLM failure: emit nothing yet
             # Only allow-listed, token-shaped fields reach the trace file
             # (shared/events.py); never conversation text.
             self._trace("condense_llm_failed", {"id": topic["id"], "kind": type(e).__name__})
+            # Keep the segments: the next tick tries again (bounded).
+            self._failed.append({"topic": topic, "segments": segments, "attempts": attempts})
             return ()
         if res.not_condensed:
             self._trace("condense_not_condensed", {"id": topic["id"], "count": len(res.not_condensed)})
