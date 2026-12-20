@@ -65,3 +65,53 @@ def test_demo_profile_one_decider_call_per_segment(tmp_path):
     assert n >= 1
     assert decider_calls(run) == n        # M1: decider once per segment
     assert agent_turns(run) <= n          # lanes: no serial turn per segment
+
+
+def test_policy_runner_makes_one_extra_decide_call_per_result_early_on(tmp_path):
+    """In-process (blocks/decisions_tasks_questions/policy_runner.py): while the
+    mode check is open (first MODE_CHECK_S seconds) every level-1 result
+    costs ONE more decide() call (the mode vote); once it has run, none."""
+    from datetime import datetime
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gateway"))
+    import consumer
+    import stage_state as ss
+    import blocks.decisions_tasks_questions.decide as d
+    import blocks.decisions_tasks_questions.policy as pol
+    import blocks.decisions_tasks_questions.policy_runner as pr
+    from shared.events import EventLog
+
+    wall = datetime(2026, 9, 26, 14, 7, 0)
+    t = [1000.0]
+    run_dir = tmp_path / "sessions" / "2026-09-26-probe"
+    run_dir.mkdir(parents=True)
+    state = ss.StageState(now=lambda: t[0], clock=lambda: wall)
+    writer = consumer.StageWriter(run_dir, state, log=lambda *a: None,
+                                  proposals=run_dir / "vorschlag.jsonl",
+                                  events=EventLog(run_dir / "stage-events.jsonl"))
+    writer.protocol = object()            # level 2 acts only on a v2 protocol
+    calls: list[list[str]] = []
+
+    def decide_fn(snap, questions, *, backend=None):
+        calls.append([q.id for q in questions])
+        return d.Result(answers=d.interpret(questions, {}, 1.0), backend="fake")
+
+    runner = pr.PolicyRunner(writer, mode="sitzung", session_dir=run_dir, backend=None,
+                             decide_fn=decide_fn, now=lambda: t[0], clock=lambda: wall,
+                             project_dir=tmp_path, log=lambda *a: None)
+
+    def hear(block):
+        res = d.Result(answers=[{"question_id": "aufgabe", "p": 0.0, "confidence": 0.9, "ms": 1.0}],
+                       backend="fake")
+        runner.on_result(res, d.State(block=block), "pause")
+
+    for i in range(3):                    # three results inside the first 300 s
+        t[0] += 10
+        hear(f"Satz {i}")
+    assert len(calls) == 3                # M1: 3 extra calls for 3 results
+    t[0] = 1000.0 + pol.MODE_CHECK_S + 1
+    hear("Satz 3")                        # the call that closes the mode check
+    assert len(calls) == 4
+    hear("Satz 4")                        # afterwards no extra call any more
+    assert len(calls) == 4
