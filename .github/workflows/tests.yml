@@ -17,6 +17,12 @@ jobs:
       - run: playwright install chromium
       - name: install ffmpeg
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: vocabulary lint (warn-only until the ADR 0038 rename lands)
+        run: |
+          curl -fsSL -o /tmp/vale.tgz https://github.com/vale-cli/vale/releases/download/v3.32.0/vale_3.32.0_Linux_64-bit.tar.gz
+          echo "2ef171fe912ba94b3d0c41460920140484704c78d5fcb21207b7279938124252  /tmp/vale.tgz" | sha256sum -c -
+          sudo tar -xzf /tmp/vale.tgz -C /usr/local/bin vale
+          python3 tools/glossary.py lint
       - name: state coverage (quote wall)
         run: python -m tools.state_coverage quote_wall
       - name: pytest (root)
