@@ -504,7 +504,12 @@ class Room:
         # and then takes table locks, while a hello holds a table lock) and no runtime lock.
         found = external_render.cue_transition(display.layout, self.current_phase(),
                                                display.colours)
-        return dict(found) if found is not None else dict(ROOM_MODE_WORK)
+        if found is None:
+            return dict(ROOM_MODE_WORK)
+        found = dict(found)
+        if self.current_phase() == display.layout.milestone("grid_hidden"):
+            found["grid_fade"] = True       # same flag the wall's own room mode carries
+        return found
 
     def room_mode(self) -> dict:
         """The room mode in force: the desk's last mode row unless a phase change came after
@@ -515,13 +520,18 @@ class Room:
                 # `after` is the phase-history length when the row was written, so a longer
                 # history now means a phase change came later (also after a hub restart).
                 if cue_mode is None or row.get("after") == len(self.room_runtime.phases.history()):
-                    return {k: row.get(k) for k in ("mode", "label_key", "colour")}
+                    found = {k: row.get(k) for k in ("mode", "label_key", "colour")}
+                    if row.get("grid_fade") is True:
+                        found["grid_fade"] = True
+                    return found
                 break
         return cue_mode or dict(ROOM_MODE_WORK)
 
     def set_room_mode(self, mode: str, label_key: str | None, colour: str | None,
-                      cause: str) -> None:
-        self.write_desk_row("room_mode", cause, mode=mode, label_key=label_key, colour=colour)
+                      cause: str, grid_fade: bool = False) -> None:
+        extra = {"grid_fade": True} if grid_fade else {}
+        self.write_desk_row("room_mode", cause, mode=mode, label_key=label_key, colour=colour,
+                            **extra)
 
     # --- lifecycle and phases ------------------------------------------------
     def start(self) -> None:

@@ -980,6 +980,12 @@ function addUnique(list, items) {
   }
 }
 
+// Whether this room mode starts the phone's grid ride: a transition the hub flagged
+// `grid_fade` (the layout's grid milestone), whatever its label (instance content).
+export function isGridRideMode(roomMode) {
+  return !!(roomMode && roomMode.mode === "transition" && roomMode.gridFade === true);
+}
+
 export function applyEvent(s, ev) {
   if (!ev || typeof ev !== "object") return [];
   if (Number.isInteger(ev.seq) && ev.seq > s.lastSeq) s.lastSeq = ev.seq;
@@ -1265,6 +1271,9 @@ export function applyEvent(s, ev) {
       if (ev.mode !== "work" && ev.mode !== "transition") return [];
       s.roomMode = { mode: ev.mode, labelKey: typeof ev.label_key === "string" ? ev.label_key : null,
                      colour: typeof ev.colour === "string" ? ev.colour : null,
+                     // the transition at which the pages fade the grid (the phone's own
+                     // grid ride keys on this, never on the label)
+                     gridFade: ev.grid_fade === true,
                      // the hub's own set_room_mode()
                      // rides the current Room Look snapshot along on this SAME event (the
                      // phone has no /wall/room-look.json-style poll of its own) -- stored
