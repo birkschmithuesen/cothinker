@@ -23,11 +23,10 @@ From the repository root:
 python3 docs/architecture/inventory_check.py
 ```
 
-Expected output (exactly these two lines, exit code 0):
+Expected output (these two lines, with the real counts; exit code 0):
 
 ```
 cothinker@HEAD: <N> source files, <N> mapped, 0 unmapped, 0 stale, 0 unknown targets
-cothinker@HEAD: 89 source files, 89 mapped, 0 unmapped, 0 stale, 0 unknown targets
 OK
 ```
 
@@ -52,8 +51,6 @@ tables below are built from.
 | decisions / tasks / open questions | Capture | `blocks/decisions_tasks_questions/{decide,decider,openrouter_jev,policy,policy_runner,questions}.py` — 2688 (`gateway/proposals.py` 68 stays in the session host) | Reflect | 1× |
 | capture bullets | Condense + write | `blocks/capture_bullets/__init__.py` 204, `parse.py` 111, `live_notes.py` 228, `mishear.py` 43, `pairing.py` 61, `echo.py` 138 | Reflect | 2× (InScribe Workshop) |
 | minutes document | Condense + write | `shared/minutes_format.py` 454, `blocks/minutes_document/__init__.py` 130, `blocks/minutes_document/minutes.py` 235 (the session host's `gateway/raw_transcript.py` writes the file) | Reflect | 1× |
-| write text | Condense + write | `shared/profiles/skel/main/skills/prolog/scripts/collect_answers.py` 84, `pick_questions.py` 37 — 121 | core | 1× |
-| minutes document | Condense + write | `shared/minutes_format.py` 441 | Reflect | 1× |
 | write text | Condense + write | `blocks/write_text/__init__.py` 248, `blocks/write_text/long/*.py` 2030 (the long format: scene text and stage script from the confirmed cards, revision, shortening, acceptance per language, script notes, stage card, work lines, the length frame and its quarter-factor plan, the post pass and language pass, the frame phase's short-story draft), `blocks/write_text/tools.py` 103 (the two read-only editor tools `pick_questions`, `collect_answers`), `blocks/write_text/prologue/*.py` 5846 (the one-day prologue incl. the editor round, `prologue_editor.py`; the form check `prologue_check.py` it depends on is carried here until the dramaturgy-checks block takes it over) | core | 1× |
 | mirroring / coach question | Agent behaviour | `blocks/mirroring_coach/context.py` 130, `coach.py` 588 (the call lane in `gateway/call_lane.py` and scheduling in `lanes.py`/`agent_lane.py` belong to the Agent API) — 718 | Reflect | 1× |
 | knowledge link (vault) | Agent behaviour | `blocks/knowledge_link/__init__.py` 123, `blocks/knowledge_link/wiki.py` 408, `shared/wiki_names.py` 49 (`graph/*.py`, the vault-note library, is a core library: `core:session`) | Reflect | 1× |
@@ -66,9 +63,7 @@ tables below are built from.
 | call window (listen:room open/close by voice, tap, or timeout) | Capture | `blocks/call_window/__init__.py` 108 | Reflect | 1× |
 | live transcript (side panel: last 10 finished lines + the in-progress partial) | Show + share | `blocks/live_transcript/__init__.py` 114, `transcript.py` 86 — 200 | Reflect | 1× |
 | conversation agent | Agent behaviour | `blocks/conversation_agent/__init__.py`, `grounding.py`, `threshold.py`, `turn.py` | InScribe | 1× |
-| status line | Show + share | `blocks/status_line/__init__.py` 86, `line.py` 24 — 110 | Reflect | 1× |
 | merge terms | Capture | `blocks/merge_terms/__init__.py` 120, `term_merge.py` 271 — 391 | core | 1× |
-| graph (session / results / terms) | Show + share | `stage/session_graph.py` 389 | Reflect | 1× |
 | image generation | Agent behaviour | `blocks/image_generation/__init__.py` 97 | core | 1× |
 | scene / operator-view translation | Localization | `blocks/translation/__init__.py` 106, `scene.py` 98, `ui.py` 36 — 240 | — | 1× |
 | forms & styles (theatre/music form catalogue, scene forms, writing styles) | Agent behaviour | `blocks/forms_styles/__init__.py` 169, `catalogue.py` 175 — 344 | core | 1× |
@@ -100,6 +95,69 @@ the ADR's own text is unchanged (it is only ever superseded or amended,
 never rewritten), and a status-line amendment is the maintainer's call, not
 this pull request's. Issue #208 (the meeting chat) adds `meeting-chat` as
 the 16th, decided in its own ADR 0027.
+
+## Block → plugin slots
+
+One row per folder under `blocks/`: the event kinds it consumes, what it
+produces, whether it calls an AI model, its side effects, and the slot it
+takes in the target picture (`capture_terms` and `merge_terms` share the
+`glossary` slot). Moving blocks onto declared inputs and outputs starts from
+this list. `python3 docs/architecture/inventory_check.py --plugins` checks it
+against the code: one row per folder, the consumed kinds equal the `ev.kind`
+literals in the folder, and the `ai` flag equals whether the folder uses
+`ctx.llm`, `ctx.agent` or another model call.
+
+Expected output (exit code 0):
+
+```
+plugins: 41 rows, 41 folders, 0 mismatches
+OK
+```
+
+```plugins
+# folder | consumed kinds | outputs | ai | side effects | slot
+call_window | action,block_output | view listen:room; block_output | no | none | capture
+capture_bullets | agent_reply,block_output,phase,segment,utterance | bullets (course, decisions, tasks, questions) | no | state file per group | capture
+capture_terms | block_output,segment,utterance | view terms:board; block_output term list | yes | state file per group; model call | glossary
+characters | block_output | block_output character sheets | no | state file per piece | content-model
+choice_list | action,block_output | block_output chosen items | no | state file per list | stage-view
+condense | action,block_output,phase,segment,tick | views condense:*, desk:evaluate; block_output text | yes | model call | condense
+contrast_pairs | block_output,phase | view sort:pairs; wall themes | yes | state file; agent call | condense
+conversation_agent | action,failed,phase,text_delta,utterance | agent turns; text deltas | yes | one agent session per group | agent
+decisions_tasks_questions | block_output,segment | view tasks:room; block_output decisions | yes | model call | capture
+dramaturgy_checks | block_output | view checks:prologue (findings only) | yes | model call | check
+export | action,block_output | view export:needs; artefacts (script, needs, transcripts, pdf) | no | writes artefacts | artefact
+feedback_round | action,phase,utterance | feedback entry per utterance | no | state file per seat | workflow
+forms_styles | - | form and style catalogue for the agent | no | state file per scene | content-model
+graph | block_output | views graph:session, graph:results | no | state file; stage push on change | stage-view
+image_generation | block_output | image artefact | no | calls the image provider; writes artefact | artefact
+interview_questions | action,block_output,phase,utterance | per-seat question; artefact | yes | model call; state file | agent
+interview_round | action,block_output,phase,utterance | views interview:recording, questions:round, seat:presence, turn:control | no | recordings; state file | workflow
+intro_round | action,phase,utterance | views intro:desk, vorstellen:room, desk:vorstellen_skip | yes | agent call | workflow
+knowledge_link | block_output | block_output matching notes | no | reads the project notes | agent
+live_transcript | partial,utterance | views transcript:recent, transcript:partial | no | none | stage-view
+meeting_chat | action,block_output | view chat:room; agent answer in thread | no | state file per thread | agent
+merge_terms | block_output | block_output merged term list | yes | embedding model call | glossary
+minutes_document | block_output | minutes sections; artefact | no | writes artefact | artefact
+mirroring_coach | - | mirror, structure or question intent for the room | yes | agent call; state file | agent
+piece_model | action,block_output | view phase:offer; versioned piece document | yes | state file with history | content-model
+poster | block_output,phase | poster artefact (title, motif, image, quotes) | no | writes artefact; image provider | artefact
+quote_anchoring | block_output | quotes anchored to scenes | yes | model call; state file | check
+quote_pick | block_output | one verbatim quote per contribution | yes | model call | condense
+quote_station | action,block_output,tick | views station:* | no | none | workflow
+release | action,block_output | views release:control, release:item | no | none | share
+research | - | research questions with verified claims | yes | web search; model call | agent
+screens | action,block_output | view screens:register; room screen HTML | no | state file per screen | stage-view
+setting_round | action,block_output,phase,tick,utterance | views setting:* | yes | agent call | workflow
+speaker_queue | action | views queue:room, participant:name; holder block_output | no | state file for round mode | stage-view
+speaking_share | block_output,phase,tick,utterance | views share:room, talk:feedback | no | none | stage-view
+status_line | block_output,phase,tick | views status:line, status:group, status:operator | no | none | stage-view
+timer | action,block_output,phase | views timer:current, queue:room | no | state file | time
+topics | block_output | block_output topic changes with titles | no | none | capture
+translation | - | scene version in another language | yes | model call; state file | localization
+voice_attribution | tick,utterance | view voice:room | no | none | stage-view
+write_text | action,agent_reply,block_output,failed,phase | scene text; editor round; stage script | yes | agent call; files in the session directory | agent
+```
 
 ## STT module, surfaces, core (not blocks)
 

@@ -32,6 +32,14 @@ Usage (from the repo root):
 
     python3 docs/architecture/inventory_check.py
     python3 docs/architecture/inventory_check.py --table   # block table with line counts
+    python3 docs/architecture/inventory_check.py --plugins # block -> plugin slot table
+
+`--plugins` checks the fenced ```plugins block (one row per block folder:
+`folder | consumed event kinds | outputs | ai | side effects | slot`) against
+the code: one row per folder under `blocks/`; the consumed kinds equal the
+`ev.kind` literals in the folder; the `ai` flag equals whether the folder
+uses a model (`ctx.llm`, `ctx.agent`, ...). It prints
+`plugins: <rows> rows, <folders> folders, <m> mismatches`, then `OK`/`FAIL`.
 
 Stdlib only; reads git objects, never the working tree, never writes.
 """
@@ -42,7 +50,10 @@ import re
 import subprocess
 import sys
 from collections import defaultdict
+from dataclasses import dataclass
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 HERE = Path(__file__).resolve().parent
 INVENTORY = HERE / "blocks-inventory.md"
@@ -84,6 +95,96 @@ def parse(text: str) -> tuple[dict[str, str], dict[str, dict[str, str]]]:
     return targets, rows
 
 
+@dataclass(frozen=True)
+class PluginRow:
+    folder: str
+    inputs: frozenset[str]
+    outputs: str
+    ai: bool
+    side_effects: str
+    slot: str
+
+
+KIND_RE = re.compile(
+    r'(?:ev|event)\.kind (?:==|!=) "(\w+)"'
+    r"|(?:ev|event)\.kind (?:in|not in) \(([^)]*)\)")
+AI_RE = re.compile(r"ctx\.llm|ctx\.agent|self\._llm|llm\.complete|\.submit\(")
+PLUGINS_FENCE = re.compile(r"^```plugins\s*$")
+NONE = "-"
+
+
+def parse_plugins(text: str) -> dict[str, PluginRow]:
+    rows: dict[str, PluginRow] = {}
+    inside = False
+    for raw in text.splitlines():
+        line = raw.rstrip()
+        if not inside:
+            inside = bool(PLUGINS_FENCE.match(line))
+            continue
+        if line.startswith("```"):
+            inside = False
+            continue
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        cells = [c.strip() for c in line.split("|")]
+        if len(cells) != 6:
+            raise SystemExit(f"plugins: malformed row {line!r}")
+        folder, inputs, outputs, ai, side, slot = cells
+        if folder in rows:
+            raise SystemExit(f"plugins: {folder} listed twice")
+        if ai not in ("yes", "no"):
+            raise SystemExit(f"plugins: {folder}: ai must be yes or no")
+        kinds = frozenset() if inputs == NONE else frozenset(
+            k.strip() for k in inputs.split(",") if k.strip())
+        rows[folder] = PluginRow(folder, kinds, outputs, ai == "yes", side, slot)
+    return rows
+
+
+def _py_files(folder: Path) -> list[Path]:
+    return sorted(p for p in folder.rglob("*.py")
+                  if "tests" not in p.relative_to(folder).parts[:-1]
+                  and p.name != "conftest.py")
+
+
+def kinds_in(folder: Path) -> frozenset[str]:
+    found: set[str] = set()
+    for path in _py_files(folder):
+        for m in KIND_RE.finditer(path.read_text(encoding="utf-8")):
+            if m.group(1):
+                found.add(m.group(1))
+            else:
+                found.update(re.findall(r'"(\w+)"', m.group(2)))
+    return frozenset(found)
+
+
+def uses_ai(folder: Path) -> bool:
+    return any(AI_RE.search(p.read_text(encoding="utf-8")) for p in _py_files(folder))
+
+
+def check_plugins(root: Path, text: str, parent: str = "blocks") -> bool:
+    from shared.manifest import load_all
+    folders = {m.folder: root / parent / m.folder for m in load_all(root, parent)}
+    rows = parse_plugins(text)
+    problems: list[str] = []
+    for name in sorted(folders.keys() - rows.keys()):
+        problems.append(f"no row for folder: {name}")
+    for name in sorted(rows.keys() - folders.keys()):
+        problems.append(f"row without folder: {name}")
+    for name in sorted(rows.keys() & folders.keys()):
+        row, folder = rows[name], folders[name]
+        actual = kinds_in(folder)
+        if row.inputs != actual:
+            problems.append(
+                f"{name}: consumed kinds {sorted(row.inputs)} but code has {sorted(actual)}")
+        if row.ai != uses_ai(folder):
+            problems.append(f"{name}: ai is {row.ai} but code says {uses_ai(folder)}")
+    print(f"plugins: {len(rows)} rows, {len(folders)} folders, {len(problems)} mismatches")
+    for p in problems:
+        print(f"  {p}")
+    print("OK" if not problems else "FAIL")
+    return not problems
+
+
 def git(root: Path, *args: str) -> str:
     return subprocess.run(["git", "-C", str(root), *args], check=True,
                           capture_output=True, text=True).stdout
@@ -115,9 +216,13 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--table", action="store_true",
                     help="print per-target file lists with line counts instead of checking")
+    ap.add_argument("--plugins", action="store_true",
+                    help="check the block -> plugin slot table against the code")
     a = ap.parse_args()
 
     root = Path(git(HERE, "rev-parse", "--show-toplevel").strip())
+    if a.plugins:
+        return 0 if check_plugins(root, INVENTORY.read_text(encoding="utf-8")) else 1
     targets, rows = parse(INVENTORY.read_text(encoding="utf-8"))
     ok = True
     per_target: dict[str, list[tuple[str, str, int]]] = defaultdict(list)
