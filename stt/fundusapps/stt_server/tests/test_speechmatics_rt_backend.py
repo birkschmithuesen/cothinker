@@ -389,3 +389,21 @@ def test_cli_refuses_eou_equal_to_max_delay():
     ns = a.parser.parse_args(["speechmatics-rt", "--max-delay", "2.0", "--eou-silence", "2.0"])
     with pytest.raises(SystemExit):
         a.validate_args(a.parser, ns)
+
+
+def test_cli_import_time_startup_refuses_eou_equal_to_max_delay(monkeypatch, capsys):
+    """The real startup path: importing args.py parses argv and validates it."""
+    import importlib
+    import sys as _sys
+    import pytest
+    a = _sm_args_module()
+    try:
+        monkeypatch.setattr(_sys, "argv", ["pytest", "speechmatics-rt", "--max-delay", "2.0",
+                                           "--eou-silence", "2.0"])
+        with pytest.raises(SystemExit) as exc:
+            importlib.reload(a)
+        assert exc.value.code == 2
+        assert "--eou-silence" in capsys.readouterr().err
+    finally:
+        monkeypatch.setattr(_sys, "argv", ["pytest", "vosk"])
+        importlib.reload(a)  # leave the module in its normal state for later tests

@@ -472,5 +472,6 @@ def test_stream_logs_each_end_of_utterance_at_debug(caplog):
 
     with caplog.at_level(logging.DEBUG, logger=sm.__name__):
         asyncio.run(scenario())
-    lines = [r.getMessage() for r in caplog.records if "EndOfUtterance" in r.getMessage()]
-    assert len(lines) == 1 and "end_time=1.0" in lines[0]
+    recs = [r for r in caplog.records if "EndOfUtterance" in r.getMessage()]
+    assert len(recs) == 1 and "end_time=1.0" in recs[0].getMessage()
+    assert recs[0].levelno == logging.DEBUG
