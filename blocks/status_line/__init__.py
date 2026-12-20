@@ -81,7 +81,8 @@ class StatusLineBlock:
 
     def _on_event_group(self, ev: CoreEvent) -> Sequence[CoreEvent]:
         if ev.kind == "phase":
-            self._phase = ev.payload.get("id")
+            # The runtime dispatches {from, to, cause}; `id` is the legacy key.
+            self._phase = ev.payload.get("to", ev.payload.get("id"))
         elif ev.kind == "block_output":
             if "piece_rev" in ev.payload:
                 self._piece_rev = ev.payload["piece_rev"]
