@@ -191,6 +191,24 @@ def test_backend_end_to_end_with_fake_stream():
     assert streams and streams[0].sent == 3200
 
 
+def test_backend_flushes_a_held_utterance_on_hold_timeout_without_close():
+    from shared.utterance import DEFAULT_HOLD_S
+    script = [_ev("final", "wir verschieben", "S1", 0.0, 1.0),
+              _ev("eou"),
+              _ev("final", "das treffen", "S1", 2.5, 3.5),
+              _ev("eou")]
+    bus = EventBus()
+    sub = bus.subscribe()
+    be = SpeechmaticsRtBackend(bus, api_key="fake", stream_factory=lambda: _FakeStream(script))
+    try:
+        be.process_chunk(np.zeros(1600, dtype=np.int16), "0", audio_offset=0)
+        evs = _drain(sub, DEFAULT_HOLD_S + 0.8)   # the loop timer flushes, no close needed
+        finals = [e.text for e in evs if e.type == "final"]
+    finally:
+        be.close()
+    assert finals == ["wir verschieben das treffen"]
+
+
 def test_from_args_reads_key_from_env_only(monkeypatch):
     monkeypatch.setenv("SM_TEST_KEY", "k")
     args = SimpleNamespace(api_key_env="SM_TEST_KEY", language="de", max_delay=0.7,
