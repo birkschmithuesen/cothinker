@@ -11,7 +11,9 @@ argument, so tests stay deterministic.
 
 Tracks two things:
 - `recent`: the last `MAX_RECENT` FINISHED lines (oldest first), one per
-  `utterance` CoreEvent (an STT final).
+  `utterance` CoreEvent (an STT final), except that consecutive finals of
+  the same speaker are merged into one line until the speaker changes or
+  more than `MERGE_PAUSE_S` passes (issue #375).
 - the ONE utterance currently in progress: its tentative text, replaced on
   every `partial` CoreEvent for the same `turn_id` and cleared (moved into
   `recent`, text emptied) when the matching final arrives. Re-emission of
@@ -24,8 +26,21 @@ from __future__ import annotations
 
 from typing import Dict, List, Optional, Tuple
 
+from shared.utterance import DEFAULT_HOLD_S, DEFAULT_MAX_UTT_S
+
 MAX_RECENT = 10
 MIN_PARTIAL_EMIT_GAP_S = 0.25  # <=4 emits/s per turn
+
+# Longest gap (seconds) between two consecutive finals of the SAME speaker
+# that still extends one line instead of starting a new one (issue #375).
+# A final's `at` is when the utterance was flushed, so the gap between two
+# flushes is the pause PLUS the length of the later utterance, which the
+# collector caps at DEFAULT_MAX_UTT_S. The pause itself is bounded by one
+# utterance hold (DEFAULT_HOLD_S): the collector already waits that long for
+# a continuation, so a speaker resuming later than that has started a new
+# thought. Measured from the previous final, not from the line start, so a
+# long monologue stays one line. A speaker change always starts a new line.
+MERGE_PAUSE_S = DEFAULT_MAX_UTT_S + DEFAULT_HOLD_S
 
 
 class LiveTranscript:
@@ -41,6 +56,8 @@ class LiveTranscript:
         self.partial_confidence: Optional[float] = None
         self.partial_source: Optional[str] = None
         self._last_partial_emit: Dict[str, float] = {}
+        # `at` of the last non-empty final: the merge pause is measured from it.
+        self._last_final_at: Optional[float] = None
 
     def on_final(
         self, speaker: Optional[str], text: Optional[str],
@@ -55,10 +72,21 @@ class LiveTranscript:
         text = (text or "").strip()
         changed = False
         if text:
-            self.recent.append((speaker or "", at, text))
-            self.recent_attribution.append((speaker_confidence, speaker_source))
-            del self.recent[: -MAX_RECENT]
-            del self.recent_attribution[: -MAX_RECENT]
+            who = speaker or ""
+            if (
+                self.recent
+                and self._last_final_at is not None
+                and self.recent[-1][0] == who
+                and at - self._last_final_at <= MERGE_PAUSE_S
+            ):
+                _, started, prior = self.recent[-1]
+                self.recent[-1] = (who, started, f"{prior} {text}")
+            else:
+                self.recent.append((who, at, text))
+                self.recent_attribution.append((speaker_confidence, speaker_source))
+                del self.recent[: -MAX_RECENT]
+                del self.recent_attribution[: -MAX_RECENT]
+            self._last_final_at = at
             changed = True
         cleared = None
         if turn_id is not None and turn_id == self.partial_turn_id:

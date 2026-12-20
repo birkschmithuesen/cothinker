@@ -42,9 +42,9 @@ def test_final_with_empty_text_does_not_change_recent():
 def test_recent_caps_at_ten_oldest_dropped_first():
     t = lt.LiveTranscript()
     for i in range(12):
-        t.on_final("Mira", f"line {i}", f"T{i}", at=float(i))
+        t.on_final("Mira" if i % 2 else "Jonas", f"line {i}", f"T{i}", at=float(i))
     assert len(t.recent) == 10
-    assert t.recent[0] == ("Mira", 2.0, "line 2")
+    assert t.recent[0] == ("Jonas", 2.0, "line 2")
     assert t.recent[-1] == ("Mira", 11.0, "line 11")
 
 
@@ -113,3 +113,73 @@ def test_final_for_a_different_turn_leaves_the_open_partial_untouched():
     assert cleared is None
     assert t.partial_turn_id == "T1"
     assert t.partial_text == "hal"
+
+
+# --- one line per speaker turn (issue #375) ---------------------------------
+
+def test_replay_single_speaker_stretch_is_one_line():
+    """Tens of EOU-separated finals from one speaker, a pause between each
+    well under the bound, make exactly one line."""
+    t = lt.LiveTranscript()
+    for i in range(40):
+        t.on_final("Mira", f"part {i}", f"T{i}", at=10.0 + 3.0 * i)
+    assert len(t.recent) == 1
+    speaker, at, text = t.recent[0]
+    assert speaker == "Mira"
+    assert at == 10.0  # the line keeps the time its first part arrived
+    assert text.split() == [w for i in range(40) for w in ("part", str(i))]
+    assert len(t.recent_attribution) == 1
+
+
+def test_merge_reports_the_line_as_changed():
+    t = lt.LiveTranscript()
+    t.on_final("Mira", "one", "T1", at=1.0)
+    changed, _ = t.on_final("Mira", "two", "T2", at=2.0)
+    assert changed is True
+    assert t.recent == [("Mira", 1.0, "one two")]
+
+
+def test_speaker_change_always_starts_a_new_line():
+    t = lt.LiveTranscript()
+    t.on_final("Mira", "one", "T1", at=1.0)
+    t.on_final("Jonas", "two", "T2", at=1.5)  # well inside the bound
+    t.on_final("Mira", "three", "T3", at=2.0)
+    assert t.recent == [
+        ("Mira", 1.0, "one"), ("Jonas", 1.5, "two"), ("Mira", 2.0, "three")]
+
+
+def test_pause_above_the_bound_starts_a_new_line():
+    t = lt.LiveTranscript()
+    t.on_final("Mira", "one", "T1", at=1.0)
+    t.on_final("Mira", "two", "T2", at=1.0 + lt.MERGE_PAUSE_S + 0.01)
+    assert [r[2] for r in t.recent] == ["one", "two"]
+
+
+def test_pause_exactly_at_the_bound_still_merges():
+    t = lt.LiveTranscript()
+    t.on_final("Mira", "one", "T1", at=1.0)
+    t.on_final("Mira", "two", "T2", at=1.0 + lt.MERGE_PAUSE_S)
+    assert [r[2] for r in t.recent] == ["one two"]
+
+
+def test_pause_is_measured_from_the_last_part_not_the_line_start():
+    t = lt.LiveTranscript()
+    step = lt.MERGE_PAUSE_S * 0.6
+    for i in range(4):
+        t.on_final("Mira", f"p{i}", f"T{i}", at=step * i)
+    assert len(t.recent) == 1
+
+
+def test_empty_speaker_labels_merge_like_any_other_speaker():
+    t = lt.LiveTranscript()
+    t.on_final(None, "one", "T1", at=1.0)
+    t.on_final("", "two", "T2", at=2.0)
+    assert t.recent == [("", 1.0, "one two")]
+
+
+def test_empty_text_final_does_not_extend_the_open_line():
+    t = lt.LiveTranscript()
+    t.on_final("Mira", "one", "T1", at=1.0)
+    t.on_final("Mira", "  ", "T2", at=1.0 + lt.MERGE_PAUSE_S)
+    t.on_final("Mira", "two", "T3", at=1.0 + lt.MERGE_PAUSE_S + 1.0)
+    assert [r[2] for r in t.recent] == ["one", "two"]

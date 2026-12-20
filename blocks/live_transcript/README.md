@@ -4,6 +4,8 @@
 
 Feeds the stage's live transcript side panel: the last finished lines plus the one utterance currently in progress, built up live from STT partials.
 
+Consecutive finals of the same speaker extend one line; a speaker change, or a gap above `MERGE_PAUSE_S` (`blocks/live_transcript/transcript.py`) between finals, starts a new line (issue #375).
+
 ## API / entry points
 
 Block class exported from `__init__.py`, following the block contract in `shared/blocks.py`; consumes `utterance` events and partial events; transcript state in `transcript.py`.

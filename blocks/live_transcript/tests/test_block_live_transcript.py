@@ -67,7 +67,7 @@ def test_a_final_emits_transcript_recent_with_the_new_line(tmp_path):
 def test_recent_stays_capped_at_ten_oldest_first(tmp_path):
     block, emitted = _new_block(tmp_path)
     for i in range(12):
-        block.on_event(_utterance("Mira", f"line {i}", f"T{i}", at=float(i)))
+        block.on_event(_utterance("Mira" if i % 2 else "Jonas", f"line {i}", f"T{i}", at=float(i)))
     payload = _recent_intents(emitted)[-1].payload
     assert len(payload) == 10
     assert payload[0]["text"] == "line 2"
@@ -182,7 +182,7 @@ def test_a_label_line_names_its_source_and_has_no_number(tmp_path):
 def test_each_line_keeps_its_own_value_through_the_cap(tmp_path):
     block, emitted = _new_block(tmp_path)
     for i in range(12):
-        block.on_event(_measured("Mira", f"l{i}", f"T{i}", float(i), i / 100))
+        block.on_event(_measured("Mira" if i % 2 else "Jonas", f"l{i}", f"T{i}", float(i), i / 100))
     payload = _recent_intents(emitted)[-1].payload
     assert [(p["text"], p["speaker_confidence"]) for p in payload] == [
         (f"l{i}", i / 100) for i in range(2, 12)]
