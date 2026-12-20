@@ -544,7 +544,9 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--root", type=Path, default=_repo_root())
     sub = ap.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("extract")
+    e = sub.add_parser("extract")
+    e.add_argument("--sources", nargs="+", metavar="DOC",
+                   help="repo-relative documents to extract from (default: every audited source)")
     v = sub.add_parser("verify")
     v.add_argument("claims", help="JSON lines from `extract`, or - for stdin")
     r = sub.add_parser("report")
@@ -552,10 +554,14 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("judged")
     a = ap.parse_args(argv)
     if a.cmd == "extract":
-        for c in extract(a.root):
+        for c in extract(a.root, a.sources):
             print(json.dumps(asdict(c), ensure_ascii=False))
     elif a.cmd == "verify":
-        out = verify(_read_claims(a.claims), a.root)
+        claims = _read_claims(a.claims)
+        if not claims:
+            print("error: no claims to verify (empty input; did `extract` fail?)", file=sys.stderr)
+            return 1
+        out = verify(claims, a.root)
         for c in out:
             print(json.dumps(asdict(c), ensure_ascii=False))
         print(summary_line(out), file=sys.stderr)

@@ -1,6 +1,7 @@
 """Level-1 tests for tools/drift_audit.py on a throw-away git repo (no network)."""
 from __future__ import annotations
 
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -69,3 +70,64 @@ def test_only_accepted_adrs_are_sources(tmp_path):
     sources = {c.source for c in da.extract(root)}
     assert "docs/adr/0001-a.md" in sources
     assert "docs/adr/0002-b.md" not in sources
+
+
+def _one(root: Path, kind: str, value: str) -> str:
+    return next(c.verdict for c in da.verify(da.extract(root), root) if c.kind == kind and c.value == value)
+
+
+def test_glob_paths_need_a_tracked_match(tmp_path):
+    root = _repo(tmp_path, {"README.md": "See `pkg/*.py` and `nope/*.py`.\n", "pkg/a.py": "X = 1\n"})
+    assert _one(root, "path", "pkg/*.py") == "TRUE"
+    assert _one(root, "path", "nope/*.py") == "FALSE"
+
+
+def test_module_claims_check_file_then_attribute(tmp_path):
+    root = _repo(tmp_path, {
+        "README.md": "Use `pkg.mod`, `pkg.mod.thing`, `pkg.mod.gone`, `other.mod` and `zzz.mod`.\n",
+        "pkg/__init__.py": "",
+        "pkg/mod.py": "def thing():\n    pass\n",
+    })
+    assert _one(root, "module", "pkg.mod") == "TRUE"
+    assert _one(root, "module", "pkg.mod.thing") == "TRUE"
+    assert _one(root, "module", "pkg.mod.gone") == "FALSE"
+    assert _one(root, "module", "zzz.mod") == "UNVERIFIABLE"
+
+
+def test_port_claims_match_numbers_in_code(tmp_path):
+    root = _repo(tmp_path, {"README.md": "Listens on port 8123, not port 9999.\n", "srv.py": "PORT = 8123\n"})
+    assert _one(root, "port", "8123") == "TRUE"
+    assert _one(root, "port", "9999") == "UNVERIFIABLE"
+
+
+def test_env_claims_match_names_in_code(tmp_path):
+    root = _repo(tmp_path, {"README.md": "Set `DEMO_TOKEN` or `DEMO_GONE`.\n",
+                            "run.py": "import os\nos.environ.get('DEMO_TOKEN')\n"})
+    assert _one(root, "env", "DEMO_TOKEN") == "TRUE"
+    assert _one(root, "env", "DEMO_GONE") == "FALSE"
+
+
+def test_block_claims_match_dirs_and_template_ids(tmp_path):
+    root = _repo(tmp_path, {
+        "README.md": "See blocks/alpha, blocks/missing and `beta-ish`.\n",
+        "blocks/alpha/x.py": "",
+        "templates/t/template.toml": '[[blocks]]\nid = "beta-ish"\n',
+    })
+    assert _one(root, "block", "alpha") == "TRUE"
+    assert _one(root, "block", "missing") == "FALSE"
+    assert _one(root, "block", "beta-ish") == "TRUE"
+
+
+def test_cli_extract_accepts_sources(tmp_path, capsys):
+    root = _repo(tmp_path, {"README.md": "`a/b.py`\n", "other.md": "`c/d.py`\n"})
+    assert da.main(["--root", str(root), "extract", "--sources", "other.md"]) == 0
+    srcs = {json.loads(l)["source"] for l in capsys.readouterr().out.splitlines()}
+    assert srcs == {"other.md"}
+
+
+def test_verify_of_zero_claims_is_an_error(tmp_path, capsys):
+    root = _repo(tmp_path, {"README.md": "x\n"})
+    empty = tmp_path / "empty.jsonl"
+    empty.write_text("", encoding="utf-8")
+    assert da.main(["--root", str(root), "verify", str(empty)]) != 0
+    assert "no claims" in capsys.readouterr().err
