@@ -307,6 +307,14 @@ _END = object()
 _STOP = object()
 
 
+class _Control:
+    """A pause or resume, queued in order with the audio so it never overtakes a chunk."""
+
+    def __init__(self, kind: str) -> None:
+        self.kind = kind
+        self.done = threading.Event()
+
+
 class _FlushHandoff:
     """Who gets the finals of one `flush()`: the caller, or `events()` once it gave up."""
 
@@ -360,12 +368,15 @@ class InprocessSession:
         self._sender: Optional[asyncio.Task] = None
         self._ss: Optional[_StreamSession] = None
         self._closed = False
+        self._paused = False
         self._close_lock = threading.Lock()
         self.states: list[str] = []            # every state change, in order
 
     # ----------------------------------------------------------- lifecycle
     @property
     def state(self) -> str:
+        if self._paused:
+            return "paused"
         return self._ss.state if self._ss is not None else "connecting"
 
     @property
@@ -393,10 +404,13 @@ class InprocessSession:
 
     async def _astart(self) -> None:
         self._inq = asyncio.Queue()
+        self._open_stream_session()
+        self._sender = asyncio.get_running_loop().create_task(self._send_loop())
+
+    def _open_stream_session(self) -> None:
         self._ss = _StreamSession(self._factory, self._on_event, self.states.append,
                                   speakers=self._cfg.speakers, log=self._log,
                                   on_stream_end=self._on_stream_end, **self._kw)
-        self._sender = asyncio.get_running_loop().create_task(self._send_loop())
         self._ss.open()
 
     async def _send_loop(self) -> None:
@@ -405,12 +419,50 @@ class InprocessSession:
             item = await self._inq.get()
             if item is _STOP:
                 return
+            if isinstance(item, _Control):
+                try:
+                    await self._apply_control(item)
+                finally:
+                    item.done.set()
+                continue
             chunk, wall = item
             await self._ss.send_pcm(chunk, wall)
 
+    async def _apply_control(self, ctl: "_Control") -> None:
+        if ctl.kind == "pause":
+            # audio handed over before the pause goes through, then the paid stream closes
+            await self._ss.close()
+            self._flush_collectors()
+            self.states.append("paused")
+        else:
+            self._open_stream_session()
+
     # --------------------------------------------------------------- API
+    def pause(self) -> None:
+        """Stops the audio: frames sent from now on are dropped, and the engine
+        stream is closed once what was already handed over has gone through.
+        Returns when the stream is closed. Idempotent."""
+        self._control("pause")
+
+    def resume(self) -> None:
+        """Opens a new engine stream on this session; frames flow again.
+        Idempotent."""
+        self._control("resume")
+
+    def _control(self, kind: str) -> None:
+        with self._close_lock:
+            if self._closed or self._paused == (kind == "pause"):
+                return
+            self._paused = kind == "pause"
+        ctl = _Control(kind)
+        try:
+            self._loop.call_soon_threadsafe(self._inq.put_nowait, ctl)
+        except RuntimeError:                   # the loop is already gone
+            return
+        ctl.done.wait(CLOSE_TIMEOUT_S * 2)
+
     def send_pcm(self, pcm16k: bytes) -> None:
-        if not pcm16k or self._closed:
+        if not pcm16k or self._closed or self._paused:
             return
         item = (bytes(pcm16k), self._wall())
         try:
