@@ -1,10 +1,9 @@
 # Workshop skin (table phones)
 
-The look of the table phones (`workshop/static/table.html`). Card S8,
-design `docs/superpowers/specs/2026-10-27-s8-workshop-look-design.md`.
+The look of the table phones (the workshop table page, `table.html`).
 
 - **Served by the table hub, not by `stage/stage.py`:** `/table/<NN>/skin/<name>`, by name,
-  no token (like every asset), through `workshop/skin.py` `skin_file()`. Allowed: one path
+  no token (like every asset), through the hub's `skin_file()`. Allowed: one path
   segment `[a-z0-9-]+` with `.css`, `.svg`, `.png`, `.webp` or `.woff2`. Never `.js`: a skin
   cannot add logic. The hub (and the fake hub) read the file per request.
 - **One entry point:** `table.html` links `./skin/workshop.css` right after its functional
@@ -18,7 +17,7 @@ design `docs/superpowers/specs/2026-10-27-s8-workshop-look-design.md`.
   `body[data-release-mode]`, `.release-quote`, `[data-release-control]`. Style them once their
   markup is on main, in the same chain.
 
-## Rules every skin keeps (checked by `tests/test_workshop_skin.py` and the demo shots)
+## Rules every skin keeps (checked by the skin lint and the demo shots)
 
 - **R1 Hidden stays hidden.** The first rule is `[hidden] { display: none !important; }`.
   Without it a `display` on a button or panel unhides what `table.js` hid, e.g. a recording
@@ -35,12 +34,12 @@ design `docs/superpowers/specs/2026-10-27-s8-workshop-look-design.md`.
   the busy ring on an action button from the tap until the hub answers or 3 s pass). Transitions
   ≤ 300 ms. An `@media (prefers-reduced-motion: reduce)` block turns animation off.
   **Exception (operator, 02.11.):** the designer's writing scene while Robo writes the prologue
-  (`#ds-make`, `workshop/static/table.js` `renderWritingScene()` /
-  `workshop/static/prologue-make.js`) moves on purpose -- a spinner on the running step,
+  (`#ds-make`, `table.js` `renderWritingScene()` /
+  `prologue-make.js`) moves on purpose -- a spinner on the running step,
   material chips flowing in and out, five lines growing, a longer fade on leave. The operator asked
   for it back explicitly after the GP round noticed its absence ("es kommt jetzt auch diese
   coole Animation vom Prolog-Schreiben, richtig?", 02.11.), so R6 is lifted
-  for exactly that subtree -- `workshop/skin.py`'s `lint()` takes an `r6_exempt_ids` allow-list
+  for exactly that subtree -- the skin module's `lint()` takes an `r6_exempt_ids` allow-list
   (`skin.R6_EXEMPT_IDS`) for this, scoped to `#ds-make` and its own children only. Every other
   id in this file still keeps the 300 ms cap and the no-spinner rule outside `button[data-busy]`
   and `#ds-make`. The reduced-motion block still applies here too: every element lands in its
@@ -48,5 +47,5 @@ design `docs/superpowers/specs/2026-10-27-s8-workshop-look-design.md`.
 - **R7 Cheap paint.** No `backdrop-filter`, no `filter: blur`. The latency gates measure two
   animation frames after every change.
 
-Check a skin: `env -u PYTHONPATH python3 tests/test_workshop_skin.py`, then
+Check a skin: run the skin lint, then
 `python3 scripts/acceptance-run.py demo-screens --out <dir> --profile workshop`.
