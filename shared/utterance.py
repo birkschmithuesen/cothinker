@@ -11,7 +11,8 @@ utterance.
 Speechmatics sends one `AddTranscript` message per few words, not per
 utterance. A consumer that treated every message as one row would get word
 fragments instead of sentences. This collector buffers finals and flushes
-one merged utterance on `EndOfUtterance`, on a speaker change, or after
+one merged utterance on `EndOfUtterance` (held up to `hold_s` when it does
+not end a sentence, see `DEFAULT_HOLD_S`), on a speaker change, or after
 `max_utt_s` -- the same rule for every consumer of the Speechmatics client
 (`shared/speechmatics.py`): the meeting STT backend
 (`stt/fundusapps/stt_server/backends/speechmatics_rt_backend.py`, which
@@ -34,9 +35,33 @@ not a shortcut.
 """
 from __future__ import annotations
 
+import time
 from typing import Callable, List, Optional
 
 DEFAULT_MAX_UTT_S = 20.0
+
+# Hold after an EndOfUtterance whose text does not end a sentence (seconds,
+# measured from the EOU). Per-track call audio carries zero-sample runs inside
+# speech (no packets, not silence): demo/acceptance/baseline.yaml
+# gap_profiles.track-a has p50 0.58 s, p90 1.90 s, 12.1 runs per voiced minute.
+# Every run of at least the engine's eou_silence (1.0 s, baseline stt.eou_silence)
+# fires an EndOfUtterance in the middle of a sentence. The p90 gap minus that
+# eou leaves 0.9 s still to come after the EOU; the recogniser then needs up to
+# its max_delay (2.0 s) to confirm the continuation. 1.9 s (= the p90 gap, and
+# 0.9 s + about one second of that latency) is the chosen default: long enough
+# to merge the continuation of ~90 % of the measured gaps, short enough that a
+# genuinely finished unpunctuated utterance is delayed by under two seconds.
+# 0 disables the hold (every EOU flushes, the old behaviour).
+DEFAULT_HOLD_S = 1.9
+
+_SENTENCE_END = ".?!…。！？"
+_CLOSERS = "\"'”’)]}»"
+
+
+def ends_sentence(text: str) -> bool:
+    """True if `text` ends in sentence punctuation (a closing quote or
+    bracket after it is looked through)."""
+    return (text or "").rstrip().rstrip(_CLOSERS).endswith(tuple(_SENTENCE_END))
 
 
 class UtteranceCollector:
@@ -70,8 +95,13 @@ class UtteranceCollector:
                  on_flush: Optional[Callable[
                      [str, Optional[str], Optional[float], Optional[float], Optional[float]], None]] = None,
                  on_flush_words: Optional[Callable[..., None]] = None,
-                 on_fragment: Optional[Callable[[str, Optional[str], str], None]] = None):
+                 on_fragment: Optional[Callable[[str, Optional[str], str], None]] = None,
+                 hold_s: float = DEFAULT_HOLD_S,
+                 clock: Callable[[], float] = time.monotonic):
         self.max_utt_s = max_utt_s
+        self.hold_s = hold_s
+        self._now = clock
+        self._hold_until: Optional[float] = None
         self._on_flush = on_flush
         self._on_flush_words = on_flush_words
         self._on_fragment = on_fragment
@@ -95,6 +125,8 @@ class UtteranceCollector:
             return
         if self._words and label and self._label and label != self._label:
             self.flush()
+        self.poll()                          # a hold that timed out flushes before this text joins
+        self._hold_until = None              # same speaker continues: the held text merges
         self._on_before_append()
         self._words.append(text)
         if label and not self._label:
@@ -121,7 +153,32 @@ class UtteranceCollector:
             self.flush()
 
     def on_eou(self) -> None:
-        self.flush()
+        """EndOfUtterance. An utterance ending in sentence punctuation
+        flushes at once; any other is held for `hold_s` (a packet gap can
+        fire EOU mid-sentence) and flushes on a speaker change, on timeout
+        (`poll()`, or the next call here or in `on_final()`), or on
+        `flush()`. A second EOU does not extend a running hold."""
+        if not self._words:
+            return
+        self.poll()
+        if not self._words:
+            return
+        if self.hold_s <= 0 or ends_sentence(self._words[-1]):
+            self.flush()
+        elif self._hold_until is None:
+            self._hold_until = self._now() + self.hold_s
+
+    def hold_remaining(self) -> Optional[float]:
+        """Seconds until the running hold times out, None if nothing is held.
+        A caller with an event loop schedules `poll()` after this."""
+        if self._hold_until is None:
+            return None
+        return max(0.0, self._hold_until - self._now())
+
+    def poll(self) -> None:
+        """Flush a held utterance whose hold has run out."""
+        if self._hold_until is not None and self._now() >= self._hold_until:
+            self.flush()
 
     def current_utt_id(self, label: Optional[str] = None) -> str:
         """A live partial bypasses `on_final()` entirely, so it needs its own
@@ -158,6 +215,7 @@ class UtteranceCollector:
         self._ensure_utt_id()
 
     def _reset(self) -> None:
+        self._hold_until = None
         self._words = []
         self._label = None
         self._start = self._end = None

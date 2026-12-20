@@ -209,16 +209,43 @@ def test_finals_are_merged_per_utterance_on_end_of_utterance(sessions):
     w1 = [{"w": "guten", "label": "P1", "volume": 0.5, "start_s": 0.0, "end_s": 0.2}]
     w2 = [{"w": "tag", "label": "P1", "volume": 0.7, "start_s": 0.2, "end_s": 0.4}]
     eng.push(sttev("final", "guten", start=0.0, end=0.2, volume=0.5, words=w1))
-    eng.push(sttev("final", "tag", start=0.2, end=0.4, volume=0.7, words=w2))
+    eng.push(sttev("final", "tag.", start=0.2, end=0.4, volume=0.7, words=w2))
     eng.push(sttev("eou", label=None, start=None, end=None))
     assert until(lambda: rd.of("final"))
     (fin,) = rd.of("final")
-    assert fin.text == "guten tag" and fin.turn_id == "1-1" and fin.speaker == "P1"
+    assert fin.text == "guten tag." and fin.turn_id == "1-1" and fin.speaker == "P1"
     assert (fin.t_start, fin.t_end) == (0.0, 0.4)
     assert fin.extra["stream"] == 1
     assert fin.extra["volume"] == pytest.approx(0.6)
     assert fin.extra["words"] == w1 + w2
     assert len(rd.of("partial")) == 2    # one confirmed fragment each
+
+
+def test_eou_mid_sentence_is_held_merged_and_flushed_on_timeout(sessions):
+    eng, factory = one_engine()
+    sess = sessions(factory, hold_s=0.3)
+    assert until(lambda: sess.state == "ok")
+    rd = Reader(sess)
+    eng.push(sttev("final", "wir verschieben", start=0.0, end=1.0))
+    eng.push(sttev("eou", label=None, start=None, end=None))
+    eng.push(sttev("final", "das treffen", start=2.5, end=3.5))
+    eng.push(sttev("eou", label=None, start=None, end=None))
+    assert until(lambda: rd.of("final"), timeout=3.0)      # the timer flushes, no further event needed
+    (fin,) = rd.of("final")
+    assert fin.text == "wir verschieben das treffen"
+
+
+def test_eou_mid_sentence_hold_is_flushed_at_close(sessions):
+    eng, factory = one_engine()
+    sess = sessions(factory, hold_s=60.0)
+    assert until(lambda: sess.state == "ok")
+    rd = Reader(sess)
+    eng.push(sttev("final", "wir verschieben", start=0.0, end=1.0))
+    eng.push(sttev("eou", label=None, start=None, end=None))
+    assert until(lambda: rd.of("partial"))
+    sess.close()
+    assert until(lambda: rd.done)
+    assert [e.text for e in rd.of("final")] == ["wir verschieben"]
 
 
 def test_flush_returns_the_pending_final_and_does_not_repeat_it(sessions):
@@ -293,10 +320,10 @@ def test_stages_run_in_order_on_every_event(sessions):
     assert until(lambda: sess.state == "ok")
     rd = Reader(sess)
     eng.push(sttev("partial", "x"))
-    eng.push(sttev("final", "y"))
+    eng.push(sttev("final", "y."))
     eng.push(sttev("eou", label=None, start=None, end=None))
     assert until(lambda: len(rd.events) == 3)
-    assert [e.text for e in rd.events] == ["x-a-b", "y-a-b", "y-a-b"]
+    assert [e.text for e in rd.events] == ["x-a-b", "y.-a-b", "y.-a-b"]
     assert [e.type for e in rd.events] == ["partial", "partial", "final"]
     assert calls[:2] == [("a", "partial"), ("b", "partial")]
     eng.push(sttev("final", "z"))

@@ -356,6 +356,9 @@ class SpeechmaticsRtBackend(RecognizerBackend):
                 col.on_final(ev.text, ev.speaker_label, ev.start_s, ev.end_s)
             elif ev.kind == "eou":
                 col.on_eou()
+                left = col.hold_remaining()
+                if left is not None:   # a held utterance still needs its timeout flush
+                    asyncio.get_running_loop().call_later(left + 0.01, col.poll)
             elif ev.kind == "error":
                 logging.error(f"[sm-rt] speechmatics error type={ev.text}")
                 return

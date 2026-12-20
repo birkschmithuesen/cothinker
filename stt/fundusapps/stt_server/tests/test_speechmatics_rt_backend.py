@@ -65,7 +65,7 @@ def test_speaker_resolver_overrides_the_diarization_label(monkeypatch):
         return "Anna"
 
     col = _UtteranceCollector("0", bus, speaker_resolver=resolver)
-    col.on_final("eins zwei", "S1", 0.2, 0.9)
+    col.on_final("eins zwei.", "S1", 0.2, 0.9)
     col.on_eou()
     finals = [e for e in _drain(sub) if e.type == "final"]
     assert len(finals) == 1
@@ -80,7 +80,7 @@ def test_speaker_resolver_returning_none_keeps_the_diarization_label():
     bus = EventBus()
     sub = bus.subscribe()
     col = _UtteranceCollector("0", bus, speaker_resolver=lambda t_start, t_end: None)
-    col.on_final("eins", "S1", 0.0, 0.4)
+    col.on_final("eins.", "S1", 0.0, 0.4)
     col.on_eou()
     finals = [e for e in _drain(sub) if e.type == "final"]
     assert finals[0].to_dict()["speaker"] == "S1"
@@ -92,7 +92,8 @@ def test_speaker_change_splits_without_eou():
     col = _UtteranceCollector("0", bus)
     col.on_final("eins", "S1", 0.0, 0.4)
     col.on_final("zwei", "S2", 0.6, 1.0)
-    col.on_eou()
+    col.on_eou()                      # "zwei" has no sentence end: held
+    col.flush()
     finals = [e for e in _drain(sub) if e.type == "final"]
     assert [(f.text, f.recognizer_id) for f in finals] == [("eins", "S1"), ("zwei", "S2")]
 
@@ -164,9 +165,9 @@ def test_enricher_finds_the_clock_via_channel():
 
 def test_backend_end_to_end_with_fake_stream():
     script = [_ev("partial", "hallo", "S1", 0.0, 0.3),
-              _ev("final", "hallo welt", "S1", 0.0, 0.6),
+              _ev("final", "hallo welt.", "S1", 0.0, 0.6),
               _ev("eou"),
-              _ev("final", "und du", "S2", 1.0, 1.4),
+              _ev("final", "und du.", "S2", 1.0, 1.4),
               _ev("eou")]
     streams = []
 
@@ -185,7 +186,7 @@ def test_backend_end_to_end_with_fake_stream():
         be.close()
     finals = [e for e in evs if e.type == "final"]
     assert [(f.text, f.recognizer_id, f.t_start) for f in finals] == [
-        ("hallo welt", "S1", 2.0), ("und du", "S2", 3.0)]
+        ("hallo welt.", "S1", 2.0), ("und du.", "S2", 3.0)]
     assert any(e.type == "partial" for e in evs)
     assert streams and streams[0].sent == 3200
 
@@ -408,3 +409,17 @@ def test_cli_import_time_startup_refuses_eou_equal_to_max_delay(monkeypatch, cap
     assert exc.value.code == 2
     assert "--eou-silence" in capsys.readouterr().err
     assert "fundusapps.stt_server.args" not in _sys.modules  # no half-imported module left behind
+
+
+def test_eou_mid_sentence_merges_the_continuation_and_flushes_a_held_tail():
+    bus = EventBus()
+    sub = bus.subscribe()
+    col = _UtteranceCollector("0", bus)
+    col.on_final("wir verschieben", "S1", 0.0, 1.0)
+    col.on_eou()
+    col.on_final("das treffen", "S1", 2.5, 3.5)
+    col.on_eou()
+    assert [e for e in _drain(sub) if e.type == "final"] == []
+    col.flush()                       # stream end / close: never lost
+    finals = [e for e in _drain(sub) if e.type == "final"]
+    assert [f.text for f in finals] == ["wir verschieben das treffen"]
