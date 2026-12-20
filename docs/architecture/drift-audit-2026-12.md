@@ -3,8 +3,8 @@
 Every checkable claim of the docs, checked against the code. Mechanical claims (path, module, command, port, env, block, symbol) are verified by `tools/drift_audit.py`; prose claims are judged by hand in the table further down. A mechanical FALSE or STALE row is a candidate: the triage after the judged table separates real drift from run-time paths, instance paths and external references. STALE on a path means it appears in the history of the clone the audit ran in; on a clone that holds only the public history the same row reads FALSE.
 
 claims: 2542  true: 2232  false: 61  stale: 71  unverifiable: 178
-judged prose rows: 151  true: 85  false: 25  stale: 35  unverifiable: 6
-all: 2693  true: 2317  false: 86  stale: 106  unverifiable: 184  fixed: 0
+judged prose rows: 151  true: 86  false: 24  stale: 35  unverifiable: 6
+all: 2693  true: 2318  false: 85  stale: 106  unverifiable: 184  fixed: 0
 
 The first line is the script's own summary. The second counts the hand-judged rows, the third adds both. `fixed` counts claims corrected by follow-up pull requests merged so far.
 
@@ -19,6 +19,17 @@ The first line is the script's own summary. The second counts the hand-judged ro
 | env | 86 | 1 | 0 | 0 |
 | block | 297 | 0 | 0 | 0 |
 | symbol | 111 | 3 | 0 | 0 |
+
+## Mechanical TRUE path rows by matching rule
+
+A TRUE path row rests on one of four rules. The last three are lenient: they accept a name without proving that the doc points at that very file.
+
+| rule | rows |
+|---|---:|
+| exact or relative path | 1551 |
+| basename match anywhere in the tree | 96 |
+| name found as text in tracked code | 54 |
+| table-row short form | 10 |
 
 ## Mechanical claims: FALSE (61)
 
@@ -507,12 +518,42 @@ or the code breaks a rule the text states), STALE (it was true once and the
 code moved on), UNVERIFIABLE (nothing in the tree can confirm or refute it).
 Every row names the code that decided it.
 
+### Method: how the mechanical rows were produced and tested
+
+Reproduce the counts line with
+`python3 tools/drift_audit.py extract | python3 tools/drift_audit.py verify - > /dev/null`
+and the report with `python3 tools/drift_audit.py extract > claims.jsonl`,
+`python3 tools/drift_audit.py verify claims.jsonl > verdicts.jsonl` and
+`python3 tools/drift_audit.py report verdicts.jsonl docs/architecture/drift-audit-2026-12.judged.md`.
+`extract --sources <doc>...` limits the run to the named documents; `verify` on
+an empty claim list exits with an error instead of printing a summary.
+
+**Lenient TRUE rules.** 160 of the 1711 TRUE path rows do not prove that the
+doc points at one particular file. They rest on three name-match rules, counted
+by the table "Mechanical TRUE path rows by matching rule" above, which the tool
+prints: 96 rows accept any tracked file with the same base name, 54 accept a
+bare name that occurs as text anywhere in tracked code, 10 accept a table-row
+short form with exactly one tracked match. The rules are kept, not tightened:
+they are what lets a `README.md` that says `app.py` pass. Read those 160 as
+"the name exists", not as "the link is right". The remaining 1551 rows are an
+exact or a source-relative path.
+
+**Mutation check.** The tool was mutated by hand in ten places, one line each,
+and `tests/test_drift_audit.py` was run against each mutant, then the line was
+reverted. Mutants: the path-root check inverted, the glob branch inverted, the
+history (STALE) check inverted, the module-file check inverted, the symbol
+lookup inverted, the env lookup inverted, the port lookup inverted, the block
+directory lookup inverted, a missing script command turned TRUE, and the
+accepted-ADR status filter changed to `proposed`. Result: 10 of 10 killed, none
+survived. Before the tests for the glob, module, port, env and block verifiers
+were added, 5 of the 10 survived.
+
 ### `docs/architecture/target.md` §1 to §9 (statements about today's code)
 
 | claim | source file:line | code evidence | verdict |
 |---|---|---|---|
 | Status line: the individual decisions are ADRs "with status `proposed` until each one is accepted" | `docs/architecture/target.md:3-5` | 27 ADRs carry an `accepted` status line (for example `docs/adr/0001-instance-core-module-layering.md:3`, `0017`, `0028`), 7 are still `proposed` (for example `docs/adr/0029-block-instances-one-package-several-entries.md:3`) and one is superseded (`0003`). The section 10 table still calls only ADR 0007 "(accepted)". | STALE |
-| The core contains the five APIs, the phase engine, the block host and the session runtime (session folder, event bus, traces, sync safety) | `docs/architecture/target.md:38-41` | Phase engine `shared/phases.py:40`, block host `shared/blocks.py:82`, session runtime `shared/session_runtime.py`, traces `shared/events.py`, sync safety `gateway/sync_safe.py`. There is no core event bus: the meeting path routes through the synchronous `BlockHost.dispatch` (`shared/blocks.py:171-202`); the only other "event bus" mentions are the STT server's own bus (`stt/fundusapps/stt_server/events.py`) and `blocks/piece_model/events.py:1`. | FALSE |
+| The core contains the five APIs, the phase engine, the block host and the session runtime (session folder, event bus, traces, sync safety) | `docs/architecture/target.md:38-41` | Phase engine `shared/phases.py:40`, block host `shared/blocks.py:82`, session runtime `shared/session_runtime.py`, traces `shared/events.py`, sync safety `gateway/sync_safe.py`. The session runtime does carry an in-process event bus in the plain sense of the word: `SessionRuntime.dispatch` hands a `CoreEvent` to the block host (`shared/session_runtime.py:189-195`), `_observe` fans every `block_output` event out to the listeners registered with `on_output` (`:168-174`, `:186-187`), and `_emit` queues every `ViewIntent` and passes it to the sink (`:119-122`). There is no class named `EventBus` in `shared/` or `gateway/`; the only ones belong to the STT server (`stt/fundusapps/stt_server/events.py`). The statement holds; an earlier version of this row judged it FALSE and contradicted its own evidence. | TRUE |
 | Today `stage/stage.py` uses `http.server` | `docs/architecture/target.md:51` | `stage/stage.py:74` `from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer`; server started at `stage/stage.py:3482`. | TRUE |
 | Today the STT server uses Flask | `docs/architecture/target.md:51` | `stt/fundusapps/stt_server/app.py:5` `from flask import Flask, ...`. | TRUE |
 | Today the workshop hub uses websockets directly | `docs/architecture/target.md:51-52` | `workshop/` is not in the tree (`git ls-files workshop` prints nothing). The InScribe Workshop surface is `surfaces/inscribe_workshop/app.py`, a FastAPI app (`surfaces/inscribe_workshop/app.py` imports `fastapi`). | STALE |
@@ -547,7 +588,7 @@ Every row names the code that decided it.
 | `BlockContext` has instance, session_dir, state, agent, llm, language, clock, emit, artefact | `docs/architecture/target.md:293-302` | `shared/blocks.py:53-64` has all nine, plus two additive fields `trace` and `artefact_bytes`. | TRUE |
 | `CoreEvent.kind` is one of utterance, segment, phase, action, tick, block_output | `docs/architecture/target.md:306` | `shared/blocks.py:28-30` `EVENT_KINDS` also has `agent_reply`, `block`, `cue`, `partial`. | STALE |
 | Blocks talk to each other only through `CoreEvent`s the host routes, never by import | `docs/architecture/target.md:317-318` | Two blocks import another block's package: `blocks/dramaturgy_checks/prologue.py:18` and `blocks/piece_model/tools_final.py:15` both import from `blocks.write_text`. All other cross-block flow is through `block_output`. | FALSE |
-| A block writes only through `ctx.artefact` and `ctx.state`; the host owns the session folder | `docs/architecture/target.md:319-320` | Four blocks write session files directly: `blocks/decisions_tasks_questions/decider.py:366`, `blocks/screens/__init__.py:184,224`, `blocks/export/pdf.py:60`, `blocks/write_text/prologue/table_files.py:83,134`, `textfiles.py:112` and `scene.py:119,617,654`. | FALSE |
+| A block writes only through `ctx.artefact` and `ctx.state`; the host owns the session folder | `docs/architecture/target.md:319-320` | Three blocks write session files directly: `blocks/decisions_tasks_questions/decider.py:366`, `blocks/screens/__init__.py:184,224`, `blocks/write_text/prologue/table_files.py:83,134`, `blocks/write_text/prologue/textfiles.py:112` and `blocks/write_text/prologue/scene.py:119,617,654`. | FALSE |
 | The block host collects tools once after `start()` and rejects bad or duplicate tool names there | `docs/architecture/target.md:323-326` | `shared/blocks.py:99-115` (`TOOL_NAME_RE` `:31`, duplicate check `:112`). | TRUE |
 | The host checks a call's arguments against the tool's JSON schema | `docs/architecture/target.md:326-327` | `shared/blocks.py:38-49` `_check_args` checks only that every `required` key is present and that no key is outside `properties`; it checks no types. | TRUE |
 | The host keeps a short log of calls, with the result for read-only tools | `docs/architecture/target.md:327-329` | `shared/blocks.py:159-166` `_record_tool_call` and `tool_calls_since`; the result is stored only when `read_only`. | TRUE |
@@ -589,7 +630,7 @@ Every row names the code that decided it.
 | The headless core is `shared/`, `gateway/`, `stt/`; blocks are `blocks/`; templates are `templates/`; surfaces are `surfaces/` and `stage/` | `README.md:26-34` | All directories exist; the five APIs are `shared/stt.py`, `shared/agent.py`, `shared/surface.py`, `shared/modules.py`, `shared/instance.py`. | TRUE |
 | Solid boxes are built on `main`; hatched boxes marked TARGET are not built | `README.md:34-35` | The statement is about the picture `docs/architecture/arch-en-v3.png`, which cannot be read from text; its HTML source is `docs/architecture/arch-en-v3.html`. | UNVERIFIABLE |
 | `docker compose up` replays an invented meeting through the real pipeline with recorded agent answers; stage on port 8020, contract API on 8092 | `README.md:87-96` | `compose.yaml:75` publishes `127.0.0.1:${STAGE_PORT:-8020}:8020`, `:83` `127.0.0.1:${CONTRACT_PORT:-8092}:8092`; default engine `replay` (`shared/stack_config.py:73`). | TRUE |
-| "Everything listens on `127.0.0.1` only" | `README.md:96-97` | True for the default services (`compose.yaml:75,83,117,254`). The optional `jitsi` profile publishes `${JITSI_HTTP_PORT}:8000`, `${JITSI_HTTPS_PORT}:8443` and `10000:10000/udp` on all interfaces (`compose.yaml:176-177,231`). | TRUE |
+| "Everything listens on `127.0.0.1` only" | `README.md:96-97` | The sentence closes the paragraph on `docker compose up` (`README.md:86-97`), that is the default profile. Every service of that profile publishes on loopback: `compose.yaml:75` (stage), `:83` (contract), `:117` (operator); `stt`, `consumer` and `hermes` publish nothing (`:120` "never add `ports:`"). The all-interface publishes are the optional `jitsi` services, each behind `profiles: ["jitsi"]` (`compose.yaml:174,190,216,229,244,259`): `${JITSI_HTTP_PORT}:8000`, `${JITSI_HTTPS_PORT}:8443` (`:177-178`) and `10000:10000/udp` (`:232`). Judged TRUE for the command the README names, with that scope; read as a claim about every profile it would be FALSE. An earlier version judged it TRUE while citing the jitsi lines as exceptions without saying why they do not count. | TRUE |
 | `docker compose down -v` stops it and removes the demo data | `README.md:97-98` | `compose.yaml:278-285` declares the data as named volumes (`cothinker-data` and others), which `-v` removes. | TRUE |
 | Repo map: `deploy/` holds the Docker Compose stack's entry points (`compose.yaml`, `.env.example`) | `README.md:186` | `compose.yaml` and `.env.example` sit at the repository root. `deploy/` holds `Dockerfile`, `launch.py`, `compose_check.py`, `replay_stt.py`, `stt_engine.py`, requirements files and `hermes/`, `demo/`, `ci/`. | FALSE |
 | Repo map: `graph/` builds a note graph from a project's markdown notes | `README.md:177` | `graph/graph_build.py`, `vault_notes.py`, `neighbours.py`. | TRUE |
@@ -626,7 +667,7 @@ Every row names the code that decided it.
 | ADR 0007: a template may ship a surface extension for exactly one intent kind | `docs/adr/0007-coupling-rule-blocks-surfaces.md:14` | `templates/inscribe/extensions/workbench/extension.toml`, `.../term-board/extension.toml`. | TRUE |
 | ADR 0008: a block has `start`, `on_event`, `stop` and a context with state, agent, language, clock, intent emitter and artefact writer | `docs/adr/0008-everything-that-works-is-a-block.md:14` | `shared/blocks.py:53-75`. | TRUE |
 | ADR 0008: blocks communicate only through core events the host routes; they never import each other | `docs/adr/0008-everything-that-works-is-a-block.md:18` | `blocks/dramaturgy_checks/prologue.py:18` and `blocks/piece_model/tools_final.py:15` import `blocks.write_text`. | FALSE |
-| ADR 0008: a block writes only through its context; the host owns the session folder | `docs/adr/0008-everything-that-works-is-a-block.md:19` | Direct file writes in `blocks/decisions_tasks_questions/decider.py:366`, `blocks/screens/__init__.py:184`, `blocks/export/pdf.py:60`, `blocks/write_text/prologue/{table_files,textfiles,scene}.py`. | FALSE |
+| ADR 0008: a block writes only through its context; the host owns the session folder | `docs/adr/0008-everything-that-works-is-a-block.md:19` | Direct file writes in `blocks/decisions_tasks_questions/decider.py:366`, `blocks/screens/__init__.py:184`, `blocks/write_text/prologue/{table_files,textfiles,scene}.py`. | FALSE |
 | ADR 0008: timer, speaking share and speaker queue are ordinary blocks | `docs/adr/0008-everything-that-works-is-a-block.md:21` | `blocks/timer/`, `blocks/speaking_share/`, `blocks/speaker_queue/`, each listed in `templates/reflect/template.toml`. | TRUE |
 | ADR 0017: where a core API calls for HTTP the core uses FastAPI as the one server framework | `docs/adr/0017-network-seams-fastapi-blocks-in-process.md:16-17` | Surfaces and the tool API use FastAPI, but two HTTP seams do not: the stage (`stage/stage.py:74,3482`, `http.server`) and the STT server (`stt/fundusapps/stt_server/app.py:5`, Flask). | FALSE |
 | ADR 0017: a block's `start`/`on_event`/`stop` and the phase engine stay plain in-process calls through the block host | `docs/adr/0017-network-seams-fastapi-blocks-in-process.md:17-19` | `shared/blocks.py:171-202` `BlockHost.dispatch`; `shared/session_runtime.py:229`. | TRUE |
@@ -636,7 +677,7 @@ Every row names the code that decided it.
 | ADR 0018: no dual structure; no fallback paths and no switch-over gates | `docs/adr/0018-product-names-interaction-migration-rules.md:18` | The STT registry still carries engines the audit's own gap analysis lists as to drop (`stt/fundusapps/stt_server/backends/__init__.py:42-58`), and it imports a backend module that is not in the tree (`elevenlabs_scribe_backend.py`, `:25-30`). Whether that counts as a dual structure is a maintainer call. | UNVERIFIABLE |
 | ADR 0018: the intent kinds gain `queue`, `share` and `graph` | `docs/adr/0018-product-names-interaction-migration-rules.md:19` | `shared/surface.py:28,30,31`. | TRUE |
 | ADR 0018: block tools reach the agent as an MCP stdio server started per session | `docs/adr/0018-product-names-interaction-migration-rules.md:19-20` | `shared/mcp_stdio.py`, `shared/tool_api.py`. | TRUE |
-| ADR 0022: every directory under `blocks/`, `modules/`, `templates/` and every surface has a `tests/` directory with at least one test | `docs/adr/0022-four-test-levels-tests-live-with-the-code.md:28-29` | `tests/test_components_have_tests.py:28-` keeps an allow-list of components without one: 3 templates, `surfaces/contract`, `surfaces/operator` and 7 blocks (`write_text`, `interview_questions`, `feedback_round`, `capture_terms`, `export`, `quote_anchoring`, `research`). | FALSE |
+| ADR 0022: every directory under `blocks/`, `modules/`, `templates/` and every surface has a `tests/` directory with at least one test | `docs/adr/0022-four-test-levels-tests-live-with-the-code.md:28-29` | `tests/test_components_have_tests.py:28-` keeps an allow-list of 13 components without one: 4 templates (`reflect`, `inscribe`, `meet-dev`, `quote-wall`), `surfaces/contract`, `surfaces/operator` and 7 blocks (`write_text`, `interview_questions`, `feedback_round`, `capture_terms`, `export`, `quote_anchoring`, `research`). | FALSE |
 | ADR 0022: a module declares `tests = "tests"` in `module.toml`; `load_module` refuses a missing test directory | `docs/adr/0022-four-test-levels-tests-live-with-the-code.md:29-30` | `shared/modules.py:139-141`; `modules/example_echo/module.toml:7`. | TRUE |
 | ADR 0022: level 2 contract tests live in `tests/contract/<api>/` for the five APIs | `docs/adr/0022-four-test-levels-tests-live-with-the-code.md:22,44` | `tests/contract/{agent,instance,module,stt,surface}/`. | TRUE |
 | ADR 0022: level 3 template tests live in `templates/<name>/tests/` | `docs/adr/0022-four-test-levels-tests-live-with-the-code.md:23,46` | `find templates -name tests` prints nothing; template tests sit in `tests/` (for example `tests/test_meet_dev_template.py`, per the allow-list comment). | FALSE |
@@ -668,7 +709,7 @@ Every row names the code that decided it.
 | The block tables are generated from the fenced `inventory` block | `docs/architecture/blocks-inventory.md:4-6` | `docs/architecture/inventory_check.py --table` prints per-target lists, but nothing regenerates the human "Blocks" table; it was edited by hand (the duplicates above prove it). | FALSE |
 | Every Python source module maps to exactly one target (machine-checked) | `docs/architecture/blocks-inventory.md:1-6` | `python3 docs/architecture/inventory_check.py` → `399 mapped, 0 unmapped, 0 stale`; enforced by `tests/test_architecture_inventory.py`. | TRUE |
 | The STT file table lists `common/__init__.py`, `stt_server/...`, `backends/...` | `docs/architecture/blocks-inventory.md:108-122` | All resolve under `stt/fundusapps/` (short forms of `stt/fundusapps/...`). | TRUE |
-| The `retire` row lists the dropped STT engines (`vosk_backend.py`, `whisper_streaming_backend.py`, `_vendored_whisper_streaming/`, `infomaniak_whisper_backend.py`, `test_vosk.py`) | `docs/architecture/blocks-inventory.md:122` | The files are still tracked under `stt/fundusapps/stt_server/` and still reachable from the registry (`backends/__init__.py:42-58`), so "dropped" is a plan, not the state of the tree. | STALE |
+| The `retire` row lists the dropped STT engines (`vosk_backend.py`, `whisper_streaming_backend.py`, `_vendored_whisper_streaming/`, `infomaniak_whisper_backend.py`, `test_vosk.py`) | `docs/architecture/blocks-inventory.md:122` | The files are still tracked under `stt/fundusapps/stt_server/` and still reachable from the registry (`stt/fundusapps/stt_server/backends/__init__.py:42-58`), so "dropped" is a plan, not the state of the tree. | STALE |
 
 ### `docs/architecture/gap-analysis.md`
 
@@ -711,7 +752,7 @@ The mechanical pass flags every path it cannot resolve. These are not
 documentation drift, and no cluster follows from them:
 
 - Paths created at run time or by a build step inside a deployment, not tracked on purpose: `artefacts/export/` (`gateway/block_host_wiring.py:135` builds `session/artefacts/<block>/<name>`), `screens/connected.json` and `.blocks/screens/` (`blocks/screens/__init__.py:172-184`), `OUT/script.json` (`demo/README.md:131`, an output argument), `look/tokens.css` and `look/tokens.json` (written by `surfaces/design/build.py`), `settings/stt_runtime.json`, `audio/stt_rec/` (`stt/fundusapps/stt_server/__main__.py:90`), `pr-shots/*/conformance` (output directories of the check commands in `surfaces/operator_console/README.md:30` and `surfaces/room_display/README.md:31`), `.git/hooks/pre-push` (the copy target).
-- Paths inside a private instance repository: `content/guest-view/*.json`, `content/external-display/icons/`, `content/object_icons.json`, `content/stt_vocab.txt`, `look/tokens.yaml` (`docs/adr/0036-headings-use-the-display-face.md:29`), `../inscribe` (an example value in `target.md:214`).
+- Paths inside a private instance repository: `content/guest-view/*.json`, `content/external-display/icons/`, `content/object_icons.json`, `content/stt_vocab.txt`, `look/tokens.yaml` (`docs/adr/0036-headings-use-the-display-face.md:29`), `../inscribe` (an example value in `docs/architecture/target.md:214`).
 - URL routes and patterns that look like paths: `room/static/fonts/` (`surfaces/external_display/README.md:14`), `STT_MIC_GATE_` (a prefix), `ClassName` and `skin_file`-style placeholders in format documents, `.cothinker.app/` (a host suffix, `docs/adr/0020-host-names-and-paths-of-a-deployment.md:20`).
 - A source outside this repository, named on purpose: `erkenner.py` in `docs/architecture/inscribe-recogniser-tool-map.md:4,45` ("this worktree has no access to that source").
 
@@ -723,12 +764,12 @@ when the issues are filed.
 
 - **Cluster 1: `docs/architecture/gap-analysis.md` describes the pre-port tree.** Doc fix. Issue #444. The summary table and sections 1 to 13 still describe `workshop/`, `kg/`, `kg2/`, the old registry and the pre-port scripts; 9 of 9 summary rows are wrong or outdated. Source lines 15-23, 164-165, 215-325.
 - **Cluster 2: `docs/architecture/blocks-inventory.md` contradicts the tree and itself.** Doc fix. Issue #445. `89` vs 399 files, "12 blocks / 8 have code", "templates and surfaces do not exist", "exactly two lines" with three shown, four duplicated Blocks rows, `stage/session_graph.py`, retired engines still tracked. Source lines 8-12, 27-38, 54-71.
-- **Cluster 3: `docs/architecture/target.md` states outdated "today" facts.** Doc fix. Issue #446. Status line (`proposed`), `INTENT_KINDS` (8 vs 16), `CorrectionNote`, `[modules] search` and the `[stt]`/`[surfaces]` tables, the SSE-server-runs-the-pipeline claim, the surface table's `workshop/` paths, the "12 blocks" Reflect count, the "event bus" in core. Source lines 3-5, 40, 51-52, 141, 206-215, 236-253, 343-364, 379-382, 390.
+- **Cluster 3: `docs/architecture/target.md` states outdated "today" facts.** Doc fix. Issue #446. Status line (`proposed`), `INTENT_KINDS` (8 vs 16), `CorrectionNote`, `[modules] search` and the `[stt]`/`[surfaces]` tables, the SSE-server-runs-the-pipeline claim, the surface table's `workshop/` paths, the "12 blocks" Reflect count. Source lines 3-5, 51-52, 141, 206-215, 236-253, 343-364, 379-382, 390.
 - **Cluster 4: READMEs that call the stage read-only, and a wrong repo-map row.** Doc fix. Issue #447. `README.md:60`, `stage/README.md:5` (the stage takes POSTs), `README.md:186` (`deploy/` does not hold `compose.yaml` and `.env.example`).
 - **Cluster 5: module READMEs that still describe the pre-port `workshop/` tree.** Doc fix. Issue #448. `stage/static/workshop/README.md` (skin served by a removed hub, removed tests) and `tools/pegeltest/README.md` (removed table.js, test and upload server).
 - **Cluster 6: `stt/fundusapps/stt_server/README.md` names scripts and a requirements path that are not in this repository.** Doc fix. Issue #449. Lines 13, 14, 20.
 - **Cluster 7: READMEs that link files which are not in the tree.** Doc fix. Issue #450. `instances/README.md:6`, `instances/example/README.md:7`, `publish/README.md:27,47`, `stage/static/workshop/README.md:4`.
-- **Cluster 8: blocks break the block rules (import each other, write session files directly).** Code-side. Issue #451. Two cross-block imports (`blocks/dramaturgy_checks/prologue.py:18`, `blocks/piece_model/tools_final.py:15`) and direct writes in four blocks (`decider.py:366`, `screens/__init__.py:184,224`, `export/pdf.py:60`, `write_text/prologue/*`). The rules sit in accepted ADR 0008 and `target.md:317-320`; whether to change the code or amend the ADR is the maintainer's call.
-- **Cluster 9: ADR 0022 test layout is only partly met.** Code-side. Issue #452. 12 components on the allow-list (3 templates, 2 surfaces, 7 blocks), no `templates/<name>/tests/`, 5 central `tests/test_block_*.py` files remain. Related: the allow-list already points at the tracking issue #153.
-- **Cluster 10: the STT server registry names an engine module that is not in the tree, and the FastAPI seam is unfinished for stage and STT.** Code-side. Issue #453. `backends/__init__.py:25-30,52` imports `elevenlabs_scribe_backend`, which is not tracked (two test files for it only skip); `stage/stage.py:74` and `stt/fundusapps/stt_server/app.py:5` are not on FastAPI (ADR 0017).
+- **Cluster 8: blocks break the block rules (import each other, write session files directly).** Code-side. Issue #451. Two cross-block imports (`blocks/dramaturgy_checks/prologue.py:18`, `blocks/piece_model/tools_final.py:15`) and direct writes in three blocks (`blocks/decisions_tasks_questions/decider.py:366`, `blocks/screens/__init__.py:184,224`, `blocks/write_text/prologue/*`). The rules sit in accepted ADR 0008 and `docs/architecture/target.md:317-320`; whether to change the code or amend the ADR is the maintainer's call.
+- **Cluster 9: ADR 0022 test layout is only partly met.** Code-side. Issue #452. 13 components on the allow-list (4 templates, 2 surfaces, 7 blocks), no `templates/<name>/tests/`, 5 central `tests/test_block_*.py` files remain. Related: the allow-list already points at the tracking issue #153.
+- **Cluster 10: the STT server registry names an engine module that is not in the tree, and the FastAPI seam is unfinished for stage and STT.** Code-side. Issue #453. `stt/fundusapps/stt_server/backends/__init__.py:25-30,52` imports `elevenlabs_scribe_backend`, which is not tracked (two test files for it only skip); `stage/stage.py:74` and `stt/fundusapps/stt_server/app.py:5` are not on FastAPI (ADR 0017).
 - **Cluster 11: accepted ADRs name paths or files that moved or do not exist.** Record only, no ADR edit. Issue #454. `docs/adr/0019-surface-contract-for-external-designers.md:36` (`tests/test_surface_conformance.py` moved to `tests/contract/surface/`), `docs/adr/0035-declared-states-and-variants-generated-scenarios.md:29` (`block.toml` does not exist), `docs/adr/0001-instance-core-module-layering.md:20` (`[stt]` and `[surfaces]` tables are not read), `docs/adr/0002-five-core-apis.md:19` (the meeting worker did not move). An ADR is only ever superseded; the maintainer decides which of these deserve a new ADR.
