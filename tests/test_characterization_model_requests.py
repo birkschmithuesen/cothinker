@@ -161,10 +161,20 @@ def test_demo_profile_condense_requests_per_topic(tmp_path):
     spoken = ["Guten Abend zusammen, wir fangen an.",
               "Dann kommt jetzt der naechster Punkt: das Budget fuer den Saal.",
               "Und der naechster Punkt ist die Werbung fuer die Veranstaltung."]
+    def second_topic_condensed(sd):
+        # The last final and the 2nd topic block land within about a second;
+        # end the run only once that block AND the condense result for the
+        # 1st (now closed) topic are in the trace, else the harness can stop
+        # the consumer between the two.
+        evs = [json.loads(l) for p in sd.rglob("stage-events.jsonl") for l in _lines(p)]
+        blocks = [e for e in evs if e.get("event") == "policy_action" and e.get("kind") == "topic_block"]
+        done = [e for e in evs if e.get("event") in ("condense_not_condensed", "condense_llm_failed")]
+        return len(blocks) >= 2 and bool(done)
+
     proc, base = _start_fake_openai()
     try:
         run = run_consumer(tmp_path, finals=spoken, extra_args=("--lanes", "--policy"), timeout_s=340,
-                           finals_spacing_s=100.0,
+                           finals_spacing_s=100.0, until=second_topic_condensed,
                            env_extra={"COTHINKER_DECIDER": "script", "COTHINKER_DECIDER_SCRIPT": str(script),
                                       "INFOMANIAK_API_KEY": "x",
                                       "COTHINKER_INFOMANIAK_BASE": base + "/v1"})
