@@ -41,7 +41,7 @@ NEW_KEYS = {
     "script": {"heading", "empty", "downloads", "scenes", "where_we_are", "print_hint",
                "edit_heading", "edit_hint", "edit_save", "edit_finalise", "edit_finalised", "edit_saved", "edit_error"},
     "guide": {"title", "chat_head", "opening", "questions", "closing", "empty", "back"},
-    "monitor": {"heading", "as_of", "ticker_link", "act", "setting", "characters", "interviews", "terms", "questions", "sorting",
+    "monitor": {"heading", "as_of", "ticker_link", "act", "setting", "story", "core_theme", "main_conflict", "characters", "interviews", "terms", "questions", "sorting",
                 "log", "recordings", "none", "status_done", "status_running", "summaries", "scenes",
                 "last_activity", "call_columns", "no_calls", "bots", "bot_columns",
                 "no_model", "nothing_yet", "no_groups", "ticker_heading", "ticker_empty", "interview_mode",

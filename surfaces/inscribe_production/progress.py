@@ -181,15 +181,20 @@ def piece_of(intents: Sequence[ViewIntent]) -> Mapping | None:
 
 
 def piece_fields(intents: Sequence[ViewIntent]) -> dict:
-    """Setting, character names and scene count of the piece on the board
-    (all empty without one)."""
+    """Title, setting, story, core theme, main conflict, character names and scene
+    count of the piece on the board (all empty without one). Each frame text is
+    read from its own frame key."""
     piece = piece_of(intents) or {}
     frame = piece.get("frame")
-    setting = ", ".join(v.strip() for v in (frame.values() if isinstance(frame, Mapping) else ())
-                        if isinstance(v, str) and v.strip())
+    frame = frame if isinstance(frame, Mapping) else {}
+
+    def text(key: str) -> str:
+        value = frame.get(key)
+        return value.strip() if isinstance(value, str) else ""
     cast = piece.get("cast")
     scenes = piece.get("scenes")
-    return {"setting": setting,
+    return {"title": text("title"), "setting": text("setting"), "story": text("story"),
+            "core_theme": text("core_theme"), "main_conflict": text("main_conflict"),
             "characters": [c["name"] for c in (cast if isinstance(cast, list) else [])
                            if isinstance(c, Mapping) and isinstance(c.get("name"), str) and c["name"].strip()],
             "scenes": len(scenes) if isinstance(scenes, list) else 0}
@@ -278,6 +283,10 @@ class GroupProgress:
     recording: bool = False
     link_token: str = ""
     setting: str = ""
+    title: str = ""
+    story: str = ""
+    core_theme: str = ""
+    main_conflict: str = ""
     characters: list = field(default_factory=list)
     scenes: int = 0
     question_groups: list = field(default_factory=list)
