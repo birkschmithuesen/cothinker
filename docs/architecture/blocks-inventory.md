@@ -257,6 +257,7 @@ gateway/quote_wall_fixture_engine.py                                            
 gateway/quote_wall_host.py                                                       surface:quote-wall
 shared/results_store.py                                                          core:session
 shared/retention.py                                                              core:session
+shared/manifest.py                                                               core:session
 shared/speaking_quota.py                                                         block:quote-station
 blocks/piece_model/__init__.py                                                   block:piece-model
 blocks/piece_model/cards.py                                                      block:piece-model
