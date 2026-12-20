@@ -36,6 +36,41 @@ def test_description_is_one_short_sentence(tmp_path, desc):
         load_manifest(d)
 
 
+def _body(**overrides):
+    fields = {"name": "my-block", "title": "X",
+              "description": "Does one thing.", "audience": "developer"}
+    fields.update(overrides)
+    lines = [f'{k} = "{v}"' for k, v in fields.items() if v is not None]
+    return "[block]\n" + "\n".join(lines) + "\n"
+
+
+@pytest.mark.parametrize("key", ["name", "title", "audience"])
+@pytest.mark.parametrize("value", ["", None, "   "],
+                         ids=["empty", "absent", "blank"])
+def test_empty_or_missing_field_is_rejected(tmp_path, key, value):
+    d = _write(tmp_path, _body(**{key: value}))
+    with pytest.raises(ManifestError, match=f"{key} is missing or empty"):
+        load_manifest(d)
+
+
+def test_audience_must_be_user_or_developer(tmp_path):
+    d = _write(tmp_path, _body(audience="admin"))
+    with pytest.raises(ManifestError, match="audience"):
+        load_manifest(d)
+
+
+def test_missing_block_section_is_rejected(tmp_path):
+    d = _write(tmp_path, '[other]\nname = "my-block"\n')
+    with pytest.raises(ManifestError, match=r"\[block\]"):
+        load_manifest(d)
+
+
+def test_invalid_toml_is_rejected(tmp_path):
+    d = _write(tmp_path, "[block\nname = ")
+    with pytest.raises(ManifestError, match="not valid TOML"):
+        load_manifest(d)
+
+
 def test_missing_manifest_is_reported(tmp_path):
     (tmp_path / "blocks" / "bare").mkdir(parents=True)
     (tmp_path / "blocks" / "bare" / "__init__.py").write_text("", encoding="utf-8")
