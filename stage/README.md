@@ -2,7 +2,7 @@
 
 ## What it does
 
-The meeting website: a small web server that only reads the session state and serves HTML, CSS and JS. The browser polls every few seconds and swaps only what changed.
+The meeting website: a small web server that reads the session state file (`buehne.json`), serves HTML, CSS and JS, and accepts participant actions (queue taps, names, join) via `POST /api/actions`. The browser polls every few seconds and swaps only what changed.
 
 ## API / entry points
 

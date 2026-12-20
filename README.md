@@ -57,7 +57,7 @@ with `python3 docs/architecture/render_png.py`. More detail:
 | **Listen** (`stt/`) | Turns speech into text, sentence by sentence. |
 | **Understand & decide** (`gateway/`) | Writes every line into the minutes immediately, cuts speech into blocks, and hands each block to the agent. The agent proposes a new topic, a decision, a question; fixed code checks every proposal against rules before it can reach the page. |
 | **Store** (a session folder) | The minutes file holds what lasts. A separate state file holds only what the current surface shows *right now* — and has exactly one writer, so its rules always hold. |
-| **Show** (`stage/`) | A small web server that only reads. The browser polls every few seconds and swaps only what changed. |
+| **Show** (`stage/`) | A small web server that reads the state file (`buehne.json`) and accepts participant actions (queue taps, names, join). The browser polls every few seconds and swaps only what changed. |
 
 The agent is a separate process from the rest of the pipeline: if it
 crashes, the minutes keep running. How CoThinker talks to its agent (and
@@ -188,7 +188,7 @@ docs/        architecture, ADRs (docs/adr), format and contract documents
 scripts/     operator and CI scripts: ADR/DCO checks, acceptance runners, probes
 publish/     publish-gate configuration: denylist, allowlist, export paths
 tools/       repo maintenance tooling (inventory classifier, publish checks)
-deploy/      the Docker Compose stack's entry points (compose.yaml, .env.example)
+deploy/      image and runtime code (Dockerfile, launch.py, ...); compose.yaml and .env.example sit at the repo root
 tests/       the root test suite: python3 -m pytest -q
 ```
 
