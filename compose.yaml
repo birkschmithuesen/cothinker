@@ -72,6 +72,10 @@ services:
       COTHINKER_AGENT: ${COTHINKER_AGENT:-fake}
       COTHINKER_AGENT_URL: ${COTHINKER_AGENT_URL:-http://hermes:8642}
       API_SERVER_KEY: ${API_SERVER_KEY:-}
+      STT_ENGINE: ${STT_ENGINE:-replay}
+      STT_LANGUAGE: ${STT_LANGUAGE:-en}
+      WHISPER_MODEL: ${WHISPER_MODEL:-small}
+      LLM_MODEL: ${LLM_MODEL:-}
     depends_on:
       stt:
         condition: service_healthy
@@ -85,6 +89,11 @@ services:
     environment:
       STAGE_TOKEN: ${STAGE_TOKEN:-}
       STAGE_PORT: ${STAGE_PORT:-8020}
+      COTHINKER_AGENT: ${COTHINKER_AGENT:-fake}
+      STT_ENGINE: ${STT_ENGINE:-replay}
+      STT_LANGUAGE: ${STT_LANGUAGE:-en}
+      WHISPER_MODEL: ${WHISPER_MODEL:-small}
+      LLM_MODEL: ${LLM_MODEL:-}
     ports:
       - "127.0.0.1:${STAGE_PORT:-8020}:8020"
 
