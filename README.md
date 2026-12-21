@@ -80,6 +80,7 @@ in [`docs/architecture.md`](docs/architecture.md).
 ## Quickstart
 
 New to the words on screen? See the [glossary](docs/glossary.md).
+To see how a meeting is processed, read [how it works](docs/how-it-works.md).
 
 With only Docker installed:
 
