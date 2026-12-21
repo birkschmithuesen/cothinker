@@ -171,3 +171,26 @@ def test_paused_is_sticky_until_a_tick_reports_resumed(tmp_path):
     assert emitted[-1].payload["state"] == "paused"
     dispatch_tick(block, {"paused": False})
     assert emitted[-1].payload["state"] == "listening"
+
+
+# -- group mode reads the runtime's phase payload (#355) ---------------------
+
+def make_group_block(tmp_path):
+    block = StatusLineBlock()
+    emitted = []
+    ctx = BlockContext(
+        instance=None, session_dir=Path(tmp_path),
+        state=StateStore(Path(tmp_path) / block.id), agent=None, llm=None,
+        language="de", clock=lambda: 0.0, emit=emitted.append,
+        artefact=lambda name, text: None)
+    block.start(ctx, {"mode": "group"})
+    return block, emitted
+
+
+def test_group_mode_reads_the_phase_from_the_runtime_payload(tmp_path):
+    """The runtime dispatches `phase` with {from, to, cause}."""
+    block, emitted = make_group_block(tmp_path)
+    block.on_event(CoreEvent(
+        "phase", {"from": "opening", "to": "interviews", "cause": "operator"}))
+    assert block._phase == "interviews"
+    assert [i.id for i in emitted] == ["status:group", "status:operator"]
