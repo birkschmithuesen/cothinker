@@ -135,8 +135,12 @@ and watch it appear on the stage after a few seconds. If nothing appears,
 - **Others viewing the stage.** The stage listens on `127.0.0.1:8020`
   (`STAGE_PORT`), so only this Mac reaches it. Its link carries `STAGE_TOKEN`
   (empty = a new random token at every start) and is printed in the start
-  log. The repository documents no way to show the stage to the other
-  participants, for example by a public address; that is not covered here.
+  log. Showing the stage to the other participants means publishing it
+  through your own front proxy at `STAGE_PORT`
+  ([self-hosting](self-hosting.md), "What this does not set up for you",
+  item 2; the paths are in
+  [ADR 0020](adr/0020-host-names-and-paths-of-a-deployment.md)). This guide
+  does not walk through that.
 - **External call services and system audio** (Zoom, Meet, Teams): see the
   note at the top and the end of step 2.
 
