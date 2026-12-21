@@ -100,13 +100,24 @@ def test_main_prints_the_banner_and_runs_the_child_with_the_repo_on_the_path(tmp
 def test_summary_names_engine_model_template_blocks_and_never_a_secret():
     line = launch.startup_summary({
         "STT_ENGINE": "whisper-local", "STT_LANGUAGE": "de", "WHISPER_MODEL": "medium",
-        "COTHINKER_AGENT": "api", "LLM_MODEL": "some-model", "COTHINKER_TEMPLATE": "meet-dev",
+        "COTHINKER_AGENT": "api", "LLM_MODEL": "some-model",
         "API_SERVER_KEY": SENTINEL, "LLM_API_KEY": SENTINEL, "SPEECHMATICS_API_KEY": SENTINEL,
         "STAGE_TOKEN": SENTINEL})
-    for part in ("whisper-local", "de", "medium", "meet-dev", "demo: no"):
+    for part in ("whisper-local", "(de)", "model: medium", "some-model", "template: reflect",
+                 "capture-bullets", "demo: no"):
         assert part in line
     assert "blocks:" in line and "\n" not in line
     assert SENTINEL not in line
+
+
+def test_launch_reads_only_variables_compose_passes():
+    # The stack's consumer gets no template variable from compose.yaml, so
+    # the summary must not read one either -- it names what the stack loads.
+    import yaml
+    from deploy import compose_check as cc
+    compose = yaml.safe_load((launch.REPO / "compose.yaml").read_text(encoding="utf-8"))
+    reads = cc.env_reads([launch.REPO / "deploy" / "launch.py"])
+    assert reads <= cc.environment_keys(compose), reads - cc.environment_keys(compose)
 
 
 def test_summary_of_the_demo_names_the_recorded_answers_and_reflect_blocks():

@@ -146,7 +146,8 @@ def operator(environ: Mapping[str, str], token_dir: Path,
 def startup_summary(environ: Mapping[str, str]) -> str:
     """One line on what this stack runs: STT engine, language and model,
     agent, template and its blocks, demo or not. Names and flags only --
-    no key, token or URL is read into it."""
+    no key, token or URL is read into it. The template is the session
+    host's default: compose.yaml passes no template setting to the stack."""
     from gateway.block_host_wiring import template_path_for
     from shared.templates import load_template
     engine = _value(environ, "STT_ENGINE")
@@ -158,9 +159,10 @@ def startup_summary(environ: Mapping[str, str]) -> str:
     else:
         model = "provider default"
     llm = "recorded demo answers" if agent == "fake" else (_value(environ, "LLM_MODEL") or "unset")
-    name = (environ.get("COTHINKER_TEMPLATE") or "").strip() or "reflect"
+    path = template_path_for(None)
+    name = path.parent.name
     try:
-        tpl = load_template(template_path_for(name))
+        tpl = load_template(path)
         blocks = ", ".join(b.id for b in tpl.blocks)
     except Exception:
         blocks = "unavailable"
