@@ -87,9 +87,11 @@ cd cothinker
 docker compose up
 ```
 
-No accounts, no keys. The first start builds one image; then an invented
-meeting is replayed through the real pipeline (speech-to-text API,
-minutes, stage) with recorded agent answers. The start log prints the
+This is a **demo**: no accounts, no keys, and no real audio. The first
+start builds one image; then an invented meeting is replayed through the
+real pipeline (speech-to-text API, minutes, stage) with recorded agent
+answers. For a real meeting in an online call, follow
+[`docs/first-real-meeting.md`](docs/first-real-meeting.md). The start log prints the
 link to open, for example
 `CoThinker is running. Open the stage: http://localhost:8020/?t=...`.
 The surface contract API is at <http://localhost:8092/docs>, and the
