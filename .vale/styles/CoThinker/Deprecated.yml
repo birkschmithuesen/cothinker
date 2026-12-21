@@ -9,6 +9,7 @@ swap:
   operator view: operator console
   operator desk: operator console
   method: template
+  STT: speech recognition
   event bus: block host
   terms: meeting glossary
   capture terms: meeting glossary
