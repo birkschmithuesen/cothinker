@@ -152,7 +152,9 @@ def hole(_server):
 
 HTTP_STAGE = dict(headline="Punkt 2: Budget & Personal",
                   main={"markdown": "## Beschlossen\n- 12.000 EUR\n"},
-                  links=[{"file": "usecases", "label": "Use-Cases"}])
+                  knowledge={"topic_id": "t1", "query": "q",
+                        "hits": [{"kind": "", "title": "Use-Cases",
+                                  "href": "usecases.md"}]})
 
 
 # =================================================================== Markdown
@@ -2952,3 +2954,136 @@ def test_the_two_pending_kinds_copies_gateway_and_stage_stay_equal():
     # drift apart only if one side forgets to add a kind here.
     from stage_state import PENDING_KINDS as GATEWAY_PENDING_KINDS
     assert set(b.PENDING_KINDS) == GATEWAY_PENDING_KINDS
+
+
+# ================================================== Side panel for documents
+def test_stage_has_a_side_panel_beside_the_content(http_stage):
+    page = http_stage("/")[1]
+    # A closed panel sits next to the stage content, not inside the
+    # region the poll rewrites.
+    assert 'id="panel"' in page and 'id="panel-close"' in page
+    assert page.index('id="panel"') > page.index('id="content"')
+    assert 'id="panel" hidden' in page
+
+
+def test_sidebar_link_opens_the_side_panel_and_stage_keeps_polling(http_stage):
+    page = http_stage("/")[1]
+    # The click handler for sidebar document links fetches the fragment
+    # into the panel instead of navigating away ...
+    assert "panelOeffnen" in page
+    assert "panel=1" in page
+    # ... and nothing in it stops or pauses the poll.
+    assert "setInterval(tick,3000)" in page
+    start = page.index("function panelOeffnen")
+    end = page.index("function ", start + 10)
+    assert not re.search(r"\bhalt\b", page[start:end]) and "clearInterval" not in page[start:end]
+    # The sidebar link still points at the full page (new-tab target).
+    setze(v2(headline="Punkt 2", main={"markdown": "## x\n"},
+             knowledge={"topic_id": "t1", "query": "q",
+                        "hits": [{"kind": "", "title": "Use-Cases",
+                                  "href": "usecases.md"}]}))
+    assert 'href="file/usecases.md"' in b.stage_parts()["links"]
+
+
+def test_panel_fragment_is_just_the_document(http_stage):
+    code, frag = http_stage("/file/usecases?panel=1")
+    assert code == 200
+    assert "<html" not in frag and "<script" not in frag
+    assert "usecases" in frag
+
+
+def test_direct_file_url_still_serves_the_full_page(http_stage):
+    code, full = http_stage("/file/usecases")
+    assert code == 200 and "<html" in full and "← Bühne" in full
+
+
+# ===================== Side panel, driven in a real browser (Chromium)
+@pytest.fixture
+def browser_page(_server):
+    """A factory for a Playwright page on the stage; skips cleanly when
+    playwright or a launchable browser is missing."""
+    sync_api = pytest.importorskip("playwright.sync_api")
+    pw = sync_api.sync_playwright().start()
+    try:
+        browser = pw.chromium.launch()
+    except Exception as exc:  # no browser binary installed
+        pw.stop()
+        pytest.skip(f"no launchable browser: {exc}")
+    pages = []
+
+    def open_stage(width, height):
+        ctx = browser.new_context(viewport={"width": width, "height": height})
+        ctx.add_init_script(
+            "sessionStorage.setItem('cothinker-name-dismissed','1')")
+        page = ctx.new_page()
+        pages.append(ctx)
+        page.goto(_server + "/")
+        return page
+
+    yield open_stage
+    for ctx in pages:
+        ctx.close()
+    browser.close()
+    pw.stop()
+
+
+def _panel_stage(text="Erster Stand"):
+    setze(v2(headline="Punkt 2: Budget", main={"markdown": f"Struktur: {text}\n"},
+             knowledge={"topic_id": "t1", "query": "q",
+                        "hits": [{"kind": "", "title": "Use-Cases",
+                                  "href": "usecases.md"}]}))
+
+
+def test_browser_sidebar_click_opens_panel_and_stage_keeps_updating(browser_page):
+    _panel_stage()
+    page = browser_page(1440, 900)
+    page.wait_for_selector("#side a[href^='file/usecases']")
+    url_before = page.url
+    assert page.is_hidden("#panel")
+    page.click("#side a[href^='file/usecases']")
+    page.wait_for_selector("#panel", state="visible")
+    assert "Use Cases" in page.inner_text("#panel-inhalt")
+    assert page.url == url_before
+    # The poll keeps rewriting the stage while the panel stays open.
+    setze(v2(headline="Punkt 3", main={"markdown": "Struktur: Neuer Stand\n"},
+             knowledge={"topic_id": "t1", "query": "q",
+                        "hits": [{"kind": "", "title": "Use-Cases",
+                                  "href": "usecases.md"}]}))
+    page.wait_for_function(
+        "document.getElementById('content').innerText.includes('Neuer Stand')",
+        timeout=10000)
+    assert page.is_visible("#panel")
+    assert "Use Cases" in page.inner_text("#panel-inhalt")
+    page.click("#panel-close")
+    assert page.is_hidden("#panel")
+
+
+def test_browser_open_panel_keeps_a_usable_stage_column(browser_page):
+    _panel_stage()
+    page = browser_page(1440, 900)
+    page.wait_for_selector("#side a[href^='file/usecases']")
+    page.click("#side a[href^='file/usecases']")
+    page.wait_for_selector("#panel", state="visible")
+    assert page.evaluate(
+        "document.getElementById('right').getBoundingClientRect().width") >= 480
+
+
+def test_browser_phone_panel_close_button_is_reachable_after_scroll(browser_page):
+    _panel_stage()
+    page = browser_page(390, 844)
+    page.wait_for_selector("#side a[href^='file/usecases']")
+    page.click("#side a[href^='file/usecases']")
+    page.wait_for_selector("#panel", state="visible")
+    page.wait_for_timeout(300)
+    # In flow, below the stage text -- not over it.
+    assert page.evaluate(
+        "document.getElementById('panel').getBoundingClientRect().top >="
+        " document.getElementById('right').getBoundingClientRect().bottom - 1")
+    # Where opening left the page, the close button is on screen and the
+    # sticky header does not cover it.
+    x, y = page.evaluate(
+        "(()=>{var r=document.getElementById('panel-close')"
+        ".getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()")
+    assert 0 <= y < 844
+    assert page.evaluate(
+        "([x,y])=>document.elementFromPoint(x,y).id", [x, y]) == "panel-close"
