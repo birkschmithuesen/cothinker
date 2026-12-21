@@ -6,6 +6,13 @@ running on a Mac. It uses only what the repository ships; every variable
 and command below is the one in `.env.example`, `compose.yaml` and
 [`docs/self-hosting.md`](self-hosting.md).
 
+**Read this first:** the only call this repository can capture is the
+self-hosted Jitsi it ships (profile `jitsi`). A call on Zoom, Google Meet or
+Teams is **not supported** by the shipped capture path, and the Jitsi route
+needs a public DNS name, a TLS front proxy, a public IP and UDP port 10000
+(step 2). If your meeting is on an external call service, stop here: the
+steps below will not capture it. See also "What does not work today".
+
 ## 0. What you need
 
 - Docker Desktop for Mac, running.
@@ -83,7 +90,7 @@ repository. The Docker stack does not use that path.
 
 ## 3. Start
 
-With a model and, for `whisper-local`, the model download first:
+Start the stack with the language model and the self-hosted Jitsi call:
 
 ```bash
 docker compose --profile hermes --profile jitsi up
@@ -118,6 +125,20 @@ whether it is configured and which variable names are still missing; it
 never shows a value. Join the call from the meeting page, say a sentence,
 and watch it appear on the stage after a few seconds. If nothing appears,
 `docker compose logs stt` says which engine is waiting for what.
+
+## What does not work today
+
+- **Speaker names.** Speaker labels follow the audio channel, not a person;
+  issue #11 ("Group transcript by actual speaker, not by audio channel") is
+  open. Several people on one shared microphone arrive as one channel and
+  are not told apart. Do not expect names per person.
+- **Others viewing the stage.** The stage listens on `127.0.0.1:8020`
+  (`STAGE_PORT`), so only this Mac reaches it. Its link carries `STAGE_TOKEN`
+  (empty = a new random token at every start) and is printed in the start
+  log. The repository documents no way to show the stage to the other
+  participants, for example by a public address; that is not covered here.
+- **External call services and system audio** (Zoom, Meet, Teams): see the
+  note at the top and the end of step 2.
 
 ## 5. End the meeting
 
