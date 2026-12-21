@@ -2,7 +2,7 @@
 
 ## What it does
 
-Picks the winning operating state (listening, backlog, working, failed) from the tick's component states and emits the status view intent only when the state or its detail changes; a second mode serves the InScribe group status.
+Picks the winning operating state (listening, backlog, working, failed, paused) from the tick's component states and emits the status view intent only when the state or its detail changes; a second mode serves the InScribe group status.
 
 ## API / entry points
 

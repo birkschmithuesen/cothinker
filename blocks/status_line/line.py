@@ -13,7 +13,7 @@ this stays with the block that owns the precedence decision.
 from __future__ import annotations
 
 # Highest first.
-PRECEDENCE = ("paused", "failed","working", "backlog", "listening")
+PRECEDENCE = ("paused", "failed", "working", "backlog", "listening")
 
 
 def pick(states: list[str]) -> str:
