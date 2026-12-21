@@ -3068,6 +3068,16 @@ def test_browser_open_panel_keeps_a_usable_stage_column(browser_page):
         "document.getElementById('right').getBoundingClientRect().width") >= 480
 
 
+def test_browser_open_panel_causes_no_horizontal_overflow_at_1280(browser_page):
+    _panel_stage()
+    page = browser_page(1280, 800)
+    page.wait_for_selector("#side a[href^='file/usecases']")
+    page.click("#side a[href^='file/usecases']")
+    page.wait_for_selector("#panel", state="visible")
+    assert page.evaluate(
+        "document.documentElement.scrollWidth <= window.innerWidth")
+
+
 def test_browser_phone_panel_close_button_is_reachable_after_scroll(browser_page):
     _panel_stage()
     page = browser_page(390, 844)
