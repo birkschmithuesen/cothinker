@@ -1741,6 +1741,32 @@ summary{cursor:pointer;padding:.4rem 0;color:var(--akz);font-size:.94rem}
    ALWAYS the full file, never cut -- unlike #area it gets its own scroll
    container instead of growing the page, so the left side stays short
    while the protocol can be arbitrarily long. */
+/* The side document panel: beside the stage content, own scroll, only
+   the palette variables above. */
+/* Width floor: while the panel is open the stage column #right keeps at
+   least 480px; the panel gives way first (it shrinks to its 260px
+   minimum). Up to 1200px wide the panel floats over the right edge
+   instead, so the stage column is never squeezed. */
+@media(min-width:1201px){
+  #stage:has(#panel:not([hidden])) #right{min-width:480px}
+}
+#panel{flex:0 1 40%;min-width:260px;max-width:560px;
+ border-left:1px solid var(--lin);
+ background:var(--bg);padding:1.3rem 1.5rem 3rem;position:sticky;top:0;
+ height:100vh;overflow-y:auto;scroll-margin-top:4rem}
+@media(max-width:1200px){
+  #panel{position:fixed;right:0;top:0;z-index:20;flex:none;
+   width:min(440px,92vw)}
+}
+#panel[hidden]{display:none}
+#panel .panel-kopf{display:flex;justify-content:space-between;
+ align-items:center;margin-bottom:.8rem;font-size:.8rem}
+#panel #panel-neu{color:var(--dim)}
+#panel #panel-close{background:var(--bg);color:var(--dim);
+ border:1px solid var(--lin);border-radius:4px;cursor:pointer;
+ padding:.2rem .6rem}
+#panel #panel-close:hover{border-color:var(--akz);color:var(--fg)}
+#panel .panel-titel{margin-top:0;color:var(--akz)}
 #protokoll-col{width:380px;flex:0 0 380px;border-left:1px solid var(--lin);
  background:#101216;padding:1.3rem 1.5rem 3rem;position:sticky;top:0;
  height:100vh;overflow-y:auto}
@@ -1794,6 +1820,12 @@ summary{cursor:pointer;padding:.4rem 0;color:var(--akz);font-size:.94rem}
 @media(max-width:720px){
   #stage{flex-direction:column}
   #right{order:1}
+  /* The panel sits in normal flow under the stage text (never over it)
+     and is never sticky, so the sticky #head cannot cover its close
+     button. */
+  #panel{order:1;position:static;width:auto;flex:none;height:auto;
+   max-height:70vh;min-width:0;max-width:none;border-left:0;
+   border-top:1px solid var(--lin);padding:1.1rem 1.1rem 2rem}
   #side{order:2;width:auto;flex:none;height:auto;position:static;
    border-right:0;border-top:1px solid var(--lin);padding:1rem 1.1rem 1.4rem}
   #side .brand{display:none}
@@ -2429,6 +2461,34 @@ sgBlockAnchorJump();
     url.searchParams.set('t', TOKEN);
     a.setAttribute('href', url.toString());
   });
+  // A sidebar document link opens in the side panel; the poll keeps
+  // running and keeps rewriting #content. A modified click, or a click
+  // without a panel on the page, falls through to the full page.
+  var panelEl=document.getElementById('panel');
+  function panelOeffnen(href, a){
+    var inhalt=document.getElementById('panel-inhalt');
+    var neu=document.getElementById('panel-neu');
+    neu.setAttribute('href', mitToken(href));
+    fetch(mitToken(href+(href.indexOf('?')<0?'?':'&')+'panel=1'))
+      .then(function(r){ if(!r.ok) throw new Error(r.status); return r.text(); })
+      .then(function(t){ inhalt.innerHTML=t; panelEl.hidden=false;
+        if(panelEl.scrollIntoView) panelEl.scrollIntoView({block:'nearest'}); })
+      .catch(function(){ location.href=mitToken(href); });
+  }
+  if(panelEl){
+    document.getElementById('panel-close').addEventListener('click',function(){
+      panelEl.hidden=true;
+      document.getElementById('panel-inhalt').innerHTML='';
+    });
+    document.getElementById('side').addEventListener('click',function(ev){
+      if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button) return;
+      var a=ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
+      var href=a ? (a.getAttribute('href')||'').replace(/[?&]t=[^&]*/,'') : '';
+      if(href.indexOf('file/')!==0) return;
+      ev.preventDefault();
+      panelOeffnen(href, a);
+    });
+  }
   document.addEventListener('keydown', function(ev){
     if(ev.metaKey||ev.ctrlKey||ev.altKey||ev.shiftKey) return;
     if(tippt()) return;
@@ -3299,6 +3359,12 @@ class H(BaseHTTPRequestHandler):
             if not p:
                 return self._send(404, b"unbekannt", "text/plain")
             inhalt, m = render_file(p, {x.stem for x in list_files()})
+            if q.get("panel", [""])[0] == "1":
+                # The side panel beside the stage: just the rendered
+                # document, no page around it.
+                return self._send(200, (f'<h2 class="panel-titel">'
+                                        f'{html.escape(p.stem)}</h2>'
+                                        f'{inhalt}').encode("utf-8"))
             kopf = (f'<header><a class="zur" href="./">&larr; Bühne</a>'
                     f'<b id="headline">{html.escape(p.stem)}</b>'
                     f'<span class="puls"><span class="punkt" id="punkt"></span>'
@@ -3364,6 +3430,14 @@ class H(BaseHTTPRequestHandler):
         graf_tok = f"?t={quote(TOKEN, safe='')}" if TOKEN is not None else ""
         graf_link = (f'<a class="graf-link" href="graph{graf_tok}" '
                      f'target="_blank" rel="opener">Graph ↗</a>')
+        # A document opened from the sidebar shows here, beside the stage
+        # content, so the stage keeps running. Closed by default.
+        panel_seite = ('<aside id="panel" hidden><div class="panel-kopf">'
+                       '<a id="panel-neu" href="#" target="_blank" '
+                       'rel="noopener">neuer Tab ↗</a>'
+                       '<button id="panel-close" type="button" '
+                       'title="Dokument schließen">schließen</button></div>'
+                       '<div id="panel-inhalt"></div></aside>')
         rumpf = (f'<div id="stage">{seite}<div id="right">'
                  f'<div id="head">'
                  f'<div id="ops"><b id="headline">'
@@ -3400,7 +3474,7 @@ class H(BaseHTTPRequestHandler):
                  f'<div id="collapsed">{t["collapsed"]}</div>'
                  f'<p class="fluss">Diese Seite zeigt den aktuellen Stand und '
                  f'ändert sich laufend — sie ist kein Archiv.</p></div>'
-                 f'</div>{protokoll_seite}</div>'
+                 f'</div>{panel_seite}{protokoll_seite}</div>'
                  # Outside #stage on purpose: inside the header a sticky/
                  # transformed ancestor becomes the containing block of
                  # `position:fixed` and the image collapsed to 0x0 (real
