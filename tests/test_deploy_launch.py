@@ -110,14 +110,60 @@ def test_summary_names_engine_model_template_blocks_and_never_a_secret():
     assert SENTINEL not in line
 
 
-def test_launch_reads_only_variables_compose_passes():
-    # The stack's consumer gets no template variable from compose.yaml, so
-    # the summary must not read one either -- it names what the stack loads.
+def _compose():
     import yaml
+    return yaml.safe_load((launch.REPO / "compose.yaml").read_text(encoding="utf-8"))
+
+
+def _rendered_env(service: str, dotenv: dict[str, str]) -> dict[str, str]:
+    """The environment compose would hand `service`: ${VAR:-default} resolved
+    against the .env values."""
+    import re
+    raw = _compose()["services"][service].get("environment") or {}
+    if isinstance(raw, list):
+        raw = dict(item.split("=", 1) for item in raw)
+    sub = lambda m: dotenv.get(m.group(1)) or m.group(2) or ""
+    return {k: re.sub(r"\$\{(\w+):-([^}]*)\}", sub, str(v)) for k, v in raw.items()}
+
+
+@pytest.mark.parametrize("service", ["consumer", "stage"])
+def test_launch_reads_only_variables_compose_passes(service):
+    # Each service that prints the summary must itself be given every
+    # variable the summary reads; the stack passes no template variable.
     from deploy import compose_check as cc
-    compose = yaml.safe_load((launch.REPO / "compose.yaml").read_text(encoding="utf-8"))
-    reads = cc.env_reads([launch.REPO / "deploy" / "launch.py"])
-    assert reads <= cc.environment_keys(compose), reads - cc.environment_keys(compose)
+    summary_reads = cc.env_reads([launch.REPO / "deploy" / "launch.py"]) & SUMMARY_VARS
+    passed = set(_compose()["services"][service]["environment"])
+    assert summary_reads <= passed, summary_reads - passed
+
+
+SUMMARY_VARS = {"STT_ENGINE", "STT_LANGUAGE", "WHISPER_MODEL", "COTHINKER_AGENT", "LLM_MODEL"}
+
+
+@pytest.mark.parametrize("service", ["consumer", "stage"])
+def test_the_stack_summary_reflects_a_non_demo_env(service, tmp_path, capsys):
+    dotenv = {"STT_ENGINE": "whisper-local", "WHISPER_MODEL": "medium", "STT_LANGUAGE": "de",
+              "COTHINKER_AGENT": "api", "LLM_MODEL": "some-model",
+              "API_SERVER_KEY": "k" * 8, "STAGE_TOKEN": "t"}
+    environ = _rendered_env(service, dotenv)
+    assert main([service, "--data", str(tmp_path)], environ, run=lambda a, e: None) == 0
+    line = [l for l in capsys.readouterr().out.splitlines() if l.startswith("STT:")][0]
+    for part in ("whisper-local", "(de)", "model: medium", "agent: api",
+                 "model: some-model", "demo: no"):
+        assert part in line
+
+
+@pytest.mark.parametrize("environ, demo", [
+    ({"STT_ENGINE": "replay", "COTHINKER_AGENT": "api"}, "yes"),
+    ({"STT_ENGINE": "whisper-local", "COTHINKER_AGENT": "fake"}, "yes"),
+    ({"STT_ENGINE": "whisper-local", "COTHINKER_AGENT": "api"}, "no"),
+])
+def test_demo_is_yes_when_either_side_is_recorded(environ, demo):
+    assert launch.startup_summary(environ).endswith(f"demo: {demo}")
+
+
+def test_main_prints_the_summary_for_the_consumer_too(tmp_path, capsys):
+    assert main(["consumer", "--data", str(tmp_path)], {}, run=lambda a, e: None) == 0
+    assert capsys.readouterr().out.startswith("STT: replay")
 
 
 def test_summary_of_the_demo_names_the_recorded_answers_and_reflect_blocks():
