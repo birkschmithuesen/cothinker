@@ -1745,16 +1745,18 @@ summary{cursor:pointer;padding:.4rem 0;color:var(--akz);font-size:.94rem}
    the palette variables above. */
 /* Width floor: while the panel is open the stage column #right keeps at
    least 480px; the panel gives way first (it shrinks to its 260px
-   minimum). Up to 1200px wide the panel floats over the right edge
-   instead, so the stage column is never squeezed. */
-@media(min-width:1201px){
+   minimum). Up to 1340px wide the panel floats over the right edge
+   instead (sidebar 220 + stage 480 + panel 260 + protocol 380 = 1340),
+   so the stage column is never squeezed and the page never scrolls
+   sideways. */
+@media(min-width:1341px){
   #stage:has(#panel:not([hidden])) #right{min-width:480px}
 }
 #panel{flex:0 1 40%;min-width:260px;max-width:560px;
  border-left:1px solid var(--lin);
  background:var(--bg);padding:1.3rem 1.5rem 3rem;position:sticky;top:0;
  height:100vh;overflow-y:auto;scroll-margin-top:4rem}
-@media(max-width:1200px){
+@media(max-width:1340px){
   #panel{position:fixed;right:0;top:0;z-index:20;flex:none;
    width:min(440px,92vw)}
 }
