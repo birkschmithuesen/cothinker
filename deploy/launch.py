@@ -143,6 +143,32 @@ def operator(environ: Mapping[str, str], token_dir: Path,
     return argv, dict(environ), banner
 
 
+def startup_summary(environ: Mapping[str, str]) -> str:
+    """One line on what this stack runs: STT engine, language and model,
+    agent, template and its blocks, demo or not. Names and flags only --
+    no key, token or URL is read into it."""
+    from gateway.block_host_wiring import template_path_for
+    from shared.templates import load_template
+    engine = _value(environ, "STT_ENGINE")
+    agent = _value(environ, "COTHINKER_AGENT")
+    if engine == "replay":
+        model = "recorded demo answers"
+    elif engine == "whisper-local":
+        model = _value(environ, "WHISPER_MODEL")
+    else:
+        model = "provider default"
+    llm = "recorded demo answers" if agent == "fake" else (_value(environ, "LLM_MODEL") or "unset")
+    name = (environ.get("COTHINKER_TEMPLATE") or "").strip() or "reflect"
+    try:
+        tpl = load_template(template_path_for(name))
+        blocks = ", ".join(b.id for b in tpl.blocks)
+    except Exception:
+        blocks = "unavailable"
+    demo = "yes" if engine == "replay" or agent == "fake" else "no"
+    return (f"STT: {engine} ({_value(environ, 'STT_LANGUAGE')}), model: {model}; "
+            f"agent: {agent}, model: {llm}; template: {name}; blocks: {blocks}; demo: {demo}")
+
+
 def _require(environ: Mapping[str, str], names: tuple[str, ...], what: str) -> None:
     missing = [n for n in names if not (environ.get(n) or "").strip()]
     if missing:
@@ -245,6 +271,8 @@ def main(argv: list[str] | None = None, environ: Mapping[str, str] | None = None
         return 2
     if banner:
         print(banner, flush=True)
+    if a.service in ("consumer", "stage"):
+        print(startup_summary(environ), flush=True)
     env["PYTHONPATH"] = os.pathsep.join(filter(None, [str(REPO), env.get("PYTHONPATH", "")]))
     run(child, env)
     return 0

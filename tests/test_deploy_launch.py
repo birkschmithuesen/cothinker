@@ -95,3 +95,32 @@ def test_main_prints_the_banner_and_runs_the_child_with_the_repo_on_the_path(tmp
     assert argv[0] == sys.executable
     assert env["PYTHONPATH"].split(":")[0] == str(launch.REPO)
     assert "Open the stage: http://localhost:8020/?t=t" in capsys.readouterr().out
+
+
+def test_summary_names_engine_model_template_blocks_and_never_a_secret():
+    line = launch.startup_summary({
+        "STT_ENGINE": "whisper-local", "STT_LANGUAGE": "de", "WHISPER_MODEL": "medium",
+        "COTHINKER_AGENT": "api", "LLM_MODEL": "some-model", "COTHINKER_TEMPLATE": "meet-dev",
+        "API_SERVER_KEY": SENTINEL, "LLM_API_KEY": SENTINEL, "SPEECHMATICS_API_KEY": SENTINEL,
+        "STAGE_TOKEN": SENTINEL})
+    for part in ("whisper-local", "de", "medium", "meet-dev", "demo: no"):
+        assert part in line
+    assert "blocks:" in line and "\n" not in line
+    assert SENTINEL not in line
+
+
+def test_summary_of_the_demo_names_the_recorded_answers_and_reflect_blocks():
+    line = launch.startup_summary({})
+    assert "replay" in line and "recorded demo answers" in line
+    assert "template: reflect" in line and "capture-bullets" in line and "demo: yes" in line
+
+
+def test_main_prints_the_summary_after_the_unchanged_banner(tmp_path, capsys):
+    from deploy.ci.smoke import token_from_logs
+    environ = {"STAGE_TOKEN": "t", "API_SERVER_KEY": SENTINEL}
+    assert main(["stage", "--data", str(tmp_path)], environ, run=lambda a, e: None) == 0
+    out = capsys.readouterr().out
+    lines = out.splitlines()
+    assert lines[0] == "CoThinker is running. Open the stage: http://localhost:8020/?t=t"
+    assert token_from_logs(out) == "t"
+    assert "STT:" in lines[1] and SENTINEL not in out
