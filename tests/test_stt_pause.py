@@ -14,6 +14,7 @@ import time
 
 import pytest
 
+from shared.speechmatics import SttEvent
 from shared.stt import SttConfig
 from shared.stt_inprocess import InprocessSession
 
@@ -122,3 +123,51 @@ def test_pause_and_resume_are_idempotent(session):
     s.resume()
     assert until(lambda: s.state == "ok")
     assert len(engines) == 2
+
+
+class AnsweringEngine(CountingEngine):
+    """Answers every frame with a final, like a recogniser hearing speech."""
+
+    async def send_pcm(self, chunk):
+        await super().send_pcm(chunk)
+        await self._q.put(SttEvent(kind="final", text="hi", speaker_label="S1",
+                                   start_s=0.0, end_s=0.03, msg_id="m"))
+
+
+def _final_turn_id(s):
+    s.send_pcm(CHUNK)
+    assert until(lambda: s.streams_started >= 1)
+    finals = []
+
+    def got():
+        finals.extend(s.flush())
+        return bool(finals)
+
+    assert until(got)
+    return finals[0].turn_id
+
+
+def test_turn_ids_stay_unique_across_pause_and_resume():
+    s = InprocessSession(SttConfig(transport="inprocess", url=""),
+                         lambda speakers: AnsweringEngine(), retry_s=(0.05,)).start()
+    try:
+        assert until(lambda: s.state == "ok")
+        before = _final_turn_id(s)
+        started = s.streams_started
+        s.pause()
+        s.resume()
+        assert until(lambda: s.state == "ok")
+        assert s.streams_started == started + 1
+        after = _final_turn_id(s)
+        assert after != before
+    finally:
+        s.close()
+
+
+def test_frames_sent_while_paused_are_not_buffered(session):
+    s, engines = session
+    s.pause()
+    for _ in range(10):
+        s.send_pcm(CHUNK)
+    time.sleep(0.2)
+    assert s._ss._buffer_bytes == 0

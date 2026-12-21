@@ -95,7 +95,7 @@ class _StreamSession:
     """One engine connection kept alive: buffer, flush, reconnect."""
 
     def __init__(self, factory: Callable, on_event: Callable, on_status: Callable[[str], None], *,
-                 speakers=None, buffer_s: float = BUFFER_S, retry_s=RETRY_S,
+                 speakers=None, buffer_s: float = BUFFER_S, retry_s=RETRY_S, start_count: int = 0,
                  wall: Callable[[], float] = wall_ms, send_timeout_s: float = SEND_TIMEOUT_S,
                  log: Callable[[str], None] = _log.warning,
                  on_stream_end: Optional[Callable[[int], None]] = None) -> None:
@@ -115,7 +115,7 @@ class _StreamSession:
         self._live: Optional[_Stream] = None
         self._old: List[_Stream] = []
         self._readers: set = set()
-        self._count = 0
+        self._count = start_count
         self._closing = False
         self._opener: Optional[asyncio.Task] = None
         self._bg: set = set()                # background close tasks, kept so close() can await them
@@ -408,8 +408,11 @@ class InprocessSession:
         self._sender = asyncio.get_running_loop().create_task(self._send_loop())
 
     def _open_stream_session(self) -> None:
+        # the stream counter continues across pause/resume, so turn ids never repeat
+        started = self._ss.streams_started if self._ss is not None else 0
         self._ss = _StreamSession(self._factory, self._on_event, self.states.append,
                                   speakers=self._cfg.speakers, log=self._log,
+                                  start_count=started,
                                   on_stream_end=self._on_stream_end, **self._kw)
         self._ss.open()
 
