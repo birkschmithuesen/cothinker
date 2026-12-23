@@ -1,6 +1,6 @@
 # ADR 0017: Network seams on FastAPI, blocks stay in-process
 
-- **Status:** accepted (confirmed 2026-11-23)
+- **Status:** accepted (confirmed 2026-11-23), amended by ADR 0038
 - **Date:** 2026-11-20
 
 ## Context
