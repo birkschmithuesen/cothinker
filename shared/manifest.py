@@ -4,9 +4,9 @@
 # This program is free software: you can redistribute it and/or modify it
 # under the terms of the GNU Affero General Public License, version 3.
 # It is provided WITHOUT ANY WARRANTY. See LICENSE.
-"""Load and check the `block.toml` manifest of a block folder (ADR 0035).
+"""Load and check the `plugin.toml` manifest of a plugin folder (ADR 0035).
 
-The manifest names a block and says in one sentence what it does. Later
+The manifest names a plugin and says in one sentence what it does. Later
 sections of the same file (`[states]`, `[variants]`, contract sections) stay
 available unparsed in `Manifest.raw`.
 """
@@ -17,14 +17,17 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Mapping
 
-MANIFEST_FILES = ("block.toml",)
+from shared.blocks import renamed
+
+MANIFEST_FILES = ("plugin.toml", "block.toml")
+_SECTION = {"plugin.toml": "plugin", "block.toml": "block"}
 AUDIENCES = frozenset({"user", "developer"})
 # The description must be strictly shorter than this many characters.
 DESCRIPTION_LIMIT = 200
 
 
 class ManifestError(ValueError):
-    """A block manifest is missing or breaks a rule."""
+    """A plugin manifest is missing or breaks a rule."""
 
 
 @dataclass(frozen=True)
@@ -48,11 +51,12 @@ def _check_description(text: str) -> None:
 
 
 def _manifest_path(folder: Path) -> Path | None:
-    for filename in MANIFEST_FILES:
-        path = folder / filename
-        if path.is_file():
-            return path
-    return None
+    found = [folder / name for name in MANIFEST_FILES if (folder / name).is_file()]
+    if len(found) > 1:
+        raise ManifestError("both plugin.toml and block.toml; keep plugin.toml")
+    if found and found[0].name == "block.toml":
+        renamed(f"{folder.name}/block.toml", f"{folder.name}/plugin.toml")
+    return found[0] if found else None
 
 
 def load_manifest(folder: Path) -> Manifest:
@@ -63,9 +67,10 @@ def load_manifest(folder: Path) -> Manifest:
         raw = tomllib.loads(path.read_text(encoding="utf-8"))
     except tomllib.TOMLDecodeError as exc:
         raise ManifestError(f"{path.name} is not valid TOML: {exc}") from exc
-    section = raw.get("block")
+    section_name = _SECTION[path.name]
+    section = raw.get(section_name)
     if not isinstance(section, dict):
-        raise ManifestError("missing [block] section")
+        raise ManifestError(f"missing [{section_name}] section")
     fields = {}
     for key in ("name", "title", "description", "audience"):
         value = section.get(key)
