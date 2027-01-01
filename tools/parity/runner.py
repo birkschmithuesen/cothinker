@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import shutil
+import sys
 import threading
 import time
 from pathlib import Path
@@ -25,6 +26,31 @@ class ThreadLeak(Exception):
 
 class ExtractorBroken(Exception):
     pass
+
+
+_ANYIO_WORKER = "AnyIO worker thread"
+
+
+def _is_parked_anyio_worker(thread: threading.Thread) -> bool:
+    """True only for an AnyIO pool worker that is provably idle.
+
+    Newer anyio releases keep finished worker threads in a pool for reuse (they retire after
+    an idle timeout) instead of ending them with the event loop. Such a worker sits in
+    ``WorkerThread.run``, blocked directly in ``queue.get`` on its job queue. A worker that is
+    running a job (busy, or hung inside the job) is in other frames and still counts as a leak.
+    """
+    if thread.name != _ANYIO_WORKER or thread.ident is None:
+        return False
+    frame = sys._current_frames().get(thread.ident)
+    callee = None
+    while frame is not None:
+        code = frame.f_code
+        if code.co_name == "run" and "anyio" in code.co_filename:
+            # The innermost anyio ``run`` frame must be waiting in ``Queue.get`` right below it.
+            return callee is not None and callee.co_name == "get" and callee.co_filename.endswith("queue.py")
+        callee = code
+        frame = frame.f_back
+    return False
 
 
 def prepare_out(out: Path) -> None:
@@ -95,7 +121,8 @@ def run(target, scenarios, doc: dict, out: Path, *, grace_s: float = 3.0) -> int
                    "steps": len(scen.steps), "seconds": round(time.monotonic() - t0, 1)})
             deadline = time.monotonic() + grace_s
             while True:
-                leaked = [t.name for t in threading.enumerate() if t.ident not in before and t.is_alive()]
+                leaked = [t.name for t in threading.enumerate() if t.ident not in before and t.is_alive()
+                          and not _is_parked_anyio_worker(t)]
                 if not leaked or time.monotonic() > deadline:
                     break
                 time.sleep(0.05)
