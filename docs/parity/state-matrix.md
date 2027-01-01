@@ -339,7 +339,7 @@ public results pages; origin `workshop`; port: surfaces/guest_view
 | `results.page` | enum | `landing`, `index`, `table`, `graph`, `list`, `gone`, `not-found` | which results page answered | `original:workshop/conference_app.py:813`, `original:workshop/conference_app.py:714`, `original:workshop/conference_app.py:788` |
 | `results.http` | enum | `200`, `302`, `404`, `410` | HTTP status of the page | `original:workshop/conference_app.py:192-225`, `original:workshop/conference_app.py:714` |
 | `results.entries` | count |  | released table entries in the gallery | `original:workshop/conference_app.py:474`, `original:workshop/conference_app.py:494` |
-| `results.poster` | bool |  | poster block present | `original:workshop/conference_app.py:159` |
+| `results.poster` | bool |  | poster plugin present | `original:workshop/conference_app.py:159` |
 | `results.graph_empty` | bool |  | empty-graph state | `original:workshop/conference_app.py:546` |
 
 | id | state | when | trigger | evidence | pinned by |
@@ -485,7 +485,7 @@ the station: one group at a time chooses a question, types a crew name, speaks; 
 | `station.phase` | enum | `choose`, `name`, `speak`, `poster`, `done` | the station's phase (section shown) | `port:surfaces/contract/quote_wall.py:34` |
 | `station.recording` | bool |  | the microphone is open | `port:surfaces/contract/quote_wall.py:41` |
 | `station.paused` | enum | `none`, `quota`, `closed` | why no new recording may start | `port:surfaces/contract/quote_wall.py:43`, `port:surfaces/contract/quote_wall.py:44` |
-| `station.poster` | enum | `none`, `pending`, `ready`, `no_quote` | the poster block's state | `port:surfaces/contract/quote_wall.py:45` |
+| `station.poster` | enum | `none`, `pending`, `ready`, `no_quote` | the poster plugin's state | `port:surfaces/contract/quote_wall.py:45` |
 | `station.net` | enum | `online`, `offline` | whether the browser buffer holds audio it could not send | `port:surfaces/quote_wall/static/station.js:29` |
 | `station.crew` | text |  | the accepted crew name | `port:surfaces/contract/quote_wall.py:37` |
 | `station.question` | text |  | the chosen question's text | `port:surfaces/contract/quote_wall.py:36` |

@@ -1,18 +1,18 @@
-# Building blocks — inventory of what the code does today
+# Plugins — inventory of what the code does today
 
 Every Python source module of this repository maps to **exactly one**
-target: a building block, a part of the STT module, a surface, the core
+target: a plugin, a part of the STT module, a surface, the core
 runtime behind the five APIs (see [target.md](target.md)), or `retire`.
-The machine-checked mapping is the fenced `inventory` block at the end of
+The machine-checked mapping is the fenced `inventory` listing at the end of
 this file: `inventory_check.py` verifies that every source file has exactly
 one known target. The tables below are maintained by hand; nothing
 regenerates them, so their line counts are approximate and can lag the tree
 (`--table` prints current per-target counts).
 
 **Used by:** `core` = part of the single code base this repository holds
-today. `Reflect` = a block that `templates/reflect/template.toml` lists (16
-blocks today, all built here; see the Reflect check below). `InScribe`,
-`one-day format` and `inscribe` = blocks the InScribe template or the
+today. `Reflect` = a plugin that `templates/reflect/template.toml` lists (16
+plugins today, all built here; see the Reflect check below). `InScribe`,
+`one-day format` and `inscribe` = plugins the InScribe template or the
 one-day format uses. Templates live in `templates/` (`reflect`, `inscribe`,
 `meet-dev`, `quote-wall`). **Built** = how many separate source
 files implement the target in this repository (always `1×` here — this
@@ -35,8 +35,8 @@ OK
 ```
 
 "Source file" = every `*.py` in the scoped trees (`gateway stage shared stt
-graph modules blocks templates surfaces`) that is not under a `tests/`
-directory and is not `conftest.py`. `plugins/` (41 block folders),
+graph modules plugins templates surfaces`) that is not under a `tests/`
+directory and is not `conftest.py`. `plugins/` (41 plugin folders),
 `templates/` (4 templates, mostly data files) and `surfaces/` (the surface
 packages) are all part of that scope. When
 code moves, the count changes; a new
@@ -46,16 +46,16 @@ module without a row prints `unmapped: <path>` and `FAIL` — this is what
 `--table` prints the per-target file lists with line counts, for updating
 the tables below by hand.
 
-## Blocks
+## Plugins
 
-| Block | Group | Source files (lines) | Used by | Built |
+| Plugin | Group | Source files (lines) | Used by | Built |
 |---|---|---|---|---|
 | segment (utterance batching) | Capture | `gateway/segmenter.py` 356, `shared/wake_word.py` 67 — 423 | core | 1× |
 | topic change | Capture | `plugins/topics/detect.py` 571, `hysteresis.py` 95, `laya_worker.py` 138, `title.py` 202 — 1006 | Reflect | 1× |
 | decisions / tasks / open questions | Capture | `plugins/decisions_tasks_questions/{decide,decider,openrouter_jev,policy,policy_runner,questions}.py` — 2688 (`gateway/proposals.py` 68 stays in the session host) | Reflect | 1× |
 | capture bullets | Condense + write | `plugins/capture_bullets/__init__.py` 204, `parse.py` 111, `live_notes.py` 228, `mishear.py` 43, `pairing.py` 61, `echo.py` 138 | Reflect | 2× (InScribe Workshop) |
 | minutes document | Condense + write | `shared/minutes_format.py` 630, `plugins/minutes_document/__init__.py` 143, `plugins/minutes_document/minutes.py` 235 (the session host's `gateway/raw_transcript.py` writes the file) | Reflect | 1× |
-| write text | Condense + write | `plugins/write_text/__init__.py` 248, `plugins/write_text/long/*.py` 2030 (the long format: scene text and stage script from the confirmed cards, revision, shortening, acceptance per language, script notes, stage card, work lines, the length frame and its quarter-factor plan, the post pass and language pass, the frame phase's short-story draft), `plugins/write_text/tools.py` 103 (the two read-only editor tools `pick_questions` and `collect_answers`; the latter replaces the old profile-skill script `collect_answers.py`), `plugins/write_text/prologue/*.py` 5846 (the one-day prologue incl. the editor round, `prologue_editor.py`; the form check `prologue_check.py` it depends on is carried here until the dramaturgy-checks block takes it over) | core | 1× |
+| write text | Condense + write | `plugins/write_text/__init__.py` 248, `plugins/write_text/long/*.py` 2030 (the long format: scene text and stage script from the confirmed cards, revision, shortening, acceptance per language, script notes, stage card, work lines, the length frame and its quarter-factor plan, the post pass and language pass, the frame phase's short-story draft), `plugins/write_text/tools.py` 103 (the two read-only editor tools `pick_questions` and `collect_answers`; the latter replaces the old profile-skill script `collect_answers.py`), `plugins/write_text/prologue/*.py` 5846 (the one-day prologue incl. the editor round, `prologue_editor.py`; the form check `prologue_check.py` it depends on is carried here until the dramaturgy-checks plugin takes it over) | core | 1× |
 | mirroring / coach question | Agent behaviour | `plugins/mirroring_coach/context.py` 130, `coach.py` 588 (the call lane in `gateway/call_lane.py` and scheduling in `lanes.py`/`agent_lane.py` belong to the Agent API) — 718 | Reflect | 1× |
 | knowledge link (vault) | Agent behaviour | `plugins/knowledge_link/__init__.py` 123, `plugins/knowledge_link/wiki.py` 408, `shared/wiki_names.py` 49 (`graph/*.py`, the vault-note library, is a core library: `core:session`) | Reflect | 1× |
 | status line | Show + share | `plugins/status_line/__init__.py` 147, `group.py` 57, `line.py` 24 — 228 | Reflect | 1× |
@@ -72,27 +72,27 @@ the tables below by hand.
 | scene / operator-view translation | Localization | `plugins/translation/__init__.py` 106, `scene.py` 98, `ui.py` 36 — 240 | — | 1× |
 | forms & styles (theatre/music form catalogue, scene forms, writing styles) | Agent behaviour | `plugins/forms_styles/__init__.py` 169, `catalogue.py` 175 — 344 | core | 1× |
 | choice list (generic tap list) | Show + share | `plugins/choice_list/__init__.py`, `views.py` | core | 1× |
-| setting round (block round, model answer, setting check, hint) | Agent behaviour | `plugins/setting_round/round.py`, `answer.py`, `check.py`, `__init__.py` | InScribe Workshop | 1× |
+| setting round (round, model answer, setting check, hint) | Agent behaviour | `plugins/setting_round/round.py`, `answer.py`, `check.py`, `__init__.py` | InScribe Workshop | 1× |
 | feedback round (one-day format's Feedback cue) | Capture | `plugins/feedback_round/__init__.py` 188 | InScribe | 1× |
 | poster | Show + share | `plugins/poster/__init__.py`, `agent.py`, `poster.py` | core | 1× |
 | interview round (seats mode, recording) | Show + share | `plugins/interview_round/__init__.py` 228, `flow.py` 607, `seats.py` 144, `turns.py` 564, `recording.py` 95 — 1638 | one-day format | 1× |
 | intro round (mic check, role finding, introductions) | Workshop flow | `plugins/intro_round/__init__.py` 269, `intro.py` 177, `mic_check.py` 64, `roles.py` 89 — 599 | inscribe | 1× |
 | export (script, needs list, interview transcripts) | Show + share | `plugins/export/__init__.py`, `script.py`, `needs.py`, `cues.py`, `transcripts.py`, `pdf.py` | core | 1× |
 
-**Reflect check:** all 12 of the blocks Birk confirmed for Reflect now have
+**Reflect check:** all 12 of the plugins Birk confirmed for Reflect now have
 code in this repository — topic change, capture bullets, condense,
 decisions / tasks / open questions, minutes document, mirroring / coach
 question, knowledge link, status line, session graph, speaking share, timer,
-speaker queue. Voice attribution (issue #164) is a 13th block and live
-transcript (issue #181) a 14th, both built by their package's `make_block()` (`shared/block_registry.py`);
+speaker queue. Voice attribution (issue #164) is a 13th plugin and live
+transcript (issue #181) a 14th, both built by their package's `make_plugin()` (`shared/plugin_registry.py`);
 voice attribution was
 deliberately left out of `templates/reflect/template.toml` at first, since
-ADR 0010 fixes Reflect at exactly 12 blocks and wiring a 13th into the live
+ADR 0010 fixes Reflect at exactly 12 plugins and wiring a 13th into the live
 template was a template/ADR decision for the maintainer, not one this
 inventory entry could make on its own. Issue #178 (opened by the maintainer,
 naming `voice`'s missing live fill as part of its own acceptance criterion)
 made that decision: `template.toml` listed `voice-attribution` too, 13
-blocks against ADR 0010's fixed 12. Issue #181 (the stage's live transcript
+plugins against ADR 0010's fixed 12. Issue #181 (the stage's live transcript
 side panel) widens the same, already-named conflict to 14 by adding
 `live-transcript` the same way -- not silently papered over either time;
 the ADR's own text is unchanged (it is only ever superseded or amended,
@@ -100,12 +100,12 @@ never rewritten), and a status-line amendment is the maintainer's call, not
 this pull request's. Issue #208 (the meeting chat) adds `meeting-chat` as
 the 16th, decided in its own ADR 0027.
 
-## Block → plugin slots
+## Plugin slots
 
 One row per folder under `plugins/`: the event kinds it consumes, what it
 produces, whether it calls an AI model, its side effects, and the slot it
 takes in the target picture (`capture_terms` and `merge_terms` share the
-`glossary` slot). Moving blocks onto declared inputs and outputs starts from
+`glossary` slot). Moving plugins onto declared inputs and outputs starts from
 this list. `python3 docs/architecture/inventory_check.py --plugins` checks it
 against the code: one row per folder, the consumed kinds equal the `ev.kind`
 literals in the folder, and the `ai` flag equals whether the folder uses
@@ -163,7 +163,7 @@ voice_attribution | tick,utterance | view voice:room | no | none | stage-view
 write_text | action,agent_reply,block_output,failed,phase | scene text; editor round; stage script | yes | agent call; files in the session directory | agent
 ```
 
-## STT module, surfaces, core (not blocks)
+## STT module, surfaces, core (not plugins)
 
 | Target | Lines | Files | Used by |
 |---|---|---|---|
@@ -185,8 +185,8 @@ write_text | action,agent_reply,block_output,failed,phase | scene text; editor r
 
 ## Targets
 
-Every target id used by the file mapping below. `block:*` are building
-blocks, `stt:*` parts of the STT module, `surface:*` surfaces, `core:*` the
+Every target id used by the file mapping below. `block:*` are
+plugins, `stt:*` parts of the STT module, `surface:*` surfaces, `core:*` the
 core runtime behind the five APIs, and `retire` code the target drops.
 
 ```targets

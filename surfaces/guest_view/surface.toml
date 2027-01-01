@@ -45,7 +45,7 @@ evidence = ["original:workshop/conference_app.py:474", "original:workshop/confer
 
 [views.results.facts."results.poster"]
 type = "bool"
-says = "poster block present"
+says = "poster plugin present"
 evidence = ["original:workshop/conference_app.py:159"]
 
 [views.results.facts."results.graph_empty"]
@@ -55,7 +55,7 @@ evidence = ["original:workshop/conference_app.py:546"]
 
 # --- variants (ADR 0035 rule 2) --------------------------------------------------------------
 # Whether table 01's results are released. Listed only, because a release runs the session to
-# cue 9 (the release block acts in phase 9).
+# cue 9 (the release plugin acts in phase 9).
 
 [variants.release]
 says = "table 01's results"

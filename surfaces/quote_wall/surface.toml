@@ -51,7 +51,7 @@ evidence = ["port:surfaces/contract/quote_wall.py:43", "port:surfaces/contract/q
 [views.station.facts."station.poster"]
 type = "enum"
 values = ["none", "pending", "ready", "no_quote"]
-says = "the poster block's state"
+says = "the poster plugin's state"
 evidence = ["port:surfaces/contract/quote_wall.py:45"]
 
 [views.station.facts."station.net"]

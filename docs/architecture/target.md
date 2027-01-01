@@ -9,16 +9,16 @@ that carries it.
 
 Companion documents:
 
-- [blocks-inventory.md](blocks-inventory.md) — every source module of today's
-  four applications mapped to exactly one block, STT module part, phase
+- [plugin inventory](blocks-inventory.md) — every source module of today's
+  four applications mapped to exactly one plugin, STT module part, phase
   engine, surface or core API (machine-checked).
 - [gap-analysis.md](gap-analysis.md) — historical snapshot of the pre-port
   tree (`fe3351d4`) against this target; not current.
 - Diagrams: [arch-en-v3.png](arch-en-v3.png) (layers and APIs),
   [stt-module-en.png](stt-module-en.png) (STT module internals),
-  [blocks-inventory.png](blocks-inventory.png) (block inventory; outdated: it
-  still shows 12 Reflect blocks, the template now has 16 — the table in
-  blocks-inventory.md is the maintained one).
+  [inventory diagram](blocks-inventory.png) (plugin inventory; outdated: it
+  still shows 12 Reflect plugins, the template now has 16 — the table in
+  the plugin inventory is the maintained one).
 
 Interface sketches below are Python `Protocol`/`dataclass` shapes. They fix
 names, directions and ownership; field lists are the minimum and grow
@@ -31,30 +31,30 @@ additively.
  ───────────────────────────────────────────────────────────────────────────────────
  templates           Reflect · workshop (one-day) · InScribe (long) · Kollektivgedächtnis
                      = blocks + phases + rules, no code
- blocks              capture bullets · condense · timer · speaker queue · …
+ plugins             capture bullets · condense · timer · speaker queue · …
  surfaces            stage · InScribe Workshop · InScribe Production · External Display
  STT module          engines + transcript pipeline, behind the STT API
  ───────────────────────────────────────────────────────────────────────────────────
- core                five APIs · phase engine · block host · session runtime
+ core                five APIs · phase engine · kernel · session runtime
 ```
 
 - **Core** (public repository): the five APIs (§2), the phase engine (§4),
-  the block host that runs a template's blocks, and the session runtime
-  (session folder, event bus, traces, sync safety). The core contains no
+  the kernel that runs a template's plugins, and the session runtime
+  (session folder, event routing, traces, sync safety). The core contains no
   method logic.
 - **Modules** are the packaging unit for everything that plugs into the core:
-  blocks, templates, surfaces and STT engines. A module may live in the core
+  plugins, templates, surfaces and STT engines. A module may live in the core
   repository or in its own repository (licence per ADR 0014).
 - **Instance**: configuration and content for one deployment (which
-  template, which blocks configured how, which surfaces, which STT engine and
+  template, which plugins configured how, which surfaces, which STT engine and
   pipeline stages). Instances live in private repositories (ADR 0015).
 
 **Network seams**: every process boundary (STT server, stage, workshop web
 app, External Display) is rebuilt on **FastAPI** when it is touched. Today
 `stage/stage.py` uses `http.server`, and the STT server uses Flask; each
 moves to FastAPI the next time it changes. The InScribe Workshop web app
-(`surfaces/inscribe_workshop/app.py`) is already a FastAPI app. Blocks, templates and the phase engine stay in-process behind the
-block host and never gain a network hop of their own (ADR 0017).
+(`surfaces/inscribe_workshop/app.py`) is already a FastAPI app. Plugins, templates and the phase engine stay in-process behind the
+kernel and never gain a network hop of their own (ADR 0017).
 
 A session is an episode of an instance, not its lifespan: state that spans
 sessions (an InScribe piece across three workshop days, a Kollektivgedächtnis
@@ -64,9 +64,9 @@ graph across two days) belongs to the instance's project, not to the session.
 
 | API | Direction | Who implements | Who calls |
 |---|---|---|---|
-| STT API | audio → transcript events | STT module | block host |
-| Agent API | prompt → reply events | adapters (Hermes API server first) | blocks |
-| Surface API | view intents out, user actions in | surfaces | block host, phase engine |
+| STT API | audio → transcript events | STT module | kernel |
+| Agent API | prompt → reply events | adapters (Hermes API server first) | plugins |
+| Surface API | view intents out, user actions in | surfaces | kernel, phase engine |
 | Module API | load, version, describe | modules | core loader |
 | Instance API | read configuration and content | core | everything |
 
@@ -129,18 +129,18 @@ class AgentPort(Protocol):
 
 Rules on top of the transport:
 
-- The agent **returns** content; a block writes it. No agent edits a session
+- The agent **returns** content; a plugin writes it. No agent edits a session
   file itself (the meeting's main turn does today — see gap analysis §4).
 - The core adapter checks the returned text for failure markers
   (`API call failed`, `HTTP 4`) in addition to the structured `failed` event;
   a run that fails this check counts as failed.
 - Module tools reach the agent as an MCP stdio server per session, generated
-  from the block tool specs (ADR 0018).
+  from the plugin tool specs (ADR 0018).
 
 ### 2.3 Surface API (ADR 0006, ADR 0007)
 
-Blocks and the phase engine emit **view intents**; surfaces render them and
-send **user actions** back. A surface never calls a block, a block never
+Plugins and the phase engine emit **view intents**; surfaces render them and
+send **user actions** back. A surface never calls a plugin, a plugin never
 writes a surface's file.
 
 ```python
@@ -174,12 +174,12 @@ class Surface(Protocol):
 ```
 
 - An intent kind a surface cannot render is dropped for that surface and
-  logged; it never fails the block.
+  logged; it never fails the plugin.
 - "Talk on" is a user action too: a voice command is a `UserAction` with
   `kind="voice"`, so everything reachable by tap is also reachable by speech.
 - The stage keeps its single-writer rule: the session host is the only
   writer of `buehne.json`; the stage surface renders from it.
-- **Coupling rule (ADR 0007):** blocks reach surfaces only through the
+- **Coupling rule (ADR 0007):** plugins reach surfaces only through the
   Surface API; a template *may* ship a surface extension that renders
   exactly one intent kind, lives in the template, and plugs into an
   extension point the generic surface declares. First cases: the workbench
@@ -209,7 +209,7 @@ at start, never at first use.
 ### 2.5 Instance API (ADR 0001)
 
 Today's `shared/instance.py` (`InstanceConfig`, `instance.toml`) reads only
-`[template]`, `[blocks.<id>]` and `[modules] enabled`. The `[stt]`,
+`[template]`, `[plugins.<id>]` and `[modules] enabled`. The `[stt]`,
 `[surfaces]` and `[modules] search` tables below are the target, not today's
 code; the file grows additively:
 
@@ -220,11 +220,11 @@ code; the file grows additively:
              transport = "sse"                 # or "inprocess"
              stages = ["thought-end", "speaker-labels", "correction"]
 [surfaces]   stage = true  external_display = false
-[blocks.timer]   default_minutes = 60          # per-block overrides of the template
+[plugins.timer]  default_minutes = 60          # per-plugin overrides of the template
 [modules]    search = ["modules", "../inscribe"]
 ```
 
-`InstanceConfig.block_config(id) -> Mapping` and
+`InstanceConfig.plugin_config(id) -> Mapping` and
 `InstanceConfig.module_config(name) -> Mapping` read the tables above.
 
 ## 3. STT module internals (ADR 0028, ADR 0004)
@@ -243,7 +243,7 @@ audio source ─► audio stage ─► engine ─► transcript pipeline ─► 
   stages: thought end (audio smart-turn or text-based), speaker labels
   (diarization label → name; enrollment), correction.
 - **Correction is display-only.** Its output goes to a display sink (its own
-  file, a surface intent) and **never** back into the event stream that blocks
+  file, a surface intent) and **never** back into the event stream that plugins
   and the agent consume. This is a prompt-injection boundary: a corrected text
   is model output and must not become model input. The type system enforces
   it — the correction stage returns a separate result type, not
@@ -271,7 +271,7 @@ class DisplayStage(Protocol):            # correction
 
 ## 4. Phase engine (ADR 0009)
 
-The core runs a template's phases. A phase says which blocks run, with which
+The core runs a template's phases. A phase says which plugins run, with which
 prompts and rules, on which surfaces.
 
 ```python
@@ -297,65 +297,65 @@ class PhaseEngine(Protocol):
   automatic switch without that history.
 - The engine may advance on its own (a rule fires); not advancing needs a
   reason, not advancing.
-- Phase changes are core events every block receives.
+- Phase changes are core events every plugin receives.
 
-## 5. Building blocks (ADR 0008)
+## 5. Plugins (ADR 0008)
 
-Everything that does work is a block. A block has a **small fixed external
+Everything that does work is a plugin. A plugin has a **small fixed external
 API**; its internals stay as they were written for their first user and are
 not generalised ahead of a second one.
 
 ```python
 @dataclass
-class BlockContext:
+class PluginContext:
     instance: InstanceConfig
     session_dir: Path
-    state: StateStore                 # block-private, atomic write, update under lock
+    state: StateStore                 # plugin-private, atomic write, update under lock
     agent: AgentPort | None
     llm: "LlmClient | None"
     language: str                     # the session's output language
-    clock: Callable[[], float]        # injected, so blocks are testable
+    clock: Callable[[], float]        # injected, so plugins are testable
     emit: Callable[[ViewIntent], None]
-    artefact: Callable[[str, str], None]   # (name, text) -> written by the host
+    artefact: Callable[[str, str], None]   # (name, text) -> written by the kernel
 
 @dataclass(frozen=True)
 class CoreEvent:
     kind: str     # "utterance" | "segment" | "phase" | "action" | "tick" | "block_output"
-                  # (today `shared/blocks.py` also has "agent_reply", "block", "cue", "partial")
+                  # (today `shared/kernel.py` also has "agent_reply", "block", "cue", "partial")
     payload: Mapping[str, object]
 
-class Block(Protocol):
+class Plugin(Protocol):
     id: str
     api_version: int
-    def start(self, ctx: BlockContext, config: Mapping[str, object]) -> None: ...
-    def on_event(self, ev: CoreEvent) -> Sequence[CoreEvent]: ...   # may fan out to other blocks
+    def start(self, ctx: PluginContext, config: Mapping[str, object]) -> None: ...
+    def on_event(self, ev: CoreEvent) -> Sequence[CoreEvent]: ...   # may fan out to other plugins
     def stop(self) -> None: ...
 ```
 
-- Blocks talk to each other only through `CoreEvent`s the host routes
+- Plugins talk to each other only through `CoreEvent`s the kernel routes
   (`block_output`), never by import.
-- A block writes only through `ctx.artefact` and `ctx.state`; the host owns
+- A plugin writes only through `ctx.artefact` and `ctx.state`; the kernel owns
   the session folder (single writer per file).
-- Inventory of blocks and their sources: [blocks-inventory.md](blocks-inventory.md).
+- Inventory of plugins and their sources: [plugin inventory](blocks-inventory.md).
 
-**Block tools.** A started block may return a list of `ToolSpec`s from an
-optional `tools()` method; `fn` is bound to the started instance. The block
-host collects them once, after `start()`, rejecting bad or duplicate tool
-names right there rather than at call time. From then on the host lists
+**Plugin tools.** A started plugin may return a list of `ToolSpec`s from an
+optional `tools()` method; `fn` is bound to the started instance. The plugin
+kernel collects them once, after `start()`, rejecting bad or duplicate tool
+names right there rather than at call time. From then on the kernel lists
 them, checks a call's arguments against the tool's JSON schema, calls the
 bound function, and keeps a short log of calls (with the result, for
 read-only tools). A successful call on a non-read-only tool also dispatches
-a `block_output` event, so other blocks see the write the same way they see
-any other block's output. A tool that raises never propagates: the host
+a `block_output` event, so other plugins see the write the same way they see
+any other plugin's output. A tool that raises never propagates: the kernel
 logs it and returns an `{"ok": false, "error": "tool_failed: <Type>"}`
 envelope instead. The MCP bridge the agent talks to exposes exactly this
-list — nothing a block didn't declare.
+list — nothing a plugin didn't declare.
 
 ## 6. Templates (ADR 0009)
 
-A method is a template: blocks + phases + rules, no code of its own.
+A method is a template: plugins + phases + rules, no code of its own.
 Anything unique to a method (the InScribe piece model, dramaturgy checks) is
-a block.
+a plugin.
 
 ```toml
 # templates/reflect/template.toml
@@ -385,7 +385,7 @@ surfaces = ["stage"]
 **Rules every template carries:**
 
 - `grounding` — the agent states facts about the system, the material and
-  the saved state only from block or tool results, never from its own
+  the saved state only from plugin or tool results, never from its own
   memory of the conversation.
 - `add-dont-restructure` — while the room reads along, a new insight adds a
   line; it never reorders what is shown.
@@ -406,7 +406,7 @@ Telegram is not a target surface (ADR 0013).
 
 | Instance | Template | Surfaces | Notes |
 |---|---|---|---|
-| a meeting | Reflect (ADR 0010): 16 blocks, one phase | stage (+ External Display optional) | STT over SSE from a recording machine |
+| a meeting | Reflect (ADR 0010): 16 plugins, one phase | stage (+ External Display optional) | STT over SSE from a recording machine |
 | a one-day workshop | InScribe, one-day format (ADR 0011) | InScribe Workshop, External Display (wall, floor) | STT in-process per table |
 | a production (InScribe long format) | InScribe, long format (ADR 0011) | InScribe Production | 6–7 phases over several days |
 | Kollektivgedächtnis | Kollektivgedächtnis: interview round → capture terms → merge terms → graph → condense to sentence + image generation | External Display (wall graph, dream screen), operator view | STT over SSE; lives in its own repository |
@@ -425,7 +425,7 @@ Telegram is not a target surface (ADR 0013).
 
 ## 10. ADRs behind this document
 
-Status lives in each ADR; at the time of writing 0001–0002, 0004–0018 and 0028 are accepted. ADR 0010's title still says 12 blocks (an accepted ADR is not rewritten); the template has 16.
+Status lives in each ADR; at the time of writing 0001–0002, 0004–0018 and 0028 are accepted. ADR 0010's title still says 12 plugins (an accepted ADR is not rewritten); the template has 16.
 
 | ADR | Title | Sections |
 |---|---|---|
@@ -435,15 +435,15 @@ Status lives in each ADR; at the time of writing 0001–0002, 0004–0018 and 00
 | [0004](../adr/0004-transcript-pipeline-inside-stt-module.md) | Transcript processing inside the STT module | §3 |
 | [0005](../adr/0005-agent-api-hermes-api-server.md) | Agent API via the Hermes API server, no in-process import | §2.2 |
 | [0006](../adr/0006-surface-api-view-intents-user-actions.md) | Surface API: view intents out, user actions in | §2.3, §7 |
-| [0007](../adr/0007-coupling-rule-blocks-surfaces.md) | Coupling rule between blocks and surfaces (accepted) | §2.3 |
-| [0008](../adr/0008-everything-that-works-is-a-block.md) | Building blocks with a small fixed API | §5 |
+| [0007](../adr/0007-coupling-rule-blocks-surfaces.md) | Coupling rule between plugins and surfaces (accepted) | §2.3 |
+| [0008](../adr/0008-everything-that-works-is-a-block.md) | Plugins with a small fixed API | §5 |
 | [0009](../adr/0009-methods-are-templates.md) | Methods are templates; the core runs phases | §4, §6 |
-| [0010](../adr/0010-reflect-first-template.md) | Reflect: name and first template, 12 blocks | §6, §8 |
+| [0010](../adr/0010-reflect-first-template.md) | Reflect: name and first template, 12 plugins | §6, §8 |
 | [0011](../adr/0011-inscribe-one-template-two-formats.md) | InScribe: one template, long and one-day format | §8 |
 | [0012](../adr/0012-external-display-surface.md) | External Display as its own surface | §7 |
 | [0013](../adr/0013-telegram-parked.md) | Telegram parked | §7 |
 | [0014](../adr/0014-licence-agpl-cla-dco-modules-own-licence.md) | Licence: AGPL core, CLA and DCO; modules may carry their own licence | §1 |
 | [0015](../adr/0015-public-repo-fresh-export-private-instances.md) | Public repository from a fresh export, private instance repositories | §1 |
 | [0016](../adr/0016-public-repo-issues-and-prs.md) | Work in the public repository through issues and pull requests | — |
-| [0017](../adr/0017-network-seams-fastapi-blocks-in-process.md) | Network seams on FastAPI, blocks stay in-process | §1 |
+| [0017](../adr/0017-network-seams-fastapi-blocks-in-process.md) | Network seams on FastAPI, plugins stay in-process | §1 |
 | [0018](../adr/0018-product-names-interaction-migration-rules.md) | Product names, interaction and migration rules | §1, §2.2, §2.3, §7, §8 |

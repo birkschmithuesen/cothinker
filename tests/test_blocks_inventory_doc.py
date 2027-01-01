@@ -25,10 +25,10 @@ SCRIPT = REPO / "docs" / "architecture" / "inventory_check.py"
 
 def _blocks_table_names():
     text = DOC.read_text(encoding="utf-8")
-    section = text.split("\n## Blocks\n", 1)[1].split("\n## ", 1)[0]
+    section = text.split("\n## Plugins\n", 1)[1].split("\n## ", 1)[0]
     names = []
     for line in section.splitlines():
-        if line.startswith("|") and not line.startswith("| Block") \
+        if line.startswith("|") and not line.startswith("| Plugin") \
                 and not line.startswith("|---"):
             names.append(line.split("|")[1].strip())
     return names
