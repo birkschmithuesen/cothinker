@@ -1,6 +1,6 @@
 # ADR 0038: Kernel wires plugins by declared inputs and outputs
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-20
 
 ## Context
