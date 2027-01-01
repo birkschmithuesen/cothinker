@@ -104,13 +104,15 @@ class AnyioPoolTarget(FakeTarget):
     """Leaves an AnyIO worker thread behind, as a FastAPI TestClient does.
 
     Newer anyio releases keep a finished worker parked in a pool after the event loop
-    ends; older ones let it exit. ``hold`` makes the job block, so the worker stays busy.
+    ends; older ones let it exit. A job in ``hang_in`` (scenario ids) blocks, so its worker
+    stays busy; with ``hold_in_queue_get`` the job is itself a ``Queue.get``.
     """
 
-    def __init__(self, hold=False, hold_in_queue_get=False):
+    def __init__(self, hold=False, hold_in_queue_get=False, hang_in=()):
         super().__init__()
-        self.hold, self.release = hold or hold_in_queue_get, threading.Event()
+        self.hang_in = None if (hold or hold_in_queue_get) else set(hang_in)  # None: every scenario
         self.hold_in_queue_get, self.queues = hold_in_queue_get, []
+        self.release = threading.Event()
 
     def start(self, scen, out):
         import asyncio
@@ -118,25 +120,18 @@ class AnyioPoolTarget(FakeTarget):
         import anyio
         import anyio.to_thread
 
-        async def main():
-            if self.hold:
-                # Workers parked by earlier tests are reused first, and the runner ignores
-                # threads that already existed. Start more concurrent jobs than there are
-                # workers alive, so some of them run on fresh threads.
-                async def job():
-                    blocker = self.release.wait
-                    if self.hold_in_queue_get:
-                        # The job itself is a ``Queue.get``, the same frame shape as an idle worker.
-                        q = queue.Queue()
-                        self.queues.append(q)
-                        blocker = q.get
-                    await anyio.to_thread.run_sync(blocker, abandon_on_cancel=True)
+        hang = self.hang_in is None or scen.id in self.hang_in
 
+        async def main():
+            if hang:
+                blocker = self.release.wait
+                if self.hold_in_queue_get:
+                    # The job itself is a ``Queue.get``, the same frame shape as an idle worker.
+                    q = queue.Queue()
+                    self.queues.append(q)
+                    blocker = q.get
                 with anyio.move_on_after(0.3):
-                    async with anyio.create_task_group() as tg:
-                        parked = sum(t.name == "AnyIO worker thread" for t in threading.enumerate())
-                        for _ in range(parked + 5):
-                            tg.start_soon(job)
+                    await anyio.to_thread.run_sync(blocker, abandon_on_cancel=True)
             else:
                 await anyio.to_thread.run_sync(lambda: None)
 
@@ -169,6 +164,95 @@ def test_anyio_worker_hung_in_its_own_queue_get_is_still_a_leak(tmp_path):
         for q in t.queues:
             q.put(None)
         time.sleep(0.05)
+
+
+def _scen(sid):
+    return scenario.parse({"schema": scenario.SCHEMA, "id": sid, "domain": "workshop", "tables": ["01"],
+                           "surfaces": ["phone"], "steps": [{"id": "a", "do": "checkpoint"}]})
+
+
+def test_hung_job_on_a_reused_anyio_worker_is_still_a_leak(tmp_path):
+    # s1 parks a worker; s2's job reuses it and hangs. The parked worker existed before s2, so a
+    # leak check keyed on "threads that did not exist before" would skip it. (On anyio 4.15 the
+    # miss is intermittent, through ident reuse; the thread-object rule is pinned by the test below.)
+    pytest.importorskip("anyio")
+    t = AnyioPoolTarget(hang_in={"s2"})
+    try:
+        with pytest.raises(runner.ThreadLeak, match="after s2"):
+            runner.run(t, [_scen("s1"), _scen("s2")], DOC, tmp_path / "out", grace_s=0.5)
+    finally:
+        t.release.set()
+        time.sleep(0.05)
+
+
+def test_thread_reusing_the_ident_of_a_finished_one_is_still_a_leak(tmp_path, monkeypatch):
+    # anyio 4.15: a finished worker's ident can be handed to a new thread. Model it by making
+    # the run see a fresh thread object with the same ident as one that existed before.
+    stop = threading.Event()
+    old = threading.Thread(target=stop.wait, daemon=True)
+    old.start()
+    new = threading.Thread(target=stop.wait, daemon=True)
+    new.start()
+    real = threading.enumerate
+    calls = []
+
+    def fake_enumerate():
+        calls.append(1)
+        threads = [t for t in real() if t is not new]
+        if len(calls) > 1:  # after the scenario the "old" ident belongs to the new object
+            new._ident = old.ident
+            threads = [t for t in threads if t is not old] + [new]
+        return threads
+
+    monkeypatch.setattr(runner.threading, "enumerate", fake_enumerate)
+    try:
+        with pytest.raises(runner.ThreadLeak):
+            runner.run(FakeTarget(), [SCEN], DOC, tmp_path / "out", grace_s=0.2)
+    finally:
+        stop.set()
+        time.sleep(0.05)
+
+
+def _run_in_thread(fn, name):
+    started, done = threading.Event(), threading.Event()
+
+    def body():
+        started.set()
+        fn()
+        done.set()
+
+    t = threading.Thread(target=body, name=name, daemon=True)
+    t.start()
+    started.wait(2)
+    time.sleep(0.05)
+    return t, done
+
+
+def test_thread_named_like_a_worker_without_an_anyio_run_frame_is_not_parked():
+    release = threading.Event()
+    t, _ = _run_in_thread(release.wait, "AnyIO worker thread")
+    try:
+        assert runner._is_parked_anyio_worker(t) is False
+    finally:
+        release.set()
+        t.join(2)
+
+
+def test_get_on_a_foreign_queue_directly_below_run_is_not_parked():
+    src = "def run(self, q):\n    q.get()\n"
+    ns = {}
+    exec(compile(src, "/stand-in/anyio/backend.py", "exec"), ns)
+
+    class Stand:
+        queue = queue.Queue()
+
+    foreign = queue.Queue()
+    t, _ = _run_in_thread(lambda: ns["run"](Stand(), foreign), "AnyIO worker thread")
+    try:
+        assert runner._is_parked_anyio_worker(t) is False
+    finally:
+        foreign.put(None)
+        t.join(2)
 
 
 def test_broken_extractor_stops_the_run(tmp_path):

@@ -119,14 +119,16 @@ def run(target, scenarios, doc: dict, out: Path, *, grace_s: float = 3.0) -> int
             fh.write(json.dumps(row, sort_keys=True) + "\n")
             fh.flush()
         for scen in scenarios:
-            before = {t.ident for t in threading.enumerate()}
+            # Thread objects, not idents: a finished thread's ident can be handed to a new one. Parked AnyIO
+            # workers are left out, so a job that later hangs on a reused worker is still seen.
+            before = {t for t in threading.enumerate() if not _is_parked_anyio_worker(t)}
             t0 = time.monotonic()
             all_ok &= run_scenario(target, scen, doc, out_t, write)
             write({"schema": SNAPSHOT_SCHEMA, "kind": "scenario", "target": target.name, "scenario": scen.id,
                    "steps": len(scen.steps), "seconds": round(time.monotonic() - t0, 1)})
             deadline = time.monotonic() + grace_s
             while True:
-                leaked = [t.name for t in threading.enumerate() if t.ident not in before and t.is_alive()
+                leaked = [t.name for t in threading.enumerate() if t not in before and t.is_alive()
                           and not _is_parked_anyio_worker(t)]
                 if not leaked or time.monotonic() > deadline:
                     break
