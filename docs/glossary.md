@@ -63,7 +63,7 @@ reference.
 | lane | A stream of agent turns, such as coach or call. | — | `shared/lane_port.py::LanePort` | — |
 | hook | Wiring of one output to one input in the kernel; the word also means git hooks and callbacks. | — | `shared/blocks.py` | connection |
 | glossary (correction) | The correction stage's list of names. | — | `gateway/correction.py::build_glossary` | name list |
-| plugin (parity) | A directory the parity runner finds original targets in. | — | `tools/parity/plugins.py::plugin_dir` | target directory |
+| plugin (parity) | A directory the parity runner finds original targets in. | — | `tools/parity/targets_dir.py::targets_dir` | target directory |
 | meeting glossary | A future plugin that collects meeting terms; today's code is the capture-terms table. | terms, capture terms, merge terms | `blocks/capture_terms/table.py` | glossary, glossary entry |
 
 ## Plugins (generated)

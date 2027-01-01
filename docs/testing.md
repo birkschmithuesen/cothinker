@@ -80,7 +80,7 @@ The tools never write `docs/parity/accepted.toml`. To accept a difference, a mai
 A private instance repository keeps its own content, its own `level3.toml` profile and its own
 baselines, and runs the same commands against them in its own CI (ADR 0015). Its baselines and
 content stay private. When an instance replaces an older build, that build's behaviour is recorded
-once with the same runner (a plugin target, `--plugin PATH`). The recording is the first baseline
+once with the same runner (a target directory, `--targets PATH`). The recording is the first baseline
 (`diff --against original`), and every test of the older build gets a verdict in a test-port list.
 
 ### The test-port list
