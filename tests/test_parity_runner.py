@@ -1,5 +1,6 @@
 # tests/test_parity_runner.py
 import json
+import queue
 import threading
 import time
 
@@ -106,9 +107,10 @@ class AnyioPoolTarget(FakeTarget):
     ends; older ones let it exit. ``hold`` makes the job block, so the worker stays busy.
     """
 
-    def __init__(self, hold=False):
+    def __init__(self, hold=False, hold_in_queue_get=False):
         super().__init__()
-        self.hold, self.release = hold, threading.Event()
+        self.hold, self.release = hold or hold_in_queue_get, threading.Event()
+        self.hold_in_queue_get, self.queues = hold_in_queue_get, []
 
     def start(self, scen, out):
         import asyncio
@@ -119,14 +121,21 @@ class AnyioPoolTarget(FakeTarget):
         async def main():
             if self.hold:
                 # Workers parked by earlier tests are reused first, and the runner ignores
-                # threads that already existed. Start more concurrent jobs than any earlier
-                # test can have parked, so some of them run on fresh threads.
+                # threads that already existed. Start more concurrent jobs than there are
+                # workers alive, so some of them run on fresh threads.
                 async def job():
-                    await anyio.to_thread.run_sync(self.release.wait, abandon_on_cancel=True)
+                    blocker = self.release.wait
+                    if self.hold_in_queue_get:
+                        # The job itself is a ``Queue.get``, the same frame shape as an idle worker.
+                        q = queue.Queue()
+                        self.queues.append(q)
+                        blocker = q.get
+                    await anyio.to_thread.run_sync(blocker, abandon_on_cancel=True)
 
                 with anyio.move_on_after(0.3):
                     async with anyio.create_task_group() as tg:
-                        for _ in range(40):
+                        parked = sum(t.name == "AnyIO worker thread" for t in threading.enumerate())
+                        for _ in range(parked + 5):
                             tg.start_soon(job)
             else:
                 await anyio.to_thread.run_sync(lambda: None)
@@ -147,6 +156,18 @@ def test_busy_anyio_worker_is_still_a_leak(tmp_path):
             runner.run(t, [SCEN], DOC, tmp_path / "out", grace_s=0.5)
     finally:
         t.release.set()
+        time.sleep(0.05)
+
+
+def test_anyio_worker_hung_in_its_own_queue_get_is_still_a_leak(tmp_path):
+    pytest.importorskip("anyio")
+    t = AnyioPoolTarget(hold_in_queue_get=True)
+    try:
+        with pytest.raises(runner.ThreadLeak):
+            runner.run(t, [SCEN], DOC, tmp_path / "out", grace_s=0.5)
+    finally:
+        for q in t.queues:
+            q.put(None)
         time.sleep(0.05)
 
 

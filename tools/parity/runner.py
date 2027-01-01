@@ -46,9 +46,14 @@ def _is_parked_anyio_worker(thread: threading.Thread) -> bool:
     while frame is not None:
         code = frame.f_code
         if code.co_name == "run" and "anyio" in code.co_filename:
-            # The innermost anyio ``run`` frame must be waiting in ``Queue.get`` right below it.
-            return callee is not None and callee.co_name == "get" and callee.co_filename.endswith("queue.py")
-        callee = code
+            # The innermost anyio ``run`` frame must be waiting in ``Queue.get`` right below it,
+            # and that queue must be the worker's own job queue. A job that is itself a
+            # ``Queue.get`` has the same frame shape but waits on some other queue.
+            if callee is None or callee.f_code.co_name != "get" or not callee.f_code.co_filename.endswith("queue.py"):
+                return False
+            own_queue = getattr(frame.f_locals.get("self"), "queue", None)
+            return own_queue is not None and callee.f_locals.get("self") is own_queue
+        callee = frame
         frame = frame.f_back
     return False
 
