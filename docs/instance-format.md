@@ -98,10 +98,17 @@ enabled = ["example_echo"]
 ## Standard modules need no instance work
 
 A standard module such as `screens` (ADR 0037) is switched on by the
-*template* (`[[blocks]] id = "screens"`), not by the instance: the instance
-neither carries the block nor copies its agent skill. `demo.sh start` copies
-every enabled block's `profile/skills/*` into the call lane's profile
+*template* (`[[plugins]] id = "screens"`), not by the instance: the instance
+neither carries the plugin nor copies its agent skill. `demo.sh start` copies
+every enabled plugin's `profile/skills/*` into the call lane's profile
 (`HERMES_PROFILE_DIR_CALL`, template from `COTHINKER_TEMPLATE`).
+
+## Plugin settings
+
+An instance can give a plugin its own settings in a `[plugins.<id>]` table of
+`instance.toml`; `Instance.plugin_config("<id>")` returns it. The older
+`[blocks.<id>]` table and `block_config` are still read and raise a deprecation
+warning.
 
 ## Loading an instance
 

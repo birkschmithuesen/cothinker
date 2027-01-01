@@ -32,19 +32,19 @@ The word "minutes" in the product means the minutes document of the meeting,
 not a time bucket. If you saw utterances grouped by minute in a view, that is
 how that view presents them, not how the segments are built.
 
-## When do blocks run, and what does each one receive?
+## When do plugins run, and what does each one receive?
 
 **During the session**, not after it. Every utterance is first appended to the
-raw transcript, then handed to the block host (`BlockHost.dispatch` in
-`shared/blocks.py`), which routes the event to every active block. A block
+raw transcript, then handed to the kernel (`Kernel.dispatch` in
+`shared/kernel.py`), which routes the event to every active plugin. A plugin
 that raises is logged and skipped; it never stops the others, and a
-failing block never costs a line of the transcript.
+failing plugin never costs a line of the transcript.
 
-What a block receives is a typed event: for an utterance, its text, speaker,
+What a plugin receives is a typed event: for an utterance, its text, speaker,
 timing and, when measured, the speaker confidence. Segments, tick events,
-other blocks' outputs and actions are separate event kinds. A block answers
+other plugins' outputs and actions are separate event kinds. A plugin answers
 with events of its own, which the host routes on, breadth first and at most
-eight levels deep. Blocks never call each other directly.
+eight levels deep. Plugins never call each other directly.
 
 The agent receives each finished segment as a task. The agent's model
 requests happen per segment, not per utterance. By default one agent turn
@@ -59,17 +59,17 @@ displayed file. A proposal the rules refuse is dropped, not shown. The raw
 transcript stays untouched as the evidence everything else can be checked
 against.
 
-## With several blocks: one result or one per block?
+## With several plugins: one result or one per plugin?
 
-One result per block. Each block writes only through its own context, so
+One result per plugin. Each plugin writes only through its own context, so
 its results (state, artefacts, view intents) stay attributable to it. There is
 no single merged "answer" and no step that averages interpretations.
 
 What the room sees is the **stage state**: the one object that collects what
-blocks and the agent propose. If two proposals compete for the same place,
+plugins and the agent propose. If two proposals compete for the same place,
 the stage rules decide, for example a limit on how many notices or decisions
 are shown, and brakes on topic changes (a surface stands for at least 45
-seconds, and at most one automatic change per 60 seconds). Where a block's
+seconds, and at most one automatic change per 60 seconds). Where a plugin's
 interpretation conflicts with another, the stage has three kinds of notice:
 `value_conflict`, `decision_breach` and `speaker_conflict`. Writing the displayed file has one writer; several threads
 touch the in-memory stage state, which takes a lock for every entry point.
@@ -78,12 +78,12 @@ touch the in-memory stage state, which takes a lock for every entry point.
 
 The circles-with-lines graphic is not tracked in this repository, so this
 page cannot annotate it line by line. What the code guarantees is the rule a
-reader should apply to it: **a line is not a call between two blocks.** Blocks
-do not know each other; they only receive and emit events through the block
-host. The only picture of the architecture in this repository is
+reader should apply to it: **a line is not a call between two plugins.** Plugins
+do not know each other; they only receive and emit events through the
+kernel. The only picture of the architecture in this repository is
 [`docs/architecture/arch-en-v3.png`](architecture/arch-en-v3.png), which
-stacks the layers (foundation, core with its APIs, blocks, templates,
-surfaces); there, stacking shows which layer builds on which, not which blocks
-talk to each other. If a graphic connects only vertically stacked blocks, that
-is a drawing choice, not a limit of the system: any block can react to any
-event the host routes to it.
+stacks the layers (foundation, core with its APIs, plugins, templates,
+surfaces); there, stacking shows which layer builds on which, not which plugins
+talk to each other. If a graphic connects only vertically stacked plugins, that
+is a drawing choice, not a limit of the system: any plugin can react to any
+event the kernel routes to it.

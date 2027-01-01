@@ -138,8 +138,8 @@ rendered or printed.
    event and a view-intent event are checked for in the same snapshot's
    history. The knowledge-hit check is `SKIPPED` without `--wiki-dir`; with
    it, it looks for a notice whose `kind` names knowledge or wiki — a
-   heuristic on the raising block's own naming, not a guarantee every
-   knowledge block uses that exact word.
+   heuristic on the raising plugin's own naming, not a guarantee every
+   knowledge plugin uses that exact word.
 
 8. **Cleanup** — there is no automated cleanup tool for this deployment, and
    the tool says so plainly instead of naming one that does not exist: the
@@ -162,7 +162,7 @@ rendered or printed.
 `demo/acceptance/scenarios.py --catalogue <dir>` runs the scenario catalogue
 in `demo/acceptance/scenarios/` (one YAML file per scenario). Each scenario is
 a short scripted meeting: speakers with placeholder names, a timeline of
-spoken lines, pauses and overlaps, and an `expect` block. Invented speakers
+spoken lines, pauses and overlaps, and an `expect` section. Invented speakers
 and invented sentences only.
 
 | id | request class | regression only | check groups |
@@ -313,8 +313,8 @@ if any check FAILs. Checks:
   says so (`expected <v> (baseline <id>)`). With `--stt-log` given, a flag
   omitted, and no usable baseline entry, the tool exits 2 instead of guessing
   the expected value.
-- `preflight.blocks.registry`: every block of the template loads, and the
-  consumer log since its last start has no "no block registered" line.
+- `preflight.blocks.registry`: every plugin of the template loads, and the
+  consumer log since its last start has no "no plugin registered" line.
 - `preflight.unit.pending`: FAIL when systemd reports a pending daemon reload
   or a unit file or drop-in is newer than the running process, meaning the
   files on disk are not what is running. It needs `--unit`; without one it is
@@ -551,7 +551,7 @@ per voiced minute); the second track was within 3 %.
 and p90, clipped to 0.2 to 3.0 s. The fitted p75 lies within 0.07 s of the
 measured p75, so no piecewise draw is needed. `inject_gaps` is seeded: the
 same input, profile and seed give byte-identical output, and gaps are placed
-only between voiced frames. With `--via call` a scenario with a `gaps:` block gets
+only between voiced frames. With `--via call` a scenario with a `gaps:` section gets
 the row `scenario.<id>.audio` (only for such scenarios) with the evidence
 `gaps: profile=<p> seed=<s> injected=<n>`; speaker k (in sorted name order)
 uses seed+k. The row is SKIPPED when `injected=0` (no room for gaps).

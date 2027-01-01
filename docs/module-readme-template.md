@@ -9,7 +9,7 @@ Module folders are every directory under `plugins/`, `surfaces/`,
 `templates/` and `modules/`, plus `stt/`, `gateway/`, `stage/`, `graph/`,
 `shared/`, `tools/` and `scripts/`.
 
-Copy this block into a new module's `README.md` and fill it in:
+Copy this template into a new module's `README.md` and fill it in:
 
 ```markdown
 # <module name>

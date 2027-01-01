@@ -59,10 +59,10 @@ not fill yet stays empty, exactly as in fixture mode (`"x-status":
 "planned"`).
 
 `queue` and `voice` answer different questions and must not be read as
-interchangeable: `queue` (the `speaker-queue` block) is who holds the
+interchangeable: `queue` (the `speaker-queue` plugin) is who holds the
 floor by TAPPING to join the queue -- it stays empty all meeting in an
 online session where nobody uses that UI -- while `voice` (the
-`voice-attribution` block) is who is actually talking right now, derived
+`voice-attribution` plugin) is who is actually talking right now, derived
 from the audio track / STT speaker label, independent of anyone using the
 queue at all. A room display meant to answer "who is speaking" should read
 `voice.speaking`, not `queue.speaking`.
@@ -97,7 +97,7 @@ shape today.
 
 ### `tasks`
 
-The tasks the meeting named, from the `decisions-tasks-questions` block
+The tasks the meeting named, from the `decisions-tasks-questions` plugin
 (issue #129). Each task is `{text, person, due}`; `person` and `due` are
 filled when the meeting named them and empty strings otherwise -- never
 guessed. The snapshot's `tasks` list and the `tasks` view intent carry the
@@ -127,7 +127,7 @@ event; it renders what the schema says, or drops what it does not render
 `POST /actions` is the one write path every surface shares (issue #183):
 the stage's own `/action` and this endpoint both end up appending to the
 same session's action spool (`shared/actions_spool.py`), the file
-`gateway/actions_reader.py` reads into the block host.
+`gateway/actions_reader.py` reads into the kernel.
 
 In **fixture mode** the request is accepted but nothing is written:
 `202 {"received": "<kind>", "mode": "fixture"}`.
@@ -206,7 +206,7 @@ The wake word ("Hey Robo"), a tap, or the end phrase ("Robo, Ende") opens and cl
 ADR 0024): every sentence spoken while it is open belongs to the order, pauses included, until it closes by the
 end phrase, a tap, a silence timeout, or its own maximum duration.
 
-`StageStateSnapshot.listen` (`None` when the `call-window` block is absent from the session,
+`StageStateSnapshot.listen` (`None` when the `call-window` plugin is absent from the session,
 key-absent-means-hidden, same as `queue`/`voice`) and the `listen:room` view intent (kind `listen`) both carry the
 same `ListenSnapshot` shape:
 
@@ -277,7 +277,7 @@ audio handed over before the pause has gone through, so no paid stream stays
 open. `resume()` opens a new stream on the same session; nothing in the stack
 restarts. The session `state` reads `paused` in between.
 
-The `status:line` view intent carries the same state. The status-line block
+The `status:line` view intent carries the same state. The status-line plugin
 reads a sticky `paused` component from the tick (`true` while paused, `false`
 after resume); `paused` outranks every other state:
 
