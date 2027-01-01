@@ -99,6 +99,57 @@ def test_leaked_thread_fails_the_run(tmp_path):
         time.sleep(0.05)
 
 
+class AnyioPoolTarget(FakeTarget):
+    """Leaves an AnyIO worker thread behind, as a FastAPI TestClient does.
+
+    Newer anyio releases keep a finished worker parked in a pool after the event loop
+    ends; older ones let it exit. ``hold`` makes the job block, so the worker stays busy.
+    """
+
+    def __init__(self, hold=False):
+        super().__init__()
+        self.hold, self.release = hold, threading.Event()
+
+    def start(self, scen, out):
+        import asyncio
+
+        import anyio
+        import anyio.to_thread
+
+        async def main():
+            if self.hold:
+                # Workers parked by earlier tests are reused first, and the runner ignores
+                # threads that already existed. Start more concurrent jobs than any earlier
+                # test can have parked, so some of them run on fresh threads.
+                async def job():
+                    await anyio.to_thread.run_sync(self.release.wait, abandon_on_cancel=True)
+
+                with anyio.move_on_after(0.3):
+                    async with anyio.create_task_group() as tg:
+                        for _ in range(40):
+                            tg.start_soon(job)
+            else:
+                await anyio.to_thread.run_sync(lambda: None)
+
+        asyncio.run(main())
+
+
+def test_idle_anyio_pool_worker_is_not_a_leak(tmp_path):
+    pytest.importorskip("anyio")
+    assert runner.run(AnyioPoolTarget(), [SCEN], DOC, tmp_path / "out", grace_s=0.5) == 1
+
+
+def test_busy_anyio_worker_is_still_a_leak(tmp_path):
+    pytest.importorskip("anyio")
+    t = AnyioPoolTarget(hold=True)
+    try:
+        with pytest.raises(runner.ThreadLeak):
+            runner.run(t, [SCEN], DOC, tmp_path / "out", grace_s=0.5)
+    finally:
+        t.release.set()
+        time.sleep(0.05)
+
+
 def test_broken_extractor_stops_the_run(tmp_path):
     with pytest.raises(runner.ExtractorBroken) as e:
         runner.run(FakeTarget(facts={"phone.panel": "zzz"}), [SCEN], DOC, tmp_path / "out")
