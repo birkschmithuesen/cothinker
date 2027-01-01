@@ -21,7 +21,7 @@ import pytest
 
 from plugins.contrast_pairs import SORT_PHASE
 from shared.instance import InstanceError
-from shared.block_registry import load_block
+from shared.plugin_registry import load_plugin
 from shared.modules import CoreEvent
 from shared.speechmatics import SttEvent
 from shared.stt import SttConfig
@@ -335,7 +335,7 @@ def _probe_room(tmp_path: Path, fail: bool = False):
 
     def load(block_id: str):
         if block_id != "capture-bullets":
-            return load_block(block_id)
+            return load_plugin(block_id)
         nn = "01" if "01" not in probes else "02"
         probes[nn] = _Probe(tmp_path / "tables" / nn / "raw.jsonl", fail and nn == "01")
         return probes[nn]
@@ -395,7 +395,7 @@ def test_capture_bullets_block_output_reaches_the_phone(tmp_path):
     golden = _golden("phase_walk")
 
     def load(block_id: str):
-        return _BulletProbe() if block_id == "capture-bullets" else load_block(block_id)
+        return _BulletProbe() if block_id == "capture-bullets" else load_plugin(block_id)
 
     room, _ = _room(tmp_path, golden, load=load)
     for to in ("0b", "1", "1b", "2", "3"):

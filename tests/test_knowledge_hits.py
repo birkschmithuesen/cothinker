@@ -70,7 +70,7 @@ def test_no_vault_yields_none(tmp_path):
 # -------------------------------------------- COTHINKER_WIKI_DIR separation
 
 
-def make_block(tmp_path, project_dir):
+def make_plugin(tmp_path, project_dir):
     emitted = []
     session = tmp_path / "session"
     session.mkdir(exist_ok=True)
@@ -98,7 +98,7 @@ def test_wiki_dir_env_set_reads_from_it_not_the_project_folder(tmp_path, monkeyp
     wiki_dir = make_wiki(tmp_path)
     monkeypatch.setenv("COTHINKER_WIKI_DIR", str(wiki_dir))
 
-    block, _, emitted = make_block(tmp_path, project_dir)
+    block, _, emitted = make_plugin(tmp_path, project_dir)
     block.on_event(topic("t1", "Session only budget heating plan"))
 
     assert len(emitted) == 1
@@ -114,7 +114,7 @@ def test_wiki_dir_env_unset_keeps_using_the_project_folder(tmp_path, monkeypatch
     project_dir.mkdir()
     (project_dir / "klimaplan.md").write_text("# Klimaplan\n", encoding="utf-8")
 
-    block, _, emitted = make_block(tmp_path, project_dir)
+    block, _, emitted = make_plugin(tmp_path, project_dir)
     block.on_event(topic("t1", "Klimaplan"))
 
     assert len(emitted) == 1

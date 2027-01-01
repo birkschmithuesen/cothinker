@@ -166,5 +166,5 @@ def _result_event(res: EntryResult) -> CoreEvent:
         "attempted": res.attempted})
 
 
-def make_block() -> MinutesDocumentBlock:
+def make_plugin() -> MinutesDocumentBlock:
     return MinutesDocumentBlock()

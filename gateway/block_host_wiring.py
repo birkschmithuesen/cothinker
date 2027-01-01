@@ -30,7 +30,7 @@ from typing import Callable, Mapping, Optional
 from plugins.mirroring_coach.coach import resolve_config
 from gateway.infomaniak_chat import ChatError, Client as InfomaniakClient, api_key
 from gateway.sync_safe import atomic_write_text
-from shared.block_registry import load_block
+from shared.plugin_registry import load_plugin
 from shared.kernel import Plugin
 from shared.session_runtime import RuntimeConfig, SessionRuntime
 from shared.surface import ViewIntent
@@ -148,7 +148,7 @@ def build_session_blocks(
     llm_for: Optional[Callable[[str], object]] = None,
     clock: Callable[[], float] = time.time,
     template_path: Path = REFLECT_TEMPLATE,
-    load: Callable[[str], Plugin] = load_block,
+    load: Callable[[str], Plugin] = load_plugin,
     block_configs: Optional[Mapping[str, Mapping[str, object]]] = None,
 ) -> SessionRuntime:
     session_dir = Path(session_dir)

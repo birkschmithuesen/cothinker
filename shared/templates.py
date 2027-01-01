@@ -25,7 +25,7 @@ class TemplateError(Exception):
 
 
 @dataclass(frozen=True)
-class BlockRef:
+class PluginRef:
     id: str
     config: Mapping[str, object] = field(default_factory=dict)
 
@@ -101,7 +101,7 @@ def load_template(path: Path, format: str | None = None) -> Template:
         if not _entry_in_format(path, "block", b["id"], b_format, format_ids, format):
             continue
         cfg = {k: v for k, v in b.items() if k not in ("id", "format")}
-        blocks.append(BlockRef(b["id"], cfg))
+        blocks.append(PluginRef(b["id"], cfg))
     ids = [b.id for b in blocks]
     if len(ids) != len(set(ids)):
         raise TemplateError(f"{path}: duplicate block ids")
@@ -152,4 +152,7 @@ def __getattr__(name: str):
     if name == "merged_block_config":
         renamed("shared.templates.merged_block_config", "shared.templates.merged_plugin_config")
         return merged_plugin_config
+    if name == "BlockRef":
+        renamed("shared.templates.BlockRef", "shared.templates.PluginRef")
+        return PluginRef
     raise AttributeError(f"module 'shared.templates' has no attribute {name!r}")

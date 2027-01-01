@@ -113,5 +113,5 @@ class SpeakingShareBlock:
         ))
 
 
-def make_block() -> SpeakingShareBlock:
+def make_plugin() -> SpeakingShareBlock:
     return SpeakingShareBlock()

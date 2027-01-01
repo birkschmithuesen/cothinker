@@ -62,5 +62,5 @@ class PieceModelBlock:
                 *(t for t in cards.make_tools(store, None) if t.name == "confirm_scene_card")]
 
 
-def make_block() -> PieceModelBlock:
+def make_plugin() -> PieceModelBlock:
     return PieceModelBlock()

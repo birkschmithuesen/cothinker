@@ -150,5 +150,5 @@ class StatusLineBlock:
         pass
 
 
-def make_block() -> StatusLineBlock:
+def make_plugin() -> StatusLineBlock:
     return StatusLineBlock()

@@ -50,7 +50,7 @@ from shared.surface import ViewIntent
 
 from . import cues, needs, pdf, script, transcripts
 
-__all__ = ["ExportBlock", "make_block"]
+__all__ = ["ExportBlock", "make_plugin"]
 
 BLOCK_ID = "export"
 PIECE_FILE = "piece_cache.json"
@@ -272,5 +272,5 @@ class ExportBlock:
         ]
 
 
-def make_block() -> ExportBlock:
+def make_plugin() -> ExportBlock:
     return ExportBlock()

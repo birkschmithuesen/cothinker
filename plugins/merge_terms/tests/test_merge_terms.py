@@ -26,7 +26,7 @@ def make_fake_embed(vectors_by_form):
     return embed
 
 
-def make_block(tmp_path, embed=None, traces=None):
+def make_plugin(tmp_path, embed=None, traces=None):
     traces = [] if traces is None else traces
     block = MergeTermsBlock(embed_client_factory=lambda llm: embed)
     ctx = PluginContext(
@@ -50,14 +50,14 @@ def test_merge_matches_golden(tmp_path):
     fixture = json.loads((GOLDEN / "case1.input.json").read_text(encoding="utf-8"))
     expected = json.loads((GOLDEN / "case1.expected.json").read_text(encoding="utf-8"))
     embed = make_fake_embed(fixture["embeddings"])
-    block, _traces = make_block(tmp_path, embed=embed)
+    block, _traces = make_plugin(tmp_path, embed=embed)
     merged = dispatch_terms(block, fixture["terms"])
     assert merged == expected["merged_terms"]
 
 
 def test_no_merge_below_threshold(tmp_path):
     embed = make_fake_embed({"alpha": [1.0, 0.0], "zeta": [0.0, 1.0]})
-    block, _traces = make_block(tmp_path, embed=embed)
+    block, _traces = make_plugin(tmp_path, embed=embed)
     merged = dispatch_terms(block, [
         {"form": "alpha", "mentions": 1},
         {"form": "zeta", "mentions": 1},
@@ -68,7 +68,7 @@ def test_no_merge_below_threshold(tmp_path):
 
 
 def test_missing_embedding_client_skips_with_log(tmp_path):
-    block, traces = make_block(tmp_path, embed=None)
+    block, traces = make_plugin(tmp_path, embed=None)
     merged = dispatch_terms(block, [
         {"form": "widget", "mentions": 1},
         {"form": "widgets", "mentions": 2},

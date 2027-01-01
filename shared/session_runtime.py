@@ -34,12 +34,12 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Callable, Mapping, Optional, Sequence
 
-from shared.block_registry import load_block
+from shared.plugin_registry import load_plugin
 from shared.kernel import Plugin, PluginContext, PluginError, Kernel
 from shared.modules import CoreEvent, StateStore, ToolSpec
 from shared.phases import PhaseEngine
 from shared.surface import IntentBoard, Surface, UserAction, ViewIntent
-from shared.templates import BlockRef, Template, merged_plugin_config
+from shared.templates import PluginRef, Template, merged_plugin_config
 
 ARTEFACT_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$")
 PHASE_BAR = "phase:bar"
@@ -69,8 +69,8 @@ class RuntimeConfig:
 
 class SessionRuntime:
     def __init__(self, cfg: RuntimeConfig, surfaces: Sequence[Surface] = (),
-                 load: Callable[[str], Plugin] = load_block,
-                 select: Optional[Callable[[BlockRef], bool]] = None) -> None:
+                 load: Callable[[str], Plugin] = load_plugin,
+                 select: Optional[Callable[[PluginRef], bool]] = None) -> None:
         self.cfg = cfg
         self.log = cfg.log
         self._lock = threading.RLock()

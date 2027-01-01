@@ -30,7 +30,7 @@ def load_golden(case: str) -> tuple[dict, dict, bytes]:
     return request, expected, png
 
 
-def make_block(tmp_path: Path, config: dict, render):
+def make_plugin(tmp_path: Path, config: dict, render):
     block = ImageGenerationBlock(render=render)
     artefacts: dict[str, bytes] = {}
     ctx = PluginContext(
@@ -55,7 +55,7 @@ def test_request_produces_artefact_matches_golden(tmp_path):
         assert model == "test-model"
         return png
 
-    block, artefacts = make_block(
+    block, artefacts = make_plugin(
         tmp_path, {"provider": "test-provider", "model": "test-model"}, render)
     out = dispatch_request(block, request)
 
@@ -71,7 +71,7 @@ def test_unconfigured_provider_reports_not_configured(tmp_path):
     def render(provider, model, prompt, width, height):
         raise AssertionError("no backend call without a configured provider")
 
-    block, artefacts = make_block(tmp_path, {}, render)
+    block, artefacts = make_plugin(tmp_path, {}, render)
     out = dispatch_request(block, request)
 
     assert len(out) == 1
@@ -85,7 +85,7 @@ def test_backend_error_is_reported_not_raised(tmp_path):
     def render(provider, model, prompt, width, height):
         raise RuntimeError("backend refused the request")
 
-    block, artefacts = make_block(
+    block, artefacts = make_plugin(
         tmp_path, {"provider": "test-provider", "model": "test-model"}, render)
     out = dispatch_request(block, request)
 

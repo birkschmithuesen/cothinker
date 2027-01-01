@@ -273,5 +273,5 @@ class IntroRoundBlock:
                                   audience="operator", payload=payload))
 
 
-def make_block() -> IntroRoundBlock:
+def make_plugin() -> IntroRoundBlock:
     return IntroRoundBlock()

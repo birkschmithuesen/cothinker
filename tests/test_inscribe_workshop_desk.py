@@ -16,10 +16,10 @@ import pytest
 from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
-from shared.block_registry import load_block
+from shared.plugin_registry import load_plugin
 from shared.kernel import PLUGIN_API_VERSION
 from shared.instance import InstanceError
-from shared.templates import BlockRef, load_template
+from shared.templates import PluginRef, load_template
 from surfaces.inscribe_workshop import links
 from surfaces.inscribe_workshop.app import create_app
 from surfaces.inscribe_workshop.desk import Desk
@@ -59,13 +59,13 @@ def _with_block(template, block_id: str, phase_ids: tuple):
     return dataclasses.replace(
         template,
         blocks=template.blocks if declared
-        else template.blocks + (BlockRef(block_id, {"runs_in": "table"}),),
+        else template.blocks + (PluginRef(block_id, {"runs_in": "table"}),),
         phases=tuple(dataclasses.replace(p, blocks=p.blocks + (block_id,))
                      if p.id in phase_ids and block_id not in p.blocks else p
                      for p in template.phases))
 
 
-def _room(tmp_path: Path, template=None, load=load_block) -> tuple[Room, Desk]:
+def _room(tmp_path: Path, template=None, load=load_plugin) -> tuple[Room, Desk]:
     room = Room(template=template or load_template(TEMPLATE, "workshop"), run_dir=tmp_path,
                 tables=("01", "02"), secret=SECRET, clock=lambda: CLOCK_S,
                 log=lambda line: None, load=load)
@@ -77,7 +77,7 @@ def _room_with(tmp_path: Path, block_id: str, phase_ids: tuple):
     log: list = []
     template = _with_block(load_template(TEMPLATE, "workshop"), block_id, phase_ids)
     room, desk = _room(tmp_path, template,
-                       lambda bid: RecordingBlock(bid, log) if bid == block_id else load_block(bid))
+                       lambda bid: RecordingBlock(bid, log) if bid == block_id else load_plugin(bid))
     return room, desk, log
 
 

@@ -18,7 +18,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from plugins.intro_round import make_block
+from plugins.intro_round import make_plugin
 from plugins.intro_round.intro import IntroRound
 from plugins.intro_round.mic_check import TICK_FAIL, TICK_OK
 from plugins.intro_round.roles import points_payload, role_finding_card_payload, role_for_seat
@@ -73,7 +73,7 @@ def _ctx(tmp_path, emitted, clock, agent=None):
 def _new_block(tmp_path, config, agent=None, clock=None):
     emitted: list = []
     clock = clock or FakeClock()
-    block = make_block()
+    block = make_plugin()
     block.start(_ctx(tmp_path, emitted, clock, agent=agent), config)
     return block, emitted, clock
 

@@ -179,5 +179,5 @@ class QuoteStationBlock:
             self._ctx.trace(event, fields)
 
 
-def make_block() -> QuoteStationBlock:
+def make_plugin() -> QuoteStationBlock:
     return QuoteStationBlock()

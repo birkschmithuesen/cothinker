@@ -134,5 +134,5 @@ class KnowledgeLinkBlock:
             taken=self.taken, report=report)
 
 
-def make_block() -> KnowledgeLinkBlock:
+def make_plugin() -> KnowledgeLinkBlock:
     return KnowledgeLinkBlock()

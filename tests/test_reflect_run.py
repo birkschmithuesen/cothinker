@@ -47,7 +47,7 @@ import plugins.decisions_tasks_questions, plugins.graph, plugins.knowledge_link 
 import plugins.live_transcript, plugins.meeting_chat, plugins.minutes_document  # noqa: E401
 import plugins.mirroring_coach, plugins.speaker_queue, plugins.speaking_share  # noqa: E401
 import plugins.status_line, plugins.timer, plugins.topics, plugins.voice_attribution  # noqa: E401
-from shared.block_registry import load_from
+from shared.plugin_registry import load_from
 from shared.templates import load_template
 from surfaces.contract.models import StageStateSnapshot
 
@@ -58,22 +58,22 @@ FIXTURE_PATH = Path(__file__).resolve().parent / "fixtures" / "reflect_meeting.j
 # All sixteen Reflect blocks, pinned to each package's own make_block()
 # rather than to the host's default `load` (see the module docstring above).
 FULL_REGISTRY = {
-    "capture-bullets": plugins.capture_bullets.make_block,
-    "topics": plugins.topics.make_block,
-    "decisions-tasks-questions": plugins.decisions_tasks_questions.make_block,
-    "condense": plugins.condense.make_block,
-    "minutes-document": plugins.minutes_document.make_block,
-    "mirroring-coach": plugins.mirroring_coach.make_block,
-    "knowledge-link": plugins.knowledge_link.make_block,
-    "timer": plugins.timer.make_block,
-    "speaker-queue": plugins.speaker_queue.make_block,
-    "speaking-share": plugins.speaking_share.make_block,
-    "status-line": plugins.status_line.make_block,
-    "graph": plugins.graph.make_block,
-    "voice-attribution": plugins.voice_attribution.make_block,
-    "call-window": plugins.call_window.make_block,
-    "live-transcript": plugins.live_transcript.make_block,
-    "meeting-chat": plugins.meeting_chat.make_block,
+    "capture-bullets": plugins.capture_bullets.make_plugin,
+    "topics": plugins.topics.make_plugin,
+    "decisions-tasks-questions": plugins.decisions_tasks_questions.make_plugin,
+    "condense": plugins.condense.make_plugin,
+    "minutes-document": plugins.minutes_document.make_plugin,
+    "mirroring-coach": plugins.mirroring_coach.make_plugin,
+    "knowledge-link": plugins.knowledge_link.make_plugin,
+    "timer": plugins.timer.make_plugin,
+    "speaker-queue": plugins.speaker_queue.make_plugin,
+    "speaking-share": plugins.speaking_share.make_plugin,
+    "status-line": plugins.status_line.make_plugin,
+    "graph": plugins.graph.make_plugin,
+    "voice-attribution": plugins.voice_attribution.make_plugin,
+    "call-window": plugins.call_window.make_plugin,
+    "live-transcript": plugins.live_transcript.make_plugin,
+    "meeting-chat": plugins.meeting_chat.make_plugin,
 }
 
 # Invented meeting, invented association (AGENTS.md rule 7: only example

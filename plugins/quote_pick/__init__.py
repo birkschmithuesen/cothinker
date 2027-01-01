@@ -107,5 +107,5 @@ class QuotePickBlock:
         return rank(valid)
 
 
-def make_block() -> QuotePickBlock:
+def make_plugin() -> QuotePickBlock:
     return QuotePickBlock()

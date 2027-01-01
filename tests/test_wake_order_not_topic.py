@@ -29,7 +29,7 @@ from gateway import block_host_wiring as bhw
 from gateway import consumer
 from gateway import stage_state as ss
 from gateway.stage_surface import StageSurface
-from shared.block_registry import load_from
+from shared.plugin_registry import load_from
 from shared.events import EventLog
 
 WALL = datetime(2026, 11, 24, 19, 30, 0)

@@ -116,5 +116,5 @@ class MergeTermsBlock:
         trace(event, fields)
 
 
-def make_block() -> MergeTermsBlock:
+def make_plugin() -> MergeTermsBlock:
     return MergeTermsBlock()

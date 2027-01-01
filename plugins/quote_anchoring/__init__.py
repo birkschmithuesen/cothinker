@@ -45,7 +45,7 @@ from shared.text_match import is_verbatim
 from . import passages
 from .index import Index
 
-__all__ = ["QuoteAnchoringBlock", "make_block"]
+__all__ = ["QuoteAnchoringBlock", "make_plugin"]
 
 BLOCK_ID = "quote-anchoring"
 DEFAULT_LIMIT = 10
@@ -171,5 +171,5 @@ class QuoteAnchoringBlock:
         return _ok({"scene": scene, "verbatim": bool(on)}, state["rev"])
 
 
-def make_block() -> QuoteAnchoringBlock:
+def make_plugin() -> QuoteAnchoringBlock:
     return QuoteAnchoringBlock()

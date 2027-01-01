@@ -11,7 +11,7 @@ there is simply no question round.
 """
 from __future__ import annotations
 
-from plugins.interview_round import make_block
+from plugins.interview_round import make_plugin
 from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 
@@ -21,7 +21,7 @@ def _start(tmp_path, intents):
                        state=StateStore(tmp_path / "interview-round"), agent=None, llm=None,
                        language="en", clock=lambda: 1000.0, emit=intents.append,
                        artefact=lambda name, text: None)
-    block = make_block()
+    block = make_plugin()
     block.start(ctx, {"mode": "seats", "ring_size": 3})
     return block
 

@@ -161,5 +161,5 @@ class ContrastPairsBlock:
                                       audience="room", payload=result.to_json()))
 
 
-def make_block() -> ContrastPairsBlock:
+def make_plugin() -> ContrastPairsBlock:
     return ContrastPairsBlock()

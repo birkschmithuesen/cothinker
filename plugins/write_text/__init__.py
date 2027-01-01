@@ -49,7 +49,7 @@ from .prologue.scene import SceneHook
 from .prologue.table_files import TableFiles
 from .tools import tool_specs
 
-__all__ = ["WriteTextBlock", "make_block", "mode"]
+__all__ = ["WriteTextBlock", "make_plugin", "mode"]
 
 mode = "prologue"
 
@@ -244,5 +244,5 @@ class WriteTextBlock:
             self._start_when_material()
 
 
-def make_block() -> WriteTextBlock:
+def make_plugin() -> WriteTextBlock:
     return WriteTextBlock()

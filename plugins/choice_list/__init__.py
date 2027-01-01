@@ -177,5 +177,5 @@ class ChoiceListBlock:
             "list_id": list_id, "accepted": accepted, "edited": edited}}),)
 
 
-def make_block() -> ChoiceListBlock:
+def make_plugin() -> ChoiceListBlock:
     return ChoiceListBlock()

@@ -39,7 +39,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from plugins.write_text import make_block
+from plugins.write_text import make_plugin
 from plugins.write_text.long import revise, script, stage_card
 from plugins.write_text.long import scene as scene_mod
 from shared.kernel import PluginContext
@@ -88,7 +88,7 @@ class Harness:
         ctx = PluginContext(instance=None, session_dir=tmp_path, state=StateStore(tmp_path / ".blocks"),
                            agent=None, llm=llm, language="en", clock=lambda: 0.0, emit=self.intents.append,
                            artefact=lambda name, text: None)
-        self.block = make_block()
+        self.block = make_plugin()
         self.block.start(ctx, {"mode": "long", "prompt_language": "de", **config})
         self.tools = {t.name: t.fn for t in self.block.tools()}
         self.block.on_event(CoreEvent("block_output", {"from": "piece-model", "scene_cards": [

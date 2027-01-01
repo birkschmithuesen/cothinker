@@ -26,7 +26,7 @@ import time
 from pathlib import Path
 from typing import Callable, Mapping, Sequence
 
-from shared.block_registry import load_block
+from shared.plugin_registry import load_plugin
 from shared.kernel import Plugin
 from shared.session_runtime import PHASE_BAR, RuntimeConfig, SessionRuntime
 from shared.stt import SttAudioSession, SttConfig
@@ -385,7 +385,7 @@ class Room:
                  small_tables: bool = True, start_from_desk: bool = True,
                  clock: Callable[[], float] = time.time,
                  log: Callable[[str], None] = print,
-                 load: Callable[[str], Plugin] = load_block,
+                 load: Callable[[str], Plugin] = load_plugin,
                  stt_config: SttConfig | None = None,
                  open_stt: Callable[[SttConfig], SttAudioSession] = _open_stt) -> None:
         self.template = template

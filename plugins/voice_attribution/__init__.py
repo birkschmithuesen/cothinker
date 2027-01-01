@@ -104,5 +104,5 @@ class VoiceAttributionBlock:
         ))
 
 
-def make_block() -> VoiceAttributionBlock:
+def make_plugin() -> VoiceAttributionBlock:
     return VoiceAttributionBlock()

@@ -426,12 +426,12 @@ def _registry_for(template_path, format=None) -> dict:
     instance entry that names its package (`block = ...`, ADR 0029) is
     resolved through that package. `format` is for multi-format templates."""
     from shared.kernel import PluginError
-    from shared.block_registry import load_block
+    from shared.plugin_registry import load_plugin
     from shared.templates import load_template
     registry = {}
     for b in load_template(Path(template_path), format=format).blocks:
         try:
-            registry[b.id] = load_block(str(b.config.get("block", b.id)))
+            registry[b.id] = load_plugin(str(b.config.get("block", b.id)))
         except PluginError:
             pass
     return registry

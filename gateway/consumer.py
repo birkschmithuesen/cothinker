@@ -109,7 +109,7 @@ from gateway.block_host_wiring import (attribution_meta, build_session_blocks,  
                                        template_name_from_env, template_path_for,
                                        topic_feed_hook, wire_call_window, wire_meeting_chat,
                                        wire_screens)
-from shared.block_registry import load_from  # noqa: E402
+from shared.plugin_registry import load_from  # noqa: E402
 from shared.session_runtime import SessionRuntime  # noqa: E402
 from gateway.raw_transcript import MinutesFile, read_raw_lines  # noqa: E402
 from plugins.minutes_document import MinutesDocumentBlock  # noqa: E402

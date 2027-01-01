@@ -192,5 +192,5 @@ class GraphBlock:
             index=index, edges=edges, hysteresis=self._hysteresis)
 
 
-def make_block() -> GraphBlock:
+def make_plugin() -> GraphBlock:
     return GraphBlock()

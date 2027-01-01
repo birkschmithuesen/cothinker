@@ -195,5 +195,5 @@ class CaptureTermsBlock:
                                   payload={"terms": self.board_entries(), "selectable": False}))
 
 
-def make_block() -> CaptureTermsBlock:
+def make_plugin() -> CaptureTermsBlock:
     return CaptureTermsBlock()

@@ -142,5 +142,5 @@ class ReleaseBlock:
         return (CoreEvent("block_output", {"from": self.id, "released": released}),)
 
 
-def make_block() -> ReleaseBlock:
+def make_plugin() -> ReleaseBlock:
     return ReleaseBlock()

@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 from gateway.actions_reader import ActionsReader, dispatcher_for
 from gateway import block_host_wiring as bhw
 from gateway.block_host_wiring import build_session_blocks
-from shared.block_registry import load_from
+from shared.plugin_registry import load_from
 from shared.kernel import PLUGIN_API_VERSION
 from shared.surface import UserAction
 from shared.templates import load_template

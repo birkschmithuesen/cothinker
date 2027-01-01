@@ -53,7 +53,7 @@ from shared.surface import ViewIntent
 
 from .clock import drift_s, planned_cumulative, projected_end
 
-__all__ = ["TimerBlock", "make_block"]
+__all__ = ["TimerBlock", "make_plugin"]
 
 STATE_FILE = "timer.json"
 
@@ -245,5 +245,5 @@ class TimerBlock:
         ))
 
 
-def make_block() -> TimerBlock:
+def make_plugin() -> TimerBlock:
     return TimerBlock()

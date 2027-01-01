@@ -58,7 +58,7 @@ def fake_compose(system: str, user: str) -> str:
     return json.dumps({"motif": MOTIF_REPLY})
 
 
-def make_block(session_dir: Path, *, compose=fake_compose, config: dict | None = None):
+def make_plugin(session_dir: Path, *, compose=fake_compose, config: dict | None = None):
     emitted: list = []
     cfg = {"style": "A plain, generic illustration style: simple geometric shapes, flat colors, "
                     "no text.", "title_prompt": TITLE_PROMPT, "motif_prompt": MOTIF_PROMPT}
@@ -116,7 +116,7 @@ def test_poster_layout_matches_golden():
 
 
 def test_poster_waits_for_image(tmp_path):
-    block, session_dir, emitted, artefacts = make_block(tmp_path / "tables" / "01")
+    block, session_dir, emitted, artefacts = make_plugin(tmp_path / "tables" / "01")
 
     assert block.on_event(CoreEvent("phase", {"to": "6"})) == ()
     out = block.on_event(CoreEvent("block_output", {"prologue": PROLOGUE}))
@@ -156,7 +156,7 @@ def test_poster_route_serves_artefact(tmp_path):
 
     assert client.get(f"/table/01/poster?t={token}").status_code == 404   # nothing composed yet
 
-    block, session_dir, _emitted, _artefacts = make_block(room.table("01").dir)
+    block, session_dir, _emitted, _artefacts = make_plugin(room.table("01").dir)
     block.on_event(CoreEvent("phase", {"to": "6"}))
     out = block.on_event(CoreEvent("block_output", {"prologue": PROLOGUE}))
     ref = out[0].payload["image_request"]["ref"]

@@ -17,7 +17,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from plugins.translation import make_block
+from plugins.translation import make_plugin
 from plugins.translation.scene import record_version, translate_scene_text, versions_for
 from plugins.translation.ui import translate_operator_text
 from shared.kernel import PluginContext
@@ -84,7 +84,7 @@ def test_translation_never_overwrites_manual_text(tmp_path):
     state = StateStore(tmp_path / ".blocks")
     record_version(state, "scene-1", "en", "HAND WRITTEN BY THE GROUP", source="group")
 
-    block = make_block()
+    block = make_plugin()
     ctx = _ctx(tmp_path, DictLlm(WORDS))
     block.start(ctx, {"quote_translation": False})
     tools = {t.name: t for t in block.tools()}

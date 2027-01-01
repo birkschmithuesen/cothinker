@@ -47,7 +47,7 @@ def test_build_withdrawal_matches_golden():
     assert withdrawn == expected
 
 
-def make_block(tmp_path, target):
+def make_plugin(tmp_path, target):
     emitted = []
     config = {} if target is None else {"target": target}
     ctx = PluginContext(
@@ -77,7 +77,7 @@ def operator_reject_action(table: str = "01"):
 
 
 def test_nothing_is_released_without_an_operator_action(tmp_path):
-    block, emitted = make_block(tmp_path, target="lobby-screen")
+    block, emitted = make_plugin(tmp_path, target="lobby-screen")
 
     # Reaching the goodbye cue by itself releases nothing.
     out = block.on_event(CoreEvent("phase", {"from": "closing", "to": "goodbye", "cause": "agent"}))
@@ -85,7 +85,7 @@ def test_nothing_is_released_without_an_operator_action(tmp_path):
     assert emitted == []
 
     # An unconfigured target makes the operator's action a no-op too.
-    unconfigured, unconfigured_emitted = make_block(tmp_path, target=None)
+    unconfigured, unconfigured_emitted = make_plugin(tmp_path, target=None)
     out = unconfigured.on_event(operator_release_action())
     assert out == ()
     assert unconfigured_emitted == []
@@ -103,7 +103,7 @@ def test_nothing_is_released_without_an_operator_action(tmp_path):
 
 
 def test_withdrawing_one_table_leaves_other_tables_untouched(tmp_path):
-    block, emitted = make_block(tmp_path, target="lobby-screen")
+    block, emitted = make_plugin(tmp_path, target="lobby-screen")
 
     block.on_event(operator_release_action(table="01"))
     second = CoreEvent("action", {
@@ -171,7 +171,7 @@ def test_withdrawal_nulls_every_public_part():
 
 
 def test_invalid_accept_emits_nothing(tmp_path):
-    block, emitted = make_block(tmp_path, target="guest-view")
+    block, emitted = make_plugin(tmp_path, target="guest-view")
     ev = operator_release_action()
     ev.payload["payload"]["prologue"] = "one string"
     assert block.on_event(ev) == ()
@@ -179,7 +179,7 @@ def test_invalid_accept_emits_nothing(tmp_path):
 
 
 def test_second_accept_replaces_the_record(tmp_path):
-    block, emitted = make_block(tmp_path, target="guest-view")
+    block, emitted = make_plugin(tmp_path, target="guest-view")
     block.on_event(operator_release_action())
     ev = operator_release_action()
     ev.payload["payload"]["poster"] = None

@@ -25,7 +25,7 @@ from shared.surface import ViewIntent
 GOLDEN_DIR = Path(__file__).resolve().parents[3] / "tests" / "golden" / "choice_list"
 
 
-def make_block(tmp_path):
+def make_plugin(tmp_path):
     block = ChoiceListBlock()
     emitted = []
     ctx = PluginContext(
@@ -54,7 +54,7 @@ SAMPLE_GROUPS = [{"heading": "Themen", "items": [
 
 
 def test_offer_emits_choice_list_intent(tmp_path):
-    block, emitted = make_block(tmp_path)
+    block, emitted = make_plugin(tmp_path)
     offer(block, list_id="q1", title="Fragen zur Auswahl", groups=SAMPLE_GROUPS,
           allow_edit=True, done_label="Fertig")
 
@@ -72,7 +72,7 @@ def test_offer_emits_choice_list_intent(tmp_path):
 
 
 def test_accept_reject_edit_update_counter(tmp_path):
-    block, emitted = make_block(tmp_path)
+    block, emitted = make_plugin(tmp_path)
     offer(block, list_id="q1", title="Fragen zur Auswahl", groups=SAMPLE_GROUPS,
           allow_edit=True, done_label="Fertig")
 
@@ -90,7 +90,7 @@ def test_accept_reject_edit_update_counter(tmp_path):
 
 
 def test_done_emits_choices_done_with_accepted_and_edits(tmp_path):
-    block, emitted = make_block(tmp_path)
+    block, emitted = make_plugin(tmp_path)
     offer(block, list_id="q1", title="Fragen zur Auswahl", groups=SAMPLE_GROUPS,
           allow_edit=True, done_label="Fertig")
     act(block, "choices:q1", "accept", {"item": "ada"})
@@ -109,7 +109,7 @@ def test_done_emits_choices_done_with_accepted_and_edits(tmp_path):
 
 
 def test_reoffer_keeps_previous_states(tmp_path):
-    block, emitted = make_block(tmp_path)
+    block, emitted = make_plugin(tmp_path)
     offer(block, list_id="q1", title="Fragen zur Auswahl", groups=SAMPLE_GROUPS,
           allow_edit=True, done_label="Fertig")
     act(block, "choices:q1", "accept", {"item": "ada"})
@@ -132,7 +132,7 @@ def test_reoffer_keeps_previous_states(tmp_path):
 
 
 def test_choice_status_tool_read_only(tmp_path):
-    block, emitted = make_block(tmp_path)
+    block, emitted = make_plugin(tmp_path)
     offer(block, list_id="q1", title="Fragen zur Auswahl", groups=SAMPLE_GROUPS,
           allow_edit=True, done_label="Fertig")
     act(block, "choices:q1", "accept", {"item": "ada"})
@@ -152,7 +152,7 @@ def test_choice_status_tool_read_only(tmp_path):
 
 
 def test_selection_view_matches_golden(tmp_path):
-    block, emitted = make_block(tmp_path)
+    block, emitted = make_plugin(tmp_path)
     case = json.loads((GOLDEN_DIR / "accept_reject_edit.input.json").read_text(encoding="utf-8"))
     expected = json.loads((GOLDEN_DIR / "accept_reject_edit.expected.json").read_text(encoding="utf-8"))
 

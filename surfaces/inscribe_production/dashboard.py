@@ -42,7 +42,7 @@ from typing import Callable, Mapping, Sequence
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse, Response
 
-from shared.block_registry import load_block
+from shared.plugin_registry import load_plugin
 from shared.kernel import Plugin, PluginContext
 from shared.llm import LlmPort
 from shared.modules import StateStore
@@ -389,7 +389,7 @@ def _translation_block(operator_language: str | None, llm: LlmPort | None,
     operator-text cache. None when translation is not configured."""
     if not operator_language or llm is None or state is None:
         return None
-    block = load_block("translation")
+    block = load_plugin("translation")
     block.start(PluginContext(
         instance=None, session_dir=state.root, state=state, agent=None, llm=llm,
         language=operator_language, clock=time.time, emit=lambda intent: None,

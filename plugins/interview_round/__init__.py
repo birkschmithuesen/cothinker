@@ -65,7 +65,7 @@ from .recording import Recording
 from .seats import spread_start_seats
 from .turns import TableConfig, Turns
 
-__all__ = ["InterviewRoundBlock", "make_block"]
+__all__ = ["InterviewRoundBlock", "make_plugin"]
 
 BLOCK_ID = "interview-round"
 INTERVIEW_PHASE = "3"
@@ -224,5 +224,5 @@ class InterviewRoundBlock:
         return events
 
 
-def make_block() -> InterviewRoundBlock:
+def make_plugin() -> InterviewRoundBlock:
     return InterviewRoundBlock()

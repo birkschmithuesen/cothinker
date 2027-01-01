@@ -15,7 +15,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from plugins.interview_round import InterviewRoundBlock, make_block
+from plugins.interview_round import InterviewRoundBlock, make_plugin
 from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 
@@ -39,7 +39,7 @@ class Run:
                                 state=StateStore(tmp_path / "interview-round"), agent=None, llm=None,
                                 language="en", clock=lambda: self.clock[0], emit=self.intents.append,
                                 artefact=lambda name, text: None)
-        self.block: InterviewRoundBlock = make_block()
+        self.block: InterviewRoundBlock = make_plugin()
         self.block.start(self.ctx, {"mode": "recording"})
 
     def _send(self, ev: CoreEvent) -> None:
@@ -122,7 +122,7 @@ def test_seats_mode_unchanged(tmp_path):
     ctx = PluginContext(instance=None, session_dir=tmp_path, state=StateStore(tmp_path / "seats"),
                        agent=None, llm=None, language="en", clock=lambda: 1000.0, emit=lambda i: None,
                        artefact=lambda n, t: None)
-    block = make_block()
+    block = make_plugin()
     block.start(ctx, {"mode": "seats", "ring_size": 5, "roles": table["roles"],
                       "questions": table["questions_sets"]})
     assert block._turns is not None and block._recording is None

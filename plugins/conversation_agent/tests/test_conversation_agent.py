@@ -42,7 +42,7 @@ class RecordingAgentPort(FakeAgentPort):
         yield from super().send_turn(session, text, attachments=attachments, model=model)
 
 
-def make_block(tmp_path, config=None, clock=None):
+def make_plugin(tmp_path, config=None, clock=None):
     agent = RecordingAgentPort()
     emitted: list = []
     traced: list = []
@@ -70,7 +70,7 @@ def utterance(speaker: str, text: str) -> CoreEvent:
 
 
 def test_message_action_sends_one_turn_with_phase_prompt(tmp_path):
-    block, agent, _emitted, _traced = make_block(
+    block, agent, _emitted, _traced = make_plugin(
         tmp_path, config={"prompt": "Phase goal: gather the scenes.", "entry_text": "Welcome."})
     assert agent.briefings == [
         (agent.opened[0].context_id, "Phase goal: gather the scenes.\n\nWelcome.")]
@@ -81,7 +81,7 @@ def test_message_action_sends_one_turn_with_phase_prompt(tmp_path):
 
 
 def test_reply_streams_into_one_chat_intent(tmp_path):
-    block, agent, emitted, _traced = make_block(tmp_path)
+    block, agent, emitted, _traced = make_plugin(tmp_path)
     agent.script("Tell me about the plan.", [
         Event(kind="text_delta", text="Here "),
         Event(kind="text_delta", text="is the plan."),
@@ -95,7 +95,7 @@ def test_reply_streams_into_one_chat_intent(tmp_path):
 
 def test_agent_reply_event_carries_turn_text_and_start_time(tmp_path):
     clock = Clock(500.0)
-    block, agent, _emitted, _traced = make_block(tmp_path, clock=clock)
+    block, agent, _emitted, _traced = make_plugin(tmp_path, clock=clock)
     agent.script("What next?", [Event(kind="text_delta", text="Try this."), Event(kind="done")])
     events = block.on_event(message_action("What next?"))
     assert len(events) == 1
@@ -108,7 +108,7 @@ def test_agent_reply_event_carries_turn_text_and_start_time(tmp_path):
 
 
 def test_failure_marker_text_counts_as_failed(tmp_path):
-    block, agent, _emitted, _traced = make_block(tmp_path)
+    block, agent, _emitted, _traced = make_plugin(tmp_path)
     marker = next(iter(FAILURE_MARKERS))
     agent.script("Do the thing.", [
         Event(kind="text_delta", text=f"Sorry, {marker} happened."),
@@ -120,7 +120,7 @@ def test_failure_marker_text_counts_as_failed(tmp_path):
 
 def test_discussion_below_threshold_is_not_sent(tmp_path):
     clock = Clock(1000.0)
-    block, agent, emitted, _traced = make_block(tmp_path, clock=clock)
+    block, agent, emitted, _traced = make_plugin(tmp_path, clock=clock)
     clock.advance(200.0)
     events = block.on_event(utterance("Mia", "Just a short remark."))
     assert events == ()
@@ -130,7 +130,7 @@ def test_discussion_below_threshold_is_not_sent(tmp_path):
 
 def test_discussion_over_threshold_becomes_one_labelled_turn(tmp_path):
     clock = Clock(1000.0)
-    block, agent, _emitted, _traced = make_block(tmp_path, clock=clock)
+    block, agent, _emitted, _traced = make_plugin(tmp_path, clock=clock)
     clock.advance(100.0)
     long_text = "x" * 1300
     events = block.on_event(utterance("Mia", long_text))
@@ -141,7 +141,7 @@ def test_discussion_over_threshold_becomes_one_labelled_turn(tmp_path):
 
 def test_close_flushes_with_lower_threshold(tmp_path):
     clock = Clock(1000.0)
-    block, agent, emitted, _traced = make_block(tmp_path, clock=clock)
+    block, agent, emitted, _traced = make_plugin(tmp_path, clock=clock)
     clock.advance(10.0)
     events = block.on_event(utterance("Noah", "x" * 160))
     assert events == ()
@@ -151,7 +151,7 @@ def test_close_flushes_with_lower_threshold(tmp_path):
 
 def test_no_conversation_text_in_event_trace(tmp_path):
     secret = "the group's private material should never leak"
-    block, agent, _emitted, traced = make_block(tmp_path)
+    block, agent, _emitted, traced = make_plugin(tmp_path)
     agent.script("say it", [Event(kind="text_delta", text=secret), Event(kind="done")])
     block.on_event(message_action("say it"))
     assert traced

@@ -21,7 +21,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO))
 
-from plugins.setting_round import answer, check, make_block
+from plugins.setting_round import answer, check, make_plugin
 from plugins.setting_round.round import (
     AskModel, BlockParams, BlockRound, Hint, RoundDone, Show, make_questions,
 )
@@ -138,7 +138,7 @@ def test_round_done_emits_setting():
                                        "payload": i.payload}),
         artefact=lambda n, t: None, trace=None,
     )
-    block = make_block()
+    block = make_plugin()
     block.start(ctx, {"enter_phase": data["enter_phase"], "questions": data["questions"],
                       **data["params"]})
 

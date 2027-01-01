@@ -43,7 +43,7 @@ from shared.kernel import PLUGIN_API_VERSION, PluginContext
 from shared.modules import CoreEvent
 from shared.surface import ViewIntent
 
-__all__ = ["FeedbackRoundBlock", "make_block"]
+__all__ = ["FeedbackRoundBlock", "make_plugin"]
 
 BLOCK_ID = "feedback-round"
 DEFAULT_PHASE_ID = "8"
@@ -184,5 +184,5 @@ class FeedbackRoundBlock:
         ))
 
 
-def make_block() -> FeedbackRoundBlock:
+def make_plugin() -> FeedbackRoundBlock:
     return FeedbackRoundBlock()

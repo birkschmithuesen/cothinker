@@ -17,7 +17,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from plugins.translation import make_block
+from plugins.translation import make_plugin
 from plugins.translation.scene import record_version, translate_scene_text, versions_for
 from plugins.translation.ui import translate_operator_text
 from shared.kernel import PluginContext
@@ -84,7 +84,7 @@ def test_translation_never_overwrites_manual_text(tmp_path):
     state = StateStore(tmp_path / ".blocks")
     record_version(state, "scene-1", "en", "HAND WRITTEN BY THE GROUP", source="group")
 
-    block = make_block()
+    block = make_plugin()
     ctx = _ctx(tmp_path, DictLlm(WORDS))
     block.start(ctx, {"quote_translation": False})
     tools = {t.name: t for t in block.tools()}
@@ -142,7 +142,7 @@ def test_cached_lookup_survives_a_missing_or_corrupt_cache(tmp_path):
 
 
 def test_block_cached_lookup_never_calls_the_model(tmp_path):
-    block = make_block()
+    block = make_plugin()
     block.start(_ctx(tmp_path, _RaisingLlm()), {"operator_language": "en"})
     assert block.cached_operator_text("Hallo", "en") is None
     translate_operator_text("Hallo", "en", FixedLlm("Hello"), block._ctx.state)

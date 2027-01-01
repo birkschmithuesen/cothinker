@@ -118,5 +118,5 @@ class TranslationBlock:
                                         "text": translated, "rev": rev}}}
 
 
-def make_block() -> TranslationBlock:
+def make_plugin() -> TranslationBlock:
     return TranslationBlock()

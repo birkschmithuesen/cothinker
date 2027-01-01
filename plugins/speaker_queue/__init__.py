@@ -149,5 +149,5 @@ class SpeakerQueueBlock:
         ))
 
 
-def make_block() -> SpeakerQueueBlock:
+def make_plugin() -> SpeakerQueueBlock:
     return SpeakerQueueBlock()

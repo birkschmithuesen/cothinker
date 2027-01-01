@@ -240,5 +240,5 @@ class DramaturgyChecksBlock:
         self._ctx = None
 
 
-def make_block() -> DramaturgyChecksBlock:
+def make_plugin() -> DramaturgyChecksBlock:
     return DramaturgyChecksBlock()

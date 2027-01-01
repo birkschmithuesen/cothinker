@@ -117,6 +117,6 @@ def test_block_is_registered_in_the_block_host_registry():
     template never reaching this id made impossible) -- a 13th block
     against ADR 0010's fixed 12, named in docs/architecture/blocks-inventory.md
     rather than silently made."""
-    from shared.block_registry import load_block
+    from shared.plugin_registry import load_plugin
 
-    assert type(load_block("voice-attribution")) is VoiceAttributionBlock
+    assert type(load_plugin("voice-attribution")) is VoiceAttributionBlock

@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from plugins.feedback_round import FeedbackRoundBlock, make_block
+from plugins.feedback_round import FeedbackRoundBlock, make_plugin
 from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 
@@ -43,7 +43,7 @@ def test_feedback_recording_matches_golden(tmp_path):
     case = json.loads((GOLDEN / "feedback_cue.input.json").read_text(encoding="utf-8"))
     expected = json.loads((GOLDEN / "feedback_cue.expected.json").read_text(encoding="utf-8"))
 
-    block = make_block()
+    block = make_plugin()
     emitted = []
     block.start(make_ctx(tmp_path, emitted), case.get("config", {}))
     block_outputs = _replay(block, case["events"])

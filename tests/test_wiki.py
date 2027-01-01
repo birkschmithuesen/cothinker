@@ -234,7 +234,7 @@ print("\nconsumer: a topic action writes the links into the v2 protocol")
 from gateway import consumer  # noqa: E402
 import threading  # noqa: E402
 import gateway.block_host_wiring as bhw  # noqa: E402
-from shared.block_registry import load_from  # noqa: E402
+from shared.plugin_registry import load_from  # noqa: E402
 from plugins.minutes_document import MinutesDocumentBlock  # noqa: E402
 from shared import events as _events  # noqa: E402
 from stage_state import StageState  # noqa: E402

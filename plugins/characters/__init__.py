@@ -73,5 +73,5 @@ class CharactersBlock:
         return make_tools(self._store) if self._store is not None else []
 
 
-def make_block() -> CharactersBlock:
+def make_plugin() -> CharactersBlock:
     return CharactersBlock()

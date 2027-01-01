@@ -126,5 +126,5 @@ class ConversationAgentBlock:
             pass
 
 
-def make_block() -> ConversationAgentBlock:
+def make_plugin() -> ConversationAgentBlock:
     return ConversationAgentBlock()

@@ -13,7 +13,7 @@ from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 
 
-def make_block(tmp_path, project_dir):
+def make_plugin(tmp_path, project_dir):
     emitted = []
     session = tmp_path / "session"
     session.mkdir(exist_ok=True)
@@ -42,7 +42,7 @@ def topic(topic_id, title):
 
 
 def test_topic_change_emits_knowledge_intent(tmp_path):
-    block, emitted = make_block(tmp_path, make_project(tmp_path))
+    block, emitted = make_plugin(tmp_path, make_project(tmp_path))
     assert block.on_event(topic("t1", "Der Klimaplan der Stadt")) == ()
     assert len(emitted) == 1
     intent = emitted[0]
@@ -58,7 +58,7 @@ def test_topic_change_emits_knowledge_intent(tmp_path):
 
 def test_hits_are_wiki_root_relative(tmp_path):
     project = make_project(tmp_path)
-    block, emitted = make_block(tmp_path, project)
+    block, emitted = make_plugin(tmp_path, project)
     block.on_event(topic("t1", "Klimaplan"))
     block.on_event(CoreEvent("block_output", {
         "from": "minutes-document", "output": "minutes_changed"}))
@@ -73,12 +73,12 @@ def test_hits_are_wiki_root_relative(tmp_path):
 
 
 def test_no_vault_no_intent(tmp_path):
-    block, emitted = make_block(tmp_path, None)
+    block, emitted = make_plugin(tmp_path, None)
     block.on_event(topic("t1", "Klimaplan"))
     block.on_event(CoreEvent("block_output", {"output": "minutes_changed"}))
     assert emitted == []
     empty = tmp_path / "leer"
     empty.mkdir()
-    block2, emitted2 = make_block(tmp_path, empty)
+    block2, emitted2 = make_plugin(tmp_path, empty)
     block2.on_event(topic("t1", "Klimaplan"))
     assert emitted2 == []

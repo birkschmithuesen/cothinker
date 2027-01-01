@@ -503,5 +503,5 @@ class CondenseBlock:
             "not_condensed": res.not_condensed}}),)
 
 
-def make_block() -> CondenseBlock:
+def make_plugin() -> CondenseBlock:
     return CondenseBlock()

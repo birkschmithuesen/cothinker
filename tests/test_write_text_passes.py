@@ -17,7 +17,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from plugins.write_text import make_block
+from plugins.write_text import make_plugin
 from plugins.write_text.long import lengths, passes, revise
 from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
@@ -51,7 +51,7 @@ def _fmt(tmp_path, llm, scenes=(), **config):
     ctx = PluginContext(instance=None, session_dir=tmp_path, state=StateStore(tmp_path / ".blocks"),
                        agent=None, llm=llm, language="en", clock=lambda: 0.0, emit=intents.append,
                        artefact=lambda name, text: None)
-    block = make_block()
+    block = make_plugin()
     block.start(ctx, {"mode": "long", "prompt_language": "en", **config})
     if scenes:
         block.on_event(CoreEvent("block_output", {"from": "piece-model", "scene_cards": list(scenes)}))

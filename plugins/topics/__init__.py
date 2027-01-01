@@ -126,5 +126,5 @@ class TopicsBlock:
         """The provisional title stays (the titler already logged it)."""
 
 
-def make_block() -> TopicsBlock:
+def make_plugin() -> TopicsBlock:
     return TopicsBlock()

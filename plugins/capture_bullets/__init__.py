@@ -75,7 +75,7 @@ _PAIR_KEYS = ("a", "b", "question")
 _PROMPTS_DIR = Path(__file__).resolve().parent / "prompts"
 
 __all__ = ["BLOCK_ID", "CaptureBulletsBlock", "CapturedTurn", "ParseFailure",
-           "make_block", "parse_reply"]
+           "make_plugin", "parse_reply"]
 
 
 def _out(**payload: object) -> CoreEvent:
@@ -232,7 +232,7 @@ class CaptureBulletsBlock:
                     answer_id=answer_id, person=answer["person"], final=True)]
 
 
-def make_block() -> CaptureBulletsBlock:
+def make_plugin() -> CaptureBulletsBlock:
     # The worker's failure markers (shared.agent), injected exactly as the
     # session host's former block list did.
     return CaptureBulletsBlock(failure_markers=FAILURE_MARKERS)

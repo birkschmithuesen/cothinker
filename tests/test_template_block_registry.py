@@ -26,7 +26,7 @@ from pathlib import Path
 
 import pytest
 
-from shared.block_registry import load_block
+from shared.plugin_registry import load_plugin
 from shared.kernel import PluginError
 from shared.templates import TemplateError, load_template
 
@@ -35,7 +35,7 @@ REPO = Path(__file__).resolve().parents[1]
 
 def _loads(block_id: str) -> bool:
     try:
-        load_block(block_id)
+        load_plugin(block_id)
     except PluginError:
         return False
     return True

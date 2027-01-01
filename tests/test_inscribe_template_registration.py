@@ -24,7 +24,7 @@ from pathlib import Path
 
 import pytest
 
-from shared.block_registry import load_block
+from shared.plugin_registry import load_plugin
 from shared.templates import load_template
 from surfaces.inscribe_workshop.room import Room
 
@@ -70,7 +70,7 @@ class _SilentImageGeneration:
         pass
 
 
-def _room(tmp_path: Path, load=load_block) -> Room:
+def _room(tmp_path: Path, load=load_plugin) -> Room:
     room = Room(template=load_template(TEMPLATE, "workshop"), run_dir=tmp_path, tables=("01",),
                 secret="test-secret", base_url="https://example.invalid",  # pragma: allowlist secret
                 log=lambda line: None, load=load)
@@ -103,7 +103,7 @@ def test_poster_block_loads_and_requests_its_image_through_room(tmp_path):
 
 def test_poster_block_composes_through_room(tmp_path):
     def load(block_id: str):
-        return _SilentImageGeneration() if block_id == "image-generation" else load_block(block_id)
+        return _SilentImageGeneration() if block_id == "image-generation" else load_plugin(block_id)
 
     room = _room(tmp_path, load)
     table = room.table("01")

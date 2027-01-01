@@ -79,7 +79,7 @@ from .own_question import (
     own_question_card,
 )
 
-__all__ = ["InterviewQuestionsBlock", "make_block"]
+__all__ = ["InterviewQuestionsBlock", "make_plugin"]
 
 DEFAULT_CUE = "3"
 MODE_OWN_QUESTION = "own-question"
@@ -388,5 +388,5 @@ class InterviewQuestionsBlock:
         return {"ok": True, "data": {"offered": offer}}
 
 
-def make_block() -> InterviewQuestionsBlock:
+def make_plugin() -> InterviewQuestionsBlock:
     return InterviewQuestionsBlock()

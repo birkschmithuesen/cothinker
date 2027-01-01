@@ -210,7 +210,7 @@ def test_piece_events_store_write_text_output(tmp_path):
 
 def test_write_text_output_reaches_the_piece_through_the_block_host(tmp_path):
     from plugins.piece_model.events import PieceEvents, scene_cards_event
-    from plugins.write_text import make_block
+    from plugins.write_text import make_plugin
     from shared.kernel import PLUGIN_API_VERSION, PluginContext, Kernel
 
     store = make_store(tmp_path)
@@ -232,7 +232,7 @@ def test_write_text_output_reaches_the_piece_through_the_block_host(tmp_path):
     ctx = lambda block_id: PluginContext(  # noqa: E731
         instance=None, session_dir=tmp_path, state=StateStore(tmp_path / ".blocks" / block_id), agent=None,
         llm=llm, language="en", clock=lambda: 0.0, emit=lambda intent: None, artefact=lambda n, t: None)
-    host = Kernel([PieceBlock(), make_block()], ctx_for=ctx)
+    host = Kernel([PieceBlock(), make_plugin()], ctx_for=ctx)
     host.start({"write-text": {"mode": "long"}})
     host.dispatch(scene_cards_event(store))                       # the piece tells write-text its scenes
 

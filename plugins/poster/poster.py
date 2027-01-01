@@ -411,5 +411,5 @@ class PosterBlock:
                      "w": self._width, "h": self._height, "version": self._version}))
 
 
-def make_block() -> PosterBlock:
+def make_plugin() -> PosterBlock:
     return PosterBlock()

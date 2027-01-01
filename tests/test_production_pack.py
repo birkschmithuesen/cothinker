@@ -13,7 +13,7 @@ python3 -m pytest -q tests/test_production_pack.py
 """
 from __future__ import annotations
 
-from plugins.export import make_block
+from plugins.export import make_plugin
 from plugins.piece_model.events import scene_cards_event
 from plugins.piece_model.store import PieceStore
 from plugins.piece_model.tools_structure import add_scene, revise_scene
@@ -35,7 +35,7 @@ class Harness:
         ctx = PluginContext(instance=instance, session_dir=tmp_path, state=StateStore(tmp_path / ".blocks"),
                            agent=None, llm=None, language="en", clock=lambda: 0.0, emit=self.intents.append,
                            artefact=self.files.__setitem__)
-        self.block = make_block()
+        self.block = make_plugin()
         self.block.start(ctx, {})
         self.tools = {t.name: t.fn for t in self.block.tools()}
 
@@ -170,7 +170,7 @@ def test_cue_render_skips_removed_scenes_on_its_own():
 
 def _piece_and_export(tmp_path):
     """The real path: piece-model block + export block on one BlockHost, no fed scene rows."""
-    from plugins.piece_model import make_block as make_piece
+    from plugins.piece_model import make_plugin as make_piece
     from shared.kernel import Kernel
     files: dict[str, str] = {}
 
@@ -180,7 +180,7 @@ def _piece_and_export(tmp_path):
                             emit=lambda intent: None, artefact=files.__setitem__)
 
     piece = make_piece()
-    host = Kernel([piece, make_block()], ctx_for=ctx)
+    host = Kernel([piece, make_plugin()], ctx_for=ctx)
     host.start({})
     return host, piece, files
 

@@ -13,11 +13,11 @@ from __future__ import annotations
 from pathlib import Path
 from types import SimpleNamespace
 
-from plugins.piece_model import make_block
+from plugins.piece_model import make_plugin
 from shared.kernel import PluginContext
 from shared.modules import StateStore
 from shared import instance as shared_instance
-from shared.block_registry import load_block
+from shared.plugin_registry import load_plugin
 from shared.templates import load_template
 from surfaces.inscribe_production.session_host import SessionHost
 
@@ -25,13 +25,13 @@ REPO = Path(__file__).resolve().parents[3]
 
 
 def test_piece_model_loads_by_id():
-    assert load_block("piece-model").id == "piece-model"
+    assert load_plugin("piece-model").id == "piece-model"
 
 
 def test_every_production_block_package_has_make_block():
     template = load_template(REPO / "templates" / "inscribe" / "template.toml", format="production")
     for ref in template.blocks:
-        assert load_block(str(ref.config.get("block", ref.id))).api_version
+        assert load_plugin(str(ref.config.get("block", ref.id))).api_version
 
 
 def test_start_group_loads_piece_model_and_serves_its_tools(tmp_path):
@@ -57,7 +57,7 @@ def _status_languages(tmp_path, instance, language):
     ctx = PluginContext(instance=instance, session_dir=tmp_path, state=StateStore(tmp_path / "s"),
                        agent=None, llm=None, language=language, clock=lambda: 0.0,
                        emit=lambda _intent: None, artefact=lambda _n, _t: None)
-    block = make_block()
+    block = make_plugin()
     block.start(ctx, {})
     tool = next(spec for spec in block.tools() if spec.name == "piece_status")
     return tool.fn()["data"]["capabilities"]["languages"]

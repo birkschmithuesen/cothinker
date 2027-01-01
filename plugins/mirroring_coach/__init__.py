@@ -6,8 +6,8 @@
 # It is provided WITHOUT ANY WARRANTY. See LICENSE.
 from plugins.mirroring_coach.coach import MirroringCoach
 
-__all__ = ["MirroringCoach", "make_block"]
+__all__ = ["MirroringCoach", "make_plugin"]
 
 
-def make_block() -> MirroringCoach:
+def make_plugin() -> MirroringCoach:
     return MirroringCoach()

@@ -450,5 +450,5 @@ class DecisionsBlock:
             return None
 
 
-def make_block() -> DecisionsBlock:
+def make_plugin() -> DecisionsBlock:
     return DecisionsBlock()

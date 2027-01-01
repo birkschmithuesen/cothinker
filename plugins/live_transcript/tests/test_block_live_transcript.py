@@ -129,9 +129,9 @@ def test_final_for_a_different_turn_does_not_clear_the_open_partial(tmp_path):
 def test_block_is_registered_in_the_block_host_registry():
     """issue #181: same registration pattern as every other block
     (shared/block_registry.py)."""
-    from shared.block_registry import load_block
+    from shared.plugin_registry import load_plugin
 
-    assert type(load_block("live-transcript")) is LiveTranscriptBlock
+    assert type(load_plugin("live-transcript")) is LiveTranscriptBlock
 
 
 # ---- speaker-attribution confidence (issue #313, ADR 0030) ----

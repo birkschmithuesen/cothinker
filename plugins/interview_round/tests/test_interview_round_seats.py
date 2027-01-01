@@ -19,7 +19,7 @@ from pathlib import Path
 
 import pytest
 
-from plugins.interview_round import InterviewRoundBlock, make_block
+from plugins.interview_round import InterviewRoundBlock, make_plugin
 from plugins.interview_round.seats import best_pairs, describe, spread_start_seats
 from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
@@ -54,7 +54,7 @@ class Run:
                                 state=StateStore(tmp_path / "interview-round"), agent=None, llm=None,
                                 language="en", clock=lambda: self.clock[0], emit=self.intents.append,
                                 artefact=lambda name, text: None)
-        self.block: InterviewRoundBlock = make_block()
+        self.block: InterviewRoundBlock = make_plugin()
         self.block.start(self.ctx, config)
         self.rows: list = []
         self.answer_ends: list = []
@@ -174,7 +174,7 @@ def test_turn_order_matches_golden(tmp_path):
                         llm=None, language="en", clock=lambda: 0.0, emit=lambda i: None,
                         artefact=lambda n, t: None)
     with pytest.raises(ValueError):
-        make_block().start(bare, {"mode": "bogus", "questions": TABLE["questions_sets"]})
+        make_plugin().start(bare, {"mode": "bogus", "questions": TABLE["questions_sets"]})
 
 
 def test_question_deck_matches_golden(tmp_path):
@@ -224,7 +224,7 @@ def test_start_lock_and_seats_match_golden(tmp_path):
         assert describe(tables, seats, positions) == want["describe"]
     # a table picks its start seat from the room positions when the config gives none
     case = inputs["cases"][0]
-    block = make_block()
+    block = make_plugin()
     ctx = PluginContext(instance=None, session_dir=tmp_path, state=StateStore(tmp_path / "x"), agent=None,
                        llm=None, language="en", clock=lambda: 0.0, emit=lambda i: None,
                        artefact=lambda n, t: None)

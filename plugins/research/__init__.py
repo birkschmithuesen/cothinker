@@ -37,7 +37,7 @@ from shared.modules import CoreEvent, ToolSpec
 from . import broker, collect, questions
 from .index import Index
 
-__all__ = ["ResearchBlock", "make_block", "broker"]
+__all__ = ["ResearchBlock", "make_plugin", "broker"]
 
 BLOCK_ID = "research"
 
@@ -109,5 +109,5 @@ class ResearchBlock:
         return _ok(out["data"], out["rev"])
 
 
-def make_block() -> ResearchBlock:
+def make_plugin() -> ResearchBlock:
     return ResearchBlock()

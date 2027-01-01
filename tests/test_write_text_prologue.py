@@ -131,8 +131,8 @@ def _drive_the_block(tmp_path: Path, monkeypatch) -> None:
     the previous implementation): the same table material arrives as events, the same scripted agent
     turn runs, and the emitted view intents, the table files the block writes and the saved scene are
     compared with what the previous hub pushed (`scene_state` payloads) and kept."""
-    from plugins.write_text import WriteTextBlock, make_block, mode
-    from shared.block_registry import load_block
+    from plugins.write_text import WriteTextBlock, make_plugin, mode
+    from shared.plugin_registry import load_plugin
     from shared.kernel import PluginContext
     from shared.modules import CoreEvent, StateStore
 
@@ -143,8 +143,8 @@ def _drive_the_block(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setenv("COTHINKER_INSTANCE_DIR", str(instance))
     for key, value in scenario["env"].items():
         monkeypatch.setenv(key, value)
-    assert mode == "prologue" and isinstance(make_block(), WriteTextBlock)
-    assert load_block("write-text").id == "write-text"
+    assert mode == "prologue" and isinstance(make_plugin(), WriteTextBlock)
+    assert load_plugin("write-text").id == "write-text"
 
     session = tmp_path / "session"
     intents: list = []
@@ -154,7 +154,7 @@ def _drive_the_block(tmp_path: Path, monkeypatch) -> None:
     ctx = PluginContext(instance=None, session_dir=session, state=StateStore(session / ".blocks" / "write-text"),
                        agent=agent, llm=None, language=scenario["language"], clock=lambda: wall_s,
                        emit=intents.append, artefact=lambda name, text: None)
-    block = make_block()
+    block = make_plugin()
     block.start(ctx, {"params": {"tick_s": 0.05}})
     try:
         for output in _block_outputs(scenario["files"]):
@@ -199,13 +199,13 @@ def _drive_the_block(tmp_path: Path, monkeypatch) -> None:
     finally:
         block.stop()
     with pytest.raises(ValueError):
-        make_block().start(ctx, {"mode": "story"})
+        make_plugin().start(ctx, {"mode": "story"})
 
 
 # --- the two read-only tools, called as the session's MCP server calls them -----------------
 def _tool_host(tmp_path: Path, instance_files: dict, monkeypatch):
     """The block started inside a `BlockHost` (which validates the arguments and wraps the result)."""
-    from plugins.write_text import make_block
+    from plugins.write_text import make_plugin
     from shared.kernel import PluginContext, Kernel
     from shared.modules import StateStore
 
@@ -223,7 +223,7 @@ def _tool_host(tmp_path: Path, instance_files: dict, monkeypatch):
                             agent=None, llm=None, language="de", clock=time.time,
                             emit=lambda intent: None, artefact=lambda name, text: None)
 
-    host = Kernel([make_block()], ctx_for=ctx_for, log=lambda line: None)
+    host = Kernel([make_plugin()], ctx_for=ctx_for, log=lambda line: None)
     host.start({})
     return host, session / "tisch-01"
 

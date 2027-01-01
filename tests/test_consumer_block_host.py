@@ -9,7 +9,7 @@
 from __future__ import annotations
 
 from gateway import block_host_wiring as bhw
-from shared.block_registry import load_from
+from shared.plugin_registry import load_from
 from shared.kernel import PLUGIN_API_VERSION
 
 

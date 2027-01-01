@@ -165,5 +165,5 @@ class FormsStylesBlock:
         return {"data": {"scene": scene, **data[scene]}}
 
 
-def make_block() -> FormsStylesBlock:
+def make_plugin() -> FormsStylesBlock:
     return FormsStylesBlock()

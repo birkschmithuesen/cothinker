@@ -130,5 +130,5 @@ class LiveTranscriptBlock:
         ))
 
 
-def make_block() -> LiveTranscriptBlock:
+def make_plugin() -> LiveTranscriptBlock:
     return LiveTranscriptBlock()

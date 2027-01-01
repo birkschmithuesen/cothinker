@@ -93,5 +93,5 @@ class ImageGenerationBlock:
         pass
 
 
-def make_block() -> ImageGenerationBlock:
+def make_plugin() -> ImageGenerationBlock:
     return ImageGenerationBlock()

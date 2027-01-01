@@ -11,7 +11,7 @@ from __future__ import annotations
 import pytest
 
 from gateway import block_host_wiring as bhw
-from shared.block_registry import load_block, load_from
+from shared.plugin_registry import load_plugin, load_from
 from shared.kernel import PLUGIN_API_VERSION
 from shared.modules import CoreEvent
 from shared.surface import ViewIntent
@@ -231,7 +231,7 @@ def test_dispatch_call_window_state_emits_the_listen_room_intent(tmp_path):
 
 
 def test_registry_has_timer_queue_and_share_blocks():
-    assert all(load_block(i).id == i for i in ("timer", "speaker-queue", "speaking-share"))
+    assert all(load_plugin(i).id == i for i in ("timer", "speaker-queue", "speaking-share"))
 
 
 def test_round_actions_reach_speaker_queue_through_the_host(tmp_path):
