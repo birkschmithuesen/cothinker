@@ -129,7 +129,7 @@ def page_call_out_note(page, level2: bool) -> str:
     return text + "\n"
 
 
-class DecisionsBlock:
+class DecisionsPlugin:
     """Consumes `segment`; emits `block_output` `decider_result` and `entry`.
 
     The decider answers on its own thread, so its outputs wait in an outbox
@@ -450,5 +450,5 @@ class DecisionsBlock:
             return None
 
 
-def make_plugin() -> DecisionsBlock:
-    return DecisionsBlock()
+def make_plugin() -> DecisionsPlugin:
+    return DecisionsPlugin()

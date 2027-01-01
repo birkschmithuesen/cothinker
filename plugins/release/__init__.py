@@ -52,7 +52,7 @@ ITEM_INTENT_ID = "release:item"
 MODES = ("tables", "items")
 
 
-class ReleaseBlock:
+class ReleasePlugin:
     id = "release"
     api_version = PLUGIN_API_VERSION
 
@@ -142,5 +142,5 @@ class ReleaseBlock:
         return (CoreEvent("block_output", {"from": self.id, "released": released}),)
 
 
-def make_plugin() -> ReleaseBlock:
-    return ReleaseBlock()
+def make_plugin() -> ReleasePlugin:
+    return ReleasePlugin()

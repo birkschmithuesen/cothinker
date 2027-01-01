@@ -17,7 +17,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from plugins.contrast_pairs import ContrastPairsBlock, dossier, sort, sort_themes, wall_themes
+from plugins.contrast_pairs import ContrastPairsPlugin, dossier, sort, sort_themes, wall_themes
 from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 
@@ -96,7 +96,7 @@ def test_dossier_matches_golden(tmp_path):
     assert {"matches": matches} == expected
 
 
-def _sort_block(tmp_path: Path) -> tuple[ContrastPairsBlock, list, StateStore]:
+def _sort_block(tmp_path: Path) -> tuple[ContrastPairsPlugin, list, StateStore]:
     """A started block that has the golden pairs case's material, not yet in
     the sort step. `emitted` collects every ViewIntent it emits."""
     data = _load("pairs_result", "input")
@@ -105,14 +105,14 @@ def _sort_block(tmp_path: Path) -> tuple[ContrastPairsBlock, list, StateStore]:
     ctx = PluginContext(instance=None, session_dir=tmp_path, state=state, agent=None, llm=None,
                        language="en", clock=lambda: CLOCK_S, emit=emitted.append,
                        artefact=lambda name, text: None)
-    block = ContrastPairsBlock(pairs_call=lambda system, user: json.dumps(data["llm_reply"]))
+    block = ContrastPairsPlugin(pairs_call=lambda system, user: json.dumps(data["llm_reply"]))
     block.start(ctx, {})
     block.on_event(CoreEvent("block_output", {
         "from": "merge-terms", "out": {"persons": data["persons"], "shared": data["shared"]}}))
     return block, emitted, state
 
 
-def _enter(block: ContrastPairsBlock, to: str = "5") -> list:
+def _enter(block: ContrastPairsPlugin, to: str = "5") -> list:
     return list(block.on_event(CoreEvent("phase", {"from": "4", "to": to, "cause": "operator"})))
 
 

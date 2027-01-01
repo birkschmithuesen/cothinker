@@ -42,7 +42,7 @@ from shared.kernel import PLUGIN_API_VERSION, PluginContext
 from shared.modules import CoreEvent
 from shared.surface import ViewIntent
 
-__all__ = ["ScreensBlock", "make_plugin", "BLOCK_ID", "NAME_RE", "MAX_HTML_BYTES",
+__all__ = ["ScreensPlugin", "make_plugin", "BLOCK_ID", "NAME_RE", "MAX_HTML_BYTES",
            "CONNECTED_TTL_S", "START_LEAD_S", "ALL"]
 
 BLOCK_ID = "screens"
@@ -81,7 +81,7 @@ def _dimension(value: object) -> Optional[int]:
     return value if 1 <= value <= MAX_DIMENSION else None
 
 
-class ScreensBlock:
+class ScreensPlugin:
     id = BLOCK_ID
     api_version = PLUGIN_API_VERSION
 
@@ -243,5 +243,5 @@ class ScreensBlock:
                      "session": self._ctx.session_dir.name}))
 
 
-def make_plugin() -> ScreensBlock:
-    return ScreensBlock()
+def make_plugin() -> ScreensPlugin:
+    return ScreensPlugin()

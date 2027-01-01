@@ -235,7 +235,7 @@ from gateway import consumer  # noqa: E402
 import threading  # noqa: E402
 import gateway.block_host_wiring as bhw  # noqa: E402
 from shared.plugin_registry import load_from  # noqa: E402
-from plugins.minutes_document import MinutesDocumentBlock  # noqa: E402
+from plugins.minutes_document import MinutesDocumentPlugin  # noqa: E402
 from shared import events as _events  # noqa: E402
 from stage_state import StageState  # noqa: E402
 
@@ -252,7 +252,7 @@ def _make_protocol(path, repo):
     minutes_file = consumer.MinutesFile(path, threading.RLock())
     session_blocks = bhw.build_session_blocks(
         session_dir=path.parent, sink=lambda intent: None, log=lambda *a: None,
-        load=load_from({"minutes-document": MinutesDocumentBlock}))
+        load=load_from({"minutes-document": MinutesDocumentPlugin}))
     return consumer.MinutesPort(minutes_file, session_blocks, session_dir=path.parent)
 
 

@@ -11,7 +11,7 @@ import json
 import tomllib
 from pathlib import Path
 
-from plugins.piece_model import PieceModelBlock
+from plugins.piece_model import PieceModelPlugin
 from plugins.piece_model.events import PieceEvents
 from plugins.piece_model.store import PieceStore
 from plugins.piece_model.texts import MANUAL_SOURCE, save_manual_text, save_scene_text
@@ -91,7 +91,7 @@ def test_agent_reads_manual_version_as_current(tmp_path):
     save_scene_text(store, 1, "en", "Model draft.", "text_run")
     save_manual_text(store, 1, "en", "The group's own words.")
 
-    block = PieceModelBlock()
+    block = PieceModelPlugin()
     ctx = type("Ctx", (), {"state": store._state, "instance": None, "language": "en"})()
     block.start(ctx, {})
     names = {t.name for t in block.tools()}

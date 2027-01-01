@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from plugins.topics import TopicsBlock
+from plugins.topics import TopicsPlugin
 from shared.kernel import PluginContext, Kernel
 from shared.modules import CoreEvent, StateStore
 
@@ -43,7 +43,7 @@ class Rig:
             self.titlers.append(t)
             return t
 
-        self.block = TopicsBlock(titler_factory=factory)
+        self.block = TopicsPlugin(titler_factory=factory)
 
         class Listener:
             id = "listener"

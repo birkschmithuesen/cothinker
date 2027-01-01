@@ -40,7 +40,7 @@ from shared.kernel import PLUGIN_API_VERSION, PluginContext
 from shared.modules import CoreEvent
 from shared.surface import ViewIntent
 
-__all__ = ["MeetingChatBlock", "make_plugin", "BLOCK_ID", "INTENT_ID", "CHAT_THREAD_MAX",
+__all__ = ["MeetingChatPlugin", "make_plugin", "BLOCK_ID", "INTENT_ID", "CHAT_THREAD_MAX",
            "CHAT_ANSWER_MAX_CHARS", "AGENT_SPEAKER", "GUEST_NAME"]
 
 BLOCK_ID = "meeting-chat"
@@ -66,7 +66,7 @@ def _capped(text: str, limit: int) -> str:
     return text if len(text) <= limit else text[: limit - 1] + "…"
 
 
-class MeetingChatBlock:
+class MeetingChatPlugin:
     id = BLOCK_ID
     api_version = PLUGIN_API_VERSION
 
@@ -200,5 +200,5 @@ class MeetingChatBlock:
             payload={"messages": [dict(m) for m in self._messages]}))
 
 
-def make_plugin() -> MeetingChatBlock:
-    return MeetingChatBlock()
+def make_plugin() -> MeetingChatPlugin:
+    return MeetingChatPlugin()

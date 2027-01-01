@@ -37,7 +37,7 @@ from shared.modules import CoreEvent, ToolSpec
 from . import broker, collect, questions
 from .index import Index
 
-__all__ = ["ResearchBlock", "make_plugin", "broker"]
+__all__ = ["ResearchPlugin", "make_plugin", "broker"]
 
 BLOCK_ID = "research"
 
@@ -50,7 +50,7 @@ def _fail(error: str, rev: Optional[int] = None, warnings: Sequence[str] = ()) -
     return {"ok": False, "data": {}, "warnings": list(warnings), "rev": rev, "error": error}
 
 
-class ResearchBlock:
+class ResearchPlugin:
     id = BLOCK_ID
     api_version = PLUGIN_API_VERSION
 
@@ -109,5 +109,5 @@ class ResearchBlock:
         return _ok(out["data"], out["rev"])
 
 
-def make_plugin() -> ResearchBlock:
-    return ResearchBlock()
+def make_plugin() -> ResearchPlugin:
+    return ResearchPlugin()

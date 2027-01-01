@@ -46,7 +46,7 @@ API_VERSION = 1
 ROUND_STATE = "round.json"
 
 
-class SpeakerQueueBlock:
+class SpeakerQueuePlugin:
     id = BLOCK_ID
     api_version = API_VERSION
 
@@ -149,5 +149,5 @@ class SpeakerQueueBlock:
         ))
 
 
-def make_plugin() -> SpeakerQueueBlock:
-    return SpeakerQueueBlock()
+def make_plugin() -> SpeakerQueuePlugin:
+    return SpeakerQueuePlugin()

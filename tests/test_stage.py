@@ -42,7 +42,7 @@ sys.path.insert(0, str(ROOT / "gateway"))
 
 import stage as b  # noqa: E402
 
-from plugins.knowledge_link import KnowledgeLinkBlock  # noqa: E402
+from plugins.knowledge_link import KnowledgeLinkPlugin  # noqa: E402
 from gateway.stage_state import StageState  # noqa: E402
 from gateway.stage_surface import StageSurface  # noqa: E402
 from shared.kernel import PluginContext  # noqa: E402
@@ -797,7 +797,7 @@ def test_the_sidebar_shows_knowledge_hits_through_the_real_path(tmp_path):
         state=StateStore(session_dir / ".blocks" / "knowledge-link"),
         agent=None, llm=None, language="de", clock=lambda: 0.0,
         emit=emitted.append, artefact=lambda name, text: None)
-    block = KnowledgeLinkBlock()
+    block = KnowledgeLinkPlugin()
     block.start(ctx, {"project_dir": str(project)})
     block.on_event(CoreEvent("block_output", {
         "from": "topics", "output": "topic", "topic_id": "t1",

@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from plugins.capture_terms import CaptureTermsBlock
+from plugins.capture_terms import CaptureTermsPlugin
 from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 
@@ -53,7 +53,7 @@ def _load(case_name: str) -> tuple[dict, dict]:
 def test_terms_from_utterances_match_golden(tmp_path):
     case, expected = _load("speech_words")
     ctx, _ = _ctx(tmp_path)
-    block = CaptureTermsBlock()
+    block = CaptureTermsPlugin()
     block.start(ctx, {"mode": "table"})
     _run_case(block, case)
     assert block.words() == expected["words"]
@@ -61,7 +61,7 @@ def test_terms_from_utterances_match_golden(tmp_path):
 
 def test_existing_terms_considered(tmp_path):
     ctx, _ = _ctx(tmp_path)
-    block = CaptureTermsBlock()
+    block = CaptureTermsPlugin()
     block.start(ctx, {"mode": "table"})
     block.on_event(_utterance("Ada", "The garden project needs more water today."))
     before = {w["word"]: w for w in block.words()}
@@ -78,7 +78,7 @@ def test_existing_terms_considered(tmp_path):
 
 def test_eval_terms_routed_to_board(tmp_path):
     ctx, emitted = _ctx(tmp_path)
-    block = CaptureTermsBlock()
+    block = CaptureTermsPlugin()
     block.start(ctx, {"mode": "table"})
     block.on_event(_utterance("Ada", "The garden project needs more water today."))
 
@@ -99,7 +99,7 @@ def test_eval_terms_routed_to_board(tmp_path):
 def test_confirmed_words_match_golden(tmp_path):
     case, expected = _load("evaluation_confirms_words")
     ctx, _ = _ctx(tmp_path)
-    block = CaptureTermsBlock()
+    block = CaptureTermsPlugin()
     block.start(ctx, {"mode": "table"})
     _run_case(block, case)
     assert block.confirmed_words() == expected["confirmed"]
@@ -108,7 +108,7 @@ def test_confirmed_words_match_golden(tmp_path):
 def test_history_matches_golden(tmp_path):
     case, expected = _load("evaluation_confirms_words")
     ctx, _ = _ctx(tmp_path)
-    block = CaptureTermsBlock()
+    block = CaptureTermsPlugin()
     block.start(ctx, {"mode": "table"})
     _run_case(block, case)
     assert block.history() == expected["history"]

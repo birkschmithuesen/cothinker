@@ -17,7 +17,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO))
 
-from plugins.capture_bullets import CaptureBulletsBlock  # noqa: E402
+from plugins.capture_bullets import CaptureBulletsPlugin  # noqa: E402
 from plugins.capture_bullets.parse import (  # noqa: E402
     CapturedTurn, ParseFailure, parse_reply)
 from shared.modules import CoreEvent  # noqa: E402
@@ -35,8 +35,8 @@ FULL = """Hier die Eintraege.
 """
 
 
-def _block() -> CaptureBulletsBlock:
-    b = CaptureBulletsBlock()
+def _block() -> CaptureBulletsPlugin:
+    b = CaptureBulletsPlugin()
     b.start(None, {})
     return b
 

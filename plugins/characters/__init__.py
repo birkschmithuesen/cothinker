@@ -42,7 +42,7 @@ from .store import CharactersStore
 BLOCK_ID = "characters"
 
 
-class CharactersBlock:
+class CharactersPlugin:
     id = BLOCK_ID
     api_version = PLUGIN_API_VERSION
 
@@ -73,5 +73,5 @@ class CharactersBlock:
         return make_tools(self._store) if self._store is not None else []
 
 
-def make_plugin() -> CharactersBlock:
-    return CharactersBlock()
+def make_plugin() -> CharactersPlugin:
+    return CharactersPlugin()

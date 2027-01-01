@@ -27,7 +27,7 @@ from .events import BLOCK_ID, PieceEvents
 from .store import PieceStore
 
 
-class PieceModelBlock:
+class PieceModelPlugin:
     id = BLOCK_ID
     api_version = PLUGIN_API_VERSION
 
@@ -62,5 +62,5 @@ class PieceModelBlock:
                 *(t for t in cards.make_tools(store, None) if t.name == "confirm_scene_card")]
 
 
-def make_plugin() -> PieceModelBlock:
-    return PieceModelBlock()
+def make_plugin() -> PieceModelPlugin:
+    return PieceModelPlugin()

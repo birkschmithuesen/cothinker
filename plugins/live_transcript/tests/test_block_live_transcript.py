@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from plugins.live_transcript import LiveTranscriptBlock, _wall_clock_label
+from plugins.live_transcript import LiveTranscriptPlugin, _wall_clock_label
 from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 
@@ -29,7 +29,7 @@ def _ctx(tmp_path, emitted, clock=lambda: 0.0):
 
 def _new_block(tmp_path, config=None, clock=lambda: 0.0):
     emitted = []
-    block = LiveTranscriptBlock()
+    block = LiveTranscriptPlugin()
     block.start(_ctx(tmp_path, emitted, clock), config or {})
     return block, emitted
 
@@ -131,7 +131,7 @@ def test_block_is_registered_in_the_block_host_registry():
     (shared/block_registry.py)."""
     from shared.plugin_registry import load_plugin
 
-    assert type(load_plugin("live-transcript")) is LiveTranscriptBlock
+    assert type(load_plugin("live-transcript")) is LiveTranscriptPlugin
 
 
 # ---- speaker-attribution confidence (issue #313, ADR 0030) ----

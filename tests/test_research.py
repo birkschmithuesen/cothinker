@@ -17,7 +17,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from plugins.research import ResearchBlock, broker, make_plugin
+from plugins.research import ResearchPlugin, broker, make_plugin
 from shared.kernel import PluginContext
 from shared.modules import StateStore
 
@@ -47,7 +47,7 @@ class Rig:
         self.ctx = PluginContext(instance=None, session_dir=tmp_path, state=self.state, agent=None,
                                 llm=llm, language="en", clock=lambda: 1000.0,
                                 emit=lambda intent: None, artefact=lambda name, text: None)
-        self.block: ResearchBlock = make_plugin()
+        self.block: ResearchPlugin = make_plugin()
         self.block.start(self.ctx, {"search_url": SEARCH_URL, "fetch_url": FETCH_URL}
                          if config is None else config)
         self.tools = {t.name: t.fn for t in self.block.tools()}

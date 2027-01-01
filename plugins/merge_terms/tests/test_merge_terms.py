@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from plugins.merge_terms import MergeTermsBlock, term_merge
+from plugins.merge_terms import MergeTermsPlugin, term_merge
 from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 
@@ -28,7 +28,7 @@ def make_fake_embed(vectors_by_form):
 
 def make_plugin(tmp_path, embed=None, traces=None):
     traces = [] if traces is None else traces
-    block = MergeTermsBlock(embed_client_factory=lambda llm: embed)
+    block = MergeTermsPlugin(embed_client_factory=lambda llm: embed)
     ctx = PluginContext(
         instance=None, session_dir=Path(tmp_path),
         state=StateStore(Path(tmp_path) / block.id), agent=None, llm=None,

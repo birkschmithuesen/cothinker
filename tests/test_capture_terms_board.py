@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from plugins.capture_terms import CaptureTermsBlock
+from plugins.capture_terms import CaptureTermsPlugin
 from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 
@@ -67,7 +67,7 @@ def test_board_from_discussion_matches_golden(tmp_path):
     case, expected = _load("board_basics")
     llm = _FakeLlm(case["llm_replies"][0])
     ctx, _ = _ctx(tmp_path, llm=llm)
-    block = CaptureTermsBlock()
+    block = CaptureTermsPlugin()
     block.start(ctx, {"mode": "board"})
     _run_board_case(block, case)
     assert block.board_entries() == expected["entries"]
@@ -82,7 +82,7 @@ def test_autosave_top_terms_as_last_state(tmp_path):
     case, expected = _load("board_basics")
     llm = _FakeLlm(case["llm_replies"][0])
     ctx, _ = _ctx(tmp_path, llm=llm)
-    block = CaptureTermsBlock()
+    block = CaptureTermsPlugin()
     block.start(ctx, {"mode": "board"})
     # No tool call from the group at all -- the top terms save on their own.
     _run_board_case(block, case)
@@ -93,7 +93,7 @@ def test_group_list_overrides_board_and_stops_autosave(tmp_path):
     case, expected = _load("board_basics")
     llm = _FakeLlm(case["llm_replies"][0])
     ctx, _ = _ctx(tmp_path, llm=llm)
-    block = CaptureTermsBlock()
+    block = CaptureTermsPlugin()
     block.start(ctx, {"mode": "board"})
     _run_board_case(block, case)
     assert block.saved_terms() == expected["top_terms"]
@@ -114,7 +114,7 @@ def test_board_intent_not_selectable(tmp_path):
     case, _ = _load("board_basics")
     llm = _FakeLlm(case["llm_replies"][0])
     ctx, emitted = _ctx(tmp_path, llm=llm)
-    block = CaptureTermsBlock()
+    block = CaptureTermsPlugin()
     block.start(ctx, {"mode": "board"})
     _run_board_case(block, case)
 
@@ -126,7 +126,7 @@ def test_board_intent_not_selectable(tmp_path):
 
 def test_table_mode_unchanged(tmp_path):
     ctx, _ = _ctx(tmp_path)
-    block = CaptureTermsBlock()
+    block = CaptureTermsPlugin()
     block.start(ctx, {"mode": "table"})
     block.on_event(_utterance("Ada", "The garden project needs more water today."))
     before = {w["word"]: w for w in block.words()}

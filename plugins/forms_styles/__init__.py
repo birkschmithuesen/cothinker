@@ -66,7 +66,7 @@ _SET_SCENE_FORM_SCHEMA = {
 }
 
 
-class FormsStylesBlock:
+class FormsStylesPlugin:
     id = BLOCK_ID
     api_version = PLUGIN_API_VERSION
 
@@ -165,5 +165,5 @@ class FormsStylesBlock:
         return {"data": {"scene": scene, **data[scene]}}
 
 
-def make_plugin() -> FormsStylesBlock:
-    return FormsStylesBlock()
+def make_plugin() -> FormsStylesPlugin:
+    return FormsStylesPlugin()

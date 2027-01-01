@@ -53,7 +53,7 @@ def _artefact_name(ref: object) -> str:
     return f"{base}.png"
 
 
-class ImageGenerationBlock:
+class ImageGenerationPlugin:
     id = "image-generation"
     api_version = PLUGIN_API_VERSION
 
@@ -93,5 +93,5 @@ class ImageGenerationBlock:
         pass
 
 
-def make_plugin() -> ImageGenerationBlock:
-    return ImageGenerationBlock()
+def make_plugin() -> ImageGenerationPlugin:
+    return ImageGenerationPlugin()

@@ -43,7 +43,7 @@ from shared.kernel import PLUGIN_API_VERSION, PluginContext
 from shared.modules import CoreEvent
 from shared.surface import ViewIntent
 
-__all__ = ["FeedbackRoundBlock", "make_plugin"]
+__all__ = ["FeedbackRoundPlugin", "make_plugin"]
 
 BLOCK_ID = "feedback-round"
 DEFAULT_PHASE_ID = "8"
@@ -79,7 +79,7 @@ def extract_keywords(text: str) -> list[str]:
     return out
 
 
-class FeedbackRoundBlock:
+class FeedbackRoundPlugin:
     id = BLOCK_ID
     api_version = PLUGIN_API_VERSION
 
@@ -184,5 +184,5 @@ class FeedbackRoundBlock:
         ))
 
 
-def make_plugin() -> FeedbackRoundBlock:
-    return FeedbackRoundBlock()
+def make_plugin() -> FeedbackRoundPlugin:
+    return FeedbackRoundPlugin()

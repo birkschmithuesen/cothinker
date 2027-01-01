@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from plugins.speaking_share import SpeakingShareBlock
+from plugins.speaking_share import SpeakingSharePlugin
 from plugins.speaking_share.talk_share import ANONYMOUS
 from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
@@ -23,7 +23,7 @@ def make_ctx(tmp_path, emitted):
 
 
 def test_shares_sum_to_one(tmp_path):
-    block = SpeakingShareBlock()
+    block = SpeakingSharePlugin()
     emitted = []
     block.start(make_ctx(tmp_path, emitted), {})
     block.on_event(CoreEvent("utterance", {"speaker": "S1", "text": "eins zwei drei"}))
@@ -43,7 +43,7 @@ def test_unlabelled_speech_not_counted(tmp_path):
     plugins/speaking_share/talk_share.py's `ANONYMOUS` bucket); this test
     documents that real, ported behaviour instead of a "dropped" one the
     archive code never implemented."""
-    block = SpeakingShareBlock()
+    block = SpeakingSharePlugin()
     emitted = []
     block.start(make_ctx(tmp_path, emitted), {})
     block.on_event(CoreEvent("utterance", {"speaker": None, "text": "a b c"}))
@@ -54,7 +54,7 @@ def test_unlabelled_speech_not_counted(tmp_path):
 
 
 def test_throttle_limits_emits(tmp_path):
-    block = SpeakingShareBlock()
+    block = SpeakingSharePlugin()
     emitted = []
     block.start(make_ctx(tmp_path, emitted), {"throttle_s": 5})
     block.on_event(CoreEvent("utterance", {"speaker": "S1", "text": "hallo"}))
@@ -67,7 +67,7 @@ def test_throttle_limits_emits(tmp_path):
 
 
 def test_holder_change_counts_talk_time(tmp_path):
-    block = SpeakingShareBlock()
+    block = SpeakingSharePlugin()
     emitted = []
     block.start(make_ctx(tmp_path, emitted), {})
     block.on_event(CoreEvent("block_output", {"holder": {"before": None, "after": "P1", "at": 10.0}}))

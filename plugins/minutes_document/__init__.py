@@ -75,7 +75,7 @@ _CHANGED = CoreEvent("block_output",
                      {"minutes_changed": {"name": ARTEFACT_NAME}})
 
 
-class MinutesDocumentBlock:
+class MinutesDocumentPlugin:
     id = BLOCK_ID
     api_version = PLUGIN_API_VERSION
 
@@ -166,5 +166,5 @@ def _result_event(res: EntryResult) -> CoreEvent:
         "attempted": res.attempted})
 
 
-def make_plugin() -> MinutesDocumentBlock:
-    return MinutesDocumentBlock()
+def make_plugin() -> MinutesDocumentPlugin:
+    return MinutesDocumentPlugin()

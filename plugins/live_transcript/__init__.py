@@ -45,7 +45,7 @@ def _wall_clock_label(at: float) -> str:
     return datetime.fromtimestamp(at).astimezone().isoformat(timespec="seconds")
 
 
-class LiveTranscriptBlock:
+class LiveTranscriptPlugin:
     id = BLOCK_ID
     api_version = API_VERSION
 
@@ -130,5 +130,5 @@ class LiveTranscriptBlock:
         ))
 
 
-def make_plugin() -> LiveTranscriptBlock:
-    return LiveTranscriptBlock()
+def make_plugin() -> LiveTranscriptPlugin:
+    return LiveTranscriptPlugin()

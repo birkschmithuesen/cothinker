@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from plugins.graph import GraphBlock
+from plugins.graph import GraphPlugin
 from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 
@@ -29,7 +29,7 @@ def _topic_event(title: str) -> CoreEvent:
 
 def test_topic_change_emits_graph(tmp_path) -> None:
     emitted = []
-    block = GraphBlock()
+    block = GraphPlugin()
     block.start(_ctx(tmp_path, emitted), {})
     block.on_event(_topic_event("Thema A"))
     assert len(emitted) == 1
@@ -39,7 +39,7 @@ def test_topic_change_emits_graph(tmp_path) -> None:
 
 def test_minutes_changed_emits_graph(tmp_path) -> None:
     emitted = []
-    block = GraphBlock()
+    block = GraphPlugin()
     block.start(_ctx(tmp_path, emitted), {})
     block.on_event(CoreEvent("block_output", {"minutes_changed": True}))
     assert len(emitted) == 1
@@ -49,7 +49,7 @@ def test_minutes_changed_emits_graph(tmp_path) -> None:
 
 def test_unchanged_graph_emits_nothing(tmp_path) -> None:
     emitted = []
-    block = GraphBlock()
+    block = GraphPlugin()
     block.start(_ctx(tmp_path, emitted), {})
     block.on_event(_topic_event("Thema A"))
     block.on_event(_topic_event("Thema A"))
@@ -58,7 +58,7 @@ def test_unchanged_graph_emits_nothing(tmp_path) -> None:
 
 def test_payload_shape_matches_page_script(tmp_path) -> None:
     emitted = []
-    block = GraphBlock()
+    block = GraphPlugin()
     block.start(_ctx(tmp_path, emitted), {})
     block.on_event(_topic_event("Thema A"))
     payload = emitted[0].payload

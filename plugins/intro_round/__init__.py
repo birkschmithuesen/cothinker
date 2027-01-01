@@ -75,7 +75,7 @@ def _seat_of(person: str) -> Optional[int]:
     return int(m.group(1)) if m else None
 
 
-class IntroRoundBlock:
+class IntroRoundPlugin:
     id = BLOCK_ID
     api_version = PLUGIN_API_VERSION
 
@@ -273,5 +273,5 @@ class IntroRoundBlock:
                                   audience="operator", payload=payload))
 
 
-def make_plugin() -> IntroRoundBlock:
-    return IntroRoundBlock()
+def make_plugin() -> IntroRoundPlugin:
+    return IntroRoundPlugin()

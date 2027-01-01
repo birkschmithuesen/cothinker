@@ -35,7 +35,7 @@ BLOCK_ID = "choice-list"
 STATE_FILE = "choice-lists.json"
 
 
-class ChoiceListBlock:
+class ChoiceListPlugin:
     id = BLOCK_ID
     api_version = PLUGIN_API_VERSION
 
@@ -177,5 +177,5 @@ class ChoiceListBlock:
             "list_id": list_id, "accepted": accepted, "edited": edited}}),)
 
 
-def make_plugin() -> ChoiceListBlock:
-    return ChoiceListBlock()
+def make_plugin() -> ChoiceListPlugin:
+    return ChoiceListPlugin()

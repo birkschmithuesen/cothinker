@@ -46,7 +46,7 @@ from shared.surface import ViewIntent
 from . import answer, check
 from .round import AnswerResult, AskModel, BlockParams, BlockRound, Hint, RoundDone, Show, make_questions
 
-__all__ = ["SettingRoundBlock", "make_plugin"]
+__all__ = ["SettingRoundPlugin", "make_plugin"]
 
 BLOCK_ID = "setting-round"
 
@@ -64,7 +64,7 @@ def _block_params(config: Mapping[str, object]) -> BlockParams:
     )
 
 
-class SettingRoundBlock:
+class SettingRoundPlugin:
     id = BLOCK_ID
     api_version = PLUGIN_API_VERSION
 
@@ -260,5 +260,5 @@ class SettingRoundBlock:
             self._round.on_setting_check(event)
 
 
-def make_plugin() -> SettingRoundBlock:
-    return SettingRoundBlock()
+def make_plugin() -> SettingRoundPlugin:
+    return SettingRoundPlugin()

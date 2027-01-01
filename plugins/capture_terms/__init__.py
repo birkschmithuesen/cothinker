@@ -61,7 +61,7 @@ BLOCK_ID = "capture-terms"
 MODES = ("table", "board")
 
 
-class CaptureTermsBlock:
+class CaptureTermsPlugin:
     id = BLOCK_ID
     api_version = PLUGIN_API_VERSION
 
@@ -195,5 +195,5 @@ class CaptureTermsBlock:
                                   payload={"terms": self.board_entries(), "selectable": False}))
 
 
-def make_plugin() -> CaptureTermsBlock:
-    return CaptureTermsBlock()
+def make_plugin() -> CaptureTermsPlugin:
+    return CaptureTermsPlugin()

@@ -19,7 +19,7 @@ from pathlib import Path
 from shared.modules import CoreEvent
 from shared.surface import ViewIntent
 
-from plugins.dramaturgy_checks import DramaturgyChecksBlock, card_fidelity, evidence, mechanics
+from plugins.dramaturgy_checks import DramaturgyChecksPlugin, card_fidelity, evidence, mechanics
 from plugins.dramaturgy_checks.prologue import prologue_findings
 
 GOLDEN = Path(__file__).parent / "golden" / "dramaturgy_checks"
@@ -75,7 +75,7 @@ def _violating_raw(version: int) -> dict:
 
 
 def test_findings_emitted_as_status():
-    block = DramaturgyChecksBlock()
+    block = DramaturgyChecksPlugin()
     ctx = _FakeCtx()
     reader = _StubPrologueReader(_violating_raw(1))
     block.start(ctx, {"mode": "prologue", "prologue_reader": reader})
@@ -97,7 +97,7 @@ def test_long_mode_unchanged():
         view = mechanics.from_piece(data["piece"])
         assert _as_dicts(mechanics.ghost_figures(view)) == expected, name
 
-    block = DramaturgyChecksBlock()
+    block = DramaturgyChecksPlugin()
     ctx = _FakeCtx()
     block.start(ctx, {})
     assert block.tools() == []
@@ -108,7 +108,7 @@ def test_long_mode_unchanged():
 
 
 def test_check_runs_once_per_text_version():
-    block = DramaturgyChecksBlock()
+    block = DramaturgyChecksPlugin()
     ctx = _FakeCtx()
     reader = _StubPrologueReader(_violating_raw(1))
     block.start(ctx, {"mode": "prologue", "prologue_reader": reader})

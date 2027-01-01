@@ -20,7 +20,7 @@ from pathlib import Path
 import plugins.status_line as status_line_block
 from plugins.status_line.line import PRECEDENCE, pick
 
-StatusLineBlock = status_line_block.StatusLineBlock
+StatusLinePlugin = status_line_block.StatusLinePlugin
 from shared.kernel import PLUGIN_API_VERSION, PluginContext
 from shared.modules import CoreEvent, StateStore
 from shared.surface import ViewIntent
@@ -55,7 +55,7 @@ def test_precedence_matches_pick_order():
 # -- new: the Block wrapping pick() -----------------------------------------
 
 def make_plugin(tmp_path):
-    block = StatusLineBlock()
+    block = StatusLinePlugin()
     emitted = []
     ctx = PluginContext(
         instance=None, session_dir=Path(tmp_path),
@@ -71,8 +71,8 @@ def dispatch_tick(block, components):
 
 
 def test_block_id_matches_the_template_registry_entry():
-    assert StatusLineBlock.id == "status-line"
-    assert StatusLineBlock.api_version == PLUGIN_API_VERSION
+    assert StatusLinePlugin.id == "status-line"
+    assert StatusLinePlugin.api_version == PLUGIN_API_VERSION
 
 
 def test_first_tick_with_no_backlog_or_turn_emits_listening(tmp_path):
@@ -176,7 +176,7 @@ def test_paused_is_sticky_until_a_tick_reports_resumed(tmp_path):
 # -- group mode reads the runtime's phase payload (#355) ---------------------
 
 def make_group_block(tmp_path):
-    block = StatusLineBlock()
+    block = StatusLinePlugin()
     emitted = []
     ctx = PluginContext(
         instance=None, session_dir=Path(tmp_path),

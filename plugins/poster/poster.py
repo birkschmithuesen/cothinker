@@ -300,7 +300,7 @@ def accept_motif(raw) -> Optional[str]:
     return s
 
 
-class PosterBlock:
+class PosterPlugin:
     id = "poster"
     api_version = PLUGIN_API_VERSION
 
@@ -411,5 +411,5 @@ class PosterBlock:
                      "w": self._width, "h": self._height, "version": self._version}))
 
 
-def make_plugin() -> PosterBlock:
-    return PosterBlock()
+def make_plugin() -> PosterPlugin:
+    return PosterPlugin()

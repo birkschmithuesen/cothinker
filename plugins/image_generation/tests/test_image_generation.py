@@ -16,7 +16,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from plugins.image_generation import ImageGenerationBlock
+from plugins.image_generation import ImageGenerationPlugin
 from shared.kernel import PLUGIN_API_VERSION, PluginContext
 from shared.modules import CoreEvent, StateStore
 
@@ -31,7 +31,7 @@ def load_golden(case: str) -> tuple[dict, dict, bytes]:
 
 
 def make_plugin(tmp_path: Path, config: dict, render):
-    block = ImageGenerationBlock(render=render)
+    block = ImageGenerationPlugin(render=render)
     artefacts: dict[str, bytes] = {}
     ctx = PluginContext(
         instance=None, session_dir=Path(tmp_path),

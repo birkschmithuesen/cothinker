@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import pytest
 
-from plugins.quote_station import QuoteStationBlock
+from plugins.quote_station import QuoteStationPlugin
 from shared.kernel import PluginContext, PluginError
 from shared.modules import CoreEvent, StateStore
 from surfaces.contract.quote_wall import StationState
@@ -32,7 +32,7 @@ class Station:
                            agent=None, llm=None, language="en", clock=lambda: self.now,
                            emit=self.intents.append, artefact=lambda n, t: None,
                            trace=lambda event, fields: self.traces.append((event, dict(fields))))
-        self.block = QuoteStationBlock()
+        self.block = QuoteStationPlugin()
         self.block.start(ctx, config)
 
     def act(self, intent_id, kind, payload):

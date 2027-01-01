@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from plugins.voice_attribution import VoiceAttributionBlock, _wall_clock_label
+from plugins.voice_attribution import VoiceAttributionPlugin, _wall_clock_label
 from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 
@@ -28,7 +28,7 @@ def _ctx(tmp_path, emitted, clock=lambda: 0.0):
 
 def _new_block(tmp_path, config=None, clock=lambda: 0.0):
     emitted = []
-    block = VoiceAttributionBlock()
+    block = VoiceAttributionPlugin()
     block.start(_ctx(tmp_path, emitted, clock), config or {})
     return block, emitted
 
@@ -119,4 +119,4 @@ def test_block_is_registered_in_the_block_host_registry():
     rather than silently made."""
     from shared.plugin_registry import load_plugin
 
-    assert type(load_plugin("voice-attribution")) is VoiceAttributionBlock
+    assert type(load_plugin("voice-attribution")) is VoiceAttributionPlugin

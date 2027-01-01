@@ -33,7 +33,7 @@ sys.path.insert(0, str(HERE.parent))
 sys.path.append(str(HERE.parent / "gateway"))
 
 from plugins.topics import title as tt  # noqa: E402
-from plugins.topics import TopicsBlock  # noqa: E402
+from plugins.topics import TopicsPlugin  # noqa: E402
 from gateway.call_lane import CallLane  # noqa: E402
 from gateway.stage_state import StageState  # noqa: E402
 from gateway.stage_surface import StageSurface  # noqa: E402
@@ -226,7 +226,7 @@ class Rig:
         tmp = Path(tempfile.mkdtemp(prefix="tt-blocks-"))
         self.tmp = tmp
         atexit.register(shutil.rmtree, tmp, True)
-        self.block = TopicsBlock(titler_factory=titler_factory or (lambda *a: None))
+        self.block = TopicsPlugin(titler_factory=titler_factory or (lambda *a: None))
         self.host = Kernel(
             [self.block, Listener()],
             ctx_for=lambda bid: PluginContext(

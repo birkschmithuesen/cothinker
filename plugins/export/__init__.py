@@ -50,7 +50,7 @@ from shared.surface import ViewIntent
 
 from . import cues, needs, pdf, script, transcripts
 
-__all__ = ["ExportBlock", "make_plugin"]
+__all__ = ["ExportPlugin", "make_plugin"]
 
 BLOCK_ID = "export"
 PIECE_FILE = "piece_cache.json"
@@ -63,7 +63,7 @@ def _empty_piece() -> dict:
     return {"title": "", "frame": {}, "cast": [], "scenes": []}
 
 
-class ExportBlock:
+class ExportPlugin:
     id = BLOCK_ID
     api_version = PLUGIN_API_VERSION
 
@@ -272,5 +272,5 @@ class ExportBlock:
         ]
 
 
-def make_plugin() -> ExportBlock:
-    return ExportBlock()
+def make_plugin() -> ExportPlugin:
+    return ExportPlugin()

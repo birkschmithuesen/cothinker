@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 
-from plugins.condense import CondenseBlock
+from plugins.condense import CondensePlugin
 from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 
@@ -33,7 +33,7 @@ def _block(tmp_path, llm):
                        agent=None, llm=llm, language="en", clock=lambda: 0.0,
                        emit=emitted.append, artefact=lambda n, t: None,
                        trace=lambda event, fields: traced.append(event))
-    block = CondenseBlock()
+    block = CondensePlugin()
     block.start(ctx, {"mode": "interview"})
     return block, emitted, traced
 

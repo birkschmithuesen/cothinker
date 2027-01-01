@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from plugins.feedback_round import FeedbackRoundBlock, make_plugin
+from plugins.feedback_round import FeedbackRoundPlugin, make_plugin
 from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 
@@ -53,7 +53,7 @@ def test_feedback_recording_matches_golden(tmp_path):
 
 
 def test_final_utterance_routed_to_feedback(tmp_path):
-    block = FeedbackRoundBlock()
+    block = FeedbackRoundPlugin()
     emitted = []
     block.start(make_ctx(tmp_path, emitted), {})
     block.on_event(CoreEvent("phase", {"from": None, "to": "8", "cause": "operator", "at": 0.0}))
@@ -67,7 +67,7 @@ def test_final_utterance_routed_to_feedback(tmp_path):
 
 
 def test_feedback_mode_ends_on_phase_change(tmp_path):
-    block = FeedbackRoundBlock()
+    block = FeedbackRoundPlugin()
     emitted = []
     block.start(make_ctx(tmp_path, emitted), {})
     block.on_event(CoreEvent("phase", {"from": None, "to": "8", "cause": "operator", "at": 0.0}))
@@ -80,7 +80,7 @@ def test_feedback_mode_ends_on_phase_change(tmp_path):
 
 
 def test_keywords_reset_on_new_round(tmp_path):
-    block = FeedbackRoundBlock()
+    block = FeedbackRoundPlugin()
     emitted = []
     block.start(make_ctx(tmp_path, emitted), {})
     block.on_event(CoreEvent("phase", {"from": None, "to": "8", "cause": "operator", "at": 0.0}))

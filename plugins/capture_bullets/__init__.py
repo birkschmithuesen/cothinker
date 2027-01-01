@@ -74,7 +74,7 @@ PAIRS_FROM = "contrast-pairs"
 _PAIR_KEYS = ("a", "b", "question")
 _PROMPTS_DIR = Path(__file__).resolve().parent / "prompts"
 
-__all__ = ["BLOCK_ID", "CaptureBulletsBlock", "CapturedTurn", "ParseFailure",
+__all__ = ["BLOCK_ID", "CaptureBulletsPlugin", "CapturedTurn", "ParseFailure",
            "make_plugin", "parse_reply"]
 
 
@@ -87,7 +87,7 @@ def _echo_prompt(language: str) -> str:
     return (_PROMPTS_DIR / f"echo{suffix}.md").read_text(encoding="utf-8")
 
 
-class CaptureBulletsBlock:
+class CaptureBulletsPlugin:
     id = BLOCK_ID
     api_version = PLUGIN_API_VERSION
 
@@ -232,7 +232,7 @@ class CaptureBulletsBlock:
                     answer_id=answer_id, person=answer["person"], final=True)]
 
 
-def make_plugin() -> CaptureBulletsBlock:
+def make_plugin() -> CaptureBulletsPlugin:
     # The worker's failure markers (shared.agent), injected exactly as the
     # session host's former block list did.
-    return CaptureBulletsBlock(failure_markers=FAILURE_MARKERS)
+    return CaptureBulletsPlugin(failure_markers=FAILURE_MARKERS)

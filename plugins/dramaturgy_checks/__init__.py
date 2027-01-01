@@ -144,7 +144,7 @@ def make_tools(reader: PieceReader) -> list[ToolSpec]:
     ]
 
 
-class DramaturgyChecksBlock:
+class DramaturgyChecksPlugin:
     id = "dramaturgy-checks"
     api_version = PLUGIN_API_VERSION
 
@@ -240,5 +240,5 @@ class DramaturgyChecksBlock:
         self._ctx = None
 
 
-def make_plugin() -> DramaturgyChecksBlock:
-    return DramaturgyChecksBlock()
+def make_plugin() -> DramaturgyChecksPlugin:
+    return DramaturgyChecksPlugin()

@@ -218,7 +218,7 @@ def test_write_text_output_reaches_the_piece_through_the_block_host(tmp_path):
     store.update("card", "agent", lambda p: p["scenes"][0].update(
         card_type="spoken", card_about="Alice confronts Bob.", points=["the key"], card_confirmed=True))
 
-    class PieceBlock:
+    class PiecePlugin:
         id, api_version = "piece-model", PLUGIN_API_VERSION
 
         def start(self, ctx, config): pass
@@ -232,7 +232,7 @@ def test_write_text_output_reaches_the_piece_through_the_block_host(tmp_path):
     ctx = lambda block_id: PluginContext(  # noqa: E731
         instance=None, session_dir=tmp_path, state=StateStore(tmp_path / ".blocks" / block_id), agent=None,
         llm=llm, language="en", clock=lambda: 0.0, emit=lambda intent: None, artefact=lambda n, t: None)
-    host = Kernel([PieceBlock(), make_plugin()], ctx_for=ctx)
+    host = Kernel([PiecePlugin(), make_plugin()], ctx_for=ctx)
     host.start({"write-text": {"mode": "long"}})
     host.dispatch(scene_cards_event(store))                       # the piece tells write-text its scenes
 

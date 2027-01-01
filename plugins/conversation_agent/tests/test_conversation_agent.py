@@ -7,7 +7,7 @@
 """python3 -m pytest -q plugins/conversation_agent/tests/test_conversation_agent.py"""
 from __future__ import annotations
 
-from plugins.conversation_agent import ConversationAgentBlock
+from plugins.conversation_agent import ConversationAgentPlugin
 from shared.agent import Event, FAILURE_MARKERS, FakeAgentPort
 from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
@@ -54,7 +54,7 @@ def make_plugin(tmp_path, config=None, clock=None):
         agent=agent, llm=None, language="en", clock=clock or Clock(),
         emit=emitted.append, artefact=lambda name, text: None,
         trace=lambda event, fields: traced.append((event, dict(fields))))
-    block = ConversationAgentBlock()
+    block = ConversationAgentPlugin()
     block.start(ctx, config or {})
     return block, agent, emitted, traced
 

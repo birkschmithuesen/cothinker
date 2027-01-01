@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from plugins.condense import CondenseBlock
+from plugins.condense import CondensePlugin
 from shared.session_runtime import RuntimeConfig, SessionRuntime
 from shared.surface import ViewIntent
 from shared.templates import load_template
@@ -25,7 +25,7 @@ def test_template_loaded_by_the_real_runtime_instantiates_both_condense_modes(tm
                                       log=lambda m: None))
     interview = rt.get("condense")
     summary = rt.get("condense-phase-summary")
-    assert type(interview) is CondenseBlock and type(summary) is CondenseBlock
+    assert type(interview) is CondensePlugin and type(summary) is CondensePlugin
     assert interview is not summary
     assert (interview.id, summary.id) == ("condense", "condense-phase-summary")
     assert "condense" not in rt.missing_blocks

@@ -8,7 +8,7 @@
 """python3 -m pytest -q plugins/knowledge_link/tests/test_knowledge_link.py"""
 from __future__ import annotations
 
-from plugins.knowledge_link import KnowledgeLinkBlock
+from plugins.knowledge_link import KnowledgeLinkPlugin
 from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 
@@ -22,7 +22,7 @@ def make_plugin(tmp_path, project_dir):
         state=StateStore(session / ".blocks" / "knowledge-link"),
         agent=None, llm=None, language="de", clock=lambda: 0.0,
         emit=emitted.append, artefact=lambda name, text: None)
-    block = KnowledgeLinkBlock()
+    block = KnowledgeLinkPlugin()
     config = {} if project_dir is None else {"project_dir": str(project_dir)}
     block.start(ctx, config)
     return block, emitted

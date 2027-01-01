@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from plugins.speaker_queue import SpeakerQueueBlock
+from plugins.speaker_queue import SpeakerQueuePlugin
 from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 
@@ -33,7 +33,7 @@ def _action(intent_id, kind, person, payload, at=0.0):
 
 def _new_block(tmp_path, clock=lambda: 0.0):
     emitted = []
-    block = SpeakerQueueBlock()
+    block = SpeakerQueuePlugin()
     block.start(_ctx(tmp_path, emitted, clock), {})
     return block, emitted
 

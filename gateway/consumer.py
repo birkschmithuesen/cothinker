@@ -102,7 +102,7 @@ from graph.graph_build import GraphSource            # noqa: E402
 from graph.seed_note import find_or_create_seed      # noqa: E402
 from graph.vault_notes import DEFAULT_EXCLUDE        # noqa: E402
 from gateway.actions_reader import ActionsReader, dispatcher_for  # noqa: E402
-from plugins.knowledge_link import KnowledgeLinkBlock  # noqa: E402
+from plugins.knowledge_link import KnowledgeLinkPlugin  # noqa: E402
 from gateway.block_host_wiring import (attribution_meta, build_session_blocks,  # noqa: E402
                                        coach_block_config, dispatch_call_window_state,
                                        feed_utterance, make_agent_for,
@@ -112,7 +112,7 @@ from gateway.block_host_wiring import (attribution_meta, build_session_blocks,  
 from shared.plugin_registry import load_from  # noqa: E402
 from shared.session_runtime import SessionRuntime  # noqa: E402
 from gateway.raw_transcript import MinutesFile, read_raw_lines  # noqa: E402
-from plugins.minutes_document import MinutesDocumentBlock  # noqa: E402
+from plugins.minutes_document import MinutesDocumentPlugin  # noqa: E402
 from plugins.minutes_document import minutes as minutes_block  # noqa: E402
 from gateway.stage_surface import StageSurface       # noqa: E402
 from shared.stt import SttConfig, open_stt           # noqa: E402
@@ -1384,7 +1384,7 @@ def open_minutes(path: Path, *, mode: str = DEFAULT_MODE,
     sdir = Path(session_dir) if session_dir is not None else path.parent
     blocks = build_session_blocks(
         session_dir=sdir, sink=lambda i: None, log=log,
-        load=load_from({"minutes-document": MinutesDocumentBlock}))
+        load=load_from({"minutes-document": MinutesDocumentPlugin}))
     return MinutesPort(file, blocks, session_dir=sdir, mode=mode)
 
 
@@ -2387,7 +2387,7 @@ class StageWriter:
         # wikilinks. Until `main()` hands over the session host's own
         # instance this one has no vault and writes the block exactly as
         # before. Interim handle (Wave B.5).
-        self.knowledge_link = KnowledgeLinkBlock()
+        self.knowledge_link = KnowledgeLinkPlugin()
         # MM-G: at most ONE topic page per protocol topic block per run.
         # Block key (`MinutesPort.current_topic`) -> the page. Both threads
         # that create pages (the decider via level 2, the agent via the

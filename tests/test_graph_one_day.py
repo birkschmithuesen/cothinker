@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from plugins.graph import GraphBlock
+from plugins.graph import GraphPlugin
 from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 
@@ -39,7 +39,7 @@ def test_results_graph_matches_golden(tmp_path) -> None:
     words = json.loads((GOLDEN / "results_terms.input.json").read_text(encoding="utf-8"))
     expected = json.loads((GOLDEN / "results_terms.expected.json").read_text(encoding="utf-8"))
     emitted = []
-    block = GraphBlock()
+    block = GraphPlugin()
     block.start(_ctx(tmp_path, emitted), {"mode": "results"})
     block.on_event(_terms_event(words))
     assert len(emitted) == 1
@@ -50,7 +50,7 @@ def test_results_graph_matches_golden(tmp_path) -> None:
 
 def test_terms_update_graph_incrementally(tmp_path) -> None:
     emitted = []
-    block = GraphBlock()
+    block = GraphPlugin()
     block.start(_ctx(tmp_path, emitted), {"mode": "results"})
 
     block.on_event(_terms_event(
@@ -74,7 +74,7 @@ def test_terms_update_graph_incrementally(tmp_path) -> None:
 
 def test_session_mode_unchanged(tmp_path) -> None:
     emitted = []
-    block = GraphBlock()
+    block = GraphPlugin()
     block.start(_ctx(tmp_path, emitted), {})
     block.on_event(_topic_event("Topic A"))
     assert len(emitted) == 1

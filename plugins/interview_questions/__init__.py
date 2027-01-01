@@ -79,7 +79,7 @@ from .own_question import (
     own_question_card,
 )
 
-__all__ = ["InterviewQuestionsBlock", "make_plugin"]
+__all__ = ["InterviewQuestionsPlugin", "make_plugin"]
 
 DEFAULT_CUE = "3"
 MODE_OWN_QUESTION = "own-question"
@@ -109,7 +109,7 @@ class _Round:
     resolved: bool = False
 
 
-class InterviewQuestionsBlock:
+class InterviewQuestionsPlugin:
     id = "interview-questions"
     api_version = PLUGIN_API_VERSION
     mode = MODE_OWN_QUESTION
@@ -388,5 +388,5 @@ class InterviewQuestionsBlock:
         return {"ok": True, "data": {"offered": offer}}
 
 
-def make_plugin() -> InterviewQuestionsBlock:
-    return InterviewQuestionsBlock()
+def make_plugin() -> InterviewQuestionsPlugin:
+    return InterviewQuestionsPlugin()

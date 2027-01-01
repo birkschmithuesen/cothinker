@@ -23,13 +23,13 @@ from pathlib import Path
 from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 from shared.surface import ViewIntent
-from plugins.status_line import StatusLineBlock
+from plugins.status_line import StatusLinePlugin
 
 GOLDEN = Path(__file__).parent / "golden" / "status_line"
 
 
 def make_group_block(tmp_path):
-    block = StatusLineBlock()
+    block = StatusLinePlugin()
     emitted = []
     ctx = PluginContext(
         instance=None, session_dir=Path(tmp_path),

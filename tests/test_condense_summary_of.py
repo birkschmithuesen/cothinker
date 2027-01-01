@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from plugins.condense import CondenseBlock
+from plugins.condense import CondensePlugin
 from shared.kernel import PluginContext
 from shared.modules import CoreEvent
 from shared.session_runtime import RuntimeConfig, SessionRuntime
@@ -30,7 +30,7 @@ class FakeLlm:
 
 
 def _block(llm, emitted, **config):
-    block = CondenseBlock()
+    block = CondensePlugin()
     block.start(PluginContext(instance=None, session_dir=None, state=None, agent=None, llm=llm,
                              language="en", clock=lambda: 0.0, emit=emitted.append,
                              artefact=lambda n, t: None),

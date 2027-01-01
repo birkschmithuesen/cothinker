@@ -58,7 +58,7 @@ def _inert_call(system: str, user: str) -> str:
     return ""
 
 
-class ContrastPairsBlock:
+class ContrastPairsPlugin:
     id = BLOCK_ID
     api_version = PLUGIN_API_VERSION
 
@@ -161,5 +161,5 @@ class ContrastPairsBlock:
                                       audience="room", payload=result.to_json()))
 
 
-def make_plugin() -> ContrastPairsBlock:
-    return ContrastPairsBlock()
+def make_plugin() -> ContrastPairsPlugin:
+    return ContrastPairsPlugin()

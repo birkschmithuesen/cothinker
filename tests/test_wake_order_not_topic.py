@@ -22,9 +22,9 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from plugins.decisions_tasks_questions import BLOCK_ID, DecisionsBlock
+from plugins.decisions_tasks_questions import BLOCK_ID, DecisionsPlugin
 import plugins.decisions_tasks_questions.decide as d
-from plugins.topics import TopicsBlock
+from plugins.topics import TopicsPlugin
 from gateway import block_host_wiring as bhw
 from gateway import consumer
 from gateway import stage_state as ss
@@ -71,15 +71,15 @@ class Session:
             self.intents.append(intent)
             surface.render([intent])
 
-        def make_topics() -> TopicsBlock:
+        def make_topics() -> TopicsPlugin:
             def factory(on_title, on_fail):
                 self.titlers.append(FakeTitler(on_title, on_fail))
                 return self.titlers[-1]
-            return TopicsBlock(titler_factory=factory)
+            return TopicsPlugin(titler_factory=factory)
 
         self.blocks = bhw.build_session_blocks(
             session_dir=tmp, sink=sink, log=lambda s: None, clock=time.time,
-            load=load_from({"topics": make_topics, BLOCK_ID: DecisionsBlock}),
+            load=load_from({"topics": make_topics, BLOCK_ID: DecisionsPlugin}),
             block_configs={"topics": {"titles": True, "min_topic_age_s": 0.0}})
         self.decisions = self.blocks.get(BLOCK_ID)
         self.decisions.attach(

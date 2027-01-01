@@ -15,7 +15,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from plugins.interview_round import InterviewRoundBlock, make_plugin
+from plugins.interview_round import InterviewRoundPlugin, make_plugin
 from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 
@@ -39,7 +39,7 @@ class Run:
                                 state=StateStore(tmp_path / "interview-round"), agent=None, llm=None,
                                 language="en", clock=lambda: self.clock[0], emit=self.intents.append,
                                 artefact=lambda name, text: None)
-        self.block: InterviewRoundBlock = make_plugin()
+        self.block: InterviewRoundPlugin = make_plugin()
         self.block.start(self.ctx, {"mode": "recording"})
 
     def _send(self, ev: CoreEvent) -> None:

@@ -29,8 +29,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from plugins.choice_list import ChoiceListBlock
-from plugins.interview_questions import InterviewQuestionsBlock, long, selection
+from plugins.choice_list import ChoiceListPlugin
+from plugins.interview_questions import InterviewQuestionsPlugin, long, selection
 from plugins.interview_questions._llm import ChatError
 from shared.kernel import PluginContext, Kernel
 from shared.modules import CoreEvent, StateStore
@@ -109,8 +109,8 @@ def _make_host(tmp_path, llm=None):
                            language="en", clock=lambda: 0.0, emit=emitted.append,
                            artefact=lambda name, text, store=artefacts: store.__setitem__(name, text))
 
-    iq = InterviewQuestionsBlock()
-    cl = ChoiceListBlock()
+    iq = InterviewQuestionsPlugin()
+    cl = ChoiceListPlugin()
     host = Kernel([iq, cl], ctx_for=ctx_for, observe=events.append)
     host.start({"interview-questions": {"mode": "long", "own_minimum": 5}, "choice-list": {}})
     return host, emitted, events, artefacts

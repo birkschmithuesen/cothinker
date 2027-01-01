@@ -180,7 +180,7 @@ def condense(segments: Sequence[Mapping], topics: Sequence[Mapping], language: s
         topics_covered=covered, not_condensed=missing_topics(ids, got), by_topic=got)
 
 
-class CondenseBlock:
+class CondensePlugin:
     id = "condense"
     api_version = PLUGIN_API_VERSION
 
@@ -503,5 +503,5 @@ class CondenseBlock:
             "not_condensed": res.not_condensed}}),)
 
 
-def make_plugin() -> CondenseBlock:
-    return CondenseBlock()
+def make_plugin() -> CondensePlugin:
+    return CondensePlugin()

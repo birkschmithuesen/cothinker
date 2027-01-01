@@ -42,7 +42,7 @@ def _briefing(config: Mapping[str, object]) -> str:
     return "\n\n".join(part for part in (prompt, entry_text) if part)
 
 
-class ConversationAgentBlock:
+class ConversationAgentPlugin:
     id = BLOCK_ID
     api_version = PLUGIN_API_VERSION
 
@@ -126,5 +126,5 @@ class ConversationAgentBlock:
             pass
 
 
-def make_plugin() -> ConversationAgentBlock:
-    return ConversationAgentBlock()
+def make_plugin() -> ConversationAgentPlugin:
+    return ConversationAgentPlugin()

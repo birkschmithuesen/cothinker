@@ -17,7 +17,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from plugins.release import ReleaseBlock, RELEASE_INTENT_ID
+from plugins.release import ReleasePlugin, RELEASE_INTENT_ID
 from plugins.release.logic import build_release, build_withdrawal
 from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
@@ -55,7 +55,7 @@ def make_plugin(tmp_path, target):
         state=StateStore(tmp_path / ".blocks" / "release"),
         agent=None, llm=None, language="de", clock=lambda: 1700000000.0,
         emit=emitted.append, artefact=lambda name, text: None)
-    block = ReleaseBlock()
+    block = ReleasePlugin()
     block.start(ctx, config)
     return block, emitted
 

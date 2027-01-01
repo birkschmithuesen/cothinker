@@ -17,7 +17,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from plugins.choice_list import ChoiceListBlock
+from plugins.choice_list import ChoiceListPlugin
 from shared.kernel import PLUGIN_API_VERSION, PluginContext
 from shared.modules import CoreEvent, StateStore
 from shared.surface import ViewIntent
@@ -26,7 +26,7 @@ GOLDEN_DIR = Path(__file__).resolve().parents[3] / "tests" / "golden" / "choice_
 
 
 def make_plugin(tmp_path):
-    block = ChoiceListBlock()
+    block = ChoiceListPlugin()
     emitted = []
     ctx = PluginContext(
         instance=None, session_dir=Path(tmp_path),

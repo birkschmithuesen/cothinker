@@ -38,7 +38,7 @@ API_VERSION = 1
 DEFAULT_THROTTLE_S = 5.0
 
 
-class SpeakingShareBlock:
+class SpeakingSharePlugin:
     id = BLOCK_ID
     api_version = API_VERSION
 
@@ -113,5 +113,5 @@ class SpeakingShareBlock:
         ))
 
 
-def make_plugin() -> SpeakingShareBlock:
-    return SpeakingShareBlock()
+def make_plugin() -> SpeakingSharePlugin:
+    return SpeakingSharePlugin()

@@ -51,7 +51,7 @@ def resolve_config(config: Optional[Mapping[str, object]]) -> dict:
     return out
 
 
-class TranslationBlock:
+class TranslationPlugin:
     id = BLOCK_ID
     api_version = PLUGIN_API_VERSION
 
@@ -118,5 +118,5 @@ class TranslationBlock:
                                         "text": translated, "rev": rev}}}
 
 
-def make_plugin() -> TranslationBlock:
-    return TranslationBlock()
+def make_plugin() -> TranslationPlugin:
+    return TranslationPlugin()

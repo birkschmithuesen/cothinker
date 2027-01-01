@@ -27,7 +27,7 @@ import consumer  # noqa: E402
 import stage_state as ss  # noqa: E402
 import plugins.decisions_tasks_questions.decide as d  # noqa: E402
 import plugins.decisions_tasks_questions.policy_runner as pr  # noqa: E402
-from plugins.decisions_tasks_questions import (BLOCK_ID, DecisionsBlock,  # noqa: E402
+from plugins.decisions_tasks_questions import (BLOCK_ID, DecisionsPlugin,  # noqa: E402
                                               IntentWriter)
 from gateway import block_host_wiring as bhw  # noqa: E402
 from shared.plugin_registry import load_plugin, load_from  # noqa: E402
@@ -82,7 +82,7 @@ class Rig:
 
         self.blocks = bhw.build_session_blocks(
             session_dir=self.tmp, sink=tee, log=self.logs.append,
-            load=load_from({BLOCK_ID: DecisionsBlock}), clock=time.time)
+            load=load_from({BLOCK_ID: DecisionsPlugin}), clock=time.time)
         self.blocks.on_output(self.outputs.append)
         self.block = self.blocks.get(BLOCK_ID)
         self.block.attach(
@@ -135,10 +135,10 @@ def decisions_lines(rig):
 
 # ------------------------------------------------------------ the contract
 def test_block_implements_the_contract():
-    block = DecisionsBlock()
+    block = DecisionsPlugin()
     assert block.id == "decisions-tasks-questions"
     assert block.api_version == 1
-    assert type(load_plugin("decisions-tasks-questions")) is DecisionsBlock
+    assert type(load_plugin("decisions-tasks-questions")) is DecisionsPlugin
 
 
 def test_consumer_constructs_none_of_the_decider_or_policy_objects():

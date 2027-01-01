@@ -17,7 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gateway"))
 
-from plugins.knowledge_link import KnowledgeLinkBlock
+from plugins.knowledge_link import KnowledgeLinkPlugin
 from plugins.knowledge_link.wiki import WikiLayer
 from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
@@ -79,7 +79,7 @@ def make_plugin(tmp_path, project_dir):
         state=StateStore(session / ".blocks" / "knowledge-link"),
         agent=None, llm=None, language="de", clock=lambda: 0.0,
         emit=emitted.append, artefact=lambda name, text: None)
-    block = KnowledgeLinkBlock()
+    block = KnowledgeLinkPlugin()
     block.start(ctx, {})
     block.use_project(project_dir)
     return block, ctx, emitted

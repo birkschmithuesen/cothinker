@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from plugins.speaking_share import SpeakingShareBlock
+from plugins.speaking_share import SpeakingSharePlugin
 from shared.modules import CoreEvent
 
 
@@ -21,7 +21,7 @@ def _talk(ctx):
 
 
 def test_talk_time_only_in_the_feedback_phase(tmp_path):
-    block = SpeakingShareBlock()
+    block = SpeakingSharePlugin()
     ctx = _Ctx(tmp_path)
     block.start(ctx, {})
     block.on_event(CoreEvent("block_output", {"holder": {"before": None, "after": "01:P1", "at": 0.0}}))
@@ -43,7 +43,7 @@ def test_talk_time_only_in_the_feedback_phase(tmp_path):
 
 def test_talk_time_reads_the_runtime_tick_key_at(tmp_path):
     # SessionRuntime.tick() dispatches {"at": clock()}, not {"now": ...}.
-    block = SpeakingShareBlock()
+    block = SpeakingSharePlugin()
     ctx = _Ctx(tmp_path)
     block.start(ctx, {})
     block.on_event(CoreEvent("block_output", {"holder": {"before": None, "after": "01:P1", "at": 0.0}}))

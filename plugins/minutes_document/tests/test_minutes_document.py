@@ -18,7 +18,7 @@ REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / "gateway"))
 
-from plugins.minutes_document import ARTEFACT_NAME, MinutesDocumentBlock  # noqa: E402
+from plugins.minutes_document import ARTEFACT_NAME, MinutesDocumentPlugin  # noqa: E402
 from plugins.minutes_document import minutes as m  # noqa: E402
 from gateway import consumer as k  # noqa: E402
 from gateway.raw_transcript import MinutesFile  # noqa: E402
@@ -72,7 +72,7 @@ def _started(tmp_path):
         agent=None, llm=None, language="de", clock=lambda: 0.0,
         emit=lambda i: None,
         artefact=lambda name, text: heads.append(text) if name == ARTEFACT_NAME else None)
-    b = MinutesDocumentBlock()
+    b = MinutesDocumentPlugin()
     b.start(ctx, {})
     return b, heads
 
@@ -98,7 +98,7 @@ def _open(b, p, mode="sitzung"):
 
 
 def test_contract():
-    b = MinutesDocumentBlock()
+    b = MinutesDocumentPlugin()
     assert b.id == "minutes-document"
     assert b.api_version == PLUGIN_API_VERSION
 
@@ -185,7 +185,7 @@ def test_a_topic_given_up_on_is_written_into_the_protocol(tmp_path, language, ex
         instance=None, session_dir=tmp_path, state=StateStore(tmp_path / "st"),
         agent=None, llm=None, language=language, clock=lambda: 0.0, emit=lambda i: None,
         artefact=lambda name, text: heads.append(text))
-    b = MinutesDocumentBlock()
+    b = MinutesDocumentPlugin()
     b.start(ctx, {})
     _open(b, p)
     out = b.on_event(_given_up())

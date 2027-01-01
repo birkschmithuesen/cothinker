@@ -29,7 +29,7 @@ HOST = "quote-wall-host"
 PICK = "quote-pick"
 
 
-class QuoteStationBlock:
+class QuoteStationPlugin:
     id = BLOCK_ID
     api_version = PLUGIN_API_VERSION
 
@@ -179,5 +179,5 @@ class QuoteStationBlock:
             self._ctx.trace(event, fields)
 
 
-def make_plugin() -> QuoteStationBlock:
-    return QuoteStationBlock()
+def make_plugin() -> QuoteStationPlugin:
+    return QuoteStationPlugin()

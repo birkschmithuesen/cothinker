@@ -33,14 +33,14 @@ from shared.kernel import PLUGIN_API_VERSION, PluginContext
 from shared.modules import CoreEvent
 from shared.surface import ViewIntent
 
-__all__ = ["CallWindowBlock", "BLOCK_ID", "INTENT_ID", "LISTEN_OPS", "make_plugin"]
+__all__ = ["CallWindowPlugin", "BLOCK_ID", "INTENT_ID", "LISTEN_OPS", "make_plugin"]
 
 BLOCK_ID = "call-window"
 INTENT_ID = "listen:room"
 LISTEN_OPS = ("open", "close", "toggle")
 
 
-class CallWindowBlock:
+class CallWindowPlugin:
     id = BLOCK_ID
     api_version = PLUGIN_API_VERSION
 
@@ -108,5 +108,5 @@ class CallWindowBlock:
             payload=payload))
 
 
-def make_plugin() -> CallWindowBlock:
-    return CallWindowBlock()
+def make_plugin() -> CallWindowPlugin:
+    return CallWindowPlugin()

@@ -42,7 +42,7 @@ from shared.surface import ViewIntent
 BLOCK_ID = "knowledge-link"
 
 
-class KnowledgeLinkBlock:
+class KnowledgeLinkPlugin:
     id = BLOCK_ID
     api_version = PLUGIN_API_VERSION
 
@@ -134,5 +134,5 @@ class KnowledgeLinkBlock:
             taken=self.taken, report=report)
 
 
-def make_plugin() -> KnowledgeLinkBlock:
-    return KnowledgeLinkBlock()
+def make_plugin() -> KnowledgeLinkPlugin:
+    return KnowledgeLinkPlugin()

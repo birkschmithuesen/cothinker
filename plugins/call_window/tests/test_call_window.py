@@ -14,7 +14,7 @@ checks the `listen:room` view intent the block emits.
 """
 from __future__ import annotations
 
-from plugins.call_window import CallWindowBlock, LISTEN_OPS
+from plugins.call_window import CallWindowPlugin, LISTEN_OPS
 from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 
@@ -54,7 +54,7 @@ def _action(op: str, person: str = "p1") -> CoreEvent:
 
 def _new_block(tmp_path):
     emitted: list = []
-    block = CallWindowBlock()
+    block = CallWindowPlugin()
     block.start(_ctx(tmp_path, emitted), {})
     host = FakeHost()
     block.bind_host(open_call=host.open_call, close_call=host.close_call,
@@ -105,7 +105,7 @@ def test_action_emits_the_listen_room_intent(tmp_path):
 
 def test_unbound_block_never_crashes_on_an_action(tmp_path):
     emitted: list = []
-    block = CallWindowBlock()
+    block = CallWindowPlugin()
     block.start(_ctx(tmp_path, emitted), {})
     out = block.on_event(_action("open"))
     assert out == ()

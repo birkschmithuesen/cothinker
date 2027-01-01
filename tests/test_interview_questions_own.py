@@ -16,7 +16,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from plugins.interview_questions import InterviewQuestionsBlock, own_question, own_question_match
+from plugins.interview_questions import InterviewQuestionsPlugin, own_question, own_question_match
 from plugins.interview_questions import own_question_sweep, own_question_sweep2
 from plugins.interview_questions._llm import ChatError
 from shared.kernel import PluginContext
@@ -132,7 +132,7 @@ def _block_ctx(tmp_path, llm):
 def test_no_question_without_a_turn(tmp_path):
     llm = _CallCountingLLM()
     ctx, emitted = _block_ctx(tmp_path, llm)
-    block = InterviewQuestionsBlock()
+    block = InterviewQuestionsPlugin()
     block.start(ctx, {"cue": "3"})
 
     assert block.on_event(CoreEvent("phase", {"from": None, "to": "3"})) == ()
@@ -160,7 +160,7 @@ def test_question_card_audience_is_valid_for_a_real_table_qualified_person_id(tm
                        state=StateStore(tmp_path / "interview-questions"), agent=None, llm=client,
                        language="en", clock=lambda: clock[0], emit=emitted.append,
                        artefact=lambda name, text: None)
-    block = InterviewQuestionsBlock()
+    block = InterviewQuestionsPlugin()
     block.start(ctx, {"cue": "3"})
 
     assert block.on_event(CoreEvent("phase", {"from": None, "to": "3"})) == ()

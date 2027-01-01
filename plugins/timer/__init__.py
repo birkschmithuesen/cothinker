@@ -53,7 +53,7 @@ from shared.surface import ViewIntent
 
 from .clock import drift_s, planned_cumulative, projected_end
 
-__all__ = ["TimerBlock", "make_plugin"]
+__all__ = ["TimerPlugin", "make_plugin"]
 
 STATE_FILE = "timer.json"
 
@@ -71,7 +71,7 @@ def _minutes(item: Mapping[str, object]) -> object:
     return item.get("minutes")
 
 
-class TimerBlock:
+class TimerPlugin:
     id = "timer"
     api_version = PLUGIN_API_VERSION
 
@@ -245,5 +245,5 @@ class TimerBlock:
         ))
 
 
-def make_plugin() -> TimerBlock:
-    return TimerBlock()
+def make_plugin() -> TimerPlugin:
+    return TimerPlugin()

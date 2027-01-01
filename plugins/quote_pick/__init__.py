@@ -26,7 +26,7 @@ BLOCK_ID = "quote-pick"
 DEFAULT_MODEL_TIMEOUT_S = 60
 
 
-class QuotePickBlock:
+class QuotePickPlugin:
     id = BLOCK_ID
     api_version = PLUGIN_API_VERSION
 
@@ -107,5 +107,5 @@ class QuotePickBlock:
         return rank(valid)
 
 
-def make_plugin() -> QuotePickBlock:
-    return QuotePickBlock()
+def make_plugin() -> QuotePickPlugin:
+    return QuotePickPlugin()

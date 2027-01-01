@@ -6,7 +6,7 @@ import json
 
 import pytest
 
-from plugins.quote_pick import QuotePickBlock
+from plugins.quote_pick import QuotePickPlugin
 from shared.kernel import PluginContext, PluginError
 from shared.modules import CoreEvent, StateStore
 
@@ -32,7 +32,7 @@ def make(tmp_path, llm=None, config=CONFIG):
                        agent=None, llm=llm, language="en", clock=lambda: 1765280000.0,
                        emit=lambda i: None, artefact=lambda n, t: None,
                        trace=lambda event, fields: traces.append((event, dict(fields))))
-    block = QuotePickBlock()
+    block = QuotePickPlugin()
     block.start(ctx, config)
     return block, traces
 

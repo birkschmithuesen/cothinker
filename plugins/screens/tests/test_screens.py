@@ -11,7 +11,7 @@
 """
 from __future__ import annotations
 
-from plugins.screens import CONNECTED_TTL_S, MAX_HTML_BYTES, MAX_SCREENS, ScreensBlock
+from plugins.screens import CONNECTED_TTL_S, MAX_HTML_BYTES, MAX_SCREENS, ScreensPlugin
 from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 
@@ -28,7 +28,7 @@ def _ctx(tmp_path, emitted):
 def _block(tmp_path):
     NOW[0] = 1_000.0
     emitted: list = []
-    block = ScreensBlock()
+    block = ScreensPlugin()
     block.start(_ctx(tmp_path, emitted), {})
     return block, emitted
 

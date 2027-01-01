@@ -49,7 +49,7 @@ def _default_titler(on_title: Callable, on_fail: Callable) -> object:
     return TopicTitler(on_title, on_fail=on_fail)
 
 
-class TopicsBlock:
+class TopicsPlugin:
     id = "topics"
     api_version = PLUGIN_API_VERSION
 
@@ -126,5 +126,5 @@ class TopicsBlock:
         """The provisional title stays (the titler already logged it)."""
 
 
-def make_plugin() -> TopicsBlock:
-    return TopicsBlock()
+def make_plugin() -> TopicsPlugin:
+    return TopicsPlugin()

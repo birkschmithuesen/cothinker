@@ -14,7 +14,7 @@ the call lane is `tests/test_meeting_chat_contract.py`.
 from __future__ import annotations
 
 from plugins.meeting_chat import (AGENT_SPEAKER, CHAT_ANSWER_MAX_CHARS,
-                                 CHAT_THREAD_MAX, MeetingChatBlock)
+                                 CHAT_THREAD_MAX, MeetingChatPlugin)
 from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 from surfaces.contract.models import CHAT_THREAD_MAX as CONTRACT_THREAD_MAX
@@ -33,7 +33,7 @@ def _ctx(tmp_path, emitted):
 
 def _block(tmp_path):
     emitted: list = []
-    block = MeetingChatBlock()
+    block = MeetingChatPlugin()
     block.start(_ctx(tmp_path, emitted), {})
     return block, emitted
 

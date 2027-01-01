@@ -49,7 +49,7 @@ def _default_embed_client(llm: object) -> Optional[Callable[[str], Sequence[floa
     return getattr(llm, "embed", None)
 
 
-class MergeTermsBlock:
+class MergeTermsPlugin:
     id = "merge-terms"
     api_version = PLUGIN_API_VERSION
 
@@ -116,5 +116,5 @@ class MergeTermsBlock:
         trace(event, fields)
 
 
-def make_plugin() -> MergeTermsBlock:
-    return MergeTermsBlock()
+def make_plugin() -> MergeTermsPlugin:
+    return MergeTermsPlugin()

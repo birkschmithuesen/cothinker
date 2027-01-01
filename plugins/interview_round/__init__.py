@@ -65,7 +65,7 @@ from .recording import Recording
 from .seats import spread_start_seats
 from .turns import TableConfig, Turns
 
-__all__ = ["InterviewRoundBlock", "make_plugin"]
+__all__ = ["InterviewRoundPlugin", "make_plugin"]
 
 BLOCK_ID = "interview-round"
 INTERVIEW_PHASE = "3"
@@ -80,7 +80,7 @@ def _int_or(value: object, default: int) -> int:
     return value if isinstance(value, int) and not isinstance(value, bool) else default
 
 
-class InterviewRoundBlock:
+class InterviewRoundPlugin:
     id = BLOCK_ID
     api_version = PLUGIN_API_VERSION
 
@@ -224,5 +224,5 @@ class InterviewRoundBlock:
         return events
 
 
-def make_plugin() -> InterviewRoundBlock:
-    return InterviewRoundBlock()
+def make_plugin() -> InterviewRoundPlugin:
+    return InterviewRoundPlugin()

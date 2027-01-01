@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 
-from plugins.condense import CondenseBlock, condense, load_prompt
+from plugins.condense import CondensePlugin, condense, load_prompt
 from shared.kernel import PluginContext
 from shared.events import EventLog
 from shared.language_guard import detect_language
@@ -112,7 +112,7 @@ def test_missing_topic_retried_then_listed():
     ctx = PluginContext(instance=None, session_dir=None, state=None, agent=None, llm=idle,
                        language="de", clock=lambda: 0.0, emit=emitted.append,
                        artefact=lambda n, t: None)
-    block = CondenseBlock()
+    block = CondensePlugin()
     block.start(ctx, {"prompt": "prompts/condense.{lang}.md"})
     block.on_event(CoreEvent("block_output", {"topic": {"id": "t1", "title": "Leer"}}))
     out = block.on_event(CoreEvent("block_output", {"topic": {"id": "t2", "title": "Next"}}))
@@ -130,7 +130,7 @@ def test_llm_failure_emits_nothing(tmp_path):
                        clock=lambda: 0.0, emit=emitted.append, artefact=lambda n, t: None,
                        trace=lambda event, fields: (traced.append((event, fields)),
                                                     trace_file.record(event, **fields)))
-    block = CondenseBlock()
+    block = CondensePlugin()
     block.start(ctx, {"prompt": "prompts/condense.{lang}.md"})
     assert "JSON" in load_prompt("en")
     assert block.on_event(CoreEvent("block_output", {"topic": {"id": "t1", "title": "Budget"}})) == ()

@@ -32,7 +32,7 @@ SECRET = "example-workshop-secret"
 CLOCK_S = 1700000000.0
 
 
-class RecordingBlock:
+class RecordingPlugin:
     """A stand-in block that notes every action its runtime hands it."""
     api_version = PLUGIN_API_VERSION
 
@@ -77,7 +77,7 @@ def _room_with(tmp_path: Path, block_id: str, phase_ids: tuple):
     log: list = []
     template = _with_block(load_template(TEMPLATE, "workshop"), block_id, phase_ids)
     room, desk = _room(tmp_path, template,
-                       lambda bid: RecordingBlock(bid, log) if bid == block_id else load_plugin(bid))
+                       lambda bid: RecordingPlugin(bid, log) if bid == block_id else load_plugin(bid))
     return room, desk, log
 
 

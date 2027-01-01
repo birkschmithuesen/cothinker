@@ -72,7 +72,7 @@ def _vault_index(root: Path | None, exclude: Sequence[str]):
     return index, HardEdges(index)
 
 
-class GraphBlock:
+class GraphPlugin:
     """Reflect's `graph` block: the session graph (ADR 0010) and, as a
     sibling mode, the one-day format's results graph (issue #66).
 
@@ -192,5 +192,5 @@ class GraphBlock:
             index=index, edges=edges, hysteresis=self._hysteresis)
 
 
-def make_plugin() -> GraphBlock:
-    return GraphBlock()
+def make_plugin() -> GraphPlugin:
+    return GraphPlugin()

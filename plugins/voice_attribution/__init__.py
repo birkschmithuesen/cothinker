@@ -43,7 +43,7 @@ def _wall_clock_label(at: float) -> str:
     return datetime.fromtimestamp(at).astimezone().isoformat(timespec="seconds")
 
 
-class VoiceAttributionBlock:
+class VoiceAttributionPlugin:
     id = BLOCK_ID
     api_version = API_VERSION
 
@@ -104,5 +104,5 @@ class VoiceAttributionBlock:
         ))
 
 
-def make_plugin() -> VoiceAttributionBlock:
-    return VoiceAttributionBlock()
+def make_plugin() -> VoiceAttributionPlugin:
+    return VoiceAttributionPlugin()

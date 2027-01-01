@@ -53,7 +53,7 @@ from shared.modules import CoreEvent
 from shared.surface import ViewIntent
 
 
-class StatusLineBlock:
+class StatusLinePlugin:
     id = "status-line"
     api_version = PLUGIN_API_VERSION
 
@@ -150,5 +150,5 @@ class StatusLineBlock:
         pass
 
 
-def make_plugin() -> StatusLineBlock:
-    return StatusLineBlock()
+def make_plugin() -> StatusLinePlugin:
+    return StatusLinePlugin()

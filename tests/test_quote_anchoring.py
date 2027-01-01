@@ -17,7 +17,7 @@ import ast
 import json
 from pathlib import Path
 
-from plugins.quote_anchoring import QuoteAnchoringBlock, make_plugin
+from plugins.quote_anchoring import QuoteAnchoringPlugin, make_plugin
 from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 from shared.text_match import is_verbatim
@@ -55,7 +55,7 @@ class Rig:
         self.ctx = PluginContext(instance=None, session_dir=tmp_path, state=self.state, agent=None,
                                 llm=llm, language="en", clock=lambda: 1000.0,
                                 emit=lambda intent: None, artefact=lambda name, text: None)
-        self.block: QuoteAnchoringBlock = make_plugin()
+        self.block: QuoteAnchoringPlugin = make_plugin()
         self.block.start(self.ctx, {})
         self.tools = {t.name: t.fn for t in self.block.tools()}
 

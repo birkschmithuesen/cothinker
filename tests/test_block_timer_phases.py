@@ -7,7 +7,7 @@
 """python3 -m pytest -q tests/test_block_timer_phases.py"""
 from __future__ import annotations
 
-from plugins.timer import TimerBlock
+from plugins.timer import TimerPlugin
 from plugins.timer.clock import drift_s, planned_cumulative, projected_end
 from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
@@ -51,7 +51,7 @@ def _reflect_config():
 
 def test_phase_change_moves_item_and_emits_once(tmp_path):
     ctx, emitted = _ctx(tmp_path, lambda: 0.0)
-    block = TimerBlock()
+    block = TimerPlugin()
     block.start(ctx, _cue_config())
     out = block.on_event(_phase_event("diskussion", at=50.0))
     assert out == ()
@@ -64,7 +64,7 @@ def test_phase_change_moves_item_and_emits_once(tmp_path):
 
 def test_back_to_earlier_phase_moves_item_back(tmp_path):
     ctx, emitted = _ctx(tmp_path, lambda: 0.0)
-    block = TimerBlock()
+    block = TimerPlugin()
     block.start(ctx, _cue_config())
     block.on_event(_phase_event("abschluss", at=100.0))
     out = block.on_event(_phase_event("einstieg", at=5.0))
@@ -83,7 +83,7 @@ def test_drift_and_projected_end_match_hub_golden_on_a_cue_sequence(tmp_path):
     expected_end = projected_end(anchor=0.0, cumulative_min=cumulative, drift=expected_drift)
 
     ctx, emitted = _ctx(tmp_path, lambda: 0.0)
-    block = TimerBlock()
+    block = TimerPlugin()
     block.start(ctx, _cue_config())
     block.on_event(_phase_event("diskussion", at=360.0))
 
@@ -100,7 +100,7 @@ def test_drift_and_projected_end_match_hub_golden_on_a_cue_sequence(tmp_path):
 
 def test_reflect_config_ignores_phase_events(tmp_path):
     ctx, emitted = _ctx(tmp_path, lambda: 0.0)
-    block = TimerBlock()
+    block = TimerPlugin()
     block.start(ctx, _reflect_config())
     out = block.on_event(_phase_event("diskussion", at=50.0))
     assert out == ()

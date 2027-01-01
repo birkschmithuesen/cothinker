@@ -131,7 +131,7 @@ def _drive_the_block(tmp_path: Path, monkeypatch) -> None:
     the previous implementation): the same table material arrives as events, the same scripted agent
     turn runs, and the emitted view intents, the table files the block writes and the saved scene are
     compared with what the previous hub pushed (`scene_state` payloads) and kept."""
-    from plugins.write_text import WriteTextBlock, make_plugin, mode
+    from plugins.write_text import WriteTextPlugin, make_plugin, mode
     from shared.plugin_registry import load_plugin
     from shared.kernel import PluginContext
     from shared.modules import CoreEvent, StateStore
@@ -143,7 +143,7 @@ def _drive_the_block(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setenv("COTHINKER_INSTANCE_DIR", str(instance))
     for key, value in scenario["env"].items():
         monkeypatch.setenv(key, value)
-    assert mode == "prologue" and isinstance(make_plugin(), WriteTextBlock)
+    assert mode == "prologue" and isinstance(make_plugin(), WriteTextPlugin)
     assert load_plugin("write-text").id == "write-text"
 
     session = tmp_path / "session"

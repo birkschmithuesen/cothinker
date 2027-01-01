@@ -17,7 +17,7 @@ from shared.modules import CoreEvent
 from shared.surface import ViewIntent
 
 
-class FakeBlock:
+class FakePlugin:
     """Records every event it sees and the `ctx` it started with."""
     api_version = PLUGIN_API_VERSION
 
@@ -58,7 +58,7 @@ def make_blocks(tmp_path, *, registry=None, sink=None, log=None):
 
 
 def test_registered_block_receives_utterance(tmp_path):
-    fake = FakeBlock("capture-bullets")
+    fake = FakePlugin("capture-bullets")
     blocks, _ = make_blocks(tmp_path, registry={"capture-bullets": lambda: fake})
     blocks.dispatch("utterance", {"text": "hallo"})
     assert any(ev.kind == "utterance" for ev in fake.seen)
@@ -78,7 +78,7 @@ def test_dispatch_never_raises_on_unknown_kind(tmp_path):
 
 
 def test_emit_reaches_intents_and_sink(tmp_path):
-    fake = FakeBlock("capture-bullets")
+    fake = FakePlugin("capture-bullets")
     fake.emit_on = "utterance"
     sunk = []
     blocks, _ = make_blocks(tmp_path, registry={"capture-bullets": lambda: fake},
@@ -89,7 +89,7 @@ def test_emit_reaches_intents_and_sink(tmp_path):
 
 
 def test_artefact_rejects_path_names(tmp_path):
-    fake = FakeBlock("capture-bullets")
+    fake = FakePlugin("capture-bullets")
     blocks, _ = make_blocks(tmp_path, registry={"capture-bullets": lambda: fake})
     with pytest.raises(ValueError):
         fake.ctx.artefact("../evil.md", "x")
@@ -100,7 +100,7 @@ def test_artefact_rejects_path_names(tmp_path):
 
 
 def test_stop_reaches_blocks(tmp_path):
-    fake = FakeBlock("capture-bullets")
+    fake = FakePlugin("capture-bullets")
     blocks, _ = make_blocks(tmp_path, registry={"capture-bullets": lambda: fake})
     blocks.stop()
     assert fake.stopped
@@ -113,7 +113,7 @@ def test_reflect_template_loads_with_empty_registry(tmp_path):
 
 
 def test_on_output_sees_block_output(tmp_path):
-    fake = FakeBlock("capture-bullets")
+    fake = FakePlugin("capture-bullets")
     fake.output_on = "utterance"
     blocks, _ = make_blocks(tmp_path, registry={"capture-bullets": lambda: fake})
     seen = []
@@ -151,10 +151,10 @@ def test_default_llm_for_only_condense_with_key(monkeypatch):
 
 
 def test_collect_returns_only_the_named_blocks_answers(tmp_path):
-    from plugins.minutes_document import MinutesDocumentBlock
+    from plugins.minutes_document import MinutesDocumentPlugin
     blocks = bhw.build_session_blocks(
         session_dir=tmp_path, sink=lambda i: None, log=lambda *a: None,
-        load=load_from({"minutes-document": MinutesDocumentBlock}))
+        load=load_from({"minutes-document": MinutesDocumentPlugin}))
     got = blocks.collect("block_output", {"minutes_query": {}}, "minutes-document")
     assert [o["kind"] for o in got] == ["minutes_state"]
     assert blocks.collect("block_output", {"minutes_query": {}}, "other") == []
@@ -198,8 +198,8 @@ def _listen_action(op: str) -> CoreEvent:
 
 
 def test_wire_call_window_binds_the_real_segmenter_handle(tmp_path):
-    from plugins.call_window import CallWindowBlock
-    blocks, _ = make_blocks(tmp_path, registry={"call-window": CallWindowBlock})
+    from plugins.call_window import CallWindowPlugin
+    blocks, _ = make_blocks(tmp_path, registry={"call-window": CallWindowPlugin})
     bb = FakeBlockBuilder({"state": "idle", "since": None, "opened_by": None,
                           "closes_in_s": None, "last_close": None})
     bhw.wire_call_window(blocks, bb)
@@ -217,9 +217,9 @@ def test_wire_call_window_is_a_noop_when_the_template_lacks_the_block(tmp_path):
 
 
 def test_dispatch_call_window_state_emits_the_listen_room_intent(tmp_path):
-    from plugins.call_window import CallWindowBlock
+    from plugins.call_window import CallWindowPlugin
     emitted = []
-    blocks, _ = make_blocks(tmp_path, registry={"call-window": CallWindowBlock},
+    blocks, _ = make_blocks(tmp_path, registry={"call-window": CallWindowPlugin},
                             sink=emitted.append)
     bb = FakeBlockBuilder({"state": "listening", "since": 1.0, "opened_by": "voice",
                           "closes_in_s": 3.0, "last_close": None})

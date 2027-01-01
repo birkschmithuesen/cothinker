@@ -20,7 +20,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 
-from plugins.capture_bullets import CaptureBulletsBlock  # noqa: E402
+from plugins.capture_bullets import CaptureBulletsPlugin  # noqa: E402
 from plugins.capture_bullets.echo import RollingEcho, call_echo  # noqa: E402
 from plugins.capture_bullets.live_notes import (  # noqa: E402
     call_notes, is_real_answer, notes_final_prompt, notes_prompt, postprocess_notes,
@@ -119,7 +119,7 @@ def test_final_notes_match_golden():
     # shown notes in ONE "bullet" block_output event (not one per note --
     # the wire layer's "bullets_live" message to the phone needs the whole
     # answer's notes together, same as `paired`'s shape).
-    block = CaptureBulletsBlock(mode="table", client=FakeClient(inp["llm_replies"]), model_id="fake-model")
+    block = CaptureBulletsPlugin(mode="table", client=FakeClient(inp["llm_replies"]), model_id="fake-model")
     block.start(None, {})
     answer_id = "answer-1"
     block.on_event(CoreEvent("utterance", {
@@ -153,7 +153,7 @@ def test_echo_rolling_matches_golden():
     # The block's own table-mode wiring, gated on the sort phase -- the
     # template's real phase id "5", the id the session runtime dispatches:
     # the same event sequence through CoreEvents, firing the same checks.
-    block = CaptureBulletsBlock(mode="table", client=FakeClient([inp["llm_replies"][0]] * len(expected["fired"])),
+    block = CaptureBulletsPlugin(mode="table", client=FakeClient([inp["llm_replies"][0]] * len(expected["fired"])),
                                 model_id="fake-model")
     block.start(None, {})
     block.on_event(CoreEvent("phase", {"from": "4", "to": "5"}))
@@ -177,7 +177,7 @@ def _echo_reply(pair) -> str:
     return json.dumps({"new": True, "bullet": f"Addition for pair {pair}.", "pair": pair})
 
 
-def _check(block: CaptureBulletsBlock, at: float) -> list[dict]:
+def _check(block: CaptureBulletsPlugin, at: float) -> list[dict]:
     """One utterance of new talk, then a segment after a pause long enough
     for the rolling echo to fire one check."""
     block.on_event(CoreEvent("utterance", {"text": TALK, "speaker": "P1", "at": at}))
@@ -186,7 +186,7 @@ def _check(block: CaptureBulletsBlock, at: float) -> list[dict]:
 
 def test_echo_pair_is_clamped_to_the_contrast_pairs_it_was_shown():
     client = FakeClient([_echo_reply(0), _echo_reply(1), _echo_reply(2), _echo_reply(-1)])
-    block = CaptureBulletsBlock(mode="table", client=client, model_id="fake-model")
+    block = CaptureBulletsPlugin(mode="table", client=client, model_id="fake-model")
     block.start(None, {})
     block.on_event(CoreEvent("phase", {"from": "4", "to": "5"}))
     # before contrast-pairs answered: the prompt says "(none yet)", no pair is valid
@@ -201,7 +201,7 @@ def test_echo_pair_is_clamped_to_the_contrast_pairs_it_was_shown():
 
 def test_pairs_from_another_block_are_ignored():
     client = FakeClient([_echo_reply(0)])
-    block = CaptureBulletsBlock(mode="table", client=client, model_id="fake-model")
+    block = CaptureBulletsPlugin(mode="table", client=client, model_id="fake-model")
     block.start(None, {})
     block.on_event(CoreEvent("phase", {"from": "4", "to": "5"}))
     block.on_event(CoreEvent("block_output", {"from": "some-other-block", "pairs": PAIRS}))
@@ -211,7 +211,7 @@ def test_pairs_from_another_block_are_ignored():
 
 
 def test_sort_phase_config_key_overrides_the_default():
-    block = CaptureBulletsBlock(mode="table", client=FakeClient([_echo_reply(None)]),
+    block = CaptureBulletsPlugin(mode="table", client=FakeClient([_echo_reply(None)]),
                                 model_id="fake-model")
     block.start(None, {"sort_phase": "5b"})
     block.on_event(CoreEvent("phase", {"from": "4", "to": "5"}))
@@ -232,7 +232,7 @@ def test_meeting_mode_unchanged():
 }
 ```
 """
-    block = CaptureBulletsBlock()
+    block = CaptureBulletsPlugin()
     assert block.mode == "meeting"
     block.start(None, {})
     out = _outputs(block.on_event(CoreEvent("agent_reply", {"text": full, "turn": 3})))

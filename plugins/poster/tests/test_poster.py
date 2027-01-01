@@ -22,7 +22,7 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from plugins.poster.poster import PosterBlock, build_image_prompt, compose_poster, render_strip
+from plugins.poster.poster import PosterPlugin, build_image_prompt, compose_poster, render_strip
 from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 from shared.templates import load_template
@@ -76,7 +76,7 @@ def make_plugin(session_dir: Path, *, compose=fake_compose, config: dict | None 
         agent=None, llm=None, language="en", clock=lambda: 0.0,
         emit=lambda intent: emitted.append(intent),
         artefact=lambda name, text: None, artefact_bytes=artefact_bytes)
-    block = PosterBlock(compose=compose)
+    block = PosterPlugin(compose=compose)
     block.start(ctx, cfg)
     return block, session_dir, emitted, artefacts
 
