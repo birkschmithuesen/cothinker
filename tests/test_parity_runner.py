@@ -1,8 +1,10 @@
 # tests/test_parity_runner.py
 import json
 import queue
+import sys
 import threading
 import time
+import types
 
 import pytest
 
@@ -185,52 +187,51 @@ def test_hung_job_on_a_reused_anyio_worker_is_still_a_leak(tmp_path):
         time.sleep(0.05)
 
 
+class _StandInThread:
+    """Just enough of a ``threading.Thread`` for the runner's leak check."""
+
+    def __init__(self, name, ident):
+        self.name, self.ident = name, ident
+
+    def is_alive(self):
+        return True
+
+
 def test_thread_reusing_the_ident_of_a_finished_one_is_still_a_leak(tmp_path, monkeypatch):
-    # anyio 4.15: a finished worker's ident can be handed to a new thread. Model it by making
-    # the run see a fresh thread object with the same ident as one that existed before.
-    stop = threading.Event()
-    old = threading.Thread(target=stop.wait, daemon=True)
-    old.start()
-    new = threading.Thread(target=stop.wait, daemon=True)
-    new.start()
-    real = threading.enumerate
-    calls = []
-
-    def fake_enumerate():
-        calls.append(1)
-        threads = [t for t in real() if t is not new]
-        if len(calls) > 1:  # after the scenario the "old" ident belongs to the new object
-            new._ident = old.ident
-            threads = [t for t in threads if t is not old] + [new]
-        return threads
-
-    monkeypatch.setattr(runner.threading, "enumerate", fake_enumerate)
-    try:
-        with pytest.raises(runner.ThreadLeak):
-            runner.run(FakeTarget(), [SCEN], DOC, tmp_path / "out", grace_s=0.2)
-    finally:
-        stop.set()
-        time.sleep(0.05)
+    # anyio 4.15: a finished worker's ident can be handed to a new thread. The runner sees one
+    # thread before the scenario and, afterwards, a different thread object with the same ident.
+    # Only the runner's view of threading is replaced, so no other thread can shift the calls.
+    old, new = _StandInThread("Thread-old", 4242), _StandInThread("Thread-new", 4242)
+    snapshots = iter([[old]])
+    fake = types.SimpleNamespace(enumerate=lambda: next(snapshots, [new]))
+    monkeypatch.setattr(runner, "threading", fake)
+    with pytest.raises(runner.ThreadLeak, match=r"\['Thread-new'\]"):
+        runner.run(FakeTarget(), [SCEN], DOC, tmp_path / "out", grace_s=0.2)
 
 
-def _run_in_thread(fn, name):
-    started, done = threading.Event(), threading.Event()
+def _blocked_in(thread, co_name, filename_end):
+    frame = sys._current_frames().get(thread.ident)
+    while frame is not None:
+        if frame.f_code.co_name == co_name and frame.f_code.co_filename.endswith(filename_end):
+            return True
+        frame = frame.f_back
+    return False
 
-    def body():
-        started.set()
-        fn()
-        done.set()
 
-    t = threading.Thread(target=body, name=name, daemon=True)
+def _run_in_thread(fn, name, blocked_in):
+    """Start ``fn`` in a daemon thread and return once it is blocked in ``blocked_in``."""
+    t = threading.Thread(target=fn, name=name, daemon=True)
     t.start()
-    started.wait(2)
-    time.sleep(0.05)
-    return t, done
+    deadline = time.monotonic() + 5
+    while not _blocked_in(t, *blocked_in):
+        assert time.monotonic() < deadline, f"thread never reached {blocked_in}"
+        time.sleep(0.01)
+    return t
 
 
 def test_thread_named_like_a_worker_without_an_anyio_run_frame_is_not_parked():
     release = threading.Event()
-    t, _ = _run_in_thread(release.wait, "AnyIO worker thread")
+    t = _run_in_thread(release.wait, "AnyIO worker thread", ("wait", "threading.py"))
     try:
         assert runner._is_parked_anyio_worker(t) is False
     finally:
@@ -247,7 +248,7 @@ def test_get_on_a_foreign_queue_directly_below_run_is_not_parked():
         queue = queue.Queue()
 
     foreign = queue.Queue()
-    t, _ = _run_in_thread(lambda: ns["run"](Stand(), foreign), "AnyIO worker thread")
+    t = _run_in_thread(lambda: ns["run"](Stand(), foreign), "AnyIO worker thread", ("get", "queue.py"))
     try:
         assert runner._is_parked_anyio_worker(t) is False
     finally:
