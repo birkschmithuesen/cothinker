@@ -28,7 +28,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Mapping, Optional, Sequence
 
-from shared.blocks import BlockContext
+from shared.kernel import PluginContext
 from shared.modules import CoreEvent
 from shared.surface import ViewIntent
 
@@ -48,12 +48,12 @@ class VoiceAttributionBlock:
     api_version = API_VERSION
 
     def __init__(self) -> None:
-        self._ctx: Optional[BlockContext] = None
+        self._ctx: Optional[PluginContext] = None
         self._voice = VoiceAttribution()
         self._last_emit_at: Optional[float] = None
         self._last_payload: dict = self._payload()
 
-    def start(self, ctx: BlockContext, config: Mapping[str, object]) -> None:
+    def start(self, ctx: PluginContext, config: Mapping[str, object]) -> None:
         self._ctx = ctx
         self._voice = VoiceAttribution(hold_s=config.get("hold_s", DEFAULT_HOLD_S))
         self._last_emit_at = None

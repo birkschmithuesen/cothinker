@@ -92,7 +92,7 @@ from plugins.condense import interview as interview_mod
 from plugins.condense import phase_summary as ps
 from plugins.condense.coverage import missing_topics, parse_reply
 from plugins.condense.quotes import verbatim_quotes
-from shared.blocks import BLOCK_API_VERSION, BlockContext
+from shared.kernel import PLUGIN_API_VERSION, PluginContext
 from shared.language_guard import matches_language
 from shared.llm import LlmPort
 from shared.modules import CoreEvent
@@ -182,10 +182,10 @@ def condense(segments: Sequence[Mapping], topics: Sequence[Mapping], language: s
 
 class CondenseBlock:
     id = "condense"
-    api_version = BLOCK_API_VERSION
+    api_version = PLUGIN_API_VERSION
 
     def __init__(self) -> None:
-        self._ctx: Optional[BlockContext] = None
+        self._ctx: Optional[PluginContext] = None
         self._system: Optional[str] = None
         self._open: Optional[dict] = None
         self._segments: list = []
@@ -204,7 +204,7 @@ class CondenseBlock:
         self._summary_of: Optional[str] = None
         self._in_summary_phase: bool = True
 
-    def start(self, ctx: BlockContext, config: Mapping[str, object]) -> None:
+    def start(self, ctx: PluginContext, config: Mapping[str, object]) -> None:
         """`config["prompt"]` (template.toml) is the prompt path with a `{lang}`
         placeholder, relative to `config["template_dir"]` (default: the
         repository's templates/reflect). `config["mode"]`: see module

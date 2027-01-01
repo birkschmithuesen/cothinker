@@ -11,12 +11,12 @@ from pathlib import Path
 
 from plugins.speaking_share import SpeakingShareBlock
 from plugins.speaking_share.talk_share import ANONYMOUS
-from shared.blocks import BlockContext
+from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 
 
 def make_ctx(tmp_path, emitted):
-    return BlockContext(instance=None, session_dir=Path(tmp_path),
+    return PluginContext(instance=None, session_dir=Path(tmp_path),
                          state=StateStore(Path(tmp_path) / "speaking-share"), agent=None, llm=None,
                          language="de", clock=lambda: 0.0,
                          emit=emitted.append, artefact=lambda name, text: None)

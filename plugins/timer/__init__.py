@@ -47,7 +47,7 @@ from __future__ import annotations
 
 from typing import Mapping, Optional, Sequence
 
-from shared.blocks import BLOCK_API_VERSION, BlockContext
+from shared.kernel import PLUGIN_API_VERSION, PluginContext
 from shared.modules import CoreEvent
 from shared.surface import ViewIntent
 
@@ -73,10 +73,10 @@ def _minutes(item: Mapping[str, object]) -> object:
 
 class TimerBlock:
     id = "timer"
-    api_version = BLOCK_API_VERSION
+    api_version = PLUGIN_API_VERSION
 
     def __init__(self) -> None:
-        self._ctx: Optional[BlockContext] = None
+        self._ctx: Optional[PluginContext] = None
         self._items: list[Mapping[str, object]] = []
         self._deadline: Optional[float] = None
         self._cumulative_min: tuple[float, ...] = ()
@@ -85,7 +85,7 @@ class TimerBlock:
         self._anchor: Optional[float] = None
         self._item_started_at: dict[int, float] = {}
 
-    def start(self, ctx: BlockContext, config: Mapping[str, object]) -> None:
+    def start(self, ctx: PluginContext, config: Mapping[str, object]) -> None:
         self._ctx = ctx
         self._items = list(config.get("items", []))
         self._deadline = config.get("deadline")

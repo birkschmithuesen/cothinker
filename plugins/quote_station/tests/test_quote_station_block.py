@@ -14,7 +14,7 @@ from __future__ import annotations
 import pytest
 
 from plugins.quote_station import QuoteStationBlock
-from shared.blocks import BlockContext, BlockError
+from shared.kernel import PluginContext, PluginError
 from shared.modules import CoreEvent, StateStore
 from surfaces.contract.quote_wall import StationState
 
@@ -28,7 +28,7 @@ class Station:
     def __init__(self, tmp_path, config=CONFIG):
         self.now = 1765280000.0
         self.intents, self.traces = [], []
-        ctx = BlockContext(instance=None, session_dir=tmp_path, state=StateStore(tmp_path / "s"),
+        ctx = PluginContext(instance=None, session_dir=tmp_path, state=StateStore(tmp_path / "s"),
                            agent=None, llm=None, language="en", clock=lambda: self.now,
                            emit=self.intents.append, artefact=lambda n, t: None,
                            trace=lambda event, fields: self.traces.append((event, dict(fields))))
@@ -232,5 +232,5 @@ def test_every_emitted_state_matches_the_contract_model(tmp_path):
 
 
 def test_missing_questions_refuse_to_start(tmp_path):
-    with pytest.raises(BlockError):
+    with pytest.raises(PluginError):
         Station(tmp_path, config={**CONFIG, "questions": []})

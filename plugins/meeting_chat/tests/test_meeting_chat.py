@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from plugins.meeting_chat import (AGENT_SPEAKER, CHAT_ANSWER_MAX_CHARS,
                                  CHAT_THREAD_MAX, MeetingChatBlock)
-from shared.blocks import BlockContext
+from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 from surfaces.contract.models import CHAT_THREAD_MAX as CONTRACT_THREAD_MAX
 from surfaces.contract.models import ChatSnapshot
@@ -25,7 +25,7 @@ PID_B = "b2b2b2b2b2b2b2b2"
 
 
 def _ctx(tmp_path, emitted):
-    return BlockContext(instance=None, session_dir=tmp_path,
+    return PluginContext(instance=None, session_dir=tmp_path,
                         state=StateStore(tmp_path / "meeting-chat"), agent=None,
                         llm=None, language="en", clock=lambda: 1732352500.0,
                         emit=emitted.append, artefact=lambda name, text: None)

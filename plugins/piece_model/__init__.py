@@ -19,7 +19,7 @@ from __future__ import annotations
 
 from typing import Mapping, Optional, Sequence
 
-from shared.blocks import BLOCK_API_VERSION, BlockContext
+from shared.kernel import PLUGIN_API_VERSION, PluginContext
 from shared.modules import CoreEvent, ToolSpec
 
 from . import cards, tools_decisions, tools_final, tools_pending, tools_questions, tools_read, tools_structure
@@ -29,14 +29,14 @@ from .store import PieceStore
 
 class PieceModelBlock:
     id = BLOCK_ID
-    api_version = BLOCK_API_VERSION
+    api_version = PLUGIN_API_VERSION
 
     def __init__(self) -> None:
         self._store: Optional[PieceStore] = None
         self._events: Optional[PieceEvents] = None
         self._languages: Sequence[str] = ()
 
-    def start(self, ctx: BlockContext, config: Mapping[str, object]) -> None:
+    def start(self, ctx: PluginContext, config: Mapping[str, object]) -> None:
         self._store = PieceStore(ctx.state)
         self._events = PieceEvents(self._store)
         instance_languages = tuple(getattr(ctx.instance, "languages", ()) or ())

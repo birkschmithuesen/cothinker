@@ -41,14 +41,14 @@ def test_nothing_is_none():
 import pytest
 
 from plugins.release import ITEM_INTENT_ID, ReleaseBlock
-from shared.blocks import BlockContext, BlockError
+from shared.kernel import PluginContext, PluginError
 from shared.modules import CoreEvent, StateStore
 from shared.results_store import ResultsStore
 
 
 def items_block(tmp_path, **extra):
     emitted = []
-    ctx = BlockContext(instance=None, session_dir=tmp_path, state=StateStore(tmp_path / ".blocks" / "release"),
+    ctx = PluginContext(instance=None, session_dir=tmp_path, state=StateStore(tmp_path / ".blocks" / "release"),
                        agent=None, llm=None, language="en", clock=lambda: 1765280190.0,
                        emit=emitted.append, artefact=lambda n, t: None)
     block = ReleaseBlock()
@@ -123,14 +123,14 @@ def test_an_action_on_an_unknown_item_does_nothing(tmp_path):
 
 
 def test_items_mode_needs_a_store(tmp_path):
-    ctx = BlockContext(instance=None, session_dir=tmp_path, state=StateStore(tmp_path / "s"), agent=None,
+    ctx = PluginContext(instance=None, session_dir=tmp_path, state=StateStore(tmp_path / "s"), agent=None,
                        llm=None, language="en", clock=lambda: 0.0, emit=lambda i: None, artefact=lambda n, t: None)
-    with pytest.raises(BlockError):
+    with pytest.raises(PluginError):
         ReleaseBlock().start(ctx, {"mode": "items"})
 
 
 def test_an_unknown_mode_is_refused(tmp_path):
-    ctx = BlockContext(instance=None, session_dir=tmp_path, state=StateStore(tmp_path / "s"), agent=None,
+    ctx = PluginContext(instance=None, session_dir=tmp_path, state=StateStore(tmp_path / "s"), agent=None,
                        llm=None, language="en", clock=lambda: 0.0, emit=lambda i: None, artefact=lambda n, t: None)
-    with pytest.raises(BlockError):
+    with pytest.raises(PluginError):
         ReleaseBlock().start(ctx, {"mode": "queue"})

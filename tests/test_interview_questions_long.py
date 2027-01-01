@@ -32,7 +32,7 @@ from pathlib import Path
 from plugins.choice_list import ChoiceListBlock
 from plugins.interview_questions import InterviewQuestionsBlock, long, selection
 from plugins.interview_questions._llm import ChatError
-from shared.blocks import BlockContext, BlockHost
+from shared.kernel import PluginContext, Kernel
 from shared.modules import CoreEvent, StateStore
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "interview_questions_long"
@@ -104,14 +104,14 @@ def _make_host(tmp_path, llm=None):
     artefacts: dict = {}
 
     def ctx_for(block_id):
-        return BlockContext(instance=None, session_dir=tmp_path,
+        return PluginContext(instance=None, session_dir=tmp_path,
                            state=StateStore(tmp_path / block_id), agent=None, llm=llm,
                            language="en", clock=lambda: 0.0, emit=emitted.append,
                            artefact=lambda name, text, store=artefacts: store.__setitem__(name, text))
 
     iq = InterviewQuestionsBlock()
     cl = ChoiceListBlock()
-    host = BlockHost([iq, cl], ctx_for=ctx_for, observe=events.append)
+    host = Kernel([iq, cl], ctx_for=ctx_for, observe=events.append)
     host.start({"interview-questions": {"mode": "long", "own_minimum": 5}, "choice-list": {}})
     return host, emitted, events, artefacts
 

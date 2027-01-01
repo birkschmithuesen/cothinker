@@ -22,7 +22,7 @@ from plugins.minutes_document import ARTEFACT_NAME, MinutesDocumentBlock  # noqa
 from plugins.minutes_document import minutes as m  # noqa: E402
 from gateway import consumer as k  # noqa: E402
 from gateway.raw_transcript import MinutesFile  # noqa: E402
-from shared.blocks import BLOCK_API_VERSION, BlockContext  # noqa: E402
+from shared.kernel import PLUGIN_API_VERSION, PluginContext  # noqa: E402
 from shared.minutes_format import split_raw  # noqa: E402
 from shared.modules import CoreEvent, StateStore  # noqa: E402
 
@@ -67,7 +67,7 @@ def _doc(tmp_path, text=HEAD + RAW):
 def _started(tmp_path):
     """Block + the heads it handed to ctx.artefact."""
     heads: list[str] = []
-    ctx = BlockContext(
+    ctx = PluginContext(
         instance=None, session_dir=tmp_path, state=StateStore(tmp_path / "st"),
         agent=None, llm=None, language="de", clock=lambda: 0.0,
         emit=lambda i: None,
@@ -100,7 +100,7 @@ def _open(b, p, mode="sitzung"):
 def test_contract():
     b = MinutesDocumentBlock()
     assert b.id == "minutes-document"
-    assert b.api_version == BLOCK_API_VERSION
+    assert b.api_version == PLUGIN_API_VERSION
 
 
 def test_entry_renders_a_head_and_announces_the_change(tmp_path):
@@ -181,7 +181,7 @@ def test_a_topic_given_up_on_is_written_into_the_protocol(tmp_path, language, ex
     """The reader of the protocol sees that a topic was not condensed."""
     p = _doc(tmp_path)
     heads: list[str] = []
-    ctx = BlockContext(
+    ctx = PluginContext(
         instance=None, session_dir=tmp_path, state=StateStore(tmp_path / "st"),
         agent=None, llm=None, language=language, clock=lambda: 0.0, emit=lambda i: None,
         artefact=lambda name, text: heads.append(text))

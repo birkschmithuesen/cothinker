@@ -57,7 +57,7 @@ from __future__ import annotations
 
 from typing import Mapping, Optional, Sequence
 
-from shared.blocks import BLOCK_API_VERSION, BlockContext
+from shared.kernel import PLUGIN_API_VERSION, PluginContext
 from shared.modules import CoreEvent
 from shared.surface import ViewIntent
 
@@ -82,10 +82,10 @@ def _int_or(value: object, default: int) -> int:
 
 class InterviewRoundBlock:
     id = BLOCK_ID
-    api_version = BLOCK_API_VERSION
+    api_version = PLUGIN_API_VERSION
 
     def __init__(self) -> None:
-        self._ctx: Optional[BlockContext] = None
+        self._ctx: Optional[PluginContext] = None
         self._mode = "seats"
         self._turns: Optional[Turns] = None
         self._recording: Optional[Recording] = None
@@ -93,7 +93,7 @@ class InterviewRoundBlock:
         self._leave_phase = LEAVE_PHASE
         self._last_index = -1
 
-    def start(self, ctx: BlockContext, config: Mapping[str, object]) -> None:
+    def start(self, ctx: PluginContext, config: Mapping[str, object]) -> None:
         self._ctx = ctx
         mode = config.get("mode", "seats")
         if mode not in MODES:

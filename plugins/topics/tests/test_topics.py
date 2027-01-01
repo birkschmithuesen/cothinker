@@ -11,7 +11,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from plugins.topics import TopicsBlock
-from shared.blocks import BlockContext, BlockHost
+from shared.kernel import PluginContext, Kernel
 from shared.modules import CoreEvent, StateStore
 
 
@@ -61,13 +61,13 @@ class Rig:
                 pass
 
         def ctx_for(block_id):
-            return BlockContext(
+            return PluginContext(
                 instance=None, session_dir=tmp_path,
                 state=StateStore(tmp_path / ".blocks" / block_id),
                 agent=None, llm=None, language="de", clock=lambda: self.now,
                 emit=self.intents.append, artefact=lambda n, t: None)
 
-        self.host = BlockHost([self.block, Listener()], ctx_for=ctx_for, log=lambda s: None)
+        self.host = Kernel([self.block, Listener()], ctx_for=ctx_for, log=lambda s: None)
         self.host.start({"topics": config or {"titles": True}})
 
     def decide(self, p_neu, p_ruek=None, block="Wir sprechen jetzt ueber das Budget.\nMehr Text."):

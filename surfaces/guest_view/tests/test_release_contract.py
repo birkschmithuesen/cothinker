@@ -10,7 +10,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from plugins.release import RELEASE_INTENT_ID, ReleaseBlock
-from shared.blocks import BlockContext
+from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 from shared.surface import ViewIntent
 from surfaces.guest_view.app import create_router
@@ -22,7 +22,7 @@ FIXTURE = REPO / "plugins" / "release" / "tests" / "fixtures" / "accept-payload.
 
 def _released_intent(tmp_path) -> ViewIntent:
     emitted = []
-    ctx = BlockContext(
+    ctx = PluginContext(
         instance=None, session_dir=tmp_path, state=StateStore(tmp_path / ".blocks" / "release"),
         agent=None, llm=None, language="en", clock=lambda: 1700000000.0,
         emit=emitted.append, artefact=lambda name, text: None)

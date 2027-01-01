@@ -18,7 +18,7 @@ import json
 from pathlib import Path
 
 from plugins.choice_list import ChoiceListBlock
-from shared.blocks import BLOCK_API_VERSION, BlockContext
+from shared.kernel import PLUGIN_API_VERSION, PluginContext
 from shared.modules import CoreEvent, StateStore
 from shared.surface import ViewIntent
 
@@ -28,7 +28,7 @@ GOLDEN_DIR = Path(__file__).resolve().parents[3] / "tests" / "golden" / "choice_
 def make_block(tmp_path):
     block = ChoiceListBlock()
     emitted = []
-    ctx = BlockContext(
+    ctx = PluginContext(
         instance=None, session_dir=Path(tmp_path),
         state=StateStore(Path(tmp_path) / block.id), agent=None, llm=None,
         language="de", clock=lambda: 0.0, emit=emitted.append,

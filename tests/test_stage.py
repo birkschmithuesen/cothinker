@@ -45,7 +45,7 @@ import stage as b  # noqa: E402
 from plugins.knowledge_link import KnowledgeLinkBlock  # noqa: E402
 from gateway.stage_state import StageState  # noqa: E402
 from gateway.stage_surface import StageSurface  # noqa: E402
-from shared.blocks import BlockContext  # noqa: E402
+from shared.kernel import PluginContext  # noqa: E402
 from shared.modules import CoreEvent, StateStore  # noqa: E402
 
 
@@ -792,7 +792,7 @@ def test_the_sidebar_shows_knowledge_hits_through_the_real_path(tmp_path):
     emitted: list = []
     session_dir = tmp_path / "session"
     session_dir.mkdir()
-    ctx = BlockContext(
+    ctx = PluginContext(
         instance=None, session_dir=session_dir,
         state=StateStore(session_dir / ".blocks" / "knowledge-link"),
         agent=None, llm=None, language="de", clock=lambda: 0.0,

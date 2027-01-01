@@ -25,7 +25,7 @@ from plugins.setting_round import answer, check, make_block
 from plugins.setting_round.round import (
     AskModel, BlockParams, BlockRound, Hint, RoundDone, Show, make_questions,
 )
-from shared.blocks import BlockContext
+from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 
 GOLDEN = Path(__file__).parent / "fixtures" / "golden"
@@ -131,7 +131,7 @@ def test_round_done_emits_setting():
     clock = Clock(data["start_at"])
     tmp = Path(tempfile.mkdtemp())
     intents = []
-    ctx = BlockContext(
+    ctx = PluginContext(
         instance=None, session_dir=tmp, state=StateStore(tmp), agent=None, llm=None,
         language="en", clock=clock,
         emit=lambda i: intents.append({"id": i.id, "kind": i.kind, "audience": i.audience,

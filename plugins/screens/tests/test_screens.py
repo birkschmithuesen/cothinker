@@ -12,14 +12,14 @@
 from __future__ import annotations
 
 from plugins.screens import CONNECTED_TTL_S, MAX_HTML_BYTES, MAX_SCREENS, ScreensBlock
-from shared.blocks import BlockContext
+from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 
 NOW = [1_000.0]
 
 
 def _ctx(tmp_path, emitted):
-    return BlockContext(instance=None, session_dir=tmp_path,
+    return PluginContext(instance=None, session_dir=tmp_path,
                         state=StateStore(tmp_path / ".blocks" / "screens"), agent=None,
                         llm=None, language="en", clock=lambda: NOW[0],
                         emit=emitted.append, artefact=lambda name, text: None)

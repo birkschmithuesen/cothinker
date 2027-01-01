@@ -21,7 +21,7 @@ import pytest
 
 from plugins.interview_round import InterviewRoundBlock, make_block
 from plugins.interview_round.seats import best_pairs, describe, spread_start_seats
-from shared.blocks import BlockContext
+from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 
 GOLDEN = Path(__file__).resolve().parent / "golden"
@@ -50,7 +50,7 @@ class Run:
                   "laps": cfg.get("laps", 20), "start_from_desk": cfg.get("start_from_desk", False),
                   "roles": TABLE["roles"], "icons": TABLE["icons"],
                   "questions": TABLE["questions_" + case.get("deck", "sets")], "language": "en"}
-        self.ctx = BlockContext(instance=None, session_dir=tmp_path,
+        self.ctx = PluginContext(instance=None, session_dir=tmp_path,
                                 state=StateStore(tmp_path / "interview-round"), agent=None, llm=None,
                                 language="en", clock=lambda: self.clock[0], emit=self.intents.append,
                                 artefact=lambda name, text: None)
@@ -170,7 +170,7 @@ def test_turn_order_matches_golden(tmp_path):
     assert any(e.get("interview_ended", {}).get("reason") == "turns" for e in last.events)
     assert last.turn_outputs[-1]["person"] is None
     # only seats and recording modes exist
-    bare = BlockContext(instance=None, session_dir=tmp_path, state=StateStore(tmp_path / "bare"), agent=None,
+    bare = PluginContext(instance=None, session_dir=tmp_path, state=StateStore(tmp_path / "bare"), agent=None,
                         llm=None, language="en", clock=lambda: 0.0, emit=lambda i: None,
                         artefact=lambda n, t: None)
     with pytest.raises(ValueError):
@@ -225,7 +225,7 @@ def test_start_lock_and_seats_match_golden(tmp_path):
     # a table picks its start seat from the room positions when the config gives none
     case = inputs["cases"][0]
     block = make_block()
-    ctx = BlockContext(instance=None, session_dir=tmp_path, state=StateStore(tmp_path / "x"), agent=None,
+    ctx = PluginContext(instance=None, session_dir=tmp_path, state=StateStore(tmp_path / "x"), agent=None,
                        llm=None, language="en", clock=lambda: 0.0, emit=lambda i: None,
                        artefact=lambda n, t: None)
     block.start(ctx, {"mode": "seats", "ring_size": 5, "table": "04", "positions": case["tables"],

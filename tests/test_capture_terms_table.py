@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 
 from plugins.capture_terms import CaptureTermsBlock
-from shared.blocks import BlockContext
+from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 
 GOLDEN = Path(__file__).parent / "golden" / "capture_terms"
@@ -19,7 +19,7 @@ GOLDEN = Path(__file__).parent / "golden" / "capture_terms"
 
 def _ctx(tmp_path):
     emitted = []
-    ctx = BlockContext(instance=None, session_dir=tmp_path,
+    ctx = PluginContext(instance=None, session_dir=tmp_path,
                        state=StateStore(tmp_path / "capture-terms"), agent=None, llm=None,
                        language="en", clock=lambda: 0.0, emit=emitted.append,
                        artefact=lambda name, text: None)

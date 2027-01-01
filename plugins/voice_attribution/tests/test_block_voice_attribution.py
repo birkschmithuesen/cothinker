@@ -15,12 +15,12 @@ from __future__ import annotations
 from pathlib import Path
 
 from plugins.voice_attribution import VoiceAttributionBlock, _wall_clock_label
-from shared.blocks import BlockContext
+from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 
 
 def _ctx(tmp_path, emitted, clock=lambda: 0.0):
-    return BlockContext(instance=None, session_dir=Path(tmp_path),
+    return PluginContext(instance=None, session_dir=Path(tmp_path),
                         state=StateStore(Path(tmp_path) / "voice-attribution"),
                         agent=None, llm=None, language="en", clock=clock,
                         emit=emitted.append, artefact=lambda name, text: None)

@@ -15,12 +15,12 @@ checks the `listen:room` view intent the block emits.
 from __future__ import annotations
 
 from plugins.call_window import CallWindowBlock, LISTEN_OPS
-from shared.blocks import BlockContext
+from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 
 
 def _ctx(tmp_path, emitted):
-    return BlockContext(instance=None, session_dir=tmp_path,
+    return PluginContext(instance=None, session_dir=tmp_path,
                         state=StateStore(tmp_path / "call-window"), agent=None,
                         llm=None, language="en", clock=lambda: 0.0,
                         emit=emitted.append, artefact=lambda name, text: None)

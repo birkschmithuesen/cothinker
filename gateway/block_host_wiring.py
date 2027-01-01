@@ -31,7 +31,7 @@ from plugins.mirroring_coach.coach import resolve_config
 from gateway.infomaniak_chat import ChatError, Client as InfomaniakClient, api_key
 from gateway.sync_safe import atomic_write_text
 from shared.block_registry import load_block
-from shared.blocks import Block
+from shared.kernel import Plugin
 from shared.session_runtime import RuntimeConfig, SessionRuntime
 from shared.surface import ViewIntent
 from shared.templates import load_template, merged_plugin_config
@@ -148,7 +148,7 @@ def build_session_blocks(
     llm_for: Optional[Callable[[str], object]] = None,
     clock: Callable[[], float] = time.time,
     template_path: Path = REFLECT_TEMPLATE,
-    load: Callable[[str], Block] = load_block,
+    load: Callable[[str], Plugin] = load_block,
     block_configs: Optional[Mapping[str, Mapping[str, object]]] = None,
 ) -> SessionRuntime:
     session_dir = Path(session_dir)

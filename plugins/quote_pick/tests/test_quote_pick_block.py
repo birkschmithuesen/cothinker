@@ -7,7 +7,7 @@ import json
 import pytest
 
 from plugins.quote_pick import QuotePickBlock
-from shared.blocks import BlockContext, BlockError
+from shared.kernel import PluginContext, PluginError
 from shared.modules import CoreEvent, StateStore
 
 LAKE = "We met here every summer as children. The lake should stay open for everyone."
@@ -28,7 +28,7 @@ class FakeLlm:
 
 def make(tmp_path, llm=None, config=CONFIG):
     traces = []
-    ctx = BlockContext(instance=None, session_dir=tmp_path, state=StateStore(tmp_path / "s"),
+    ctx = PluginContext(instance=None, session_dir=tmp_path, state=StateStore(tmp_path / "s"),
                        agent=None, llm=llm, language="en", clock=lambda: 1765280000.0,
                        emit=lambda i: None, artefact=lambda n, t: None,
                        trace=lambda event, fields: traces.append((event, dict(fields))))
@@ -112,7 +112,7 @@ def test_other_events_are_ignored(tmp_path):
 
 
 def test_missing_criteria_refuse_to_start(tmp_path):
-    with pytest.raises(BlockError):
+    with pytest.raises(PluginError):
         make(tmp_path, config={})
 
 
@@ -153,5 +153,5 @@ def test_exceeding_the_configured_timeout_still_gives_the_fallback(tmp_path):
 
 @pytest.mark.parametrize("bad", [0, -5, "x", True])
 def test_an_invalid_model_timeout_refuses_to_start(tmp_path, bad):
-    with pytest.raises(BlockError):
+    with pytest.raises(PluginError):
         make(tmp_path, None, {**CONFIG, "model_timeout_s": bad})

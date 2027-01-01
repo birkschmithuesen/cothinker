@@ -425,14 +425,14 @@ def _registry_for(template_path, format=None) -> dict:
     """Blocks of the template that `shared.block_registry` can load. An
     instance entry that names its package (`block = ...`, ADR 0029) is
     resolved through that package. `format` is for multi-format templates."""
-    from shared.blocks import BlockError
+    from shared.kernel import PluginError
     from shared.block_registry import load_block
     from shared.templates import load_template
     registry = {}
     for b in load_template(Path(template_path), format=format).blocks:
         try:
             registry[b.id] = load_block(str(b.config.get("block", b.id)))
-        except BlockError:
+        except PluginError:
             pass
     return registry
 

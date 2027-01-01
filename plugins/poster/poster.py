@@ -47,7 +47,7 @@ from pathlib import Path
 from typing import Mapping, Optional, Sequence
 
 from plugins.poster import agent
-from shared.blocks import BLOCK_API_VERSION, BlockContext
+from shared.kernel import PLUGIN_API_VERSION, PluginContext
 from shared.modules import CoreEvent
 from shared.surface import ViewIntent
 
@@ -302,11 +302,11 @@ def accept_motif(raw) -> Optional[str]:
 
 class PosterBlock:
     id = "poster"
-    api_version = BLOCK_API_VERSION
+    api_version = PLUGIN_API_VERSION
 
     def __init__(self, compose: agent.Compose = agent.no_text_backend) -> None:
         self._compose = compose
-        self._ctx: Optional[BlockContext] = None
+        self._ctx: Optional[PluginContext] = None
         self._width = POSTER_W
         self._height = POSTER_H
         self._style = ""
@@ -318,7 +318,7 @@ class PosterBlock:
         self._title: Optional[str] = None
         self._poster_name: Optional[str] = None
 
-    def start(self, ctx: BlockContext, config: Mapping[str, object]) -> None:
+    def start(self, ctx: PluginContext, config: Mapping[str, object]) -> None:
         self._ctx = ctx
         self._width = int(config.get("width", POSTER_W))
         self._height = int(config.get("height", POSTER_H))

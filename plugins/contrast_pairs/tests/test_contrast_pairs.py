@@ -18,7 +18,7 @@ import json
 from pathlib import Path
 
 from plugins.contrast_pairs import ContrastPairsBlock, dossier, sort, sort_themes, wall_themes
-from shared.blocks import BlockContext
+from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 
 GOLDEN = Path(__file__).resolve().parents[3] / "tests" / "fixtures" / "contrast_pairs" / "golden"
@@ -102,7 +102,7 @@ def _sort_block(tmp_path: Path) -> tuple[ContrastPairsBlock, list, StateStore]:
     data = _load("pairs_result", "input")
     emitted: list = []
     state = StateStore(tmp_path / ".blocks" / "contrast-pairs")
-    ctx = BlockContext(instance=None, session_dir=tmp_path, state=state, agent=None, llm=None,
+    ctx = PluginContext(instance=None, session_dir=tmp_path, state=state, agent=None, llm=None,
                        language="en", clock=lambda: CLOCK_S, emit=emitted.append,
                        artefact=lambda name, text: None)
     block = ContrastPairsBlock(pairs_call=lambda system, user: json.dumps(data["llm_reply"]))

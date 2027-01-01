@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from gateway import block_host_wiring as bhw
 from shared.block_registry import load_from
-from shared.blocks import BLOCK_API_VERSION
+from shared.kernel import PLUGIN_API_VERSION
 
 
 class FakeMinutesFile:
@@ -41,7 +41,7 @@ class FakeBlocks:
 
 class RaisingBlock:
     id = "capture-bullets"
-    api_version = BLOCK_API_VERSION
+    api_version = PLUGIN_API_VERSION
 
     def start(self, ctx, config):
         pass

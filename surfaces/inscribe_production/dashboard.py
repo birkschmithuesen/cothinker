@@ -43,7 +43,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse, Response
 
 from shared.block_registry import load_block
-from shared.blocks import Block, BlockContext
+from shared.kernel import Plugin, PluginContext
 from shared.llm import LlmPort
 from shared.modules import StateStore
 from shared.surface import ViewIntent
@@ -382,7 +382,7 @@ def ticker_html(entries: Sequence[TickerEntry], text: Mapping[str, str], now: fl
 
 
 def _translation_block(operator_language: str | None, llm: LlmPort | None,
-                       state: StateStore | None) -> Block | None:
+                       state: StateStore | None) -> Plugin | None:
     """The translation block (`plugins/translation`), reached the way any
     surface reaches a block -- `shared.block_registry.load_block`, never a
     direct `blocks.*` import -- started just enough to serve its
@@ -390,7 +390,7 @@ def _translation_block(operator_language: str | None, llm: LlmPort | None,
     if not operator_language or llm is None or state is None:
         return None
     block = load_block("translation")
-    block.start(BlockContext(
+    block.start(PluginContext(
         instance=None, session_dir=state.root, state=state, agent=None, llm=llm,
         language=operator_language, clock=time.time, emit=lambda intent: None,
         artefact=lambda name, text: None), {"operator_language": operator_language})
@@ -423,7 +423,7 @@ def _note_texts(group: Group) -> list[str]:
             and isinstance(i.payload.get("text"), str) and i.payload["text"].strip()]
 
 
-def fill_operator_cache(host: SessionHost, translation: Block, operator_language: str,
+def fill_operator_cache(host: SessionHost, translation: Plugin, operator_language: str,
                         language: str, now: float,
                         log: logging.Logger | None = None) -> tuple[int, bool]:
     """The only writer of the operator-text cache, run off the page requests:

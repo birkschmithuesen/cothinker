@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 
 from plugins.condense import CondenseBlock
-from shared.blocks import BlockContext
+from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 
 SUMMARY = "The interviewee described the work at the harbour and the long nights there."
@@ -29,7 +29,7 @@ class Llm:
 
 def _block(tmp_path, llm):
     emitted, traced = [], []
-    ctx = BlockContext(instance=None, session_dir=tmp_path, state=StateStore(tmp_path / "s"),
+    ctx = PluginContext(instance=None, session_dir=tmp_path, state=StateStore(tmp_path / "s"),
                        agent=None, llm=llm, language="en", clock=lambda: 0.0,
                        emit=emitted.append, artefact=lambda n, t: None,
                        trace=lambda event, fields: traced.append(event))

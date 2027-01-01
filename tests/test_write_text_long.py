@@ -42,7 +42,7 @@ from pathlib import Path
 from plugins.write_text import make_block
 from plugins.write_text.long import revise, script, stage_card
 from plugins.write_text.long import scene as scene_mod
-from shared.blocks import BlockContext
+from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 from shared.surface import ViewIntent
 
@@ -85,7 +85,7 @@ class Harness:
     def __init__(self, tmp_path, llm, scenes, **config):
         self.intents: list = []
         self.llm = llm
-        ctx = BlockContext(instance=None, session_dir=tmp_path, state=StateStore(tmp_path / ".blocks"),
+        ctx = PluginContext(instance=None, session_dir=tmp_path, state=StateStore(tmp_path / ".blocks"),
                            agent=None, llm=llm, language="en", clock=lambda: 0.0, emit=self.intents.append,
                            artefact=lambda name, text: None)
         self.block = make_block()

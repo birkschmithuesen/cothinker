@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from typing import Mapping, Optional, Sequence
 
-from shared.blocks import BLOCK_API_VERSION, BlockContext, BlockError
+from shared.kernel import PLUGIN_API_VERSION, PluginContext, PluginError
 from shared.modules import CoreEvent
 from shared.surface import ViewIntent
 
@@ -31,20 +31,20 @@ PICK = "quote-pick"
 
 class QuoteStationBlock:
     id = BLOCK_ID
-    api_version = BLOCK_API_VERSION
+    api_version = PLUGIN_API_VERSION
 
     def __init__(self) -> None:
-        self._ctx: Optional[BlockContext] = None
+        self._ctx: Optional[PluginContext] = None
         self._s: dict = {}
         self._n = 0
         self._since = 0.0
         self._cfg: dict = {}
 
-    def start(self, ctx: BlockContext, config: Mapping[str, object]) -> None:
+    def start(self, ctx: PluginContext, config: Mapping[str, object]) -> None:
         try:
             questions = check_questions(config.get("questions"))
         except ValueError as exc:
-            raise BlockError(f"quote-station: {exc}") from None
+            raise PluginError(f"quote-station: {exc}") from None
         self._ctx = ctx
         self._cfg = {"crew_max_chars": int(config.get("crew_max_chars", CREW_MAX_CHARS)),
                      "speak_s": int(config.get("speak_s", 180)),

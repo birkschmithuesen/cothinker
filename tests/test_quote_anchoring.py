@@ -18,7 +18,7 @@ import json
 from pathlib import Path
 
 from plugins.quote_anchoring import QuoteAnchoringBlock, make_block
-from shared.blocks import BlockContext
+from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 from shared.text_match import is_verbatim
 
@@ -52,7 +52,7 @@ class Rig:
 
     def __init__(self, tmp_path: Path, llm=None) -> None:
         self.state = StateStore(tmp_path / "quote-anchoring")
-        self.ctx = BlockContext(instance=None, session_dir=tmp_path, state=self.state, agent=None,
+        self.ctx = PluginContext(instance=None, session_dir=tmp_path, state=self.state, agent=None,
                                 llm=llm, language="en", clock=lambda: 1000.0,
                                 emit=lambda intent: None, artefact=lambda name, text: None)
         self.block: QuoteAnchoringBlock = make_block()

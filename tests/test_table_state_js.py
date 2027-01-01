@@ -38,7 +38,7 @@ sys.path.insert(0, str(ROOT))
 
 from plugins.capture_bullets import CaptureBulletsBlock  # noqa: E402
 from plugins.contrast_pairs import ContrastPairsBlock  # noqa: E402
-from shared.blocks import BlockContext, BlockHost  # noqa: E402
+from shared.kernel import PluginContext, Kernel  # noqa: E402
 from shared.modules import CoreEvent, StateStore  # noqa: E402
 from shared.surface import ViewIntent  # noqa: E402
 from shared.templates import load_template  # noqa: E402
@@ -146,14 +146,14 @@ def test_an_echo_addition_reaches_s_sort_echo_and_its_pair(tmp_path):
     table = wire.TableWire("01", phases, start_from_desk=False)
     sent: list[tuple[str, dict]] = []
 
-    def ctx_for(block_id: str) -> BlockContext:
-        return BlockContext(instance=None, session_dir=tmp_path,
+    def ctx_for(block_id: str) -> PluginContext:
+        return PluginContext(instance=None, session_dir=tmp_path,
                             state=StateStore(tmp_path / ".blocks" / block_id), agent=None,
                             llm=None, language="en", clock=lambda: 1700000000.0,
                             emit=lambda intent: sent.extend(table.on_intent(intent)),
                             artefact=lambda name, text: None)
 
-    host = BlockHost([capture, pairs_block], ctx_for=ctx_for, log=lambda line: None)
+    host = Kernel([capture, pairs_block], ctx_for=ctx_for, log=lambda line: None)
     host.start({})
     host.dispatch(CoreEvent("block_output", {
         "from": "merge-terms", "out": {"persons": data["persons"], "shared": data["shared"]}}))

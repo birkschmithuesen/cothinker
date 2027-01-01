@@ -23,7 +23,7 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 from plugins.poster.poster import PosterBlock, build_image_prompt, compose_poster, render_strip
-from shared.blocks import BlockContext
+from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 from shared.templates import load_template
 from surfaces.inscribe_workshop import links
@@ -71,7 +71,7 @@ def make_block(session_dir: Path, *, compose=fake_compose, config: dict | None =
         (session_dir / "artefacts").mkdir(exist_ok=True)
         (session_dir / "artefacts" / name).write_bytes(data)
 
-    ctx = BlockContext(
+    ctx = PluginContext(
         instance=None, session_dir=session_dir, state=StateStore(session_dir / "poster"),
         agent=None, llm=None, language="en", clock=lambda: 0.0,
         emit=lambda intent: emitted.append(intent),

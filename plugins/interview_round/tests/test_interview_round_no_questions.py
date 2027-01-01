@@ -12,12 +12,12 @@ there is simply no question round.
 from __future__ import annotations
 
 from plugins.interview_round import make_block
-from shared.blocks import BlockContext
+from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 
 
 def _start(tmp_path, intents):
-    ctx = BlockContext(instance=None, session_dir=tmp_path,
+    ctx = PluginContext(instance=None, session_dir=tmp_path,
                        state=StateStore(tmp_path / "interview-round"), agent=None, llm=None,
                        language="en", clock=lambda: 1000.0, emit=intents.append,
                        artefact=lambda name, text: None)

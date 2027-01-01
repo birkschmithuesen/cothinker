@@ -16,7 +16,7 @@ import json
 from pathlib import Path
 
 from plugins.interview_round import InterviewRoundBlock, make_block
-from shared.blocks import BlockContext
+from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 
 GOLDEN = Path(__file__).resolve().parents[1] / "plugins" / "interview_round" / "tests" / "golden"
@@ -35,7 +35,7 @@ class Run:
         self.clock = [1000.0]
         self.intents: list = []
         self.events: list = []
-        self.ctx = BlockContext(instance=None, session_dir=tmp_path,
+        self.ctx = PluginContext(instance=None, session_dir=tmp_path,
                                 state=StateStore(tmp_path / "interview-round"), agent=None, llm=None,
                                 language="en", clock=lambda: self.clock[0], emit=self.intents.append,
                                 artefact=lambda name, text: None)
@@ -119,7 +119,7 @@ def test_seats_mode_unchanged(tmp_path):
     # the default mode is still "seats", and recording-mode actions are
     # ignored there -- adding recording mode must not touch seat behaviour
     table = json.loads((GOLDEN / "table.json").read_text(encoding="utf-8"))
-    ctx = BlockContext(instance=None, session_dir=tmp_path, state=StateStore(tmp_path / "seats"),
+    ctx = PluginContext(instance=None, session_dir=tmp_path, state=StateStore(tmp_path / "seats"),
                        agent=None, llm=None, language="en", clock=lambda: 1000.0, emit=lambda i: None,
                        artefact=lambda n, t: None)
     block = make_block()

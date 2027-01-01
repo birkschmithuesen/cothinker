@@ -35,7 +35,7 @@ from typing import Mapping, Optional, Sequence
 
 from plugins.knowledge_link import wiki as _wiki
 from plugins.knowledge_link.wiki import PAGE_LINKS, WikiLayer
-from shared.blocks import BLOCK_API_VERSION, BlockContext
+from shared.kernel import PLUGIN_API_VERSION, PluginContext
 from shared.modules import CoreEvent
 from shared.surface import ViewIntent
 
@@ -44,16 +44,16 @@ BLOCK_ID = "knowledge-link"
 
 class KnowledgeLinkBlock:
     id = BLOCK_ID
-    api_version = BLOCK_API_VERSION
+    api_version = PLUGIN_API_VERSION
 
     def __init__(self) -> None:
-        self._ctx: Optional[BlockContext] = None
+        self._ctx: Optional[PluginContext] = None
         self._wiki: Optional[WikiLayer] = None
         self._topic: Optional[tuple[str, str]] = None   # (topic_id, title)
         self._last: dict[str, list[dict]] = {}          # topic_id -> hits emitted
 
     # -- block contract ------------------------------------------------
-    def start(self, ctx: BlockContext, config: Mapping[str, object]) -> None:
+    def start(self, ctx: PluginContext, config: Mapping[str, object]) -> None:
         self._ctx = ctx
         project = config.get("project_dir") if config else None
         if project:

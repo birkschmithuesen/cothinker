@@ -31,7 +31,7 @@ from __future__ import annotations
 import re
 from typing import Callable, Mapping, Optional, Sequence
 
-from shared.blocks import BLOCK_API_VERSION, BlockContext
+from shared.kernel import PLUGIN_API_VERSION, PluginContext
 from shared.modules import CoreEvent
 
 DEFAULT_WIDTH = 1024
@@ -55,15 +55,15 @@ def _artefact_name(ref: object) -> str:
 
 class ImageGenerationBlock:
     id = "image-generation"
-    api_version = BLOCK_API_VERSION
+    api_version = PLUGIN_API_VERSION
 
     def __init__(self, render: Render = _no_backend_wired) -> None:
         self._render = render
-        self._ctx: Optional[BlockContext] = None
+        self._ctx: Optional[PluginContext] = None
         self._provider: Optional[str] = None
         self._model: Optional[str] = None
 
-    def start(self, ctx: BlockContext, config: Mapping[str, object]) -> None:
+    def start(self, ctx: PluginContext, config: Mapping[str, object]) -> None:
         self._ctx = ctx
         self._provider = config.get("provider") or None
         self._model = config.get("model") or None

@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from typing import Mapping, Optional, Sequence
 
-from shared.blocks import BLOCK_API_VERSION, BlockContext, BlockError
+from shared.kernel import PLUGIN_API_VERSION, PluginContext, PluginError
 from shared.modules import CoreEvent
 
 from .pick import MAX_SENTENCES, MAX_WORDS, MIN_WORDS, Unit, fallback, rank, verify
@@ -28,22 +28,22 @@ DEFAULT_MODEL_TIMEOUT_S = 60
 
 class QuotePickBlock:
     id = BLOCK_ID
-    api_version = BLOCK_API_VERSION
+    api_version = PLUGIN_API_VERSION
 
     def __init__(self) -> None:
-        self._ctx: Optional[BlockContext] = None
+        self._ctx: Optional[PluginContext] = None
         self._criteria: list[str] = []
         self._bounds: dict = {}
         self._timeout_s: float = float(DEFAULT_MODEL_TIMEOUT_S)
 
-    def start(self, ctx: BlockContext, config: Mapping[str, object]) -> None:
+    def start(self, ctx: PluginContext, config: Mapping[str, object]) -> None:
         criteria = config.get("criteria")
         if not isinstance(criteria, list) or not criteria or not all(
                 isinstance(c, str) and c.strip() for c in criteria):
-            raise BlockError("quote-pick: `criteria` must be a non-empty list of non-empty strings")
+            raise PluginError("quote-pick: `criteria` must be a non-empty list of non-empty strings")
         timeout = config.get("model_timeout_s", DEFAULT_MODEL_TIMEOUT_S)
         if isinstance(timeout, bool) or not isinstance(timeout, (int, float)) or timeout <= 0:
-            raise BlockError("quote-pick: `model_timeout_s` must be a positive number of seconds")
+            raise PluginError("quote-pick: `model_timeout_s` must be a positive number of seconds")
         self._timeout_s = float(timeout)
         self._ctx = ctx
         self._criteria = [c.strip() for c in criteria]

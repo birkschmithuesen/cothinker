@@ -20,7 +20,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from shared.blocks import BlockContext
+from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 from shared.surface import ViewIntent
 from plugins.status_line import StatusLineBlock
@@ -31,7 +31,7 @@ GOLDEN = Path(__file__).parent / "golden" / "status_line"
 def make_group_block(tmp_path):
     block = StatusLineBlock()
     emitted = []
-    ctx = BlockContext(
+    ctx = PluginContext(
         instance=None, session_dir=Path(tmp_path),
         state=StateStore(Path(tmp_path) / block.id), agent=None, llm=None,
         language="en", clock=lambda: 0.0, emit=emitted.append,

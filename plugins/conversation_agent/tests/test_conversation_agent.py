@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from plugins.conversation_agent import ConversationAgentBlock
 from shared.agent import Event, FAILURE_MARKERS, FakeAgentPort
-from shared.blocks import BlockContext
+from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 
 
@@ -48,7 +48,7 @@ def make_block(tmp_path, config=None, clock=None):
     traced: list = []
     session = tmp_path / "session"
     session.mkdir(exist_ok=True)
-    ctx = BlockContext(
+    ctx = PluginContext(
         instance=None, session_dir=session,
         state=StateStore(session / ".blocks" / "conversation-agent"),
         agent=agent, llm=None, language="en", clock=clock or Clock(),

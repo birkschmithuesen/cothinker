@@ -55,7 +55,7 @@ from __future__ import annotations
 from collections import Counter
 from typing import Mapping, Protocol, Sequence
 
-from shared.blocks import BLOCK_API_VERSION, BlockContext
+from shared.kernel import PLUGIN_API_VERSION, PluginContext
 from shared.modules import CoreEvent, ToolSpec
 from shared.surface import ViewIntent
 
@@ -146,10 +146,10 @@ def make_tools(reader: PieceReader) -> list[ToolSpec]:
 
 class DramaturgyChecksBlock:
     id = "dramaturgy-checks"
-    api_version = BLOCK_API_VERSION
+    api_version = PLUGIN_API_VERSION
 
     def __init__(self) -> None:
-        self._ctx: BlockContext | None = None
+        self._ctx: PluginContext | None = None
         self._reader: PieceReader | None = None
         self._judge_runner: JudgeRunner | None = None
         self._judge_config: JudgeConfig | None = None
@@ -157,7 +157,7 @@ class DramaturgyChecksBlock:
         self._prologue_reader = None
         self._last_prologue_version: int | None = None
 
-    def start(self, ctx: BlockContext, config: Mapping[str, object]) -> None:
+    def start(self, ctx: PluginContext, config: Mapping[str, object]) -> None:
         self._ctx = ctx
         self._mode = config.get("mode")
         if self._mode == "prologue":

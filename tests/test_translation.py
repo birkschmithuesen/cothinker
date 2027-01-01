@@ -20,7 +20,7 @@ from pathlib import Path
 from plugins.translation import make_block
 from plugins.translation.scene import record_version, translate_scene_text, versions_for
 from plugins.translation.ui import translate_operator_text
-from shared.blocks import BlockContext
+from shared.kernel import PluginContext
 from shared.modules import StateStore
 
 GOLDEN = Path(__file__).parent / "golden" / "translation" / "scene_de_en.txt"
@@ -56,7 +56,7 @@ class FixedLlm:
 
 
 def _ctx(tmp_path, llm, **config):
-    return BlockContext(
+    return PluginContext(
         instance=None, session_dir=tmp_path, state=StateStore(tmp_path / ".blocks"),
         agent=None, llm=llm, language="de", clock=lambda: 0.0,
         emit=lambda intent: None, artefact=lambda name, text: None)

@@ -27,7 +27,7 @@ from pathlib import Path
 import pytest
 
 from shared.block_registry import load_block
-from shared.blocks import BlockError
+from shared.kernel import PluginError
 from shared.templates import TemplateError, load_template
 
 REPO = Path(__file__).resolve().parents[1]
@@ -36,7 +36,7 @@ REPO = Path(__file__).resolve().parents[1]
 def _loads(block_id: str) -> bool:
     try:
         load_block(block_id)
-    except BlockError:
+    except PluginError:
         return False
     return True
 

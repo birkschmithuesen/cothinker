@@ -14,7 +14,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from plugins.piece_model import make_block
-from shared.blocks import BlockContext
+from shared.kernel import PluginContext
 from shared.modules import StateStore
 from shared import instance as shared_instance
 from shared.block_registry import load_block
@@ -54,7 +54,7 @@ def test_start_group_loads_piece_model_and_serves_its_tools(tmp_path):
 
 
 def _status_languages(tmp_path, instance, language):
-    ctx = BlockContext(instance=instance, session_dir=tmp_path, state=StateStore(tmp_path / "s"),
+    ctx = PluginContext(instance=instance, session_dir=tmp_path, state=StateStore(tmp_path / "s"),
                        agent=None, llm=None, language=language, clock=lambda: 0.0,
                        emit=lambda _intent: None, artefact=lambda _n, _t: None)
     block = make_block()

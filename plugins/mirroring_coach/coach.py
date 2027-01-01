@@ -50,7 +50,7 @@ from datetime import datetime
 from typing import Mapping, Optional, Sequence
 
 from plugins.mirroring_coach.context import ROLL_EVERY, WINDOW_SIZE, LaneContext
-from shared.blocks import BLOCK_API_VERSION, BlockContext
+from shared.kernel import PLUGIN_API_VERSION, PluginContext
 from shared.modules import CoreEvent
 from shared.surface import ViewIntent
 
@@ -166,10 +166,10 @@ def speaker_lines(speaker: str, text: str) -> list:
 
 class MirroringCoach:
     id = BLOCK_ID
-    api_version = BLOCK_API_VERSION
+    api_version = PLUGIN_API_VERSION
 
     def __init__(self) -> None:
-        self._ctx: Optional[BlockContext] = None
+        self._ctx: Optional[PluginContext] = None
         self._agent = None
         self._config = resolve_config(None)
         self.context = LaneContext(project_agenda=GROUNDING_RULE)
@@ -199,7 +199,7 @@ class MirroringCoach:
         self._contributions: list = []          # the artefact's lines
 
     # ---------------------------------------------------------- lifecycle
-    def start(self, ctx: BlockContext, config: Mapping[str, object]) -> None:
+    def start(self, ctx: PluginContext, config: Mapping[str, object]) -> None:
         self._ctx = ctx
         self._agent = ctx.agent
         cfg = self._config = resolve_config(config)

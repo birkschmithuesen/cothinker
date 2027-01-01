@@ -36,7 +36,7 @@ import threading
 from datetime import datetime
 from typing import Mapping, Optional, Sequence
 
-from shared.blocks import BLOCK_API_VERSION, BlockContext
+from shared.kernel import PLUGIN_API_VERSION, PluginContext
 from shared.modules import CoreEvent
 from shared.surface import ViewIntent
 
@@ -68,17 +68,17 @@ def _capped(text: str, limit: int) -> str:
 
 class MeetingChatBlock:
     id = BLOCK_ID
-    api_version = BLOCK_API_VERSION
+    api_version = PLUGIN_API_VERSION
 
     def __init__(self) -> None:
-        self._ctx: Optional[BlockContext] = None
+        self._ctx: Optional[PluginContext] = None
         self._lock = threading.RLock()
         self._messages: list[dict] = []
         self._handled: set[str] = set()
         self._names: dict[str, str] = {}
 
     # ------------------------------------------------------------ lifecycle
-    def start(self, ctx: BlockContext, config: Mapping[str, object]) -> None:
+    def start(self, ctx: PluginContext, config: Mapping[str, object]) -> None:
         self._ctx = ctx
         try:
             data = ctx.state.read(STATE_FILE)

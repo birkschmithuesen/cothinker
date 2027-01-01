@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 
 from plugins.condense import CondenseBlock
-from shared.blocks import BlockContext
+from shared.kernel import PluginContext
 from shared.modules import CoreEvent
 
 from tests.test_block_condense import DE_TEXT, SEGMENTS, FakeLlm as MinutesFakeLlm, reply
@@ -34,7 +34,7 @@ class FakeLlm:
 
 
 def _ctx(llm, clock, emitted):
-    return BlockContext(instance=None, session_dir=None, state=None, agent=None, llm=llm,
+    return PluginContext(instance=None, session_dir=None, state=None, agent=None, llm=llm,
                         language="en", clock=clock, emit=emitted.append,
                         artefact=lambda n, t: None)
 
@@ -136,7 +136,7 @@ def test_minutes_mode_unchanged():
     did not disturb the default ("minutes") behaviour."""
     idle = MinutesFakeLlm(reply(("t1", DE_TEXT, [])))
     emitted = []
-    ctx = BlockContext(instance=None, session_dir=None, state=None, agent=None, llm=idle,
+    ctx = PluginContext(instance=None, session_dir=None, state=None, agent=None, llm=idle,
                        language="de", clock=lambda: 0.0, emit=emitted.append,
                        artefact=lambda n, t: None)
     block = CondenseBlock()

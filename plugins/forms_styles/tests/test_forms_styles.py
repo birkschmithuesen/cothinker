@@ -14,13 +14,13 @@ import pytest
 
 import plugins.forms_styles as forms_styles
 from plugins.forms_styles import catalogue
-from shared.blocks import BlockContext
+from shared.kernel import PluginContext
 from shared.modules import StateStore
 
 
 def make_block(tmp_path, *, music_forms=False):
     block = forms_styles.make_block()
-    ctx = BlockContext(
+    ctx = PluginContext(
         instance=None, session_dir=Path(tmp_path),
         state=StateStore(Path(tmp_path) / block.id), agent=None, llm=None,
         language="en", clock=lambda: 0.0, emit=lambda intent: None,

@@ -31,7 +31,7 @@ from __future__ import annotations
 
 from typing import Mapping, Optional, Sequence
 
-from shared.blocks import BLOCK_API_VERSION, BlockContext
+from shared.kernel import PLUGIN_API_VERSION, PluginContext
 from shared.modules import CoreEvent, ToolSpec
 
 from . import broker, collect, questions
@@ -52,15 +52,15 @@ def _fail(error: str, rev: Optional[int] = None, warnings: Sequence[str] = ()) -
 
 class ResearchBlock:
     id = BLOCK_ID
-    api_version = BLOCK_API_VERSION
+    api_version = PLUGIN_API_VERSION
 
     def __init__(self) -> None:
-        self._ctx: Optional[BlockContext] = None
+        self._ctx: Optional[PluginContext] = None
         self._index: Optional[Index] = None
         self._search_url: Optional[str] = None
         self._fetch_url: Optional[str] = None
 
-    def start(self, ctx: BlockContext, config: Mapping[str, object]) -> None:
+    def start(self, ctx: PluginContext, config: Mapping[str, object]) -> None:
         self._ctx = ctx
         self._index = Index(ctx.state)
         search_url, fetch_url = config.get("search_url"), config.get("fetch_url")

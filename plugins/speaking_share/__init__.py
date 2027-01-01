@@ -29,7 +29,7 @@ from typing import Mapping, Optional, Sequence
 
 from plugins.speaking_share.room_talk_time import RoomTalkTime
 from plugins.speaking_share.talk_share import TalkShareTracker
-from shared.blocks import BlockContext
+from shared.kernel import PluginContext
 from shared.modules import CoreEvent
 from shared.surface import ViewIntent
 
@@ -43,14 +43,14 @@ class SpeakingShareBlock:
     api_version = API_VERSION
 
     def __init__(self) -> None:
-        self._ctx: Optional[BlockContext] = None
+        self._ctx: Optional[PluginContext] = None
         self._tracker: Optional[TalkShareTracker] = None
         self._room_talk = RoomTalkTime()
         self._feedback_phase = "8"
         self._in_feedback = False
         self._last_talk: Optional[dict] = None
 
-    def start(self, ctx: BlockContext, config: Mapping[str, object]) -> None:
+    def start(self, ctx: PluginContext, config: Mapping[str, object]) -> None:
         self._ctx = ctx
         throttle_s = config.get("throttle_s", DEFAULT_THROTTLE_S)
         self._tracker = TalkShareTracker({}, throttle_s=throttle_s)

@@ -57,7 +57,7 @@ import dataclasses
 import inspect
 from typing import Mapping, Optional, Sequence
 
-from shared.blocks import BlockContext
+from shared.kernel import PluginContext
 from shared.modules import CoreEvent, ToolSpec
 from shared.surface import ViewIntent
 
@@ -71,7 +71,7 @@ SOURCES = ("group", "agent_proposal")
 class LongFormat:
     block_id = "write-text"
 
-    def start(self, ctx: BlockContext, config: Mapping[str, object]) -> None:
+    def start(self, ctx: PluginContext, config: Mapping[str, object]) -> None:
         self.ctx = ctx
         cfg = dict(config)
         if ctx.instance is not None:

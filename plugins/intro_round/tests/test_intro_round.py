@@ -22,7 +22,7 @@ from plugins.intro_round import make_block
 from plugins.intro_round.intro import IntroRound
 from plugins.intro_round.mic_check import TICK_FAIL, TICK_OK
 from plugins.intro_round.roles import points_payload, role_finding_card_payload, role_for_seat
-from shared.blocks import BlockContext
+from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 
 GOLDEN = Path(__file__).resolve().parents[3] / "tests" / "golden" / "intro_round"
@@ -64,7 +64,7 @@ class FakeLane:
 
 
 def _ctx(tmp_path, emitted, clock, agent=None):
-    return BlockContext(instance=None, session_dir=tmp_path,
+    return PluginContext(instance=None, session_dir=tmp_path,
                         state=StateStore(tmp_path / "intro-round"), agent=agent,
                         llm=None, language="en", clock=clock,
                         emit=emitted.append, artefact=lambda name, text: None)

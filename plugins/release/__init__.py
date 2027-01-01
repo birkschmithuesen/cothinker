@@ -40,7 +40,7 @@ from __future__ import annotations
 
 from typing import Mapping, Optional, Sequence
 
-from shared.blocks import BLOCK_API_VERSION, BlockContext, BlockError
+from shared.kernel import PLUGIN_API_VERSION, PluginContext, PluginError
 from shared.modules import CoreEvent
 from shared.results_store import ResultsStore
 from shared.surface import ViewIntent
@@ -54,25 +54,25 @@ MODES = ("tables", "items")
 
 class ReleaseBlock:
     id = "release"
-    api_version = BLOCK_API_VERSION
+    api_version = PLUGIN_API_VERSION
 
     def __init__(self) -> None:
-        self._ctx: Optional[BlockContext] = None
+        self._ctx: Optional[PluginContext] = None
         self._target: Optional[str] = None
         self._released: dict[str, dict] = {}
         self._mode = "tables"
         self._store: Optional[ResultsStore] = None
         self._publish_from = "quote-pick"
 
-    def start(self, ctx: BlockContext, config: Mapping[str, object]) -> None:
+    def start(self, ctx: PluginContext, config: Mapping[str, object]) -> None:
         self._ctx = ctx
         self._target = config.get("target")
         self._mode = str(config.get("mode", "tables"))
         if self._mode not in MODES:
-            raise BlockError(f"release: unknown mode {self._mode!r}")
+            raise PluginError(f"release: unknown mode {self._mode!r}")
         if self._mode == "items":
             if not config.get("store"):
-                raise BlockError("release: mode 'items' needs a `store` path")
+                raise PluginError("release: mode 'items' needs a `store` path")
             self._store = ResultsStore(config["store"])
             self._publish_from = str(config.get("publish_from", "quote-pick"))
 

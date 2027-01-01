@@ -17,7 +17,7 @@ from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
 from shared.block_registry import load_block
-from shared.blocks import BLOCK_API_VERSION
+from shared.kernel import PLUGIN_API_VERSION
 from shared.instance import InstanceError
 from shared.templates import BlockRef, load_template
 from surfaces.inscribe_workshop import links
@@ -34,7 +34,7 @@ CLOCK_S = 1700000000.0
 
 class RecordingBlock:
     """A stand-in block that notes every action its runtime hands it."""
-    api_version = BLOCK_API_VERSION
+    api_version = PLUGIN_API_VERSION
 
     def __init__(self, block_id: str, log: list) -> None:
         self.id = block_id

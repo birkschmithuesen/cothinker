@@ -48,17 +48,17 @@ from typing import Mapping, Sequence
 
 from plugins.status_line.group import group_payload, operator_payload
 from plugins.status_line.line import pick
-from shared.blocks import BLOCK_API_VERSION, BlockContext
+from shared.kernel import PLUGIN_API_VERSION, PluginContext
 from shared.modules import CoreEvent
 from shared.surface import ViewIntent
 
 
 class StatusLineBlock:
     id = "status-line"
-    api_version = BLOCK_API_VERSION
+    api_version = PLUGIN_API_VERSION
 
     def __init__(self) -> None:
-        self._ctx: BlockContext | None = None
+        self._ctx: PluginContext | None = None
         self._mode = "meeting"
         self._queue_backlog = 0
         self._turn_running = False
@@ -71,7 +71,7 @@ class StatusLineBlock:
         self._findings = None
         self._last_emitted_group: tuple | None = None
 
-    def start(self, ctx: BlockContext, config: Mapping[str, object]) -> None:
+    def start(self, ctx: PluginContext, config: Mapping[str, object]) -> None:
         self._ctx = ctx
         self._mode = config.get("mode", "meeting")
 

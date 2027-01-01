@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 
 from plugins.feedback_round import FeedbackRoundBlock, make_block
-from shared.blocks import BlockContext
+from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 
 REPO = Path(__file__).resolve().parents[1]
@@ -19,7 +19,7 @@ GOLDEN = REPO / "tests" / "golden" / "feedback_round"
 
 
 def make_ctx(tmp_path, emitted):
-    return BlockContext(instance=None, session_dir=Path(tmp_path),
+    return PluginContext(instance=None, session_dir=Path(tmp_path),
                         state=StateStore(Path(tmp_path) / "feedback-round"), agent=None, llm=None,
                         language="en", clock=lambda: 0.0,
                         emit=emitted.append, artefact=lambda name, text: None)

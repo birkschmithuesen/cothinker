@@ -14,7 +14,7 @@ from gateway.actions_reader import ActionsReader, dispatcher_for
 from gateway import block_host_wiring as bhw
 from gateway.block_host_wiring import build_session_blocks
 from shared.block_registry import load_from
-from shared.blocks import BLOCK_API_VERSION
+from shared.kernel import PLUGIN_API_VERSION
 from shared.surface import UserAction
 from shared.templates import load_template
 
@@ -96,7 +96,7 @@ def test_malformed_line_skipped_once_logged(tmp_path):
 class Echo:
     """A block that traces exactly what it sees of an action event."""
     id = "echo"
-    api_version = BLOCK_API_VERSION
+    api_version = PLUGIN_API_VERSION
 
     def __init__(self):
         self.ctx = None

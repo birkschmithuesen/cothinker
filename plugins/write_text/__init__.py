@@ -39,7 +39,7 @@ import threading
 from pathlib import Path
 from typing import Callable, Mapping, Optional, Sequence
 
-from shared.blocks import BLOCK_API_VERSION, BlockContext
+from shared.kernel import PLUGIN_API_VERSION, PluginContext
 from shared.modules import CoreEvent, ToolSpec
 from shared.surface import ViewIntent
 
@@ -81,7 +81,7 @@ class _Latency:
 class _TableAdapter:
     """The slice of the previous hub's table object `SceneHook` uses."""
 
-    def __init__(self, block_id: str, nn: str, language: str, files: TableFiles, ctx: BlockContext) -> None:
+    def __init__(self, block_id: str, nn: str, language: str, files: TableFiles, ctx: PluginContext) -> None:
         self.nn, self.language, self.files = nn, language, files
         self.step: Optional[str] = None
         self.listeners: list = []
@@ -101,11 +101,11 @@ class _TableAdapter:
 
 class WriteTextBlock:
     id = "write-text"
-    api_version = BLOCK_API_VERSION
+    api_version = PLUGIN_API_VERSION
     mode = mode
 
     def __init__(self) -> None:
-        self._ctx: Optional[BlockContext] = None
+        self._ctx: Optional[PluginContext] = None
         self._lock = threading.RLock()
         self._depth = 0                 # handlers running; a result posted meanwhile waits for them
         self._deferred: list = []
@@ -118,7 +118,7 @@ class WriteTextBlock:
         self._material = False          # setting, terms or condensed bullets have arrived
         self.long: Optional[LongFormat] = None      # set in `mode = "long"`
 
-    def start(self, ctx: BlockContext, config: Mapping[str, object]) -> None:
+    def start(self, ctx: PluginContext, config: Mapping[str, object]) -> None:
         wanted = str(config.get("mode", mode))
         if wanted not in SUPPORTED_MODES:
             raise ValueError(f"write-text: unsupported mode {wanted!r}")

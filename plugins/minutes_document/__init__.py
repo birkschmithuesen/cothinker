@@ -49,7 +49,7 @@ from pathlib import Path
 from typing import Mapping, Optional, Sequence
 
 from plugins.minutes_document.minutes import EntryResult, MinutesDocument
-from shared.blocks import BLOCK_API_VERSION, BlockContext
+from shared.kernel import PLUGIN_API_VERSION, PluginContext
 from shared.minutes_format import DEFAULT_MODE
 from shared.modules import CoreEvent
 
@@ -77,16 +77,16 @@ _CHANGED = CoreEvent("block_output",
 
 class MinutesDocumentBlock:
     id = BLOCK_ID
-    api_version = BLOCK_API_VERSION
+    api_version = PLUGIN_API_VERSION
 
     def __init__(self) -> None:
-        self._ctx: Optional[BlockContext] = None
+        self._ctx: Optional[PluginContext] = None
         self._doc: Optional[MinutesDocument] = None
         # topic id -> title from `topic` events, so a not-condensed report
         # that carries only the id can still name the topic.
         self._titles: dict[str, str] = {}
 
-    def start(self, ctx: BlockContext, config: Mapping[str, object]) -> None:
+    def start(self, ctx: PluginContext, config: Mapping[str, object]) -> None:
         self._ctx = ctx
 
     def stop(self) -> None:

@@ -37,7 +37,7 @@ from plugins.topics import TopicsBlock  # noqa: E402
 from gateway.call_lane import CallLane  # noqa: E402
 from gateway.stage_state import StageState  # noqa: E402
 from gateway.stage_surface import StageSurface  # noqa: E402
-from shared.blocks import BlockContext, BlockHost  # noqa: E402
+from shared.kernel import PluginContext, Kernel  # noqa: E402
 from shared.modules import CoreEvent, StateStore  # noqa: E402
 
 FAKE = str(HERE / "fake_worker.py")
@@ -227,9 +227,9 @@ class Rig:
         self.tmp = tmp
         atexit.register(shutil.rmtree, tmp, True)
         self.block = TopicsBlock(titler_factory=titler_factory or (lambda *a: None))
-        self.host = BlockHost(
+        self.host = Kernel(
             [self.block, Listener()],
-            ctx_for=lambda bid: BlockContext(
+            ctx_for=lambda bid: PluginContext(
                 instance=None, session_dir=tmp, state=StateStore(tmp / ".blocks" / bid),
                 agent=None, llm=None, language="de", clock=self.clock,
                 emit=emit, artefact=lambda n, t: None),

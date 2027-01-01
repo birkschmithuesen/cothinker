@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 
 from plugins.merge_terms import MergeTermsBlock, term_merge
-from shared.blocks import BlockContext
+from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 
 GOLDEN = Path(__file__).resolve().parents[3] / "tests" / "golden" / "merge_terms"
@@ -29,7 +29,7 @@ def make_fake_embed(vectors_by_form):
 def make_block(tmp_path, embed=None, traces=None):
     traces = [] if traces is None else traces
     block = MergeTermsBlock(embed_client_factory=lambda llm: embed)
-    ctx = BlockContext(
+    ctx = PluginContext(
         instance=None, session_dir=Path(tmp_path),
         state=StateStore(Path(tmp_path) / block.id), agent=None, llm=None,
         language="en", clock=lambda: 0.0, emit=lambda intent: None,

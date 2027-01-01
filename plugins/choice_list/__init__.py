@@ -25,7 +25,7 @@ from __future__ import annotations
 
 from typing import Mapping, Sequence
 
-from shared.blocks import BLOCK_API_VERSION, BlockContext
+from shared.kernel import PLUGIN_API_VERSION, PluginContext
 from shared.modules import CoreEvent, ToolSpec
 from shared.surface import ViewIntent
 
@@ -37,12 +37,12 @@ STATE_FILE = "choice-lists.json"
 
 class ChoiceListBlock:
     id = BLOCK_ID
-    api_version = BLOCK_API_VERSION
+    api_version = PLUGIN_API_VERSION
 
     def __init__(self) -> None:
-        self._ctx: BlockContext | None = None
+        self._ctx: PluginContext | None = None
 
-    def start(self, ctx: BlockContext, config: Mapping[str, object]) -> None:
+    def start(self, ctx: PluginContext, config: Mapping[str, object]) -> None:
         self._ctx = ctx
 
     def on_event(self, ev: CoreEvent) -> Sequence[CoreEvent]:

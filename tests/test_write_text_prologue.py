@@ -133,7 +133,7 @@ def _drive_the_block(tmp_path: Path, monkeypatch) -> None:
     compared with what the previous hub pushed (`scene_state` payloads) and kept."""
     from plugins.write_text import WriteTextBlock, make_block, mode
     from shared.block_registry import load_block
-    from shared.blocks import BlockContext
+    from shared.kernel import PluginContext
     from shared.modules import CoreEvent, StateStore
 
     data = cases.load_case(GOLDEN, "scene")
@@ -151,7 +151,7 @@ def _drive_the_block(tmp_path: Path, monkeypatch) -> None:
     table_dir = session / "tisch-01"
     agent = cases.FakePort(scenario["port"], table_dir)
     wall_s = 1000.0 / 1000.0                          # the golden's wall clock (ms) at the start
-    ctx = BlockContext(instance=None, session_dir=session, state=StateStore(session / ".blocks" / "write-text"),
+    ctx = PluginContext(instance=None, session_dir=session, state=StateStore(session / ".blocks" / "write-text"),
                        agent=agent, llm=None, language=scenario["language"], clock=lambda: wall_s,
                        emit=intents.append, artefact=lambda name, text: None)
     block = make_block()
@@ -206,7 +206,7 @@ def _drive_the_block(tmp_path: Path, monkeypatch) -> None:
 def _tool_host(tmp_path: Path, instance_files: dict, monkeypatch):
     """The block started inside a `BlockHost` (which validates the arguments and wraps the result)."""
     from plugins.write_text import make_block
-    from shared.blocks import BlockContext, BlockHost
+    from shared.kernel import PluginContext, Kernel
     from shared.modules import StateStore
 
     from plugins.write_text.prologue import prologue_editor, textfiles
@@ -218,12 +218,12 @@ def _tool_host(tmp_path: Path, instance_files: dict, monkeypatch):
     monkeypatch.setenv("COTHINKER_INSTANCE_DIR", str(cases.make_instance(tmp_path, REPO, instance_files)))
     session = tmp_path / "session"
 
-    def ctx_for(block_id: str) -> BlockContext:
-        return BlockContext(instance=None, session_dir=session, state=StateStore(session / ".blocks" / block_id),
+    def ctx_for(block_id: str) -> PluginContext:
+        return PluginContext(instance=None, session_dir=session, state=StateStore(session / ".blocks" / block_id),
                             agent=None, llm=None, language="de", clock=time.time,
                             emit=lambda intent: None, artefact=lambda name, text: None)
 
-    host = BlockHost([make_block()], ctx_for=ctx_for, log=lambda line: None)
+    host = Kernel([make_block()], ctx_for=ctx_for, log=lambda line: None)
     host.start({})
     return host, session / "tisch-01"
 

@@ -60,7 +60,7 @@ from pathlib import Path
 from typing import Mapping, Optional, Sequence
 
 from shared.agent import FAILURE_MARKERS
-from shared.blocks import BLOCK_API_VERSION, BlockContext
+from shared.kernel import PLUGIN_API_VERSION, PluginContext
 from shared.modules import CoreEvent
 
 from .echo import RollingEcho, call_echo, _build_user_text as _echo_user_text
@@ -89,7 +89,7 @@ def _echo_prompt(language: str) -> str:
 
 class CaptureBulletsBlock:
     id = BLOCK_ID
-    api_version = BLOCK_API_VERSION
+    api_version = PLUGIN_API_VERSION
 
     def __init__(self, failure_markers: Sequence[str] = (), *, mode: str = "meeting",
                  client: Optional[object] = None, model_id: str = "") -> None:
@@ -108,7 +108,7 @@ class CaptureBulletsBlock:
         self._sort_phase = DEFAULT_SORT_PHASE
         self._pairs: list = []                # contrast-pairs' latest list, index-stable
 
-    def start(self, ctx: Optional[BlockContext], config: Mapping[str, object]) -> None:
+    def start(self, ctx: Optional[PluginContext], config: Mapping[str, object]) -> None:
         if ctx is not None:
             self._language = getattr(ctx, "language", "en") or "en"
         self._sort_phase = str(config.get("sort_phase") or DEFAULT_SORT_PHASE)

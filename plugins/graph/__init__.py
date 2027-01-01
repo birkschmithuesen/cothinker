@@ -53,7 +53,7 @@ from plugins.graph.session_graph import build_session_graph, protocol_head, topi
 from graph.neighbours import HardEdges
 from graph.ring_select import Hysteresis
 from graph.vault_notes import DEFAULT_EXCLUDE, scan_vault
-from shared.blocks import BLOCK_API_VERSION, BlockContext
+from shared.kernel import PLUGIN_API_VERSION, PluginContext
 from shared.modules import CoreEvent
 from shared.surface import ViewIntent
 
@@ -86,10 +86,10 @@ class GraphBlock:
     """
 
     id = "graph"
-    api_version = BLOCK_API_VERSION
+    api_version = PLUGIN_API_VERSION
 
     def __init__(self) -> None:
-        self._ctx: BlockContext | None = None
+        self._ctx: PluginContext | None = None
         self._mode = "session"
         self._hysteresis = Hysteresis()
         self._vault_root: Path | None = None
@@ -98,7 +98,7 @@ class GraphBlock:
         self._last_digest: str | None = None
         self._last_results_digest: str | None = None
 
-    def start(self, ctx: BlockContext, config: Mapping[str, object]) -> None:
+    def start(self, ctx: PluginContext, config: Mapping[str, object]) -> None:
         self._ctx = ctx
         mode = config.get("mode", "session") if config else "session"
         if mode not in ("session", "results"):

@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 
 from plugins.condense import CondenseBlock, condense, load_prompt
-from shared.blocks import BlockContext
+from shared.kernel import PluginContext
 from shared.events import EventLog
 from shared.language_guard import detect_language
 from shared.llm import LlmPort
@@ -109,7 +109,7 @@ def test_missing_topic_retried_then_listed():
     # a topic that closes with no buffered segments is not dropped (no LLM call)
     idle = FakeLlm()
     emitted = []
-    ctx = BlockContext(instance=None, session_dir=None, state=None, agent=None, llm=idle,
+    ctx = PluginContext(instance=None, session_dir=None, state=None, agent=None, llm=idle,
                        language="de", clock=lambda: 0.0, emit=emitted.append,
                        artefact=lambda n, t: None)
     block = CondenseBlock()
@@ -125,7 +125,7 @@ def test_llm_failure_emits_nothing(tmp_path):
     emitted, traced = [], []
     trace_file = EventLog(tmp_path / "trace.jsonl")
     llm = FakeLlm(RuntimeError("down"))
-    ctx = BlockContext(instance=None, session_dir=tmp_path, state=StateStore(tmp_path / "s"),
+    ctx = PluginContext(instance=None, session_dir=tmp_path, state=StateStore(tmp_path / "s"),
                        agent=None, llm=llm, language="de",
                        clock=lambda: 0.0, emit=emitted.append, artefact=lambda n, t: None,
                        trace=lambda event, fields: (traced.append((event, fields)),

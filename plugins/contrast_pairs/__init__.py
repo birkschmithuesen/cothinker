@@ -40,7 +40,7 @@ from __future__ import annotations
 
 from typing import Callable, Mapping, Optional, Sequence
 
-from shared.blocks import BLOCK_API_VERSION, BlockContext
+from shared.kernel import PLUGIN_API_VERSION, PluginContext
 from shared.modules import CoreEvent
 from shared.surface import ViewIntent
 
@@ -60,13 +60,13 @@ def _inert_call(system: str, user: str) -> str:
 
 class ContrastPairsBlock:
     id = BLOCK_ID
-    api_version = BLOCK_API_VERSION
+    api_version = PLUGIN_API_VERSION
 
     def __init__(self, *, pairs_call: Optional[ModelCall] = None,
                  themes_call: Optional[ModelCall] = None) -> None:
         self._pairs_call = pairs_call
         self._themes_call = themes_call
-        self._ctx: Optional[BlockContext] = None
+        self._ctx: Optional[PluginContext] = None
         self._language = "en"
         self._material = sort.Material({})
         self._terms: tuple = ()
@@ -75,7 +75,7 @@ class ContrastPairsBlock:
         self._step: Optional[sort.SortStep] = None
         self._result: Optional[sort.ThemesResult] = None
 
-    def start(self, ctx: BlockContext, config: Mapping[str, object]) -> None:
+    def start(self, ctx: PluginContext, config: Mapping[str, object]) -> None:
         self._ctx = ctx
         self._language = ctx.language or "en"
 

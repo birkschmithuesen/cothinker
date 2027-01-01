@@ -17,7 +17,7 @@ import json
 from pathlib import Path
 
 from plugins.image_generation import ImageGenerationBlock
-from shared.blocks import BLOCK_API_VERSION, BlockContext
+from shared.kernel import PLUGIN_API_VERSION, PluginContext
 from shared.modules import CoreEvent, StateStore
 
 GOLDEN = Path(__file__).resolve().parents[3] / "tests" / "golden" / "image_generation"
@@ -33,7 +33,7 @@ def load_golden(case: str) -> tuple[dict, dict, bytes]:
 def make_block(tmp_path: Path, config: dict, render):
     block = ImageGenerationBlock(render=render)
     artefacts: dict[str, bytes] = {}
-    ctx = BlockContext(
+    ctx = PluginContext(
         instance=None, session_dir=Path(tmp_path),
         state=StateStore(Path(tmp_path) / block.id), agent=None, llm=None,
         language="de", clock=lambda: 0.0, emit=lambda intent: None,

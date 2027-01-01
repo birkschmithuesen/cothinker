@@ -11,7 +11,7 @@ from pathlib import Path
 
 from plugins.timer import TimerBlock
 from plugins.timer.clock import drift_s, planned_cumulative, projected_end
-from shared.blocks import BlockContext
+from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 
 
@@ -51,7 +51,7 @@ def test_on_plan_is_zero():
 
 def _ctx(tmp_path, clock):
     emitted = []
-    ctx = BlockContext(instance=None, session_dir=tmp_path,
+    ctx = PluginContext(instance=None, session_dir=tmp_path,
                        state=StateStore(tmp_path / "timer"), agent=None, llm=None,
                        language="en", clock=clock, emit=emitted.append,
                        artefact=lambda name, text: None)

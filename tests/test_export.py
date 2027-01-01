@@ -26,7 +26,7 @@ from pathlib import Path
 
 from plugins.export import make_block, needs, pdf, script, transcripts
 from gateway.block_host_wiring import _make_artefact
-from shared.blocks import BlockContext
+from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 from shared.surface import ViewIntent
 
@@ -41,7 +41,7 @@ class Harness:
     def __init__(self, tmp_path, **config):
         self.intents: list[ViewIntent] = []
         self.artefacts: dict[str, str] = {}
-        ctx = BlockContext(instance=None, session_dir=tmp_path, state=StateStore(tmp_path / ".blocks"),
+        ctx = PluginContext(instance=None, session_dir=tmp_path, state=StateStore(tmp_path / ".blocks"),
                            agent=None, llm=None, language="en", clock=lambda: 0.0, emit=self.intents.append,
                            artefact=self.artefacts.__setitem__)
         self.block = make_block()
@@ -174,7 +174,7 @@ def test_pdf_export_through_the_real_host_writer(tmp_path, monkeypatch):
     only the artefact-name + real-writer path is under test here."""
     monkeypatch.setattr(pdf, "render_pdf", lambda title, text, **kw: b"%PDF-fake")
 
-    ctx = BlockContext(instance=None, session_dir=tmp_path, state=StateStore(tmp_path / ".blocks"),
+    ctx = PluginContext(instance=None, session_dir=tmp_path, state=StateStore(tmp_path / ".blocks"),
                        agent=None, llm=None, language="en", clock=lambda: 0.0, emit=lambda intent: None,
                        artefact=_make_artefact(tmp_path, "export"))
     block = make_block()

@@ -19,7 +19,7 @@ from pathlib import Path
 
 from plugins.release import ReleaseBlock, RELEASE_INTENT_ID
 from plugins.release.logic import build_release, build_withdrawal
-from shared.blocks import BlockContext
+from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 
 REPO = Path(__file__).resolve().parents[3]
@@ -50,7 +50,7 @@ def test_build_withdrawal_matches_golden():
 def make_block(tmp_path, target):
     emitted = []
     config = {} if target is None else {"target": target}
-    ctx = BlockContext(
+    ctx = PluginContext(
         instance=None, session_dir=tmp_path,
         state=StateStore(tmp_path / ".blocks" / "release"),
         agent=None, llm=None, language="de", clock=lambda: 1700000000.0,

@@ -11,14 +11,14 @@ import json
 from pathlib import Path
 
 from plugins.graph import GraphBlock
-from shared.blocks import BlockContext
+from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 
 GOLDEN = Path(__file__).parent / "golden" / "graph"
 
 
 def _ctx(tmp_path, emitted):
-    return BlockContext(
+    return PluginContext(
         instance=None, session_dir=tmp_path,
         state=StateStore(tmp_path / ".blocks" / "graph"), agent=None, llm=None,
         language="de", clock=lambda: 0.0, emit=emitted.append,

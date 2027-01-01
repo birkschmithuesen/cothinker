@@ -15,12 +15,12 @@ from __future__ import annotations
 from pathlib import Path
 
 from plugins.speaker_queue import SpeakerQueueBlock
-from shared.blocks import BlockContext
+from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 
 
 def _ctx(tmp_path, emitted, clock):
-    return BlockContext(instance=None, session_dir=tmp_path,
+    return PluginContext(instance=None, session_dir=tmp_path,
                         state=StateStore(tmp_path / "speaker-queue"), agent=None,
                         llm=None, language="en", clock=clock,
                         emit=emitted.append, artefact=lambda name, text: None)

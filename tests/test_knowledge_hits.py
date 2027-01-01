@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gateway"))
 
 from plugins.knowledge_link import KnowledgeLinkBlock
 from plugins.knowledge_link.wiki import WikiLayer
-from shared.blocks import BlockContext
+from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 from gateway import call_lane as call_lane_mod
 from gateway import consumer
@@ -74,7 +74,7 @@ def make_block(tmp_path, project_dir):
     emitted = []
     session = tmp_path / "session"
     session.mkdir(exist_ok=True)
-    ctx = BlockContext(
+    ctx = PluginContext(
         instance=None, session_dir=session,
         state=StateStore(session / ".blocks" / "knowledge-link"),
         agent=None, llm=None, language="de", clock=lambda: 0.0,

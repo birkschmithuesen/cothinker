@@ -45,7 +45,7 @@ from gateway.block_host_wiring import (  # noqa: E402
     LaneQueuePort, build_session_blocks, coach_block_config, make_agent_for)
 from gateway.stage_surface import StageSurface  # noqa: E402
 from shared.block_registry import load_block  # noqa: E402
-from shared.blocks import BLOCK_API_VERSION, BlockContext  # noqa: E402
+from shared.kernel import PLUGIN_API_VERSION, PluginContext  # noqa: E402
 from shared.lane_port import LanePort  # noqa: E402
 from shared.modules import CoreEvent, StateStore  # noqa: E402
 from shared.surface import ViewIntent  # noqa: E402
@@ -604,7 +604,7 @@ class Harness:
         self.artefacts: dict = {}
         self.traces: list = []
         self.state_dir = tmp_path / "state"
-        self.ctx = BlockContext(
+        self.ctx = PluginContext(
             instance=None, session_dir=tmp_path,
             state=StateStore(self.state_dir), agent=self.agent, llm=None,
             language="de", clock=self.clock, emit=self.emitted.append,
@@ -793,7 +793,7 @@ def test_make_agent_for_builds_a_port_only_for_the_coach():
 def test_the_block_is_registered_for_the_reflect_template():
     assert type(load_block("mirroring-coach")) is MirroringCoach
     block = MirroringCoach()
-    assert block.id == "mirroring-coach" and block.api_version == BLOCK_API_VERSION
+    assert block.id == "mirroring-coach" and block.api_version == PLUGIN_API_VERSION
 
 
 # --- block configuration -----------------------------------------------------

@@ -29,7 +29,7 @@ from __future__ import annotations
 
 from typing import Callable, Mapping, Optional, Sequence
 
-from shared.blocks import BLOCK_API_VERSION, BlockContext
+from shared.kernel import PLUGIN_API_VERSION, PluginContext
 from shared.modules import CoreEvent
 from shared.surface import ViewIntent
 
@@ -42,16 +42,16 @@ LISTEN_OPS = ("open", "close", "toggle")
 
 class CallWindowBlock:
     id = BLOCK_ID
-    api_version = BLOCK_API_VERSION
+    api_version = PLUGIN_API_VERSION
 
     def __init__(self) -> None:
-        self._ctx: Optional[BlockContext] = None
+        self._ctx: Optional[PluginContext] = None
         self._open_call: Optional[Callable[[str], None]] = None
         self._close_call: Optional[Callable[[str], None]] = None
         self._state_fn: Optional[Callable[[], Mapping[str, object]]] = None
         self._last_payload: Optional[dict] = None
 
-    def start(self, ctx: BlockContext, config: Mapping[str, object]) -> None:
+    def start(self, ctx: PluginContext, config: Mapping[str, object]) -> None:
         self._ctx = ctx
         self._last_payload = None
 

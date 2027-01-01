@@ -14,7 +14,7 @@ if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
 from shared import instance as shared_instance  # noqa: E402
-from shared.blocks import BlockError  # noqa: E402
+from shared.kernel import PluginError  # noqa: E402
 from surfaces.inscribe_production import app as group_app  # noqa: E402
 from surfaces.inscribe_production.listen_offer import (  # noqa: E402
     ListenOffer, everywhere, previous_application)
@@ -24,7 +24,7 @@ PHASES = ("terms", "questions", "interviews", "frame", "selection", "cards", "sc
 
 
 def _no_blocks(block_id):
-    raise BlockError(block_id)
+    raise PluginError(block_id)
 
 
 def _client(tmp_path, **kwargs):

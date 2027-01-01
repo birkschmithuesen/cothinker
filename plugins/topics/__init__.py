@@ -34,7 +34,7 @@ from __future__ import annotations
 import threading
 from typing import Callable, Mapping, Optional, Sequence
 
-from shared.blocks import BLOCK_API_VERSION, BlockContext
+from shared.kernel import PLUGIN_API_VERSION, PluginContext
 from shared.modules import CoreEvent
 from shared.surface import ViewIntent
 from shared.text import derived_title, one_line
@@ -51,18 +51,18 @@ def _default_titler(on_title: Callable, on_fail: Callable) -> object:
 
 class TopicsBlock:
     id = "topics"
-    api_version = BLOCK_API_VERSION
+    api_version = PLUGIN_API_VERSION
 
     def __init__(self, titler_factory: TitlerFactory = _default_titler) -> None:
         self._titler_factory = titler_factory
-        self._ctx: Optional[BlockContext] = None
+        self._ctx: Optional[PluginContext] = None
         self._hysteresis: Optional[TopicHysteresis] = None
         self._titler = None
         self._lock = threading.Lock()
         self._topics: dict[str, dict] = {}
         self._counter = 0
 
-    def start(self, ctx: BlockContext, config: Mapping[str, object]) -> None:
+    def start(self, ctx: PluginContext, config: Mapping[str, object]) -> None:
         self._ctx = ctx
         self._hysteresis = TopicHysteresis(
             threshold=float(config.get("threshold", THRESHOLD)),

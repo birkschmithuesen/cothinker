@@ -17,7 +17,7 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 from shared import instance as shared_instance
-from shared.blocks import BlockError
+from shared.kernel import PluginError
 from shared.modules import StateStore
 from shared.surface import ViewIntent
 from surfaces.inscribe_production import dashboard
@@ -43,7 +43,7 @@ class FixedLlm:
 
 
 def _no_blocks(block_id: str):
-    raise BlockError(f"no block registered for {block_id!r}")
+    raise PluginError(f"no block registered for {block_id!r}")
 
 
 def _host(tmp_path, operator_token: str | None = OPERATOR_TOKEN) -> SessionHost:

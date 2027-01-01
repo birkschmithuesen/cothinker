@@ -43,7 +43,7 @@ from __future__ import annotations
 import base64
 from typing import Mapping, Optional, Sequence
 
-from shared.blocks import BLOCK_API_VERSION, BlockContext
+from shared.kernel import PLUGIN_API_VERSION, PluginContext
 from shared.instance import InstanceError
 from shared.modules import CoreEvent, ToolSpec
 from shared.surface import ViewIntent
@@ -65,13 +65,13 @@ def _empty_piece() -> dict:
 
 class ExportBlock:
     id = BLOCK_ID
-    api_version = BLOCK_API_VERSION
+    api_version = PLUGIN_API_VERSION
 
     def __init__(self) -> None:
-        self._ctx: Optional[BlockContext] = None
+        self._ctx: Optional[PluginContext] = None
         self._pdf_enabled = False
 
-    def start(self, ctx: BlockContext, config: Mapping[str, object]) -> None:
+    def start(self, ctx: PluginContext, config: Mapping[str, object]) -> None:
         self._ctx = ctx
         self._pdf_enabled = bool(config.get("pdf", False))
 

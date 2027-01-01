@@ -27,7 +27,7 @@ from __future__ import annotations
 
 from typing import Mapping, Optional, Sequence
 
-from shared.blocks import BLOCK_API_VERSION, BlockContext
+from shared.kernel import PLUGIN_API_VERSION, PluginContext
 from shared.modules import CoreEvent
 
 from .threshold import DiscussionBuffer
@@ -44,17 +44,17 @@ def _briefing(config: Mapping[str, object]) -> str:
 
 class ConversationAgentBlock:
     id = BLOCK_ID
-    api_version = BLOCK_API_VERSION
+    api_version = PLUGIN_API_VERSION
 
     def __init__(self) -> None:
-        self._ctx: Optional[BlockContext] = None
+        self._ctx: Optional[PluginContext] = None
         self._session = None
         self._buffer: Optional[DiscussionBuffer] = None
         self._pending_note = ""
         self._turn_n = 0
 
     # -- block contract ---------------------------------------------------
-    def start(self, ctx: BlockContext, config: Mapping[str, object]) -> None:
+    def start(self, ctx: PluginContext, config: Mapping[str, object]) -> None:
         self._ctx = ctx
         self._turn_n = 0
         self._pending_note = ""

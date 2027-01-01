@@ -33,7 +33,7 @@ from typing import Mapping, Optional, Sequence
 
 from plugins.translation.scene import record_version, translate_scene_text
 from plugins.translation.ui import cached_operator_text, translate_operator_text
-from shared.blocks import BLOCK_API_VERSION, BlockContext
+from shared.kernel import PLUGIN_API_VERSION, PluginContext
 from shared.modules import CoreEvent, ToolSpec
 
 BLOCK_ID = "translation"
@@ -53,16 +53,16 @@ def resolve_config(config: Optional[Mapping[str, object]]) -> dict:
 
 class TranslationBlock:
     id = BLOCK_ID
-    api_version = BLOCK_API_VERSION
+    api_version = PLUGIN_API_VERSION
 
     def __init__(self) -> None:
-        self._ctx: Optional[BlockContext] = None
+        self._ctx: Optional[PluginContext] = None
         self._config = resolve_config(None)
         self._quote_translation = False
         self._operator_language = "en"
         self._second_language_from_phase = ""
 
-    def start(self, ctx: BlockContext, config: Mapping[str, object]) -> None:
+    def start(self, ctx: PluginContext, config: Mapping[str, object]) -> None:
         self._ctx = ctx
         cfg = self._config = resolve_config(config)
         self._quote_translation = bool(cfg["quote_translation"])

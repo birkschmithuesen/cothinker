@@ -66,7 +66,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Dict, List, Mapping, Optional, Sequence
 
-from shared.blocks import BLOCK_API_VERSION, BlockContext
+from shared.kernel import PLUGIN_API_VERSION, PluginContext
 from shared.modules import CoreEvent, ToolSpec
 from shared.surface import ViewIntent
 
@@ -111,11 +111,11 @@ class _Round:
 
 class InterviewQuestionsBlock:
     id = "interview-questions"
-    api_version = BLOCK_API_VERSION
+    api_version = PLUGIN_API_VERSION
     mode = MODE_OWN_QUESTION
 
     def __init__(self) -> None:
-        self._ctx: Optional[BlockContext] = None
+        self._ctx: Optional[PluginContext] = None
         self._cue = DEFAULT_CUE
         self._model = DEFAULT_OWN_QUESTION_MODEL
         self._min_interval_s = DEFAULT_OWN_QUESTION_INTERVAL_S
@@ -124,7 +124,7 @@ class InterviewQuestionsBlock:
         self._rounds: Dict[str, _Round] = {}
         self._own_minimum = long_questions.DEFAULT_OWN_MINIMUM
 
-    def start(self, ctx: BlockContext, config: Mapping[str, object]) -> None:
+    def start(self, ctx: PluginContext, config: Mapping[str, object]) -> None:
         self._ctx = ctx
         self.mode = str(config.get("mode", MODE_OWN_QUESTION))
         if self.mode == MODE_LONG:

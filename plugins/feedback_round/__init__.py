@@ -39,7 +39,7 @@ from __future__ import annotations
 import re
 from typing import Mapping, Optional, Sequence
 
-from shared.blocks import BLOCK_API_VERSION, BlockContext
+from shared.kernel import PLUGIN_API_VERSION, PluginContext
 from shared.modules import CoreEvent
 from shared.surface import ViewIntent
 
@@ -81,10 +81,10 @@ def extract_keywords(text: str) -> list[str]:
 
 class FeedbackRoundBlock:
     id = BLOCK_ID
-    api_version = BLOCK_API_VERSION
+    api_version = PLUGIN_API_VERSION
 
     def __init__(self) -> None:
-        self._ctx: Optional[BlockContext] = None
+        self._ctx: Optional[PluginContext] = None
         self._phase_id = DEFAULT_PHASE_ID
         self._active = False
         self._round = 0
@@ -92,7 +92,7 @@ class FeedbackRoundBlock:
         self._seats: dict[str, int] = {}
         self._keywords: list[str] = []
 
-    def start(self, ctx: BlockContext, config: Mapping[str, object]) -> None:
+    def start(self, ctx: PluginContext, config: Mapping[str, object]) -> None:
         self._ctx = ctx
         self._phase_id = str(config.get("phase_id", DEFAULT_PHASE_ID))
         self._active = False

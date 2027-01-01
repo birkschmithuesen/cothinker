@@ -11,13 +11,13 @@ from pathlib import Path
 
 import pytest
 
-from shared import blocks as sb
+from shared import kernel as sb
 from shared.modules import CoreEvent, StateStore
 
 
 class Echo:
     """Minimal block: turns every utterance into one block_output, logs event kinds."""
-    api_version = sb.BLOCK_API_VERSION
+    api_version = sb.PLUGIN_API_VERSION
 
     def __init__(self, id_):
         self.id = id_
@@ -78,7 +78,7 @@ class Toolable(Echo):
 
 def ctx_for(tmp):
     def make(block_id):
-        return sb.BlockContext(instance=None, session_dir=Path(tmp),
+        return sb.PluginContext(instance=None, session_dir=Path(tmp),
                                state=StateStore(Path(tmp) / block_id), agent=None, llm=None,
                                language="de", clock=lambda: 0.0,
                                emit=lambda intent: None, artefact=lambda name, text: None)
@@ -92,7 +92,7 @@ def test_toolspec_read_only_defaults_to_false():
 
 def test_tools_of_started_blocks_are_listed(tmp_path):
     a, b = Toolable("a"), Echo("b")
-    host = sb.BlockHost([a, b], ctx_for=ctx_for(tmp_path), log=lambda line: None)
+    host = sb.Kernel([a, b], ctx_for=ctx_for(tmp_path), log=lambda line: None)
     host.start({})
     listed = host.tools()
     assert [(block_id, spec.name) for block_id, spec in listed] == [("a", "set_value")]
@@ -100,7 +100,7 @@ def test_tools_of_started_blocks_are_listed(tmp_path):
 
 def test_block_without_tools_method_is_fine(tmp_path):
     b = Echo("b")
-    host = sb.BlockHost([b], ctx_for=ctx_for(tmp_path), log=lambda line: None)
+    host = sb.Kernel([b], ctx_for=ctx_for(tmp_path), log=lambda line: None)
     host.start({})
     assert host.tools() == []
 
@@ -108,21 +108,21 @@ def test_block_without_tools_method_is_fine(tmp_path):
 def test_duplicate_tool_name_fails_at_start(tmp_path):
     a = Toolable("a", tool_name="set_value")
     b = Toolable("b", tool_name="set_value")
-    host = sb.BlockHost([a, b], ctx_for=ctx_for(tmp_path), log=lambda line: None)
-    with pytest.raises(sb.BlockError):
+    host = sb.Kernel([a, b], ctx_for=ctx_for(tmp_path), log=lambda line: None)
+    with pytest.raises(sb.PluginError):
         host.start({})
 
 
 def test_bad_tool_name_fails_at_start(tmp_path):
     a = Toolable("a", tool_name="Set Value!")
-    host = sb.BlockHost([a], ctx_for=ctx_for(tmp_path), log=lambda line: None)
-    with pytest.raises(sb.BlockError):
+    host = sb.Kernel([a], ctx_for=ctx_for(tmp_path), log=lambda line: None)
+    with pytest.raises(sb.PluginError):
         host.start({})
 
 
 def test_call_reaches_bound_instance(tmp_path):
     a = Toolable("a")
-    host = sb.BlockHost([a], ctx_for=ctx_for(tmp_path), log=lambda line: None)
+    host = sb.Kernel([a], ctx_for=ctx_for(tmp_path), log=lambda line: None)
     host.start({})
     result = host.call_tool("set_value", {"value": 5})
     assert a.calls == [5]
@@ -130,7 +130,7 @@ def test_call_reaches_bound_instance(tmp_path):
 
 
 def test_unknown_tool_returns_error_envelope(tmp_path):
-    host = sb.BlockHost([Echo("a")], ctx_for=ctx_for(tmp_path), log=lambda line: None)
+    host = sb.Kernel([Echo("a")], ctx_for=ctx_for(tmp_path), log=lambda line: None)
     host.start({})
     result = host.call_tool("missing", {})
     assert result == {"ok": False, "data": {}, "warnings": [], "rev": None,
@@ -139,7 +139,7 @@ def test_unknown_tool_returns_error_envelope(tmp_path):
 
 def test_unknown_argument_is_refused(tmp_path):
     a = Toolable("a")
-    host = sb.BlockHost([a], ctx_for=ctx_for(tmp_path), log=lambda line: None)
+    host = sb.Kernel([a], ctx_for=ctx_for(tmp_path), log=lambda line: None)
     host.start({})
     result = host.call_tool("set_value", {"value": 1, "extra": 2})
     assert result["ok"] is False
@@ -149,7 +149,7 @@ def test_unknown_argument_is_refused(tmp_path):
 
 def test_missing_required_argument_is_refused(tmp_path):
     a = Toolable("a")
-    host = sb.BlockHost([a], ctx_for=ctx_for(tmp_path), log=lambda line: None)
+    host = sb.Kernel([a], ctx_for=ctx_for(tmp_path), log=lambda line: None)
     host.start({})
     result = host.call_tool("set_value", {})
     assert result["ok"] is False
@@ -160,7 +160,7 @@ def test_missing_required_argument_is_refused(tmp_path):
 def test_raising_tool_returns_tool_failed_and_logs(tmp_path):
     a = Toolable("a", raise_on_call=True)
     logs = []
-    host = sb.BlockHost([a], ctx_for=ctx_for(tmp_path), log=logs.append)
+    host = sb.Kernel([a], ctx_for=ctx_for(tmp_path), log=logs.append)
     host.start({})
     result = host.call_tool("set_value", {"value": 1})
     assert result == {"ok": False, "data": {}, "warnings": [], "rev": None,
@@ -169,7 +169,7 @@ def test_raising_tool_returns_tool_failed_and_logs(tmp_path):
     # A tool that returns something other than a dict counts as failed, too.
     a.raise_on_call = False
     a.set_value = lambda value: None
-    host2 = sb.BlockHost([a], ctx_for=ctx_for(tmp_path), log=logs.append)
+    host2 = sb.Kernel([a], ctx_for=ctx_for(tmp_path), log=logs.append)
     host2.start({})
     result = host2.call_tool("set_value", {"value": 1})
     assert result["ok"] is False
@@ -179,7 +179,7 @@ def test_raising_tool_returns_tool_failed_and_logs(tmp_path):
 def test_write_tool_dispatches_block_output(tmp_path):
     a = Toolable("a", read_only=False)
     cap = Capture("cap")
-    host = sb.BlockHost([a, cap], ctx_for=ctx_for(tmp_path), log=lambda line: None)
+    host = sb.Kernel([a, cap], ctx_for=ctx_for(tmp_path), log=lambda line: None)
     host.start({})
     host.call_tool("set_value", {"value": 3})
     outputs = [ev for ev in cap.events if ev.kind == "block_output"]
@@ -190,7 +190,7 @@ def test_write_tool_dispatches_block_output(tmp_path):
 def test_read_tool_does_not_dispatch_and_logs_result(tmp_path):
     a = Toolable("a", read_only=True)
     cap = Capture("cap")
-    host = sb.BlockHost([a, cap], ctx_for=ctx_for(tmp_path), log=lambda line: None)
+    host = sb.Kernel([a, cap], ctx_for=ctx_for(tmp_path), log=lambda line: None)
     host.start({})
     host.call_tool("set_value", {"value": 3})
     assert [ev for ev in cap.events if ev.kind == "block_output"] == []
@@ -205,7 +205,7 @@ def test_read_tool_does_not_dispatch_and_logs_result(tmp_path):
 def test_tool_calls_since_filters_by_time(tmp_path):
     a = Toolable("a")
     times = iter([1.0, 5.0])
-    host = sb.BlockHost([a], ctx_for=ctx_for(tmp_path), log=lambda line: None,
+    host = sb.Kernel([a], ctx_for=ctx_for(tmp_path), log=lambda line: None,
                          clock=lambda: next(times))
     host.start({})
     host.call_tool("set_value", {"value": 1})
@@ -217,7 +217,7 @@ def test_tool_calls_since_filters_by_time(tmp_path):
 
 def test_tool_calls_since_includes_call_at_exact_boundary(tmp_path):
     a = Toolable("a")
-    host = sb.BlockHost([a], ctx_for=ctx_for(tmp_path), log=lambda line: None,
+    host = sb.Kernel([a], ctx_for=ctx_for(tmp_path), log=lambda line: None,
                          clock=lambda: 5.0)
     host.start({})
     host.call_tool("set_value", {"value": 1})
@@ -229,7 +229,7 @@ def test_tool_calls_since_includes_call_at_exact_boundary(tmp_path):
 def test_observer_sees_every_routed_event(tmp_path):
     observed = []
     a = Echo("a")
-    host = sb.BlockHost([a], ctx_for=ctx_for(tmp_path), log=lambda line: None,
+    host = sb.Kernel([a], ctx_for=ctx_for(tmp_path), log=lambda line: None,
                          observe=observed.append)
     host.start({})
     host.dispatch(CoreEvent("utterance", {"text": "hi"}))
@@ -255,7 +255,7 @@ def test_observer_sees_an_event_after_every_block(tmp_path):
     correcting a topic's id) must not race the blocks still about to see
     the same event."""
     order = []
-    host = sb.BlockHost([_Ordered("a", order), _Ordered("b", order)],
+    host = sb.Kernel([_Ordered("a", order), _Ordered("b", order)],
                         ctx_for=ctx_for(tmp_path), log=lambda line: None,
                         observe=lambda ev: order.append(("observe", ev.kind)))
     host.start({})

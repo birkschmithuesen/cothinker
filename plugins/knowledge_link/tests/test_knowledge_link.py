@@ -9,7 +9,7 @@
 from __future__ import annotations
 
 from plugins.knowledge_link import KnowledgeLinkBlock
-from shared.blocks import BlockContext
+from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 
 
@@ -17,7 +17,7 @@ def make_block(tmp_path, project_dir):
     emitted = []
     session = tmp_path / "session"
     session.mkdir(exist_ok=True)
-    ctx = BlockContext(
+    ctx = PluginContext(
         instance=None, session_dir=session,
         state=StateStore(session / ".blocks" / "knowledge-link"),
         agent=None, llm=None, language="de", clock=lambda: 0.0,

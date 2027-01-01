@@ -38,7 +38,7 @@ import re
 import threading
 from typing import Mapping, Optional, Sequence
 
-from shared.blocks import BLOCK_API_VERSION, BlockContext
+from shared.kernel import PLUGIN_API_VERSION, PluginContext
 from shared.modules import CoreEvent
 from shared.surface import ViewIntent
 
@@ -83,17 +83,17 @@ def _dimension(value: object) -> Optional[int]:
 
 class ScreensBlock:
     id = BLOCK_ID
-    api_version = BLOCK_API_VERSION
+    api_version = PLUGIN_API_VERSION
 
     def __init__(self) -> None:
-        self._ctx: Optional[BlockContext] = None
+        self._ctx: Optional[PluginContext] = None
         self._lock = threading.RLock()
         self._seen: dict[str, dict] = {}      # name -> size + last_seen
         self._shown: dict[str, dict] = {}     # name -> revision, label, start_at
         self._order_result: dict[str, list] = {}
 
     # ------------------------------------------------------------ lifecycle
-    def start(self, ctx: BlockContext, config: Mapping[str, object]) -> None:
+    def start(self, ctx: PluginContext, config: Mapping[str, object]) -> None:
         self._ctx = ctx
         try:
             data = ctx.state.read(STATE_FILE)

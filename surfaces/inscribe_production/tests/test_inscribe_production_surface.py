@@ -175,7 +175,7 @@ class _Probe:
 
 
 def _host(tmp_path, probes=None, load=None):
-    from shared.blocks import BlockError
+    from shared.kernel import PluginError
 
     holder = {}
 
@@ -184,7 +184,7 @@ def _host(tmp_path, probes=None, load=None):
 
     def default_load(block_id):
         if block_id != "capture-terms":
-            raise BlockError(f"no block registered for {block_id!r}")
+            raise PluginError(f"no block registered for {block_id!r}")
         probe = _Probe(block_id, probe_path)
         if probes is not None:
             probes.append(probe)
@@ -318,7 +318,7 @@ import shutil  # noqa: E402
 
 from fastapi.testclient import TestClient  # noqa: E402
 
-from shared.blocks import BlockError  # noqa: E402
+from shared.kernel import PluginError  # noqa: E402
 from shared.surface import ViewIntent  # noqa: E402
 from surfaces.inscribe_production import app as app_module  # noqa: E402
 from surfaces.inscribe_production.extensions import (  # noqa: E402
@@ -357,7 +357,7 @@ def _client(tmp_path, **app_args):
 
     def load(block_id):
         if block_id != "capture-terms":
-            raise BlockError(f"no block registered for {block_id!r}")
+            raise PluginError(f"no block registered for {block_id!r}")
         return probe
 
     host = SessionHost(data_root=tmp_path / "data",
