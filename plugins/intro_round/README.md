@@ -8,11 +8,11 @@ The operator desk's `desk:vorstellen_skip` action ("Next person") is handled lik
 
 ## API / entry points
 
-`make_block` in `__init__.py`, following the block contract in `shared/blocks.py`. The introduction round is in `intro.py`, role cards and points in `roles.py`, the mic check in `mic_check.py`. The block runs once per table (`runs_in = "table"`), so a phone's Speak/Done tap reaches it through the table's own runtime.
+`make_plugin` in `__init__.py`, following the plugin contract in `shared/kernel.py`. The introduction round is in `intro.py`, role cards and points in `roles.py`, the mic check in `mic_check.py`. The plugin runs once per table (`runs_in = "table"`), so a phone's Speak/Done tap reaches it through the table's own runtime.
 
 ## Governing ADR
 
-[0008](../../docs/adr/0008-everything-that-works-is-a-block.md) (everything that works is a block), [0006](../../docs/adr/0006-surface-api-view-intents-user-actions.md) (surface api view intents user actions)
+[0008](../../docs/adr/0008-everything-that-works-is-a-block.md) (everything that works is a plugin), [0006](../../docs/adr/0006-surface-api-view-intents-user-actions.md) (surface api view intents user actions)
 
 ## Run its tests
 

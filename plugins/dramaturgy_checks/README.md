@@ -11,7 +11,7 @@ never writes to the piece; it only reports findings.
 
 ## API / entry points
 
-- `__init__.py`: `make_block()` returns the `DramaturgyChecksBlock`;
+- `__init__.py`: `make_plugin()` returns the `DramaturgyChecksPlugin`;
   `make_tools(reader)` builds the read-only tools; `check_mechanics`,
   `check_card_fidelity` and `check_quote` take a `PieceReader`.
 - `mechanics.py`: `from_piece(piece)` builds a `SceneView`; one function per
@@ -22,7 +22,7 @@ never writes to the piece; it only reports findings.
 ## Governing ADR
 
 - [0008](../../docs/adr/0008-everything-that-works-is-a-block.md): everything
-  that works is a block.
+  that works is a plugin.
 - [0022](../../docs/adr/0022-four-test-levels-tests-live-with-the-code.md):
   tests live with the code.
 

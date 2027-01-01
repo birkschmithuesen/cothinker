@@ -6,11 +6,11 @@ Runs one group at a time through the station: choose one of the configured quest
 
 ## API / entry points
 
-Block `quote-station` (`make_block()` in `__init__.py`). Actions: `station:question` choose `{option}`, `station:crew` edit `{text}`, `station:record` tap `{op: start|stop}`, `station:next` tap. Consumes host events `quota`, `contribution_closed`, `closed` and `quote-pick`'s `quote_picked` / `quote_none` for its own contribution; `tick` drives the timers. Answers `{"advance": <phase>}` and `{"recording": {...}}` (shapes: `docs/superpowers/specs/2026-12-09-quote-wall-design.md` §4.1). Config: `questions` (required, `[{id, text}]`), `crew_max_chars` (24), `speak_s` (180), `poster_s` (20), `done_s` (8). Trace: `station_crew_rejected` (`reason`).
+Plugin `quote-station` (`make_plugin()` in `__init__.py`). Actions: `station:question` choose `{option}`, `station:crew` edit `{text}`, `station:record` tap `{op: start|stop}`, `station:next` tap. Consumes host events `quota`, `contribution_closed`, `closed` and `quote-pick`'s `quote_picked` / `quote_none` for its own contribution; `tick` drives the timers. Answers `{"advance": <phase>}` and `{"recording": {...}}` (shapes: `docs/superpowers/specs/2026-12-09-quote-wall-design.md` §4.1). Config: `questions` (required, `[{id, text}]`), `crew_max_chars` (24), `speak_s` (180), `poster_s` (20), `done_s` (8). Trace: `station_crew_rejected` (`reason`).
 
 ## Governing ADR
 
-[0008](../../docs/adr/0008-everything-that-works-is-a-block.md) (everything that works is a block), [0006](../../docs/adr/0006-surface-api-view-intents-user-actions.md) (view intents and user actions)
+[0008](../../docs/adr/0008-everything-that-works-is-a-block.md) (everything that works is a plugin), [0006](../../docs/adr/0006-surface-api-view-intents-user-actions.md) (view intents and user actions)
 
 ## Run its tests
 

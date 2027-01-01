@@ -6,11 +6,11 @@ Proposes research questions from the piece's frame and interview topics, runs a 
 
 ## API / entry points
 
-The block class in `__init__.py`, following the block contract in `shared/blocks.py`; it consumes and emits no event. Tools: `propose_research_questions`, `run_research`. Question building in `questions.py`, search and fetch in `broker.py`, claim collection in `collect.py`, verbatim core claims in `core_claims.py`, state in `index.py`.
+The plugin class in `__init__.py`, following the plugin contract in `shared/kernel.py`; it consumes and emits no event. Tools: `propose_research_questions`, `run_research`. Question building in `questions.py`, search and fetch in `broker.py`, claim collection in `collect.py`, verbatim core claims in `core_claims.py`, state in `index.py`.
 
 ## Governing ADR
 
-[0008](../../docs/adr/0008-everything-that-works-is-a-block.md) (everything that works is a block)
+[0008](../../docs/adr/0008-everything-that-works-is-a-block.md) (everything that works is a plugin)
 
 ## Run its tests
 

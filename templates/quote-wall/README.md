@@ -2,7 +2,7 @@
 
 ## What it does
 
-A kiosk station: a group picks one of three questions, types a crew name, speaks for up to three minutes, and one verbatim quote of their own words goes on the wall and into the public feed at once (post-moderation; staff can deactivate it). Blocks: `quote-station` (the flow), `quote-pick` (the quote), `release` in items mode (publishing).
+A kiosk station: a group picks one of three questions, types a crew name, speaks for up to three minutes, and one verbatim quote of their own words goes on the wall and into the public feed at once (post-moderation; staff can deactivate it). Plugins: `quote-station` (the flow), `quote-pick` (the quote), `release` in items mode (publishing).
 
 ## API / entry points
 

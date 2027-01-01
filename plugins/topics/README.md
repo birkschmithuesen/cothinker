@@ -6,11 +6,11 @@ Topic-change detection, the confirmation hysteresis that keeps the topic from fl
 
 ## API / entry points
 
-Block class exported from `__init__.py`, following the block contract in `shared/blocks.py`; `detect.py`, `hysteresis.py`, `laya_worker.py`, `title.py`; consumes `block_output` events carrying a `decider_result`.
+Plugin class exported from `__init__.py`, following the plugin contract in `shared/kernel.py`; `detect.py`, `hysteresis.py`, `laya_worker.py`, `title.py`; consumes `block_output` events carrying a `decider_result`.
 
 ## Governing ADR
 
-[0008](../../docs/adr/0008-everything-that-works-is-a-block.md) (everything that works is a block), [0010](../../docs/adr/0010-reflect-first-template.md) (reflect first template)
+[0008](../../docs/adr/0008-everything-that-works-is-a-block.md) (everything that works is a plugin), [0010](../../docs/adr/0010-reflect-first-template.md) (reflect first template)
 
 ## Run its tests
 

@@ -6,11 +6,11 @@ Records the one-day format's Feedback cue per seat: every final utterance while 
 
 ## API / entry points
 
-Block class exported from `__init__.py`, following the block contract in `shared/blocks.py`. Consumes `phase`, `utterance` and `action` events; emits `block_output` (`feedback` with `text_ref` and `seat`) and a `status` view intent.
+Plugin class exported from `__init__.py`, following the plugin contract in `shared/kernel.py`. Consumes `phase`, `utterance` and `action` events; emits `block_output` (`feedback` with `text_ref` and `seat`) and a `status` view intent.
 
 ## Governing ADR
 
-[0008](../../docs/adr/0008-everything-that-works-is-a-block.md) (everything that works is a block), [0011](../../docs/adr/0011-inscribe-one-template-two-formats.md) (inscribe one template two formats)
+[0008](../../docs/adr/0008-everything-that-works-is-a-block.md) (everything that works is a plugin), [0011](../../docs/adr/0011-inscribe-one-template-two-formats.md) (inscribe one template two formats)
 
 ## Run its tests
 

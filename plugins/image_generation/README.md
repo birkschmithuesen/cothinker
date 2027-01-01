@@ -2,15 +2,15 @@
 
 ## What it does
 
-Turns an image request from another block into an image artefact through whatever image provider the instance configures.
+Turns an image request from another plugin into an image artefact through whatever image provider the instance configures.
 
 ## API / entry points
 
-Block class exported from `__init__.py`, following the block contract in `shared/blocks.py`; consumes `block_output` events carrying an `image_request` (prompt, size, ref); provider and model come from the block's own configuration.
+Plugin class exported from `__init__.py`, following the plugin contract in `shared/kernel.py`; consumes `block_output` events carrying an `image_request` (prompt, size, ref); provider and model come from the plugin's own configuration.
 
 ## Governing ADR
 
-[0008](../../docs/adr/0008-everything-that-works-is-a-block.md) (everything that works is a block)
+[0008](../../docs/adr/0008-everything-that-works-is-a-block.md) (everything that works is a plugin)
 
 ## Run its tests
 

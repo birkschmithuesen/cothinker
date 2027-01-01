@@ -6,11 +6,11 @@ The long format's piece: one JSON piece per group (structure, scenes, decisions,
 
 ## API / entry points
 
-Block class exported from `__init__.py`, following the block contract in `shared/blocks.py`; store in `store.py`; read and write tools in `tools_read.py`, `tools_structure.py`, `tools_decisions.py`, `tools_questions.py`, `tools_pending.py`; cards in `cards.py`, scene texts in `texts.py`.
+Plugin class exported from `__init__.py`, following the plugin contract in `shared/kernel.py`; store in `store.py`; read and write tools in `tools_read.py`, `tools_structure.py`, `tools_decisions.py`, `tools_questions.py`, `tools_pending.py`; cards in `cards.py`, scene texts in `texts.py`.
 
 ## Governing ADR
 
-[0008](../../docs/adr/0008-everything-that-works-is-a-block.md) (everything that works is a block), [0011](../../docs/adr/0011-inscribe-one-template-two-formats.md) (inscribe one template two formats)
+[0008](../../docs/adr/0008-everything-that-works-is-a-block.md) (everything that works is a plugin), [0011](../../docs/adr/0011-inscribe-one-template-two-formats.md) (inscribe one template two formats)
 
 ## Run its tests
 

@@ -6,11 +6,11 @@ The level-1 question set, the decider and the level-2 policy that decide what th
 
 ## API / entry points
 
-Block class exported from `__init__.py`, following the block contract in `shared/blocks.py`; `decide.py` and `decider.py` (the decider), `policy.py` and `policy_runner.py` (level-2 policy), `questions.py` (question set), `openrouter_jev.py` (judge client).
+Plugin class exported from `__init__.py`, following the plugin contract in `shared/kernel.py`; `decide.py` and `decider.py` (the decider), `policy.py` and `policy_runner.py` (level-2 policy), `questions.py` (question set), `openrouter_jev.py` (judge client).
 
 ## Governing ADR
 
-[0008](../../docs/adr/0008-everything-that-works-is-a-block.md) (everything that works is a block), [0010](../../docs/adr/0010-reflect-first-template.md) (reflect first template), [0026](../../docs/adr/0026-level-2-orders-under-lanes.md) (level 2 orders under lanes)
+[0008](../../docs/adr/0008-everything-that-works-is-a-block.md) (everything that works is a plugin), [0010](../../docs/adr/0010-reflect-first-template.md) (reflect first template), [0026](../../docs/adr/0026-level-2-orders-under-lanes.md) (level 2 orders under lanes)
 
 ## Run its tests
 

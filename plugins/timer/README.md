@@ -6,11 +6,11 @@ Planned items with minutes, the current item, drift against the plan and the pro
 
 ## API / entry points
 
-Block class exported from `__init__.py`, following the block contract in `shared/blocks.py`; config `items`, `deadline`, `start_at`; clock arithmetic in `clock.py`.
+Plugin class exported from `__init__.py`, following the plugin contract in `shared/kernel.py`; config `items`, `deadline`, `start_at`; clock arithmetic in `clock.py`.
 
 ## Governing ADR
 
-[0008](../../docs/adr/0008-everything-that-works-is-a-block.md) (everything that works is a block), [0010](../../docs/adr/0010-reflect-first-template.md) (reflect first template)
+[0008](../../docs/adr/0008-everything-that-works-is-a-block.md) (everything that works is a plugin), [0010](../../docs/adr/0010-reflect-first-template.md) (reflect first template)
 
 ## Run its tests
 

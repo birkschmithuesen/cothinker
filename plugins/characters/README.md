@@ -6,11 +6,11 @@ Long-format character sheets: a language profile and speaking style per figure, 
 
 ## API / entry points
 
-Block class exported from `__init__.py`, following the block contract in `shared/blocks.py`; sheet storage in `store.py`, analysis in `profile.py`, `manner.py` and `speakers.py`, figure handling in `figures.py`.
+Plugin class exported from `__init__.py`, following the plugin contract in `shared/kernel.py`; sheet storage in `store.py`, analysis in `profile.py`, `manner.py` and `speakers.py`, figure handling in `figures.py`.
 
 ## Governing ADR
 
-[0008](../../docs/adr/0008-everything-that-works-is-a-block.md) (everything that works is a block), [0011](../../docs/adr/0011-inscribe-one-template-two-formats.md) (inscribe one template two formats)
+[0008](../../docs/adr/0008-everything-that-works-is-a-block.md) (everything that works is a plugin), [0011](../../docs/adr/0011-inscribe-one-template-two-formats.md) (inscribe one template two formats)
 
 ## Run its tests
 

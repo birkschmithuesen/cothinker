@@ -6,15 +6,15 @@ Lets a group take its results out of the tool: the stage script per language (Ma
 
 ## API / entry points
 
-The block class in `__init__.py`, following the block contract in `shared/blocks.py`; consumes `block_output` events from `piece-model` (`scene_cards`) and `interview-round` (`interview_ended`). Script rendering in `script.py`, PDF in `pdf.py`, needs list in `needs.py`, transcripts in `transcripts.py`.
+The plugin class in `__init__.py`, following the plugin contract in `shared/kernel.py`; consumes `block_output` events from `piece-model` (`scene_cards`) and `interview-round` (`interview_ended`). Script rendering in `script.py`, PDF in `pdf.py`, needs list in `needs.py`, transcripts in `transcripts.py`.
 
 ## Production pack
 
 `export_production_pack(language)` writes three downloads: `cues-<lang>.md` (a video/sound/light cue list per live scene, in scene order, `-` where a cue is empty), `needs-<lang>.md` (the group's own needs list plus items derived from the *confirmed* scene cards: each distinct place under Set, each cue under Technology, in scene order, no model call) and `consent-<lang>.md`. The consent text is read only from the instance's content (`content/consent.<lang>.md`); this repository holds no consent or legal wording. When the instance has none, the file is not written and the result names it: `data.missing == ["consent"]` plus a warning. Cues are set per scene through the piece-model `revise_scene` tool's `cues` argument (`video`, `sound`, `light`); a cue change does not unconfirm the scene card.
 
-**Write path.** The export block learns `place`, `cues` and `card_confirmed` from the piece model's `scene_cards` output, which `PieceEvents` emits after a scene-text save and after a successful `add_scene`, `revise_scene`, `confirm_scene_card`, `reorder_scenes`, `remove_item` or `undo_last_change` (`CARD_CHANGING_TOOLS`), so the pack never lags a live scene change.
+**Write path.** The export plugin learns `place`, `cues` and `card_confirmed` from the piece model's `scene_cards` output, which `PieceEvents` emits after a scene-text save and after a successful `add_scene`, `revise_scene`, `confirm_scene_card`, `reorder_scenes`, `remove_item` or `undo_last_change` (`CARD_CHANGING_TOOLS`), so the pack never lags a live scene change.
 
-Per-tool decision for the piece model's other tools: `set_frame`, `add_figure` and the decision, question and pending tools (`land_outcomes` only lands decisions and questions) are out, because they change no scene field the pack reads. `finalize_version` is out: the pack reads neither scene text nor the final flag, and the manual finalise action already re-emits. `write_scene_card` is not a registered block tool.
+Per-tool decision for the piece model's other tools: `set_frame`, `add_figure` and the decision, question and pending tools (`land_outcomes` only lands decisions and questions) are out, because they change no scene field the pack reads. `finalize_version` is out: the pack reads neither scene text nor the final flag, and the manual finalise action already re-emits. `write_scene_card` is not a registered plugin tool.
 
 ## Downloads and artefact names
 
@@ -24,7 +24,7 @@ The PDF artefact is named `script-<lang>-pdf.md` and holds the PDF base64-encode
 
 ## Governing ADR
 
-[0008](../../docs/adr/0008-everything-that-works-is-a-block.md) (everything that works is a block)
+[0008](../../docs/adr/0008-everything-that-works-is-a-block.md) (everything that works is a plugin)
 
 ## Run its tests
 

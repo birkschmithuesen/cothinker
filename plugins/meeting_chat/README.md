@@ -6,11 +6,11 @@ The meeting chat thread: participants type a task for the agent and the agent's 
 
 ## API / entry points
 
-Block class exported from `__init__.py`, following the block contract in `shared/blocks.py`; consumes `action` events `chat:room` (message) and `participant:name` (edit).
+Plugin class exported from `__init__.py`, following the plugin contract in `shared/kernel.py`; consumes `action` events `chat:room` (message) and `participant:name` (edit).
 
 ## Governing ADR
 
-[0008](../../docs/adr/0008-everything-that-works-is-a-block.md) (everything that works is a block), [0027](../../docs/adr/0027-meeting-chat.md) (meeting chat), [0019](../../docs/adr/0019-surface-contract-for-external-designers.md) (surface contract for external designers)
+[0008](../../docs/adr/0008-everything-that-works-is-a-block.md) (everything that works is a plugin), [0027](../../docs/adr/0027-meeting-chat.md) (meeting chat), [0019](../../docs/adr/0019-surface-contract-for-external-designers.md) (surface contract for external designers)
 
 ## Run its tests
 

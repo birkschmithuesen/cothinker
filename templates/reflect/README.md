@@ -2,11 +2,11 @@
 
 ## What it does
 
-The meeting-assistant method as a template: capture bullets, condense, mirror. It is TOML only (blocks, phases, rules), no code of its own.
+The meeting-assistant method as a template: capture bullets, condense, mirror. It is TOML only (plugins, phases, rules), no code of its own.
 
 ## API / entry points
 
-`template.toml` (blocks, phases, rules, loaded by `shared/templates.py`), `prompts/` (prompt files), `PROVENANCE.toml` (origin of the prompt text).
+`template.toml` (plugins, phases, rules, loaded by `shared/templates.py`), `prompts/` (prompt files), `PROVENANCE.toml` (origin of the prompt text).
 
 ## Governing ADR
 

@@ -8,11 +8,11 @@ Consecutive finals of the same speaker extend one line; a speaker change, or a g
 
 ## API / entry points
 
-Block class exported from `__init__.py`, following the block contract in `shared/blocks.py`; consumes `utterance` events and partial events; transcript state in `transcript.py`.
+Plugin class exported from `__init__.py`, following the plugin contract in `shared/kernel.py`; consumes `utterance` events and partial events; transcript state in `transcript.py`.
 
 ## Governing ADR
 
-[0008](../../docs/adr/0008-everything-that-works-is-a-block.md) (everything that works is a block), [0006](../../docs/adr/0006-surface-api-view-intents-user-actions.md) (surface api view intents user actions)
+[0008](../../docs/adr/0008-everything-that-works-is-a-block.md) (everything that works is a plugin), [0006](../../docs/adr/0006-surface-api-view-intents-user-actions.md) (surface api view intents user actions)
 
 ## Run its tests
 

@@ -111,7 +111,7 @@ a second instance on the same host sets these four instead of patching
 certificate is self-signed), `HERMES_PROFILE_DIR`, `LANE_MODEL`,
 `LANE_PROVIDER`.
 
-`demo.sh start` also copies every enabled block's `profile/skills/*` (for
+`demo.sh start` also copies every enabled plugin's `profile/skills/*` (for
 example the `screens` skill) into the call lane's profile
 (`demo/install_block_skills.py`): the template comes from `COTHINKER_TEMPLATE`
 (empty = reflect), the profile from `HERMES_PROFILE_DIR_CALL` (no default:

@@ -6,7 +6,7 @@ The InScribe method as a template: interviews, condense, write text, in a long f
 
 ## API / entry points
 
-`template.toml` (blocks, phases, rules, loaded by `shared/templates.py`), `prompts/` (prompt files), `PROVENANCE.toml` (origin of the prompt text).
+`template.toml` (plugins, phases, rules, loaded by `shared/templates.py`), `prompts/` (prompt files), `PROVENANCE.toml` (origin of the prompt text).
 
 ## Governing ADR
 

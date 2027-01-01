@@ -6,11 +6,11 @@ The stage-facing side of the call window that the wake word opens. It turns a ta
 
 ## API / entry points
 
-Block class exported from `__init__.py`, following the block contract in `shared/blocks.py`; consumes `action` events with `intent_id == "listen:room"` and emits the view intent for the window.
+Plugin class exported from `__init__.py`, following the plugin contract in `shared/kernel.py`; consumes `action` events with `intent_id == "listen:room"` and emits the view intent for the window.
 
 ## Governing ADR
 
-[0008](../../docs/adr/0008-everything-that-works-is-a-block.md) (everything that works is a block), [0024](../../docs/adr/0024-call-window.md) (call window)
+[0008](../../docs/adr/0008-everything-that-works-is-a-block.md) (everything that works is a plugin), [0024](../../docs/adr/0024-call-window.md) (call window)
 
 ## Run its tests
 
