@@ -1,4 +1,4 @@
-# CoThinker — tests of blocks/research (issue #81)
+# CoThinker — tests of plugins/research (issue #81)
 # Copyright (C) 2026 Birk Schmithuesen
 #
 # This program is free software: you can redistribute it and/or modify it

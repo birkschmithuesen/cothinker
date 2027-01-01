@@ -15,7 +15,7 @@
 and hands them to the `screens` block, which stores them in the session
 folder; the call lane itself never writes a file. This module only parses:
 whether a screen exists, how big the HTML may be and where it is stored are
-the block's decisions (`blocks/screens`).
+the block's decisions (`plugins/screens`).
 """
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-# CoThinker — tests for blocks/forms_styles: the forms & styles block
+# CoThinker — tests for plugins/forms_styles: the forms & styles block
 # (issue #77)
 # Copyright (C) 2026 Birk Schmithuesen
 #

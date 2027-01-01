@@ -6,7 +6,7 @@
 # It is provided WITHOUT ANY WARRANTY. See LICENSE.
 #
 # Claims every `terms:*` choice_list intent (capture-terms' board mode,
-# blocks/capture_terms/__init__.py / board.py) and renders it with
+# plugins/capture_terms/__init__.py / board.py) and renders it with
 # term-board.js/.css. Loaded by surfaces/inscribe_production/extensions.py;
 # see that module for the manifest schema.
 id = "term-board"

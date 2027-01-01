@@ -1,4 +1,4 @@
-# CoThinker — tests of blocks/graph's results mode (issue #66)
+# CoThinker — tests of plugins/graph's results mode (issue #66)
 # Copyright (C) 2026 Birk Schmithuesen
 #
 # This program is free software: you can redistribute it and/or modify it

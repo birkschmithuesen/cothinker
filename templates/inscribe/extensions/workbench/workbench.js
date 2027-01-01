@@ -6,7 +6,7 @@
 // It is provided WITHOUT ANY WARRANTY. See LICENSE.
 //
 // Renders a `piece:*` artefact intent's payload: `piece_summary` (see
-// blocks/piece_model/views.py), `stale` (the scene orders the piece model
+// plugins/piece_model/views.py), `stale` (the scene orders the piece model
 // has marked stale) and `pending_count`. A scene not shown before is
 // appended; a scene already shown is updated in place and never moved,
 // however `payload` orders its scenes -- the group may be mid-read when

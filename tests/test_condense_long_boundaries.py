@@ -7,7 +7,7 @@
 """python3 -m pytest -q tests/test_condense_long_boundaries.py
 
 Pins the two thresholds of the interview and phase-summary modes
-(`blocks/condense/interview.py`, `blocks/condense/phase_summary.py`)
+(`plugins/condense/interview.py`, `plugins/condense/phase_summary.py`)
 exactly: one step below drops, one step at the threshold keeps."""
 from __future__ import annotations
 

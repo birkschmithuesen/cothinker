@@ -383,7 +383,7 @@ def ticker_html(entries: Sequence[TickerEntry], text: Mapping[str, str], now: fl
 
 def _translation_block(operator_language: str | None, llm: LlmPort | None,
                        state: StateStore | None) -> Block | None:
-    """The translation block (`blocks/translation`), reached the way any
+    """The translation block (`plugins/translation`), reached the way any
     surface reaches a block -- `shared.block_registry.load_block`, never a
     direct `blocks.*` import -- started just enough to serve its
     operator-text cache. None when translation is not configured."""

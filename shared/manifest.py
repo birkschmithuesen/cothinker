@@ -96,11 +96,11 @@ def _block_folders(root: Path, parent: str) -> list[Path]:
                   if p.is_dir() and not p.name.startswith("_"))
 
 
-def load_all(root: Path, parent: str = "blocks") -> list[Manifest]:
+def load_all(root: Path, parent: str = "plugins") -> list[Manifest]:
     return [load_manifest(f) for f in _block_folders(root, parent)]
 
 
-def manifest_errors(root: Path, parent: str = "blocks") -> list[str]:
+def manifest_errors(root: Path, parent: str = "plugins") -> list[str]:
     errors = []
     for folder in _block_folders(root, parent):
         label = f"{parent}/{folder.name}"

@@ -306,7 +306,7 @@ class PortTarget:
         name = a["name"]
         if name == "release-accept":
             from shared.surface import UserAction
-            fixture = REPO / "blocks" / "release" / "tests" / "fixtures" / "accept-payload.json"
+            fixture = REPO / "plugins" / "release" / "tests" / "fixtures" / "accept-payload.json"
             payload = json.loads(fixture.read_text(encoding="utf-8"))["payload"]
             nn = self.scen.tables[0] if self.scen.tables else "01"
             self.stack.room.act_table(nn, UserAction("release:control", "accept", "parity",

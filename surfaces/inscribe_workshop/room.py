@@ -259,7 +259,7 @@ class Table:
             return self.wire.step
 
     def poster_bytes(self) -> bytes | None:
-        """The table's composed poster (`blocks/poster`'s `poster-<nn>.png`
+        """The table's composed poster (`plugins/poster`'s `poster-<nn>.png`
         artefact), or None before it exists."""
         try:
             return (self.dir / "artefacts" / f"poster-{self.nn}.png").read_bytes()

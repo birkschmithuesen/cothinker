@@ -10,7 +10,7 @@ part of this repo. The private deployment's identity re-export checks
 of scope here for the same reason.
 
 A block imports only `shared/` and its own package; nothing under
-`blocks/`, `templates/`, `surfaces/` imports `gateway`, `workshop`, `stage`,
+`plugins/`, `templates/`, `surfaces/` imports `gateway`, `workshop`, `stage`,
 or another block. Those three directories may not exist yet in this repo --
 that is not a violation, there is simply nothing to check.
 
@@ -48,9 +48,9 @@ WORKSHOP_IMPORT_ALLOWLIST = frozenset({
 # logic, the same way this repo already reuses a pure module across package
 # boundaries elsewhere.
 CROSS_BLOCK_IMPORT_ALLOWLIST = frozenset({
-    ("blocks/dramaturgy_checks/prologue.py", "write_text"),
+    ("plugins/dramaturgy_checks/prologue.py", "write_text"),
     # issue #87: the final-version tools use write-text's pure clean-up functions
-    ("blocks/piece_model/tools_final.py", "write_text"),
+    ("plugins/piece_model/tools_final.py", "write_text"),
 })
 
 
@@ -92,7 +92,7 @@ def test_workshop_imports_under_shared_and_scripts_are_pinned():
     assert not unlisted, unlisted
 
 
-@pytest.mark.parametrize("path", ["blocks", "templates", "surfaces"])
+@pytest.mark.parametrize("path", ["plugins", "templates", "surfaces"])
 @pytest.mark.parametrize("forbidden", ["gateway", "workshop", "stage"])
 def test_no_forbidden_import_under_new_packages(path, forbidden):
     out = git_grep_import(forbidden, path)
@@ -101,7 +101,7 @@ def test_no_forbidden_import_under_new_packages(path, forbidden):
 
 def _owning_block(file_path: str) -> str | None:
     parts = Path(file_path).parts
-    if len(parts) > 1 and parts[0] == "blocks":
+    if len(parts) > 1 and parts[0] == "plugins":
         return parts[1]
     return None
 
@@ -111,7 +111,7 @@ def test_no_cross_block_imports_under_blocks_templates_surfaces():
     and surfaces/ have no "own" block, so any `blocks.*` import there is a
     violation too."""
     violations = []
-    for path in ("blocks", "templates", "surfaces"):
+    for path in ("plugins", "templates", "surfaces"):
         for line in git_grep_import(r"blocks\.[A-Za-z0-9_]+", path).splitlines():
             file_path, _, content = line.split(":", 2)
             imported = re.search(r"blocks\.([A-Za-z0-9_]+)", content).group(1)

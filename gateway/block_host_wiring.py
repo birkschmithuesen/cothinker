@@ -70,7 +70,7 @@ CONDENSE_MODEL = "google/gemma-4-31B-it"
 # instance chooses its EU/adequacy model without code; default as condense.
 QUOTE_PICK_MODEL_ENV = "COTHINKER_QUOTE_PICK_MODEL"
 
-# The condense block's reply shape (blocks/condense/coverage.parse_reply);
+# The condense block's reply shape (plugins/condense/coverage.parse_reply);
 # the EU text endpoint only accepts a strict json_schema response format.
 _CONDENSE_SCHEMA = {
     "type": "object",

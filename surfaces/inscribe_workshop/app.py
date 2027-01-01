@@ -12,7 +12,7 @@ hello naming `client: "desk"`; the room's `Desk` answers its `desk_control`.
 
 Per table: the phone page (`/table/<NN>/?t=<token>&seat=<k>`), its assets, the
 shared phone skin, one web socket (`/table/<NN>/ws?t=<token>`) and its poster
-image once composed (`/table/<NN>/poster?t=<token>`, `blocks/poster`'s
+image once composed (`/table/<NN>/poster?t=<token>`, `plugins/poster`'s
 `poster-<NN>.png` artefact). The short link `/s/<NN><k>/<TOKEN8>` redirects to
 the seat URL. Every refusal is the same plain-text 404, so nothing tells which
 part was wrong.

@@ -10,7 +10,7 @@ One fullscreen browser per screen of the room, at `/screens/<name>/` (e.g. `1`, 
 
 ## Governing ADR
 
-None yet — the ADR is its own pull request (issue #314); the decisions are listed in [`blocks/screens/README.md`](../../blocks/screens/README.md). Related: [0019](../../docs/adr/0019-surface-contract-for-external-designers.md), [0023](../../docs/adr/0023-design-tokens.md).
+None yet — the ADR is its own pull request (issue #314); the decisions are listed in [`plugins/screens/README.md`](../../plugins/screens/README.md). Related: [0019](../../docs/adr/0019-surface-contract-for-external-designers.md), [0023](../../docs/adr/0023-design-tokens.md).
 
 ## Run its tests
 

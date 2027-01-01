@@ -77,7 +77,7 @@ files = ["echo.json"]
 
 ## `block.toml`
 
-Every block folder under `blocks/` holds a `block.toml` manifest (ADR 0035)
+Every block folder under `plugins/` holds a `block.toml` manifest (ADR 0035)
 that says what the block is called and what it does. `shared/manifest.py`
 loads it (`load_manifest`, `load_all`) and checks it (`manifest_errors`);
 `tests/test_block_manifests.py` runs that check over the repository.
@@ -235,7 +235,7 @@ with no instance work (a standard module). Today: `screens` (ADR 0037) -- free
 agent output on one to four fullscreen browsers, only on an order. A template
 enables it with `[[blocks]] id = "screens"` plus the id in a phase's `blocks`;
 the deployment kit then installs the block's `profile/skills/*` into the call
-lane's profile when it starts the stack. See `blocks/screens/README.md`.
+lane's profile when it starts the stack. See `plugins/screens/README.md`.
 
 ## Loading modules
 

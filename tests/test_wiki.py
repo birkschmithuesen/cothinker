@@ -445,7 +445,7 @@ def blk(text, wake):
 
 def _page_call_out(writer, runner, b, *, session_dir, project_dir, log,
                    clock):
-    """Mirrors `DecisionsBlock._page_call_out` (blocks/decisions_tasks_questions)
+    """Mirrors `DecisionsBlock._page_call_out` (plugins/decisions_tasks_questions)
     for a bare writer/runner stand-in, without going through `attach()`."""
     try:
         if (not getattr(b, "wake_word", False) or writer.protocol is None

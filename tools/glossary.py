@@ -111,7 +111,7 @@ def structure_errors(text: str) -> list[str]:
 def render_plugins(manifests: list[Manifest]) -> str:
     rows = ["| Plugin | Description | Folder | Audience |", "|---|---|---|---|"]
     for m in sorted(manifests, key=lambda m: (m.title, m.folder)):
-        rows.append(f"| {m.title} | {m.description} | `blocks/{m.folder}/` "
+        rows.append(f"| {m.title} | {m.description} | `plugins/{m.folder}/` "
                     f"| {m.audience} |")
     return "\n".join(rows)
 

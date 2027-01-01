@@ -4,7 +4,7 @@
 # This program is free software: you can redistribute it and/or modify it
 # under the terms of the GNU Affero General Public License, version 3.
 # It is provided WITHOUT ANY WARRANTY. See LICENSE.
-"""blocks/decisions_tasks_questions/policy.py: signal x mode x threshold -> action, no model call.
+"""plugins/decisions_tasks_questions/policy.py: signal x mode x threshold -> action, no model call.
 
 Every rule is a function returning bool, so the mutants at the end can
 swap a broken variant in and prove that the named rule check goes red

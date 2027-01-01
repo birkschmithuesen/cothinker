@@ -47,7 +47,7 @@ reference.
 ## Terms for developers
 | Term | Definition | Deprecated synonyms | Code | Proposed canonical |
 |---|---|---|---|---|
-| block (working unit) | A working unit with a manifest, in `blocks/`. | — | `shared/kernel.py::Plugin` | plugin |
+| block (working unit) | A working unit with a manifest, in `plugins/`. | — | `shared/kernel.py::Plugin` | plugin |
 | block (segment) | A piece of transcript that the segmenter cuts speech into. | — | `gateway/segmenter.py::Block` | segment |
 | block host | Routes events to blocks. | event bus | `shared/kernel.py::Kernel` | kernel |
 | event bus | Routing of events on the meeting path (outside `stt/`). | — | `shared/kernel.py::Kernel` | kernel |
@@ -64,51 +64,51 @@ reference.
 | hook | Wiring of one output to one input in the kernel; the word also means git hooks and callbacks. | — | `shared/kernel.py` | connection |
 | glossary (correction) | The correction stage's list of names. | — | `gateway/correction.py::build_glossary` | name list |
 | plugin (parity) | A directory the parity runner finds original targets in. | — | `tools/parity/targets_dir.py::targets_dir` | target directory |
-| meeting glossary | A future plugin that collects meeting terms; today's code is the capture-terms table. | terms, capture terms, merge terms | `blocks/capture_terms/table.py` | glossary, glossary entry |
+| meeting glossary | A future plugin that collects meeting terms; today's code is the capture-terms table. | terms, capture terms, merge terms | `plugins/capture_terms/table.py` | glossary, glossary entry |
 
 ## Plugins (generated)
 <!-- BEGIN GENERATED: plugins (tools/glossary.py generate; do not edit) -->
 | Plugin | Description | Folder | Audience |
 |---|---|---|---|
-| Call window | Turns a tap on the stage into a call to the segmenter and shows the state of the call window that the wake word opens. | `blocks/call_window/` | developer |
-| Capture bullets | Parses the agent's raw reply into bullets for course, decisions, tasks and open questions. | `blocks/capture_bullets/` | developer |
-| Capture terms | Captures words from a table's speech and discussion, keeps their history and confirmations, and announces every change. | `blocks/capture_terms/` | developer |
-| Characters | Keeps a character sheet with language profile and speaking style for each figure of a piece, and detects speakers in scene texts. | `blocks/characters/` | developer |
-| Choice list | Lets people accept, reject or edit each item of an offered list and reports the result when the list is done. | `blocks/choice_list/` | developer |
-| Condense | Turns the segments of one topic into a short text with verbatim quotes. | `blocks/condense/` | developer |
-| Contrast pairs | Builds the contrast dossier and the wall themes from a table's finished bullets and ranked shared terms. | `blocks/contrast_pairs/` | developer |
-| Conversation agent | Runs a group's conversation with the agent, one agent session per group, briefed with the prompt of the current phase. | `blocks/conversation_agent/` | developer |
-| Decisions, tasks, questions | Decides whether the agent's proposals become decisions, tasks or open questions. | `blocks/decisions_tasks_questions/` | developer |
-| Dramaturgy checks | Runs deterministic checks on a piece's scene texts and cards and only reports findings, without calling a model. | `blocks/dramaturgy_checks/` | developer |
-| Export | Lets a group take its results out of the tool as stage script, needs list and interview transcripts, offered as download links. | `blocks/export/` | developer |
-| Feedback round | Records what each seat says while feedback mode is open as one feedback entry per final utterance. | `blocks/feedback_round/` | developer |
-| Forms and styles | Offers the catalogue of theatre forms, scene forms and writing styles to the agent and records a scene's form and style choice. | `blocks/forms_styles/` | developer |
-| Graph | Builds the session graph that the stage draws and sends it to the stage only when it has changed. | `blocks/graph/` | developer |
-| Image generation | Turns an image request from another block into an image artefact through the image provider the instance configures. | `blocks/image_generation/` | developer |
-| Interview questions | Offers each seat its own phrased interview question, refreshed as the turn's transcript grows. | `blocks/interview_questions/` | developer |
-| Interview round | Runs the interview cue at one table: who asks and who answers, turn start and end, passing, rewinding and the question deck. | `blocks/interview_round/` | developer |
-| Intro round | Runs the first cues of the one-day format: role finding by seat, the introduction round in seat order and a mic check per seat. | `blocks/intro_round/` | developer |
-| Knowledge link | Finds which project notes a topic belongs to and answers topic changes with the matching notes. | `blocks/knowledge_link/` | developer |
-| Live transcript | Shows the last finished lines and the utterance in progress in the stage's live transcript panel. | `blocks/live_transcript/` | user |
-| Meeting chat | Lets participants type a task for the agent in a chat thread and brings the agent's answer back into the same thread. | `blocks/meeting_chat/` | user |
-| Merge terms | Merges near-identical terms by embedding similarity and announces the merged list. | `blocks/merge_terms/` | developer |
-| Minutes document | Renders the sections of the minutes document and hands them to the host as an artefact. | `blocks/minutes_document/` | developer |
-| Mirroring coach | Listens to the room and, at most once per topic, offers a mirror, a structure or a question, or stays silent. | `blocks/mirroring_coach/` | developer |
-| Piece model | Keeps the long format's piece of each group as one versioned JSON document with history and undo. | `blocks/piece_model/` | developer |
-| Poster | Builds a table's poster from a title and motif the agent proposes, the generated image and a strip of quotes. | `blocks/poster/` | developer |
-| Quote anchoring | Indexes a group's recorded interviews and anchors quotes to scenes only when they are verbatim. | `blocks/quote_anchoring/` | developer |
-| Quote pick | Proposes one verbatim quote per spoken contribution for a poster and keeps only whole units that appear word for word. | `blocks/quote_pick/` | developer |
-| Quote station | Guides one group at a time through choosing a question, typing a crew name, speaking and seeing the poster. | `blocks/quote_station/` | user |
-| Release | Publishes results, either one table at a time by the operator or item by item with staff able to deactivate each one. | `blocks/release/` | developer |
-| Research | Proposes research questions for a piece, searches the web for each and keeps only claims whose evidence is verified on the fetched page. | `blocks/research/` | developer |
-| Screens | Gives the agent one to four room screens, each a fullscreen browser, that it fills with any HTML on request. | `blocks/screens/` | user |
-| Setting round | Runs the setting round of the one-day format, a free discussion of where, when and who followed by one timed slot per open question. | `blocks/setting_round/` | developer |
-| Speaker queue | Lets participants tap to request the floor, keeps the order and tells the stage who speaks and who waits. | `blocks/speaker_queue/` | user |
-| Speaking share | Tracks each speaker's share of the talking time and how long each person held the floor. | `blocks/speaking_share/` | developer |
-| Status line | Picks the winning operating state from the component states and shows it only when the state or its detail changes. | `blocks/status_line/` | developer |
-| Timer | Tracks the planned agenda items with minutes, the current item, the drift against the plan and the projected end. | `blocks/timer/` | user |
-| Topics | Detects topic changes in the conversation, confirms them so the topic does not flap, and titles each topic. | `blocks/topics/` | developer |
-| Translation | Lets the agent produce another language's version of a scene and always stores it as a new version. | `blocks/translation/` | developer |
-| Voice attribution | Tells the stage who is talking right now, from the speaker label of each utterance. | `blocks/voice_attribution/` | user |
-| Write text | Has the writer agent write one short scene from a table's setting, terms and bullets, then runs the editor round. | `blocks/write_text/` | developer |
+| Call window | Turns a tap on the stage into a call to the segmenter and shows the state of the call window that the wake word opens. | `plugins/call_window/` | developer |
+| Capture bullets | Parses the agent's raw reply into bullets for course, decisions, tasks and open questions. | `plugins/capture_bullets/` | developer |
+| Capture terms | Captures words from a table's speech and discussion, keeps their history and confirmations, and announces every change. | `plugins/capture_terms/` | developer |
+| Characters | Keeps a character sheet with language profile and speaking style for each figure of a piece, and detects speakers in scene texts. | `plugins/characters/` | developer |
+| Choice list | Lets people accept, reject or edit each item of an offered list and reports the result when the list is done. | `plugins/choice_list/` | developer |
+| Condense | Turns the segments of one topic into a short text with verbatim quotes. | `plugins/condense/` | developer |
+| Contrast pairs | Builds the contrast dossier and the wall themes from a table's finished bullets and ranked shared terms. | `plugins/contrast_pairs/` | developer |
+| Conversation agent | Runs a group's conversation with the agent, one agent session per group, briefed with the prompt of the current phase. | `plugins/conversation_agent/` | developer |
+| Decisions, tasks, questions | Decides whether the agent's proposals become decisions, tasks or open questions. | `plugins/decisions_tasks_questions/` | developer |
+| Dramaturgy checks | Runs deterministic checks on a piece's scene texts and cards and only reports findings, without calling a model. | `plugins/dramaturgy_checks/` | developer |
+| Export | Lets a group take its results out of the tool as stage script, needs list and interview transcripts, offered as download links. | `plugins/export/` | developer |
+| Feedback round | Records what each seat says while feedback mode is open as one feedback entry per final utterance. | `plugins/feedback_round/` | developer |
+| Forms and styles | Offers the catalogue of theatre forms, scene forms and writing styles to the agent and records a scene's form and style choice. | `plugins/forms_styles/` | developer |
+| Graph | Builds the session graph that the stage draws and sends it to the stage only when it has changed. | `plugins/graph/` | developer |
+| Image generation | Turns an image request from another plugin into an image artefact through the image provider the instance configures. | `plugins/image_generation/` | developer |
+| Interview questions | Offers each seat its own phrased interview question, refreshed as the turn's transcript grows. | `plugins/interview_questions/` | developer |
+| Interview round | Runs the interview cue at one table: who asks and who answers, turn start and end, passing, rewinding and the question deck. | `plugins/interview_round/` | developer |
+| Intro round | Runs the first cues of the one-day format: role finding by seat, the introduction round in seat order and a mic check per seat. | `plugins/intro_round/` | developer |
+| Knowledge link | Finds which project notes a topic belongs to and answers topic changes with the matching notes. | `plugins/knowledge_link/` | developer |
+| Live transcript | Shows the last finished lines and the utterance in progress in the stage's live transcript panel. | `plugins/live_transcript/` | user |
+| Meeting chat | Lets participants type a task for the agent in a chat thread and brings the agent's answer back into the same thread. | `plugins/meeting_chat/` | user |
+| Merge terms | Merges near-identical terms by embedding similarity and announces the merged list. | `plugins/merge_terms/` | developer |
+| Minutes document | Renders the sections of the minutes document and hands them to the host as an artefact. | `plugins/minutes_document/` | developer |
+| Mirroring coach | Listens to the room and, at most once per topic, offers a mirror, a structure or a question, or stays silent. | `plugins/mirroring_coach/` | developer |
+| Piece model | Keeps the long format's piece of each group as one versioned JSON document with history and undo. | `plugins/piece_model/` | developer |
+| Poster | Builds a table's poster from a title and motif the agent proposes, the generated image and a strip of quotes. | `plugins/poster/` | developer |
+| Quote anchoring | Indexes a group's recorded interviews and anchors quotes to scenes only when they are verbatim. | `plugins/quote_anchoring/` | developer |
+| Quote pick | Proposes one verbatim quote per spoken contribution for a poster and keeps only whole units that appear word for word. | `plugins/quote_pick/` | developer |
+| Quote station | Guides one group at a time through choosing a question, typing a crew name, speaking and seeing the poster. | `plugins/quote_station/` | user |
+| Release | Publishes results, either one table at a time by the operator or item by item with staff able to deactivate each one. | `plugins/release/` | developer |
+| Research | Proposes research questions for a piece, searches the web for each and keeps only claims whose evidence is verified on the fetched page. | `plugins/research/` | developer |
+| Screens | Gives the agent one to four room screens, each a fullscreen browser, that it fills with any HTML on request. | `plugins/screens/` | user |
+| Setting round | Runs the setting round of the one-day format, a free discussion of where, when and who followed by one timed slot per open question. | `plugins/setting_round/` | developer |
+| Speaker queue | Lets participants tap to request the floor, keeps the order and tells the stage who speaks and who waits. | `plugins/speaker_queue/` | user |
+| Speaking share | Tracks each speaker's share of the talking time and how long each person held the floor. | `plugins/speaking_share/` | developer |
+| Status line | Picks the winning operating state from the component states and shows it only when the state or its detail changes. | `plugins/status_line/` | developer |
+| Timer | Tracks the planned agenda items with minutes, the current item, the drift against the plan and the projected end. | `plugins/timer/` | user |
+| Topics | Detects topic changes in the conversation, confirms them so the topic does not flap, and titles each topic. | `plugins/topics/` | developer |
+| Translation | Lets the agent produce another language's version of a scene and always stores it as a new version. | `plugins/translation/` | developer |
+| Voice attribution | Tells the stage who is talking right now, from the speaker label of each utterance. | `plugins/voice_attribution/` | user |
+| Write text | Has the writer agent write one short scene from a table's setting, terms and bullets, then runs the editor round. | `plugins/write_text/` | developer |
 <!-- END GENERATED: plugins -->

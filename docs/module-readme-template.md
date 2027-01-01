@@ -5,7 +5,7 @@ this order. Keep it short: the README is the map, the code and the ADRs are
 the territory. `tests/test_module_readmes.py` fails when a module folder has
 no README or a README misses one of these headings.
 
-Module folders are every directory under `blocks/`, `surfaces/`,
+Module folders are every directory under `plugins/`, `surfaces/`,
 `templates/` and `modules/`, plus `stt/`, `gateway/`, `stage/`, `graph/`,
 `shared/`, `tools/` and `scripts/`.
 
@@ -31,7 +31,7 @@ The accepted ADR(s) that decide its shape, as links into `docs/adr/`
 
 ## Run its tests
 
-The exact command, for example `python3 -m pytest -q blocks/<name>/tests`.
+The exact command, for example `python3 -m pytest -q plugins/<name>/tests`.
 
 ## Start here
 

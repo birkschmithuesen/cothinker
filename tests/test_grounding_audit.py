@@ -1,4 +1,4 @@
-# CoThinker — tests for blocks/conversation_agent/grounding.py (issue #84)
+# CoThinker — tests for plugins/conversation_agent/grounding.py (issue #84)
 # Copyright (C) 2026 Birk Schmithuesen
 #
 # This program is free software: you can redistribute it and/or modify it

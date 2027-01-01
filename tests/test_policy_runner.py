@@ -4,7 +4,7 @@
 # This program is free software: you can redistribute it and/or modify it
 # under the terms of the GNU Affero General Public License, version 3.
 # It is provided WITHOUT ANY WARRANTY. See LICENSE.
-"""blocks/decisions_tasks_questions/policy_runner.py against the REAL StageState and StageWriter.
+"""plugins/decisions_tasks_questions/policy_runner.py against the REAL StageState and StageWriter.
 
 In-process: `decide_fn` is a scripted function (no backend, no network),
 both clocks are injected. Every rule is a function returning bool that

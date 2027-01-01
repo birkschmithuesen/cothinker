@@ -2,8 +2,8 @@
 finding): `surfaces/contract/models.py` must mirror the live kind names
 and fields used on `main` by `shared/surface.py` (`INTENT_KINDS`,
 `ACTION_KINDS`), `gateway/stage_state.py::StageState._content()` and the
-block emitters in `blocks/speaker_queue/`, `blocks/speaking_share/` and
-`blocks/graph/` -- not an invented, renamed vocabulary.
+block emitters in `plugins/speaker_queue/`, `plugins/speaking_share/` and
+`plugins/graph/` -- not an invented, renamed vocabulary.
 """
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-# CoThinker — tests of blocks/quote_anchoring (issue #73)
+# CoThinker — tests of plugins/quote_anchoring (issue #73)
 # Copyright (C) 2026 Birk Schmithuesen
 #
 # This program is free software: you can redistribute it and/or modify it
@@ -203,7 +203,7 @@ def test_correct_material_keeps_original_in_history(tmp_path):
 
 def test_condense_uses_shared_text_match():
     imports_shared, local_defs = False, []
-    for path in sorted((ROOT / "blocks" / "condense").glob("*.py")):
+    for path in sorted((ROOT / "plugins" / "condense").glob("*.py")):
         tree = ast.parse(path.read_text(encoding="utf-8"))
         for node in ast.walk(tree):
             if isinstance(node, ast.ImportFrom) and node.module == "shared.text_match":

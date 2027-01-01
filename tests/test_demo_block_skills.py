@@ -44,7 +44,7 @@ def test_screens_skill_is_installed_for_a_template_that_enables_screens(tmp_path
     assert r.returncode == 0, r.stderr
     skill = profile / "skills" / "screens" / "SKILL.md"
     assert skill.read_text() == (
-        ROOT / "blocks/screens/profile/skills/screens/SKILL.md").read_text()
+        ROOT / "plugins/screens/profile/skills/screens/SKILL.md").read_text()
 
 
 def test_screens_skill_is_absent_for_a_template_without_screens(tmp_path):

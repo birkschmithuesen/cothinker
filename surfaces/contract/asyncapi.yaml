@@ -253,7 +253,7 @@ components:
     GraphIntent:
       description: '`graph:session`: the graph block''s view intent (kind `graph`,
 
-        `blocks/graph/__init__.py::GraphBlock._build()`); the same shape as
+        `plugins/graph/__init__.py::GraphBlock._build()`); the same shape as
 
         `StageStateSnapshot.session_graph`, plus the envelope''s `kind`/`id`.'
       properties:
@@ -297,7 +297,7 @@ components:
       title: GraphIntent
       type: object
     KnowledgeHit:
-      description: 'One matching note for the current topic (`blocks/knowledge_link`,
+      description: 'One matching note for the current topic (`plugins/knowledge_link`,
 
         issue #148, closing design partner''s issue #144): no model, no
 
@@ -500,7 +500,7 @@ components:
     QueueIntent:
       description: '`queue:room`: the speaker-queue block''s view intent (kind `queue`,
 
-        `blocks/speaker_queue/__init__.py::_emit_view()`); the same shape as
+        `plugins/speaker_queue/__init__.py::_emit_view()`); the same shape as
 
         `StageStateSnapshot.queue`.'
       properties:
@@ -546,7 +546,7 @@ components:
       title: QueueIntent
       type: object
     QueueSeat:
-      description: One seat in the speaker queue (`blocks/speaker_queue/__init__.py`).
+      description: One seat in the speaker queue (`plugins/speaker_queue/__init__.py`).
       properties:
         pid:
           description: The seat's participant id.
@@ -712,7 +712,7 @@ components:
       title: ScreenIntent
       type: object
     SessionGraphEdge:
-      description: One edge of `blocks/graph/session_graph.py::build_session_graph()`.
+      description: One edge of `plugins/graph/session_graph.py::build_session_graph()`.
       properties:
         id:
           description: Edge identity.
@@ -753,7 +753,7 @@ components:
       title: SessionGraphEdge
       type: object
     SessionGraphNode:
-      description: One node of `blocks/graph/session_graph.py::build_session_graph()`.
+      description: One node of `plugins/graph/session_graph.py::build_session_graph()`.
       properties:
         id:
           description: Node identity.
@@ -833,7 +833,7 @@ components:
     ShareIntent:
       description: '`share:room`: the speaking-share block''s view intent (kind `share`,
 
-        `blocks/speaking_share/__init__.py::_on_tick()`); the same shape as
+        `plugins/speaking_share/__init__.py::_on_tick()`); the same shape as
 
         `StageStateSnapshot.share`.'
       properties:
@@ -866,7 +866,7 @@ components:
       title: ShareIntent
       type: object
     ShareRow:
-      description: One row of `blocks/speaking_share/talk_share.py`'s `talk_share`
+      description: One row of `plugins/speaking_share/talk_share.py`'s `talk_share`
         event.
       properties:
         person:
@@ -1399,7 +1399,7 @@ components:
     VoiceIntent:
       description: '`voice:room`: the voice-attribution block''s view intent (kind
 
-        `voice`, `blocks/voice_attribution/__init__.py`); the same shape as
+        `voice`, `plugins/voice_attribution/__init__.py`); the same shape as
 
         `StageStateSnapshot.voice`.'
       properties:

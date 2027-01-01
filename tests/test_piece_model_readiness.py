@@ -1,4 +1,4 @@
-# CoThinker — tests for blocks/piece_model/readiness.py
+# CoThinker — tests for plugins/piece_model/readiness.py
 # Copyright (C) 2026 Birk Schmithuesen
 #
 # This program is free software: you can redistribute it and/or modify it

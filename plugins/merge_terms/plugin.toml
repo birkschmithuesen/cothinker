@@ -1,0 +1,6 @@
+# CoThinker — plugin manifest (ADR 0035, ADR 0038; glossary: docs/glossary.md is generated from this)
+[plugin]
+name = "merge-terms"
+title = "Merge terms"
+description = "Merges near-identical terms by embedding similarity and announces the merged list."
+audience = "developer"

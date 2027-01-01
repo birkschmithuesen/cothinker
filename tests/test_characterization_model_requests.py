@@ -68,7 +68,7 @@ def test_demo_profile_one_decider_call_per_segment(tmp_path):
 
 
 def test_policy_runner_makes_one_extra_decide_call_per_result_early_on(tmp_path):
-    """In-process (blocks/decisions_tasks_questions/policy_runner.py): while the
+    """In-process (plugins/decisions_tasks_questions/policy_runner.py): while the
     mode check is open (first MODE_CHECK_S seconds) every level-1 result
     costs ONE more decide() call (the mode vote); once it has run, none."""
     from datetime import datetime

@@ -1,0 +1,6 @@
+# CoThinker — plugin manifest (ADR 0035, ADR 0038; glossary: docs/glossary.md is generated from this)
+[plugin]
+name = "characters"
+title = "Characters"
+description = "Keeps a character sheet with language profile and speaking style for each figure of a piece, and detects speakers in scene texts."
+audience = "developer"

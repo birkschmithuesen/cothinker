@@ -36,7 +36,7 @@ Usage (from the repo root):
 
 `--plugins` checks the fenced ```plugins block (one row per block folder:
 `folder | consumed event kinds | outputs | ai | side effects | slot`) against
-the code: one row per folder under `blocks/`; the consumed kinds equal the
+the code: one row per folder under `plugins/`; the consumed kinds equal the
 `ev.kind` literals in the folder; the `ai` flag equals whether the folder
 uses a model (`ctx.llm`, `ctx.agent`, ...). It prints
 `plugins: <rows> rows, <folders> folders, <m> mismatches`, then `OK`/`FAIL`.
@@ -61,7 +61,7 @@ INVENTORY = HERE / "blocks-inventory.md"
 # repo -> (ref, top-level directories in scope)
 SCOPES: dict[str, tuple[str, tuple[str, ...]]] = {
     "cothinker": ("HEAD", ("gateway", "stage", "shared", "stt", "graph", "modules",
-                          "blocks", "templates", "surfaces")),
+                          "plugins", "templates", "surfaces")),
 }
 
 FENCE = re.compile(r"^```(inventory|targets)\s*([\w.-]*)\s*$")
@@ -161,7 +161,7 @@ def uses_ai(folder: Path) -> bool:
     return any(AI_RE.search(p.read_text(encoding="utf-8")) for p in _py_files(folder))
 
 
-def check_plugins(root: Path, text: str, parent: str = "blocks") -> bool:
+def check_plugins(root: Path, text: str, parent: str = "plugins") -> bool:
     from shared.manifest import load_all
     folders = {m.folder: root / parent / m.folder for m in load_all(root, parent)}
     rows = parse_plugins(text)

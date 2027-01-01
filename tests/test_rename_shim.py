@@ -67,3 +67,11 @@ def test_an_instance_blocks_table_is_returned_by_plugin_config_with_a_warning(tm
         encoding="utf-8")
     with pytest.warns(CoThinkerRenameWarning):
         assert load(tmp_path).plugin_config("timer") == {"default_minutes": 45}
+
+
+def test_import_of_blocks_module_is_the_plugins_module_and_warns(monkeypatch):
+    import plugins.condense
+    monkeypatch.delitem(sys.modules, "blocks.condense", raising=False)
+    with pytest.warns(CoThinkerRenameWarning, match=r"blocks\.condense is now plugins\.condense"):
+        import blocks.condense
+    assert blocks.condense is plugins.condense

@@ -53,7 +53,7 @@ RX = {
     "port": re.compile(r"(?::|\bport\s+)(\d{4,5})\b", re.I),
     "env": re.compile(r"\b([A-Z][A-Z0-9]*_[A-Z0-9_]+)\b"),
     "symbol": re.compile(r"`([A-Za-z_]\w*)\(\)`|`([A-Z][a-z]+[A-Z]\w*)`"),
-    "block": re.compile(r"\bblocks/([a-z_]+)|`([a-z]+(?:-[a-z]+)+)`"),
+    "block": re.compile(r"\b(?:blocks|plugins)/([a-z_]+)|`([a-z]+(?:-[a-z]+)+)`"),
 }
 _WORD = re.compile(r"[A-Za-z_]\w*")
 _UPPER = re.compile(r"[A-Z][A-Z0-9]*_[A-Z0-9_]+")
@@ -393,8 +393,9 @@ def _verify_port(c: Claim, idx: Index) -> tuple[str, str]:
 
 
 def _verify_block(c: Claim, idx: Index) -> tuple[str, str]:
-    if f"blocks/{c.value}" in idx.dirs:
-        return "TRUE", f"blocks/{c.value}/ exists"
+    for parent in ("blocks", "plugins"):
+        if f"{parent}/{c.value}" in idx.dirs:
+            return "TRUE", f"{parent}/{c.value}/ exists"
     if c.value in idx.block_ids:
         return "TRUE", "id listed in a template.toml"
     return "FALSE", f"no blocks/{c.value}/ and no template lists that id"

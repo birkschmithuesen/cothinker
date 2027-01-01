@@ -81,8 +81,8 @@ def seat_status_intent(seat: int, msg: Mapping) -> ViewIntent:
 
 def wire_mic_holder(nn: str, stage: MicHolderStage, *, room_runtime, table_runtime) -> None:
     """`stage.set_holder()` from holder outputs (`{"holder": {"before",
-    "after", "at"}}`, the shape `blocks/speaker_queue` emits and
-    `blocks/speaking_share` already consumes): this table's own blocks use
+    "after", "at"}}`, the shape `plugins/speaker_queue` emits and
+    `plugins/speaking_share` already consumes): this table's own blocks use
     bare person ids (already table-local); the room's speaker-queue uses
     table-qualified ids (`"<nn>:<person>"`) for its single, room-wide floor,
     so only a change into or out of this table is applied."""

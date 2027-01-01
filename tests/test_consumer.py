@@ -8228,7 +8228,7 @@ def test_buehne_items_reach_the_stage_through_the_host(tmp_path):
 def test_the_capture_block_writes_no_file():
     """The session host stays the only writer of the proposal file and of
     buehne.json: the capture block has no way to write anything."""
-    root = Path(__file__).resolve().parents[1] / "blocks" / "capture_bullets"
+    root = Path(__file__).resolve().parents[1] / "plugins" / "capture_bullets"
     src = "".join(f.read_text(encoding="utf-8") for f in root.glob("*.py"))
     for needle in ("open(", "write_text", "atomic_write", "artefact(", "os.replace"):
         assert needle not in src, needle

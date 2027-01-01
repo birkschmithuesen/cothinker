@@ -137,7 +137,7 @@ def no_leak_grep() -> subprocess.CompletedProcess:
     args = ["git", "-C", str(ROOT), "grep", "--untracked", "-n", "-F"]
     for pat in forbidden:
         args += ["-e", pat]
-    args += ["--", "gateway/*.py", "blocks", "surfaces"]
+    args += ["--", "gateway/*.py", "plugins", "surfaces"]
     return subprocess.run(args, capture_output=True, text=True)
 
 

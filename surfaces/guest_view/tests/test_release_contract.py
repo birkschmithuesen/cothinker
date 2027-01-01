@@ -17,7 +17,7 @@ from surfaces.guest_view.app import create_router
 
 REPO = Path(__file__).resolve().parents[3]
 EXAMPLE = REPO / "instances" / "example-workshop"
-FIXTURE = REPO / "blocks" / "release" / "tests" / "fixtures" / "accept-payload.json"
+FIXTURE = REPO / "plugins" / "release" / "tests" / "fixtures" / "accept-payload.json"
 
 
 def _released_intent(tmp_path) -> ViewIntent:

@@ -41,7 +41,7 @@ cost the round the answer to "did you hear me" for the rest of the
 meeting. Both fit; neither wins.
 
 `pick()` -- which of these states wins when several apply at once --
-moved to `blocks/status_line/line.py` with the Wave B.4 split (issue
+moved to `plugins/status_line/line.py` with the Wave B.4 split (issue
 #41, ADR 0018): that decision now belongs to the block, not to the
 rendering.
 """

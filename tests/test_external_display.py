@@ -350,7 +350,7 @@ PLAIN = MEETING.replace('optional_surfaces = ["external-display"]', "optional_su
 
 
 class _Agenda:
-    """Emits what the timer block and a session graph emit (payload shapes of blocks/timer)."""
+    """Emits what the timer block and a session graph emit (payload shapes of plugins/timer)."""
     api_version = 1
     id = "agenda"
 

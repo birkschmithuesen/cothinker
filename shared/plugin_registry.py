@@ -16,7 +16,7 @@ from typing import Callable, Mapping
 from shared.blocks import renamed
 from shared.kernel import Plugin, PluginError
 
-PACKAGE = "blocks"
+PACKAGE = "plugins"
 
 
 def package_name(plugin_id: str) -> str:

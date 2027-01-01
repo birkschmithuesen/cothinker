@@ -13,7 +13,7 @@ It owns one `gateway.lanes.LaneQueue` wrapping its own
 `gateway.worker.WorkerClient` process and one
 `blocks.mirroring_coach.context.LaneContext` window. The coach lane, its
 rhythm and its Nachtrag logic are the `mirroring-coach` block
-(`blocks/mirroring_coach/coach.py`); the two meet only through the block
+(`plugins/mirroring_coach/coach.py`); the two meet only through the block
 host:
 
 - Robo's own output (the call's acknowledgement, the call's result) is put
@@ -581,7 +581,7 @@ class CallLane:
     def on_topic(self, topic) -> None:
         """The block host's `on_output` listener for `{"topic": ...}`.
 
-        The `topics` block (blocks/topics) confirms a genuinely NEW topic
+        The `topics` block (plugins/topics) confirms a genuinely NEW topic
         (or a RETURN, `topic["return"]`: no entry) and emits it. A new topic
         gets exactly one new history entry (point 6a); a return gets none
         (reactivating an old topic does not invent a new history row for

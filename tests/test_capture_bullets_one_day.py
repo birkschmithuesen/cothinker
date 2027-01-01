@@ -1,4 +1,4 @@
-# CoThinker — tests for blocks/capture_bullets's one-day table format (issue #65)
+# CoThinker — tests for plugins/capture_bullets's one-day table format (issue #65)
 # Copyright (C) 2026 Birk Schmithuesen
 #
 # This program is free software: you can redistribute it and/or modify it

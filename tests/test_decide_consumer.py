@@ -4,7 +4,7 @@
 # This program is free software: you can redistribute it and/or modify it
 # under the terms of the GNU Affero General Public License, version 3.
 # It is provided WITHOUT ANY WARRANTY. See LICENSE.
-"""blocks/decisions_tasks_questions/decider.py and its hook in gateway/consumer.py.
+"""plugins/decisions_tasks_questions/decider.py and its hook in gateway/consumer.py.
 
 Two halves. First the background worker in-process, with injected
 backends and decide functions (fast, deterministic): one line per

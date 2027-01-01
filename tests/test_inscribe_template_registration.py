@@ -7,8 +7,8 @@
 # It is provided WITHOUT ANY WARRANTY. See LICENSE.
 """python3 -m pytest -q tests/test_inscribe_template_registration.py
 
-`blocks/poster` and its route are tested on their own
-(`blocks/poster/tests/test_poster.py`), which constructs the block directly.
+`plugins/poster` and its route are tested on their own
+(`plugins/poster/tests/test_poster.py`), which constructs the block directly.
 `shared.session_runtime.SessionRuntime` only loads a block that is both
 listed under `[[plugins]]` and named in the current phase's `blocks` in
 `templates/inscribe/template.toml`, so a real session built the production
@@ -81,7 +81,7 @@ def _room(tmp_path: Path, load=load_block) -> Room:
 def test_poster_block_loads_and_requests_its_image_through_room(tmp_path):
     """The real construction path: a `Room` built from the workshop template,
     not a `PosterBlock` constructed directly (that is what
-    `blocks/poster/tests/test_poster.py` already covers). At cue `6` the
+    `plugins/poster/tests/test_poster.py` already covers). At cue `6` the
     poster turns a prologue into an image request, and the table's own
     `image-generation` block answers it under the same ref."""
     room = _room(tmp_path)

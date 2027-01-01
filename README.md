@@ -27,7 +27,7 @@ group by filling it with reading.
 **How to read it.** Read from the bottom up: each layer only depends on the
 layers below it. The *foundation* is the agent runtime. The *headless core*
 (`shared/`, `gateway/`, `stt/`) runs a session and exposes five APIs (STT,
-Agent, Surface, Module, Instance). *Blocks* (`blocks/`) are the small units
+Agent, Surface, Module, Instance). *Blocks* (`plugins/`) are the small units
 that do the actual work; a *method template* (`templates/`) is just a TOML
 list of blocks, phases and rules; *surfaces* (`surfaces/`, `stage/`) show the
 result to people; an *instance* (a private repository) picks a template and
@@ -173,7 +173,8 @@ and open <http://127.0.0.1:8000/docs>. See
 ## Repo map
 
 ```
-blocks/      building blocks: small units with a fixed API, one folder each
+plugins/     plugins: small units with a fixed API, one folder each
+blocks/      compatibility alias: `blocks.<x>` imports `plugins.<x>` (ADR 0038)
 templates/   method templates (reflect, inscribe): blocks + phases + rules, TOML only
 surfaces/    surfaces (screens, phones, room display), the surface contract, design tokens
 gateway/     speech-block building, agent orchestration, the stage's state rules

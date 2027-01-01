@@ -1,4 +1,4 @@
-# CoThinker — tests of blocks/graph/session_graph.py (issue #48)
+# CoThinker — tests of plugins/graph/session_graph.py (issue #48)
 # Copyright (C) 2026 Birk Schmithuesen
 #
 # This program is free software: you can redistribute it and/or modify it

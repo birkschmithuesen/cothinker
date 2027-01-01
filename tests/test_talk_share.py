@@ -1,4 +1,4 @@
-# CoThinker — K2 talk share: per-role share of spoken words (blocks/speaking_share/talk_share.py)
+# CoThinker — K2 talk share: per-role share of spoken words (plugins/speaking_share/talk_share.py)
 # Copyright (C) 2026 Birk Schmithuesen
 #
 # This program is free software: you can redistribute it and/or modify it

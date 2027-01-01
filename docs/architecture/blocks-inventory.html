@@ -4,59 +4,59 @@
 .rf{background:#fff7d6}
 .lg span{display:inline-block;margin-right:14px;font-size:14px}.lg i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:4px;vertical-align:-2px}</style></head><body><div class="w">
 <h1>Building blocks — inventory of what the code does today</h1>
-<div class="s">One code base: every block lives in <code>blocks/&lt;folder&gt;/</code>. Yellow fill = in the Reflect template. Full table with files and line counts: blocks-inventory.md.</div>
+<div class="s">One code base: every block lives in <code>plugins/&lt;folder&gt;/</code>. Yellow fill = in the Reflect template. Full table with files and line counts: blocks-inventory.md.</div>
 <div class="lg"><span><i style="background:#fff;border:2px solid #2e9b55"></i>block</span><span><i style="background:#fff7d6;border:1px solid #aaa"></i>in Reflect</span></div>
 
 <div class="r"><div class="l">Capture</div>
 <div class="c"><b>segment (utterance batching)</b>gateway/segmenter.py, shared/wake_word.py</div>
-<div class="c rf"><b>topic change</b>blocks/topics/detect.py, hysteresis.py, title.py, laya_worker.py</div>
-<div class="c rf"><b>decisions / tasks / open questions</b>blocks/decisions_tasks_questions/decide.py, decider.py, questions.py, policy.py</div>
-<div class="c"><b>capture terms</b>blocks/capture_terms/table.py, board.py</div>
-<div class="c"><b>merge terms</b>blocks/merge_terms/term_merge.py</div>
-<div class="c"><b>call window</b>blocks/call_window/__init__.py</div></div>
+<div class="c rf"><b>topic change</b>plugins/topics/detect.py, hysteresis.py, title.py, laya_worker.py</div>
+<div class="c rf"><b>decisions / tasks / open questions</b>plugins/decisions_tasks_questions/decide.py, decider.py, questions.py, policy.py</div>
+<div class="c"><b>capture terms</b>plugins/capture_terms/table.py, board.py</div>
+<div class="c"><b>merge terms</b>plugins/merge_terms/term_merge.py</div>
+<div class="c"><b>call window</b>plugins/call_window/__init__.py</div></div>
 
 <div class="r"><div class="l">Condense + write</div>
-<div class="c rf"><b>capture bullets</b>blocks/capture_bullets/parse.py, live_notes.py, echo.py</div>
-<div class="c rf"><b>condense</b>blocks/condense/discussion.py, interview.py, phase_summary.py, quotes.py</div>
-<div class="c rf"><b>minutes document</b>blocks/minutes_document/minutes.py, shared/minutes_format.py</div>
-<div class="c"><b>contrast pairs</b>blocks/contrast_pairs/sort.py, dossier.py, wall_themes.py</div>
-<div class="c"><b>write text</b>blocks/write_text/long/scene.py, blocks/write_text/prologue/prologue_run.py</div>
-<div class="c"><b>poster</b>blocks/poster/poster.py, agent.py</div>
-<div class="c"><b>image generation</b>blocks/image_generation/__init__.py</div></div>
+<div class="c rf"><b>capture bullets</b>plugins/capture_bullets/parse.py, live_notes.py, echo.py</div>
+<div class="c rf"><b>condense</b>plugins/condense/discussion.py, interview.py, phase_summary.py, quotes.py</div>
+<div class="c rf"><b>minutes document</b>plugins/minutes_document/minutes.py, shared/minutes_format.py</div>
+<div class="c"><b>contrast pairs</b>plugins/contrast_pairs/sort.py, dossier.py, wall_themes.py</div>
+<div class="c"><b>write text</b>plugins/write_text/long/scene.py, plugins/write_text/prologue/prologue_run.py</div>
+<div class="c"><b>poster</b>plugins/poster/poster.py, agent.py</div>
+<div class="c"><b>image generation</b>plugins/image_generation/__init__.py</div></div>
 
 <div class="r"><div class="l">Agent behaviour</div>
-<div class="c rf"><b>mirroring / coach question</b>blocks/mirroring_coach/coach.py, context.py</div>
-<div class="c rf"><b>knowledge link (vault)</b>blocks/knowledge_link/wiki.py, shared/wiki_names.py</div>
-<div class="c"><b>conversation agent</b>blocks/conversation_agent/turn.py, grounding.py, threshold.py</div>
-<div class="c"><b>interview questions</b>blocks/interview_questions/own_question.py, long.py, selection.py</div>
-<div class="c"><b>research</b>blocks/research/broker.py, collect.py, questions.py</div>
-<div class="c"><b>forms + styles</b>blocks/forms_styles/catalogue.py</div>
-<div class="c"><b>characters</b>blocks/characters/figures.py, speakers.py</div></div>
+<div class="c rf"><b>mirroring / coach question</b>plugins/mirroring_coach/coach.py, context.py</div>
+<div class="c rf"><b>knowledge link (vault)</b>plugins/knowledge_link/wiki.py, shared/wiki_names.py</div>
+<div class="c"><b>conversation agent</b>plugins/conversation_agent/turn.py, grounding.py, threshold.py</div>
+<div class="c"><b>interview questions</b>plugins/interview_questions/own_question.py, long.py, selection.py</div>
+<div class="c"><b>research</b>plugins/research/broker.py, collect.py, questions.py</div>
+<div class="c"><b>forms + styles</b>plugins/forms_styles/catalogue.py</div>
+<div class="c"><b>characters</b>plugins/characters/figures.py, speakers.py</div></div>
 
 <div class="r"><div class="l">Rounds + time</div>
-<div class="c rf"><b>timer</b>blocks/timer/clock.py</div>
-<div class="c rf"><b>speaker queue</b>blocks/speaker_queue/queue.py, round.py</div>
-<div class="c rf"><b>speaking share</b>blocks/speaking_share/talk_share.py, room_talk_time.py</div>
-<div class="c"><b>intro round</b>blocks/intro_round/intro.py, mic_check.py, roles.py</div>
-<div class="c"><b>interview round</b>blocks/interview_round/flow.py, seats.py, turns.py, recording.py</div>
-<div class="c"><b>setting round</b>blocks/setting_round/round.py, answer.py, check.py</div>
-<div class="c"><b>feedback round</b>blocks/feedback_round/__init__.py</div></div>
+<div class="c rf"><b>timer</b>plugins/timer/clock.py</div>
+<div class="c rf"><b>speaker queue</b>plugins/speaker_queue/queue.py, round.py</div>
+<div class="c rf"><b>speaking share</b>plugins/speaking_share/talk_share.py, room_talk_time.py</div>
+<div class="c"><b>intro round</b>plugins/intro_round/intro.py, mic_check.py, roles.py</div>
+<div class="c"><b>interview round</b>plugins/interview_round/flow.py, seats.py, turns.py, recording.py</div>
+<div class="c"><b>setting round</b>plugins/setting_round/round.py, answer.py, check.py</div>
+<div class="c"><b>feedback round</b>plugins/feedback_round/__init__.py</div></div>
 
 <div class="r"><div class="l">Show + share</div>
-<div class="c rf"><b>status line</b>blocks/status_line/line.py, group.py</div>
-<div class="c rf"><b>graph (session / results / terms)</b>blocks/graph/session_graph.py, results.py</div>
-<div class="c"><b>release to guests</b>blocks/release/logic.py, public_graph.py</div>
-<div class="c"><b>live transcript</b>blocks/live_transcript/transcript.py</div>
-<div class="c"><b>voice attribution</b>blocks/voice_attribution/voice.py</div>
-<div class="c"><b>choice list</b>blocks/choice_list/views.py</div>
-<div class="c"><b>meeting chat · screens</b>blocks/meeting_chat/__init__.py · blocks/screens/__init__.py</div></div>
+<div class="c rf"><b>status line</b>plugins/status_line/line.py, group.py</div>
+<div class="c rf"><b>graph (session / results / terms)</b>plugins/graph/session_graph.py, results.py</div>
+<div class="c"><b>release to guests</b>plugins/release/logic.py, public_graph.py</div>
+<div class="c"><b>live transcript</b>plugins/live_transcript/transcript.py</div>
+<div class="c"><b>voice attribution</b>plugins/voice_attribution/voice.py</div>
+<div class="c"><b>choice list</b>plugins/choice_list/views.py</div>
+<div class="c"><b>meeting chat · screens</b>plugins/meeting_chat/__init__.py · plugins/screens/__init__.py</div></div>
 
 <div class="r"><div class="l">Piece + checks</div>
-<div class="c"><b>piece model</b>blocks/piece_model/store.py, cards.py, structure.py</div>
-<div class="c"><b>dramaturgy checks</b>blocks/dramaturgy_checks/mechanics.py, judge.py, piece_check.py</div>
-<div class="c"><b>quote anchoring</b>blocks/quote_anchoring/index.py, passages.py</div>
-<div class="c"><b>quote pick · quote station</b>blocks/quote_pick/pick.py · blocks/quote_station/flow.py</div>
-<div class="c"><b>export</b>blocks/export/script.py, needs.py, transcripts.py, pdf.py</div>
-<div class="c"><b>translation</b>blocks/translation/scene.py, ui.py</div></div>
+<div class="c"><b>piece model</b>plugins/piece_model/store.py, cards.py, structure.py</div>
+<div class="c"><b>dramaturgy checks</b>plugins/dramaturgy_checks/mechanics.py, judge.py, piece_check.py</div>
+<div class="c"><b>quote anchoring</b>plugins/quote_anchoring/index.py, passages.py</div>
+<div class="c"><b>quote pick · quote station</b>plugins/quote_pick/pick.py · plugins/quote_station/flow.py</div>
+<div class="c"><b>export</b>plugins/export/script.py, needs.py, transcripts.py, pdf.py</div>
+<div class="c"><b>translation</b>plugins/translation/scene.py, ui.py</div></div>
 
 <div class="s" style="margin-top:10px">Not blocks: phase / cue control and the session host → core runtime · stage, operator desk, phones, wall, floor, guest view → surfaces · thought end, correction, speaker labels, engines → STT module.</div></div></body></html>

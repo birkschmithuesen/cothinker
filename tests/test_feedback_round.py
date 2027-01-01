@@ -1,4 +1,4 @@
-# CoThinker — blocks/feedback_round: the feedback-round block (issue #93)
+# CoThinker — plugins/feedback_round: the feedback-round block (issue #93)
 # Copyright (C) 2026 Birk Schmithuesen
 #
 # This program is free software: you can redistribute it and/or modify it

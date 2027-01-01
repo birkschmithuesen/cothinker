@@ -10,8 +10,8 @@
 Ported from the archive `tests/test_status_line.py` (commit 3b4a843b),
 everything about the rendered German text: `status()`, `warning()`,
 `trouble()`, `STATES`, `WARNINGS`, `DURATION_MARK`. The precedence section
-(`pick()`) moved to `blocks/status_line/line.py` instead and is ported in
-`blocks/status_line/tests/test_status_line.py`.
+(`pick()`) moved to `plugins/status_line/line.py` instead and is ported in
+`plugins/status_line/tests/test_status_line.py`.
 """
 from __future__ import annotations
 

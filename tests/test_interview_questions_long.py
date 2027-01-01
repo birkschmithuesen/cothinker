@@ -1,4 +1,4 @@
-# CoThinker — tests for blocks/interview_questions/: the long-format mode
+# CoThinker — tests for plugins/interview_questions/: the long-format mode
 # (issue #82, plan task E.2.14)
 # Copyright (C) 2026 Birk Schmithuesen
 #

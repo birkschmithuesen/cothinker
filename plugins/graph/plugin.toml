@@ -1,0 +1,6 @@
+# CoThinker — plugin manifest (ADR 0035, ADR 0038; glossary: docs/glossary.md is generated from this)
+[plugin]
+name = "graph"
+title = "Graph"
+description = "Builds the session graph that the stage draws and sends it to the stage only when it has changed."
+audience = "developer"

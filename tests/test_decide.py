@@ -4,7 +4,7 @@
 # This program is free software: you can redistribute it and/or modify it
 # under the terms of the GNU Affero General Public License, version 3.
 # It is provided WITHOUT ANY WARRANTY. See LICENSE.
-"""blocks/decisions_tasks_questions/decide.py: one call per block, all questions, numbers back.
+"""plugins/decisions_tasks_questions/decide.py: one call per block, all questions, numbers back.
 
 Covered: the `State` window, the request builder (token estimate,
 truncation, hard limit), the fake backend (deterministic, no network),

@@ -1,0 +1,6 @@
+# CoThinker — plugin manifest (ADR 0035, ADR 0038; glossary: docs/glossary.md is generated from this)
+[plugin]
+name = "meeting-chat"
+title = "Meeting chat"
+description = "Lets participants type a task for the agent in a chat thread and brings the agent's answer back into the same thread."
+audience = "user"

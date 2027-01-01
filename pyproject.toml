@@ -1,7 +1,7 @@
 [tool.pytest.ini_options]
 # ADR 0022 level 1: tests live with the code. Collects the central
 # tests/ tree plus every component's own tests/ directory.
-testpaths = ["tests", "blocks", "modules", "templates", "surfaces"]
+testpaths = ["tests", "plugins", "modules", "templates", "surfaces"]
 addopts = "--import-mode=importlib"
 markers = [
   "reaches(*state_ids): the level-1 test reaches these declared states (ADR 0035 rule 3; tools/state_coverage.py)",

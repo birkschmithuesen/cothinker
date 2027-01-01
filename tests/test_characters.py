@@ -1,4 +1,4 @@
-# CoThinker — tests for blocks/characters (issue #76)
+# CoThinker — tests for plugins/characters (issue #76)
 # Copyright (C) 2026 Birk Schmithuesen
 #
 # This program is free software: you can redistribute it and/or modify it

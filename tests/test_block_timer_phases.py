@@ -1,4 +1,4 @@
-# CoThinker — blocks/timer: following the one-day format's cue clock
+# CoThinker — plugins/timer: following the one-day format's cue clock
 # Copyright (C) 2026 Birk Schmithuesen
 #
 # This program is free software: you can redistribute it and/or modify it

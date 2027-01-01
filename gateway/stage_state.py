@@ -119,7 +119,7 @@ MAX_PENDING = 3
 # movement as a topic change (see `_brake()`), so it keeps a topic
 # announcement. `research` and `document` have no action today: they end
 # through `settle()` or the timeout. `entry` has no action either: level 2
-# settles it by id (blocks/decisions_tasks_questions/policy_runner.py).
+# settles it by id (plugins/decisions_tasks_questions/policy_runner.py).
 #
 # `main` is NOT here, on purpose. A `main` announcement is a call-out, and
 # the run that answers it takes 40-180 s -- longer than the timeout. By
@@ -829,7 +829,7 @@ class StageState:
     def brake_check(self) -> str:
         """Would an automatic surface change be braked right now?
 
-        Level 2 (blocks/decisions_tasks_questions/policy.py) asks BEFORE it orders a topic block,
+        Level 2 (plugins/decisions_tasks_questions/policy.py) asks BEFORE it orders a topic block,
         so it does not announce a change the brake would refuse anyway.
         The same rule, not a copy: `_brake(record=False)`.
         """
@@ -870,7 +870,7 @@ class StageState:
 
     def confirmed_topic(self, title: str, markdown: str) -> str:
         """A topic change CONFIRMED by the lane hysteresis
-        (blocks/topics/hysteresis.py: p >= threshold AND a minimum topic
+        (plugins/topics/hysteresis.py: p >= threshold AND a minimum topic
         age) -- always pushed, the N5 brakes are not asked again.
 
         Not reachable through `apply()` on purpose: an agent proposal is

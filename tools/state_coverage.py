@@ -17,7 +17,7 @@ import tomllib
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-TEST_ROOTS = ("tests", "blocks", "modules", "templates", "surfaces")
+TEST_ROOTS = ("tests", "plugins", "modules", "templates", "surfaces")
 
 
 def _manifest(path: Path) -> dict:

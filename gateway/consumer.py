@@ -837,7 +837,7 @@ def session_paths(folder: Path, day: str, title: str | None,
                 "correction": folder / f"transkript-korrigiert-{day}.md",
                 "correction_trace": folder / SESSION_FILES["correction_trace"],
                 "speakers": folder / SESSION_FILES["speakers"],
-                # The level-1 decider's answer vectors (blocks/decisions_tasks_questions/decider.py),
+                # The level-1 decider's answer vectors (plugins/decisions_tasks_questions/decider.py),
                 # only written with COTHINKER_DECIDER set. Flat, it lies in
                 # the project folder like timing.jsonl; dated, because the
                 # project folder outlives the day.
@@ -2214,7 +2214,7 @@ def default_lane_command(*, python_exe: str, worker_py: Path, model: str,
     `lane_coach_worker_command` config key overrides it.
 
     Always carries `--no-history`: a lane's prompt
-    (`blocks/mirroring_coach/context.py`'s `build_prompt()`) already carries the
+    (`plugins/mirroring_coach/context.py`'s `build_prompt()`) already carries the
     full bounded window + Stand summary every turn, so letting
     `gateway/worker.py` ALSO replay the ever-growing per-session
     SessionDB conversation on top of it would defeat the whole point of
@@ -2382,7 +2382,7 @@ class StageWriter:
         # on: gives an order id's marker and hears when it arrived. None
         # keeps every proposal exactly as it was before level 2.
         self.policy = None
-        # The knowledge-link block (blocks/knowledge_link), which owns the
+        # The knowledge-link block (plugins/knowledge_link), which owns the
         # wiki layer: a new topic block gets the related notes as
         # wikilinks. Until `main()` hands over the session host's own
         # instance this one has no vault and writes the block exactly as
@@ -3633,7 +3633,7 @@ def main() -> int:
         # The snapshot, not just `intent`: render() needs the whole board
         # to notice what has left it since the last call. `intent` itself
         # is added back in when missing: a settle's own intent expires at
-        # once (IntentWriter.settle, blocks/decisions_tasks_questions), so
+        # once (IntentWriter.settle, plugins/decisions_tasks_questions), so
         # by the time `current()` runs it may already be gone from the
         # board -- the row that applies it must still see it this once.
         #
@@ -3847,7 +3847,7 @@ def main() -> int:
 
         Every caller states the facts it knows; the precedence
         (working > backlog > listening) lives in the status-line block's
-        pick() (blocks/status_line/line.py) so two call sites can never
+        pick() (plugins/status_line/line.py) so two call sites can never
         disagree about who wins. This function only reports the facts as a
         `tick` to the block host; the block turns them into the winning
         state and -- only when it changes -- a view intent that
@@ -4403,7 +4403,7 @@ def main() -> int:
                         # itself throttles how often it re-emits the view
                         # intent (<=4/s per turn), and ignores a partial
                         # with no turn_id (a status ping, not a transcript
-                        # update) -- see blocks/live_transcript/transcript.py.
+                        # update) -- see plugins/live_transcript/transcript.py.
                         session_blocks.dispatch("partial", {
                             "turn_id": ev.turn_id,
                             "speaker": final_speaker(ev),

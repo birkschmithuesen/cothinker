@@ -370,7 +370,7 @@ class _BulletProbe:
     """A fake capture-bullets block (issue #65): one "utterance" turns into
     one "bullet" `block_output` event -- the block's own real shape is one
     event per CLOSED answer, carrying the whole answer's `bullets`/`terms`
-    arrays (`blocks/capture_bullets/__init__.py`), not one event per note --
+    arrays (`plugins/capture_bullets/__init__.py`), not one event per note --
     so the test can check it reaches the phone through
     `Table.handle_block_output` without a real model call."""
     id = "capture-bullets"

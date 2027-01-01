@@ -1,4 +1,4 @@
-# CoThinker — tests for blocks/status_line/ group mode (issue #67)
+# CoThinker — tests for plugins/status_line/ group mode (issue #67)
 # Copyright (C) 2026 Birk Schmithuesen
 #
 # This program is free software: you can redistribute it and/or modify it
@@ -6,7 +6,7 @@
 # It is provided WITHOUT ANY WARRANTY. See LICENSE.
 """python3 -m pytest -q tests/test_status_line_long.py
 
-The long format's group status: `mode = "group"` makes blocks/status_line a
+The long format's group status: `mode = "group"` makes plugins/status_line a
 second user of the same package (issue #67). `tests/golden/status_line/
 active.input.json` and `.expected.json` characterize interview-theater's
 `cothinker_status.leite_ab()` on synthetic input (recorded by a throwaway,

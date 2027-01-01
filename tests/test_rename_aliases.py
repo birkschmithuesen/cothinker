@@ -112,3 +112,8 @@ def test_repository_instances_use_the_plugins_table():
     root = Path(__file__).resolve().parents[1]
     for path in sorted((root / "instances").glob("*/instance.toml")):
         assert "blocks" not in tomllib.loads(path.read_text(encoding="utf-8")), path
+
+
+def test_no_block_toml_left_in_plugins():
+    root = Path(__file__).resolve().parents[1]
+    assert not list(root.glob("plugins/*/block.toml"))

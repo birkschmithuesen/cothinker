@@ -6,7 +6,7 @@
 # It is provided WITHOUT ANY WARRANTY. See LICENSE.
 #
 # Claims every `piece:*` artefact intent (piece-model's view of the piece,
-# blocks/piece_model/views.py) and renders it with workbench.js/.css. Loaded
+# plugins/piece_model/views.py) and renders it with workbench.js/.css. Loaded
 # by surfaces/inscribe_production/extensions.py; see that module for the
 # manifest schema.
 id = "workbench"

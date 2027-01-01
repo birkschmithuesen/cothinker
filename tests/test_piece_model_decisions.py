@@ -1,4 +1,4 @@
-# CoThinker — tests for blocks/piece_model decisions, questions and pending
+# CoThinker — tests for plugins/piece_model decisions, questions and pending
 # outcomes (issue #71)
 # Copyright (C) 2026 Birk Schmithuesen
 #

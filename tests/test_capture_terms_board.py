@@ -1,4 +1,4 @@
-# CoThinker — blocks/capture_terms: board mode (long-format term board)
+# CoThinker — plugins/capture_terms: board mode (long-format term board)
 # Copyright (C) 2026 Birk Schmithuesen
 #
 # This program is free software: you can redistribute it and/or modify it
@@ -15,7 +15,7 @@ from shared.blocks import BlockContext
 from shared.modules import CoreEvent, StateStore
 
 GOLDEN = Path(__file__).parent / "golden" / "capture_terms"
-PROMPT = (Path(__file__).parent.parent / "blocks" / "capture_terms" / "prompts"
+PROMPT = (Path(__file__).parent.parent / "plugins" / "capture_terms" / "prompts"
           / "board.en.md")
 
 

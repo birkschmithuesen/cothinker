@@ -6,9 +6,9 @@
 # It is provided WITHOUT ANY WARRANTY. See LICENSE.
 """The fixed question set of docs/entwurf-meeting-modi.md, "Ebene 1".
 
-Covered: blocks/decisions_tasks_questions/questions.py only -- no LLM backend, no network. The
+Covered: plugins/decisions_tasks_questions/questions.py only -- no LLM backend, no network. The
 decision interface that asks these questions of Jev/laya/fake is a later
-card's file (blocks/decisions_tasks_questions/decide.py); this module is nothing but the data.
+card's file (plugins/decisions_tasks_questions/decide.py); this module is nothing but the data.
 
     python3 -m pytest -q tests/test_questions.py
 """

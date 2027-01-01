@@ -201,7 +201,7 @@ class AgendaSnapshot(BaseModel):
 
 
 class QueueSeat(BaseModel):
-    """One seat in the speaker queue (`blocks/speaker_queue/__init__.py`)."""
+    """One seat in the speaker queue (`plugins/speaker_queue/__init__.py`)."""
 
     pid: str = Field(description="The seat's participant id.", examples=["P1"])
     name: str = Field(description="Display name for the seat.", examples=["Mira"])
@@ -209,7 +209,7 @@ class QueueSeat(BaseModel):
 
 class QueueSnapshot(BaseModel):
     """`content()["queue"]`: the speaker-queue block's `queue:room` view-intent
-    payload, filled by `blocks/speaker_queue/__init__.py::_emit_view()`."""
+    payload, filled by `plugins/speaker_queue/__init__.py::_emit_view()`."""
 
     mode: Literal["tap"] = Field(
         default="tap", description="How seats join the queue; only `tap` exists today.", examples=["tap"],
@@ -288,7 +288,7 @@ class VoiceRecentEntry(BaseModel):
 
 class VoiceSnapshot(BaseModel):
     """`content()["voice"]`: who is talking right now, attributed from the
-    audio track / STT speaker label (`blocks/voice_attribution/`) -- NOT
+    audio track / STT speaker label (`plugins/voice_attribution/`) -- NOT
     who holds the floor by tapping to join the speaker queue (`queue`).
     `None` fields mean nobody is currently attributed as speaking."""
 
@@ -298,7 +298,7 @@ class VoiceSnapshot(BaseModel):
 
 
 class ShareRow(BaseModel):
-    """One row of `blocks/speaking_share/talk_share.py`'s `talk_share` event."""
+    """One row of `plugins/speaking_share/talk_share.py`'s `talk_share` event."""
 
     person: str = Field(description="Placeholder person id.", examples=["P1"])
     role_id: str | None = Field(default=None, description="The person's bound role, if known.", examples=[None])
@@ -309,14 +309,14 @@ class ShareRow(BaseModel):
 
 class ShareSnapshot(BaseModel):
     """`content()["share"]`: the speaking-share block's `share:room` view-intent
-    payload, filled by `blocks/speaking_share/__init__.py::_on_tick()`."""
+    payload, filled by `plugins/speaking_share/__init__.py::_on_tick()`."""
 
     shares: list[ShareRow] = Field(default_factory=list, description="Per-person talk-share rows; empty while nobody has spoken yet.")
     total_words: int = Field(description="Total words counted so far across everyone.", examples=[400])
 
 
 class SessionGraphNode(BaseModel):
-    """One node of `blocks/graph/session_graph.py::build_session_graph()`."""
+    """One node of `plugins/graph/session_graph.py::build_session_graph()`."""
 
     id: str = Field(description="Node identity.", examples=["file:protokoll.md"])
     label: str = Field(description="Label shown for the node.", examples=["Quarterly planning"])
@@ -331,7 +331,7 @@ class SessionGraphNode(BaseModel):
 
 
 class SessionGraphEdge(BaseModel):
-    """One edge of `blocks/graph/session_graph.py::build_session_graph()`."""
+    """One edge of `plugins/graph/session_graph.py::build_session_graph()`."""
 
     id: str = Field(description="Edge identity.", examples=["e:1"])
     source: str = Field(description="Id of the edge's source node.", examples=["file:protokoll.md"])
@@ -342,7 +342,7 @@ class SessionGraphEdge(BaseModel):
 
 class SessionGraph(BaseModel):
     """`content()["session_graph"]`: the `graph` block's `graph:session` view-intent
-    payload, filled by `blocks/graph/__init__.py::GraphBlock._build()`."""
+    payload, filled by `plugins/graph/__init__.py::GraphBlock._build()`."""
 
     seed: str = Field(description="Id of the session node the graph is seeded from.", examples=["file:protokoll.md"])
     nodes: list[SessionGraphNode] = Field(default_factory=list)
@@ -404,7 +404,7 @@ class ChatMessage(BaseModel):
 
 class ChatSnapshot(BaseModel):
     """`content()["chat"]`: the meeting-chat block's `chat:room` view-intent
-    payload (`blocks/meeting_chat/`, issue #208)."""
+    payload (`plugins/meeting_chat/`, issue #208)."""
 
     messages: list[ChatMessage] = Field(
         default_factory=list,
@@ -413,7 +413,7 @@ class ChatSnapshot(BaseModel):
 
 
 class ScreenEntry(BaseModel):
-    """What one screen plays (`blocks/screens/`, issue #314): the newest
+    """What one screen plays (`plugins/screens/`, issue #314): the newest
     revision of the agent's HTML for `/screens/<name>/`."""
 
     name: str = Field(description="The screen's name, as in `/screens/<name>/`.", examples=["wall-left"])
@@ -606,7 +606,7 @@ class ArtefactIntent(BaseModel):
 
 class QueueIntent(BaseModel):
     """`queue:room`: the speaker-queue block's view intent (kind `queue`,
-    `blocks/speaker_queue/__init__.py::_emit_view()`); the same shape as
+    `plugins/speaker_queue/__init__.py::_emit_view()`); the same shape as
     `StageStateSnapshot.queue`."""
 
     kind: Literal["queue"] = "queue"
@@ -619,7 +619,7 @@ class QueueIntent(BaseModel):
 
 class VoiceIntent(BaseModel):
     """`voice:room`: the voice-attribution block's view intent (kind
-    `voice`, `blocks/voice_attribution/__init__.py`); the same shape as
+    `voice`, `plugins/voice_attribution/__init__.py`); the same shape as
     `StageStateSnapshot.voice`."""
 
     kind: Literal["voice"] = "voice"
@@ -631,7 +631,7 @@ class VoiceIntent(BaseModel):
 
 class ShareIntent(BaseModel):
     """`share:room`: the speaking-share block's view intent (kind `share`,
-    `blocks/speaking_share/__init__.py::_on_tick()`); the same shape as
+    `plugins/speaking_share/__init__.py::_on_tick()`); the same shape as
     `StageStateSnapshot.share`."""
 
     kind: Literal["share"] = "share"
@@ -642,7 +642,7 @@ class ShareIntent(BaseModel):
 
 class GraphIntent(SessionGraph):
     """`graph:session`: the graph block's view intent (kind `graph`,
-    `blocks/graph/__init__.py::GraphBlock._build()`); the same shape as
+    `plugins/graph/__init__.py::GraphBlock._build()`); the same shape as
     `StageStateSnapshot.session_graph`, plus the envelope's `kind`/`id`."""
 
     kind: Literal["graph"] = "graph"
@@ -650,7 +650,7 @@ class GraphIntent(SessionGraph):
 
 
 class KnowledgeHit(BaseModel):
-    """One matching note for the current topic (`blocks/knowledge_link`,
+    """One matching note for the current topic (`plugins/knowledge_link`,
     issue #148, closing design partner's issue #144): no model, no
     network -- notes whose name or tags occur in the topic title, plus
     their link neighbours."""
@@ -672,7 +672,7 @@ class KnowledgeHit(BaseModel):
 class KnowledgeSnapshot(BaseModel):
     """`content()["knowledge"]`: the knowledge-link block's
     `knowledge:<topic_id>` view-intent payload, filled by
-    `blocks/knowledge_link/__init__.py::_emit_knowledge()`."""
+    `plugins/knowledge_link/__init__.py::_emit_knowledge()`."""
 
     topic_id: str = Field(description="Identity of the topic these hits belong to.", examples=["t1"])
     query: str = Field(description="The topic title the hits were matched against.", examples=["Budget and heating plan"])

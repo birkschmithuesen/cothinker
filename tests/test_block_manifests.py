@@ -14,7 +14,7 @@ def test_every_block_folder_has_a_valid_manifest():
 
 
 def _write(tmp_path, body):
-    d = tmp_path / "blocks" / "my_block"
+    d = tmp_path / "plugins" / "my_block"
     d.mkdir(parents=True)
     (d / "__init__.py").write_text("", encoding="utf-8")
     (d / "plugin.toml").write_text(body, encoding="utf-8")
@@ -72,6 +72,6 @@ def test_invalid_toml_is_rejected(tmp_path):
 
 
 def test_missing_manifest_is_reported(tmp_path):
-    (tmp_path / "blocks" / "bare").mkdir(parents=True)
-    (tmp_path / "blocks" / "bare" / "__init__.py").write_text("", encoding="utf-8")
-    assert manifest_errors(tmp_path) == ["blocks/bare: no plugin.toml"]
+    (tmp_path / "plugins" / "bare").mkdir(parents=True)
+    (tmp_path / "plugins" / "bare" / "__init__.py").write_text("", encoding="utf-8")
+    assert manifest_errors(tmp_path) == ["plugins/bare: no plugin.toml"]

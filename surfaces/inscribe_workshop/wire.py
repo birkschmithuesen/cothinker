@@ -154,7 +154,7 @@ def _number(value) -> float | None:
 
 
 def _discussion_eval_rule(intent: ViewIntent, wire: "TableWire") -> dict | None:
-    """condense's discussion rows (`blocks/condense/discussion.py:row_to_payload`) as the
+    """condense's discussion rows (`plugins/condense/discussion.py:row_to_payload`) as the
     phone's `discussion_eval`: the W-answers under the W-questions (cue 5)."""
     points = intent.payload.get("points") if isinstance(intent.payload, Mapping) else None
     if intent.id != "condense:discussion" or not isinstance(points, list):
@@ -273,7 +273,7 @@ ROOM_BROADCAST_TYPES: dict[str, str] = {
 
 def _bullet_rule(payload: Mapping) -> dict | None:
     """One closed interview answer's shown notes (issue #65), batched by
-    `blocks/capture_bullets/__init__.py` into one `block_output` per
+    `plugins/capture_bullets/__init__.py` into one `block_output` per
     answer -- the same `{bullets, terms}` array shape the phone's own
     `"bullets_live"` handler (`table-state.js`) already reads for the
     meeting-mode block, so no client change was needed, only this rule's

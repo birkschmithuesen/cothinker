@@ -11,7 +11,7 @@ against the golden files under `tests/golden/export/`.
 `script.render` and `needs`/`transcripts` are pure functions of a piece
 dict / needs dict / interview dict (no cross-block live read exists yet
 for a second-user block to pull the piece's title, cast or frame -- see
-`blocks/export/__init__.py`'s module docstring); the golden-matching
+`plugins/export/__init__.py`'s module docstring); the golden-matching
 tests call them directly with invented input, the way
 `tests/test_write_text_long.py` calls `script.final_text` directly. The
 block-level tests (artefact emission, PDF disabled) use a harness that

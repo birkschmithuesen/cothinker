@@ -1,4 +1,4 @@
-# CoThinker — tests for blocks/piece_model cards, texts and follow-up (issue #72)
+# CoThinker — tests for plugins/piece_model cards, texts and follow-up (issue #72)
 # Copyright (C) 2026 Birk Schmithuesen
 #
 # This program is free software: you can redistribute it and/or modify it
@@ -16,7 +16,7 @@ from blocks.piece_model.texts import save_scene_text
 from blocks.piece_model.tools_structure import revise_scene
 from shared.modules import StateStore
 
-GOLDEN_DIR = Path(__file__).resolve().parents[1] / "blocks" / "piece_model" / "golden"
+GOLDEN_DIR = Path(__file__).resolve().parents[1] / "plugins" / "piece_model" / "golden"
 
 
 class FakeLlm:
