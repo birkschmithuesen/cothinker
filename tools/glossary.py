@@ -322,10 +322,13 @@ def lint(root: Path, mode: str = LINT_MODE, require_vale: bool = False) -> int:
     count = 0
     vale = shutil.which("vale")
     if vale:
-        out = subprocess.run(
+        proc = subprocess.run(
             [vale, "--no-exit", "--output=line", "--config", ".vale.ini",
-             *_prose_targets(root)], cwd=root, capture_output=True, text=True).stdout
-        lines = [ln for ln in out.splitlines() if ln.strip()]
+             *_prose_targets(root)], cwd=root, capture_output=True, text=True)
+        if proc.returncode != 0:  # with --no-exit this is a real Vale error
+            print(proc.stderr, file=sys.stderr)
+            return 2
+        lines = [ln for ln in proc.stdout.splitlines() if ln.strip()]
         print("\n".join(lines))
         count += len(lines)
     else:

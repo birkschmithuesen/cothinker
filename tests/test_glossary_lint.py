@@ -81,6 +81,18 @@ def test_require_vale_fails_without_vale(tmp_path, monkeypatch):
     assert g.lint(root, mode="fail", require_vale=True) == 2
 
 
+def test_vale_error_is_surfaced_not_counted_as_clean(tmp_path, monkeypatch, capsys):
+    root = _tmp_root(tmp_path, "Open the operator console")
+    monkeypatch.setattr(g.shutil, "which", lambda name: "/usr/bin/vale")
+    monkeypatch.setattr(g, "_prose_targets", lambda r: ["docs"])
+    monkeypatch.setattr(
+        g.subprocess, "run",
+        lambda *a, **k: g.subprocess.CompletedProcess(
+            a, 2, stdout="", stderr="E201: 'IgnoredScopes' is a core option"))
+    assert g.lint(root, mode="fail") == 2
+    assert "E201: 'IgnoredScopes' is a core option" in capsys.readouterr().err
+
+
 def test_repository_is_clean_in_fail_mode(monkeypatch, capsys):
     monkeypatch.setattr(g.shutil, "which", lambda name: None)
     assert g.lint(ROOT) == 0
