@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# CoThinker — check that every source module maps to exactly one target
+# CoThinker — plugin inventory check: every source module maps to exactly one target
 # Copyright (C) 2026 Birk Schmithuesen
 #
 # This program is free software: you can redistribute it and/or modify it
@@ -13,7 +13,7 @@ The inventory holds one fenced block per repository:
     <path>  <target-id>
     ```
 
-and one fenced ```targets block that defines every target id (a block, an
+and one fenced ```targets block that defines every target id (a plugin, an
 STT module part, a surface, core runtime, or `retire`).
 
 For each repository this script lists the Python source files of the
@@ -31,12 +31,12 @@ offending paths, exit 1.
 Usage (from the repo root):
 
     python3 docs/architecture/inventory_check.py
-    python3 docs/architecture/inventory_check.py --table   # block table with line counts
-    python3 docs/architecture/inventory_check.py --plugins # block -> plugin slot table
+    python3 docs/architecture/inventory_check.py --table   # plugin table with line counts
+    python3 docs/architecture/inventory_check.py --plugins # plugin slot table
 
-`--plugins` checks the fenced ```plugins block (one row per block folder:
+`--plugins` checks the fenced ```plugins block (one row per plugin folder:
 `folder | consumed event kinds | outputs | ai | side effects | slot`) against
-the code: one row per folder under `plugins/`; the consumed kinds equal the
+the code: one row per plugin folder under `plugins/`; the consumed kinds equal the
 `ev.kind` literals in the folder; the `ai` flag equals whether the folder
 uses a model (`ctx.llm`, `ctx.agent`, ...). It prints
 `plugins: <rows> rows, <folders> folders, <m> mismatches`, then `OK`/`FAIL`.
@@ -217,7 +217,7 @@ def main() -> int:
     ap.add_argument("--table", action="store_true",
                     help="print per-target file lists with line counts instead of checking")
     ap.add_argument("--plugins", action="store_true",
-                    help="check the block -> plugin slot table against the code")
+                    help="check the plugin slot table against the code")
     a = ap.parse_args()
 
     root = Path(git(HERE, "rev-parse", "--show-toplevel").strip())

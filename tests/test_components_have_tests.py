@@ -98,12 +98,12 @@ def test_every_component_has_a_non_empty_tests_dir():
 
 
 def test_scanner_flags_a_component_whose_tests_dir_is_removed(tmp_path):
-    """Mutation check: builds a fake block with a real tests/ directory,
+    """Mutation check: builds a fake plugin with a real tests/ directory,
     confirms the scanner is happy, then removes that directory and
     confirms the scanner reports it -- proving the check above would
     actually fail, not just that it passes today."""
-    block_dir = tmp_path / "plugins" / "demo"
-    tests_dir = block_dir / "tests"
+    plugin_dir = tmp_path / "plugins" / "demo"
+    tests_dir = plugin_dir / "tests"
     tests_dir.mkdir(parents=True)
     (tests_dir / "test_demo.py").write_text("", encoding="utf-8")
 

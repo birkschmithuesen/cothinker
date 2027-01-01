@@ -3,6 +3,10 @@
 # tests/ tree plus every component's own tests/ directory.
 testpaths = ["tests", "plugins", "modules", "templates", "surfaces"]
 addopts = "--import-mode=importlib"
+filterwarnings = [
+  # ADR 0038: repository code must not use the pre-rename names; the aliases stay for instance repositories.
+  "error::shared.blocks.CoThinkerRenameWarning",
+]
 markers = [
   "reaches(*state_ids): the level-1 test reaches these declared states (ADR 0035 rule 3; tools/state_coverage.py)",
 ]
