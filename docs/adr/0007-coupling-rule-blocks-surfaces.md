@@ -1,6 +1,6 @@
 # ADR 0007: Coupling rule between blocks and surfaces
 
-- **Status:** accepted
+- **Status:** accepted, amended by ADR 0038
 - **Date:** 2026-11-20
 
 ## Context

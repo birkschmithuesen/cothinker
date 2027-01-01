@@ -1,6 +1,6 @@
 # ADR 0008: Building blocks with a small fixed API
 
-- **Status:** accepted
+- **Status:** accepted, amended by ADR 0038
 - **Date:** 2026-11-20
 
 ## Context

@@ -1,6 +1,6 @@
 # ADR 0018: Product names, interaction and migration rules
 
-- **Status:** accepted
+- **Status:** accepted, amended by ADR 0038
 - **Date:** 2026-11-20
 
 ## Context

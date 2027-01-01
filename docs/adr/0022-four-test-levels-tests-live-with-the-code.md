@@ -1,6 +1,6 @@
 # ADR 0022: Four test levels, and tests live with the code they test
 
-- **Status:** accepted, amended by ADR 0025
+- **Status:** accepted, amended by ADR 0025, ADR 0038
 - **Date:** 2026-11-24
 
 ## Context
