@@ -488,6 +488,7 @@ shared/agent.py                                                                 
 shared/block_registry.py                                                          core:session
 shared/blocks.py                                                                  core:session
 shared/instance.py                                                                core:instance
+shared/kernel.py                                                                  core:session
 shared/lane_port.py                                                               core:agent
 shared/language_guard.py                                                          core:llm   
 shared/llm.py                                                                     core:llm   

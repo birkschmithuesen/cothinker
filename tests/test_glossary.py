@@ -18,8 +18,8 @@ SAMPLE = """# Glossary
 ## Terms for developers
 | Term | Definition | Deprecated synonyms | Code | Proposed canonical |
 |---|---|---|---|---|
-| block host | Routes events to blocks. | event bus | `shared/blocks.py::BlockHost` | kernel |
-| ghost | Not real. | — | `shared/blocks.py::NoSuchThing` | — |
+| block host | Routes events to blocks. | event bus | `shared/kernel.py::Kernel` | kernel |
+| ghost | Not real. | — | `shared/kernel.py::NoSuchThing` | — |
 """
 
 
@@ -33,7 +33,7 @@ def test_parse_reads_both_sections():
 
 def test_code_refs_must_resolve_file_and_symbol():
     errors = g.code_ref_errors(g.parse(SAMPLE), ROOT)
-    assert errors == ["ghost: shared/blocks.py has no symbol NoSuchThing"]
+    assert errors == ["ghost: shared/kernel.py has no symbol NoSuchThing"]
 
 
 def test_generated_section_is_idempotent():

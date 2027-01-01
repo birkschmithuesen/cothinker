@@ -20,7 +20,7 @@ reference.
 | stage | The meeting web view that shows what the room should read now. | Bühne, buehne | `stage/stage.py::stage_parts` | Stage |
 | operator console | The web page where the operator runs and watches a session. | operator view, operator desk | `surfaces/operator_console/index.html` | Operator console |
 | template | A named recipe that lists the blocks and settings of a kind of meeting. | method | `shared/templates.py::Template` | Template |
-| block | A working unit that a template lists, for example the one that condenses a topic. | — | `shared/blocks.py::Block` | Block |
+| block | A working unit that a template lists, for example the one that condenses a topic. | — | `shared/kernel.py::Plugin` | Block |
 | module | A packaging unit that adds tools and phases to an instance. | — | `shared/modules.py::Module` | Module |
 | contract | The agreed interface between a surface and the core, for external designers; say "surface contract". | — | `surfaces/contract/models.py` | Contract |
 | control panel | The operator console panel for starting, stopping and switching a project. | — | `surfaces/operator_console/texts.js` | Control, Project, Title |
@@ -47,10 +47,10 @@ reference.
 ## Terms for developers
 | Term | Definition | Deprecated synonyms | Code | Proposed canonical |
 |---|---|---|---|---|
-| block (working unit) | A working unit with a manifest, in `blocks/`. | — | `shared/blocks.py::Block` | plugin |
+| block (working unit) | A working unit with a manifest, in `blocks/`. | — | `shared/kernel.py::Plugin` | plugin |
 | block (segment) | A piece of transcript that the segmenter cuts speech into. | — | `gateway/segmenter.py::Block` | segment |
-| block host | Routes events to blocks. | event bus | `shared/blocks.py::BlockHost` | kernel |
-| event bus | Routing of events on the meeting path (outside `stt/`). | — | `shared/blocks.py::BlockHost` | kernel |
+| block host | Routes events to blocks. | event bus | `shared/kernel.py::Kernel` | kernel |
+| event bus | Routing of events on the meeting path (outside `stt/`). | — | `shared/kernel.py::Kernel` | kernel |
 | consumer | The process that runs a session. | — | `gateway/consumer.py` | session host |
 | session host | The process that runs a session; unchanged name. | — | `shared/session_runtime.py` | — |
 | module | A packaging unit (ADR 0001); unchanged name. | — | `shared/modules.py::Module` | — |
@@ -61,7 +61,7 @@ reference.
 | operator view | The page the operator uses to run a session. | operator desk | `surfaces/operator_console/views.js` | operator console |
 | contract | An agreed interface; bare "contract" is ambiguous. | — | `surfaces/contract/models.py` | surface contract, plugin contract |
 | lane | A stream of agent turns, such as coach or call. | — | `shared/lane_port.py::LanePort` | — |
-| hook | Wiring of one output to one input in the kernel; the word also means git hooks and callbacks. | — | `shared/blocks.py` | connection |
+| hook | Wiring of one output to one input in the kernel; the word also means git hooks and callbacks. | — | `shared/kernel.py` | connection |
 | glossary (correction) | The correction stage's list of names. | — | `gateway/correction.py::build_glossary` | name list |
 | plugin (parity) | A directory the parity runner finds original targets in. | — | `tools/parity/targets_dir.py::targets_dir` | target directory |
 | meeting glossary | A future plugin that collects meeting terms; today's code is the capture-terms table. | terms, capture terms, merge terms | `blocks/capture_terms/table.py` | glossary, glossary entry |
