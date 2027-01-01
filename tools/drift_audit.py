@@ -116,7 +116,7 @@ class Index:
                     data = tomllib.loads(self.read(t))
                 except tomllib.TOMLDecodeError:
                     continue
-                for b in data.get("blocks", []):
+                for b in data.get("plugins", []) + data.get("blocks", []):
                     if "id" in b:
                         ids.add(b["id"])
                         ids.add(b.get("block", b["id"]))

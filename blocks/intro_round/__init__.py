@@ -47,7 +47,7 @@ Emits `block_output {"intro": {"done", "order"}}` once the round ends
 currently holds the floor (E.5.8's own future STT mic-holder stage reads
 this).
 
-Config (`[[blocks]] id = "intro-round"`): `persons` (the fixed seat order,
+Config (`[[plugins]] id = "intro-round"`): `persons` (the fixed seat order,
 e.g. `["P1", "P2", "P3"]`), `per_person_s`, `blink_s`, `roles` (the role
 roster, each entry carrying its own `seat_order`) and `icons` (object
 string -> icon id).

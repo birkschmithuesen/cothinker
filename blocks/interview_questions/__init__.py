@@ -56,7 +56,7 @@ post-success notification (`block_output {"tool_call": ...}`, from
 in the same dispatch pass, which then returns the `block_output
 {"offer_choices": ...}` event for `choice_list` to pick up.
 
-Config (`[[blocks]] id = "interview-questions"`): `mode`
+Config (`[[plugins]] id = "interview-questions"`): `mode`
 (`"own-question" | "long"`, default `"own-question"`); own-question mode:
 `cue`, `model`, `min_interval_s`, `deadline_s`; long mode: `model`,
 `own_minimum` (default 5, the archive's `[fragen] eigene_min`).

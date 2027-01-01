@@ -10,6 +10,7 @@ import pytest
 
 from shared.blocks import CoThinkerRenameWarning
 from shared.manifest import ManifestError, load_manifest
+from shared.templates import TemplateError, load_template
 
 
 def test_a_folder_with_only_block_toml_loads_with_a_warning_and_both_files_raise(tmp_path):
@@ -27,3 +28,31 @@ def test_a_folder_with_only_block_toml_loads_with_a_warning_and_both_files_raise
         encoding="utf-8")
     with pytest.raises(ManifestError, match="both"):
         load_manifest(folder)
+
+
+_TEMPLATE = '''[template]
+name = "t"
+api_version = 1
+rules = ["grounding", "add-dont-restructure"]
+
+[[blocks]]
+id = "timer"
+
+[[phases]]
+id = "p"
+blocks = ["timer"]
+'''
+
+
+def test_a_template_with_blocks_key_loads_and_warns(tmp_path):
+    p = tmp_path / "template.toml"
+    p.write_text(_TEMPLATE, encoding="utf-8")
+    with pytest.warns(CoThinkerRenameWarning):
+        assert [r.id for r in load_template(p).blocks] == ["timer"]
+
+
+def test_a_template_with_both_keys_raises(tmp_path):
+    p = tmp_path / "template.toml"
+    p.write_text(_TEMPLATE + '\n[[plugins]]\nid = "timer"\n', encoding="utf-8")
+    with pytest.raises(TemplateError, match="both"):
+        load_template(p)

@@ -10,7 +10,7 @@
 `blocks/poster` and its route are tested on their own
 (`blocks/poster/tests/test_poster.py`), which constructs the block directly.
 `shared.session_runtime.SessionRuntime` only loads a block that is both
-listed under `[[blocks]]` and named in the current phase's `blocks` in
+listed under `[[plugins]]` and named in the current phase's `blocks` in
 `templates/inscribe/template.toml`, so a real session built the production
 way (`surfaces.inscribe_workshop.room.Room`) would never load an unregistered
 block -- `GET /table/{nn}/poster` would 404 forever. This test drives the

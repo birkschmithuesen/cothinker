@@ -27,7 +27,7 @@ def _write(tmp_path, body: str) -> Path:
 
 def test_template_without_formats_table_loads_unchanged(tmp_path):
     body = TEMPLATE_HEADER + (
-        '[[blocks]]\nid = "a"\n'
+        '[[plugins]]\nid = "a"\n'
         '[[phases]]\nid = "p"\nblocks = ["a"]\n'
     )
     t = st.load_template(_write(tmp_path, body))
@@ -41,7 +41,7 @@ def test_formatted_template_without_format_argument_raises(tmp_path):
     body = TEMPLATE_HEADER + (
         '[formats.short]\nsurfaces = ["wall"]\n'
         '[formats.long]\nsurfaces = ["wall", "doc"]\n'
-        '[[blocks]]\nid = "a"\n'
+        '[[plugins]]\nid = "a"\n'
         '[[phases]]\nid = "p"\nformat = "short"\nblocks = ["a"]\n'
         '[[phases]]\nid = "q"\nformat = "long"\nblocks = ["a"]\n'
     )
@@ -54,7 +54,7 @@ def test_unknown_format_argument_raises_naming_it(tmp_path):
     body = TEMPLATE_HEADER + (
         '[formats.short]\nsurfaces = ["wall"]\n'
         '[formats.long]\nsurfaces = ["wall", "doc"]\n'
-        '[[blocks]]\nid = "a"\n'
+        '[[plugins]]\nid = "a"\n'
         '[[phases]]\nid = "p"\nformat = "short"\nblocks = ["a"]\n'
         '[[phases]]\nid = "q"\nformat = "long"\nblocks = ["a"]\n'
     )
@@ -69,7 +69,7 @@ def test_phases_are_filtered_by_format(tmp_path):
     body = TEMPLATE_HEADER + (
         '[formats.short]\nsurfaces = ["wall"]\n'
         '[formats.long]\nsurfaces = ["wall", "doc"]\n'
-        '[[blocks]]\nid = "a"\n'
+        '[[plugins]]\nid = "a"\n'
         '[[phases]]\nid = "p"\nformat = "short"\nblocks = ["a"]\n'
         '[[phases]]\nid = "q"\nformat = "long"\nblocks = ["a"]\n'
     )
@@ -84,7 +84,7 @@ def test_phase_without_format_in_formatted_template_raises(tmp_path):
     body = TEMPLATE_HEADER + (
         '[formats.short]\nsurfaces = ["wall"]\n'
         '[formats.long]\nsurfaces = ["wall"]\n'
-        '[[blocks]]\nid = "a"\n'
+        '[[plugins]]\nid = "a"\n'
         '[[phases]]\nid = "p"\nblocks = ["a"]\n'
     )
     path = _write(tmp_path, body)
@@ -96,8 +96,8 @@ def test_block_without_format_is_shared_across_formats_and_format_key_not_leaked
     body = TEMPLATE_HEADER + (
         '[formats.short]\nsurfaces = ["wall"]\n'
         '[formats.long]\nsurfaces = ["wall"]\n'
-        '[[blocks]]\nid = "shared"\n'
-        '[[blocks]]\nid = "only-short"\nformat = "short"\nfoo = 1\n'
+        '[[plugins]]\nid = "shared"\n'
+        '[[plugins]]\nid = "only-short"\nformat = "short"\nfoo = 1\n'
         '[[phases]]\nid = "p"\nformat = "short"\nblocks = ["shared", "only-short"]\n'
         '[[phases]]\nid = "q"\nformat = "long"\nblocks = ["shared"]\n'
     )
@@ -117,7 +117,7 @@ def test_format_surfaces_replace_template_level_surfaces(tmp_path):
         'surfaces = ["top-surface"]\noptional_surfaces = ["top-optional"]\n'
         '[formats.short]\nsurfaces = ["wall"]\noptional_surfaces = ["side"]\n'
         '[formats.long]\nsurfaces = ["wall", "doc"]\noptional_surfaces = []\n'
-        '[[blocks]]\nid = "a"\n'
+        '[[plugins]]\nid = "a"\n'
         '[[phases]]\nid = "p"\nformat = "short"\nblocks = ["a"]\n'
         '[[phases]]\nid = "q"\nformat = "long"\nblocks = ["a"]\n'
     )
@@ -133,8 +133,8 @@ def test_duplicate_block_id_within_one_format_raises_but_across_formats_is_fine(
     dup_body = TEMPLATE_HEADER + (
         '[formats.short]\nsurfaces = ["wall"]\n'
         '[formats.long]\nsurfaces = ["wall"]\n'
-        '[[blocks]]\nid = "a"\nformat = "short"\n'
-        '[[blocks]]\nid = "a"\nformat = "short"\n'
+        '[[plugins]]\nid = "a"\nformat = "short"\n'
+        '[[plugins]]\nid = "a"\nformat = "short"\n'
         '[[phases]]\nid = "p"\nformat = "short"\nblocks = ["a"]\n'
         '[[phases]]\nid = "q"\nformat = "long"\nblocks = []\n'
     )
@@ -145,8 +145,8 @@ def test_duplicate_block_id_within_one_format_raises_but_across_formats_is_fine(
     ok_body = TEMPLATE_HEADER + (
         '[formats.short]\nsurfaces = ["wall"]\n'
         '[formats.long]\nsurfaces = ["wall"]\n'
-        '[[blocks]]\nid = "a"\nformat = "short"\n'
-        '[[blocks]]\nid = "a"\nformat = "long"\n'
+        '[[plugins]]\nid = "a"\nformat = "short"\n'
+        '[[plugins]]\nid = "a"\nformat = "long"\n'
         '[[phases]]\nid = "p"\nformat = "short"\nblocks = ["a"]\n'
         '[[phases]]\nid = "q"\nformat = "long"\nblocks = ["a"]\n'
     )
@@ -160,14 +160,14 @@ def test_duplicate_block_id_within_one_format_raises_but_across_formats_is_fine(
 
 def test_format_key_without_formats_table_raises_on_block_and_phase(tmp_path):
     block_body = TEMPLATE_HEADER + (
-        '[[blocks]]\nid = "a"\nformat = "short"\n'
+        '[[plugins]]\nid = "a"\nformat = "short"\n'
         '[[phases]]\nid = "p"\nblocks = ["a"]\n'
     )
     with pytest.raises(st.TemplateError, match=r"no \[formats\]"):
         st.load_template(_write(tmp_path, block_body))
 
     phase_body = TEMPLATE_HEADER + (
-        '[[blocks]]\nid = "a"\n'
+        '[[plugins]]\nid = "a"\n'
         '[[phases]]\nid = "p"\nformat = "short"\nblocks = ["a"]\n'
     )
     phase_path = tmp_path / "phase.toml"

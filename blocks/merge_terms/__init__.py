@@ -29,7 +29,7 @@ here: the default client reaches for an `embed` method on whatever
 injects a titler. With no usable client, the embedding stage is skipped
 (logged through `ctx.trace`) and only the free alias-key stage runs.
 
-Config (`[[blocks]] id = "merge-terms"`): `threshold` (default
+Config (`[[plugins]] id = "merge-terms"`): `threshold` (default
 `term_merge.MERGE_COS_THRESHOLD`).
 """
 from __future__ import annotations

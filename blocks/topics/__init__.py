@@ -25,7 +25,7 @@ It runs the hysteresis; on a confirmed NEW topic it emits the view intent `topic
 second `topic:<id>` intent with `provisional: false`; a titler failure
 keeps the provisional title.
 
-Config (`[[blocks]] id = "topics"`): `threshold`, `min_topic_age_s`
+Config (`[[plugins]] id = "topics"`): `threshold`, `min_topic_age_s`
 (hysteresis, defaults = the measured 2026-10-20 values) and `titles`
 (model-made titles, default off).
 """

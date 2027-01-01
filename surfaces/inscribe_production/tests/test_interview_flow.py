@@ -43,7 +43,7 @@ def _state(client):
 
 def test_template_runs_interview_round_in_recording_mode():
     template = tomllib.loads((REPO / "templates" / "inscribe" / "template.toml").read_text(encoding="utf-8"))
-    entry = [b for b in template["blocks"]
+    entry = [b for b in template["plugins"]
              if b["id"] == "interview-round" and b.get("format") == "production"]
     assert [b.get("mode") for b in entry] == ["recording"]
 

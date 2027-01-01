@@ -148,9 +148,9 @@ def _toml(v) -> str:
 def template_with(directory: Path, **config) -> Path:
     """The Reflect template with `config` added to the mirroring-coach table."""
     text = REFLECT.read_text(encoding="utf-8")
-    head = '[[blocks]]\nid = "mirroring-coach"\n'
+    head = '[[plugins]]\nid = "mirroring-coach"\n'
     start = text.index(head)
-    end = text.index("[[blocks]]", start + len(head))
+    end = text.index("[[plugins]]", start + len(head))
     lines = "".join(f"{k} = {_toml(v)}\n" for k, v in config.items())
     path = directory / "template.toml"
     path.write_text(text[:start] + head + lines + text[end:], encoding="utf-8")

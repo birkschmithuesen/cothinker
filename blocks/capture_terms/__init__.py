@@ -7,7 +7,7 @@
 """Building block `capture-terms` (issue #94, issue #88): captures terms
 from a session's speech, in one of two modes.
 
-Config (`[[blocks]] id = "capture-terms"`): `mode = "table" | "board"`.
+Config (`[[plugins]] id = "capture-terms"`): `mode = "table" | "board"`.
 
 `mode = "table"` -- the one-day format: captures words from a table's
 speech and from the discussion evaluation, keeps their history and

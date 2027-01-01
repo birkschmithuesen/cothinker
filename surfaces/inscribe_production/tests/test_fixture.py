@@ -129,7 +129,7 @@ def test_guide_markdown_is_the_block_guide():
 
 def test_the_questions_block_is_the_template_block_of_the_questions_phase():
     template = tomllib.loads((REPO / "templates" / "inscribe" / "template.toml").read_text(encoding="utf-8"))
-    production = [b["id"] for b in template["blocks"] if b.get("format") == "production"]
+    production = [b["id"] for b in template["plugins"] if b.get("format") == "production"]
     questions = next(p for p in template["phases"] if p["format"] == "production" and p["id"] == "questions")
     assert progress.QUESTIONS_BLOCK in production
     assert progress.QUESTIONS_BLOCK in questions["blocks"]

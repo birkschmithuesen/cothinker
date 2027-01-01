@@ -4,6 +4,9 @@
 # This program is free software: you can redistribute it and/or modify it
 # under the terms of the GNU Affero General Public License, version 3.
 # It is provided WITHOUT ANY WARRANTY. See LICENSE.
+import tomllib
+from pathlib import Path
+
 import pytest
 
 import shared.blocks
@@ -69,3 +72,9 @@ def test_make_block_still_works_with_a_warning(monkeypatch):
     monkeypatch.setitem(sys.modules, name, types.SimpleNamespace(make_block=P))
     with pytest.warns(CoThinkerRenameWarning, match="make_block"):
         assert reg.load_plugin("fake-old").id == "fake-old"
+
+
+def test_repository_templates_use_the_plugins_key():
+    root = Path(__file__).resolve().parents[1]
+    for path in sorted((root / "templates").glob("*/template.toml")):
+        assert "blocks" not in tomllib.loads(path.read_text(encoding="utf-8")), path

@@ -225,7 +225,7 @@ def test_template_blocks_skipped_when_format_required(pf, tmp_path):
         '[formats.a]\n'
         '[formats.b]\n'
         '\n'
-        '[[blocks]]\n'
+        '[[plugins]]\n'
         'id = "x"\n'
         'format = "a"\n'
         '\n'
@@ -565,7 +565,7 @@ def test_check_stt_without_log_line_fails(pf):
 
 
 TEMPLATE = ('[template]\nname = "X"\napi_version = 1\nrules = ["grounding", "add-dont-restructure"]\n'
-            '[[blocks]]\nid = "timer"\n[[blocks]]\nid = "ghost"\n[[phases]]\nid = "p"\nblocks = ["timer"]\n')
+            '[[plugins]]\nid = "timer"\n[[plugins]]\nid = "ghost"\n[[phases]]\nid = "p"\nblocks = ["timer"]\n')
 
 
 def test_registry_missing_block(pf, tmp_path):

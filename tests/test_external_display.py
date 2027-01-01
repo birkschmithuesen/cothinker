@@ -340,7 +340,7 @@ MEETING = textwrap.dedent("""
     surfaces = ["stage"]
     optional_surfaces = ["external-display"]
     rules = ["grounding", "add-dont-restructure"]
-    [[blocks]]
+    [[plugins]]
     id = "agenda"
     [[phases]]
     id = "session"

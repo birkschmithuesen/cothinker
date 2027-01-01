@@ -277,12 +277,12 @@ def test_reflect_session_runs_through_its_single_phase(tmp_path):
 
 def _mutant_template_without_minutes_document(tmp_path: Path) -> Path:
     """A copy of the real Reflect template with the `minutes-document`
-    block dropped from both the `[[blocks]]` list (what
+    block dropped from both the `[[plugins]]` list (what
     `build_session_blocks` instantiates from) and the `session` phase's
     `blocks` list (`shared.templates.load_template` refuses a phase that
     names a block the top-level list does not have)."""
     text = TEMPLATE_PATH.read_text(encoding="utf-8")
-    without_block = text.replace('[[blocks]]\nid = "minutes-document"\n', "", 1)
+    without_block = text.replace('[[plugins]]\nid = "minutes-document"\n', "", 1)
     without_phase_entry = without_block.replace('"minutes-document", ', "", 1)
     assert without_phase_entry != text, "mutation did not change the template"
     tmp_path.mkdir(parents=True, exist_ok=True)

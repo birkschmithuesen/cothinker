@@ -24,9 +24,9 @@ api_version = 1
 rules = ["grounding", "add-dont-restructure"]
 """
 TEMPLATE = HEAD + """
-[[blocks]]
+[[plugins]]
 id = "a"
-[[blocks]]
+[[plugins]]
 id = "b"
 state_scope = "group"
 [[phases]]
@@ -39,9 +39,9 @@ titles = { en = "Two" }
 blocks = ["a", "b"]
 """
 ONE_PHASE = HEAD + """
-[[blocks]]
+[[plugins]]
 id = "a"
-[[blocks]]
+[[plugins]]
 id = "ghost"
 [[phases]]
 id = "session"
@@ -283,11 +283,11 @@ def test_render_hands_each_surface_only_its_kinds(tmp_path):
 
 
 ALIASED = HEAD + """
-[[blocks]]
+[[plugins]]
 id = "first"
 block = "a"
 mode = "m1"
-[[blocks]]
+[[plugins]]
 id = "second"
 block = "a"
 mode = "m2"

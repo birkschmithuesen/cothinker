@@ -54,6 +54,6 @@ def test_adding_an_unasked_block_turns_the_check_red(tmp_path, extra):
     """Named mutation: the guard above fails on a template with `extra`."""
     mutated = tmp_path / "template.toml"
     mutated.write_text(MEET_DEV.read_text(encoding="utf-8")
-                       + f'\n[[blocks]]\nid = "{extra}"\n', encoding="utf-8")
+                       + f'\n[[plugins]]\nid = "{extra}"\n', encoding="utf-8")
     assert extra in MAY_ACT_UNASKED
     assert unasked_blocks(mutated) == {extra}

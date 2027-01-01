@@ -23,7 +23,7 @@ def _template(tmp_path, name, blocks):
     body = ("[template]\nname = \"%s\"\napi_version = 1\n"
             "rules = [\"grounding\", \"add-dont-restructure\"]\n" % name)
     for b in blocks:
-        body += "[[blocks]]\nid = \"%s\"\n" % b
+        body += "[[plugins]]\nid = \"%s\"\n" % b
     body += "[[phases]]\nid = \"p\"\nblocks = %r\n" % (list(blocks),)
     body = body.replace("'", '"')
     (d / "template.toml").write_text(body)

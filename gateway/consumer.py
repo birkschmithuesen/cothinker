@@ -3296,7 +3296,7 @@ def main() -> int:
     install_sigterm_handler()
     if os.environ.get("COTHINKER_COACH_RHYTHM") is not None:
         log("warning: COTHINKER_COACH_RHYTHM is no longer read; set "
-            "`coach_rhythm = true` under `[[blocks]] id = \"mirroring-coach\"` "
+            "`coach_rhythm = true` under `[[plugins]] id = \"mirroring-coach\"` "
             "in the template instead")
 
     try:
