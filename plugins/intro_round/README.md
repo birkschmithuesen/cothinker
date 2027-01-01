@@ -4,7 +4,7 @@
 
 The first cues of the one-day format: role finding by seat, the fixed seat-order introduction round, and a per-seat mic check. It consumes `phase`, `action` (`intent_id` `vorstellen:room`) and `utterance` events and emits view intents (`vorstellen:room`, `vorstellen_points`, `role_names`, `role_finding_card:<person>`, `role_prompt`).
 
-The operator desk's `desk:vorstellen_skip` action ("Next person") is handled like `vorstellen:room` with `op: "skip"`. The desk's `desk:skip_roles` is deliberately ignored: role finding here only emits the role cards once on entering phase `1`; there is no running role-finding state to skip, and the cue moves on through the room's own phase advance.
+The operator console's `desk:vorstellen_skip` action ("Next person") is handled like `vorstellen:room` with `op: "skip"`. The desk's `desk:skip_roles` is deliberately ignored: role finding here only emits the role cards once on entering phase `1`; there is no running role-finding state to skip, and the cue moves on through the room's own phase advance.
 
 ## API / entry points
 

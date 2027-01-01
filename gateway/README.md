@@ -6,7 +6,7 @@ Turns the STT event stream into minutes and proposals: writes every line to the 
 
 ## API / entry points
 
-`consumer.py` (the consumer of the STT event stream), `segmenter.py` (segment building), `worker.py` and `agent_lane.py`/`call_lane.py` (agent lanes), `proposals.py`, `stage_state.py` (the stage's state rules, one writer), `correction.py`.
+`consumer.py` (the session host for the STT event stream), `segmenter.py` (segment building), `worker.py` and `agent_lane.py`/`call_lane.py` (agent lanes), `proposals.py`, `stage_state.py` (the stage's state rules, one writer), `correction.py`.
 
 ## Governing ADR
 

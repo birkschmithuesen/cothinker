@@ -27,7 +27,7 @@ The file-level mapping is in the [plugin inventory](blocks-inventory.md).
 | Surface API | none: meeting writes `buehne.json` and `stage.py` renders it; the hub pushes 25 private message types to its own pages | plugins emit view intents, surfaces render, user actions come back | L |
 | Plugin contract | none; module seam v1 (`shared/modules.py`, 169 lines) is loaded only in tests | small fixed plugin API, plugins in their own directories | M |
 | Phase engine | three private ones (hub steps/cues, InScribe phases, Kollektivgedächtnis cycle) | one core phase engine with history | M |
-| Templates | none; the meeting method is `gateway/consumer.py` `main()` (1559 lines) | Reflect, one-day workshop, InScribe long format, Kollektivgedächtnis as template files | M |
+| Templates | none; the meeting flow is `gateway/consumer.py` `main()` (1559 lines) | Reflect, one-day workshop, InScribe long format, Kollektivgedächtnis as template files | M |
 | Instance API | `shared/instance.py` (142 lines), modules list only | + template, plugin config, STT pipeline switches, surfaces | S |
 
 ## 1. STT API: two paths today
@@ -61,7 +61,7 @@ engine code is shared; the API in front of it is not.
 **Gap.** No Python-level STT interface. The hub depends on the
 `SpeechmaticsStream` surface (`start`, `send_pcm`, `events`, `close` — named
 in `stt/fundusapps/stt_server/tests/test_speechmatics_rt_backend.py:85`),
-the consumer on raw SSE dicts, Kollektivgedächtnis on its own
+the session host on raw SSE dicts, Kollektivgedächtnis on its own
 `TranscriptionEvent`. Target: `shared/stt.py` with one event type that *is*
 the SSE wire (additive only) and two transports (in-process for per-table
 browser audio, SSE for a remote recorder).
@@ -115,7 +115,7 @@ start of an online meeting. Tests that pin the dropped engines:
 `grep -c "correction\|thought_end\|smart_turn" workshop/hub.py` → **0**.
 `grep -c "correction\|thought_end\|speaker_label\|speaker_split\|speaker_enroll" gateway/consumer.py` → **69**.
 
-The consumer wires every stage by hand. The correction's safety property
+The session host wires every stage by hand. The correction's safety property
 holds today and must survive the move: its output goes only to its own file
 (`transkript-korrigiert.md`) and never back into the agent's input
 (prompt-injection safety; `gateway/correction.py` module docstring).
@@ -164,7 +164,7 @@ the same check has to run on the returned text.
 
 There is none. What exists:
 
-- **Meeting → stage.** The consumer is the only writer of `buehne.json`
+- **Meeting → stage.** The session host is the only writer of `buehne.json`
   (`StageWriter`, `gateway/consumer.py:2517-3190`, 674 lines). The agent
   proposes stage changes as 11 action types in `vorschlag.jsonl` (prompt
   `gateway/consumer.py:318-337`: mirror, headline, decision, notice,
@@ -215,7 +215,7 @@ Phase logic exists three times, privately:
 The meeting has no phases; its agenda (`AgendaController`,
 `gateway/consumer.py:1037`) ticks agenda items.
 
-**Templates.** The meeting "method" is `gateway/consumer.py` `main()`
+**Templates.** The meeting flow is `gateway/consumer.py` `main()`
 (`:3259` to end, 1559 lines), which imports 23 local modules at the top
 (`gateway/consumer.py:57-105`). Reflect as a template means this wiring
 becomes data (`templates/reflect/template.toml`) plus a kernel.
@@ -352,7 +352,7 @@ configuration (G9).
 `TranscriptionEvent.backend` (`stt/fundusapps/stt_server/events.py:14-15`)
 is a `Literal` that names all six engines. The wire is additive only
 (AGENTS.md): dropping an engine removes its adapter, never the value from
-the type — an older consumer may still parse old recordings that carry it.
+the type — an older session host may still parse old recordings that carry it.
 `tests/known_red.json` is an empty list at `dd8637c6`
 (`python3 -c "import json;print(len(json.load(open('tests/known_red.json'))))"`
 → `0`), so "0 new" in the plan means no failing test at all.

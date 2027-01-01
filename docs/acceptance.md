@@ -144,7 +144,7 @@ rendered or printed.
 8. **Cleanup** — there is no automated cleanup tool for this deployment, and
    the tool says so plainly instead of naming one that does not exist: the
    run's checks exercise the deployment's own live, already-running session
-   (its title is fixed when its consumer process starts, see
+   (its title is fixed when its session host process starts, see
    `demo/systemd/cothinker-demo-consumer.service`), not a separate session
    created for this run, so there is nothing scoped to just this run to
    delete. **This tool never deletes server data itself.** If the run's
@@ -237,8 +237,8 @@ baseline` to stderr and exits 2 before anything runs.
 ### Two drivers
 
 `--via transcript` replays the scenario text offline through the real
-consumer, with a recording worker standing in for the lane agents. It costs
-nothing, needs no network, and proves the consumer logic: segmentation,
+session host, with a recording worker standing in for the lane agents. It costs
+nothing, needs no network, and proves the session host logic: segmentation,
 wake-phrase handling, how many lane calls an order produces. It cannot prove
 the speech path or an answer's content. Clip scenarios such as c cannot be
 replayed offline and are `SKIPPED` in this mode. `--speed` scales the replay
@@ -251,7 +251,7 @@ deployment. It costs real lane calls, so point it at a test or demo project:
 the answer comes from that project's files and is sent to the judge endpoint
 when the judge is on, which a live meeting's project must never be.
 Observation sources: lane calls are counted from the `ORDER` lines of the
-consumer log (`--consumer-log`); the transcript comes from the session's
+session host log (`--consumer-log`); the transcript comes from the session's
 `protokoll.md` (`--session-dir`); topics come from the snapshot `history` and
 the `###` headings of `protokoll.md`; agenda lines come from the snapshot's
 `agenda.items` titles, with `--agenda-file` as a fallback. Live order text is
@@ -314,7 +314,7 @@ if any check FAILs. Checks:
   omitted, and no usable baseline entry, the tool exits 2 instead of guessing
   the expected value.
 - `preflight.blocks.registry`: every plugin of the template loads, and the
-  consumer log since its last start has no "no plugin registered" line.
+  session host log since its last start has no "no plugin registered" line.
 - `preflight.unit.pending`: FAIL when systemd reports a pending daemon reload
   or a unit file or drop-in is newer than the running process, meaning the
   files on disk are not what is running. It needs `--unit`; without one it is
@@ -455,7 +455,7 @@ Scenario c (a committed clip with a reference text,
 `--via call` mode.
 
 **Unit scored.** One speech-to-text final is one `## Rohtranskript` line of
-the session protocol. The consumer neither merges nor splits finals (unless
+the session protocol. The session host neither merges nor splits finals (unless
 the opt-in `--speaker-split` is used), so the lines scored are the finals as
 the speech-to-text service cut them.
 

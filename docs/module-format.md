@@ -227,7 +227,7 @@ file and an interrupted write never leaves a stray temp file behind.
 
 Who constructs the `StateStore` a module receives via `ModuleContext.state`,
 and which directory it points at, is decided by the calling code (the hub
-or consumer wiring a module into a running session) — not by
+or session host wiring a module into a running session) — not by
 `shared/modules.py` itself.
 
 ## Standard modules

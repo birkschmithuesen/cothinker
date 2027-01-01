@@ -3,7 +3,7 @@
 One HTTPS link opens a self-hosted Jitsi meeting on the left and the
 CoThinker stage on the right. A listen-only bot ("Robo") joins the same
 room, feeds each participant's audio track into the STT server, and the
-consumer writes the protocol with the Jitsi display names as speakers.
+session host writes the protocol with the Jitsi display names as speakers.
 
 ```
 browser --> nginx --> /meeting/          demo/page/index.html (static, call only)
@@ -41,12 +41,12 @@ demo/demo.sh stop   [--all]     # --all also takes the Jitsi containers down
 named after `DEMO_UNIT_PREFIX`; one run timestamp shared by STT and tap,
 because the per-track sidecar path embeds it),
 `contract.env` (`DEMO_SESSION_POINTER`, the path of the pointer file the
-consumer writes its current session directory into once it opens it; the
+session host writes its current session directory into once it opens it; the
 contract unit reads that file, re-reading on change, so it follows the
-consumer's actual session instead of guessing a folder -- issue #161) and
+session host's actual session instead of guessing a folder -- issue #161) and
 mints Robo's join URL into `robo.env` (mode 0600) at
 that moment. Units are started in the order session, stage, stt, chrome,
-tap, consumer, contract. The tap only reports `listening` after someone
+tap, session host, contract. The tap only reports `listening` after someone
 unmutes, so the start check waits for the process and the CDP port, not for
 that line. `stop` exits non-zero if a demo Chrome, a unit or a socket on the
 demo ports is left over.
@@ -115,8 +115,8 @@ certificate is self-signed), `HERMES_PROFILE_DIR`, `LANE_MODEL`,
 example the `screens` skill) into the call lane's profile
 (`demo/install_block_skills.py`): the template comes from `COTHINKER_TEMPLATE`
 (empty = reflect), the profile from `HERMES_PROFILE_DIR_CALL` (no default:
-it must be set, and the consumer unit refuses to start without it), both read from `demo.env` like the
-consumer unit reads them. `demo.sh status` ends with a `screens:` line listing
+it must be set, and the session host unit refuses to start without it), both read from `demo.env` like the
+session host unit reads them. `demo.sh status` ends with a `screens:` line listing
 the connected screen pages (`demo/screens_status.py`).
 
 Jitsi needs `config.disableInitialGUM=false` (the image default is true, so

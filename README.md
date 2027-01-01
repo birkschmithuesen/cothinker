@@ -22,13 +22,13 @@ group by filling it with reading.
 
 ## Architecture at a glance
 
-![CoThinker architecture: foundation, headless core with the five APIs, plugins, method templates, surfaces, instances](docs/architecture/arch-en-v3.png)
+![CoThinker architecture: foundation, headless core with the five APIs, plugins, templates, surfaces, instances](docs/architecture/arch-en-v3.png)
 
 **How to read it.** Read from the bottom up: each layer only depends on the
 layers below it. The *foundation* is the agent runtime. The *headless core*
 (`shared/`, `gateway/`, `stt/`) runs a session and exposes five APIs (STT,
 Agent, Surface, Module, Instance). *Plugins* (`plugins/`) are the small units
-that do the actual work; a *method template* (`templates/`) is just a TOML
+that do the actual work; a *template* (`templates/`) is just a TOML
 list of plugins, phases and rules; *surfaces* (`surfaces/`, `stage/`) show the
 result to people; an *instance* (a private repository) picks a template and
 surfaces and adds its own content. Solid boxes are built on `main`; dashed,

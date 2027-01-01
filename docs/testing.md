@@ -94,7 +94,7 @@ counted as `ported (state unreached)`, because the port run never shows those st
 
 - `ported`: `to` names a scenario, an expected state or a test in this repository.
 - `not-applicable`: `reason` is one of a closed list: "module absent at the original commit",
-  "tests the meeting consumer, not a workshop surface", "tests a deployment script / systemd unit",
+  "tests the meeting session host, not a workshop surface", "tests a deployment script / systemd unit",
   "tests a paid model prompt, not visible behaviour", "tests original-only content",
   "tests the original's own test tooling", "tests an internal mechanism with no visible state".
   A new reason needs a maintainer decision.

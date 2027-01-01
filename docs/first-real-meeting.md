@@ -102,7 +102,7 @@ and pulls the Hermes and Jitsi images; it takes a while.
 
 ## 4. Check that it is real, not the demo
 
-Right after the start banner, the consumer and the stage print one summary
+Right after the start banner, the session host and the stage print one summary
 line, for example:
 
 ```

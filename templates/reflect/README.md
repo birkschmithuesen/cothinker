@@ -2,7 +2,7 @@
 
 ## What it does
 
-The meeting-assistant method as a template: capture bullets, condense, mirror. It is TOML only (plugins, phases, rules), no code of its own.
+The meeting-assistant template as a template: capture bullets, condense, mirror. It is TOML only (plugins, phases, rules), no code of its own.
 
 ## API / entry points
 

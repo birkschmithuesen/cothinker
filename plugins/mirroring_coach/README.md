@@ -2,7 +2,7 @@
 
 ## What it does
 
-The mirroring coach of the reflect method: listens to the room and, at most once per topic, offers a mirror, a structure or a question, or stays silent.
+The mirroring coach of the reflect template: listens to the room and, at most once per topic, offers a mirror, a structure or a question, or stays silent.
 
 ## API / entry points
 

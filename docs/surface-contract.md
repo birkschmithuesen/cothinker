@@ -44,7 +44,7 @@ scenario, this reads the given session directory's `buehne.json` -- the
 file `gateway.consumer.StageWriter` writes for a running meeting -- and
 maps its content onto the same `StageStateSnapshot`/`ViewIntent` models
 fixture mode already validates against. It is read-only: live mode never
-writes `buehne.json`, the consumer stays its single writer.
+writes `buehne.json`, the session host stays its single writer.
 
 Live mode polls the file every 0.3 s (well under the 2 s acceptance
 bound) and, on every content change, diffs the previous mapped snapshot

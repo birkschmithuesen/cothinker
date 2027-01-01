@@ -41,7 +41,7 @@ additively.
 - **Core** (public repository): the five APIs (§2), the phase engine (§4),
   the kernel that runs a template's plugins, and the session runtime
   (session folder, event routing, traces, sync safety). The core contains no
-  method logic.
+  template logic.
 - **Modules** are the packaging unit for everything that plugs into the core:
   plugins, templates, surfaces and STT engines. A module may live in the core
   repository or in its own repository (licence per ADR 0014).
@@ -75,8 +75,8 @@ graph across two days) belongs to the instance's project, not to the session.
 One event type that is meant to *be* today's SSE wire (additive only — a
 field is never renamed or removed), and two transports. Today the server
 class is `TranscriptionEvent` (`stt/fundusapps/stt_server/events.py`) and the
-consumer-side type is `TranscriptEvent` (`shared/stt.py`); the sketch below is
-the target unification under the consumer-side name.
+session-host-side type is `TranscriptEvent` (`shared/stt.py`); the sketch below is
+the target unification under the session-host-side name.
 
 ```python
 @dataclass(frozen=True)
@@ -237,8 +237,8 @@ audio source ─► audio stage ─► engine ─► transcript pipeline ─► 
  browser PCM)     mic gate)     | local Whisper   ─► correction (display only) ──────┘─► display sink
 ```
 
-- **Pipeline stages** are pluggable. Target: switched per instance (`[stt]
-  stages`). Today they are consumer flags (`gateway/consumer.py`), and only the
+- **Pipeline stages** are pluggable. Target: switched per instance (the `[stt]`
+  `stages` key). Today they are session host flags (`gateway/consumer.py`), and only the
   in-process transport runs stage objects (`shared/stt_inprocess.py`). The
   stages: thought end (audio smart-turn or text-based), speaker labels
   (diarization label → name; enrollment), correction.
@@ -266,7 +266,7 @@ class DisplayStage(Protocol):            # correction
 - Target: both transports share engines and stages, the SSE server running
   the pipeline before publishing. Today the SSE server only has the
   thought-end tap (`stt/fundusapps/stt_server/__main__.py`); speaker labels
-  and correction run in the consumer, and the in-process transport runs stage
+  and correction run in the session host, and the in-process transport runs stage
   objects in the caller's process.
 
 ## 4. Phase engine (ADR 0009)
@@ -339,7 +339,7 @@ class Plugin(Protocol):
 - Inventory of plugins and their sources: [plugin inventory](blocks-inventory.md).
 
 **Plugin tools.** A started plugin may return a list of `ToolSpec`s from an
-optional `tools()` method; `fn` is bound to the started instance. The plugin
+optional `tools()` function; `fn` is bound to the started instance. The plugin
 kernel collects them once, after `start()`, rejecting bad or duplicate tool
 names right there rather than at call time. From then on the kernel lists
 them, checks a call's arguments against the tool's JSON schema, calls the
@@ -353,8 +353,8 @@ list — nothing a plugin didn't declare.
 
 ## 6. Templates (ADR 0009)
 
-A method is a template: plugins + phases + rules, no code of its own.
-Anything unique to a method (the InScribe piece model, dramaturgy checks) is
+A template is plugins + phases + rules, no code of its own.
+Anything unique to a template (the InScribe piece model, dramaturgy checks) is
 a plugin.
 
 ```toml
@@ -395,7 +395,7 @@ surfaces = ["stage"]
 | Surface | Today | Renders |
 |---|---|---|
 | stage (meeting web view) | `stage/stage.py` + `gateway/stage_state.py` | intents of Reflect; read-only for viewers |
-| InScribe Workshop (one-day format) | `surfaces/inscribe_workshop/` | phones, operator desk |
+| InScribe Workshop (one-day format) | `surfaces/inscribe_workshop/` | phones, operator console |
 | InScribe Production (long format) | InScribe's own web stack | phases, chat, workbench |
 | External Display | `surfaces/external_display/`; Kollektivgedächtnis screens | projection or screen, attachable to any template |
 | guest view | `surfaces/guest_view/` | read-only |
@@ -409,7 +409,7 @@ Telegram is not a target surface (ADR 0013).
 | a meeting | Reflect (ADR 0010): 16 plugins, one phase | stage (+ External Display optional) | STT over SSE from a recording machine |
 | a one-day workshop | InScribe, one-day format (ADR 0011) | InScribe Workshop, External Display (wall, floor) | STT in-process per table |
 | a production (InScribe long format) | InScribe, long format (ADR 0011) | InScribe Production | 6–7 phases over several days |
-| Kollektivgedächtnis | Kollektivgedächtnis: interview round → capture terms → merge terms → graph → condense to sentence + image generation | External Display (wall graph, dream screen), operator view | STT over SSE; lives in its own repository |
+| Kollektivgedächtnis | Kollektivgedächtnis: interview round → capture terms → merge terms → graph → condense to sentence + image generation | External Display (wall graph, dream screen), operator console | STT over SSE; lives in its own repository |
 
 ## 9. Safety invariants the target keeps
 

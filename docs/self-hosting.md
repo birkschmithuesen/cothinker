@@ -52,7 +52,7 @@ docker compose --profile hermes up
   starts; Hermes fills in the three `LLM_*` values from the environment when
   it loads it.
 - Without `--profile hermes`, `COTHINKER_AGENT=api` has no agent to reach;
-  the consumer logs every failed turn. `COTHINKER_AGENT=fake` (the
+  the session host logs every failed turn. `COTHINKER_AGENT=fake` (the
   default) needs no model.
 
 The first start pulls the Hermes image (about 1.1 GB).
