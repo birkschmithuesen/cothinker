@@ -213,7 +213,7 @@ def feed_utterance(minutes, blocks: SessionRuntime, text: str,
 # -------------------------------------------------------- call window
 def wire_call_window(blocks: SessionRuntime, bb) -> None:
     """Gives the `call-window` block its host handle onto the session's
-    real `gateway.segmenter.BlockBuilder` (issue #180, ADR 0024) --
+    real `gateway.segmenter.SegmentBuilder` (issue #180, ADR 0024) --
     interim host handle, same pattern as `knowledge-link`'s
     `use_project` (see that block's own docstring). A no-op when the
     template does not carry the block (`bb` typed loosely to avoid this

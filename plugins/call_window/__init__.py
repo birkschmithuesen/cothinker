@@ -6,7 +6,7 @@
 # It is provided WITHOUT ANY WARRANTY. See LICENSE.
 """Building block `call-window` (issue #180, ADR 0024): the stage-facing
 side of the call window the wake word opens. The window's state and its
-timers live in `gateway.segmenter.BlockBuilder` (pure, unit-tested there);
+timers live in `gateway.segmenter.SegmentBuilder` (pure, unit-tested there);
 this block owns none of that -- it only turns a tap into a call to the
 real segmenter and the segmenter's state into the view intent.
 
@@ -22,7 +22,7 @@ Interim host handle (same pattern as `plugins/knowledge_link`'s
 `use_project`): until a template-level seam exists for a block to reach
 the segmenter, the session host (`gateway/consumer.py`,
 `gateway.block_host_wiring.wire_call_window`) calls `bind_host` directly
-with the real `BlockBuilder.open_call`/`close_call`/`state`, and nothing
+with the real `SegmentBuilder.open_call`/`close_call`/`state`, and nothing
 else does.
 """
 from __future__ import annotations

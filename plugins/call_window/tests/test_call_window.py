@@ -6,7 +6,7 @@
 # It is provided WITHOUT ANY WARRANTY. See LICENSE.
 """The block's own tests (ADR 0022 level 1): feeds `action` and
 `block_output` CoreEvents against a FAKE host handle (a real
-`gateway.segmenter.BlockBuilder` is exercised by its own tests and by the
+`gateway.segmenter.SegmentBuilder` is exercised by its own tests and by the
 level-3 Reflect run, see `tests/test_call_window_reflect_run.py`) and
 checks the `listen:room` view intent the block emits.
 

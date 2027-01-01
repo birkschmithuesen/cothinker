@@ -5,7 +5,7 @@
 # This program is free software: you can redistribute it and/or modify it
 # under the terms of the GNU Affero General Public License, version 3.
 # It is provided WITHOUT ANY WARRANTY. See LICENSE.
-"""Block building: sentence endings become meaningful sections.
+"""Segment building: sentence endings become meaningful sections.
 
 The STT server delivers a `final` after every speaking pause — usually one
 sentence. A single sentence is too little context to hand an agent as a task
@@ -72,7 +72,7 @@ _SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+")
 
 
 @dataclass
-class Block:
+class Segment:
     """A coherent section of speech."""
     sentences: list[str] = field(default_factory=list)
     start: float = 0.0
@@ -92,7 +92,7 @@ class Block:
         return bool(self.text)
 
 
-class BlockBuilder:
+class SegmentBuilder:
     """Collects sentences and emits finished blocks.
 
     Usage:
@@ -104,7 +104,7 @@ class BlockBuilder:
 
     def __init__(
         self,
-        output: Callable[[Block], None],
+        output: Callable[[Segment], None],
         pause_s: float = 2.5,
         max_s: float = 90.0,
         min_chars: int = 25,
@@ -141,7 +141,7 @@ class BlockBuilder:
                    for i, phrase in enumerate(phrases)]
         self.wake_word_re = (
             re.compile("|".join(patterns), re.IGNORECASE) if patterns else None)
-        self._open = Block()
+        self._open = Segment()
         self._last_sentence: float = 0.0
         self._lock = threading.Lock()
         # The call window (issue #180): "idle" or "listening". While
@@ -292,7 +292,7 @@ class BlockBuilder:
                     # own merit) or accumulates past `min_chars`/`max_s`
                     # like any other speech -- nothing is swallowed.
                     self._emit("pause", force=True)
-                    self._open = Block(start=t, end=t)
+                    self._open = Segment(start=t, end=t)
                     self._last_sentence = t
                     return
                 # The order is already accumulated in `self._open`
@@ -381,7 +381,7 @@ class BlockBuilder:
         if not keep_open:
             if self._open:
                 self._emit("pause", force=True)
-            self._open = Block(start=t, end=t)
+            self._open = Segment(start=t, end=t)
         self._window = "listening"
         self._call_opened_at = t
         self._call_opened_by = source
@@ -436,7 +436,7 @@ class BlockBuilder:
         if self._window != "listening":
             return
         b = self._open
-        self._open = Block()
+        self._open = Segment()
         self._window = "idle"
         self._call_opened_at = None
         self._call_opened_by = None
@@ -458,7 +458,7 @@ class BlockBuilder:
         """
         b = self._open
         if not b:
-            self._open = Block()
+            self._open = Segment()
             return
         # Too short and no order -> leave it, it keeps growing.
         # The length cut overrides this, otherwise a "Yes." would sit in the
@@ -467,5 +467,17 @@ class BlockBuilder:
                 and b.chars < self.min_chars):
             return
         b.reason = reason
-        self._open = Block()
+        self._open = Segment()
         self.output(b)
+
+
+_RENAMED = {"Block": "Segment", "BlockBuilder": "SegmentBuilder"}
+
+
+def __getattr__(name):
+    new = _RENAMED.get(name)
+    if new is None:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    from shared.blocks import renamed
+    renamed(f"{__name__}.{name}", f"{__name__}.{new}")
+    return globals()[new]

@@ -473,7 +473,7 @@ class CallLane:
 
     def handle_block(self, speaker: str, text: str, *,
                      wake_word: bool) -> Optional[str]:
-        """One finished block (`gateway/segmenter.py`'s `block_done`).
+        """One finished block (`gateway/segmenter.py`'s `segment_done`).
 
         Returns the acknowledgement text when this was a call -- the
         caller's cue that this block went to the call lane and must NOT

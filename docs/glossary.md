@@ -48,7 +48,7 @@ reference.
 | Term | Definition | Deprecated synonyms | Code | Proposed canonical |
 |---|---|---|---|---|
 | block (working unit) | A working unit with a manifest, in `plugins/`. | — | `shared/kernel.py::Plugin` | plugin |
-| block (segment) | A piece of transcript that the segmenter cuts speech into. | — | `gateway/segmenter.py::Block` | segment |
+| block (segment) | A piece of transcript that the segmenter cuts speech into. | — | `gateway/segmenter.py::Segment` | segment |
 | block host | Routes events to blocks. | event bus | `shared/kernel.py::Kernel` | kernel |
 | event bus | Routing of events on the meeting path (outside `stt/`). | — | `shared/kernel.py::Kernel` | kernel |
 | consumer | The process that runs a session. | — | `gateway/consumer.py` | session host |

@@ -174,8 +174,8 @@ def test_capture_bullets_gets_the_worker_failure_markers(tmp_path):
 
 
 # ----------------------------------------------------------- call window
-class FakeBlockBuilder:
-    """Stands in for `gateway.segmenter.BlockBuilder` (issue #180): records
+class FakeSegmentBuilder:
+    """Stands in for `gateway.segmenter.SegmentBuilder` (issue #180): records
     every `open_call`/`close_call` and returns a fixed `state()`."""
 
     def __init__(self, state: dict) -> None:
@@ -200,7 +200,7 @@ def _listen_action(op: str) -> CoreEvent:
 def test_wire_call_window_binds_the_real_segmenter_handle(tmp_path):
     from plugins.call_window import CallWindowPlugin
     blocks, _ = make_blocks(tmp_path, registry={"call-window": CallWindowPlugin})
-    bb = FakeBlockBuilder({"state": "idle", "since": None, "opened_by": None,
+    bb = FakeSegmentBuilder({"state": "idle", "since": None, "opened_by": None,
                           "closes_in_s": None, "last_close": None})
     bhw.wire_call_window(blocks, bb)
     block = blocks.get("call-window")
@@ -211,7 +211,7 @@ def test_wire_call_window_binds_the_real_segmenter_handle(tmp_path):
 
 def test_wire_call_window_is_a_noop_when_the_template_lacks_the_block(tmp_path):
     blocks, _ = make_blocks(tmp_path, registry={})
-    bb = FakeBlockBuilder({"state": "idle", "since": None, "opened_by": None,
+    bb = FakeSegmentBuilder({"state": "idle", "since": None, "opened_by": None,
                           "closes_in_s": None, "last_close": None})
     bhw.wire_call_window(blocks, bb)  # must not raise
 
@@ -221,7 +221,7 @@ def test_dispatch_call_window_state_emits_the_listen_room_intent(tmp_path):
     emitted = []
     blocks, _ = make_blocks(tmp_path, registry={"call-window": CallWindowPlugin},
                             sink=emitted.append)
-    bb = FakeBlockBuilder({"state": "listening", "since": 1.0, "opened_by": "voice",
+    bb = FakeSegmentBuilder({"state": "listening", "since": 1.0, "opened_by": "voice",
                           "closes_in_s": 3.0, "last_close": None})
     bhw.wire_call_window(blocks, bb)
     bhw.dispatch_call_window_state(blocks, bb)

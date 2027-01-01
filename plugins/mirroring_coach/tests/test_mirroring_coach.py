@@ -239,7 +239,7 @@ class Rig:
         return self.block.stats()
 
     def handle_block(self, speaker: str, text: str, *, wake_word: bool = False):
-        """What the consumer's `block_done` does: the `segment` event to the
+        """What the consumer's `segment_done` does: the `segment` event to the
         block host, then the call lane."""
         self.blocks.dispatch("segment", {
             "id": 1, "text": text, "speakers": [], "wake_word": wake_word,

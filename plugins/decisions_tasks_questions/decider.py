@@ -19,8 +19,8 @@ those of the other traces (shared/events.py, gateway/timing.py):
     running meeting; without it this module creates no thread and no file
     and logs nothing.
   * THE PROTOCOL PATH NEVER WAITS. `submit()` is called from
-    `block_done()`, which runs in the SSE reader (or the ticker) under
-    BlockBuilder's lock. It does no I/O, takes no stage lock, never blocks
+    `segment_done()`, which runs in the SSE reader (or the ticker) under
+    SegmentBuilder's lock. It does no I/O, takes no stage lock, never blocks
     and never raises. A full queue drops the block and counts it; a
     dropped block still gets its line (`"error": "dropped"`), written by
     the worker thread, so a reader can rely on one line per block.
@@ -197,7 +197,7 @@ def _texts(value) -> list:
 def stage_context(state) -> dict:
     """Heading, last topic titles and the open question, as the stage
     holds them right now. Cheap attribute reads, no lock taken (this runs
-    under BlockBuilder's lock, and the consumer's lock order must stay as
+    under SegmentBuilder's lock, and the consumer's lock order must stay as
     documented); a torn read costs one block a slightly stale context.
     Never raises -- anything unexpected is simply left out."""
     out: dict = {}

@@ -117,3 +117,16 @@ def test_repository_instances_use_the_plugins_table():
 def test_no_block_toml_left_in_plugins():
     root = Path(__file__).resolve().parents[1]
     assert not list(root.glob("plugins/*/block.toml"))
+
+
+def test_segmenter_old_names_warn_and_are_the_new_classes():
+    import gateway.segmenter as seg
+    from shared.blocks import CoThinkerRenameWarning
+    with pytest.warns(CoThinkerRenameWarning):
+        old_block = seg.Block
+    with pytest.warns(CoThinkerRenameWarning):
+        old_builder = seg.BlockBuilder
+    assert old_block is seg.Segment
+    assert old_builder is seg.SegmentBuilder
+    with pytest.raises(AttributeError):
+        seg.Nope

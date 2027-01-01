@@ -5,7 +5,7 @@
 # under the terms of the GNU Affero General Public License, version 3.
 # It is provided WITHOUT ANY WARRANTY. See LICENSE.
 """GitHub issue #150's acceptance table, run against the real seam
-(`gateway.segmenter.BlockBuilder._is_wake`) and against `strip_wake()`'s
+(`gateway.segmenter.SegmentBuilder._is_wake`) and against `strip_wake()`'s
 address-stripping plus a mutation check on the greeting requirement.
 
     python3 -m pytest -q tests/test_wake_phrase.py
@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from gateway.segmenter import BlockBuilder  # noqa: E402
+from gateway.segmenter import SegmentBuilder  # noqa: E402
 from shared.wake_word import END_PHRASE_RE, WAKE_NOT, strip_wake  # noqa: E402
 
 
@@ -28,8 +28,8 @@ def _end_fires(text: str) -> bool:
     return not (name and WAKE_NOT.match(name))
 
 
-def make_bb(wake_word: str = "hey robo") -> BlockBuilder:
-    return BlockBuilder(output=lambda b: None, wake_word=wake_word)
+def make_bb(wake_word: str = "hey robo") -> SegmentBuilder:
+    return SegmentBuilder(output=lambda b: None, wake_word=wake_word)
 
 
 # ------------------------------------------------------- acceptance table
@@ -95,7 +95,7 @@ def test_welded_order_opens_a_call_without_the_phrase_text_lost():
     by the call-silence timeout."""
     seen = []
     clock = [0.0]
-    bb = BlockBuilder(output=seen.append, wake_word="hey robo", pause_s=2.5,
+    bb = SegmentBuilder(output=seen.append, wake_word="hey robo", pause_s=2.5,
                       now=lambda: clock[0])
     bb.sentence("Hey Robo, fass zusammen")
     clock[0] += 8.0
@@ -108,7 +108,7 @@ def test_welded_order_opens_a_call_without_the_phrase_text_lost():
 
 
 def test_default_wake_word_is_hey_robo():
-    bb = BlockBuilder(output=lambda b: None)
+    bb = SegmentBuilder(output=lambda b: None)
     assert bb._is_wake("Hey Robo, fass zusammen")
     assert not bb._is_wake("Robo, fass zusammen")
 

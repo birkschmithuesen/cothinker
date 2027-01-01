@@ -418,7 +418,7 @@ for satz in ("die Seite drei im Antrag",
 check("not a string: no", not wiki.wants_page(None))
 
 print("\nconsumer: the Zuruf creates the page (no level 2)")
-from segmenter import Block  # noqa: E402
+from segmenter import Segment  # noqa: E402
 
 z_dir = projekt / "sitzungen" / "2026-09-26-zuruf"
 z_dir.mkdir(parents=True)
@@ -439,7 +439,7 @@ def zlog(*a):
 
 
 def blk(text, wake):
-    return Block(sentences=[text], reason="wake" if wake else "pause",
+    return Segment(sentences=[text], reason="wake" if wake else "pause",
                  wake_word=wake)
 
 
