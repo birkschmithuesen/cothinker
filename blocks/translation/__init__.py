@@ -70,7 +70,7 @@ class TranslationBlock:
         self._second_language_from_phase = str(cfg.get("second_language_from_phase") or "")
         if ctx.instance is not None:
             self._second_language_from_phase = str(
-                ctx.instance.block_config(self.id).get(
+                ctx.instance.plugin_config(self.id).get(
                     "second_language_from_phase", self._second_language_from_phase))
 
     def on_event(self, ev: CoreEvent) -> Sequence[CoreEvent]:

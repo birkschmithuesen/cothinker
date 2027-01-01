@@ -39,7 +39,7 @@ from shared.blocks import Block, BlockContext, BlockError, BlockHost
 from shared.modules import CoreEvent, StateStore, ToolSpec
 from shared.phases import PhaseEngine
 from shared.surface import IntentBoard, Surface, UserAction, ViewIntent
-from shared.templates import BlockRef, Template, merged_block_config
+from shared.templates import BlockRef, Template, merged_plugin_config
 
 ARTEFACT_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$")
 PHASE_BAR = "phase:bar"
@@ -80,7 +80,7 @@ class SessionRuntime:
         self.intents = IntentBoard(cfg.clock)
         self._phased = len(cfg.template.phases) > 1
         refs = [r for r in cfg.template.blocks if select is None or select(r)]
-        self._configs = merged_block_config(cfg.template, cfg.instance)
+        self._configs = merged_plugin_config(cfg.template, cfg.instance)
         for block_id, extra in (cfg.block_configs or {}).items():
             self._configs[block_id] = {**self._configs.get(block_id, {}), **extra}
         for ref in refs:

@@ -78,3 +78,37 @@ def test_repository_templates_use_the_plugins_key():
     root = Path(__file__).resolve().parents[1]
     for path in sorted((root / "templates").glob("*/template.toml")):
         assert "blocks" not in tomllib.loads(path.read_text(encoding="utf-8")), path
+
+
+_INSTANCE = (
+    '[instance]\nname = "t"\ntimezone = "Europe/Berlin"\nlanguages = ["de"]\n'
+    'app_format = "a"\nposter_format = "p"\n')
+
+
+def test_block_config_alias_warns(tmp_path):
+    from shared.instance import load
+    (tmp_path / "instance.toml").write_text(
+        _INSTANCE + '[plugins.timer]\ndefault_minutes = 45\n', encoding="utf-8")
+    cfg = load(tmp_path)
+    with pytest.warns(CoThinkerRenameWarning, match="block_config"):
+        assert cfg.block_config("timer") == {"default_minutes": 45}
+
+
+def test_instance_with_both_tables_is_invalid(tmp_path):
+    from shared.instance import validate
+    (tmp_path / "instance.toml").write_text(
+        _INSTANCE + '[plugins.timer]\na = 1\n[blocks.timer]\na = 2\n', encoding="utf-8")
+    assert "[plugins] and [blocks] both present; use [plugins]" in validate(tmp_path)
+
+
+def test_merged_block_config_alias_warns():
+    import shared.templates
+    with pytest.warns(CoThinkerRenameWarning, match="merged_block_config"):
+        old = shared.templates.merged_block_config
+    assert old is shared.templates.merged_plugin_config
+
+
+def test_repository_instances_use_the_plugins_table():
+    root = Path(__file__).resolve().parents[1]
+    for path in sorted((root / "instances").glob("*/instance.toml")):
+        assert "blocks" not in tomllib.loads(path.read_text(encoding="utf-8")), path

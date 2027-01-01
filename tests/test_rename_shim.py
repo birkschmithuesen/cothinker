@@ -9,6 +9,7 @@ import sys
 import pytest
 
 from shared.blocks import CoThinkerRenameWarning
+from shared.instance import load
 from shared.manifest import ManifestError, load_manifest
 from shared.templates import TemplateError, load_template
 
@@ -56,3 +57,13 @@ def test_a_template_with_both_keys_raises(tmp_path):
     p.write_text(_TEMPLATE + '\n[[plugins]]\nid = "timer"\n', encoding="utf-8")
     with pytest.raises(TemplateError, match="both"):
         load_template(p)
+
+
+def test_an_instance_blocks_table_is_returned_by_plugin_config_with_a_warning(tmp_path):
+    (tmp_path / "instance.toml").write_text(
+        '[instance]\nname = "t"\ntimezone = "Europe/Berlin"\nlanguages = ["de"]\n'
+        'app_format = "a"\nposter_format = "p"\n'
+        '[blocks.timer]\ndefault_minutes = 45\n',
+        encoding="utf-8")
+    with pytest.warns(CoThinkerRenameWarning):
+        assert load(tmp_path).plugin_config("timer") == {"default_minutes": 45}

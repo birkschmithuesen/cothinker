@@ -138,11 +138,18 @@ def load_template(path: Path, format: str | None = None) -> Template:
     )
 
 
-def merged_block_config(template: Template, instance) -> dict:
+def merged_plugin_config(template: Template, instance) -> dict:
     out = {}
     for b in template.blocks:
         cfg = dict(b.config)
         if instance is not None:
-            cfg.update(instance.block_config(b.id))
+            cfg.update(instance.plugin_config(b.id))
         out[b.id] = cfg
     return out
+
+
+def __getattr__(name: str):
+    if name == "merged_block_config":
+        renamed("shared.templates.merged_block_config", "shared.templates.merged_plugin_config")
+        return merged_plugin_config
+    raise AttributeError(f"module 'shared.templates' has no attribute {name!r}")

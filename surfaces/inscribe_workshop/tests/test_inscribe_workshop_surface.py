@@ -534,7 +534,7 @@ def test_vorstellen_phone_taps_drive_intro_round(tmp_path):
     control has, since intro-round `runs_in = "table"`."""
 
     class _Instance:
-        def block_config(self, block_id: str) -> dict:
+        def plugin_config(self, block_id: str) -> dict:
             return {"persons": ["P1", "P2"]} if block_id == "intro-round" else {}
 
         def content(self, rel: str) -> Path:

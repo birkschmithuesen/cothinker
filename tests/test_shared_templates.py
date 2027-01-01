@@ -128,16 +128,16 @@ def test_wrong_api_version_raises(tmp_path):
         st.load_template(_write(tmp_path, body))
 
 
-def test_merged_block_config_overlays_instance_over_template_default(tmp_path):
+def test_merged_plugin_config_overlays_instance_over_template_default(tmp_path):
     body = TEMPLATE_HEADER + (
         '[[plugins]]\nid = "timer"\ndefault_minutes = 10\n'
         '[[plugins]]\nid = "other"\n'
         '[[phases]]\nid = "p"\nblocks = ["timer", "other"]\n'
     )
     t = st.load_template(_write(tmp_path, body))
-    inst_dir = _instance_dir(tmp_path, '[blocks.timer]\ndefault_minutes = 45\n')
+    inst_dir = _instance_dir(tmp_path, '[plugins.timer]\ndefault_minutes = 45\n')
     inst = si._from_dir(inst_dir)
-    merged = st.merged_block_config(t, inst)
+    merged = st.merged_plugin_config(t, inst)
     assert merged["timer"] == {"default_minutes": 45}
     assert merged["other"] == {}
 

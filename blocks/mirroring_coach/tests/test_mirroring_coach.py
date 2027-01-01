@@ -806,8 +806,8 @@ def test_block_config_defaults_match_the_former_coach_flags():
 
 
 def test_the_template_carries_the_coach_flags_with_the_same_defaults():
-    from shared.templates import load_template, merged_block_config
-    cfg = merged_block_config(load_template(REFLECT), None)["mirroring-coach"]
+    from shared.templates import load_template, merged_plugin_config
+    cfg = merged_plugin_config(load_template(REFLECT), None)["mirroring-coach"]
     assert cfg == {"lane_coach_delay": 45.0, "coach_rhythm": False,
                    "lane_coach_worker_command": ""}
 

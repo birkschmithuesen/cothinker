@@ -309,7 +309,7 @@ def test_vorstellen_skip_moves_the_real_intro_round_to_the_next_person(tmp_path)
     get that `vorstellen` round."""
 
     class _Instance:
-        def block_config(self, block_id: str) -> dict:
+        def plugin_config(self, block_id: str) -> dict:
             return {"persons": ["P1", "P2", "P3"]} if block_id == "intro-round" else {}
 
         def content(self, rel: str) -> Path:

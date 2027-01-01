@@ -104,9 +104,9 @@ def test_an_unset_password_variable_is_no_password(tmp_path):
 
 
 def test_instance_questions_are_checked(tmp_path):
-    body = GOOD + '\n[blocks.quote-station]\nquestions = [{ id = "q1", text = "A?" }, { id = "q1", text = "B?" }]\n'
+    body = GOOD + '\n[plugins.quote-station]\nquestions = [{ id = "q1", text = "A?" }, { id = "q1", text = "B?" }]\n'
     errs = check(write(tmp_path, body))
-    assert len(errs) == 1 and errs[0].startswith("[blocks.quote-station] questions")
+    assert len(errs) == 1 and errs[0].startswith("[plugins.quote-station] questions")
 
 
 def test_check_lists_every_error_at_once(tmp_path):

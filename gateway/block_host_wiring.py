@@ -34,7 +34,7 @@ from shared.block_registry import load_block
 from shared.blocks import Block
 from shared.session_runtime import RuntimeConfig, SessionRuntime
 from shared.surface import ViewIntent
-from shared.templates import load_template, merged_block_config
+from shared.templates import load_template, merged_plugin_config
 
 TEMPLATES_DIR = Path(__file__).resolve().parents[1] / "templates"
 REFLECT_TEMPLATE = TEMPLATES_DIR / "reflect" / "template.toml"
@@ -400,7 +400,7 @@ def coach_block_config(template_path: Path = REFLECT_TEMPLATE) -> dict:
     """The mirroring coach's block configuration: the template's keys over
     the block's defaults (the former coach command-line flags)."""
     template = load_template(template_path)
-    return resolve_config(merged_block_config(template, None).get("mirroring-coach"))
+    return resolve_config(merged_plugin_config(template, None).get("mirroring-coach"))
 
 
 def make_agent_for(*, coach_command: list, session_id: str,

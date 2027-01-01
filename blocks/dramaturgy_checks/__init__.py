@@ -174,7 +174,7 @@ class DramaturgyChecksBlock:
             # dict with no `InstanceConfig` behind it.
             writer_model = config.get("writer_model")
             if not writer_model and ctx.instance is not None:
-                writer_model = ctx.instance.block_config("write-text").get("writer_model")
+                writer_model = ctx.instance.plugin_config("write-text").get("writer_model")
             self._judge_config = JudgeConfig(
                 judge_model=str(judge_model), writer_model=str(writer_model or ""),
                 max_rounds=int(config.get("max_rounds", DEFAULT_MAX_ROUNDS)),

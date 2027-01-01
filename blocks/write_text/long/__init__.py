@@ -75,7 +75,7 @@ class LongFormat:
         self.ctx = ctx
         cfg = dict(config)
         if ctx.instance is not None:
-            cfg = {**ctx.instance.block_config(self.block_id), **cfg}
+            cfg = {**ctx.instance.plugin_config(self.block_id), **cfg}
         self.primary = str(cfg.get("language") or ctx.language)
         self.second: Optional[str] = None
         if cfg.get("bilingual"):

@@ -78,11 +78,11 @@ def _errors(qw: Mapping, secrets: Mapping, blocks: Mapping) -> list[str]:
         try:
             check_questions(station["questions"])
         except ValueError as exc:
-            errs.append(f"[blocks.quote-station] questions: {exc}")
+            errs.append(f"[plugins.quote-station] questions: {exc}")
     criteria = blocks.get("quote-pick", {}).get("criteria")
     if criteria is not None and (not isinstance(criteria, list) or not criteria
                                  or not all(isinstance(c, str) and c.strip() for c in criteria)):
-        errs.append("[blocks.quote-pick] criteria must be a non-empty list of non-empty strings")
+        errs.append("[plugins.quote-pick] criteria must be a non-empty list of non-empty strings")
     return errs
 
 
@@ -91,7 +91,7 @@ def from_instance(instance: InstanceConfig) -> QuoteWallConfig:
     if "quote_wall" not in tables:
         raise QuoteWallConfigError("[quote_wall] section missing")
     qw = tables["quote_wall"]
-    errs = _errors(qw, instance.secret_env, tables.get("blocks", {}))
+    errs = _errors(qw, instance.secret_env, instance.plugin_tables())
     if errs:
         raise QuoteWallConfigError("; ".join(errs))
     return QuoteWallConfig(
@@ -110,7 +110,7 @@ def check(path: Path) -> list[str]:
         return [str(exc)]
     if "quote_wall" not in instance.tables:
         return ["[quote_wall] section missing"]
-    return _errors(instance.tables["quote_wall"], instance.secret_env, instance.tables.get("blocks", {}))
+    return _errors(instance.tables["quote_wall"], instance.secret_env, instance.plugin_tables())
 
 
 def curation_password(cfg: QuoteWallConfig, environ: Mapping[str, str] = os.environ) -> Optional[str]:

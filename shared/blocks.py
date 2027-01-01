@@ -24,9 +24,11 @@ _NEW = {"BlockHost": "Kernel", "Block": "Plugin", "BlockContext": "PluginContext
 
 
 def __getattr__(name: str):
+    if name.startswith("__"):
+        raise AttributeError(f"module 'shared.blocks' has no attribute {name!r}")
     from shared import kernel
     new = _NEW.get(name, name)
-    if name.startswith("__") or not hasattr(kernel, new):
+    if not hasattr(kernel, new):
         raise AttributeError(f"module 'shared.blocks' has no attribute {name!r}")
     renamed(f"shared.blocks.{name}", f"shared.kernel.{new}")
     return getattr(kernel, new)
