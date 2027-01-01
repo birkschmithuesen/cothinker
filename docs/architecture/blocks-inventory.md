@@ -490,6 +490,7 @@ shared/blocks.py                                                                
 shared/instance.py                                                                core:instance
 shared/kernel.py                                                                  core:session
 shared/lane_port.py                                                               core:agent
+shared/plugin_registry.py                                                         core:session
 shared/language_guard.py                                                          core:llm   
 shared/llm.py                                                                     core:llm   
 shared/mcp_stdio.py                                                               core:session

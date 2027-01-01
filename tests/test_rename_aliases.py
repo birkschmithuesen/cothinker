@@ -32,3 +32,40 @@ def test_rename_warning_is_a_deprecation_warning():
 def test_unknown_old_name_raises_attribute_error():
     with pytest.raises(AttributeError):
         shared.blocks.NoSuchThing
+
+
+def test_block_registry_reexports_with_a_warning():
+    from shared import block_registry, plugin_registry
+    with pytest.warns(CoThinkerRenameWarning):
+        old = block_registry.load_block
+    assert old is plugin_registry.load_plugin
+
+
+def test_make_plugin_is_preferred_and_needs_no_warning(monkeypatch):
+    import sys
+    import types
+    import warnings
+    from shared import plugin_registry as reg
+
+    class P:
+        id = "fake-new"
+
+    name = f"{reg.PACKAGE}.fake_new"
+    monkeypatch.setitem(sys.modules, name, types.SimpleNamespace(make_plugin=P, make_block=P))
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", CoThinkerRenameWarning)
+        assert reg.load_plugin("fake-new").id == "fake-new"
+
+
+def test_make_block_still_works_with_a_warning(monkeypatch):
+    import sys
+    import types
+    from shared import plugin_registry as reg
+
+    class P:
+        id = "fake-old"
+
+    name = f"{reg.PACKAGE}.fake_old"
+    monkeypatch.setitem(sys.modules, name, types.SimpleNamespace(make_block=P))
+    with pytest.warns(CoThinkerRenameWarning, match="make_block"):
+        assert reg.load_plugin("fake-old").id == "fake-old"
