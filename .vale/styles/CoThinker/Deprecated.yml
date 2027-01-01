@@ -9,8 +9,8 @@ swap:
   operator view: operator console
   operator desk: operator console
   method: template
-  STT: speech recognition
-  event bus: block host
-  terms: meeting glossary
-  capture terms: meeting glossary
-  merge terms: meeting glossary
+  block: plugin
+  blocks: plugin
+  consumer: session host
+  block host: kernel
+  event bus: kernel

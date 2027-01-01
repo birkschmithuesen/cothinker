@@ -89,7 +89,7 @@ def test_an_unwritable_protocol():
 
 
 def test_a_stage_that_could_not_be_restored():
-    assert "Bühne" in WARNINGS["stage"]
+    assert "Stage" in WARNINGS["stage"]
 
 
 # -- the trouble line: a warning never costs the acknowledgement -------------

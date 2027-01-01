@@ -7,11 +7,12 @@ in code, docs, issues and the UI.
 It is **not** the meeting glossary. The meeting glossary is a runtime feature
 that collects terms from the content of a meeting.
 
-The terms are today's terms. Where a rename has been proposed, the
-"Proposed canonical" column names the new term; the rename itself is a
-separate change. The plugin table at the end is generated from the
-`block.toml` manifests (`python3 tools/glossary.py generate`); never edit it
-by hand. `python3 tools/glossary.py check` verifies the table and every code
+The terms are the canonical terms of ADR 0038. "Deprecated synonyms" lists
+words to stop using; `python3 tools/glossary.py lint` fails on them in prose
+and UI strings. "Proposed canonical" is empty while no rename is proposed. The
+plugin table at the end is generated from the `plugin.toml` manifests
+(`python3 tools/glossary.py generate`); never edit it by hand.
+`python3 tools/glossary.py check` verifies the table and every code
 reference.
 
 ## Terms you will see (user)
@@ -19,14 +20,14 @@ reference.
 |---|---|---|---|---|
 | stage | The meeting web view that shows what the room should read now. | Bühne, buehne | `stage/stage.py::stage_parts` | Stage |
 | operator console | The web page where the operator runs and watches a session. | operator view, operator desk | `surfaces/operator_console/index.html` | Operator console |
-| template | A named recipe that lists the blocks and settings of a kind of meeting. | method | `shared/templates.py::Template` | Template |
-| block | A working unit that a template lists, for example the one that condenses a topic. | — | `shared/kernel.py::Plugin` | Block |
+| template | A named recipe that lists the plugins and settings of a kind of meeting. | method | `shared/templates.py::Template` | Template |
+| plugin | A working unit that a template lists, for example the one that condenses a topic. | block, blocks | `shared/kernel.py::Plugin` | Plugin |
 | module | A packaging unit that adds tools and phases to an instance. | — | `shared/modules.py::Module` | Module |
-| contract | The agreed interface between a surface and the core, for external designers; say "surface contract". | — | `surfaces/contract/models.py` | Contract |
+| surface contract | The agreed interface between a surface and the core, for external designers; never a bare "contract". | — | `surfaces/contract/models.py` | Contract |
 | control panel | The operator console panel for starting, stopping and switching a project. | — | `surfaces/operator_console/texts.js` | Control, Project, Title |
 | services | The background services of a session and whether each one is running. | — | `surfaces/operator_console/texts.js` | Services |
 | participants | The people currently in the meeting. | — | `surfaces/operator_console/texts.js` | Participants |
-| speech recognition | The component that turns the room's speech into text. | STT | `surfaces/operator_console/texts.js` | Speech recognition |
+| speech recognition | The component that turns the room's speech into text; say "speech recognition" in user-facing text, not "STT". | — | `surfaces/operator_console/texts.js` | Speech recognition |
 | session | One run of a meeting, from start to stop, with its agenda and its saved results. | — | `surfaces/operator_console/texts.js` | Session |
 | last Robo call | The most recent time the room called the agent, and whether it answered. | — | `surfaces/operator_console/texts.js` | Last Robo call |
 | Robo | The name of the agent that answers the room. | — | `surfaces/operator_console/texts.js` | Robo |
@@ -42,29 +43,28 @@ reference.
 | join | Entering your name to take part in the meeting from your own device. | — | `stage/stage.py::PARTICIPATE_HTML` | Wie heißt du?, Los, Später |
 | session graph | The picture of how the topics of a session connect, shown as a graph or as a Kanban board. | — | `stage/stage.py::graph_page` | Graph, Kanban |
 | listen toggle | The button that turns the stage's listening on and off. | — | `stage/stage.py::PARTICIPATE_HTML` | ⚪ |
-| consumer | Developer term; you will not see it. The process that runs a session. | — | `gateway/consumer.py` | — |
+| session host | Developer term; you will not see it. The process that runs a session. | consumer | `gateway/consumer.py` | — |
 
 ## Terms for developers
 | Term | Definition | Deprecated synonyms | Code | Proposed canonical |
 |---|---|---|---|---|
-| block (working unit) | A working unit with a manifest, in `plugins/`. | — | `shared/kernel.py::Plugin` | plugin |
-| block (segment) | A piece of transcript that the segmenter cuts speech into. | — | `gateway/segmenter.py::Segment` | segment |
-| block host | Routes events to blocks. | event bus | `shared/kernel.py::Kernel` | kernel |
-| event bus | Routing of events on the meeting path (outside `stt/`). | — | `shared/kernel.py::Kernel` | kernel |
-| consumer | The process that runs a session. | — | `gateway/consumer.py` | session host |
-| session host | The process that runs a session; unchanged name. | — | `shared/session_runtime.py` | — |
-| module | A packaging unit (ADR 0001); unchanged name. | — | `shared/modules.py::Module` | — |
-| stage (web view) | The meeting web view. | Bühne, buehne | `stage/stage.py::stage_parts` | stage |
-| pipeline stage | One step that processes a transcript event in the speech pipeline. | stage | `shared/stt.py::TranscriptStage` | pipeline stage (always qualified) |
-| surface | Any UI output channel (ADR 0006); unchanged name. | — | `shared/surface.py::Surface` | — |
-| screens | The screens surface and block (ADR 0032); unchanged name. | — | `surfaces/screens` | — |
-| operator view | The page the operator uses to run a session. | operator desk | `surfaces/operator_console/views.js` | operator console |
-| contract | An agreed interface; bare "contract" is ambiguous. | — | `surfaces/contract/models.py` | surface contract, plugin contract |
+| plugin | A working unit with a manifest, in `plugins/`. | block, blocks | `shared/kernel.py::Plugin` | — |
+| plugin contract | The interface a plugin implements to take part in the kernel. | — | `shared/kernel.py::Plugin` | — |
+| segment | A piece of transcript that the segmenter cuts speech into. | — | `gateway/segmenter.py::Segment` | — |
+| kernel | Routes events to plugins and wires their outputs to their inputs on the meeting path (outside `stt/`). | block host, event bus | `shared/kernel.py::Kernel` | — |
+| session host | The process that runs a session. | consumer | `shared/session_runtime.py`, `gateway/consumer.py` | — |
+| module | A packaging unit (ADR 0001). | — | `shared/modules.py::Module` | — |
+| stage (web view) | The meeting web view. | Bühne, buehne | `stage/stage.py::stage_parts` | — |
+| pipeline stage | One step that processes a transcript event in the speech pipeline. | stage | `shared/stt.py::TranscriptStage` | — |
+| surface | Any UI output channel (ADR 0006). | — | `shared/surface.py::Surface` | — |
+| screens | The screens surface and plugin (ADR 0032). | — | `surfaces/screens` | — |
+| operator console | The page the operator uses to run a session. | operator view, operator desk | `surfaces/operator_console/views.js` | — |
+| surface contract | The agreed interface between a surface and the core; a bare "contract" is ambiguous. | — | `surfaces/contract/models.py` | — |
 | lane | A stream of agent turns, such as coach or call. | — | `shared/lane_port.py::LanePort` | — |
-| hook | Wiring of one output to one input in the kernel; the word also means git hooks and callbacks. | — | `shared/kernel.py` | connection |
-| glossary (correction) | The correction stage's list of names. | — | `gateway/correction.py::build_glossary` | name list |
-| plugin (parity) | A directory the parity runner finds original targets in. | — | `tools/parity/targets_dir.py::targets_dir` | target directory |
-| meeting glossary | A future plugin that collects meeting terms; today's code is the capture-terms table. | terms, capture terms, merge terms | `plugins/capture_terms/table.py` | glossary, glossary entry |
+| connection | Wiring of one output to one input in the kernel; the word "hook" also means git hooks and callbacks. | — | `shared/kernel.py` | — |
+| name list | The correction stage's list of names; not the meeting glossary. | — | `gateway/correction.py::build_glossary` | — |
+| target directory | A directory the parity runner finds original targets in. | — | `tools/parity/targets_dir.py::targets_dir` | — |
+| meeting glossary | A future plugin that collects meeting terms, called "glossary / glossary entry"; capture terms and merge terms are today's plugins. | — | `plugins/capture_terms/table.py` | — |
 
 ## Plugins (generated)
 <!-- BEGIN GENERATED: plugins (tools/glossary.py generate; do not edit) -->

@@ -82,7 +82,7 @@ WARNINGS = {
     "protocol": "🚨 Protokoll nicht beschreibbar — Rohzeilen gehen gerade "
                 "verloren",
     # After a restart: the file was there but could not be taken over.
-    "stage": "🧩 Bühne nach dem Neustart nicht wiederherstellbar — was vorher "
+    "stage": "🧩 Stage nach dem Neustart nicht wiederherstellbar — was vorher "
              "stand, ist weg",
 }
 
