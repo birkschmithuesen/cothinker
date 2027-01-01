@@ -42,10 +42,10 @@ sys.path.insert(0, str(REPO / "gateway"))
 
 import pytest  # noqa: E402
 from script_checks import check, collected, done  # noqa: E402
-import blocks.decisions_tasks_questions.decide as d  # noqa: E402
-import blocks.decisions_tasks_questions.decider as dz  # noqa: E402
-import blocks.decisions_tasks_questions.policy as pol  # noqa: E402
-import blocks.decisions_tasks_questions.questions as q  # noqa: E402
+import plugins.decisions_tasks_questions.decide as d  # noqa: E402
+import plugins.decisions_tasks_questions.decider as dz  # noqa: E402
+import plugins.decisions_tasks_questions.policy as pol  # noqa: E402
+import plugins.decisions_tasks_questions.questions as q  # noqa: E402
 from shared.events import EventLog, is_token  # noqa: E402
 
 KANARI = "KANARIENVOGEL"

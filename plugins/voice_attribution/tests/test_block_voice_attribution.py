@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from blocks.voice_attribution import VoiceAttributionBlock, _wall_clock_label
+from plugins.voice_attribution import VoiceAttributionBlock, _wall_clock_label
 from shared.blocks import BlockContext
 from shared.modules import CoreEvent, StateStore
 

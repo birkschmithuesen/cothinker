@@ -112,8 +112,8 @@ def test_ingest_sequence(request, tmp_path):
 
 
 def test_policy_runner_sequence(request, tmp_path):
-    import blocks.decisions_tasks_questions.decide as decide
-    import blocks.decisions_tasks_questions.policy_runner as policy_runner
+    import plugins.decisions_tasks_questions.decide as decide
+    import plugins.decisions_tasks_questions.policy_runner as policy_runner
     from gateway.consumer import StageWriter
     sentence = "Wir sollten die Tabelle mit den Raumkosten bis Freitag fertig haben"
     run_dir = tmp_path / "sessions" / "2026-09-26-probe"

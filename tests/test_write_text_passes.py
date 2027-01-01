@@ -17,8 +17,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from blocks.write_text import make_block
-from blocks.write_text.long import lengths, passes, revise
+from plugins.write_text import make_block
+from plugins.write_text.long import lengths, passes, revise
 from shared.blocks import BlockContext
 from shared.modules import CoreEvent, StateStore
 

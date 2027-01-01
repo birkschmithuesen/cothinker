@@ -149,7 +149,7 @@ def test_monitor_page_has_no_colour_literal_and_inlines_the_tokens(tmp_path):
 
 
 def test_translated_operator_text_from_cache(tmp_path):
-    from blocks.translation.ui import translate_operator_text
+    from plugins.translation.ui import translate_operator_text
     host = _host(tmp_path)
     group = host.start_group("group-a", "link-a")
     _put(group, "note:1", "prompt", "operator", {"text": "Hallo Team"})

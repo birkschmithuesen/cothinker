@@ -9,7 +9,7 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from blocks.release import RELEASE_INTENT_ID, ReleaseBlock
+from plugins.release import RELEASE_INTENT_ID, ReleaseBlock
 from shared.blocks import BlockContext
 from shared.modules import CoreEvent, StateStore
 from shared.surface import ViewIntent

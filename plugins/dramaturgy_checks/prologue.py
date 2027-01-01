@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from typing import Protocol
 
-from blocks.write_text.prologue.prologue_check import check
+from plugins.write_text.prologue.prologue_check import check
 
 from .mechanics import Finding
 

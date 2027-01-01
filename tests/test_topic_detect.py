@@ -36,7 +36,7 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
-from blocks.topics import detect as td  # noqa: E402
+from plugins.topics import detect as td  # noqa: E402
 
 _NEEDS_BENCH = ("needs the bench/ evaluation package (replay, session, loso, "
                 "detect, run), which is not part of this repository")
@@ -340,7 +340,7 @@ print("\nblocks/topics/laya_worker.py: one JSON line in, one JSON line out")
 
 import io  # noqa: E402
 
-from blocks.topics import laya_worker as tlw  # noqa: E402
+from plugins.topics import laya_worker as tlw  # noqa: E402
 
 ZUSTAENDE: list = []
 
@@ -623,7 +623,7 @@ print("\ngateway/openrouter_jev.py: one POST, typed answer, no body in errors")
 
 import time as _time  # noqa: E402
 
-from blocks.decisions_tasks_questions import openrouter_jev as boj  # noqa: E402
+from plugins.decisions_tasks_questions import openrouter_jev as boj  # noqa: E402
 
 JEV_SCHLUESSEL = "fake-or-4711"
 # Standing in for an API error `message` that quotes the request: if this

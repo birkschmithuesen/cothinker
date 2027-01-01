@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from blocks.condense import CondenseBlock
+from plugins.condense import CondenseBlock
 from shared.session_runtime import RuntimeConfig, SessionRuntime
 from shared.surface import ViewIntent
 from shared.templates import load_template

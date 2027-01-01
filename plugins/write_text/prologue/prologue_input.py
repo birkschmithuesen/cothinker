@@ -26,9 +26,9 @@ from typing import Callable, Optional
 
 from shared.instance import InstanceError
 
-from blocks.write_text.prologue import languages, textfiles, themes_file
-from blocks.write_text.prologue.label_filter import Bindings, content_text, row_person
-from blocks.write_text.prologue.table_files import TableFiles
+from plugins.write_text.prologue import languages, textfiles, themes_file
+from plugins.write_text.prologue.label_filter import Bindings, content_text, row_person
+from plugins.write_text.prologue.table_files import TableFiles
 
 LogFn = Callable[[str], None]
 

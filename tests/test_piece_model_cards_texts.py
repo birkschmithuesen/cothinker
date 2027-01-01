@@ -10,10 +10,10 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from blocks.piece_model.cards import confirm_scene_card, write_scene_card
-from blocks.piece_model.store import PieceStore
-from blocks.piece_model.texts import save_scene_text
-from blocks.piece_model.tools_structure import revise_scene
+from plugins.piece_model.cards import confirm_scene_card, write_scene_card
+from plugins.piece_model.store import PieceStore
+from plugins.piece_model.texts import save_scene_text
+from plugins.piece_model.tools_structure import revise_scene
 from shared.modules import StateStore
 
 GOLDEN_DIR = Path(__file__).resolve().parents[1] / "plugins" / "piece_model" / "golden"
@@ -188,7 +188,7 @@ def test_final_save_marks_the_stored_version_without_a_duplicate(tmp_path):
 
 
 def test_piece_events_store_write_text_output(tmp_path):
-    from blocks.piece_model.events import PieceEvents
+    from plugins.piece_model.events import PieceEvents
     store = make_store(tmp_path)
     store.update("fill", "agent", fill_basic_scene)
     events = PieceEvents(store)
@@ -209,8 +209,8 @@ def test_piece_events_store_write_text_output(tmp_path):
 
 
 def test_write_text_output_reaches_the_piece_through_the_block_host(tmp_path):
-    from blocks.piece_model.events import PieceEvents, scene_cards_event
-    from blocks.write_text import make_block
+    from plugins.piece_model.events import PieceEvents, scene_cards_event
+    from plugins.write_text import make_block
     from shared.blocks import BLOCK_API_VERSION, BlockContext, BlockHost
 
     store = make_store(tmp_path)

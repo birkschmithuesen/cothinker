@@ -19,8 +19,8 @@ from pathlib import Path
 from shared.modules import CoreEvent
 from shared.surface import ViewIntent
 
-from blocks.dramaturgy_checks import DramaturgyChecksBlock, card_fidelity, evidence, mechanics
-from blocks.dramaturgy_checks.prologue import prologue_findings
+from plugins.dramaturgy_checks import DramaturgyChecksBlock, card_fidelity, evidence, mechanics
+from plugins.dramaturgy_checks.prologue import prologue_findings
 
 GOLDEN = Path(__file__).parent / "golden" / "dramaturgy_checks"
 

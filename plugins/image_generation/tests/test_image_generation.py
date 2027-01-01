@@ -16,7 +16,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from blocks.image_generation import ImageGenerationBlock
+from plugins.image_generation import ImageGenerationBlock
 from shared.blocks import BLOCK_API_VERSION, BlockContext
 from shared.modules import CoreEvent, StateStore
 

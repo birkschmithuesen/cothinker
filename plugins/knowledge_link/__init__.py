@@ -33,8 +33,8 @@ import os
 from pathlib import Path
 from typing import Mapping, Optional, Sequence
 
-from blocks.knowledge_link import wiki as _wiki
-from blocks.knowledge_link.wiki import PAGE_LINKS, WikiLayer
+from plugins.knowledge_link import wiki as _wiki
+from plugins.knowledge_link.wiki import PAGE_LINKS, WikiLayer
 from shared.blocks import BLOCK_API_VERSION, BlockContext
 from shared.modules import CoreEvent
 from shared.surface import ViewIntent

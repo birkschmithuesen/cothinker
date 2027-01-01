@@ -25,9 +25,9 @@ import pytest  # noqa: E402
 
 import consumer  # noqa: E402
 import stage_state as ss  # noqa: E402
-import blocks.decisions_tasks_questions.decide as d  # noqa: E402
-import blocks.decisions_tasks_questions.policy_runner as pr  # noqa: E402
-from blocks.decisions_tasks_questions import (BLOCK_ID, DecisionsBlock,  # noqa: E402
+import plugins.decisions_tasks_questions.decide as d  # noqa: E402
+import plugins.decisions_tasks_questions.policy_runner as pr  # noqa: E402
+from plugins.decisions_tasks_questions import (BLOCK_ID, DecisionsBlock,  # noqa: E402
                                               IntentWriter)
 from gateway import block_host_wiring as bhw  # noqa: E402
 from shared.block_registry import load_block, load_from  # noqa: E402
@@ -449,7 +449,7 @@ def test_without_level_2_a_filed_task_is_a_no_op(tmp_path):
 
 
 def test_an_aufgabe_order_asks_for_person_and_due():
-    import blocks.decisions_tasks_questions.policy as pol
+    import plugins.decisions_tasks_questions.policy as pol
     aufgabe = pol.Action("tag_entry", "aufgabe", 0.9, True, tag="aufgabe")
     text = pol.order_text(aufgabe, "A1", "Sam bis Donnerstag")
     assert text.endswith(pol.TASK_FIELDS_NOTE) and text.isascii()
@@ -469,7 +469,7 @@ def _topic_intents(rig):
 
 
 def test_route_skips_topic_block_when_no_topic_but_keeps_other_signals():
-    from blocks.decisions_tasks_questions import policy as pol
+    from plugins.decisions_tasks_questions import policy as pol
     answers = ans(neues_thema=0.95, zuruf_robo=0.95)
     state = pol.PolicyState()
     plain = pol.route(answers, "sitzung", state)
@@ -483,7 +483,7 @@ def test_route_skips_topic_block_when_no_topic_but_keeps_other_signals():
 
 def test_route_no_topic_also_drops_the_asked_topic(monkeypatch):
     import copy
-    from blocks.decisions_tasks_questions import policy as pol
+    from plugins.decisions_tasks_questions import policy as pol
     # The real table never asks about a new topic, so give it an ask zone
     # (act at 0.7, ask from 0.4) in every mode; 0.5 then lands in that zone.
     table = copy.deepcopy(pol.POLICY)

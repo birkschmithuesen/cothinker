@@ -34,11 +34,11 @@ REPO = Path(__file__).resolve().parents[1]
 if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
-from blocks.conversation_agent.grounding import audit_reply, to_trace_fields  # noqa: E402
-from blocks.piece_model.events import scene_cards_event  # noqa: E402
-from blocks.piece_model.readiness import (  # noqa: E402
+from plugins.conversation_agent.grounding import audit_reply, to_trace_fields  # noqa: E402
+from plugins.piece_model.events import scene_cards_event  # noqa: E402
+from plugins.piece_model.readiness import (  # noqa: E402
     decline_offer, phase_offer, phase_readiness, set_current_phase)
-from blocks.piece_model.store import PieceStore  # noqa: E402
+from plugins.piece_model.store import PieceStore  # noqa: E402
 from shared import instance as shared_instance  # noqa: E402
 from shared.events import EventLog, NUMERIC_FIELDS, TOKEN_FIELDS  # noqa: E402
 from shared.modules import StateStore  # noqa: E402

@@ -13,7 +13,7 @@ from __future__ import annotations
 from pathlib import Path
 from types import SimpleNamespace
 
-from blocks.piece_model import make_block
+from plugins.piece_model import make_block
 from shared.blocks import BlockContext
 from shared.modules import StateStore
 from shared import instance as shared_instance

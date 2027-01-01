@@ -46,7 +46,7 @@ import re
 from pathlib import Path
 from typing import Mapping, Optional, Sequence
 
-from blocks.poster import agent
+from plugins.poster import agent
 from shared.blocks import BLOCK_API_VERSION, BlockContext
 from shared.modules import CoreEvent
 from shared.surface import ViewIntent

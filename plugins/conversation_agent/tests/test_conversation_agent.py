@@ -7,7 +7,7 @@
 """python3 -m pytest -q plugins/conversation_agent/tests/test_conversation_agent.py"""
 from __future__ import annotations
 
-from blocks.conversation_agent import ConversationAgentBlock
+from plugins.conversation_agent import ConversationAgentBlock
 from shared.agent import Event, FAILURE_MARKERS, FakeAgentPort
 from shared.blocks import BlockContext
 from shared.modules import CoreEvent, StateStore

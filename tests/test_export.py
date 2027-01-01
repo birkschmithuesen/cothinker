@@ -24,7 +24,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from blocks.export import make_block, needs, pdf, script, transcripts
+from plugins.export import make_block, needs, pdf, script, transcripts
 from gateway.block_host_wiring import _make_artefact
 from shared.blocks import BlockContext
 from shared.modules import CoreEvent, StateStore

@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from blocks.feedback_round import FeedbackRoundBlock, make_block
+from plugins.feedback_round import FeedbackRoundBlock, make_block
 from shared.blocks import BlockContext
 from shared.modules import CoreEvent, StateStore
 

@@ -11,7 +11,7 @@ there is simply no question round.
 """
 from __future__ import annotations
 
-from blocks.interview_round import make_block
+from plugins.interview_round import make_block
 from shared.blocks import BlockContext
 from shared.modules import CoreEvent, StateStore
 

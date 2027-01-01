@@ -45,7 +45,7 @@ from typing import Callable, Mapping, Optional
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from shared.wake_word import call_ack, call_intent, strip_wake  # noqa: E402
 from correction_prefilter import prefilter  # noqa: E402
-from blocks.mirroring_coach.context import ROLL_EVERY, WINDOW_SIZE, LaneContext  # noqa: E402
+from plugins.mirroring_coach.context import ROLL_EVERY, WINDOW_SIZE, LaneContext  # noqa: E402
 from lanes import TIMEOUT_MARKER, Job, LaneQueue  # noqa: E402
 import screen_marker  # noqa: E402
 import stage_image  # noqa: E402

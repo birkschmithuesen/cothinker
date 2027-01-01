@@ -17,7 +17,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from blocks.contrast_pairs import ContrastPairsBlock, dossier, sort, sort_themes, wall_themes
+from plugins.contrast_pairs import ContrastPairsBlock, dossier, sort, sort_themes, wall_themes
 from shared.blocks import BlockContext
 from shared.modules import CoreEvent, StateStore
 

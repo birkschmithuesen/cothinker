@@ -17,8 +17,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import blocks.status_line as status_line_block
-from blocks.status_line.line import PRECEDENCE, pick
+import plugins.status_line as status_line_block
+from plugins.status_line.line import PRECEDENCE, pick
 
 StatusLineBlock = status_line_block.StatusLineBlock
 from shared.blocks import BLOCK_API_VERSION, BlockContext

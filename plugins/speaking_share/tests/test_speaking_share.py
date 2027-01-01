@@ -9,8 +9,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from blocks.speaking_share import SpeakingShareBlock
-from blocks.speaking_share.talk_share import ANONYMOUS
+from plugins.speaking_share import SpeakingShareBlock
+from plugins.speaking_share.talk_share import ANONYMOUS
 from shared.blocks import BlockContext
 from shared.modules import CoreEvent, StateStore
 

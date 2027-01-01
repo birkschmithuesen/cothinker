@@ -15,7 +15,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from blocks.interview_round import InterviewRoundBlock, make_block
+from plugins.interview_round import InterviewRoundBlock, make_block
 from shared.blocks import BlockContext
 from shared.modules import CoreEvent, StateStore
 

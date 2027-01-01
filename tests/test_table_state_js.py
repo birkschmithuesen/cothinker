@@ -36,8 +36,8 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from blocks.capture_bullets import CaptureBulletsBlock  # noqa: E402
-from blocks.contrast_pairs import ContrastPairsBlock  # noqa: E402
+from plugins.capture_bullets import CaptureBulletsBlock  # noqa: E402
+from plugins.contrast_pairs import ContrastPairsBlock  # noqa: E402
 from shared.blocks import BlockContext, BlockHost  # noqa: E402
 from shared.modules import CoreEvent, StateStore  # noqa: E402
 from shared.surface import ViewIntent  # noqa: E402

@@ -18,8 +18,8 @@ REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / "gateway"))
 
-from blocks.minutes_document import ARTEFACT_NAME, MinutesDocumentBlock  # noqa: E402
-from blocks.minutes_document import minutes as m  # noqa: E402
+from plugins.minutes_document import ARTEFACT_NAME, MinutesDocumentBlock  # noqa: E402
+from plugins.minutes_document import minutes as m  # noqa: E402
 from gateway import consumer as k  # noqa: E402
 from gateway.raw_transcript import MinutesFile  # noqa: E402
 from shared.blocks import BLOCK_API_VERSION, BlockContext  # noqa: E402

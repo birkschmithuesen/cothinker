@@ -7,7 +7,7 @@ from __future__ import annotations
 import json
 import struct
 
-from blocks.quote_pick.pick import fallback, units
+from plugins.quote_pick.pick import fallback, units
 
 ONE_S = bytes(32000)          # one second of silence, s16le mono 16 kHz
 WORDS_PER_S = 2.5             # the fixture engine's pace (gateway/quote_wall_fixture_engine.py)

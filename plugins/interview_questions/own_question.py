@@ -19,8 +19,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Optional, Sequence
 
-from blocks.interview_questions._llm import call_json
-from blocks.interview_questions.own_question_match import same_question
+from plugins.interview_questions._llm import call_json
+from plugins.interview_questions.own_question_match import same_question
 
 PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "own_question_own.en.md"
 OWN_QUESTION_PROMPT = PROMPT_PATH.read_text(encoding="utf-8")

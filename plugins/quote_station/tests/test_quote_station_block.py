@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import pytest
 
-from blocks.quote_station import QuoteStationBlock
+from plugins.quote_station import QuoteStationBlock
 from shared.blocks import BlockContext, BlockError
 from shared.modules import CoreEvent, StateStore
 from surfaces.contract.quote_wall import StationState

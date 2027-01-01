@@ -46,8 +46,8 @@ from __future__ import annotations
 
 from typing import Mapping, Sequence
 
-from blocks.status_line.group import group_payload, operator_payload
-from blocks.status_line.line import pick
+from plugins.status_line.group import group_payload, operator_payload
+from plugins.status_line.line import pick
 from shared.blocks import BLOCK_API_VERSION, BlockContext
 from shared.modules import CoreEvent
 from shared.surface import ViewIntent

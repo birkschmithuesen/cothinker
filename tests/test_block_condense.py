@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 
-from blocks.condense import RETRY_MIN_INTERVAL_S, CondenseBlock, condense, load_prompt
+from plugins.condense import RETRY_MIN_INTERVAL_S, CondenseBlock, condense, load_prompt
 from shared.blocks import BlockContext
 from shared.events import EventLog
 from shared.language_guard import detect_language
@@ -220,7 +220,7 @@ def test_retries_are_spaced_by_a_minimum_interval():
 
 def test_verbatim_quotes_lenient_case_and_whitespace():
     # Semantics of issue #42: shared normalisation, not a raw `q in t`.
-    from blocks.condense.quotes import verbatim_quotes
+    from plugins.condense.quotes import verbatim_quotes
     kept = verbatim_quotes(["WE SHOULD PLAN the budget", "we  should plan",
                             "we should “plan” the budget"],
                            ["We should plan the budget early."])

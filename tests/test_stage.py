@@ -42,7 +42,7 @@ sys.path.insert(0, str(ROOT / "gateway"))
 
 import stage as b  # noqa: E402
 
-from blocks.knowledge_link import KnowledgeLinkBlock  # noqa: E402
+from plugins.knowledge_link import KnowledgeLinkBlock  # noqa: E402
 from gateway.stage_state import StageState  # noqa: E402
 from gateway.stage_surface import StageSurface  # noqa: E402
 from shared.blocks import BlockContext  # noqa: E402

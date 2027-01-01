@@ -10,9 +10,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from blocks.characters import profile, speakers
-from blocks.characters.figures import character_sheet, set_figure_source, set_speaking_style
-from blocks.characters.store import CharactersStore
+from plugins.characters import profile, speakers
+from plugins.characters.figures import character_sheet, set_figure_source, set_speaking_style
+from plugins.characters.store import CharactersStore
 from shared.modules import StateStore
 
 GOLDEN_DIR = Path(__file__).resolve().parents[3] / "tests" / "golden" / "characters"

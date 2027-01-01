@@ -13,10 +13,10 @@ python3 -m pytest -q tests/test_production_pack.py
 """
 from __future__ import annotations
 
-from blocks.export import make_block
-from blocks.piece_model.events import scene_cards_event
-from blocks.piece_model.store import PieceStore
-from blocks.piece_model.tools_structure import add_scene, revise_scene
+from plugins.export import make_block
+from plugins.piece_model.events import scene_cards_event
+from plugins.piece_model.store import PieceStore
+from plugins.piece_model.tools_structure import add_scene, revise_scene
 from shared.blocks import BlockContext
 from shared.instance import InstanceConfig
 from shared.modules import CoreEvent, StateStore
@@ -129,7 +129,7 @@ def test_blank_consent_file_counts_as_absent(tmp_path):
 
 
 def test_a_place_shared_by_scenes_appears_once_under_set(tmp_path):
-    from blocks.export.needs import derive
+    from plugins.export.needs import derive
     rows = [_row(1, "Arrival", place="the quay", card_confirmed=True),
             _row(2, "Departure", place="the quay", card_confirmed=True)]
     assert derive(rows)["set"] == ["the quay"]
@@ -163,14 +163,14 @@ def test_cues_merge_per_kind_and_an_empty_string_clears_one(tmp_path):
 
 
 def test_cue_render_skips_removed_scenes_on_its_own():
-    from blocks.export import cues
+    from plugins.export import cues
     text = cues.render([_row(1, "Kept"), {**_row(2, "Gone"), "removed": True}], "en")
     assert "Kept" in text and "Gone" not in text
 
 
 def _piece_and_export(tmp_path):
     """The real path: piece-model block + export block on one BlockHost, no fed scene rows."""
-    from blocks.piece_model import make_block as make_piece
+    from plugins.piece_model import make_block as make_piece
     from shared.blocks import BlockHost
     files: dict[str, str] = {}
 
@@ -195,7 +195,7 @@ def test_a_cue_set_after_the_last_text_save_reaches_the_cue_file(tmp_path):
 
 
 def test_a_card_confirmed_after_the_last_text_save_reaches_the_needs_file(tmp_path):
-    from blocks.piece_model.cards import confirm_scene_card
+    from plugins.piece_model.cards import confirm_scene_card
     host, piece, files = _piece_and_export(tmp_path)
     assert host.call_tool("add_scene", {"title": "Harbour", "place": "the quay"})["ok"]
     piece._store.update("t", "agent", lambda p: p["scenes"][0].update(card_about="x"))

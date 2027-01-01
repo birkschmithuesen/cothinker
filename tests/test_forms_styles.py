@@ -12,8 +12,8 @@ from pathlib import Path
 
 import pytest
 
-import blocks.forms_styles as forms_styles
-from blocks.forms_styles import catalogue
+import plugins.forms_styles as forms_styles
+from plugins.forms_styles import catalogue
 from shared.blocks import BlockContext
 from shared.modules import StateStore
 

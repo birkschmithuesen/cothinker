@@ -31,8 +31,8 @@ from __future__ import annotations
 
 from typing import Mapping, Optional, Sequence
 
-from blocks.translation.scene import record_version, translate_scene_text
-from blocks.translation.ui import cached_operator_text, translate_operator_text
+from plugins.translation.scene import record_version, translate_scene_text
+from plugins.translation.ui import cached_operator_text, translate_operator_text
 from shared.blocks import BLOCK_API_VERSION, BlockContext
 from shared.modules import CoreEvent, ToolSpec
 

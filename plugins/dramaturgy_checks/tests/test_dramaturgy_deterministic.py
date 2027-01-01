@@ -19,7 +19,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from blocks.dramaturgy_checks import card_fidelity, evidence, mechanics
+from plugins.dramaturgy_checks import card_fidelity, evidence, mechanics
 
 # The golden fixtures stay in the shared tree under tests/golden/.
 GOLDEN = Path(__file__).resolve().parents[3] / "tests" / "golden" / "dramaturgy_checks"

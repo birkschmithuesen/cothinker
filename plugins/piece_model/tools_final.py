@@ -12,7 +12,7 @@ The pure clean-up functions come from write-text (the one allowed exception in
 `tests/test_import_boundaries.py`); `scene` is the scene id, as for `save_scene_text`."""
 from __future__ import annotations
 
-from blocks.write_text.long.finalize import finalize_text, text_counters
+from plugins.write_text.long.finalize import finalize_text, text_counters
 from shared.modules import ToolSpec
 
 from .store import PieceStore

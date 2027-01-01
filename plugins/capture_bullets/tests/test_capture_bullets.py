@@ -17,8 +17,8 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO))
 
-from blocks.capture_bullets import CaptureBulletsBlock  # noqa: E402
-from blocks.capture_bullets.parse import (  # noqa: E402
+from plugins.capture_bullets import CaptureBulletsBlock  # noqa: E402
+from plugins.capture_bullets.parse import (  # noqa: E402
     CapturedTurn, ParseFailure, parse_reply)
 from shared.modules import CoreEvent  # noqa: E402
 

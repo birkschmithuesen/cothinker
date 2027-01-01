@@ -15,8 +15,8 @@ from pathlib import Path
 
 import pytest
 
-from blocks.poster import agent
-from blocks.poster.poster import LETTERING_WORDS, TITLE_MAX_WORDS, accept_motif, accept_title
+from plugins.poster import agent
+from plugins.poster.poster import LETTERING_WORDS, TITLE_MAX_WORDS, accept_motif, accept_title
 
 TEMPLATE = Path(__file__).resolve().parents[3] / "templates" / "inscribe" / "template.toml"
 

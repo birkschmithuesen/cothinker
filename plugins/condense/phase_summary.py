@@ -36,7 +36,7 @@ import re
 from pathlib import Path
 from typing import Callable, Mapping, Optional, Sequence
 
-from blocks.condense.quotes import CONDENSE_MIN_LEN
+from plugins.condense.quotes import CONDENSE_MIN_LEN
 from shared.llm import LlmPort
 from shared.text_match import is_verbatim
 

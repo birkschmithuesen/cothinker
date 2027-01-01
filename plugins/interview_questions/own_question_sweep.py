@@ -19,7 +19,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Dict, List, Sequence
 
-from blocks.interview_questions._llm import call_json
+from plugins.interview_questions._llm import call_json
 
 PROMPTS_DIR = Path(__file__).resolve().parent / "prompts"
 PROMPT_V1 = (PROMPTS_DIR / "own_question_sweep_v1.en.md").read_text(encoding="utf-8")

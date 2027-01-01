@@ -34,8 +34,8 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "gateway"))
-from blocks.mirroring_coach import coach as coach_mod  # noqa: E402
-from blocks.mirroring_coach.coach import (  # noqa: E402
+from plugins.mirroring_coach import coach as coach_mod  # noqa: E402
+from plugins.mirroring_coach.coach import (  # noqa: E402
     COACH_PAUSE_S, COACH_REQUEST, COACH_REQUEST_END, COACH_REQUEST_START,
     DEFAULT_CONFIG, GROUNDING_RULE, MirroringCoach,
     resolve_config, speaker_lines, valid_coach_reply)

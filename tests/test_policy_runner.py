@@ -35,12 +35,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import pytest  # noqa: E402
 from script_checks import check, collected, done  # noqa: E402
 import consumer  # noqa: E402
-import blocks.decisions_tasks_questions.decide as d  # noqa: E402
-import blocks.decisions_tasks_questions.policy as pol  # noqa: E402
-import blocks.decisions_tasks_questions.policy_runner as pr  # noqa: E402
+import plugins.decisions_tasks_questions.decide as d  # noqa: E402
+import plugins.decisions_tasks_questions.policy as pol  # noqa: E402
+import plugins.decisions_tasks_questions.policy_runner as pr  # noqa: E402
 import stage_state as ss  # noqa: E402
 from shared.events import EventLog  # noqa: E402
-from blocks.decisions_tasks_questions.questions import CONFIRM_ID, MODE_ID  # noqa: E402
+from plugins.decisions_tasks_questions.questions import CONFIRM_ID, MODE_ID  # noqa: E402
 
 START = 1000.0
 WALL = datetime(2026, 9, 26, 14, 7, 0)
@@ -727,7 +727,7 @@ def rule_close_leaves_foreign_question() -> bool:
 def _wiki_env(mode: str, titel: str) -> Env:
     """A real v2 protocol, a wiki layer over a synthetic project (the temp
     dir), a topic block and the same topic on the stage."""
-    from blocks.knowledge_link import KnowledgeLinkBlock
+    from plugins.knowledge_link import KnowledgeLinkBlock
     e = Env(mode=mode, real_protocol=True)
     (e.tmp / "kosten.md").write_text("---\ntags: [finanzen]\n---\nZahlen.\n",
                                      encoding="utf-8")
@@ -949,7 +949,7 @@ def rule_pool_ask_access_locked() -> bool:
     runner sits under `self._lock` (pol.answer, _refresh, the Zuruf's
     supersede, close) -- pinned on the source, a race is not testable."""
     import inspect
-    import blocks.decisions_tasks_questions.policy_runner as prm
+    import plugins.decisions_tasks_questions.policy_runner as prm
     zeilen = inspect.getsource(prm.PolicyRunner).splitlines()
 
     def tiefe(z: str) -> int:

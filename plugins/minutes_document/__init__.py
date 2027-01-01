@@ -48,7 +48,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Mapping, Optional, Sequence
 
-from blocks.minutes_document.minutes import EntryResult, MinutesDocument
+from plugins.minutes_document.minutes import EntryResult, MinutesDocument
 from shared.blocks import BLOCK_API_VERSION, BlockContext
 from shared.minutes_format import DEFAULT_MODE
 from shared.modules import CoreEvent

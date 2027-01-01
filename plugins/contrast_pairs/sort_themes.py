@@ -25,7 +25,7 @@ import re
 from pathlib import Path
 from typing import Callable, Dict, List, Optional
 
-from blocks.contrast_pairs.sort import Material, SortParams, ThemesResult
+from plugins.contrast_pairs.sort import Material, SortParams, ThemesResult
 
 PROMPTS_DIR = Path(__file__).resolve().parent / "prompts"
 PLACEHOLDER = re.compile(r"\bP\d+\b")
@@ -277,12 +277,12 @@ def validate(obj: object, persons: List[str], params: SortParams, language: str,
 
 
 def _dossier_entries() -> list:
-    from blocks.contrast_pairs import dossier
+    from plugins.contrast_pairs import dossier
     return dossier.load(None)
 
 
 def _dossier_match(search_key: str, entries: list) -> list:
-    from blocks.contrast_pairs import dossier
+    from plugins.contrast_pairs import dossier
     return dossier.match(search_key, entries)
 
 

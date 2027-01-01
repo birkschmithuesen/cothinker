@@ -19,8 +19,8 @@ from pathlib import Path
 
 import pytest
 
-from blocks.interview_round import InterviewRoundBlock, make_block
-from blocks.interview_round.seats import best_pairs, describe, spread_start_seats
+from plugins.interview_round import InterviewRoundBlock, make_block
+from plugins.interview_round.seats import best_pairs, describe, spread_start_seats
 from shared.blocks import BlockContext
 from shared.modules import CoreEvent, StateStore
 

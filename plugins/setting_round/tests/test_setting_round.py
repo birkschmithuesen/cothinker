@@ -21,8 +21,8 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO))
 
-from blocks.setting_round import answer, check, make_block
-from blocks.setting_round.round import (
+from plugins.setting_round import answer, check, make_block
+from plugins.setting_round.round import (
     AskModel, BlockParams, BlockRound, Hint, RoundDone, Show, make_questions,
 )
 from shared.blocks import BlockContext

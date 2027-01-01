@@ -29,9 +29,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from blocks.choice_list import ChoiceListBlock
-from blocks.interview_questions import InterviewQuestionsBlock, long, selection
-from blocks.interview_questions._llm import ChatError
+from plugins.choice_list import ChoiceListBlock
+from plugins.interview_questions import InterviewQuestionsBlock, long, selection
+from plugins.interview_questions._llm import ChatError
 from shared.blocks import BlockContext, BlockHost
 from shared.modules import CoreEvent, StateStore
 

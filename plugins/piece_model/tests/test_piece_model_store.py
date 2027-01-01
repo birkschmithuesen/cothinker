@@ -12,7 +12,7 @@ import time
 
 import pytest
 
-from blocks.piece_model.store import Busy, PieceStore, empty_piece
+from plugins.piece_model.store import Busy, PieceStore, empty_piece
 from shared.modules import StateStore
 
 

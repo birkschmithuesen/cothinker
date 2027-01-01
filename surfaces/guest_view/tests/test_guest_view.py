@@ -17,7 +17,7 @@ from __future__ import annotations
 import tomllib
 from pathlib import Path
 
-from blocks.release.logic import build_release, build_withdrawal
+from plugins.release.logic import build_release, build_withdrawal
 from shared.surface import ViewIntent
 from surfaces.guest_view import app
 

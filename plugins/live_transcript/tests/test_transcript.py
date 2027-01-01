@@ -11,7 +11,7 @@
 """
 from __future__ import annotations
 
-from blocks.live_transcript import transcript as lt
+from plugins.live_transcript import transcript as lt
 
 
 def test_fresh_state_has_no_recent_and_no_partial():

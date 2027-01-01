@@ -17,7 +17,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from blocks.choice_list import ChoiceListBlock
+from plugins.choice_list import ChoiceListBlock
 from shared.blocks import BLOCK_API_VERSION, BlockContext
 from shared.modules import CoreEvent, StateStore
 from shared.surface import ViewIntent

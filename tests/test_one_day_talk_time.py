@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from blocks.speaking_share import SpeakingShareBlock
+from plugins.speaking_share import SpeakingShareBlock
 from shared.modules import CoreEvent
 
 

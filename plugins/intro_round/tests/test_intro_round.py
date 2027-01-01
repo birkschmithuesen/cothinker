@@ -18,10 +18,10 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from blocks.intro_round import make_block
-from blocks.intro_round.intro import IntroRound
-from blocks.intro_round.mic_check import TICK_FAIL, TICK_OK
-from blocks.intro_round.roles import points_payload, role_finding_card_payload, role_for_seat
+from plugins.intro_round import make_block
+from plugins.intro_round.intro import IntroRound
+from plugins.intro_round.mic_check import TICK_FAIL, TICK_OK
+from plugins.intro_round.roles import points_payload, role_finding_card_payload, role_for_seat
 from shared.blocks import BlockContext
 from shared.modules import CoreEvent, StateStore
 

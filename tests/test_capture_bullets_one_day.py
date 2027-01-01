@@ -20,13 +20,13 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 
-from blocks.capture_bullets import CaptureBulletsBlock  # noqa: E402
-from blocks.capture_bullets.echo import RollingEcho, call_echo  # noqa: E402
-from blocks.capture_bullets.live_notes import (  # noqa: E402
+from plugins.capture_bullets import CaptureBulletsBlock  # noqa: E402
+from plugins.capture_bullets.echo import RollingEcho, call_echo  # noqa: E402
+from plugins.capture_bullets.live_notes import (  # noqa: E402
     call_notes, is_real_answer, notes_final_prompt, notes_prompt, postprocess_notes,
     strip_speaker_subject)
-from blocks.capture_bullets.mishear import with_mishear_rule  # noqa: E402
-from blocks.capture_bullets.pairing import MAX_TERMS_PER_ANSWER, pair_terms  # noqa: E402
+from plugins.capture_bullets.mishear import with_mishear_rule  # noqa: E402
+from plugins.capture_bullets.pairing import MAX_TERMS_PER_ANSWER, pair_terms  # noqa: E402
 from shared.modules import CoreEvent  # noqa: E402
 
 GOLDEN = REPO / "tests" / "golden" / "capture_bullets"

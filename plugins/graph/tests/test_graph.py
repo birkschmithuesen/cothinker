@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from blocks.graph import GraphBlock
+from plugins.graph import GraphBlock
 from shared.blocks import BlockContext
 from shared.modules import CoreEvent, StateStore
 

@@ -151,7 +151,7 @@ def run(call: Callable[[str, str], str], material: Material, *, scope: str, now_
     """The one model call this block makes per wall-themes round.
     `call(system, user) -> str` is injectable so a test can supply a
     fixed reply instead of a network call."""
-    from blocks.contrast_pairs.sort_themes import parse_first_json
+    from plugins.contrast_pairs.sort_themes import parse_first_json
     if not material.terms:
         return None
     reply = call(system_prompt(), request_text(material))

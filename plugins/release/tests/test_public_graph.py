@@ -3,7 +3,7 @@ labels, theme names and anonymous seats P1..P5 (port of the data part of the
 previous implementation's results graph)."""
 from __future__ import annotations
 
-from blocks.release.public_graph import MAX_TERMS, public_graph
+from plugins.release.public_graph import MAX_TERMS, public_graph
 
 
 def _w(word, persons=(), mentions=1):

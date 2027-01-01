@@ -32,8 +32,8 @@ sys.path.insert(0, str(HERE.parent))
 # call_lane still imports its siblings by bare name.
 sys.path.append(str(HERE.parent / "gateway"))
 
-from blocks.topics import title as tt  # noqa: E402
-from blocks.topics import TopicsBlock  # noqa: E402
+from plugins.topics import title as tt  # noqa: E402
+from plugins.topics import TopicsBlock  # noqa: E402
 from gateway.call_lane import CallLane  # noqa: E402
 from gateway.stage_state import StageState  # noqa: E402
 from gateway.stage_surface import StageSurface  # noqa: E402

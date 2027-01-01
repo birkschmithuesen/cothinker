@@ -17,8 +17,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gateway"))
 
-from blocks.knowledge_link import KnowledgeLinkBlock
-from blocks.knowledge_link.wiki import WikiLayer
+from plugins.knowledge_link import KnowledgeLinkBlock
+from plugins.knowledge_link.wiki import WikiLayer
 from shared.blocks import BlockContext
 from shared.modules import CoreEvent, StateStore
 from gateway import call_lane as call_lane_mod

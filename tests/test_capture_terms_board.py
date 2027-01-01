@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from blocks.capture_terms import CaptureTermsBlock
+from plugins.capture_terms import CaptureTermsBlock
 from shared.blocks import BlockContext
 from shared.modules import CoreEvent, StateStore
 

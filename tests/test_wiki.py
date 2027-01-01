@@ -30,10 +30,10 @@ from check_collector import Checks  # noqa: E402
 
 _C = Checks()
 check = _C.check
-import blocks.knowledge_link.wiki as wiki  # noqa: E402
+import plugins.knowledge_link.wiki as wiki  # noqa: E402
 from shared.minutes_format import marker  # noqa: E402
-import blocks.decisions_tasks_questions as decisions_mod  # noqa: E402
-from blocks.decisions_tasks_questions import page_call_out_note  # noqa: E402
+import plugins.decisions_tasks_questions as decisions_mod  # noqa: E402
+from plugins.decisions_tasks_questions import page_call_out_note  # noqa: E402
 
 
 def attach_wiki(writer, layer):
@@ -235,7 +235,7 @@ from gateway import consumer  # noqa: E402
 import threading  # noqa: E402
 import gateway.block_host_wiring as bhw  # noqa: E402
 from shared.block_registry import load_from  # noqa: E402
-from blocks.minutes_document import MinutesDocumentBlock  # noqa: E402
+from plugins.minutes_document import MinutesDocumentBlock  # noqa: E402
 from shared import events as _events  # noqa: E402
 from stage_state import StageState  # noqa: E402
 
@@ -595,7 +595,7 @@ check("turn_orders runs page_call_out before policy_turn",
           Path(decisions_mod.__file__).read_text(encoding="utf-8")))
 
 print("\nconsumer: the prompt of a Zuruf turn")
-import blocks.decisions_tasks_questions.policy_runner as _pr  # noqa: E402
+import plugins.decisions_tasks_questions.policy_runner as _pr  # noqa: E402
 
 ZURUF = "Robo, leg dafür eine Seite an"
 

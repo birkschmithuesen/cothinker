@@ -16,9 +16,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from blocks.interview_questions import InterviewQuestionsBlock, own_question, own_question_match
-from blocks.interview_questions import own_question_sweep, own_question_sweep2
-from blocks.interview_questions._llm import ChatError
+from plugins.interview_questions import InterviewQuestionsBlock, own_question, own_question_match
+from plugins.interview_questions import own_question_sweep, own_question_sweep2
+from plugins.interview_questions._llm import ChatError
 from shared.blocks import BlockContext
 from shared.modules import CoreEvent, StateStore
 from shared.surface import _AUDIENCE_RE

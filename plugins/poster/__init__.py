@@ -7,6 +7,6 @@
 """See `plugins/poster/poster.py` for the block's contract."""
 from __future__ import annotations
 
-from blocks.poster.poster import PosterBlock, make_block
+from plugins.poster.poster import PosterBlock, make_block
 
 __all__ = ["PosterBlock", "make_block"]

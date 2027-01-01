@@ -352,7 +352,7 @@ class _RaisingLlm:
 
 
 def _seeded_state(tmp_path, pairs, to="en"):
-    from blocks.translation.ui import CACHE_FILE, _cache_key
+    from plugins.translation.ui import CACHE_FILE, _cache_key
     from shared.modules import StateStore
     state = StateStore(tmp_path / ".dashboard")
     state.write(CACHE_FILE, {_cache_key(k, to): v for k, v in pairs.items()})

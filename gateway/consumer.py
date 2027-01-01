@@ -102,7 +102,7 @@ from graph.graph_build import GraphSource            # noqa: E402
 from graph.seed_note import find_or_create_seed      # noqa: E402
 from graph.vault_notes import DEFAULT_EXCLUDE        # noqa: E402
 from gateway.actions_reader import ActionsReader, dispatcher_for  # noqa: E402
-from blocks.knowledge_link import KnowledgeLinkBlock  # noqa: E402
+from plugins.knowledge_link import KnowledgeLinkBlock  # noqa: E402
 from gateway.block_host_wiring import (attribution_meta, build_session_blocks,  # noqa: E402
                                        coach_block_config, dispatch_call_window_state,
                                        feed_utterance, make_agent_for,
@@ -112,8 +112,8 @@ from gateway.block_host_wiring import (attribution_meta, build_session_blocks,  
 from shared.block_registry import load_from  # noqa: E402
 from shared.session_runtime import SessionRuntime  # noqa: E402
 from gateway.raw_transcript import MinutesFile, read_raw_lines  # noqa: E402
-from blocks.minutes_document import MinutesDocumentBlock  # noqa: E402
-from blocks.minutes_document import minutes as minutes_block  # noqa: E402
+from plugins.minutes_document import MinutesDocumentBlock  # noqa: E402
+from plugins.minutes_document import minutes as minutes_block  # noqa: E402
 from gateway.stage_surface import StageSurface       # noqa: E402
 from shared.stt import SttConfig, open_stt           # noqa: E402
 from shared.modules import StateStore                # noqa: E402

@@ -27,7 +27,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Mapping, Optional, Sequence
 
-from blocks.interview_questions._llm import call_json
+from plugins.interview_questions._llm import call_json
 
 PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "suggest_questions.en.md"
 SUGGEST_PROMPT = PROMPT_PATH.read_text(encoding="utf-8")

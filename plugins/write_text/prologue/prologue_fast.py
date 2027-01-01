@@ -41,13 +41,13 @@ from typing import Callable, Optional
 
 from shared import instance as _instance
 
-from blocks.write_text.prologue import languages
-from blocks.write_text.prologue import prologue_check as pc
-from blocks.write_text.prologue import prologue_editor as ped
-from blocks.write_text.prologue import prologue_orchestrator as po
-from blocks.write_text.prologue import prologue_premise as ppm
-from blocks.write_text.prologue.chat import parse_first_json
-from blocks.write_text.prologue.prologue_seam import PrologueParams, RunCodePipeline, RunContext, State, Trace, WriteInput
+from plugins.write_text.prologue import languages
+from plugins.write_text.prologue import prologue_check as pc
+from plugins.write_text.prologue import prologue_editor as ped
+from plugins.write_text.prologue import prologue_orchestrator as po
+from plugins.write_text.prologue import prologue_premise as ppm
+from plugins.write_text.prologue.chat import parse_first_json
+from plugins.write_text.prologue.prologue_seam import PrologueParams, RunCodePipeline, RunContext, State, Trace, WriteInput
 
 PLAN_URL = os.environ.get("PROLOGUE_EDITOR_PLAN_URL") or "http://127.0.0.1:28764"
 PREMISE_MODEL = _instance.getenv("FAST_PREMISE_MODEL") or "claude-opus-5-5"

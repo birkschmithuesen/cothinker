@@ -6,7 +6,7 @@ import json
 
 import pytest
 
-from blocks.quote_pick import QuotePickBlock
+from plugins.quote_pick import QuotePickBlock
 from shared.blocks import BlockContext, BlockError
 from shared.modules import CoreEvent, StateStore
 

@@ -49,7 +49,7 @@ import threading
 from datetime import datetime
 from typing import Mapping, Optional, Sequence
 
-from blocks.mirroring_coach.context import ROLL_EVERY, WINDOW_SIZE, LaneContext
+from plugins.mirroring_coach.context import ROLL_EVERY, WINDOW_SIZE, LaneContext
 from shared.blocks import BLOCK_API_VERSION, BlockContext
 from shared.modules import CoreEvent
 from shared.surface import ViewIntent

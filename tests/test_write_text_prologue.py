@@ -28,7 +28,7 @@ GOLDEN = Path(__file__).resolve().parent / "golden" / "write_text"
 
 
 def _namespace() -> SimpleNamespace:
-    from blocks.write_text.prologue import (chat, languages, prologue_check, prologue_editor, prologue_fast,
+    from plugins.write_text.prologue import (chat, languages, prologue_check, prologue_editor, prologue_fast,
                                             prologue_input, prologue_orchestrator, prologue_premise, prologue_run,
                                             prologue_run_profiles, prologue_seam, prologue_time, scene,
                                             table_files, textfiles)
@@ -95,7 +95,7 @@ def test_input_collection_matches_golden(tmp_path, monkeypatch):
 
 def test_time_budget(tmp_path, monkeypatch):
     _assert_matches_golden("time_budget", tmp_path, monkeypatch)
-    from blocks.write_text.prologue import prologue_time
+    from plugins.write_text.prologue import prologue_time
     assert prologue_time.DEFAULT_FLOOR_S == 90.0 and prologue_time.START_MARKER == ".prolog-start"
 
 
@@ -131,7 +131,7 @@ def _drive_the_block(tmp_path: Path, monkeypatch) -> None:
     the previous implementation): the same table material arrives as events, the same scripted agent
     turn runs, and the emitted view intents, the table files the block writes and the saved scene are
     compared with what the previous hub pushed (`scene_state` payloads) and kept."""
-    from blocks.write_text import WriteTextBlock, make_block, mode
+    from plugins.write_text import WriteTextBlock, make_block, mode
     from shared.block_registry import load_block
     from shared.blocks import BlockContext
     from shared.modules import CoreEvent, StateStore
@@ -205,11 +205,11 @@ def _drive_the_block(tmp_path: Path, monkeypatch) -> None:
 # --- the two read-only tools, called as the session's MCP server calls them -----------------
 def _tool_host(tmp_path: Path, instance_files: dict, monkeypatch):
     """The block started inside a `BlockHost` (which validates the arguments and wraps the result)."""
-    from blocks.write_text import make_block
+    from plugins.write_text import make_block
     from shared.blocks import BlockContext, BlockHost
     from shared.modules import StateStore
 
-    from blocks.write_text.prologue import prologue_editor, textfiles
+    from plugins.write_text.prologue import prologue_editor, textfiles
 
     textfiles.reset()
     for fn in vars(prologue_editor).values():          # the question catalogue is cached per process

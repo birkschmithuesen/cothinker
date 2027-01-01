@@ -44,8 +44,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Optional
 
-from blocks.write_text.prologue import languages
-from blocks.write_text.prologue.chat import Client, parse_first_json
+from plugins.write_text.prologue import languages
+from plugins.write_text.prologue.chat import Client, parse_first_json
 
 
 def questions_path(language: str = languages.MASTER) -> Path:
@@ -760,7 +760,7 @@ class PlanClient:
              schema_name: str = "answer", max_tokens: int = 1024,
              request_timeout_s: Optional[float] = None):
         import urllib.request
-        from blocks.write_text.prologue.chat import ChatReply
+        from plugins.write_text.prologue.chat import ChatReply
         body = {"model": model, "max_tokens": max(int(max_tokens), 2048), "system": system,
                 "messages": [{"role": "user", "content": user}],
                 "output_config": {"format": {"type": "json_schema", "schema": schema}}}
@@ -777,7 +777,7 @@ class PlanClient:
 def plan_reply(obj: dict, latency_s: float, model: str):
     """Messages API response -> ChatReply whose `.text` is the tool input as JSON
     (falls back to the text blocks if the model answered without the tool)."""
-    from blocks.write_text.prologue.chat import ChatReply
+    from plugins.write_text.prologue.chat import ChatReply
     blocks = obj.get("content") or []
     tool = next((b for b in blocks if b.get("type") == "tool_use"), None)
     text = json.dumps(tool.get("input") or {}, ensure_ascii=False) if tool else \

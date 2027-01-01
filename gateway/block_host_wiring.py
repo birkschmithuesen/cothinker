@@ -27,7 +27,7 @@ import time
 from pathlib import Path
 from typing import Callable, Mapping, Optional
 
-from blocks.mirroring_coach.coach import resolve_config
+from plugins.mirroring_coach.coach import resolve_config
 from gateway.infomaniak_chat import ChatError, Client as InfomaniakClient, api_key
 from gateway.sync_safe import atomic_write_text
 from shared.block_registry import load_block
@@ -119,7 +119,7 @@ def default_llm_for(block_id: str) -> Optional[object]:
     if block_id == "condense":
         return InfomaniakLlm()
     if block_id == "quote-pick":
-        from blocks.quote_pick.reply import REPLY_SCHEMA
+        from plugins.quote_pick.reply import REPLY_SCHEMA
         return InfomaniakLlm(model=os.environ.get(QUOTE_PICK_MODEL_ENV) or CONDENSE_MODEL,
                              schema=REPLY_SCHEMA, schema_name="quote_pick")
     return None

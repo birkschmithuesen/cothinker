@@ -11,7 +11,7 @@
 """
 from __future__ import annotations
 
-from blocks.screens import CONNECTED_TTL_S, MAX_HTML_BYTES, MAX_SCREENS, ScreensBlock
+from plugins.screens import CONNECTED_TTL_S, MAX_HTML_BYTES, MAX_SCREENS, ScreensBlock
 from shared.blocks import BlockContext
 from shared.modules import CoreEvent, StateStore
 

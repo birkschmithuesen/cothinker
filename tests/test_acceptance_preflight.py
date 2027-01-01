@@ -891,7 +891,7 @@ def test_profile_root_without_pid_or_unit_does_not_error(pf, capsys):
 
 
 def test_registry_for_resolves_an_aliased_instance_to_its_package_block():
-    from blocks.condense import CondenseBlock
+    from plugins.condense import CondenseBlock
     template = Path(__file__).resolve().parents[1] / "templates" / "inscribe" / "template.toml"
     registry = lane_pf._registry_for(template, format="production")
     assert "condense-phase-summary" in registry

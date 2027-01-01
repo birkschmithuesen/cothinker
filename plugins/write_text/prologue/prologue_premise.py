@@ -44,8 +44,8 @@ from typing import Callable, Optional
 
 from shared import instance as _instance
 
-from blocks.write_text.prologue import prologue_editor as ped
-from blocks.write_text.prologue.chat import parse_first_json
+from plugins.write_text.prologue import prologue_editor as ped
+from plugins.write_text.prologue.chat import parse_first_json
 
 DEFAULT_BASE = "http://127.0.0.1:28764"                 # the plan proxy
 DEFAULT_MODEL = "claude-opus-5-5"

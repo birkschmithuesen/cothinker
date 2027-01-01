@@ -17,9 +17,9 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from blocks.translation import make_block
-from blocks.translation.scene import record_version, translate_scene_text, versions_for
-from blocks.translation.ui import translate_operator_text
+from plugins.translation import make_block
+from plugins.translation.scene import record_version, translate_scene_text, versions_for
+from plugins.translation.ui import translate_operator_text
 from shared.blocks import BlockContext
 from shared.modules import StateStore
 
@@ -118,14 +118,14 @@ class _RaisingLlm:
 
 
 def test_cached_lookup_returns_a_hit_without_a_model_call(tmp_path):
-    from blocks.translation.ui import cached_operator_text
+    from plugins.translation.ui import cached_operator_text
     state = StateStore(tmp_path / ".blocks")
     translate_operator_text("Hallo", "en", FixedLlm("Hello"), state)
     assert cached_operator_text("Hallo", "en", state) == "Hello"
 
 
 def test_cached_lookup_miss_is_none_and_writes_nothing(tmp_path):
-    from blocks.translation.ui import CACHE_FILE, cached_operator_text
+    from plugins.translation.ui import CACHE_FILE, cached_operator_text
     state = StateStore(tmp_path / ".blocks")
     translate_operator_text("Hallo", "en", FixedLlm("Hello"), state)
     assert cached_operator_text("Welt", "en", state) is None
@@ -134,7 +134,7 @@ def test_cached_lookup_miss_is_none_and_writes_nothing(tmp_path):
 
 
 def test_cached_lookup_survives_a_missing_or_corrupt_cache(tmp_path):
-    from blocks.translation.ui import CACHE_FILE, cached_operator_text
+    from plugins.translation.ui import CACHE_FILE, cached_operator_text
     state = StateStore(tmp_path / ".blocks")
     assert cached_operator_text("Hallo", "en", state) is None
     (state.root / CACHE_FILE).write_text("{not json", encoding="utf-8")

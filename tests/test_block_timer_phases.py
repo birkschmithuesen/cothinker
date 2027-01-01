@@ -7,8 +7,8 @@
 """python3 -m pytest -q tests/test_block_timer_phases.py"""
 from __future__ import annotations
 
-from blocks.timer import TimerBlock
-from blocks.timer.clock import drift_s, planned_cumulative, projected_end
+from plugins.timer import TimerBlock
+from plugins.timer.clock import drift_s, planned_cumulative, projected_end
 from shared.blocks import BlockContext
 from shared.modules import CoreEvent, StateStore
 

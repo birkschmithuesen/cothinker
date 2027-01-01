@@ -151,7 +151,7 @@ def test_default_llm_for_only_condense_with_key(monkeypatch):
 
 
 def test_collect_returns_only_the_named_blocks_answers(tmp_path):
-    from blocks.minutes_document import MinutesDocumentBlock
+    from plugins.minutes_document import MinutesDocumentBlock
     blocks = bhw.build_session_blocks(
         session_dir=tmp_path, sink=lambda i: None, log=lambda *a: None,
         load=load_from({"minutes-document": MinutesDocumentBlock}))
@@ -198,7 +198,7 @@ def _listen_action(op: str) -> CoreEvent:
 
 
 def test_wire_call_window_binds_the_real_segmenter_handle(tmp_path):
-    from blocks.call_window import CallWindowBlock
+    from plugins.call_window import CallWindowBlock
     blocks, _ = make_blocks(tmp_path, registry={"call-window": CallWindowBlock})
     bb = FakeBlockBuilder({"state": "idle", "since": None, "opened_by": None,
                           "closes_in_s": None, "last_close": None})
@@ -217,7 +217,7 @@ def test_wire_call_window_is_a_noop_when_the_template_lacks_the_block(tmp_path):
 
 
 def test_dispatch_call_window_state_emits_the_listen_room_intent(tmp_path):
-    from blocks.call_window import CallWindowBlock
+    from plugins.call_window import CallWindowBlock
     emitted = []
     blocks, _ = make_blocks(tmp_path, registry={"call-window": CallWindowBlock},
                             sink=emitted.append)

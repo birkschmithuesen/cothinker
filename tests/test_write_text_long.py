@@ -39,9 +39,9 @@ import hashlib
 import json
 from pathlib import Path
 
-from blocks.write_text import make_block
-from blocks.write_text.long import revise, script, stage_card
-from blocks.write_text.long import scene as scene_mod
+from plugins.write_text import make_block
+from plugins.write_text.long import revise, script, stage_card
+from plugins.write_text.long import scene as scene_mod
 from shared.blocks import BlockContext
 from shared.modules import CoreEvent, StateStore
 from shared.surface import ViewIntent

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import pytest
 
-from blocks.quote_station.flow import check_questions, contribution_id, crew_name
+from plugins.quote_station.flow import check_questions, contribution_id, crew_name
 
 
 def test_a_crew_name_is_trimmed():

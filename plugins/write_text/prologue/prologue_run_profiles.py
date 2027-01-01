@@ -31,7 +31,7 @@ from typing import Callable, Dict, Optional
 
 from shared import instance as _instance
 
-from blocks.write_text.prologue.prologue_seam import PrologueParams, RunContext, SendTurn, SnapshotScene, State, Trace, WriteInput
+from plugins.write_text.prologue.prologue_seam import PrologueParams, RunContext, SendTurn, SnapshotScene, State, Trace, WriteInput
 
 # Not yet language-aware (unlike languages.skill_path): the new
 # orchestration skill ships German-only for now, same gap

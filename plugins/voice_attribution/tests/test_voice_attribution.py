@@ -12,7 +12,7 @@ no fake clock needed since the state machine never reads one itself
 """
 from __future__ import annotations
 
-from blocks.voice_attribution import voice as va
+from plugins.voice_attribution import voice as va
 
 
 def test_fresh_state_has_nobody_speaking():

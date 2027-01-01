@@ -28,7 +28,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Mapping, Optional, Sequence
 
-from blocks.forms_styles import catalogue
+from plugins.forms_styles import catalogue
 from shared.blocks import BLOCK_API_VERSION, BlockContext
 from shared.modules import CoreEvent, ToolSpec
 

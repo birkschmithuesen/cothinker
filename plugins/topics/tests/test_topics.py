@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from blocks.topics import TopicsBlock
+from plugins.topics import TopicsBlock
 from shared.blocks import BlockContext, BlockHost
 from shared.modules import CoreEvent, StateStore
 

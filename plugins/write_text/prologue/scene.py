@@ -28,18 +28,18 @@ from typing import Callable, Optional
 
 from shared import instance as _instance
 
-from blocks.write_text.prologue import languages, prologue_check, prologue_editor, prologue_input, prologue_orchestrator, prologue_premise
-from blocks.write_text.prologue.prologue_editor import EditorOutcome, EditorRunner, PairwiseOutcome, SelectionOutcome
-from blocks.write_text.prologue.prologue_orchestrator import CodeOrchestratedRun, PipelineOutcome
-from blocks.write_text.prologue.prologue_premise import PremiseCheckOutcome, PremiseChecker
-from blocks.write_text.prologue.prologue_fast import FastRun
-from blocks.write_text.prologue.prologue_run import PrologueRun
-from blocks.write_text.prologue.prologue_run_profiles import ProfileOrchestratedRun
-from blocks.write_text.prologue.prologue_seam import (STATES, CopyDraftToScene, PrologueParams, ReadDrafts, ReadPremises,
+from plugins.write_text.prologue import languages, prologue_check, prologue_editor, prologue_input, prologue_orchestrator, prologue_premise
+from plugins.write_text.prologue.prologue_editor import EditorOutcome, EditorRunner, PairwiseOutcome, SelectionOutcome
+from plugins.write_text.prologue.prologue_orchestrator import CodeOrchestratedRun, PipelineOutcome
+from plugins.write_text.prologue.prologue_premise import PremiseCheckOutcome, PremiseChecker
+from plugins.write_text.prologue.prologue_fast import FastRun
+from plugins.write_text.prologue.prologue_run import PrologueRun
+from plugins.write_text.prologue.prologue_run_profiles import ProfileOrchestratedRun
+from plugins.write_text.prologue.prologue_seam import (STATES, CopyDraftToScene, PrologueParams, ReadDrafts, ReadPremises,
                                     RunCodePipeline, RunContext, RunEditor, RunPairwise, RunPremiseCheck,
                                     RunSelectEditor, SendTurn, SnapshotScene, State, Trace, WriteGenreWahl,
                                     WriteInput)
-from blocks.write_text.prologue.table_files import TableFiles
+from plugins.write_text.prologue.table_files import TableFiles
 
 ANONYMOUS = "Anonymous"           # the joker display value the hub's role enrolment binds
 

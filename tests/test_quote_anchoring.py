@@ -17,7 +17,7 @@ import ast
 import json
 from pathlib import Path
 
-from blocks.quote_anchoring import QuoteAnchoringBlock, make_block
+from plugins.quote_anchoring import QuoteAnchoringBlock, make_block
 from shared.blocks import BlockContext
 from shared.modules import CoreEvent, StateStore
 from shared.text_match import is_verbatim

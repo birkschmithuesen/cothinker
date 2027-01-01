@@ -11,8 +11,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from blocks.dramaturgy_checks import judge, piece_check
-from blocks.dramaturgy_checks.judge import CHECKS, JudgeConfig, JudgeRunner
+from plugins.dramaturgy_checks import judge, piece_check
+from plugins.dramaturgy_checks.judge import CHECKS, JudgeConfig, JudgeRunner
 
 GOLDEN = Path(__file__).parent / "golden" / "dramaturgy_checks"
 

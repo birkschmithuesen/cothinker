@@ -22,7 +22,7 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from blocks.poster.poster import PosterBlock, build_image_prompt, compose_poster, render_strip
+from plugins.poster.poster import PosterBlock, build_image_prompt, compose_poster, render_strip
 from shared.blocks import BlockContext
 from shared.modules import CoreEvent, StateStore
 from shared.templates import load_template

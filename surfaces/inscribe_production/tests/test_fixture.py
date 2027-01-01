@@ -14,8 +14,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from blocks.choice_list.views import build_view
-from blocks.piece_model.views import piece_summary
+from plugins.choice_list.views import build_view
+from plugins.piece_model.views import piece_summary
 from surfaces.inscribe_production import fixture, progress
 
 PHASES = ["terms", "questions", "interviews", "frame", "selection", "cards", "script"]
@@ -93,8 +93,8 @@ def test_fixture_llm_quotes_the_first_segment():
 
 import tomllib  # noqa: E402
 
-from blocks.interview_questions.long import build_guide  # noqa: E402
-from blocks.interview_questions.selection import build_choice_groups  # noqa: E402
+from plugins.interview_questions.long import build_guide  # noqa: E402
+from plugins.interview_questions.selection import build_choice_groups  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[3]
 

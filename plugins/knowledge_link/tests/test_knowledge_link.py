@@ -8,7 +8,7 @@
 """python3 -m pytest -q plugins/knowledge_link/tests/test_knowledge_link.py"""
 from __future__ import annotations
 
-from blocks.knowledge_link import KnowledgeLinkBlock
+from plugins.knowledge_link import KnowledgeLinkBlock
 from shared.blocks import BlockContext
 from shared.modules import CoreEvent, StateStore
 

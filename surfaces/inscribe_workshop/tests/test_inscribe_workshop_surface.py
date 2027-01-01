@@ -19,7 +19,7 @@ from pathlib import Path
 
 import pytest
 
-from blocks.contrast_pairs import SORT_PHASE
+from plugins.contrast_pairs import SORT_PHASE
 from shared.instance import InstanceError
 from shared.block_registry import load_block
 from shared.modules import CoreEvent

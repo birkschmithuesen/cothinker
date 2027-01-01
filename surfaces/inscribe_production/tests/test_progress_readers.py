@@ -11,8 +11,8 @@ python3 -m pytest -q surfaces/inscribe_production/tests/test_progress_readers.py
 """
 from __future__ import annotations
 
-from blocks.choice_list.views import build_view
-from blocks.piece_model.views import piece_summary
+from plugins.choice_list.views import build_view
+from plugins.piece_model.views import piece_summary
 from shared.surface import ViewIntent
 from surfaces.inscribe_production import progress
 
@@ -121,8 +121,8 @@ def test_recording_needs_the_interview_round_block():
 
 
 # --- interview guide, term details, questions by term ---
-from blocks.interview_questions.long import TEXT_NO_GUIDE_YET, build_guide  # noqa: E402
-from blocks.interview_questions.selection import build_choice_groups  # noqa: E402
+from plugins.interview_questions.long import TEXT_NO_GUIDE_YET, build_guide  # noqa: E402
+from plugins.interview_questions.selection import build_choice_groups  # noqa: E402
 
 OPENING = "We say who we are."
 CLOSING = "We say thank you."

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 
-from blocks.condense import CondenseBlock
+from plugins.condense import CondenseBlock
 from shared.blocks import BlockContext
 from shared.modules import CoreEvent, StateStore
 

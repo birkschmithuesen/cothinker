@@ -13,7 +13,7 @@ the call lane is `tests/test_meeting_chat_contract.py`.
 """
 from __future__ import annotations
 
-from blocks.meeting_chat import (AGENT_SPEAKER, CHAT_ANSWER_MAX_CHARS,
+from plugins.meeting_chat import (AGENT_SPEAKER, CHAT_ANSWER_MAX_CHARS,
                                  CHAT_THREAD_MAX, MeetingChatBlock)
 from shared.blocks import BlockContext
 from shared.modules import CoreEvent, StateStore

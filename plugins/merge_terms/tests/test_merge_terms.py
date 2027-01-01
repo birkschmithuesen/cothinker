@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from blocks.merge_terms import MergeTermsBlock, term_merge
+from plugins.merge_terms import MergeTermsBlock, term_merge
 from shared.blocks import BlockContext
 from shared.modules import CoreEvent, StateStore
 

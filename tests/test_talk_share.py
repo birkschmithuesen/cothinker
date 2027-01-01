@@ -10,7 +10,7 @@ Each test below corresponds to one check from the archive's plain-Python
 test script; the mutant it would catch is noted in its docstring."""
 from __future__ import annotations
 
-from blocks.speaking_share.talk_share import (
+from plugins.speaking_share.talk_share import (
     ANONYMOUS,
     DEFAULT_THROTTLE_S,
     DEFAULT_WINDOW,

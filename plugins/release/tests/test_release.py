@@ -17,8 +17,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from blocks.release import ReleaseBlock, RELEASE_INTENT_ID
-from blocks.release.logic import build_release, build_withdrawal
+from plugins.release import ReleaseBlock, RELEASE_INTENT_ID
+from plugins.release.logic import build_release, build_withdrawal
 from shared.blocks import BlockContext
 from shared.modules import CoreEvent, StateStore
 

@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from blocks.live_transcript import LiveTranscriptBlock, _wall_clock_label
+from plugins.live_transcript import LiveTranscriptBlock, _wall_clock_label
 from shared.blocks import BlockContext
 from shared.modules import CoreEvent, StateStore
 

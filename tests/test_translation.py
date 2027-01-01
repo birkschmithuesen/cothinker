@@ -17,9 +17,9 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from blocks.translation import make_block
-from blocks.translation.scene import record_version, translate_scene_text, versions_for
-from blocks.translation.ui import translate_operator_text
+from plugins.translation import make_block
+from plugins.translation.scene import record_version, translate_scene_text, versions_for
+from plugins.translation.ui import translate_operator_text
 from shared.blocks import BlockContext
 from shared.modules import StateStore
 

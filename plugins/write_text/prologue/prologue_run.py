@@ -23,10 +23,10 @@ from typing import Callable, Optional
 
 from shared import instance as _instance
 
-from blocks.write_text.prologue import prologue_check as pc
-from blocks.write_text.prologue import prologue_editor as ped
-from blocks.write_text.prologue import prologue_premise as pp
-from blocks.write_text.prologue.prologue_seam import (CopyDraftToScene, PrologueParams, ReadDrafts, ReadPremises, RunContext,
+from plugins.write_text.prologue import prologue_check as pc
+from plugins.write_text.prologue import prologue_editor as ped
+from plugins.write_text.prologue import prologue_premise as pp
+from plugins.write_text.prologue.prologue_seam import (CopyDraftToScene, PrologueParams, ReadDrafts, ReadPremises, RunContext,
                                     RunEditor, RunPairwise, RunPremiseCheck, RunSelectEditor, SendTurn,
                                     SnapshotScene, State, Trace, WriteGenreWahl, WriteInput)
 

@@ -22,9 +22,9 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from blocks.decisions_tasks_questions import BLOCK_ID, DecisionsBlock
-import blocks.decisions_tasks_questions.decide as d
-from blocks.topics import TopicsBlock
+from plugins.decisions_tasks_questions import BLOCK_ID, DecisionsBlock
+import plugins.decisions_tasks_questions.decide as d
+from plugins.topics import TopicsBlock
 from gateway import block_host_wiring as bhw
 from gateway import consumer
 from gateway import stage_state as ss

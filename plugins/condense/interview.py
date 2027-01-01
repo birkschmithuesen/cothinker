@@ -37,7 +37,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Mapping, Optional, Sequence
 
-from blocks.condense.quotes import CONDENSE_MIN_LEN, verbatim_quotes
+from plugins.condense.quotes import CONDENSE_MIN_LEN, verbatim_quotes
 from shared.language_guard import matches_language
 from shared.llm import LlmPort
 from shared.text_match import is_verbatim

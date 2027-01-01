@@ -5,7 +5,7 @@ One rule per test. The verbatim test is the mutation-killing test the issue
 asks for: a paraphrase must be dropped, and dropped *as* not verbatim."""
 from __future__ import annotations
 
-from blocks.quote_pick.pick import Unit, fallback, rank, sentence_spans, units, verify
+from plugins.quote_pick.pick import Unit, fallback, rank, sentence_spans, units, verify
 
 LAKE = "We met here every summer as children. The lake should stay open for everyone."
 
@@ -114,7 +114,7 @@ import json
 
 import pytest
 
-from blocks.quote_pick.reply import REPLY_SCHEMA, parse_reply, system_prompt, user_prompt
+from plugins.quote_pick.reply import REPLY_SCHEMA, parse_reply, system_prompt, user_prompt
 
 
 def test_reply_is_parsed_into_text_and_relevance():

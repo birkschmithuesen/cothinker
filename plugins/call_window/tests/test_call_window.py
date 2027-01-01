@@ -14,7 +14,7 @@ checks the `listen:room` view intent the block emits.
 """
 from __future__ import annotations
 
-from blocks.call_window import CallWindowBlock, LISTEN_OPS
+from plugins.call_window import CallWindowBlock, LISTEN_OPS
 from shared.blocks import BlockContext
 from shared.modules import CoreEvent, StateStore
 

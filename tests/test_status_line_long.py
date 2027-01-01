@@ -23,7 +23,7 @@ from pathlib import Path
 from shared.blocks import BlockContext
 from shared.modules import CoreEvent, StateStore
 from shared.surface import ViewIntent
-from blocks.status_line import StatusLineBlock
+from plugins.status_line import StatusLineBlock
 
 GOLDEN = Path(__file__).parent / "golden" / "status_line"
 

@@ -34,8 +34,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gateway"))
 
 import pytest  # noqa: E402
 from script_checks import check, collected, done  # noqa: E402
-import blocks.decisions_tasks_questions.decide as d  # noqa: E402
-import blocks.decisions_tasks_questions.questions as q  # noqa: E402
+import plugins.decisions_tasks_questions.decide as d  # noqa: E402
+import plugins.decisions_tasks_questions.questions as q  # noqa: E402
 
 IDS = [f.id for f in q.QUESTIONS]
 NOUL_IDS = [f.id for f in q.QUESTIONS if f.kind == "noul"]

@@ -9,8 +9,8 @@ from __future__ import annotations
 
 import pytest
 
-from blocks.piece_model import readiness
-from blocks.piece_model.store import empty_piece
+from plugins.piece_model import readiness
+from plugins.piece_model.store import empty_piece
 
 EXPECTED_CONDITIONS = {
     "terms": [],

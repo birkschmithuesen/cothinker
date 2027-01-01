@@ -27,8 +27,8 @@ from __future__ import annotations
 
 from typing import Mapping, Optional, Sequence
 
-from blocks.speaking_share.room_talk_time import RoomTalkTime
-from blocks.speaking_share.talk_share import TalkShareTracker
+from plugins.speaking_share.room_talk_time import RoomTalkTime
+from plugins.speaking_share.talk_share import TalkShareTracker
 from shared.blocks import BlockContext
 from shared.modules import CoreEvent
 from shared.surface import ViewIntent

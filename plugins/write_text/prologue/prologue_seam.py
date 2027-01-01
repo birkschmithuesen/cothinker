@@ -27,7 +27,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, Optional, Protocol, Tuple
 
-from blocks.write_text.prologue.prologue_input import BLOCK_TALK_MAX_CHARS
+from plugins.write_text.prologue.prologue_input import BLOCK_TALK_MAX_CHARS
 
 STATES = ("waiting", "late", "ready", "failed")
 TURN_KINDS = ("premises", "dispatch", "pick", "fallback", "repair", "revise")

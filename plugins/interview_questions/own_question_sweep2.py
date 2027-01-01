@@ -19,8 +19,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Dict, List, Sequence, Tuple
 
-from blocks.interview_questions._llm import call_json
-from blocks.interview_questions.own_question_match import CONFIDENCE_THRESHOLD, Prediction, canonicalize
+from plugins.interview_questions._llm import call_json
+from plugins.interview_questions.own_question_match import CONFIDENCE_THRESHOLD, Prediction, canonicalize
 
 PROMPTS_DIR = Path(__file__).resolve().parent / "prompts"
 PROMPT_KEYS = ("conservative", "numbered", "negative")

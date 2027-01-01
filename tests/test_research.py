@@ -17,7 +17,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from blocks.research import ResearchBlock, broker, make_block
+from plugins.research import ResearchBlock, broker, make_block
 from shared.blocks import BlockContext
 from shared.modules import StateStore
 

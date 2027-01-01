@@ -211,7 +211,7 @@ class PortQuoteWallTarget:
         self._boot()
 
     def _seed(self, n: int) -> None:
-        from blocks.release.logic import build_item
+        from plugins.release.logic import build_item
         for k in range(1, n + 1):
             self.host.store.publish(build_item(
                 item_id=f"quote-seed-{k}", kind="quote", at_ms=int((START_S - 3600 * k) * 1000),

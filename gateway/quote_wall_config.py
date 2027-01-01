@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Mapping, Optional
 from zoneinfo import ZoneInfo
 
-from blocks.quote_station.flow import check_questions
+from plugins.quote_station.flow import check_questions
 from shared.instance import InstanceConfig, InstanceError, load
 
 POSTERS_MAX = 50

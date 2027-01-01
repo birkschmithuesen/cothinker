@@ -47,7 +47,7 @@ WORKSHOP_IMPORT_ALLOWLIST = frozenset({
 # `prologue_check` module (parse/check/render) rather than duplicating its
 # logic, the same way this repo already reuses a pure module across package
 # boundaries elsewhere.
-CROSS_BLOCK_IMPORT_ALLOWLIST = frozenset({
+CROSS_PLUGIN_IMPORT_ALLOWLIST = frozenset({
     ("plugins/dramaturgy_checks/prologue.py", "write_text"),
     # issue #87: the final-version tools use write-text's pure clean-up functions
     ("plugins/piece_model/tools_final.py", "write_text"),
@@ -107,17 +107,17 @@ def _owning_block(file_path: str) -> str | None:
 
 
 def test_no_cross_block_imports_under_blocks_templates_surfaces():
-    """A block may import its own package (`blocks.<name>`); templates/
-    and surfaces/ have no "own" block, so any `blocks.*` import there is a
+    """A block may import its own package (`plugins.<name>`); templates/
+    and surfaces/ have no "own" block, so any `plugins.*` import there is a
     violation too."""
     violations = []
     for path in ("plugins", "templates", "surfaces"):
-        for line in git_grep_import(r"blocks\.[A-Za-z0-9_]+", path).splitlines():
+        for line in git_grep_import(r"plugins\.[A-Za-z0-9_]+", path).splitlines():
             file_path, _, content = line.split(":", 2)
-            imported = re.search(r"blocks\.([A-Za-z0-9_]+)", content).group(1)
+            imported = re.search(r"plugins\.([A-Za-z0-9_]+)", content).group(1)
             if imported == _owning_block(file_path):
                 continue
-            if (file_path, imported) in CROSS_BLOCK_IMPORT_ALLOWLIST:
+            if (file_path, imported) in CROSS_PLUGIN_IMPORT_ALLOWLIST:
                 continue
             violations.append(line)
     assert not violations, "\n".join(violations)

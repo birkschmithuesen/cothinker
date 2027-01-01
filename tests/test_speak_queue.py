@@ -16,7 +16,7 @@ makes its one assertion. The helper chain mirrors the original narrative
 """
 from __future__ import annotations
 
-from blocks.speaker_queue import queue as sq
+from plugins.speaker_queue import queue as sq
 
 
 class FakeClock:

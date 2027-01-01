@@ -11,8 +11,8 @@ Pins the two thresholds of the interview and phase-summary modes
 exactly: one step below drops, one step at the threshold keeps."""
 from __future__ import annotations
 
-from blocks.condense.interview import MIN_QUOTE_WORDS, _is_fragment
-from blocks.condense.phase_summary import MIN_QUOTE_LINE_LETTERS, _filter_quotes
+from plugins.condense.interview import MIN_QUOTE_WORDS, _is_fragment
+from plugins.condense.phase_summary import MIN_QUOTE_LINE_LETTERS, _filter_quotes
 
 
 def test_is_fragment_boundary_at_min_quote_words():

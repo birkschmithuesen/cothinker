@@ -7,9 +7,9 @@
 """python3 -m pytest -q tests/test_piece_model_read.py"""
 from __future__ import annotations
 
-from blocks.piece_model.gaps import gap_list
-from blocks.piece_model.store import PieceStore
-from blocks.piece_model.tools_read import piece_status, read_piece, scene_card
+from plugins.piece_model.gaps import gap_list
+from plugins.piece_model.store import PieceStore
+from plugins.piece_model.tools_read import piece_status, read_piece, scene_card
 from shared.modules import StateStore
 
 

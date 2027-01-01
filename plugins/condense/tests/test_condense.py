@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 
-from blocks.condense import CondenseBlock, condense, load_prompt
+from plugins.condense import CondenseBlock, condense, load_prompt
 from shared.blocks import BlockContext
 from shared.events import EventLog
 from shared.language_guard import detect_language

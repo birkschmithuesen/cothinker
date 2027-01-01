@@ -51,12 +51,12 @@ from typing import Callable, Optional
 
 from shared import instance as _instance
 
-from blocks.write_text.prologue import prologue_check as pc
-from blocks.write_text.prologue import prologue_editor as ped
-from blocks.write_text.prologue import prologue_premise as ppm
-from blocks.write_text.prologue.chat import parse_first_json
-from blocks.write_text.prologue.prologue_editor import EditorAnswer
-from blocks.write_text.prologue.prologue_seam import PrologueParams, RunCodePipeline, RunContext, State, Trace, WriteInput
+from plugins.write_text.prologue import prologue_check as pc
+from plugins.write_text.prologue import prologue_editor as ped
+from plugins.write_text.prologue import prologue_premise as ppm
+from plugins.write_text.prologue.chat import parse_first_json
+from plugins.write_text.prologue.prologue_editor import EditorAnswer
+from plugins.write_text.prologue.prologue_seam import PrologueParams, RunCodePipeline, RunContext, State, Trace, WriteInput
 
 # `hermes -z` exits 0 on an HTTP 4xx, so the output is scanned for these markers.
 FAILURE_MARKERS = ("API call failed", "HTTP 4")

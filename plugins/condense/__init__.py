@@ -86,12 +86,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Mapping, Optional, Sequence
 
-from blocks.condense import discussion as disc
-from blocks.condense import feedback as fb
-from blocks.condense import interview as interview_mod
-from blocks.condense import phase_summary as ps
-from blocks.condense.coverage import missing_topics, parse_reply
-from blocks.condense.quotes import verbatim_quotes
+from plugins.condense import discussion as disc
+from plugins.condense import feedback as fb
+from plugins.condense import interview as interview_mod
+from plugins.condense import phase_summary as ps
+from plugins.condense.coverage import missing_topics, parse_reply
+from plugins.condense.quotes import verbatim_quotes
 from shared.blocks import BLOCK_API_VERSION, BlockContext
 from shared.language_guard import matches_language
 from shared.llm import LlmPort

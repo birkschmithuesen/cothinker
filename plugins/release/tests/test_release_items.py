@@ -2,7 +2,7 @@
 """python3 -m pytest -q plugins/release/tests/test_release_items.py"""
 from __future__ import annotations
 
-from blocks.release.logic import build_item, build_release, state_of, with_active
+from plugins.release.logic import build_item, build_release, state_of, with_active
 
 
 def quote_item(at=1000):
@@ -40,7 +40,7 @@ def test_nothing_is_none():
 # -- items mode (issue #380, ADR 0034) ---------------------------------------
 import pytest
 
-from blocks.release import ITEM_INTENT_ID, ReleaseBlock
+from plugins.release import ITEM_INTENT_ID, ReleaseBlock
 from shared.blocks import BlockContext, BlockError
 from shared.modules import CoreEvent, StateStore
 from shared.results_store import ResultsStore

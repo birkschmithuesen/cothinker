@@ -18,7 +18,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gateway"))
 import screen_marker  # noqa: E402
 
-from blocks.screens import MAX_HTML_BYTES  # noqa: E402
+from plugins.screens import MAX_HTML_BYTES  # noqa: E402
 
 SKILL = Path(__file__).resolve().parents[1] / "plugins/screens/profile/skills/screens/SKILL.md"
 

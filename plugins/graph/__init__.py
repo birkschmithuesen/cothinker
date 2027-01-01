@@ -48,8 +48,8 @@ import json
 from pathlib import Path
 from typing import Mapping, Sequence
 
-from blocks.graph.results import build_results_graph
-from blocks.graph.session_graph import build_session_graph, protocol_head, topics_from_stage
+from plugins.graph.results import build_results_graph
+from plugins.graph.session_graph import build_session_graph, protocol_head, topics_from_stage
 from graph.neighbours import HardEdges
 from graph.ring_select import Hysteresis
 from graph.vault_notes import DEFAULT_EXCLUDE, scan_vault

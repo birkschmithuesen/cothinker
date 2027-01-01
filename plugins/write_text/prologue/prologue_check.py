@@ -23,10 +23,10 @@ import unicodedata
 from dataclasses import dataclass, field
 from typing import Optional
 
-from blocks.write_text.prologue.prologue_input import role_label
+from plugins.write_text.prologue.prologue_input import role_label
 
 try:
-    from blocks.write_text.prologue import language_guard as _guard
+    from plugins.write_text.prologue import language_guard as _guard
 except ImportError:
     _guard = None
 

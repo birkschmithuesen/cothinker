@@ -16,7 +16,7 @@ from __future__ import annotations
 import hashlib
 from pathlib import Path
 
-from blocks.graph import session_graph as sg
+from plugins.graph import session_graph as sg
 from graph.neighbours import Neighbour
 from graph.ring_select import Hysteresis
 from graph.vault_notes import Note, NoteIndex
