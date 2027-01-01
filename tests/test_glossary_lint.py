@@ -32,6 +32,21 @@ def test_ui_hits_find_deprecated_words_in_string_values(tmp_path):
     assert hits == ["surfaces/x/texts.js:3: 'operator view' -> use 'operator console'"]
 
 
+def test_german_word_is_allowed_only_in_a_german_source():
+    entries = g.parse("""## Terms you will see (user)
+| Term | Definition | Deprecated synonyms | Code | UI labels |
+|---|---|---|---|---|
+| stage | The meeting web view. | Bühne, buehne | `stage/stage.py::stage_parts` | Stage |
+| operator console | The operator's page. | operator view | `surfaces/operator_console/texts.js` | Operator |
+""")
+    german = [("gateway/stage_texts.py", 85, "Bühne nach dem Neustart")]
+    assert g.ui_hits(entries, german) == []
+    english = [("surfaces/x/texts.js", 3, "Bühne")]
+    assert g.ui_hits(entries, english) == ["surfaces/x/texts.js:3: 'Bühne' -> use 'stage'"]
+    other = [("gateway/stage_texts.py", 85, "Open the operator view")]
+    assert len(g.ui_hits(entries, other)) == 1
+
+
 def test_ui_strings_reads_texts_js_values():
     strings = g.ui_strings(ROOT)
     assert ("surfaces/operator_console/texts.js", 10, "Meeting chat") in strings

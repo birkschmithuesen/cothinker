@@ -10,8 +10,8 @@
 Ported from the archive `tests/test_status_line.py` (commit 3b4a843b),
 everything about the rendered German text: `status()`, `warning()`,
 `trouble()`, `STATES`, `WARNINGS`, `DURATION_MARK`. The precedence section
-(`pick()`) moved to `plugins/status_line/line.py` instead and is ported in
-`plugins/status_line/tests/test_status_line.py`.
+(`pick()`) moved to `blocks/status_line/line.py` instead and is ported in
+`blocks/status_line/tests/test_status_line.py`.
 """
 from __future__ import annotations
 
@@ -89,7 +89,7 @@ def test_an_unwritable_protocol():
 
 
 def test_a_stage_that_could_not_be_restored():
-    assert "Stage" in WARNINGS["stage"]
+    assert "Bühne" in WARNINGS["stage"]
 
 
 # -- the trouble line: a warning never costs the acknowledgement -------------

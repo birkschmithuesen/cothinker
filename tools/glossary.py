@@ -33,6 +33,12 @@ if str(ROOT) not in sys.path:
 from shared.manifest import Manifest, load_all, manifest_errors  # noqa: E402
 
 LINT_MODE = "fail"
+
+# ADR 0038 renames the German word "Bühne" only in English text. A German
+# UI source keeps correct German, so these deprecated German words are not
+# findings there; every other deprecated term still is.
+GERMAN_SOURCES = frozenset({"gateway/stage_texts.py"})
+GERMAN_WORDS = frozenset({"bühne", "buehne"})
 GLOSSARY = Path("docs/glossary.md")
 BEGIN = "<!-- BEGIN GENERATED: plugins (tools/glossary.py generate; do not edit) -->"
 END = "<!-- END GENERATED: plugins -->"
@@ -304,6 +310,8 @@ def ui_hits(entries: list[Entry], strings) -> list[str]:
     hits = []
     for file, line, value in strings:
         for old, new in swap.items():
+            if file in GERMAN_SOURCES and old.lower() in GERMAN_WORDS:
+                continue
             if re.search(rf"(?<!\w){re.escape(old)}(?!\w)", value, re.IGNORECASE):
                 hits.append(f"{file}:{line}: '{old}' -> use '{new}'")
     return hits
