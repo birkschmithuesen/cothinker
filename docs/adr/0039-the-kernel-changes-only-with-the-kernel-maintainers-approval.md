@@ -1,6 +1,6 @@
 # ADR 0039: The kernel lives in this repository and changes only with the kernel maintainer's approval
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2027-01-02
 
 ## Context
