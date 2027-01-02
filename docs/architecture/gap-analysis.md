@@ -21,7 +21,7 @@ The file-level mapping is in [blocks-inventory.md](blocks-inventory.md).
 | Layer | Today | Target | Gap |
 |---|---|---|---|
 | STT API | two paths: SSE server `stt/` (meeting, Kollektivgedächtnis) and direct Speechmatics in `workshop/hub.py` (workshop) | one STT API, two transports, same engines | M |
-| STT engines | 7 engines in the registry, defaults of the live paths are engines to drop | Speechmatics EU + optional local Whisper | S in code, gated in operation |
+| STT engines | 5 engines in the registry, defaults of the live paths are engines to drop | Speechmatics EU + optional local Whisper | S in code, gated in operation |
 | Transcript pipeline | thought end, correction, speaker labels only on the meeting path, wired by hand in `gateway/consumer.py` | stages inside the STT module, switchable per instance | L |
 | Agent API | `AgentPort` exists and runs the workshop and the meeting's coach lane on request; the meeting's main turn runs an in-process Hermes worker that edits files itself | every agent call over `AgentPort`, agent returns content, blocks write | L |
 | Surface API | none: meeting writes `buehne.json` and `stage.py` renders it; the hub pushes 25 private message types to its own pages | blocks emit view intents, surfaces render, user actions come back | L |
@@ -68,18 +68,19 @@ browser audio, SSE for a remote recorder).
 
 ## 2. Engines to drop (decision 25)
 
-Registry: `stt/fundusapps/stt_server/backends/__init__.py` (58 lines)
+Registry: `stt/fundusapps/stt_server/backends/__init__.py`
 knows `vosk` (eager import, L4), `whisper`, `whisper-streaming`,
-`elevenlabs-scribe`, `infomaniak-whisper`, `speechmatics-rt` (L47-58).
+`infomaniak-whisper`, `speechmatics-rt`. It also named `elevenlabs-scribe`,
+whose module was never in the tree; that entry is removed (issue #453), so
+the registry holds five engines.
 
 | Drop | Files | Lines |
 |---|---|---|
 | Vosk | `backends/vosk_backend.py`, `stt_server/test_vosk.py` | 78 + 88 |
 | whisper-streaming | `backends/whisper_streaming_backend.py`, `backends/_vendored_whisper_streaming/` (2 files) | 303 + 980 |
-| ElevenLabs Scribe (US) | `backends/elevenlabs_scribe_backend.py` | 683 |
 | Infomaniak Whisper | `backends/infomaniak_whisper_backend.py` | 475 |
 | workshop fallback (Infomaniak) | `workshop/stt_fallback.py` (imported at `workshop/hub.py:110`) | 223 |
-| **total** | | **2830** |
+| **total** | | **2147** |
 
 Keep: `backends/speechmatics_rt_backend.py` (277), `backends/whisper_backend.py`
 (178, local faster-whisper).
@@ -90,9 +91,10 @@ two live paths:
 - online meetings: `scripts/stt-vserver.sh:237` sets
   `BACKEND=infomaniak-whisper`; `--speechmatics` (`:247`) is opt-in.
   `docs/operations.md:101` documents Infomaniak as the backend.
-- meeting room: `docs/operations.md:36` starts
-  `elevenlabs-scribe`. ASSUMPTION: that is what the recording machine runs
-  today — check on the machine with Birk; agents do not touch it.
+- meeting room: the recording machine used to start `elevenlabs-scribe`,
+  an engine whose module is not in the tree and that the registry no longer
+  offers. What it runs today must be checked on the machine with Birk;
+  agents do not touch it.
 
 So "drop engines" is two steps: Birk switches the defaults to
 `speechmatics-rt` (and redeploys the recording machine himself, following
@@ -334,9 +336,10 @@ configuration (G9).
 
 ## 12. Assumptions in this document
 
-- ASSUMPTION: the recording machine in the meeting room runs
-  `elevenlabs-scribe` (from `docs/operations.md:36`). Check with Birk; do not
-  log in to check.
+- ASSUMPTION: the recording machine in the meeting room may still run
+  `elevenlabs-scribe` from an older state: it has its own checkout, so removing
+  the registry entry here changes nothing there. Check on the machine with
+  Birk; do not log in to check.
 - ASSUMPTION: no caller outside `infomaniak-whisper` depends on the
   `--word-times` word timestamps (`scripts/stt-vserver.sh:287-291`, an
   infomaniak-only flag). Dropping the engine drops the feature. Check:

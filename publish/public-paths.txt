@@ -126,8 +126,8 @@ scripts/speaker-split-probe.py
 scripts/stt-vserver-probe.py
 scripts/wiki-lint.py
 
-# stt/: everything except the 12 MIXED files under fundusapps/bbb_tap,
-# fundusapps/stt_server/{args.py,backends/elevenlabs_scribe_backend.py,
+# stt/: everything except the MIXED files under fundusapps/bbb_tap,
+# fundusapps/stt_server/{args.py,
 # templates/operator.html} and 4 MIXED test files (D1 = option (a):
 # consent on file, THIRD_PARTY.md).
 stt/pytest.ini
@@ -184,10 +184,10 @@ stt/fundusapps/stt_server/tests/test_audio_source.py
 stt/fundusapps/stt_server/tests/test_audio_timestamps_e2e.py
 stt/fundusapps/stt_server/tests/test_backend_registry.py
 stt/fundusapps/stt_server/tests/test_dispatcher_partials.py
-stt/fundusapps/stt_server/tests/test_elevenlabs_scribe_backend.py
-stt/fundusapps/stt_server/tests/test_elevenlabs_timestamps.py
+stt/fundusapps/stt_server/tests/http_client.py
 stt/fundusapps/stt_server/tests/test_event_fields.py
 stt/fundusapps/stt_server/tests/test_events.py
+stt/fundusapps/stt_server/tests/test_http_routes.py
 stt/fundusapps/stt_server/tests/test_latency_callback.py
 stt/fundusapps/stt_server/tests/test_latency_pipeline.py
 stt/fundusapps/stt_server/tests/test_levels_and_device_switch.py

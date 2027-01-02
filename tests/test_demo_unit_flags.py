@@ -12,7 +12,7 @@ program:
 
 (2) is implemented by parsing each target's `add_argument(...)` calls with
 `ast` rather than by inspecting real `--help` output: `fundusapps.stt_server`
-pulls in flask, python-dotenv, vosk and sounddevice at import time (see
+pulls in fastapi, python-dotenv, vosk and sounddevice at import time (see
 `stt/requirements-vserver.txt`), none of which this suite installs -- parsing
 the source needs none of that and gives the identical answer everywhere.
 """

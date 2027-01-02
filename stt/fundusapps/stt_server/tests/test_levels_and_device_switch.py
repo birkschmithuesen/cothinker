@@ -17,6 +17,7 @@ from fundusapps.stt_server import sr as sr_module  # noqa: E402
 from fundusapps.stt_server.sr import AudioSource, STTServer, VOSK_RATE  # noqa: E402
 from fundusapps.stt_server.events import EventBus  # noqa: E402
 from fundusapps.stt_server.app import app  # noqa: E402
+from fundusapps.stt_server.tests.http_client import make_client  # noqa: E402
 sys.argv = _original_argv
 
 
@@ -380,7 +381,7 @@ def client(server):
     previous = app.sst_server
     app.sst_server = server
     try:
-        yield app.test_client()
+        yield make_client(app)
     finally:
         app.sst_server = previous
 

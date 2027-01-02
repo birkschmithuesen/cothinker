@@ -30,10 +30,7 @@ def test_get_whisper_class_lazy():
     assert cls is WhisperBackend
 
 
-def test_get_elevenlabs_scribe_class_lazy():
-    pytest.importorskip("fundusapps.stt_server.backends.elevenlabs_scribe_backend")
-    cls = get_backend_class("elevenlabs-scribe")
-    from fundusapps.stt_server.backends.elevenlabs_scribe_backend import (
-        ElevenLabsScribeBackend,
-    )
-    assert cls is ElevenLabsScribeBackend
+def test_no_registry_entry_points_at_a_missing_module():
+    # elevenlabs-scribe was registered while its module was not in the tree.
+    with pytest.raises(KeyError):
+        get_backend_class("elevenlabs-scribe")

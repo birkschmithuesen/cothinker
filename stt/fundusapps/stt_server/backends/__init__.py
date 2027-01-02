@@ -18,13 +18,6 @@ def _lazy_whisper_streaming():
     return WhisperStreamingBackend
 
 
-def _lazy_elevenlabs_scribe():
-    from fundusapps.stt_server.backends.elevenlabs_scribe_backend import (
-        ElevenLabsScribeBackend,
-    )
-    return ElevenLabsScribeBackend
-
-
 def _lazy_infomaniak_whisper():
     from fundusapps.stt_server.backends.infomaniak_whisper_backend import (
         InfomaniakWhisperBackend,
@@ -49,8 +42,6 @@ def get_backend_class(name: str) -> Type[RecognizerBackend]:
         return _lazy_whisper()
     if name == "whisper-streaming":
         return _lazy_whisper_streaming()
-    if name == "elevenlabs-scribe":
-        return _lazy_elevenlabs_scribe()
     if name == "infomaniak-whisper":
         return _lazy_infomaniak_whisper()
     if name == "speechmatics-rt":

@@ -70,7 +70,8 @@ def _parse_asio_channels_env():
 
 parser = argparse.ArgumentParser(description='Speech-to-Text Server')
 parser.add_argument('--language', type=str, default='en', help='Language code for STT (e.g. en, es, fr)')
-parser.add_argument('--debug_flask', action='store_true', help='Run Flask in debug mode')
+parser.add_argument('--debug_flask', action='store_true', help='Debug logging for the HTTP server (the option kept its '
+                         'name from the Flask days; there is no auto-reload).')
 parser.add_argument('--host', type=str, help='Host to run the server on', default=config['STT_HOST'])
 parser.add_argument('--port', type=int, help='Port to run the server on', default=config['STT_PORT'])
 parser.add_argument('--audio_devices', type=str, nargs='+', default=config['SST_AUDIO_DEVICES'].split(','), help='Audio device to use for STT')
@@ -208,34 +209,6 @@ sp_ws.add_argument('--device', default='cuda', choices=['cuda', 'cpu'])
 sp_ws.add_argument('--language', default='de')
 sp_ws.add_argument('--min-chunk-size', dest='min_chunk_size', type=float, default=1.0,
                    help='Seconds between re-inferences over the growing audio buffer.')
-
-sp_el = subparsers.add_parser('elevenlabs-scribe',
-                              help='ElevenLabs Scribe v2 Realtime streaming STT',
-                              parents=[_channel_parent])
-sp_el.add_argument('--model', default='scribe_v2_realtime',
-                   help='ElevenLabs realtime model id')
-sp_el.add_argument('--language', default='de',
-                   help='Language code passed as language_code to ElevenLabs')
-sp_el.add_argument('--commit-strategy', dest='commit_strategy',
-                   default='vad', choices=['vad', 'manual'],
-                   help='vad: server VAD fires committed_transcript; '
-                        'manual: backend never sends commit; turn boundaries '
-                        'come purely from --silence-timeout.')
-sp_el.add_argument('--silence-timeout', dest='silence_timeout',
-                   type=float, default=0.7,
-                   help='Wall-clock silence (s) that closes an utterance.')
-sp_el.add_argument('--api-key-env', dest='api_key_env',
-                   default='ELEVENLABS_API_KEY',
-                   help='Env var name to read API key from.')
-sp_el.add_argument('--timestamps', dest='timestamps', action='store_true',
-                   default=True,
-                   help='Ask ElevenLabs for word timestamps (include_timestamps) '
-                        'and turn them into t_start/t_end on every final. On by '
-                        'default since 2026-09-24. See docs/stt.md.')
-sp_el.add_argument('--no-timestamps', dest='timestamps', action='store_false',
-                   help='Do not ask for word timestamps. Finals then carry no '
-                        't_start/t_end, which is the documented '
-                        'backward-compatible case.')
 
 # Infomaniak Whisper (Geneva, Switzerland) — batched, not streaming.
 # Unlike the streaming backends this one buffers each utterance via VAD and

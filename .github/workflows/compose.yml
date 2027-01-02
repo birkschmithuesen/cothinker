@@ -116,7 +116,7 @@ jobs:
           test $? -eq 2
       - name: the STT server packages import
         run: |
-          docker run --rm cothinker-stt:speechmatics-eu python -c "import flask, numpy, samplerate, vosk, websockets"
+          docker run --rm cothinker-stt:speechmatics-eu python -c "import fastapi, uvicorn, jinja2, numpy, samplerate, vosk, websockets"
           docker run --rm cothinker-stt:whisper-local python -c "import faster_whisper"
       - name: the engines are configured with their variables
         env:
