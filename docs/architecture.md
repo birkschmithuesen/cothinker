@@ -121,7 +121,7 @@ Adapters:
 - A realtime speech API — the lowest-latency path, used where network
   conditions allow it.
 - The bundled STT server (`stt/fundusapps/stt_server`): a Flask server with
-  whisper, vosk, ElevenLabs and Infomaniak backends behind one `/events`
+  whisper, vosk, Speechmatics and Infomaniak backends behind one `/events`
   server-sent-event stream — CoThinker Meeting's current path.
 - A batch fallback, for when neither realtime path is available.
 

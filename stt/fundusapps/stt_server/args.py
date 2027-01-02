@@ -209,34 +209,6 @@ sp_ws.add_argument('--language', default='de')
 sp_ws.add_argument('--min-chunk-size', dest='min_chunk_size', type=float, default=1.0,
                    help='Seconds between re-inferences over the growing audio buffer.')
 
-sp_el = subparsers.add_parser('elevenlabs-scribe',
-                              help='ElevenLabs Scribe v2 Realtime streaming STT',
-                              parents=[_channel_parent])
-sp_el.add_argument('--model', default='scribe_v2_realtime',
-                   help='ElevenLabs realtime model id')
-sp_el.add_argument('--language', default='de',
-                   help='Language code passed as language_code to ElevenLabs')
-sp_el.add_argument('--commit-strategy', dest='commit_strategy',
-                   default='vad', choices=['vad', 'manual'],
-                   help='vad: server VAD fires committed_transcript; '
-                        'manual: backend never sends commit; turn boundaries '
-                        'come purely from --silence-timeout.')
-sp_el.add_argument('--silence-timeout', dest='silence_timeout',
-                   type=float, default=0.7,
-                   help='Wall-clock silence (s) that closes an utterance.')
-sp_el.add_argument('--api-key-env', dest='api_key_env',
-                   default='ELEVENLABS_API_KEY',
-                   help='Env var name to read API key from.')
-sp_el.add_argument('--timestamps', dest='timestamps', action='store_true',
-                   default=True,
-                   help='Ask ElevenLabs for word timestamps (include_timestamps) '
-                        'and turn them into t_start/t_end on every final. On by '
-                        'default since 2026-09-24. See docs/stt.md.')
-sp_el.add_argument('--no-timestamps', dest='timestamps', action='store_false',
-                   help='Do not ask for word timestamps. Finals then carry no '
-                        't_start/t_end, which is the documented '
-                        'backward-compatible case.')
-
 # Infomaniak Whisper (Geneva, Switzerland) — batched, not streaming.
 # Unlike the streaming backends this one buffers each utterance via VAD and
 # submits it as one request, so the three --vad_* options below are the knobs

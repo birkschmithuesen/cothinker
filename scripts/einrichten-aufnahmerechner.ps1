@@ -14,7 +14,7 @@ param(
   [string]$Branch    = "eu-souveraen/infomaniak-whisper",
   [string]$ApiKey    = "",              # leer -> wird abgefragt
   [int]   $Port      = 5051,
-  [string]$Backend   = "elevenlabs-scribe",  # oder "infomaniak-whisper" (EU)
+  [string]$Backend   = "infomaniak-whisper",  # oder "speechmatics-rt" (EU)
   [switch]$Firewall,                    # braucht Administratorrechte
   [switch]$SkipInstall
 )
@@ -105,10 +105,6 @@ if (-not $SkipInstall) {
   # ausserdem an setuptools>=81 (pkg_resources entfernt). Erlebt 2026-09-07.
   $pakete = @("flask","python-dotenv","numpy","requests",
               "sounddevice","samplerate","vosk")
-  # Das ElevenLabs-Backend braucht sein eigenes Paket - fehlt es, startet der
-  # Server zwar, aber die Erkennung faellt still aus ("No module named
-  # 'elevenlabs'" nur im Protokoll). Erlebt 2026-09-07.
-  if ($Backend -eq "elevenlabs-scribe") { $pakete += "elevenlabs" }
   Write-Host "  ... installiere $($pakete.Count) Pakete"
   & $vpy -m pip install --quiet @pakete
   if ($LASTEXITCODE -ne 0) {
@@ -220,7 +216,6 @@ Write-Host "STT-Server auf Port $Port, Geraet '$Geraet'" -ForegroundColor Cyan
 # von der Kommandozeile. Erlebt 2026-09-07.
 #
 # BACKEND-WAHL ist eine DATENSCHUTZ-Entscheidung, kein technischer Schalter:
-#   elevenlabs-scribe   -> ElevenLabs, Vereinigte Staaten
 #   infomaniak-whisper  -> Infomaniak, Genf (Schweiz/EU)
 # Umschalten per -Backend beim Einrichten oder $Backend hier.
 $argumente = @(
@@ -235,11 +230,7 @@ if ($AudioMitschnitt) {
   $argumente = $argumente[0..3] + @("--audio_logging") + $argumente[4..($argumente.Count-1)]
   Write-Host "  Audio-Mitschnitt AN -> logs/audio" -ForegroundColor DarkGray
 }
-if ($Backend -eq "elevenlabs-scribe") {
-  Write-Host "  ACHTUNG: Spracherkennung laeuft ueber ElevenLabs (USA)." -ForegroundColor Yellow
-} else {
-  Write-Host "  Spracherkennung: $Backend" -ForegroundColor DarkGray
-}
+Write-Host "  Spracherkennung: $Backend" -ForegroundColor DarkGray
 & "__PYTHON__" @argumente
 '@
 

@@ -12,7 +12,6 @@ The backend is a required subcommand (there is no default):
 - `whisper` (`large-v3-turbo` via `faster-whisper`): segment-based, high
   accuracy on German, requires CUDA. Targets the Windows host with the RTX 3080.
 - `whisper-streaming`: streaming faster-whisper with LocalAgreement-2 partials.
-- `elevenlabs-scribe`: ElevenLabs Scribe.
 - `infomaniak-whisper`: Whisper through the Infomaniak API.
 - `speechmatics-rt`: Speechmatics real-time, with a custom vocabulary (below).
 

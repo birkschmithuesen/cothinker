@@ -343,7 +343,7 @@ def test_no_setting_is_ever_left_as_none():
     den VAD unbrauchbar und faellt erst im Betrieb auf — beim leisen Backend,
     das ploetzlich alles oder nichts als Sprache hoert."""
     for argv in (["vosk"], ["whisper"], ["whisper-streaming"],
-                 ["elevenlabs-scribe"], ["infomaniak-whisper"]):
+                 ["infomaniak-whisper"]):
         args = parse(*argv)
         resolve_runtime_settings(args, {}, env={})
         for key in PERSISTED_KEYS:
