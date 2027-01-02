@@ -72,3 +72,10 @@
     maintainer: that person has claimed it. Agents never add `agent-ready`
     themselves; an issue an agent files on the maintainer's explicit order
     may be born with it.
+14. **`main` stays runnable, at least for Meet Dev.** Every pull request
+    keeps Meet Dev startable on `main`: the CI job `meet-dev` (the tests
+    listed in `tests/meet_dev_gate.txt`) must be green before a merge,
+    in addition to the full suite. A migration runs next to the old path
+    and switches Meet Dev over only once the new path passes the same
+    tests; the old path goes only after that. A new Meet Dev test is added
+    to the list file in the same pull request.
