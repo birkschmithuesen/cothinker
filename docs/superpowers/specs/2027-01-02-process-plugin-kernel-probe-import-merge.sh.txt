@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Probe: can later kernel-fork snapshots reach main by a standard three-way git merge,
+# when main imported only some paths first? Variant R = root paths, variant P = prefix next/.
+set -u
+S="${SCRATCH:?set SCRATCH to an empty scratch dir}"/import_merge
+rm -rf "$S"; mkdir -p "$S"
+git clone -q --shared "${REPO:?set REPO to a clone of this repository}" "$S/repo"
+cd "$S/repo"; git fetch -q "${REPO:?set REPO to a clone of this repository}" refs/remotes/origin/kernel-fork:refs/remotes/origin/kernel-fork
+git config user.email probe@example.invalid; git config user.name probe
+git checkout -q -b probe origin/main
+# fake "snapshot 2" on top of kernel-fork: change a kernel file and a wayfinder file
+git checkout -q -b fork2 origin/kernel-fork
+echo "// snapshot-2 change" >> kernel/src/main.rs
+echo "snapshot-2 change" >> wayfinder/new-kernel/assets/adrs/README.md
+git commit -qam "import: snapshot 2"
+FORK2=$(git rev-parse HEAD)
+
+echo "== variant R (root paths) =="
+git checkout -q -b R origin/main
+git merge -q -s ours --allow-unrelated-histories --no-edit origin/kernel-fork
+git checkout origin/kernel-fork -- kernel protocol Cargo.toml Cargo.lock rust-toolchain.toml
+git commit -qm "import kernel + protocol"
+# our own approved change to the kernel on main
+echo "// our change" >> kernel/src/lib.rs 2>/dev/null || echo "// our change" >> kernel/src/meeting.rs
+git commit -qam "our kernel change"
+git merge --no-edit "$FORK2" >$S/mR.txt 2>&1; echo "merge rc=$?"
+grep -E "CONFLICT|Automatic" $S/mR.txt | head -5
+git status --short | head -5
+tail -1 kernel/src/main.rs
+git merge --abort 2>/dev/null
+
+echo "== variant P (prefix next/) =="
+git checkout -q -b P origin/main
+git merge -q -s ours --allow-unrelated-histories --no-edit origin/kernel-fork
+git read-tree --prefix=next/kernel/ -u origin/kernel-fork:kernel
+git read-tree --prefix=next/protocol/ -u origin/kernel-fork:protocol
+git commit -qm "import kernel + protocol under next/"
+echo "// our change" >> next/kernel/src/meeting.rs
+git commit -qam "our kernel change"
+git merge --no-edit -Xsubtree=next "$FORK2" >$S/mP.txt 2>&1; echo "merge rc=$?"
+grep -E "CONFLICT|Automatic" $S/mP.txt | head -5
+git status --short | head -5
+tail -1 next/kernel/src/main.rs
+git merge --abort 2>/dev/null

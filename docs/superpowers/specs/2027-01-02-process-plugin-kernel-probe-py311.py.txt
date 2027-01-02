@@ -1,0 +1,15 @@
+import ast, pathlib, sys
+root = pathlib.Path(sys.argv[1])
+bad, ok = [], 0
+for p in sorted(root.rglob('*.py')):
+    if any(part in ('.claude', 'node_modules', '.venv', 'wayfinder', 'reference') for part in p.parts):
+        continue
+    try:
+        ast.parse(p.read_text(), feature_version=(3, 11))
+        compile(p.read_text(), str(p), 'exec')
+        ok += 1
+    except SyntaxError as e:
+        bad.append(f"{p.relative_to(root)}:{e.lineno}")
+print(sys.version.split()[0], "parse ok:", ok, "syntax errors:", len(bad))
+for b in bad:
+    print("  ", b)

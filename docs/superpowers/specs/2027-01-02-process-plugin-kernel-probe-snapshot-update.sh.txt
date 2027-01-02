@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Probe 2: history-free update path. Main imports paths by checkout (no ancestry),
+# a later snapshot arrives on kernel-fork; carry it to main as the diff between the two
+# snapshot commits, limited to the imported paths, applied with git apply --3way.
+set -u
+S="${SCRATCH:?set SCRATCH to an empty scratch dir}"/snapshot_update
+rm -rf "$S"; mkdir -p "$S"
+git clone -q --shared "${REPO:?set REPO to a clone of this repository}" "$S/repo"
+cd "$S/repo"; git fetch -q "${REPO:?set REPO to a clone of this repository}" refs/remotes/origin/kernel-fork:refs/remotes/origin/kernel-fork
+git config user.email probe@example.invalid; git config user.name probe
+SNAP1=$(git rev-parse origin/kernel-fork)
+git checkout -q -b fork2 "$SNAP1"
+echo "// snapshot-2 change" >> kernel/src/main.rs
+sed -i '1s/^/\/\/ snapshot-2 head change\n/' kernel/src/meeting.rs
+echo "x" >> wayfinder/new-kernel/assets/adrs/README.md
+git commit -qam "import: snapshot 2"
+SNAP2=$(git rev-parse HEAD)
+git checkout -q -b main2 origin/main
+git checkout "$SNAP1" -- kernel protocol Cargo.toml Cargo.lock rust-toolchain.toml
+git commit -qm "import kernel + protocol (squash-style, no ancestry)"
+echo "// our approved change" >> kernel/src/meeting.rs
+git commit -qam "our kernel change"
+git diff "$SNAP1" "$SNAP2" -- kernel protocol Cargo.toml Cargo.lock rust-toolchain.toml > "$S/update.patch"
+wc -l < "$S/update.patch"
+git apply --3way --index "$S/update.patch"; echo "apply rc=$?"
+git status --short
+head -1 kernel/src/meeting.rs; tail -1 kernel/src/meeting.rs; tail -1 kernel/src/main.rs
+echo "negative control: conflicting edit on the same line"
+git reset -q --hard HEAD
+sed -i '1s/^/\/\/ our conflicting head line\n/' kernel/src/meeting.rs; git commit -qam conflict
+git apply --3way --index "$S/update.patch"; echo "apply rc=$?"
+git status --short | head -3
