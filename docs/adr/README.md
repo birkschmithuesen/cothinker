@@ -47,3 +47,4 @@ an entry number of the 2026-11-20 concept-round decision log, or a decision (D1,
 | [0036](0036-headings-use-the-display-face.md) | Headings use the display face on every surface | accepted |
 | [0034](0034-published-items-post-moderation.md) | Published items with an active flag in a per-instance store (post-moderation) | proposed |
 | [0038](0038-kernel-wires-plugins-by-declared-inputs-and-outputs.md) | Kernel wires plugins by declared inputs and outputs | accepted |
+| [0039](0039-the-kernel-changes-only-with-the-kernel-maintainers-approval.md) | The kernel lives in this repository and changes only with the kernel maintainer's approval | proposed |
