@@ -21,7 +21,7 @@ and everything that runs on it. A fact nobody could check yet is marked `ANNAHME
    `next/reference/cothinker -> ../..` lets it find "the old repository", which is this repository.
 2. In that layout the kernel builds offline, and all 354 whole-meeting tests pass against the **current** old pages.
    The root test run still collects the same 8,401 tests.
-3. Meet Dev keeps running on the old side until the new path passes the same replay. Three of its five plugins were
+3. Meet Dev keeps running on the old side until the new path passes the same replay. Four of its five plugins were
    already ported as a trial and match the old plugins' recorded behaviour on the real kernel.
 4. The switch of Meet Dev waits on four things the new kernel does not have: permissions, model access, live speech
    with speakers, and an agent plugin. Everything before the switch can be built without them.
@@ -283,13 +283,18 @@ For every plugin, in this order:
 
 The baseline is the same, byte for byte, on `main` and on the rename branch, so #482 may land before or after it.
 
-Trial of steps 1 and 2 with three Meet Dev plugins:
+Trial of steps 1 and 2 with four Meet Dev plugins:
 
 | Ported plugin | Compared | Result |
 |---|---|---|
 | live transcript | the last ten lines, merged per speaker, and the line in progress | equal. Negative control: with the merge rule off the test **fails** |
 | voice attribution | who talks, recent voices with times | equal |
 | meeting chat | the whole thread with an agent stand-in on two wires | equal |
+| status line | the quiet status, then a busy one | equal; the pause moved to the page |
+
+The old pages then showed the same transcript and a typed question with its answer, read from the state of the ported
+plugins through a small adapter change, also after the adapter restarted. 69 tests passed, 46 of them the imported
+adapter tests.
 
 Listed differences: the old side cuts times to whole seconds (the test does too); speakers are opaque IDs on the new
 side, never names; the old partial line is sent at most four times a second, the new state is sent on every change.
@@ -391,8 +396,10 @@ See the [inventory](2027-01-02-process-plugin-kernel-inventory.md). What came ou
 ## 14. R8 Gaps: confirmed, with changes
 
 See the [gaps](2027-01-02-process-plugin-kernel-gaps.md). Dropped, because the kernel has it or nothing needs it: loops
-between plugins (the setup check allows them), pause as a message to plugins, continuing a meeting, restart after a
-crash, private views, the read mode "latest only". Added by measurement: a boolean type, the asset store, several
+between plugins (the setup check allows them), telling plugins about a pause, continuing a meeting, restart after a
+crash, private views, the read mode "latest only". On the pause: the kernel tells only the speech layer
+(`tests/test_pause.py`, `test_only_the_speech_layer_is_told`). Pages learn it from the kernel's `meeting` message, so the
+status line plugin does not show it; the page does. Added by measurement: a boolean type, the asset store, several
 tables in one event.
 
 One risk stands out. The kernel refuses a plugin that **declares** permissions, but it does not stop one that declares

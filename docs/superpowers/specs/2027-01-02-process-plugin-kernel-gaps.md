@@ -251,7 +251,7 @@ shows both.
 | Expected gap | Why it is none |
 |---|---|
 | Loops between plugins | The setup check allows them; it checks types and mandatory inputs |
-| Pause as a message to plugins | Exists: pause and resume are kernel messages |
+| Telling plugins about a pause | The kernel tells only the speech layer. Pages get it in the `meeting` message, and no plugin needs it |
 | Continuing a meeting, restart after a crash | Exist, with tests |
 | Private views, read mode "latest only" | No plugin in the inventory needs them |
 | Phases | An ordinary plugin does it, see the inventory |
