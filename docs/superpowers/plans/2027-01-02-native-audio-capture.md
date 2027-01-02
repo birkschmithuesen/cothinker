@@ -423,6 +423,7 @@ from fundusapps.stt_server.whisper_segments import segment_events  # noqa: E402
     ("local", "S1", "local"), ("local", "S2", "local"), ("local", None, "local"),
     ("remote", "S1", "remote:1"), ("remote", "S12", "remote:12"),
     ("remote", "UU", "remote"), ("remote", None, "remote"),
+    ("remote", "speaker3", "remote"), ("remote", "S1x", "remote"), ("remote", "xS1", "remote"),
     ("0", "S1", "S1"), ("0", None, None), ("left", "S2", "S2"),
 ])
 def test_labels_are_qualified_by_channel_only_on_a_call(channel, label, expected):
@@ -750,7 +751,7 @@ def segment_events(segments, audio: np.ndarray, recognizer_id: str,
 - [ ] **Step 6: Run the tests**
 
 Run: `cd stt && python3 -m pytest -q fundusapps/stt_server/tests/test_call_channels.py fundusapps/stt_server/tests/test_speechmatics_rt_backend.py fundusapps/stt_server/tests/test_args_config.py fundusapps/stt_server/tests/test_levels_and_device_switch.py`
-Expected: all pass (68 in the scratch run)
+Expected: all pass (71 in the scratch run)
 
 - [ ] **Step 7: Commit**
 
@@ -1406,6 +1407,12 @@ def test_voices_are_numbered_in_order_of_first_appearance():
 def test_a_voice_is_recognised_although_it_never_sounds_exactly_the_same():
     book = _book([A, B, A + 0.5 * B, B + 0.5 * C])
     assert _labels(book, *[LONG] * 4) == ["remote:1", "remote:2", "remote:1", "remote:2"]
+
+
+def test_a_known_voice_is_followed_as_it_changes():
+    # Line 3 is too far from line 1 alone (0.32), close enough to lines 1 and 2 together (0.65).
+    book = _book([A, A + B, A + 3 * B])
+    assert _labels(book, *[LONG] * 3) == ["remote:1"] * 3
 
 
 def test_a_short_line_joins_the_closest_voice_and_never_opens_one():
@@ -2287,6 +2294,15 @@ def test_a_person_speaking_over_the_call_with_a_headset_is_kept():
     assert loud > 20 and silenced / loud < 0.1
 
 
+def test_a_hum_on_a_quiet_call_does_not_silence_the_person():
+    speech = 0.05 * _wav("local")
+    hum = np.sqrt(2) * np.sin(2 * np.pi * 50 * np.arange(len(speech)) / RATE)     # RMS 1
+    mic = speech + 0.01 * hum
+    assert _gated(mic, 0.02 * hum)[1] > 0       # the same hum, loud: taken for an echo
+    loud, silenced = _gated(mic, 0.002 * hum)   # nobody speaks on the call
+    assert loud > 20 and silenced == 0
+
+
 # -------------------------------------------------------------------- bridge
 class FakeRecorder:
     def __init__(self, value=0.5, error=None, block=None):
@@ -3035,7 +3051,7 @@ pyobjc-framework-CoreAudio==13.1; sys_platform == "darwin"
 - [ ] **Step 12: Run the tests**
 
 Run: `cd stt && python3 -m pytest -q fundusapps/call_capture/tests`
-Expected: `20 passed`
+Expected: `21 passed`
 
 - [ ] **Step 13: See the refusal on Linux**
 
