@@ -1,7 +1,8 @@
 """Fetch every crate of a Cargo.lock through the download broker into a vendored
 directory source. Each crate is checked against the checksum in Cargo.lock.
 
-Usage: python3 -I <file> <Cargo.lock> <empty output directory>
+Usage: python3 -I <file> <Cargo.lock> <empty output directory> <download command>
+The command is called with: <url> --sha256 <sum> -o <file>
 """
 import json
 import subprocess
@@ -11,7 +12,7 @@ import tomllib
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-lock, out = Path(sys.argv[1]), Path(sys.argv[2])
+lock, out, download = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]
 (out / "archives").mkdir(parents=True)
 (out / "vendor").mkdir()
 crates = [p for p in tomllib.loads(lock.read_text())["package"] if "checksum" in p]
@@ -21,7 +22,7 @@ def fetch(crate: dict) -> str | None:
     full = f"{crate['name']}-{crate['version']}"
     archive = out / "archives" / f"{full}.crate"
     done = subprocess.run(
-        ["hermes-download", f"https://static.crates.io/crates/{crate['name']}/{full}.crate",
+        [download, f"https://static.crates.io/crates/{crate['name']}/{full}.crate",
          "--sha256", crate["checksum"], "-o", str(archive)], capture_output=True, text=True)
     if done.returncode:
         return f"{full}: rc {done.returncode} {done.stderr.strip()[-200:]}"

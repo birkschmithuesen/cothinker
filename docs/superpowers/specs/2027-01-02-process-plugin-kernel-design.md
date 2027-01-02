@@ -235,6 +235,9 @@ account without write access as `APPROVED`. Check: the drill in the plan's first
 
 **Hand steps for the maintainer**, in this order:
 
+0. Before the kernel is imported: the contributor agrees to `CLA.md`. ADR 0014 asks for it, and the project can only offer
+   its second licence if it holds for the kernel too. An import commit carries the sign-off of whoever imports, which does
+   not replace that agreement.
 1. Replace `@<kernel-maintainer>` in `.github/CODEOWNERS` with the account.
 2. Invite that account with write access (recommended; then GitHub also requests the review by itself).
 3. Add a ruleset for `main` that requires a pull request and the checks `meet-dev`, `new-kernel` and `owner-approval`,
@@ -437,7 +440,21 @@ The proposal for #451 and #452 was "as they are". The code says otherwise, see t
 | Design tokens | `surfaces/design/tokens.yaml` (ADR 0023) | new pages use it too |
 | Decisions | `docs/adr/`; the imported records where our ADR adopts them | on a conflict, `docs/adr/` wins |
 
-## 17. Open points
+## 17. Dry run of the plan, and open points
+
+Tasks 2 to 13 of the plan were applied to a fresh copy of `main`, and the glossary task to the rename branch, with the code
+taken from the plan's text by a script:
+
+```
+imported trees equal to the snapshot        kernel/ and protocol/: same hashes
+root run collects                           8,420 = 8,401 + 19 new tests
+Meet Dev list of #484 plus the new test     36 passed
+glossary check, lint and tests              ok, 0 findings, 18 passed
+format, lint, types, imports, biome, tsc    clean
+```
+
+Not run: the workflow files on GitHub, the full root suite, and anything in Tasks 14 to 18.
+
 
 - `ANNAHME:` the re-run of the approval check after a review works for branches of this repository, and a pull request
   from a fork needs a re-run by hand. Checked by the drill in the plan.
