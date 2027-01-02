@@ -130,3 +130,22 @@ def test_segmenter_old_names_warn_and_are_the_new_classes():
     assert old_builder is seg.SegmentBuilder
     with pytest.raises(AttributeError):
         seg.Nope
+
+
+def test_a_wrong_id_names_the_factory_that_was_used(monkeypatch):
+    import sys
+    import types
+    from shared import plugin_registry as reg
+    from shared.kernel import PluginError
+
+    class P:
+        id = "other"
+
+    name = f"{reg.PACKAGE}.wrong_one"
+    monkeypatch.setitem(sys.modules, name, types.SimpleNamespace(make_plugin=P))
+    with pytest.raises(PluginError, match=r"wrong_one\.make_plugin\(\) returned plugin 'other'"):
+        reg.load_plugin("wrong-one")
+    monkeypatch.setitem(sys.modules, name, types.SimpleNamespace(make_block=P))
+    with pytest.warns(CoThinkerRenameWarning):
+        with pytest.raises(PluginError, match=r"wrong_one\.make_block\(\) returned plugin 'other'"):
+            reg.load_plugin("wrong-one")

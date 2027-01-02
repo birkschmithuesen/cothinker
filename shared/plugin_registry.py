@@ -31,16 +31,18 @@ def load_plugin(plugin_id: str) -> Plugin:
         if e.name in (name, PACKAGE):
             raise PluginError(f"no block registered for {plugin_id!r}") from e
         raise
-    make = getattr(mod, "make_plugin", None)
+    factory = "make_plugin"
+    make = getattr(mod, factory, None)
     if make is None:
-        make = getattr(mod, "make_block", None)
+        factory = "make_block"
+        make = getattr(mod, factory, None)
         if make is not None:
             renamed(f"{name}.make_block", f"{name}.make_plugin")
     if make is None:
         raise PluginError(f"{name} has no make_plugin()")
     plugin = make()
     if plugin.id != plugin_id:
-        raise PluginError(f"{name}.make_block() returned block {plugin.id!r}, expected {plugin_id!r}")
+        raise PluginError(f"{name}.{factory}() returned plugin {plugin.id!r}, expected {plugin_id!r}")
     return plugin
 
 
