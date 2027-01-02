@@ -637,6 +637,16 @@ def test_events_sends_a_keep_alive_comment_when_idle(client):
     assert bus.unsubscribed.wait(5), "the subscriber was not released after the client left"
 
 
+def test_head_on_events_answers_the_headers_and_subscribes_nothing(client):
+    bus = EventBus()
+    app.event_bus = bus
+    bus.subscribe = lambda: pytest.fail("HEAD must not open a subscription")
+    resp = client.head("/events")
+    assert resp.status_code == 200
+    assert resp.content_type == "text/event-stream; charset=utf-8"
+    assert resp.data == b""
+
+
 def test_events_releases_the_subscriber_when_the_client_leaves(client):
     bus = EventBus()
     app.event_bus = bus

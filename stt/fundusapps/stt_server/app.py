@@ -409,11 +409,13 @@ def audio_logs():
     return jsonify(response)
 
 
-@app.get('/events', include_in_schema=False)
-async def events():
+@app.api_route('/events', methods=['GET', 'HEAD'], include_in_schema=False)
+async def events(request: Request):
     bus = getattr(app, 'event_bus', None)
     if bus is None:
         return Response('event bus not initialized', status_code=503, media_type='text/html')
+    if request.method == 'HEAD':  # the headers only: there is no body to wait for
+        return Response(media_type='text/event-stream')
 
     sub = bus.subscribe()
 
