@@ -7,7 +7,7 @@ def test_no_path_no_target_even_with_a_target_file_in_cwd(tmp_path, monkeypatch)
     (tmp_path / "parity_plugin.py").write_text("TARGETS = {'original': object}\n", encoding="utf-8")
     monkeypatch.chdir(tmp_path)
     monkeypatch.delenv(targets_dir.ENV, raising=False)
-    monkeypatch.delenv(targets_dir.OLD_ENV, raising=False)
+    monkeypatch.delenv("PARITY_PLUGIN_PATH", raising=False)
     assert targets_dir.targets_dir(None) is None
     cls, why = targets_dir.resolve("original", None)
     assert cls is None and why == "target not found"
@@ -48,7 +48,7 @@ def test_importing_the_harness_loads_no_target_file():
     repo = Path(__file__).resolve().parents[1]
     code = ("import sys, tools.parity.targets_dir, tools.parity.target; "
             "print(sorted(m for m in sys.modules if m.startswith('parity_plugin')))")
-    env = {k: v for k, v in os.environ.items() if k not in (targets_dir.ENV, targets_dir.OLD_ENV)}
+    env = {k: v for k, v in os.environ.items() if k not in (targets_dir.ENV, "PARITY_PLUGIN_PATH")}
     out = subprocess.run([sys.executable, "-c", code], cwd=repo, env=env, capture_output=True, text=True, check=True)
     assert out.stdout.strip() == "[]"
 
@@ -56,7 +56,7 @@ def test_importing_the_harness_loads_no_target_file():
 def test_old_env_var_still_works_and_warns(tmp_path, monkeypatch, capsys):
     (tmp_path / "parity_plugin.py").write_text("TARGETS = {'original': 'A'}\n", encoding="utf-8")
     monkeypatch.delenv(targets_dir.ENV, raising=False)
-    monkeypatch.setenv(targets_dir.OLD_ENV, str(tmp_path))
+    monkeypatch.setenv("PARITY_PLUGIN_PATH", str(tmp_path))
     assert targets_dir.resolve("original", None) == ("A", None)
     assert "PARITY_TARGETS_PATH" in capsys.readouterr().err
 
@@ -68,7 +68,7 @@ def test_new_env_var_wins_over_old(tmp_path, monkeypatch, capsys):
     (a / "parity_plugin.py").write_text("TARGETS = {'original': 'NEW'}\n", encoding="utf-8")
     (b / "parity_plugin.py").write_text("TARGETS = {'original': 'OLD'}\n", encoding="utf-8")
     monkeypatch.setenv(targets_dir.ENV, str(a))
-    monkeypatch.setenv(targets_dir.OLD_ENV, str(b))
+    monkeypatch.setenv("PARITY_PLUGIN_PATH", str(b))
     assert targets_dir.resolve("original", None) == ("NEW", None)
     assert "deprecated" not in capsys.readouterr().err
 

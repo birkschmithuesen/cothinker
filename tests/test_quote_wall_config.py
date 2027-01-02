@@ -115,3 +115,10 @@ def test_check_lists_every_error_at_once(tmp_path):
 
 def test_the_example_instance_is_valid():
     assert check(EXAMPLE) == []
+
+
+def test_criteria_in_the_old_blocks_table_are_checked_and_warn(tmp_path):
+    from shared.blocks import CoThinkerRenameWarning
+    with pytest.warns(CoThinkerRenameWarning):
+        errs = check(write(tmp_path, GOOD + "\n[blocks.quote-pick]\ncriteria = []\n"))
+    assert errs == ["[plugins.quote-pick] criteria must be a non-empty list of non-empty strings"]
