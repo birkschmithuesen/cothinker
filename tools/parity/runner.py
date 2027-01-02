@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import shutil
+import sys
 import threading
 import time
 from pathlib import Path
@@ -25,6 +26,36 @@ class ThreadLeak(Exception):
 
 class ExtractorBroken(Exception):
     pass
+
+
+_ANYIO_WORKER = "AnyIO worker thread"
+
+
+def _is_parked_anyio_worker(thread: threading.Thread) -> bool:
+    """True only for an AnyIO pool worker that is provably idle.
+
+    Newer anyio releases keep finished worker threads in a pool for reuse (they retire after
+    an idle timeout) instead of ending them with the event loop. Such a worker sits in
+    ``WorkerThread.run``, blocked directly in ``queue.get`` on its job queue. A worker that is
+    running a job (busy, or hung inside the job) is in other frames and still counts as a leak.
+    """
+    if thread.name != _ANYIO_WORKER or thread.ident is None:
+        return False
+    frame = sys._current_frames().get(thread.ident)
+    callee = None
+    while frame is not None:
+        code = frame.f_code
+        if code.co_name == "run" and "anyio" in code.co_filename:
+            # The innermost anyio ``run`` frame must be waiting in ``Queue.get`` right below it,
+            # and that queue must be the worker's own job queue. A job that is itself a
+            # ``Queue.get`` has the same frame shape but waits on some other queue.
+            if callee is None or callee.f_code.co_name != "get" or not callee.f_code.co_filename.endswith("queue.py"):
+                return False
+            own_queue = getattr(frame.f_locals.get("self"), "queue", None)
+            return own_queue is not None and callee.f_locals.get("self") is own_queue
+        callee = frame
+        frame = frame.f_back
+    return False
 
 
 def prepare_out(out: Path) -> None:
@@ -88,14 +119,17 @@ def run(target, scenarios, doc: dict, out: Path, *, grace_s: float = 3.0) -> int
             fh.write(json.dumps(row, sort_keys=True) + "\n")
             fh.flush()
         for scen in scenarios:
-            before = {t.ident for t in threading.enumerate()}
+            # Thread objects, not idents: a finished thread's ident can be handed to a new one. Parked AnyIO
+            # workers are left out, so a job that later hangs on a reused worker is still seen.
+            before = {t for t in threading.enumerate() if not _is_parked_anyio_worker(t)}
             t0 = time.monotonic()
             all_ok &= run_scenario(target, scen, doc, out_t, write)
             write({"schema": SNAPSHOT_SCHEMA, "kind": "scenario", "target": target.name, "scenario": scen.id,
                    "steps": len(scen.steps), "seconds": round(time.monotonic() - t0, 1)})
             deadline = time.monotonic() + grace_s
             while True:
-                leaked = [t.name for t in threading.enumerate() if t.ident not in before and t.is_alive()]
+                leaked = [t.name for t in threading.enumerate() if t not in before and t.is_alive()
+                          and not _is_parked_anyio_worker(t)]
                 if not leaked or time.monotonic() > deadline:
                     break
                 time.sleep(0.05)
