@@ -336,9 +336,10 @@ configuration (G9).
 
 ## 12. Assumptions in this document
 
-- ASSUMPTION: the recording machine in the meeting room no longer runs
-  `elevenlabs-scribe` (the registry entry is gone). Check with Birk which
-  engine it runs instead; do not log in to check.
+- ASSUMPTION: the recording machine in the meeting room may still run
+  `elevenlabs-scribe` from an older state: it has its own checkout, so removing
+  the registry entry here changes nothing there. Check on the machine with
+  Birk; do not log in to check.
 - ASSUMPTION: no caller outside `infomaniak-whisper` depends on the
   `--word-times` word timestamps (`scripts/stt-vserver.sh:287-291`, an
   infomaniak-only flag). Dropping the engine drops the feature. Check:
