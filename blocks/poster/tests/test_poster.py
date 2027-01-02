@@ -17,10 +17,12 @@ regenerated per run (see `blocks/poster/poster.py`'s module docstring).
 """
 from __future__ import annotations
 
+import io
 import json
 from pathlib import Path
 
 from fastapi.testclient import TestClient
+from PIL import Image
 
 from blocks.poster.poster import PosterBlock, build_image_prompt, compose_poster, render_strip
 from shared.blocks import BlockContext
@@ -98,21 +100,25 @@ def test_motif_matches_golden():
     assert prompt == expected["prompt"]
 
 
+def _pixels(png: bytes) -> tuple[str, tuple[int, int], bytes]:
+    with Image.open(io.BytesIO(png)) as img:
+        return img.mode, img.size, img.tobytes()
+
+
 def test_strip_matches_golden():
     case = json.loads((GOLDEN / "strip.input.json").read_text(encoding="utf-8"))
     expected = (GOLDEN / "strip.expected.png").read_bytes()
     strip = render_strip(case["width"], case["strip_h"], case["title"], tuple(case["band_rgb"]))
-    import io
     buf = io.BytesIO()
     strip.save(buf, format="PNG")
-    assert buf.getvalue() == expected
+    assert _pixels(buf.getvalue()) == _pixels(expected)
 
 
 def test_poster_layout_matches_golden():
     case = json.loads((GOLDEN / "layout.input.json").read_text(encoding="utf-8"))
     base = (GOLDEN / "layout.input.png").read_bytes()
     expected = (GOLDEN / "layout.expected.png").read_bytes()
-    assert compose_poster(base, case["title"]) == expected
+    assert _pixels(compose_poster(base, case["title"])) == _pixels(expected)
 
 
 def test_poster_waits_for_image(tmp_path):
