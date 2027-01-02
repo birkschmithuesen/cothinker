@@ -1,0 +1,58 @@
+name: audio-probe
+# What sound can a hosted macOS or Windows runner capture? Measures and
+# reports; it does not fail on silence (tools/ci/audio_probe.py).
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/audio-probe.yml
+      - tools/ci/audio_probe.py
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b # v5.3.0
+        with:
+          python-version: "3.13"
+      - run: python -m pip install numpy SoundCard==0.4.6
+      - if: runner.os == 'macOS'
+        run: python -m pip install pyobjc-framework-CoreAudio==13.1
+      - name: the runner as delivered
+        run: python tools/ci/audio_probe.py all --label "as delivered" --out probe.jsonl
+      - name: a virtual sound card (Windows)
+        if: runner.os == 'Windows'
+        uses: LABSN/sound-ci-helpers@55846af113d30a2e6aa99be178b41a59ea92c759
+      - name: allow system audio recording for this throwaway runner (macOS)
+        if: runner.os == 'macOS'
+        # The row format of the runner image's own configure-tccdb-macos.sh.
+        run: |
+          for client in /opt/hca/hosted-compute-agent /bin/bash "$(python -c 'import os, sys; print(os.path.realpath(sys.executable))')"; do
+            row="'kTCCServiceAudioCapture','$client',1,2,4,1,NULL,NULL,NULL,'UNUSED',NULL,NULL,1736467200,NULL,NULL,'UNUSED',1736467200"
+            sudo sqlite3 "/Library/Application Support/com.apple.TCC/TCC.db" "INSERT OR REPLACE INTO access VALUES($row);" || echo "system row refused: $client"
+            sqlite3 "$HOME/Library/Application Support/com.apple.TCC/TCC.db" "INSERT OR REPLACE INTO access VALUES($row);" || echo "user row refused: $client"
+          done
+      - name: the runner prepared
+        run: python tools/ci/audio_probe.py all --label "prepared" --out probe.jsonl
+      - name: summary
+        if: always()
+        run: |
+          { echo '```json'; cat probe.jsonl; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: audio-probe-${{ matrix.os }}
+          path: probe.jsonl
