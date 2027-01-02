@@ -17,8 +17,12 @@ class _Alias(importlib.abc.MetaPathFinder, importlib.abc.Loader):
     def create_module(self, spec):
         new = "plugins." + spec.name[len("blocks."):]
         warnings.warn(f"{spec.name} is now {new} (ADR 0038)", CoThinkerRenameWarning, stacklevel=3)
-        return importlib.import_module(new)
+        module = importlib.import_module(new)
+        # The import machinery overwrites module.__spec__ with the alias spec
+        # after create_module; keep the real one to put it back in exec_module.
+        spec.loader_state = module.__spec__
+        return module
     def exec_module(self, module):
-        sys.modules[module.__spec__.name if module.__spec__ else module.__name__] = module
+        module.__spec__ = module.__spec__.loader_state
 
 sys.meta_path.insert(0, _Alias())

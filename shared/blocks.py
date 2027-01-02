@@ -8,11 +8,19 @@
 `shared.kernel`; every name read from here warns with CoThinkerRenameWarning.
 Removed by its own pull request once the removal condition in ADR 0038 holds."""
 from __future__ import annotations
+import sys
 import warnings
 
 
 class CoThinkerRenameWarning(DeprecationWarning):
     """A name from before the ADR 0038 rename was used."""
+
+
+# A DeprecationWarning is hidden by default outside __main__, so an instance
+# still on the old names would never see the rename. Show this one once per
+# location, unless the caller chose their own filters (-W, PYTHONWARNINGS).
+if not sys.warnoptions:
+    warnings.filterwarnings("default", category=CoThinkerRenameWarning)
 
 
 def renamed(old: str, new: str, stacklevel: int = 3) -> None:
