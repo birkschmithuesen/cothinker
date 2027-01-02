@@ -31,6 +31,7 @@ from fundusapps.stt_server.settings import (  # noqa: E402
 from fundusapps.stt_server.sr import AudioSource, STTServer  # noqa: E402
 from fundusapps.stt_server.events import EventBus  # noqa: E402
 from fundusapps.stt_server.app import app  # noqa: E402
+from fundusapps.stt_server.tests.http_client import make_client  # noqa: E402
 sys.argv = _original_argv
 
 
@@ -157,7 +158,7 @@ def client(server, store):
     app.sst_server = server
     app.settings_store = store
     try:
-        yield app.test_client()
+        yield make_client(app)
     finally:
         app.sst_server = previous_server
         app.settings_store = previous_store
@@ -446,7 +447,7 @@ def test_a_write_error_does_not_undo_the_runtime_change(monkeypatch, unwritable_
         app.sst_server = stt
         app.settings_store = unwritable_store
         try:
-            resp = app.test_client().post("/vad_threshold", json={"value": 0.055})
+            resp = make_client(app).post("/vad_threshold", json={"value": 0.055})
         finally:
             app.sst_server = previous_server
             app.settings_store = previous_store
@@ -467,7 +468,7 @@ def test_a_write_error_on_the_gate_is_reported_the_same_way(monkeypatch, unwrita
         app.sst_server = stt
         app.settings_store = unwritable_store
         try:
-            resp = app.test_client().post("/mic_gate", json={"value": 0.006})
+            resp = make_client(app).post("/mic_gate", json={"value": 0.006})
         finally:
             app.sst_server = previous_server
             app.settings_store = previous_store
@@ -517,7 +518,7 @@ def test_without_a_store_the_answer_says_so_instead_of_claiming_success(server):
     app.sst_server = server
     app.settings_store = None
     try:
-        body = app.test_client().post("/vad_threshold", json={"value": 0.02}).get_json()
+        body = make_client(app).post("/vad_threshold", json={"value": 0.02}).get_json()
     finally:
         app.sst_server = previous_server
         app.settings_store = previous_store
@@ -532,7 +533,7 @@ def test_operator_page_shows_whether_the_value_was_saved(client):
     """Flach mit Absicht: beweist nur, dass die Seite die Rueckmeldung noch
     ausliefert. Faellt sie weg, funktionieren die Endpunkte weiter und der
     Operator erfaehrt nichts mehr davon."""
-    html = client.get("/operator").get_data(as_text=True)
+    html = client.get("/operator").text
     assert 'id="vad-saved"' in html
     assert 'id="gate-saved"' in html
     assert 'persisted' in html

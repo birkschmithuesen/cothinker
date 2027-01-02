@@ -26,6 +26,7 @@ from fundusapps.stt_server.sr import AudioSource, STTServer, VOSK_RATE  # noqa: 
 from fundusapps.stt_server.vad import VadChunker  # noqa: E402
 from fundusapps.stt_server.events import EventBus  # noqa: E402
 from fundusapps.stt_server.app import app  # noqa: E402
+from fundusapps.stt_server.tests.http_client import make_client  # noqa: E402
 sys.argv = _original_argv
 
 
@@ -219,7 +220,7 @@ def client(server):
     previous = app.sst_server
     app.sst_server = server
     try:
-        yield app.test_client()
+        yield make_client(app)
     finally:
         app.sst_server = previous
 
@@ -307,7 +308,7 @@ def test_operator_page_labels_both_meters_and_offers_the_control(client):
     and a control that talks to /vad_threshold. If someone renames these, the
     endpoints keep working and the page silently stops using them.
     """
-    html = client.get("/operator").get_data(as_text=True)
+    html = client.get("/operator").text
     assert 'class="meter peak"' in html
     assert 'class="meter rms"' in html
     assert '>Peak<' in html and '>RMS<' in html      # beide Groessen benannt
@@ -321,6 +322,6 @@ def test_threshold_endpoint_without_a_server_is_503():
     previous = app.sst_server
     app.sst_server = None
     try:
-        assert app.test_client().post("/vad_threshold", json={"value": 0.01}).status_code == 503
+        assert make_client(app).post("/vad_threshold", json={"value": 0.01}).status_code == 503
     finally:
         app.sst_server = previous

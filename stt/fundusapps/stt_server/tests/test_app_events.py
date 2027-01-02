@@ -9,6 +9,7 @@ sys.argv = ["pytest", "vosk"]
 
 from fundusapps.stt_server.app import app
 from fundusapps.stt_server.events import EventBus, TranscriptionEvent
+from fundusapps.stt_server.tests.http_client import make_client
 
 # Restore original argv
 sys.argv = original_argv
@@ -18,14 +19,14 @@ def test_events_route_streams_published_events():
     bus = EventBus()
     app.event_bus = bus
 
-    client = app.test_client()
+    client = make_client(app)
     received = []
 
     def consume():
-        with client.get("/events") as resp:
-            assert resp.status_code == 200
-            assert resp.headers["Content-Type"].startswith("text/event-stream")
-            for raw in resp.response:
+        with client.stream("/events") as (status, headers, chunks):
+            assert status == 200
+            assert headers["Content-Type"].startswith("text/event-stream")
+            for raw in chunks:
                 if not raw:
                     continue
                 line = raw.decode("utf-8").strip()
@@ -50,9 +51,9 @@ def test_events_route_streams_published_events():
 
 def test_operator_page_renders():
     app.sst_server = None
-    client = app.test_client()
+    client = make_client(app)
     resp = client.get("/operator")
     assert resp.status_code == 200
-    body = resp.get_data(as_text=True)
+    body = resp.text
     assert "STT Operator" in body
     assert 'EventSource("/events")' in body
