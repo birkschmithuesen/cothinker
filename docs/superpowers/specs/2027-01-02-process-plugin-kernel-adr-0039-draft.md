@@ -2,10 +2,10 @@
 
 Notes for whoever turns this into a pull request; they are not part of the ADR:
 
-- **Number.** 0039 is taken by the open pull request #483, "The kernel lives in this repository and changes only with the
+- **Number.** 0039 is taken by the open pull request #483 (now #488), "The kernel lives in this repository and changes only with the
   kernel maintainer's approval". This ADR is 0040. File: `docs/adr/0040-adopt-the-process-plugin-kernel.md`.
-- **Order.** #483 first, then this one. #483 names the owned folders `kernel/` and `protocol/`. They are
-  `next/kernel/` and `next/protocol/` until the last step; #483 should say so before it is accepted.
+- **Order.** #488 (was #483) first, then this one. #483 names the owned folders `kernel/` and `protocol/`. They are
+  `next/kernel/` and `next/protocol/` until the last step; #488 should say so before it is accepted.
 - **Status lines.** They change only when this ADR is accepted, in the same pull request. The list is at the end.
 - The text between the two lines is the ADR.
 

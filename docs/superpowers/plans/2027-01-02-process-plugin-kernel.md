@@ -4624,7 +4624,7 @@ changed by several rows; merge those rows one after the other. Every port also c
 | 5 | Import the adapter, the test plugins and the whole-meeting tests | S (import) | in `next/`: `scripts/check.sh` | 4 | `next/kernel-snapshot.toml`, `next.yml`, `.secrets.baseline` |
 | 6 | Import the kernel's decision records | S (import) | `python3 scripts/replay_snapshot.py check` | 5 | `next/kernel-snapshot.toml`, `docs/adr/README.md` |
 | 7 | Take the glossary's terms from one source | M | `python3 -m pytest -q tests/test_glossary.py tests/test_glossary_terms.py` | 5; pull request #482 | `tools/glossary.py`, `docs/glossary.md`, `next/kernel-snapshot.toml` |
-| 8 | Record what the Meet Dev plugins show for one meeting | M | `python3 -m pytest -q tests/test_port_baseline.py` | pull request #484 | `tests/meet_dev_gate.txt` |
+| 8 | Record what the Meet Dev plugins show for one meeting | M | `python3 -m pytest -q tests/test_port_baseline.py` | pull request #487 (was #484) | `tests/meet_dev_gate.txt` |
 | 9 | Port the live transcript | M | in `next/`: `uv run --no-sync pytest -q plugins/live-transcript-python tests/test_live_transcript_port.py` | 5, 8 | `next/tests/meet_dev_gate.txt` |
 | 10 | Port the voice attribution | M | in `next/`: `uv run --no-sync pytest -q plugins/voice-attribution-python tests/test_voice_attribution_port.py` | 9 | `next/tests/meet_dev_gate.txt` |
 | 11 | Port the meeting chat | M | in `next/`: `uv run --no-sync pytest -q plugins/meeting-chat-python tests/test_meeting_chat_port.py` | 9 | `next/tests/meet_dev_gate.txt` |

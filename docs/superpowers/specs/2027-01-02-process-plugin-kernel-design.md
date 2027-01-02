@@ -15,6 +15,10 @@ Companion files:
 "The old side" is today's code (Python 3.11, plugins in the host process). "The new side" is the imported kernel
 and everything that runs on it. A fact nobody could check yet is marked `ANNAHME:` with the check.
 
+**Pull request numbers (after the plan was written):** #484 (the `meet-dev` job) was replaced by **#487**, and #483 (ADR
+0039, kernel approval) by **#488**, with the same content. Read #484 as #487 and #483 as #488 everywhere below and in the
+plan.
+
 ## 1. Result in short
 
 1. The whole new side goes into **one folder, `next/`, without a single edit to an imported file**. A link
