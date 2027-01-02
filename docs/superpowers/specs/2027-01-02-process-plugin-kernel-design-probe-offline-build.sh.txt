@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Probe 9: the pinned Rust toolchain from the verified archive, the vendored
+# crates, and an offline build of the kernel in the zero-edit layout.
+# Everything stays in the scratch folder; no file in the home folder changes.
+set -eu
+S="${SCRATCH:?}"; W="$S/zero/next"
+if [ ! -x "$S/rust/bin/cargo" ]; then
+  mkdir -p "$S/rust-archive"
+  tar -xJf "$S/rust.tar.xz" -C "$S/rust-archive" --strip-components=1
+  bash "$S/rust-archive/install.sh" --prefix="$S/rust" --disable-ldconfig \
+    --components=rustc,cargo,rust-std-x86_64-unknown-linux-gnu,clippy-preview,rustfmt-preview >/dev/null
+fi
+mkdir -p "$S/cargo-home"
+cat > "$S/cargo-home/config.toml" <<EOF
+[source.crates-io]
+replace-with = "vendored"
+[source.vendored]
+directory = "$S/crates/vendor"
+EOF
+export CARGO_HOME="$S/cargo-home" PATH="$S/rust/bin:$PATH"
+cd "$W"
+[ -d .venv ] || mv "$S/zero-venv" .venv
+cargo --version
+time cargo build --locked --offline --quiet
+ls -la target/debug/cothinker
+git status --short | head

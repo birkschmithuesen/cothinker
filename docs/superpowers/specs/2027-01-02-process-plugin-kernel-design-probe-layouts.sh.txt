@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# Probe 3: three target layouts, each on top of origin/main, built with as few
+# edits to imported files as possible. Prints the edits, the uv result, the
+# root collection and the new side's own collection.
+# Usage: SCRATCH=<dir with clones main, snap, layout-a, layout-b, layout-c> \
+#        PY313=<python3.13> bash <file>
+set -u
+S="${SCRATCH:?}"; PY313="${PY313:?}"
+SNAP=up/kernel-fork
+export UV_PYTHON="$PY313" UV_PYTHON_DOWNLOADS=never UV_NO_PROGRESS=1
+ROOTDIRS="kernel protocol adapter speech setups meetings-text"
+RUST="Cargo.toml Cargo.lock rust-toolchain.toml deny.toml"
+PYTS="pyproject.toml uv.lock package.json pnpm-lock.yaml pnpm-workspace.yaml biome.json tsconfig.json vitest.config.ts .python-version .node-version"
+WANTED="$ROOTDIRS $RUST plugins scripts tests"
+
+edits() { # $1 = worktree, $2 = prefix of each imported path ("" or "x/")
+  git -C "$1" add -A
+  git -C "$1" diff --cached --name-status -M100% up/main | wc -l
+}
+
+report() { # name dir project-dir
+  echo "== $1: uv sync"
+  (cd "$3" && uv sync --all-packages -q 2>&1 | tail -4); echo "uv rc=${PIPESTATUS[0]}"
+  echo "== $1: new side collects"
+  (cd "$3" && .venv/bin/python -m pytest --collect-only -q 2>&1 | tail -3)
+  echo "== $1: root collects"
+  (cd "$2" && python3 -m pytest --collect-only -q 2>&1 | tail -4)
+}
+
+echo "== base: root collects"
+(cd "$S/main" && python3 -m pytest --collect-only -q 2>&1 | tail -2)
+
+case "${1:-all}" in
+a|all)
+  A="$S/layout-a"
+  git -C "$A" checkout -q "$SNAP" -- $ROOTDIRS $RUST plugins scripts \
+    package.json pnpm-lock.yaml pnpm-workspace.yaml biome.json tsconfig.json vitest.config.ts uv.lock .python-version .node-version
+  mkdir -p "$A/tests/whole_meeting"
+  git -C "$A" archive "$SNAP" tests | tar -x -C "$A/tests/whole_meeting" --strip-components=1
+  # the merged pyproject keeps our pytest section; the new side's goes to its own file
+  (cd "$A" && git show "$SNAP:pyproject.toml" | sed -n '/^\[dependency-groups\]/,/^\[tool.pytest/p' | sed '$d' >> pyproject.toml
+   git show "$SNAP:pyproject.toml" | sed -n '/^\[tool.ruff\]/,$p' >> pyproject.toml)
+  grep -rlE '^(from|import) tests' "$A/tests/whole_meeting" | wc -l
+  echo "== a: root collects with the files in place, nothing edited"
+  (cd "$A" && python3 -m pytest --collect-only -q 2>&1 | tail -6)
+  ;;&
+b|all)
+  B="$S/layout-b"; N="$B/newside"
+  git -C "$B" checkout -q "$SNAP" -- $ROOTDIRS $RUST plugins
+  mkdir -p "$N"; git -C "$B" archive "$SNAP" $PYTS scripts tests | tar -x -C "$N"
+  sed -i 's#members = .*#members = ["../adapter", "../plugins/*-python", "../speech/*"]#' "$N/pyproject.toml"
+  echo "== b: uv with members outside the workspace root"
+  (cd "$N" && uv lock 2>&1 | tail -4)
+  ;;&
+c|all)
+  C="$S/layout-c"; N="$C/newside"
+  mkdir -p "$N"; git -C "$C" archive "$SNAP" $WANTED $PYTS .gitignore GLOSSARY.md | tar -x -C "$N"
+  sed -i 's#"../reference/cothinker"#"../.."#' "$N/adapter/settings.json"
+  sed -i 's#ROOT / "reference" / "cothinker"#ROOT.parent#' "$N/tests/old_pages.py"
+  report c "$C" "$N"
+  git -C "$C" add -A
+  echo "== c: imported files that differ from the snapshot"
+  TREE=$(git -C "$C" write-tree)
+  git -C "$C" diff --stat "$SNAP" "$TREE:newside" --diff-filter=M
+  ;;
+esac

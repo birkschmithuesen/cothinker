@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Scratch setup: clones of main and the snapshot, and a uv-managed Python 3.13.
+set -eu
+S="${SCRATCH:?}"; REPO="${REPO:?}"
+export UV_PYTHON_INSTALL_DIR="$S/uv-python"
+git clone -q --shared --no-checkout "$REPO" "$S/main"
+git -C "$S/main" fetch -q "$REPO" "+refs/remotes/origin/*:refs/remotes/up/*"
+git -C "$S/main" checkout -q --detach up/main
+git -C "$S/main" config user.email probe@example.invalid
+git -C "$S/main" config user.name probe
+git -C "$S/main" worktree add -q --detach "$S/snap" up/kernel-fork
+git -C "$S/main" worktree add -q --detach "$S/layout-a" up/main
+git -C "$S/main" worktree add -q --detach "$S/layout-b" up/main
+git -C "$S/main" worktree add -q --detach "$S/layout-c" up/main
+git -C "$S/main" worktree add -q --detach "$S/rename" up/433-rename-blocks-to-plugins-adr-0038-with-a
+uv python install 3.13
+uv python list --only-installed

@@ -1,0 +1,39 @@
+"""Fetch every crate of a Cargo.lock through the download broker into a vendored
+directory source. Each crate is checked against the checksum in Cargo.lock.
+
+Usage: python3 -I <file> <Cargo.lock> <empty output directory>
+"""
+import json
+import subprocess
+import sys
+import tarfile
+import tomllib
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+lock, out = Path(sys.argv[1]), Path(sys.argv[2])
+(out / "archives").mkdir(parents=True)
+(out / "vendor").mkdir()
+crates = [p for p in tomllib.loads(lock.read_text())["package"] if "checksum" in p]
+
+
+def fetch(crate: dict) -> str | None:
+    full = f"{crate['name']}-{crate['version']}"
+    archive = out / "archives" / f"{full}.crate"
+    done = subprocess.run(
+        ["hermes-download", f"https://static.crates.io/crates/{crate['name']}/{full}.crate",
+         "--sha256", crate["checksum"], "-o", str(archive)], capture_output=True, text=True)
+    if done.returncode:
+        return f"{full}: rc {done.returncode} {done.stderr.strip()[-200:]}"
+    with tarfile.open(archive) as tar:
+        tar.extractall(out / "vendor", filter="data")
+    (out / "vendor" / full / ".cargo-checksum.json").write_text(
+        json.dumps({"files": {}, "package": crate["checksum"]}))
+    return None
+
+
+with ThreadPoolExecutor(4) as pool:
+    failed = [line for line in pool.map(fetch, crates) if line]
+print("\n".join(failed))
+print(f"{len(crates) - len(failed)} of {len(crates)} crates fetched and verified")
+sys.exit(bool(failed))

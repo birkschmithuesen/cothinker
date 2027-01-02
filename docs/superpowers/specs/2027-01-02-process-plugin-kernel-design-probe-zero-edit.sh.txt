@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Probe 7: layout C with no edit to any imported file.
+# next/reference/cothinker is a link to the repository root, so the adapter
+# settings and the whole-meeting tests find "the old repository" unchanged.
+# Usage: SCRATCH=<dir with the clone main> PY313=<python3.13> bash <file>
+set -u
+S="${SCRATCH:?}"; M="$S/main"; W="$S/zero"
+export UV_PYTHON="${PY313:?}" UV_PYTHON_DOWNLOADS=never UV_NO_PROGRESS=1
+git -C "$M" worktree add -q --detach "$W" up/main
+cd "$W"
+LEFT_OUT="^(AGENTS.md|CLAUDE.md|README.md|LICENSE|.gitmodules|.claude/|.github/|docs/|wayfinder/|tools/)"
+git ls-tree -r --name-only up/kernel-fork | grep -vE "$LEFT_OUT" > "$S/imported.txt"
+echo "imported files: $(wc -l < "$S/imported.txt")"
+mkdir -p next/reference
+xargs -a "$S/imported.txt" git archive up/kernel-fork -- | tar -x -C next
+ln -s ../.. next/reference/cothinker
+git add -A; git commit -qm "probe: import"
+echo "== imported files that differ from the snapshot:"
+git diff --name-status --diff-filter=M up/kernel-fork "HEAD:next" | wc -l
+echo "== link resolves to the repository root: $(test -d next/reference/cothinker/surfaces/contract && echo yes)"
+cd next
+uv sync --locked --all-packages -q; echo "uv sync --locked rc=$?"
+.venv/bin/python -m pytest --collect-only -q 2>&1 | tail -1
+uv run --no-sync ruff check | tail -1
+uv run --no-sync ruff format --check | tail -1
+.venv/bin/python - <<'EOF'
+from pathlib import Path
+from old_ui_adapter.settings import read_settings
+s = read_settings(Path("adapter/settings.json"))
+print("adapter/settings.json accepted, old repository =", s.old_repository.resolve().name)
+EOF
+cd ..
+git status --short | head -3
+echo "== publish check on the tree"
+timeout 50 python3 tools/publish_check.py --tree next --skip-detect-secrets 2>&1 | tail -3

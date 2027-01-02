@@ -1,0 +1,67 @@
+"""Probe 5: per-plugin facts for the inventory, read from the source (no import).
+
+Prints one JSON object per plugin folder: size, templates that list it, the
+event kinds and producer names it filters on, context attributes used, intent
+kinds, cross-plugin imports and direct file writes.
+
+Usage: python3 <file> <repository root>
+"""
+import ast
+import json
+import re
+import sys
+import tomllib
+from pathlib import Path
+
+root = Path(sys.argv[1])
+parent = root / ("plugins" if (root / "plugins").is_dir() else "blocks")
+listed: dict[str, list[str]] = {}
+for t in sorted(root.glob("templates/*/template.toml")):
+    data = tomllib.loads(t.read_text())
+    for b in data.get("blocks", data.get("plugins", [])):
+        name = b.get("block", b["id"])
+        tag = t.parent.name + ("/" + b["format"] if "format" in b else "")
+        if tag not in listed.setdefault(name, []):
+            listed[name].append(tag)
+
+for folder in sorted(p for p in parent.iterdir() if p.is_dir() and not p.name.startswith("_")):
+    files = [f for f in folder.rglob("*.py") if "tests" not in f.parts]
+    lines, ctx, kinds, blocks_eq, intents, cross, writes, subs = 0, set(), set(), set(), set(), set(), [], set()
+    for f in files:
+        text = f.read_text()
+        lines += text.count("\n")
+        tree = ast.parse(text)
+        for n in ast.walk(tree):
+            if isinstance(n, ast.Attribute):
+                owner = n.value
+                if (isinstance(owner, ast.Name) and owner.id == "ctx") or (
+                        isinstance(owner, ast.Attribute) and owner.attr in ("ctx", "_ctx")):
+                    ctx.add(n.attr)
+            if isinstance(n, ast.Compare):
+                left = ast.unparse(n.left)
+                vals = [c.value for cmp in n.comparators for c in ast.walk(cmp)
+                        if isinstance(c, ast.Constant) and isinstance(c.value, str)]
+                if re.search(r"\bkind\b", left):
+                    kinds.update(vals)
+                if re.search(r"block['\"]?\]?\)?$|\.block\b|get\('block'", left):
+                    blocks_eq.update(vals)
+            if isinstance(n, ast.Call):
+                name = ast.unparse(n.func).split(".")[-1]
+                if name == "ViewIntent":
+                    intents.update(k.value.value for k in n.keywords if k.arg == "kind" and isinstance(k.value, ast.Constant))
+                    intents.update(a.value for a in n.args[:1] if isinstance(a, ast.Constant))
+                if name in ("write_text", "write_bytes") or (name == "open" and any(
+                        isinstance(a, ast.Constant) and a.value in ("a", "w", "ab", "wb") for a in n.args)):
+                    writes.append(f"{f.relative_to(root)}:{n.lineno}")
+            if isinstance(n, (ast.Assign, ast.AnnAssign)):
+                target = ast.unparse(n.targets[0] if isinstance(n, ast.Assign) else n.target)
+                if target.split(".")[-1] in ("subscribes", "SUBSCRIBES", "events") and n.value is not None:
+                    subs.update(c.value for c in ast.walk(n.value) if isinstance(c, ast.Constant) and isinstance(c.value, str))
+            mod = n.module if isinstance(n, ast.ImportFrom) else None
+            if mod and re.match(r"(blocks|plugins)\.", mod) and mod.split(".")[1] != folder.name:
+                cross.add(mod.split(".")[1])
+    print(json.dumps({
+        "plugin": folder.name, "lines": lines, "files": len(files),
+        "templates": listed.get(folder.name.replace("_", "-"), []),
+        "subs": sorted(subs), "kinds": sorted(kinds), "from": sorted(blocks_eq),
+        "ctx": sorted(ctx), "intents": sorted(intents), "cross": sorted(cross), "writes": writes}))

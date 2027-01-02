@@ -1,0 +1,69 @@
+"""Probe 4: the adapter's old contract server runs from the repository root.
+
+Starts `old_ui_adapter.old_server_program` the way the adapter does, with the
+repository root as the old repository, asks for a snapshot, posts one chat
+message, and compares `git status --porcelain --ignored` of the repository
+before and after.
+
+Usage: <new side>/.venv/bin/python <this file> <repository root>
+"""
+import json
+import os
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+from old_ui_adapter.old_state import write_old_state
+
+root = Path(sys.argv[1]).resolve()
+
+
+def status() -> str:
+    return subprocess.check_output(
+        ["git", "status", "--porcelain", "--ignored"], cwd=root, text=True)
+
+
+opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+before = status()
+with tempfile.TemporaryDirectory() as data:
+    session, spool = Path(data, "session"), Path(data, "spool")
+    session.mkdir()
+    write_old_state(session, {
+        "transcript_recent": [{"speaker": "", "started_at": "2027-01-02T10:00:00+00:00", "text": "hello"}],
+        "transcript_partial": None, "chat": {"messages": []}, "call_answer": ""})
+    listener = socket.create_server(("127.0.0.1", 0))
+    url = f"http://127.0.0.1:{listener.getsockname()[1]}"
+    server = subprocess.Popen(
+        [sys.executable, "-m", "old_ui_adapter.old_server_program",
+         str(listener.fileno()), session, spool],
+        cwd=root, env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
+        pass_fds=[listener.fileno()], stdin=subprocess.PIPE)
+    try:
+        for _ in range(100):
+            try:
+                with opener.open(url + "/snapshot", timeout=5) as answer:
+                    snapshot = json.load(answer)
+                break
+            except (urllib.error.URLError, OSError):
+                time.sleep(0.1)
+        print("python", sys.version.split()[0])
+        print("snapshot transcript:", [l["text"] for l in snapshot["transcript_recent"]])
+        action = {"kind": "message", "intent_id": "chat:room",
+                  "text": "what now?"}
+        request = urllib.request.Request(
+            url + "/actions", json.dumps(action).encode(), {"Content-Type": "application/json"})
+        try:
+            with opener.open(request, timeout=5) as answer:
+                print("action:", answer.status)
+        except urllib.error.HTTPError as error:
+            print("action:", error.code, error.read()[:300])
+        print("files written:", sorted(str(p.relative_to(data)) for p in Path(data).rglob("*") if p.is_file()))
+    finally:
+        server.kill()
+        server.wait()
+print("repository unchanged:", status() == before)

@@ -1,0 +1,37 @@
+"""Probe 5b: what each plugin consumes and produces, from its source.
+
+Per plugin: the first docstring lines, payload keys it reads, the keys of every
+`block_output` it returns, its tool names, and the phase/config keys it reads.
+Usage: python3 <file> <repository root>
+"""
+import ast
+import re
+import sys
+from pathlib import Path
+
+root = Path(sys.argv[1])
+parent = root / ("plugins" if (root / "plugins").is_dir() else "blocks")
+for folder in sorted(p for p in parent.iterdir() if p.is_dir() and not p.name.startswith("_")):
+    init = folder / "__init__.py"
+    text = init.read_text()
+    tree = ast.parse(text)
+    doc = re.sub(r"\s+", " ", (ast.get_docstring(tree) or ""))[:420]
+    reads, outs, tools, config = set(), set(), set(), set()
+    for f in folder.rglob("*.py"):
+        if "tests" in f.parts:
+            continue
+        for n in ast.walk(ast.parse(f.read_text())):
+            if isinstance(n, ast.Call):
+                name = ast.unparse(n.func)
+                if name.endswith("CoreEvent") and len(n.args) > 1 and isinstance(n.args[1], ast.Dict):
+                    outs.update(k.value for k in n.args[1].keys if isinstance(k, ast.Constant))
+                if name.endswith("ToolSpec"):
+                    for v in [*n.args[:1], *[k.value for k in n.keywords if k.arg == "name"]]:
+                        if isinstance(v, ast.Constant):
+                            tools.add(v.value)
+                if re.search(r"(payload|ev|data|p|out)\.get$", name) and n.args and isinstance(n.args[0], ast.Constant):
+                    reads.add(str(n.args[0].value))
+                if re.search(r"(config|cfg|conf)\.get$", name) and n.args and isinstance(n.args[0], ast.Constant):
+                    config.add(str(n.args[0].value))
+    print(f"## {folder.name}\n{doc}\nreads: {', '.join(sorted(reads))}\nout: {', '.join(sorted(outs))}\n"
+          f"tools: {', '.join(sorted(tools))}\nconfig: {', '.join(sorted(config))}")

@@ -1,0 +1,24 @@
+"""Probe: would the kernel side's own texts pass a lint that enforces every avoided word?
+
+Usage: python3 -I <file> <snapshot folder>
+"""
+import re
+import sys
+from collections import Counter
+from pathlib import Path
+
+root = Path(sys.argv[1])
+text = (root / "GLOSSARY.md").read_text(encoding="utf-8")
+words = set()
+for line in re.findall(r"(?m)^_Avoid_: (.+)$", text):
+    for word in re.findall(r"(?:[^,(]|\([^)]*\))+", line):
+        if "(" not in word:
+            words.add(word.strip().lower())
+files = [root / "README.md", root / "AGENTS.md", *(root / "wayfinder/new-kernel/assets/adrs").glob("*.md")]
+hits = Counter()
+for file in files:
+    body = file.read_text(encoding="utf-8")
+    for word in words:
+        hits[word] += len(re.findall(rf"(?<!\w){re.escape(word)}s?(?!\w)", body, re.I))
+print(f"{len(words)} avoided words, {len(files)} files of the kernel side, {sum(hits.values())} uses")
+print(hits.most_common(15))

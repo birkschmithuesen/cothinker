@@ -1,0 +1,56 @@
+"""Probe 8: can docs/glossary.md be generated from the imported GLOSSARY.md?
+
+Counts the terms of both files, the columns only one side has, and how many
+findings the vocabulary lint would report if every avoided word were enforced.
+Usage: python3 <file> <imported GLOSSARY.md> <repository root of the rename branch>
+"""
+import re
+import sys
+from collections import Counter
+from pathlib import Path
+
+root = Path(sys.argv[2])
+sys.path.insert(0, str(root))
+sys.path.insert(0, str(root / "tools"))
+import glossary as g  # noqa: E402
+
+TERM = re.compile(r"^\*\*(.+?)\*\*:\n(.+?)(?:\n_Avoid_: (.+?))?$", re.M)
+text = Path(sys.argv[1]).read_text(encoding="utf-8")
+terms = {m[1]: (m[2], m[3] or "") for m in TERM.finditer(text)}
+heads = len(re.findall(r"(?m)^\*\*", text))
+print(f"imported terms: {len(terms)} parsed of {heads} heads; "
+      f"{sum(1 for _, a in terms.values() if a)} with avoided words")
+avoided = {}
+advisory = []
+for term, (_, words) in terms.items():
+    for word in re.findall(r"(?:[^,(]|\([^)]*\))+", words):
+        word = word.strip()
+        if "(" in word:
+            advisory.append(word)
+        elif word and word.lower() not in {t.lower() for t in terms}:
+            avoided[word] = term
+print(f"avoided words: {len(avoided)} plain, {len(advisory)} with a condition in brackets: {advisory}")
+ours = g.parse((root / "docs/glossary.md").read_text(encoding="utf-8"))
+names = {g._base(e.term).lower() for e in ours}
+print(f"our rows: {len(ours)}, {len(names)} different terms; "
+      f"with code {sum(bool(e.code) for e in ours)}, with UI labels "
+      f"{sum(bool(e.extra) for e in ours if e.section == 'user')}")
+print("our terms that the imported file tells to avoid:",
+      sorted(n for n in names if n in {w.lower() for w in avoided}))
+print("our terms that the imported file also defines:",
+      sorted(n for n in names if n in {t.lower() for t in terms}))
+hits = Counter()
+for file, line, value in g.ui_strings(root):
+    for word in avoided:
+        if re.search(rf"(?<!\w){re.escape(word)}s?(?!\w)", value, re.I):
+            hits[word] += 1
+print("UI strings with an avoided word:", sum(hits.values()), dict(hits.most_common(12)))
+prose = Counter()
+for target in g._prose_targets(root):
+    path = root / target
+    files = [path] if path.is_file() else [p for p in path.rglob("*.md") if "superpowers" not in p.parts]
+    for file in files:
+        body = file.read_text(encoding="utf-8")
+        for word in avoided:
+            prose[word] += len(re.findall(rf"(?<!\w){re.escape(word)}s?(?!\w)", body, re.I))
+print("prose uses of avoided words:", sum(prose.values()), dict(prose.most_common(14)))

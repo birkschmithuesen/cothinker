@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# A Python 3.13 environment with the old side's own requirements.
+set -eu
+S="${SCRATCH:?}"; PY313="${PY313:?}"
+export UV_PYTHON_DOWNLOADS=never UV_NO_PROGRESS=1
+M="$S/main"
+uv venv -q --python "$PY313" "$S/venv313"
+uv pip install -q --python "$S/venv313/bin/python" pytest pyyaml jsonschema \
+  -r "$M/requirements-dev.txt" -r "$M/requirements.txt" \
+  -r "$M/surfaces/contract/requirements.txt" -r "$M/surfaces/contract/requirements-test.txt"
+"$S/venv313/bin/python" --version
+uv pip list -q --python "$S/venv313/bin/python" | grep -iE "^(fastapi|starlette|uvicorn|pytest|playwright|pydantic) "

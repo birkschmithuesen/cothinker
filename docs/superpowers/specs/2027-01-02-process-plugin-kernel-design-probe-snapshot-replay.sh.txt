@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Probe 6: snapshot replay into a folder prefix (layout C).
+# A later snapshot changes an imported file, an imported file that carries our
+# own one-line edit, a path that is not imported, and adds a file.
+# Usage: SCRATCH=<dir with the clone main> bash <file>
+set -u
+S="${SCRATCH:?}"; W="$S/replay"; M="$S/main"
+git -C "$M" worktree add -q --detach "$W" up/main
+cd "$W"
+OLD=$(git rev-parse up/kernel-fork)
+PATHS="kernel protocol adapter tests"
+# snapshot 2: a child of snapshot 1, built with a temporary index
+export GIT_INDEX_FILE="$S/replay.index"
+git read-tree "$OLD"
+put() { git update-index --add --cacheinfo "100644,$(git hash-object -w --stdin),$1"; }
+{ git show "$OLD:kernel/src/meeting.rs"; echo "// snapshot 2"; } | put kernel/src/meeting.rs
+git show "$OLD:adapter/settings.json" | sed 's/4701/4711/' | put adapter/settings.json
+{ git show "$OLD:wayfinder/new-kernel/assets/adrs/README.md"; echo x; } | put wayfinder/new-kernel/assets/adrs/README.md
+echo "// new file" | put kernel/src/added.rs
+NEW=$(git commit-tree "$(git write-tree)" -p "$OLD" -m "import: snapshot 2")
+unset GIT_INDEX_FILE
+# import into next/ with our edits
+mkdir next; git archive "$OLD" $PATHS | tar -x -C next
+sed -i 's#"../reference/cothinker"#"../.."#' next/adapter/settings.json
+sed -i '1s/^/\/\/ our approved change\n/' next/kernel/src/meeting.rs
+git add next; git commit -qm "import with our edits"
+echo "== replay"
+git diff --binary --full-index "$OLD" "$NEW" -- $PATHS | git apply --3way --index --directory=next; echo "rc=${PIPESTATUS[1]}"
+git status --short
+head -1 next/kernel/src/meeting.rs; tail -1 next/kernel/src/meeting.rs; grep -E 'port|old_repository' next/adapter/settings.json
+echo "== negative control: our edit on the line the snapshot changes"
+git reset -q --hard HEAD
+sed -i 's/4701/4999/' next/adapter/settings.json; git commit -qam conflict
+git diff --binary --full-index "$OLD" "$NEW" -- $PATHS | git apply --3way --index --directory=next 2>&1 | grep -i conflict; echo "rc=${PIPESTATUS[1]}"
+git status --short | grep '^U'
