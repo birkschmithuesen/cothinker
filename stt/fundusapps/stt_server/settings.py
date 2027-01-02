@@ -123,7 +123,7 @@ class RuntimeSettings:
 
     def __init__(self, path=DEFAULT_SETTINGS_FILE):
         self.path = str(path)
-        # Flask bedient mehrere Anfragen gleichzeitig; zwei POSTs duerfen sich
+        # Der Server bedient mehrere Anfragen gleichzeitig (Worker-Threads); zwei POSTs duerfen sich
         # nicht ins selbe Temp-File schreiben.
         self._lock = Lock()
         # Was nach unserem letzten Schreiben in der Datei stehen soll. Nur damit

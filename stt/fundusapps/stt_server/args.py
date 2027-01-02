@@ -70,7 +70,8 @@ def _parse_asio_channels_env():
 
 parser = argparse.ArgumentParser(description='Speech-to-Text Server')
 parser.add_argument('--language', type=str, default='en', help='Language code for STT (e.g. en, es, fr)')
-parser.add_argument('--debug_flask', action='store_true', help='Run Flask in debug mode')
+parser.add_argument('--debug_flask', action='store_true', help='Debug logging for the HTTP server (the option kept its '
+                         'name from the Flask days; there is no auto-reload).')
 parser.add_argument('--host', type=str, help='Host to run the server on', default=config['STT_HOST'])
 parser.add_argument('--port', type=int, help='Port to run the server on', default=config['STT_PORT'])
 parser.add_argument('--audio_devices', type=str, nargs='+', default=config['SST_AUDIO_DEVICES'].split(','), help='Audio device to use for STT')

@@ -3,6 +3,8 @@ import logging
 from pathlib import Path
 import os
 
+import uvicorn
+
 from fundusapps.stt_server.args import args, config  # Arguments are imported here
 from fundusapps.stt_server.app  import app
 from fundusapps.stt_server.sr   import STTServer, _CHANNEL_IDX, sd
@@ -174,15 +176,20 @@ def main():
 
         try:
             logging.info(
-                f"Starting Flask server on {args.host}:{args.port} with debug={args.debug_flask}"
+                f"Starting uvicorn server on {args.host}:{args.port} with debug={args.debug_flask}"
             )
             display_host = "localhost" if args.host in ("0.0.0.0", "::") else args.host
             logging.info(f"Operator UI: http://{display_host}:{args.port}/operator")
             if args.host in ("0.0.0.0", "::"):
                 logging.info(f"  (also reachable on LAN at http://<this-machine-ip>:{args.port}/operator)")
-            app.run(host=args.host, port=args.port, debug=args.debug_flask)
+            # log_config=None: uvicorn's loggers propagate to the handlers set
+            # up above, so its lines land in sst_server.log like the rest.
+            # The app object is configured by this module (sst_server, event
+            # bus), so it is passed as an object: no reloader, no workers.
+            uvicorn.run(app, host=args.host, port=args.port, log_config=None,
+                        log_level="debug" if args.debug_flask else "info")
         except Exception as e:
-            logging.error(f"Error running Flask server: {e}")
+            logging.error(f"Error running the server: {e}")
             sys.exit(1)
         finally:
             if thought_end_tap is not None:

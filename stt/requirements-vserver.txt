@@ -1,6 +1,13 @@
 # The vServer's STT venv (stt/.venv, Python 3.11). No PortAudio needed:
 # input comes over tcp: from fundusapps.bbb_tap. See docs/stt.md section 6.
-flask
+# The HTTP server (fundusapps/stt_server/app.py, ADR 0017). jinja2 renders the
+# operator page; anyio>=4.1 is needed for abandon_on_cancel (the /events wait);
+# httpx is what the test client of the suite is built on.
+fastapi>=0.110
+uvicorn>=0.29
+jinja2
+anyio>=4.1
+httpx>=0.27
 python-dotenv
 numpy
 requests

@@ -2,19 +2,168 @@
 import sys
 import json
 import queue
-from flask import Flask, request, jsonify, render_template, Response
-from fundusapps.stt_server.args import args, config
-from fundusapps.stt_server.botland_callbacks import send_message_to_botland
+import contextlib
+import functools
 import logging
 import os
+from http import HTTPStatus
+from pathlib import Path
+
+import anyio.to_thread
+from fastapi import FastAPI, Request
+from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import HTMLResponse, Response, StreamingResponse
+from fastapi.templating import Jinja2Templates
+from starlette.exceptions import HTTPException
+
+from fundusapps.stt_server.args import args, config
+from fundusapps.stt_server.botland_callbacks import send_message_to_botland
 
 
-app = Flask(__name__)
+# Flask served each request on its own thread, so a handler that blocks (the
+# recognizer's pause() joins threads, the settings file is written under a
+# lock) never held up another request, and every open /events tab held one
+# thread for as long as it stayed open. The handlers below are plain blocking
+# functions run on AnyIO's worker threads, which are capped (40 by default);
+# lift the cap so a handful of operator tabs cannot starve the other routes.
+_WORKER_THREADS = 256
+
+
+@contextlib.asynccontextmanager
+async def _lifespan(_app):
+    anyio.to_thread.current_default_thread_limiter().total_tokens = _WORKER_THREADS
+    yield
+
+
+# No /docs, /redoc or /openapi.json (the server never had them), and no
+# redirect from "/status/" to "/status" (it never had that either: it is a 404).
+app = FastAPI(
+    title="STT server", lifespan=_lifespan, redirect_slashes=False,
+    docs_url=None, redoc_url=None, openapi_url=None,
+)
 setattr(app, 'sst_server', None)
 # settings.RuntimeSettings, gesetzt von __main__. None heisst: dieser Prozess
 # speichert nicht (Tests, Einbindung als Bibliothek) — dann meldet jede
 # Aenderung ehrlich `persisted: false`, statt zu behaupten, sie ueberlebe.
 setattr(app, 'settings_store', None)
+
+_templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
+
+
+# --- HTTP plumbing: the wire format the Flask server had -----------------------
+
+class _JsonResponse(Response):
+    """What Flask's jsonify() sent: compact, keys sorted, ASCII, one trailing
+    newline, Content-Type `application/json`."""
+
+    media_type = "application/json"
+
+    def render(self, content) -> bytes:
+        return (json.dumps(content, sort_keys=True, separators=(",", ":"),
+                           default=_json_default) + "\n").encode("utf-8")
+
+
+def _json_default(value):
+    import dataclasses
+    import decimal
+    import uuid
+    if dataclasses.is_dataclass(value) and not isinstance(value, type):
+        return dataclasses.asdict(value)
+    if isinstance(value, (decimal.Decimal, uuid.UUID)):
+        return str(value)
+    raise TypeError(f"Object of type {type(value).__name__} is not JSON serializable")
+
+
+def jsonify(content, status=200):
+    return _JsonResponse(content, status_code=status)
+
+
+_ERROR_TEXT = {
+    400: "The browser (or proxy) sent a request that this server could not understand.",
+    404: "The requested URL was not found on the server. If you entered the URL "
+         "manually please check your spelling and try again.",
+    405: "The method is not allowed for the requested URL.",
+    415: "Did not attempt to load JSON data because the request Content-Type "
+         "was not 'application/json'.",
+    500: "The server encountered an internal error and was unable to complete "
+         "your request. Either the server is overloaded or there is an error "
+         "in the application.",
+}
+
+
+def _error_page(status: int, description: str | None = None, headers=None) -> HTMLResponse:
+    """The small HTML page Flask answered errors with, so a client that only
+    looks at the status code or reads the text sees what it always saw."""
+    phrase = HTTPStatus(status).phrase
+    if not description or description == phrase:
+        description = _ERROR_TEXT.get(status, phrase)
+    body = (f"<!doctype html>\n<html lang=en>\n<title>{status} {phrase}</title>\n"
+            f"<h1>{phrase}</h1>\n<p>{description}</p>\n")
+    return HTMLResponse(body, status_code=status, headers=headers)
+
+
+@app.exception_handler(HTTPException)
+async def _http_error(_request: Request, exc: HTTPException):
+    return _error_page(exc.status_code, str(exc.detail), exc.headers)
+
+
+@app.exception_handler(Exception)
+async def _unhandled_error(_request: Request, exc: Exception):
+    logging.exception("Unhandled error in a request handler", exc_info=exc)
+    return _error_page(500)
+
+
+def _is_json_mimetype(request: Request) -> bool:
+    mimetype = request.headers.get("content-type", "").split(";")[0].strip().lower()
+    return mimetype == "application/json" or (
+        mimetype.startswith("application/") and mimetype.endswith("+json"))
+
+
+async def _get_json(request: Request, silent: bool = False):
+    """Flask's request.get_json(): 415 for a body that is not declared as JSON,
+    400 for one that does not parse. With silent=True both yield None."""
+    if not _is_json_mimetype(request):
+        if silent:
+            return None
+        raise HTTPException(415)
+    try:
+        return json.loads(await request.body())
+    except ValueError as e:
+        if silent:
+            return None
+        raise HTTPException(400, f"Failed to decode JSON object: {e}")
+
+
+def _endpoint(path: str, methods: list[str], body: str | None = None,
+              with_request: bool = False):
+    """Register a blocking handler the way Flask ran it: on a worker thread,
+    so it can block without stalling the event loop or other requests.
+
+    body: None  - the request body is not read;
+          'json' - parsed like request.get_json() (an error answers 400/415);
+          'silent' - parsed like `request.get_json(silent=True) or {}`.
+    with_request: the handler also receives the Request.
+    GET routes also answer HEAD, like Flask's."""
+    if "GET" in methods:
+        methods = methods + ["HEAD"]
+
+    def register(fn):
+        async def endpoint(request: Request):
+            call_args = (request,) if with_request else ()
+            if body == "json":
+                call_args += (await _get_json(request),)
+            elif body == "silent":
+                call_args += ((await _get_json(request, silent=True)) or {},)
+            response = await run_in_threadpool(fn, *call_args)
+            if request.method == "HEAD":
+                response.body = b""
+            return response
+
+        endpoint.__name__ = fn.__name__
+        app.add_api_route(path, endpoint, methods=methods, include_in_schema=False)
+        return fn
+
+    return register
 
 
 def _persist(**values):
@@ -33,7 +182,7 @@ def _persist(**values):
 
 
 
-@app.route('/status', methods=['GET'])
+@_endpoint('/status', ['GET'])
 def get_status():
     return jsonify({
         'status': app.sst_server.status if app.sst_server else 'not initialized',
@@ -41,9 +190,8 @@ def get_status():
 
     })
 
-@app.route('/listen', methods=['POST'])
-def listen():
-    data = request.get_json()
+@_endpoint('/listen', ['POST'], body='json')
+def listen(data):
     sid = data.get('session') if data else None
     users = data.get('users') if data else None
 
@@ -117,17 +265,17 @@ def listen():
 
     return jsonify({'status': 'listening started'})
 
-@app.route('/pause', methods=['POST'])
+@_endpoint('/pause', ['POST'])
 def pause():
     app.sst_server.pause()
     return jsonify({'status': 'listening paused'})
 
-@app.route('/resume', methods=['POST'])
+@_endpoint('/resume', ['POST'])
 def resume():
     app.sst_server.resume()
     return jsonify({'status': 'listening resumed'})
 
-@app.route('/levels', methods=['GET'])
+@_endpoint('/levels', ['GET'])
 def levels():
     """Input level per capture source, polled by the operator page.
 
@@ -136,7 +284,7 @@ def levels():
     operator wants to check whether the microphone delivers anything.
     """
     if app.sst_server is None:
-        return jsonify({'error': 'not initialized'}), 503
+        return jsonify({'error': 'not initialized'}, 503)
     return jsonify({
         'status': app.sst_server.status,
         'sources': app.sst_server.describe_sources(),
@@ -152,8 +300,8 @@ def levels():
     })
 
 
-@app.route('/vad_threshold', methods=['POST'])
-def set_vad_threshold():
+@_endpoint('/vad_threshold', ['POST'], body='silent')
+def set_vad_threshold(data):
     """Move the VAD's speech/silence threshold at runtime. Body: {"value": 0.012}.
 
     Takes effect on the running chunkers immediately, is remembered on the
@@ -162,14 +310,13 @@ def set_vad_threshold():
     part worked; `persist_error` carries the reason when it did not.
     """
     if app.sst_server is None:
-        return jsonify({'error': 'not initialized'}), 503
-    data = request.get_json(silent=True) or {}
+        return jsonify({'error': 'not initialized'}, 503)
     if 'value' not in data:
-        return jsonify({'status': 'error', 'error': 'no value given'}), 400
+        return jsonify({'status': 'error', 'error': 'no value given'}, 400)
     try:
         value = app.sst_server.set_vad_energy_threshold(data['value'])
     except ValueError as e:
-        return jsonify({'status': 'error', 'error': str(e)}), 400
+        return jsonify({'status': 'error', 'error': str(e)}, 400)
     persisted, reason = _persist(vad_energy_threshold=value)
     body = {'status': 'ok', 'vad_energy_threshold': value, 'persisted': persisted}
     if not persisted:
@@ -177,8 +324,8 @@ def set_vad_threshold():
     return jsonify(body)
 
 
-@app.route('/mic_gate', methods=['POST'])
-def set_mic_gate():
+@_endpoint('/mic_gate', ['POST'], body='silent')
+def set_mic_gate(data):
     """Retune the microphone-switch gate. Body: any of
     {"value": 0.002, "debounce_ms": 1500, "release_ratio": 0.5}.
 
@@ -188,8 +335,7 @@ def set_mic_gate():
     adjusted.
     """
     if app.sst_server is None:
-        return jsonify({'error': 'not initialized'}), 503
-    data = request.get_json(silent=True) or {}
+        return jsonify({'error': 'not initialized'}, 503)
     try:
         gate = app.sst_server.configure_mic_gate(
             value=data.get('value'),
@@ -197,7 +343,7 @@ def set_mic_gate():
             release_ratio=data.get('release_ratio'),
         )
     except ValueError as e:
-        return jsonify({'status': 'error', 'error': str(e)}), 400
+        return jsonify({'status': 'error', 'error': str(e)}, 400)
     # Alle drei Werte, nicht nur der geaenderte: nach einem erfolgreichen Aufruf
     # sind alle drei gueltig, und die Datei beschreibt dann das ganze Gate statt
     # eines Ausschnitts davon.
@@ -212,15 +358,15 @@ def set_mic_gate():
     return jsonify(body)
 
 
-@app.route('/audio_devices', methods=['GET'])
+@_endpoint('/audio_devices', ['GET'])
 def audio_devices():
     if app.sst_server is None:
-        return jsonify({'error': 'not initialized'}), 503
+        return jsonify({'error': 'not initialized'}, 503)
     return jsonify({'devices': app.sst_server.list_input_devices()})
 
 
-@app.route('/audio_device', methods=['POST'])
-def set_audio_device():
+@_endpoint('/audio_device', ['POST'], body='silent')
+def set_audio_device(data):
     """Switch the capture device at runtime. Body: {"device": <index|name>,
     "sample_rate": <optional int>}.
 
@@ -229,20 +375,19 @@ def set_audio_device():
     dropping recognition.
     """
     if app.sst_server is None:
-        return jsonify({'error': 'not initialized'}), 503
-    data = request.get_json(silent=True) or {}
+        return jsonify({'error': 'not initialized'}, 503)
     device = data.get('device', data.get('index', data.get('name')))
     if device is None:
-        return jsonify({'status': 'error', 'error': 'no device given'}), 400
+        return jsonify({'status': 'error', 'error': 'no device given'}, 400)
     try:
         source = app.sst_server.set_audio_device(device, data.get('sample_rate'))
     except Exception as e:
         logging.error(f"Audio device switch to {device!r} failed: {e}")
-        return jsonify({'status': 'error', 'error': str(e)}), 400
+        return jsonify({'status': 'error', 'error': str(e)}, 400)
     return jsonify({'status': 'ok', 'source': source})
 
 
-@app.route('/audio_logs', methods=['GET'])
+@_endpoint('/audio_logs', ['GET'])
 def audio_logs():
     """Get information about audio logging status and log files."""
     if not hasattr(app.sst_server, 'enable_audio_logging'):
@@ -264,32 +409,36 @@ def audio_logs():
     return jsonify(response)
 
 
-@app.route('/events', methods=['GET'])
-def events():
+@app.get('/events', include_in_schema=False)
+async def events():
     bus = getattr(app, 'event_bus', None)
     if bus is None:
-        return Response('event bus not initialized', status=503)
+        return Response('event bus not initialized', status_code=503, media_type='text/html')
 
     sub = bus.subscribe()
 
-    def stream():
+    async def stream():
         try:
             while True:
                 try:
-                    ev = sub.get(timeout=15.0)
+                    # The blocking wait runs on a worker thread so the event
+                    # loop stays free; on a cancel (the client left) it is
+                    # abandoned and the subscription released right away.
+                    ev = await anyio.to_thread.run_sync(
+                        functools.partial(sub.get, timeout=15.0),
+                        abandon_on_cancel=True)
                     yield f"data: {json.dumps(ev.to_dict())}\n\n"
                 except queue.Empty:
                     # SSE keep-alive comment so proxies don't close the connection
                     yield ": keep-alive\n\n"
-        except GeneratorExit:
-            pass
         finally:
             bus.unsubscribe(sub)
 
-    return Response(stream(), mimetype='text/event-stream')
+    return StreamingResponse(stream(), media_type='text/event-stream')
 
-@app.route("/operator", methods=["GET"])
-def operator():
+
+@_endpoint("/operator", ["GET"], with_request=True)
+def operator(request: Request):
     backend_name = "unknown"
     recognizer_ids = ["left", "right"]  # safe default if server not yet initialized
     if app.sst_server is not None:
@@ -298,4 +447,6 @@ def operator():
         threads = getattr(app.sst_server, "threads", None)
         if threads:
             recognizer_ids = [t.recognizer_id for t in threads]
-    return render_template("operator.html", backend=backend_name, recognizer_ids=recognizer_ids)
+    return _templates.TemplateResponse(
+        request, "operator.html",
+        {"backend": backend_name, "recognizer_ids": recognizer_ids})

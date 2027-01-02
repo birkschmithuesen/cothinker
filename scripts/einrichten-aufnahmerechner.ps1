@@ -103,7 +103,7 @@ if (-not $SkipInstall) {
   # hier NICHT gebraucht (das waeren ~2,5 GB und ein CUDA-Build ohne GPU).
   # Die volle requirements_without_cuda.txt zieht beides mit und scheitert
   # ausserdem an setuptools>=81 (pkg_resources entfernt). Erlebt 2026-09-07.
-  $pakete = @("flask","python-dotenv","numpy","requests",
+  $pakete = @("fastapi","uvicorn","jinja2","python-dotenv","numpy","requests",
               "sounddevice","samplerate","vosk")
   Write-Host "  ... installiere $($pakete.Count) Pakete"
   & $vpy -m pip install --quiet @pakete

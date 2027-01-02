@@ -87,7 +87,7 @@ def _whisper_command(environ, host, port):
 # What the STT server (stt/fundusapps/stt_server) imports at start; the stt
 # image installs it only when built for an engine that runs that server
 # (deploy/Dockerfile, build argument STT_ENGINE).
-STT_SERVER_MODULES = ("flask", "numpy", "samplerate", "vosk", "websockets")
+STT_SERVER_MODULES = ("fastapi", "uvicorn", "jinja2", "numpy", "samplerate", "vosk", "websockets")
 
 register(Engine(
     name="replay", required=STT_ENGINE_REQUIRED["replay"], command=_replay_command, cwd=".",

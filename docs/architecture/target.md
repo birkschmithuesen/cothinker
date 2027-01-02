@@ -51,8 +51,8 @@ additively.
 
 **Network seams**: every process boundary (STT server, stage, workshop web
 app, External Display) is rebuilt on **FastAPI** when it is touched. Today
-`stage/stage.py` uses `http.server`, and the STT server uses Flask; each
-moves to FastAPI the next time it changes. The InScribe Workshop web app
+`stage/stage.py` still uses `http.server` and moves to FastAPI the next time
+it changes; the STT server is on FastAPI already. The InScribe Workshop web app
 (`surfaces/inscribe_workshop/app.py`) is already a FastAPI app. Blocks, templates and the phase engine stay in-process behind the
 block host and never gain a network hop of their own (ADR 0017).
 

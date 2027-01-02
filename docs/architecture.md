@@ -120,7 +120,7 @@ Session surface: `start()`, `send_pcm(chunk)`, `events()`,
 Adapters:
 - A realtime speech API — the lowest-latency path, used where network
   conditions allow it.
-- The bundled STT server (`stt/fundusapps/stt_server`): a Flask server with
+- The bundled STT server (`stt/fundusapps/stt_server`): a FastAPI server with
   whisper, vosk, Speechmatics and Infomaniak backends behind one `/events`
   server-sent-event stream — CoThinker Meeting's current path.
 - A batch fallback, for when neither realtime path is available.
