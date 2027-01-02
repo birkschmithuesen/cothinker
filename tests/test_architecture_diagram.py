@@ -47,3 +47,13 @@ def test_diagram_marks_target_parts_visibly():
     html = (ARCH / "arch-en-v3.html").read_text()
     assert "not built" in html.lower() or "target" in html.lower()
     assert 'class="legend"' in html
+
+
+def test_diagram_uses_the_plugin_and_kernel_wording():
+    import re
+    html = (ARCH / "arch-en-v3.html").read_text()
+    body = re.sub(r"<style>.*?</style>", "", html, flags=re.S)
+    text = re.sub(r"<[^>]+>", " ", body).lower()
+    assert not re.search(r"\bblocks?\b", text), "the diagram still says 'block' (ADR 0038)"
+    assert "event bus" not in text
+    assert "plugin" in text and "kernel" in text
