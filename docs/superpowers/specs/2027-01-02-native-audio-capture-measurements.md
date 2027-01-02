@@ -105,7 +105,7 @@ measured and must be written as `ANNAHME:` in the spec/plan.
 
 ## M6 — This host
 
-- M6.1 No `cargo`, `rustc`, `swift` on the vServer (`which` empty). No macOS/Windows. Everything native is
+- M6.1 No `cargo`, `rustc`, `swift` on this planning host (`which` empty). No macOS/Windows. Everything native is
   built and run only on GitHub-hosted runners or a human's laptop.
 
 ## M7 — macOS capture from Python (read 2027-01-02)
