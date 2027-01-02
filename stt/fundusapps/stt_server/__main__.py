@@ -186,8 +186,12 @@ def main():
             # up above, so its lines land in sst_server.log like the rest.
             # The app object is configured by this module (sst_server, event
             # bus), so it is passed as an object: no reloader, no workers.
+            # The shutdown limit: /events never ends by itself and clients keep
+            # it open. Without the limit a SIGTERM or Ctrl+C waits for them
+            # forever, with audio still going to the recogniser.
             uvicorn.run(app, host=args.host, port=args.port, log_config=None,
-                        log_level="debug" if args.debug_flask else "info")
+                        log_level="debug" if args.debug_flask else "info",
+                        timeout_graceful_shutdown=2)
         except Exception as e:
             logging.error(f"Error running the server: {e}")
             sys.exit(1)

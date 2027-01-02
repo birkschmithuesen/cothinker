@@ -433,6 +433,10 @@ async def events():
                     yield ": keep-alive\n\n"
         finally:
             bus.unsubscribe(sub)
+            # Wake the abandoned wait. Left blocked, its worker thread holds
+            # the exit of the process back until the 15 s are over.
+            with contextlib.suppress(queue.Full):  # full: nobody is waiting
+                sub.put_nowait(None)
 
     return StreamingResponse(stream(), media_type='text/event-stream')
 
