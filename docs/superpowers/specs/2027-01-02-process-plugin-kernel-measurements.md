@@ -71,6 +71,13 @@ and after #482 also `plugins/`. No file collides inside `docs/`, `.github/`,
   `fake-answerer-python`, `fake-answerer-typescript` (dash names, each with
   `plugin.json`). #482 puts 41 Python packages there (underscore names, each
   with `plugin.toml`/`block.toml`). No name collides.
+  `static:` on #482, `shared/manifest.py` `_block_folders` lists every folder
+  under `plugins/` whose name does not start with `_`, and `manifest_errors`
+  reports a folder without `plugin.toml`/`block.toml` as an error
+  (`no plugin.toml`). A snapshot plugin folder dropped into `plugins/` as it
+  is would therefore turn that check red. ANNAHME: which tests call
+  `manifest_errors`/`load_all` on the real tree; check with
+  `git grep -n "manifest_errors\|load_all(" -- tests tools docs`.
 - `tests/conftest.py`: ours 19 lines, the snapshot's 83 lines (fixtures
   `start_meeting`, `return_to`, `open_old_pages`). The snapshot's tests import
   `tests.<module>` (36 of its files), with `pythonpath = ["."]` and
