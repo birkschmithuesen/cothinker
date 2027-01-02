@@ -1,0 +1,12 @@
+{
+  "type": "output",
+  "number": 7,
+  "output": "utterance",
+  "item": "u-6",
+  "status": "cut",
+  "content": {
+    "text": "Then we could",
+    "t_start": 23.1,
+    "t_end": 23.9
+  }
+}

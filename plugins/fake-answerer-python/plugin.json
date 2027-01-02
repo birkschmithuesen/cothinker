@@ -1,0 +1,138 @@
+{
+  "id": "cothinker/fake-answerer-python",
+  "version": "0.1.0",
+  "protocol": 1,
+  "display": {
+    "en": {
+      "name": "Fake answerer",
+      "description": "Writes down each question and gives a fixed answer after 2 seconds."
+    }
+  },
+  "command": ["../../.venv/bin/python", "-m", "fake_answerer_python"],
+  "inputs": [
+    {
+      "name": "utterance",
+      "mandatory": true,
+      "type": {
+        "type": "object",
+        "description": "One stretch of speech by one voice.",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "What was said."
+          }
+        },
+        "required": ["text"]
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "name": "question",
+      "type": {
+        "type": "object",
+        "description": "One question that somebody asked.",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "What was asked."
+          },
+          "asked": {
+            "type": "string",
+            "enum": ["spoken", "typed"],
+            "description": "How it was asked."
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the person who typed it."
+          },
+          "reference": {
+            "type": "string",
+            "description": "The caller's own mark for a typed question."
+          }
+        },
+        "required": ["text", "asked"]
+      }
+    },
+    {
+      "name": "answer",
+      "type": {
+        "type": "object",
+        "description": "The answer to one question.",
+        "properties": {
+          "in_reply_to": {
+            "type": "string",
+            "description": "ID of the question output."
+          },
+          "text": {
+            "type": "string",
+            "description": "What is answered."
+          }
+        },
+        "required": ["in_reply_to", "text"]
+      }
+    }
+  ],
+  "functions": [
+    {
+      "name": "ask",
+      "argument": {
+        "type": "object",
+        "description": "One typed question.",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "What is asked."
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the person who asks."
+          },
+          "reference": {
+            "type": "string",
+            "description": "The caller's own mark for this question."
+          }
+        },
+        "required": ["text", "name", "reference"]
+      }
+    }
+  ],
+  "state": {
+    "type": "object",
+    "properties": {
+      "waiting": {
+        "type": "array",
+        "description": "Questions without an answer yet, oldest first.",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "ID of the question output."
+            },
+            "item": {
+              "type": "string",
+              "description": "Item of the question output."
+            },
+            "text": {
+              "type": "string",
+              "description": "What was asked."
+            },
+            "due": {
+              "type": "number",
+              "description": "Meeting time from which the answer may be given."
+            }
+          },
+          "required": ["id", "item", "text", "due"]
+        }
+      }
+    },
+    "required": ["waiting"]
+  },
+  "configuration": {
+    "type": "object",
+    "properties": {}
+  },
+  "needs_time": true,
+  "permissions": []
+}

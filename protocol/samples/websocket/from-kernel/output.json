@@ -1,0 +1,17 @@
+{
+  "type": "output",
+  "node": "transcript",
+  "entry": {
+    "entry": 15,
+    "id": "transcript:7",
+    "time": 25.5,
+    "from": { "node": "transcript", "output": "utterance" },
+    "item": "u-6",
+    "status": "final",
+    "content": {
+      "text": "Then we could paint the door.",
+      "t_start": 23.1,
+      "t_end": 25.3
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "kernel": "http://127.0.0.1:4700",
+  "transcript_node": "transcript",
+  "chat_node": "chat",
+  "port": 4701,
+  "old_repository": "../reference/cothinker",
+  "data": "data"
+}

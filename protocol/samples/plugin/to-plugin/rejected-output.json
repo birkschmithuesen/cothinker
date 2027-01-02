@@ -1,0 +1,6 @@
+{
+  "type": "rejected",
+  "what": "output",
+  "number": 5,
+  "reason": "output answer.in_reply_to is missing"
+}

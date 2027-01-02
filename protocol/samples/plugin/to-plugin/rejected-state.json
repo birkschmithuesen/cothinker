@@ -1,0 +1,6 @@
+{
+  "type": "rejected",
+  "what": "state",
+  "number": null,
+  "reason": "state.passed_on must be an integer"
+}

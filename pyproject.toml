@@ -1,0 +1,30 @@
+[dependency-groups]
+dev = [
+  "httpx==0.29.0",
+  "import-linter==2.18",
+  "pytest==9.2.0",
+  "pytest-xdist==3.9.0",
+  "ruff==0.17.8",
+  "websockets==17.4",
+]
+
+[tool.uv.workspace]
+members = ["adapter", "plugins/*-python", "speech/*"]
+
+[tool.pytest.ini_options]
+addopts = ["--import-mode=importlib", "--strict-config", "--strict-markers"]
+empty_parameter_set_mark = "fail_at_collect"
+filterwarnings = ["error"]
+pythonpath = ["."]
+testpaths = ["adapter", "plugins", "speech", "tests"]
+xfail_strict = true
+
+[tool.ruff]
+extend-exclude = [".claude", "reference", "tools", "wayfinder"]
+
+[tool.pyright]
+exclude = ["**/.*", "**/node_modules", "reference", "target", "tools", "wayfinder"]
+typeCheckingMode = "strict"
+venv = ".venv"
+venvPath = "."
+pythonVersion = "3.13"

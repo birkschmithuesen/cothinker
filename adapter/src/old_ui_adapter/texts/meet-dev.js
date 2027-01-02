@@ -1,0 +1,27 @@
+export const TEXT = {
+  brand: "CoThinker",
+  title: "Meet Dev",
+  transcriptTitle: "Live transcript",
+  transcriptEmpty: "Nothing said yet.",
+  unknownSpeaker: "Unknown",
+  speakerConfidence: "Speaker match: {value}",
+  speakerNotMeasured: "Speaker match: not measured",
+  chatTitle: "Chat with Robo",
+  nameLabel: "Your name",
+  nameButton: "Save",
+  messageLabel: "Message for Robo",
+  messagePlaceholder:
+    "Ask Robo for something, e.g. summarise what was said so far",
+  sendButton: "Send",
+  empty: "No messages yet.",
+  agent: "Robo",
+  guest: "Guest",
+  status: {
+    pending: "Robo is working on it…",
+    failed: "No answer — please try again.",
+    unavailable: "Not working right now",
+  },
+  tooFast: "Too fast — try again in a moment.",
+  sendFailed: "Not sent — please try again.",
+  nameSaved: "Name saved.",
+};

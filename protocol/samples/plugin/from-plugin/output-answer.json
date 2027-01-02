@@ -1,0 +1,11 @@
+{
+  "type": "output",
+  "number": 3,
+  "output": "answer",
+  "item": "a-q-m-17",
+  "status": "final",
+  "content": {
+    "in_reply_to": "chat:1",
+    "text": "Fixed answer to: Which colour does the lamp have?"
+  }
+}

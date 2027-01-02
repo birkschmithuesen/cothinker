@@ -1,0 +1,104 @@
+{
+  "id": "cothinker/repeater-python",
+  "version": "0.1.0",
+  "protocol": 1,
+  "display": {
+    "en": {
+      "name": "Repeater",
+      "description": "Passes the transcript on unchanged."
+    }
+  },
+  "command": ["../../.venv/bin/python", "-m", "repeater_python"],
+  "inputs": [
+    {
+      "name": "utterance",
+      "mandatory": true,
+      "type": {
+        "type": "object",
+        "description": "One stretch of speech by one voice.",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "What was said."
+          },
+          "t_start": {
+            "type": "number",
+            "description": "Start in seconds of meeting time."
+          },
+          "t_end": {
+            "type": "number",
+            "description": "End in seconds of meeting time."
+          },
+          "language": {
+            "type": "string",
+            "enum": ["de", "en"],
+            "description": "Spoken language, when known."
+          },
+          "speaker": {
+            "type": "string",
+            "description": "Opaque ID of the voice, never a name."
+          },
+          "continues": {
+            "type": "string",
+            "description": "Item of the earlier utterance whose sentence goes on here."
+          }
+        },
+        "required": ["text", "t_start", "t_end"]
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "name": "utterance",
+      "type": {
+        "type": "object",
+        "description": "One stretch of speech by one voice.",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "What was said."
+          },
+          "t_start": {
+            "type": "number",
+            "description": "Start in seconds of meeting time."
+          },
+          "t_end": {
+            "type": "number",
+            "description": "End in seconds of meeting time."
+          },
+          "language": {
+            "type": "string",
+            "enum": ["de", "en"],
+            "description": "Spoken language, when known."
+          },
+          "speaker": {
+            "type": "string",
+            "description": "Opaque ID of the voice, never a name."
+          },
+          "continues": {
+            "type": "string",
+            "description": "Item of the earlier utterance whose sentence goes on here."
+          }
+        },
+        "required": ["text", "t_start", "t_end"]
+      }
+    }
+  ],
+  "functions": [],
+  "state": {
+    "type": "object",
+    "properties": {
+      "passed_on": {
+        "type": "integer",
+        "description": "Number of finished utterances passed on."
+      }
+    },
+    "required": ["passed_on"]
+  },
+  "configuration": {
+    "type": "object",
+    "properties": {}
+  },
+  "needs_time": false,
+  "permissions": []
+}

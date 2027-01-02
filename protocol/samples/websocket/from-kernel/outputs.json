@@ -1,0 +1,33 @@
+{
+  "type": "outputs",
+  "node": "chat",
+  "entries": [
+    {
+      "entry": 21,
+      "id": "chat:1",
+      "time": 33.75,
+      "from": { "node": "chat", "output": "question" },
+      "item": "q-m-17",
+      "status": "final",
+      "content": {
+        "text": "Which colour does the lamp have?",
+        "asked": "typed",
+        "name": "Robin",
+        "reference": "m-17"
+      }
+    },
+    {
+      "entry": 23,
+      "id": "chat:2",
+      "time": 35.75,
+      "from": { "node": "chat", "output": "answer" },
+      "item": "a-q-m-17",
+      "status": "final",
+      "content": {
+        "in_reply_to": "chat:1",
+        "text": "Fixed answer to: Which colour does the lamp have?"
+      }
+    }
+  ],
+  "more": false
+}

@@ -1,0 +1,15 @@
+{
+  "type": "output",
+  "number": 6,
+  "output": "utterance",
+  "item": "u-5",
+  "status": "final",
+  "content": {
+    "text": "Should the lamp in the café be green?",
+    "t_start": 20.25,
+    "t_end": 22.6,
+    "language": "en",
+    "speaker": "voice-1",
+    "continues": "u-3"
+  }
+}

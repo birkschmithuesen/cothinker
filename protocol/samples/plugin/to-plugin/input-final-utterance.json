@@ -1,0 +1,18 @@
+{
+  "type": "input",
+  "entry": 8,
+  "input": "utterance",
+  "id": "speech:4",
+  "time": 19.5,
+  "from": { "node": "speech", "output": "utterance" },
+  "item": "u-4",
+  "status": "final",
+  "content": {
+    "text": "and then we test it with the door open.",
+    "t_start": 16.25,
+    "t_end": 19.1,
+    "language": "en",
+    "speaker": "voice-2",
+    "continues": "u-3"
+  }
+}

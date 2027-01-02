@@ -1,0 +1,10 @@
+{
+  "type": "start",
+  "protocol": 1,
+  "node": "transcript",
+  "configuration": {},
+  "next_output": 1007,
+  "state": { "passed_on": 6 },
+  "continued": true,
+  "time": 41.75
+}

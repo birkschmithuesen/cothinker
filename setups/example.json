@@ -1,0 +1,33 @@
+{
+  "format": "cothinker-setup",
+  "version": 1,
+  "title": "Played-back meeting",
+  "speech": {
+    "plugin": "../speech/playback",
+    "configuration": { "file": "../meetings-text/example.jsonl" }
+  },
+  "nodes": [
+    {
+      "id": "transcript",
+      "name": "Repeater",
+      "plugin": "../plugins/repeater-python",
+      "configuration": {}
+    },
+    {
+      "id": "chat",
+      "name": "Fake answerer",
+      "plugin": "../plugins/fake-answerer-typescript",
+      "configuration": {}
+    }
+  ],
+  "wires": [
+    {
+      "from": { "node": "speech", "output": "utterance" },
+      "to": { "node": "transcript", "input": "utterance" }
+    },
+    {
+      "from": { "node": "transcript", "output": "utterance" },
+      "to": { "node": "chat", "input": "utterance" }
+    }
+  ]
+}

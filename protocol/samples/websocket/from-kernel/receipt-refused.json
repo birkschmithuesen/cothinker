@@ -1,0 +1,6 @@
+{
+  "type": "receipt",
+  "call": "m-18",
+  "delivered": false,
+  "reason": "the plugin node chat is not running"
+}

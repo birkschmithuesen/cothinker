@@ -1,0 +1,15 @@
+{
+  "type": "input",
+  "entry": 10,
+  "input": "utterance",
+  "id": "transcript:5",
+  "time": 22.75,
+  "from": { "node": "transcript", "output": "utterance" },
+  "item": "u-5",
+  "status": "cut",
+  "content": {
+    "text": "Should the lamp in the café",
+    "t_start": 20.25,
+    "t_end": 21.4
+  }
+}

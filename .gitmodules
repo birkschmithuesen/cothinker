@@ -1,0 +1,3 @@
+[submodule "reference/cothinker"]
+	path = reference/cothinker
+	url = https://github.com/birkschmithuesen/cothinker.git

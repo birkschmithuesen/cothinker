@@ -1,0 +1,81 @@
+{
+  "id": "cothinker/playback",
+  "version": "0.1.0",
+  "protocol": 1,
+  "display": {
+    "en": {
+      "name": "Playback",
+      "description": "Plays an invented or saved meeting from a text file."
+    }
+  },
+  "command": ["../../.venv/bin/python", "-m", "playback"],
+  "inputs": [],
+  "outputs": [
+    {
+      "name": "utterance",
+      "type": {
+        "type": "object",
+        "description": "One stretch of speech by one voice.",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "What was said."
+          },
+          "t_start": {
+            "type": "number",
+            "description": "Start in seconds of meeting time."
+          },
+          "t_end": {
+            "type": "number",
+            "description": "End in seconds of meeting time."
+          },
+          "language": {
+            "type": "string",
+            "enum": ["de", "en"],
+            "description": "Spoken language, when known."
+          },
+          "speaker": {
+            "type": "string",
+            "description": "Opaque ID of the voice, never a name."
+          },
+          "continues": {
+            "type": "string",
+            "description": "Item of the earlier utterance whose sentence goes on here."
+          }
+        },
+        "required": ["text", "t_start", "t_end"]
+      }
+    }
+  ],
+  "functions": [],
+  "state": {
+    "type": "object",
+    "properties": {
+      "last_line": {
+        "type": "integer",
+        "description": "Number of the last line sent, 0 before the first."
+      },
+      "paused_for": {
+        "type": "number",
+        "description": "Length of all finished pauses in seconds."
+      },
+      "paused_at": {
+        "type": "number",
+        "description": "Meeting time at which the running pause began."
+      }
+    },
+    "required": ["last_line", "paused_for"]
+  },
+  "configuration": {
+    "type": "object",
+    "properties": {
+      "file": {
+        "type": "string",
+        "description": "Text file of the meeting, relative to the setup file."
+      }
+    },
+    "required": ["file"]
+  },
+  "needs_time": true,
+  "permissions": []
+}

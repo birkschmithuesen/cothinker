@@ -1,0 +1,11 @@
+{
+  "type": "output",
+  "number": 2,
+  "output": "question",
+  "item": "q-u-5",
+  "status": "final",
+  "content": {
+    "text": "Should the lamp in the café be green?",
+    "asked": "spoken"
+  }
+}

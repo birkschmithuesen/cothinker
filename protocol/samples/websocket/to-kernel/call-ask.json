@@ -1,0 +1,11 @@
+{
+  "type": "call",
+  "call": "m-17",
+  "node": "chat",
+  "function": "ask",
+  "argument": {
+    "text": "Which colour does the lamp have?",
+    "name": "Robin",
+    "reference": "m-17"
+  }
+}

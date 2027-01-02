@@ -1,0 +1,13 @@
+{
+  "type": "output",
+  "number": 1,
+  "output": "question",
+  "item": "q-m-17",
+  "status": "final",
+  "content": {
+    "text": "Which colour does the lamp have?",
+    "asked": "typed",
+    "name": "Robin",
+    "reference": "m-17"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "type": "call",
+  "function": "ask",
+  "argument": {
+    "text": "Which colour does the lamp have?",
+    "name": "Robin",
+    "reference": "m-17"
+  },
+  "time": 33.5
+}
