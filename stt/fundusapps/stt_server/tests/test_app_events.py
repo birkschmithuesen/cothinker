@@ -1,7 +1,10 @@
+import asyncio
 import json
 import sys
 import threading
 import time
+
+import httpx
 
 # Mock sys.argv to avoid argparse error during app import
 original_argv = sys.argv.copy()
@@ -48,6 +51,46 @@ def test_events_route_streams_published_events():
     assert received, "no SSE event received within timeout"
     assert received[0]["text"] == "hi"
     assert received[0]["recognizer_id"] == "left"
+
+def test_open_event_streams_do_not_starve_the_other_routes():
+    # More streams than AnyIO has worker threads by default (40); each one
+    # holds a thread while it waits for the next event.
+    streams = 45
+    bus = EventBus()
+    app.event_bus = bus
+    app.sst_server = None
+
+    async def open_stream():
+        async def receive():
+            await asyncio.Event().wait()
+
+        async def send(_message):
+            pass
+
+        await app({"type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1",
+                   "method": "GET", "path": "/events", "raw_path": b"/events",
+                   "query_string": b"", "root_path": "", "scheme": "http",
+                   "headers": []}, receive, send)
+
+    async def main():
+        async with app.router.lifespan_context(app):
+            tabs = [asyncio.create_task(open_stream()) for _ in range(streams)]
+            try:
+                async with asyncio.timeout(5):
+                    while len(bus._subscribers) < streams:
+                        await asyncio.sleep(0.01)
+                await asyncio.sleep(0.2)  # let every wait take its thread
+                transport = httpx.ASGITransport(app=app)
+                async with httpx.AsyncClient(transport=transport,
+                                             base_url="http://stt") as client:
+                    return await asyncio.wait_for(client.get("/status"), 5)
+            finally:
+                for tab in tabs:
+                    tab.cancel()
+                await asyncio.gather(*tabs, return_exceptions=True)
+
+    assert asyncio.run(main()).status_code == 200
+
 
 def test_operator_page_renders():
     app.sst_server = None

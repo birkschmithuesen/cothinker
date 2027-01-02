@@ -614,6 +614,9 @@ def test_events_sends_a_keep_alive_comment_when_idle(client):
             time.sleep(0.05)
             raise queue.Empty
 
+        def put_nowait(self, item):
+            pass
+
     class Bus:
         def __init__(self):
             self.sub = IdleSub()
@@ -642,9 +645,11 @@ def test_events_releases_the_subscriber_when_the_client_leaves(client):
     with client.stream("/events") as (_status, _headers, chunks):
         next(chunks)
         assert len(bus._subscribers) == 1
-    deadline = time.time() + 20
-    while bus._subscribers and time.time() < deadline:
-        time.sleep(0.05)
+        time.sleep(0.2)  # let the wait for the next event start
+        left = time.monotonic()
+    # Leaving waits for the request to finish: at once, not after the 15 s
+    # wait for the next event has run out.
+    assert time.monotonic() - left < 5
     assert bus._subscribers == []
 
 
@@ -669,3 +674,11 @@ def test_a_blocking_request_does_not_hold_up_other_requests(stt):
         stt.pause_gate.set()
         blocked.join(5)
         assert not blocked.is_alive()
+
+
+@pytest.mark.parametrize("content_type", ["application/vnd.stt+json",
+                                          "application/merge-patch+json; charset=utf-8"])
+def test_a_plus_json_media_type_is_read_as_json(client, stt, content_type):
+    resp = client.post("/vad_threshold", data='{"value": 0.02}', content_type=content_type)
+    assert resp.status_code == 200
+    assert stt.vad_energy_threshold == 0.02
