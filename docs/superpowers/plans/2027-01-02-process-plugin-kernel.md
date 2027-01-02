@@ -668,7 +668,7 @@ if __name__ == "__main__":
 ```toml
 # Which snapshot of the migration repository next/ was taken from, and what.
 # Changed by scripts/replay_snapshot.py and by the import pull requests only.
-commit = "4cb8c369ad6cc467b4bab4e88fdb059b01ca8562"
+commit = "4cb8c369ad6cc467b4bab4e88fdb059b01ca8562"  # pragma: allowlist secret (a git commit id)
 paths = []
 ```
 
