@@ -123,7 +123,7 @@ python3.11 docs/superpowers/specs/2027-01-02-process-plugin-kernel-probe-py311.p
 ```
 for t in cargo rustup rustc uv node pnpm; do which $t || echo MISSING; done
 curl -s -o /dev/null -w "%{http_connect}\n" -x http://127.0.0.1:8794 https://<host>/
-hermes-download https://static.rust-lang.org/rustup/dist/x86_64-unknown-linux-gnu/rustup-init.sha256 --unverified -o rustup-init.sha256
+<download broker> https://static.rust-lang.org/rustup/dist/x86_64-unknown-linux-gnu/rustup-init.sha256
 ```
 
 - Missing: `cargo`, `rustup`, `rustc`. Present: `uv` 0.11.25 (snapshot CI pins
@@ -313,8 +313,9 @@ gh pr list -R birkschmithuesen/cothinker --state open
 - Highest ADR on `main`: 0038. Open pull requests hold 0030 (#320) and 0037
   (#423). Reserved: **0039** for "adopt the process-plugin kernel" (this plan),
   **0040** for "the kernel is changed only with the kernel maintainer's
-  approval" (written separately). ANNAHME: the second ADR uses 0040; check
-  `gh pr list` before the 0039 pull request is opened.
+  approval" (written separately). Superseded during planning: the approval
+  ADR took 0039 (pull request #483, replaced by #488), so the adoption ADR is
+  **0040**; see the design, section 3.
 - Accepted ADRs the adoption touches (titles from `docs/adr/README.md`): 0002
   Five core APIs, 0006 Surface API, 0007 Coupling rule, 0008 Building blocks
   with a small fixed API, 0009 Methods are templates, 0017 Network seams on
