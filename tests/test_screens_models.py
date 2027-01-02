@@ -11,7 +11,7 @@
 """
 from pydantic import TypeAdapter
 
-from blocks.screens import NAME_RE as BLOCK_NAME_RE
+from plugins.screens import NAME_RE as BLOCK_NAME_RE
 from shared.surface import INTENT_KINDS
 from surfaces.contract.app import _is_allowed_live_action
 from surfaces.contract.models import (ScreenIntent, ScreensSnapshot, TapAction,

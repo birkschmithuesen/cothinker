@@ -1,4 +1,4 @@
-# CoThinker — tests for blocks/piece_model cards, texts and follow-up (issue #72)
+# CoThinker — tests for plugins/piece_model cards, texts and follow-up (issue #72)
 # Copyright (C) 2026 Birk Schmithuesen
 #
 # This program is free software: you can redistribute it and/or modify it
@@ -10,13 +10,13 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from blocks.piece_model.cards import confirm_scene_card, write_scene_card
-from blocks.piece_model.store import PieceStore
-from blocks.piece_model.texts import save_scene_text
-from blocks.piece_model.tools_structure import revise_scene
+from plugins.piece_model.cards import confirm_scene_card, write_scene_card
+from plugins.piece_model.store import PieceStore
+from plugins.piece_model.texts import save_scene_text
+from plugins.piece_model.tools_structure import revise_scene
 from shared.modules import StateStore
 
-GOLDEN_DIR = Path(__file__).resolve().parents[1] / "blocks" / "piece_model" / "golden"
+GOLDEN_DIR = Path(__file__).resolve().parents[1] / "plugins" / "piece_model" / "golden"
 
 
 class FakeLlm:
@@ -188,7 +188,7 @@ def test_final_save_marks_the_stored_version_without_a_duplicate(tmp_path):
 
 
 def test_piece_events_store_write_text_output(tmp_path):
-    from blocks.piece_model.events import PieceEvents
+    from plugins.piece_model.events import PieceEvents
     store = make_store(tmp_path)
     store.update("fill", "agent", fill_basic_scene)
     events = PieceEvents(store)
@@ -209,17 +209,17 @@ def test_piece_events_store_write_text_output(tmp_path):
 
 
 def test_write_text_output_reaches_the_piece_through_the_block_host(tmp_path):
-    from blocks.piece_model.events import PieceEvents, scene_cards_event
-    from blocks.write_text import make_block
-    from shared.blocks import BLOCK_API_VERSION, BlockContext, BlockHost
+    from plugins.piece_model.events import PieceEvents, scene_cards_event
+    from plugins.write_text import make_plugin
+    from shared.kernel import PLUGIN_API_VERSION, PluginContext, Kernel
 
     store = make_store(tmp_path)
     store.update("fill", "agent", fill_basic_scene)
     store.update("card", "agent", lambda p: p["scenes"][0].update(
         card_type="spoken", card_about="Alice confronts Bob.", points=["the key"], card_confirmed=True))
 
-    class PieceBlock:
-        id, api_version = "piece-model", BLOCK_API_VERSION
+    class PiecePlugin:
+        id, api_version = "piece-model", PLUGIN_API_VERSION
 
         def start(self, ctx, config): pass
 
@@ -229,10 +229,10 @@ def test_write_text_output_reaches_the_piece_through_the_block_host(tmp_path):
             return PieceEvents(store).on_event(ev)
 
     llm = FakeLlm("ALICE: Where is the key?\nBOB: I never had it.")
-    ctx = lambda block_id: BlockContext(  # noqa: E731
+    ctx = lambda block_id: PluginContext(  # noqa: E731
         instance=None, session_dir=tmp_path, state=StateStore(tmp_path / ".blocks" / block_id), agent=None,
         llm=llm, language="en", clock=lambda: 0.0, emit=lambda intent: None, artefact=lambda n, t: None)
-    host = BlockHost([PieceBlock(), make_block()], ctx_for=ctx)
+    host = Kernel([PiecePlugin(), make_plugin()], ctx_for=ctx)
     host.start({"write-text": {"mode": "long"}})
     host.dispatch(scene_cards_event(store))                       # the piece tells write-text its scenes
 

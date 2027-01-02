@@ -1,4 +1,4 @@
-# CoThinker — blocks/feedback_round: the feedback-round block (issue #93)
+# CoThinker — plugins/feedback_round: the feedback-round block (issue #93)
 # Copyright (C) 2026 Birk Schmithuesen
 #
 # This program is free software: you can redistribute it and/or modify it
@@ -10,8 +10,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from blocks.feedback_round import FeedbackRoundBlock, make_block
-from shared.blocks import BlockContext
+from plugins.feedback_round import FeedbackRoundPlugin, make_plugin
+from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 
 REPO = Path(__file__).resolve().parents[1]
@@ -19,7 +19,7 @@ GOLDEN = REPO / "tests" / "golden" / "feedback_round"
 
 
 def make_ctx(tmp_path, emitted):
-    return BlockContext(instance=None, session_dir=Path(tmp_path),
+    return PluginContext(instance=None, session_dir=Path(tmp_path),
                         state=StateStore(Path(tmp_path) / "feedback-round"), agent=None, llm=None,
                         language="en", clock=lambda: 0.0,
                         emit=emitted.append, artefact=lambda name, text: None)
@@ -43,7 +43,7 @@ def test_feedback_recording_matches_golden(tmp_path):
     case = json.loads((GOLDEN / "feedback_cue.input.json").read_text(encoding="utf-8"))
     expected = json.loads((GOLDEN / "feedback_cue.expected.json").read_text(encoding="utf-8"))
 
-    block = make_block()
+    block = make_plugin()
     emitted = []
     block.start(make_ctx(tmp_path, emitted), case.get("config", {}))
     block_outputs = _replay(block, case["events"])
@@ -53,7 +53,7 @@ def test_feedback_recording_matches_golden(tmp_path):
 
 
 def test_final_utterance_routed_to_feedback(tmp_path):
-    block = FeedbackRoundBlock()
+    block = FeedbackRoundPlugin()
     emitted = []
     block.start(make_ctx(tmp_path, emitted), {})
     block.on_event(CoreEvent("phase", {"from": None, "to": "8", "cause": "operator", "at": 0.0}))
@@ -67,7 +67,7 @@ def test_final_utterance_routed_to_feedback(tmp_path):
 
 
 def test_feedback_mode_ends_on_phase_change(tmp_path):
-    block = FeedbackRoundBlock()
+    block = FeedbackRoundPlugin()
     emitted = []
     block.start(make_ctx(tmp_path, emitted), {})
     block.on_event(CoreEvent("phase", {"from": None, "to": "8", "cause": "operator", "at": 0.0}))
@@ -80,7 +80,7 @@ def test_feedback_mode_ends_on_phase_change(tmp_path):
 
 
 def test_keywords_reset_on_new_round(tmp_path):
-    block = FeedbackRoundBlock()
+    block = FeedbackRoundPlugin()
     emitted = []
     block.start(make_ctx(tmp_path, emitted), {})
     block.on_event(CoreEvent("phase", {"from": None, "to": "8", "cause": "operator", "at": 0.0}))

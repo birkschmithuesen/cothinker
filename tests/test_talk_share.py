@@ -1,4 +1,4 @@
-# CoThinker — K2 talk share: per-role share of spoken words (blocks/speaking_share/talk_share.py)
+# CoThinker — K2 talk share: per-role share of spoken words (plugins/speaking_share/talk_share.py)
 # Copyright (C) 2026 Birk Schmithuesen
 #
 # This program is free software: you can redistribute it and/or modify it
@@ -10,7 +10,7 @@ Each test below corresponds to one check from the archive's plain-Python
 test script; the mutant it would catch is noted in its docstring."""
 from __future__ import annotations
 
-from blocks.speaking_share.talk_share import (
+from plugins.speaking_share.talk_share import (
     ANONYMOUS,
     DEFAULT_THROTTLE_S,
     DEFAULT_WINDOW,

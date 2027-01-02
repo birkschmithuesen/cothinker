@@ -22,14 +22,14 @@ group by filling it with reading.
 
 ## Architecture at a glance
 
-![CoThinker architecture: foundation, headless core with the five APIs, blocks, method templates, surfaces, instances](docs/architecture/arch-en-v3.png)
+![CoThinker architecture: foundation, headless core with the five APIs, plugins, templates, surfaces, instances](docs/architecture/arch-en-v3.png)
 
 **How to read it.** Read from the bottom up: each layer only depends on the
 layers below it. The *foundation* is the agent runtime. The *headless core*
 (`shared/`, `gateway/`, `stt/`) runs a session and exposes five APIs (STT,
-Agent, Surface, Module, Instance). *Blocks* (`blocks/`) are the small units
-that do the actual work; a *method template* (`templates/`) is just a TOML
-list of blocks, phases and rules; *surfaces* (`surfaces/`, `stage/`) show the
+Agent, Surface, Module, Instance). *Plugins* (`plugins/`) are the small units
+that do the actual work; a *template* (`templates/`) is just a TOML
+list of plugins, phases and rules; *surfaces* (`surfaces/`, `stage/`) show the
 result to people; an *instance* (a private repository) picks a template and
 surfaces and adds its own content. Solid boxes are built on `main`; dashed,
 hatched boxes marked TARGET are planned and not built yet. The HTML source
@@ -55,7 +55,7 @@ with `python3 docs/architecture/render_png.py`. More detail:
 | Station | What it does |
 |---|---|
 | **Listen** (`stt/`) | Turns speech into text, sentence by sentence. |
-| **Understand & decide** (`gateway/`) | Writes every line into the minutes immediately, cuts speech into blocks, and hands each block to the agent. The agent proposes a new topic, a decision, a question; fixed code checks every proposal against rules before it can reach the page. |
+| **Understand & decide** (`gateway/`) | Writes every line into the minutes immediately, cuts speech into segments, and hands each segment to the agent. The agent proposes a new topic, a decision, a question; fixed code checks every proposal against rules before it can reach the page. |
 | **Store** (a session folder) | The minutes file holds what lasts. A separate state file holds only what the current surface shows *right now* — and has exactly one writer, so its rules always hold. |
 | **Show** (`stage/`) | A small web server that reads the state file (`buehne.json`) and accepts participant actions (queue taps, names, join). The browser polls every few seconds and swaps only what changed. |
 
@@ -173,7 +173,8 @@ and open <http://127.0.0.1:8000/docs>. See
 ## Repo map
 
 ```
-blocks/      building blocks: small units with a fixed API, one folder each
+plugins/     plugins: small units with a fixed API, one folder each
+blocks/      compatibility alias: `blocks.<x>` imports `plugins.<x>` (ADR 0038)
 templates/   method templates (reflect, inscribe): blocks + phases + rules, TOML only
 surfaces/    surfaces (screens, phones, room display), the surface contract, design tokens
 gateway/     speech-block building, agent orchestration, the stage's state rules
@@ -192,7 +193,7 @@ deploy/      image and runtime code (Dockerfile, launch.py, ...); compose.yaml a
 tests/       the root test suite: python3 -m pytest -q
 ```
 
-Every module folder (blocks, surfaces, templates, modules, `stt/`,
+Every module folder (plugins, surfaces, templates, modules, `stt/`,
 `gateway/`, `stage/`, `graph/`, `shared/`, `tools/`, `scripts/`) has its own
 `README.md` with the same five headings; the template is
 [`docs/module-readme-template.md`](docs/module-readme-template.md). A test
@@ -216,6 +217,6 @@ cp scripts/pre-commit-leak-guard.sh .git/hooks/pre-commit
 chmod +x .git/hooks/pre-commit
 ```
 
-It blocks internal addresses, keys, audio recordings and protocol files.
+It stops internal addresses, keys, audio recordings and protocol files.
 **Material from real meetings never goes into this repository** — use the
 invented example instance or the synthetic fixtures in `tests/` instead.

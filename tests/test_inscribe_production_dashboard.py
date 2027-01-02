@@ -17,7 +17,7 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 from shared import instance as shared_instance
-from shared.blocks import BlockError
+from shared.kernel import PluginError
 from shared.modules import StateStore
 from shared.surface import ViewIntent
 from surfaces.inscribe_production import dashboard
@@ -43,7 +43,7 @@ class FixedLlm:
 
 
 def _no_blocks(block_id: str):
-    raise BlockError(f"no block registered for {block_id!r}")
+    raise PluginError(f"no block registered for {block_id!r}")
 
 
 def _host(tmp_path, operator_token: str | None = OPERATOR_TOKEN) -> SessionHost:
@@ -149,7 +149,7 @@ def test_monitor_page_has_no_colour_literal_and_inlines_the_tokens(tmp_path):
 
 
 def test_translated_operator_text_from_cache(tmp_path):
-    from blocks.translation.ui import translate_operator_text
+    from plugins.translation.ui import translate_operator_text
     host = _host(tmp_path)
     group = host.start_group("group-a", "link-a")
     _put(group, "note:1", "prompt", "operator", {"text": "Hallo Team"})

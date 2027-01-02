@@ -1,11 +1,11 @@
-# CoThinker — tests of blocks/interview_round (recording mode)
+# CoThinker — tests of plugins/interview_round (recording mode)
 # Copyright (C) 2026 Birk Schmithuesen
 #
 # This program is free software: you can redistribute it and/or modify it
 # under the terms of the GNU Affero General Public License, version 3.
 # It is provided WITHOUT ANY WARRANTY. See LICENSE.
 """The interview round in recording mode, pinned by golden files: each case
-under `blocks/interview_round/tests/golden/recording_*.input.json` has an
+under `plugins/interview_round/tests/golden/recording_*.input.json` has an
 `.expected.json` with what the block must emit for those steps.
 
     python3 -m pytest -q tests/test_interview_round_recording.py
@@ -15,11 +15,11 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from blocks.interview_round import InterviewRoundBlock, make_block
-from shared.blocks import BlockContext
+from plugins.interview_round import InterviewRoundPlugin, make_plugin
+from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 
-GOLDEN = Path(__file__).resolve().parents[1] / "blocks" / "interview_round" / "tests" / "golden"
+GOLDEN = Path(__file__).resolve().parents[1] / "plugins" / "interview_round" / "tests" / "golden"
 
 
 def _load(name: str) -> tuple[dict, dict]:
@@ -35,11 +35,11 @@ class Run:
         self.clock = [1000.0]
         self.intents: list = []
         self.events: list = []
-        self.ctx = BlockContext(instance=None, session_dir=tmp_path,
+        self.ctx = PluginContext(instance=None, session_dir=tmp_path,
                                 state=StateStore(tmp_path / "interview-round"), agent=None, llm=None,
                                 language="en", clock=lambda: self.clock[0], emit=self.intents.append,
                                 artefact=lambda name, text: None)
-        self.block: InterviewRoundBlock = make_block()
+        self.block: InterviewRoundPlugin = make_plugin()
         self.block.start(self.ctx, {"mode": "recording"})
 
     def _send(self, ev: CoreEvent) -> None:
@@ -119,10 +119,10 @@ def test_seats_mode_unchanged(tmp_path):
     # the default mode is still "seats", and recording-mode actions are
     # ignored there -- adding recording mode must not touch seat behaviour
     table = json.loads((GOLDEN / "table.json").read_text(encoding="utf-8"))
-    ctx = BlockContext(instance=None, session_dir=tmp_path, state=StateStore(tmp_path / "seats"),
+    ctx = PluginContext(instance=None, session_dir=tmp_path, state=StateStore(tmp_path / "seats"),
                        agent=None, llm=None, language="en", clock=lambda: 1000.0, emit=lambda i: None,
                        artefact=lambda n, t: None)
-    block = make_block()
+    block = make_plugin()
     block.start(ctx, {"mode": "seats", "ring_size": 5, "roles": table["roles"],
                       "questions": table["questions_sets"]})
     assert block._turns is not None and block._recording is None

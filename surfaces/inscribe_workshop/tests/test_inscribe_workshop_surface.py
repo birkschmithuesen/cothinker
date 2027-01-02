@@ -19,9 +19,9 @@ from pathlib import Path
 
 import pytest
 
-from blocks.contrast_pairs import SORT_PHASE
+from plugins.contrast_pairs import SORT_PHASE
 from shared.instance import InstanceError
-from shared.block_registry import load_block
+from shared.plugin_registry import load_plugin
 from shared.modules import CoreEvent
 from shared.speechmatics import SttEvent
 from shared.stt import SttConfig
@@ -335,7 +335,7 @@ def _probe_room(tmp_path: Path, fail: bool = False):
 
     def load(block_id: str):
         if block_id != "capture-bullets":
-            return load_block(block_id)
+            return load_plugin(block_id)
         nn = "01" if "01" not in probes else "02"
         probes[nn] = _Probe(tmp_path / "tables" / nn / "raw.jsonl", fail and nn == "01")
         return probes[nn]
@@ -370,7 +370,7 @@ class _BulletProbe:
     """A fake capture-bullets block (issue #65): one "utterance" turns into
     one "bullet" `block_output` event -- the block's own real shape is one
     event per CLOSED answer, carrying the whole answer's `bullets`/`terms`
-    arrays (`blocks/capture_bullets/__init__.py`), not one event per note --
+    arrays (`plugins/capture_bullets/__init__.py`), not one event per note --
     so the test can check it reaches the phone through
     `Table.handle_block_output` without a real model call."""
     id = "capture-bullets"
@@ -395,7 +395,7 @@ def test_capture_bullets_block_output_reaches_the_phone(tmp_path):
     golden = _golden("phase_walk")
 
     def load(block_id: str):
-        return _BulletProbe() if block_id == "capture-bullets" else load_block(block_id)
+        return _BulletProbe() if block_id == "capture-bullets" else load_plugin(block_id)
 
     room, _ = _room(tmp_path, golden, load=load)
     for to in ("0b", "1", "1b", "2", "3"):
@@ -534,7 +534,7 @@ def test_vorstellen_phone_taps_drive_intro_round(tmp_path):
     control has, since intro-round `runs_in = "table"`."""
 
     class _Instance:
-        def block_config(self, block_id: str) -> dict:
+        def plugin_config(self, block_id: str) -> dict:
             return {"persons": ["P1", "P2"]} if block_id == "intro-round" else {}
 
         def content(self, rel: str) -> Path:

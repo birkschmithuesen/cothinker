@@ -1,4 +1,4 @@
-# CoThinker — tests for blocks/characters (issue #76)
+# CoThinker — tests for plugins/characters (issue #76)
 # Copyright (C) 2026 Birk Schmithuesen
 #
 # This program is free software: you can redistribute it and/or modify it
@@ -10,9 +10,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from blocks.characters import profile, speakers
-from blocks.characters.figures import character_sheet, set_figure_source, set_speaking_style
-from blocks.characters.store import CharactersStore
+from plugins.characters import profile, speakers
+from plugins.characters.figures import character_sheet, set_figure_source, set_speaking_style
+from plugins.characters.store import CharactersStore
 from shared.modules import StateStore
 
 GOLDEN_DIR = Path(__file__).resolve().parent / "golden" / "characters"

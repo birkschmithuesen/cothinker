@@ -1,4 +1,4 @@
-# CoThinker — tests for blocks/piece_model structure tools (issue #70)
+# CoThinker — tests for plugins/piece_model structure tools (issue #70)
 # Copyright (C) 2026 Birk Schmithuesen
 #
 # This program is free software: you can redistribute it and/or modify it
@@ -7,8 +7,8 @@
 """python3 -m pytest -q tests/test_piece_model_structure.py"""
 from __future__ import annotations
 
-from blocks.piece_model.store import PieceStore, live
-from blocks.piece_model.tools_structure import (
+from plugins.piece_model.store import PieceStore, live
+from plugins.piece_model.tools_structure import (
     add_figure,
     add_scene,
     remove_item,

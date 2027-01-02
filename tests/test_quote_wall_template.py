@@ -25,7 +25,7 @@ class Instance:
     def __init__(self, blocks):
         self._blocks = blocks
 
-    def block_config(self, block_id):
+    def plugin_config(self, block_id):
         return self._blocks.get(block_id, {})
 
 

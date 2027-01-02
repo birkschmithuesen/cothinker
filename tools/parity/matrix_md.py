@@ -4,7 +4,7 @@ from __future__ import annotations
 
 def _cell(v) -> str:
     if isinstance(v, dict):
-        return ", ".join(f"`{k}`={_cell(x)}" for k, x in v.items())
+        return ", ".join(f"`{k}`={_cell(x) if isinstance(x, (dict, list, tuple, set)) else '`' + _cell(x) + '`'}" for k, x in v.items())
     if isinstance(v, (list, tuple, set)):
         return ", ".join(f"`{x}`" for x in v)
     return str(v).replace("|", "\\|")

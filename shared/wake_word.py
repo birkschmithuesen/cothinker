@@ -78,7 +78,7 @@ def wake_phrase_pattern(tokens: list[str], group: str) -> str:
 
 
 # The default phrase's matcher, exported for `shared/minutes_format.py` and
-# `gateway/call_lane.py` -- same shape `BlockBuilder.__init__` builds for
+# `gateway/call_lane.py` -- same shape `SegmentBuilder.__init__` builds for
 # the default `wake_word="hey robo"`, kept as one module-level constant so
 # the two never drift apart.
 WAKE_PHRASE_RE = re.compile(wake_phrase_pattern(["hey", "robo"], "name"),
@@ -90,7 +90,7 @@ WAKE_PHRASE_RE = re.compile(wake_phrase_pattern(["hey", "robo"], "name"),
 # ("Danke, Robo"). `WAKE_NOT` subtracts the same false friends here --
 # "Roboter, Ende" must stay ordinary speech exactly like "Roboter" alone
 # does for the wake phrase, since the false-friend words are the same
-# prefix match either way. Matched by `gateway.segmenter.BlockBuilder`
+# prefix match either way. Matched by `gateway.segmenter.SegmentBuilder`
 # against the START of a clause, the same way `_is_wake` does -- reusing
 # its own `_wake_not()` helper, which already scans whichever named group
 # fired, regardless of its name.
@@ -107,7 +107,7 @@ def strip_wake(text: str) -> str:
     A call welded to the phrase in one utterance ("Hey Robo, fass
     zusammen") would otherwise hand the call lane the address along with
     the order. Only strips a match at the very start (clause-start, same
-    as `gateway.segmenter.BlockBuilder._is_wake`) -- a mention of the
+    as `gateway.segmenter.SegmentBuilder._is_wake`) -- a mention of the
     phrase anywhere else is content, not the address, and stays.
     """
     stripped = CLAUSE_LEAD.sub("", text)

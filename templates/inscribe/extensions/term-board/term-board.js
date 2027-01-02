@@ -6,7 +6,7 @@
 // It is provided WITHOUT ANY WARRANTY. See LICENSE.
 //
 // Renders a `terms:*` choice_list intent's payload (see
-// blocks/capture_terms/__init__.py and board.py):
+// plugins/capture_terms/__init__.py and board.py):
 // `{"terms": [...entries], "selectable": false}`. The ranking
 // (status -> -agreement -> -mentions -> term) mirrors the server's own
 // `sorted_entries` -- the client never ranks on its own, only replays the

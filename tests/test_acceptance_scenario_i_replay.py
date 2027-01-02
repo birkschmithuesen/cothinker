@@ -1,7 +1,7 @@
 """Level-1 regression coverage for failure 2 (issue #191 acceptance evidence):
 a wake order welded to its first clause ("Hey Robo. Ich geb dir ...") must
 keep the sentences that follow, not just the clause the wake phrase arrived
-in (issue #180's "BlockBuilder opens a call window instead of an instant
+in (issue #180's "SegmentBuilder opens a call window instead of an instant
 cut"). Runs the real consumer against a fake STT server, no network."""
 
 from __future__ import annotations

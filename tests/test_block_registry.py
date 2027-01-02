@@ -1,10 +1,10 @@
-# CoThinker — tests for shared/block_registry.py: block discovery by package
+# CoThinker — tests for shared/reg.py: block discovery by package
 # Copyright (C) 2026 Birk Schmithuesen
 #
 # This program is free software: you can redistribute it and/or modify it
 # under the terms of the GNU Affero General Public License, version 3.
 # It is provided WITHOUT ANY WARRANTY. See LICENSE.
-"""python3 -m pytest -q tests/test_block_registry.py"""
+"""python3 -m pytest -q tests/test_reg.py"""
 from __future__ import annotations
 
 import sys
@@ -12,8 +12,8 @@ import types
 
 import pytest
 
-from shared import block_registry
-from shared.blocks import BlockError
+from shared import plugin_registry as reg
+from shared.kernel import PluginError
 
 
 def fake_package(monkeypatch, name, **attrs):
@@ -31,25 +31,25 @@ class B:
 
 
 def test_load_block_imports_blocks_package_by_id(monkeypatch):
-    fake_package(monkeypatch, "blocks.fake_one", make_block=lambda: B("fake-one"))
-    assert block_registry.load_block("fake-one").id == "fake-one"
+    fake_package(monkeypatch, f"{reg.PACKAGE}.fake_one", make_plugin=lambda: B("fake-one"))
+    assert reg.load_plugin("fake-one").id == "fake-one"
 
 
 def test_missing_package_raises_block_error():
-    with pytest.raises(BlockError, match="no block registered"):
-        block_registry.load_block("does-not-exist-anywhere")
+    with pytest.raises(PluginError, match="no block registered"):
+        reg.load_plugin("does-not-exist-anywhere")
 
 
 def test_package_without_make_block_raises(monkeypatch):
-    fake_package(monkeypatch, "blocks.fake_two")
-    with pytest.raises(BlockError, match="make_block"):
-        block_registry.load_block("fake-two")
+    fake_package(monkeypatch, f"{reg.PACKAGE}.fake_two")
+    with pytest.raises(PluginError, match="has no make_plugin"):
+        reg.load_plugin("fake-two")
 
 
 def test_id_mismatch_raises(monkeypatch):
-    fake_package(monkeypatch, "blocks.fake_three", make_block=lambda: B("other"))
-    with pytest.raises(BlockError, match="other"):
-        block_registry.load_block("fake-three")
+    fake_package(monkeypatch, f"{reg.PACKAGE}.fake_three", make_plugin=lambda: B("other"))
+    with pytest.raises(PluginError, match="other"):
+        reg.load_plugin("fake-three")
 
 
 def test_every_reflect_block_package_has_make_block():
@@ -64,4 +64,4 @@ def test_every_reflect_block_package_has_make_block():
     ids = [ref.id for ref in t.blocks]
     assert ids
     for block_id in ids:
-        assert block_registry.load_block(block_id).id == block_id
+        assert reg.load_plugin(block_id).id == block_id

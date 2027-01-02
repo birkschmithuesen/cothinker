@@ -11,7 +11,7 @@ import textwrap
 
 import pytest
 
-from shared.blocks import BlockError
+from shared.kernel import PluginError
 from shared.modules import CoreEvent, ToolSpec
 from shared.session_runtime import RuntimeConfig, SessionRuntime
 from shared.surface import UserAction, ViewIntent
@@ -24,9 +24,9 @@ api_version = 1
 rules = ["grounding", "add-dont-restructure"]
 """
 TEMPLATE = HEAD + """
-[[blocks]]
+[[plugins]]
 id = "a"
-[[blocks]]
+[[plugins]]
 id = "b"
 state_scope = "group"
 [[phases]]
@@ -39,9 +39,9 @@ titles = { en = "Two" }
 blocks = ["a", "b"]
 """
 ONE_PHASE = HEAD + """
-[[blocks]]
+[[plugins]]
 id = "a"
-[[blocks]]
+[[plugins]]
 id = "ghost"
 [[phases]]
 id = "session"
@@ -87,7 +87,7 @@ def runtime(tmp_path, template_text=TEMPLATE, session="s1", surfaces=(), logs=No
 
     def load(block_id):
         if block_id == "ghost":
-            raise BlockError(f"no block registered for {block_id!r}")
+            raise PluginError(f"no block registered for {block_id!r}")
         made[block_id] = Rec(block_id)
         return made[block_id]
     log = (logs.append if logs is not None else (lambda m: None))
@@ -166,7 +166,7 @@ def test_session_scoped_state_lives_under_dot_blocks(tmp_path):
 
 
 def test_unknown_state_scope_fails_at_construction(tmp_path):
-    with pytest.raises(BlockError, match="state_scope"):
+    with pytest.raises(PluginError, match="state_scope"):
         runtime(tmp_path, TEMPLATE.replace('state_scope = "group"', 'state_scope = "room"'))
 
 
@@ -283,11 +283,11 @@ def test_render_hands_each_surface_only_its_kinds(tmp_path):
 
 
 ALIASED = HEAD + """
-[[blocks]]
+[[plugins]]
 id = "first"
 block = "a"
 mode = "m1"
-[[blocks]]
+[[plugins]]
 id = "second"
 block = "a"
 mode = "m2"

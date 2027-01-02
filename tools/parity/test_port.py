@@ -20,7 +20,7 @@ NOT_APPLICABLE_REASONS = (
 _ISSUE = re.compile(r"^#[0-9]+$")
 TEST_PORT = Path(__file__).resolve().parents[2] / "docs" / "parity" / "test-port.toml"
 _NODE = re.compile(
-    r"^((?:tests|(?:blocks|surfaces)/[A-Za-z0-9_-]+/tests)/[A-Za-z0-9_/]+\.py)::([A-Za-z_][A-Za-z0-9_]*)$"
+    r"^((?:tests|(?:plugins|surfaces)/[A-Za-z0-9_-]+/tests)/[A-Za-z0-9_/]+\.py)::([A-Za-z_][A-Za-z0-9_]*)$"
 )
 
 

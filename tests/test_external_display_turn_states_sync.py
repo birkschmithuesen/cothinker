@@ -1,6 +1,6 @@
 """The external display mirrors the interview block's active turn states (a surface may not
 import a block); this pins the two equal."""
-from blocks.interview_round.turns import TURN_ACTIVE_STATES as BLOCK_STATES
+from plugins.interview_round.turns import TURN_ACTIVE_STATES as BLOCK_STATES
 from surfaces.external_display.room_source import TURN_ACTIVE_STATES
 
 

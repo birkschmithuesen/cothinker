@@ -10,8 +10,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from blocks.condense import CondenseBlock
-from shared.blocks import BlockContext
+from plugins.condense import CondensePlugin
+from shared.kernel import PluginContext
 from shared.modules import CoreEvent
 
 from tests.test_block_condense import DE_TEXT, SEGMENTS, FakeLlm as MinutesFakeLlm, reply
@@ -34,7 +34,7 @@ class FakeLlm:
 
 
 def _ctx(llm, clock, emitted):
-    return BlockContext(instance=None, session_dir=None, state=None, agent=None, llm=llm,
+    return PluginContext(instance=None, session_dir=None, state=None, agent=None, llm=llm,
                         language="en", clock=clock, emit=emitted.append,
                         artefact=lambda n, t: None)
 
@@ -66,7 +66,7 @@ def test_discussion_eval_matches_golden():
     llm = FakeLlm(*data["llm_replies"])
     clock = [0.0]
     emitted = []
-    block = CondenseBlock()
+    block = CondensePlugin()
     block.start(_ctx(llm, lambda: clock[0], emitted), {"mode": "discussion",
                 "sweep_every_s": data["sweep_every_s"]})
     outputs = _run_steps(block, data["steps"], clock)
@@ -80,7 +80,7 @@ def test_sweep_runs_on_schedule_from_ticks():
     llm = FakeLlm('{"ops": [{"w": "what", "op": "new", "answer": "a play", "replaces": null}], "terms": []}')
     clock = [0.0]
     emitted = []
-    block = CondenseBlock()
+    block = CondensePlugin()
     block.start(_ctx(llm, lambda: clock[0], emitted), {"mode": "discussion", "sweep_every_s": 30})
     block.on_event(CoreEvent("segment", {"id": 1, "text": "It is a play.", "speaker": "Ada"}))
     assert block.on_event(CoreEvent("tick", {"at": 10})) == ()     # 10s < 30s: not due yet
@@ -99,7 +99,7 @@ def test_desk_evaluate_now_runs_immediately():
     llm = FakeLlm('{"ops": [{"w": "where", "op": "new", "answer": "a theatre", "replaces": null}], "terms": []}')
     clock = [0.0]
     emitted = []
-    block = CondenseBlock()
+    block = CondensePlugin()
     block.start(_ctx(llm, lambda: clock[0], emitted), {"mode": "discussion", "sweep_every_s": 30})
     block.on_event(CoreEvent("segment", {"id": 1, "text": "It is a theatre.", "speaker": "Ada"}))
     clock[0] = 5.0                                      # long before the 30s schedule would fire
@@ -120,7 +120,7 @@ def test_feedback_points_match_golden():
     llm = FakeLlm()                                     # feedback mode never calls the model
     clock = [0.0]
     emitted = []
-    block = CondenseBlock()
+    block = CondensePlugin()
     block.start(_ctx(llm, lambda: clock[0], emitted), {"mode": "feedback",
                 "sweep_every_s": data["sweep_every_s"]})
     outputs = _run_steps(block, data["steps"], clock)
@@ -136,10 +136,10 @@ def test_minutes_mode_unchanged():
     did not disturb the default ("minutes") behaviour."""
     idle = MinutesFakeLlm(reply(("t1", DE_TEXT, [])))
     emitted = []
-    ctx = BlockContext(instance=None, session_dir=None, state=None, agent=None, llm=idle,
+    ctx = PluginContext(instance=None, session_dir=None, state=None, agent=None, llm=idle,
                        language="de", clock=lambda: 0.0, emit=emitted.append,
                        artefact=lambda n, t: None)
-    block = CondenseBlock()
+    block = CondensePlugin()
     block.start(ctx, {"prompt": "prompts/condense.{lang}.md"})
     block.on_event(CoreEvent("block_output", {"topic": {"id": "t1", "title": "Budget"}}))
     for s in SEGMENTS:

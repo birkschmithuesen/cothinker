@@ -74,8 +74,14 @@ def _scenarios(argv: list[str]) -> int:
 SUBCOMMANDS["scenarios"] = _scenarios
 
 
+def _targets_arg(a: argparse.Namespace) -> str | None:
+    if a.plugin_old:
+        print("parity: --plugin is deprecated, use --targets (ADR 0038)", file=sys.stderr)
+    return a.targets or a.plugin_old
+
+
 def _run(argv: list[str]) -> int:
-    from tools.parity import plugins, runner, scenario
+    from tools.parity import runner, scenario, targets_dir
     ap = argparse.ArgumentParser(prog="tools.parity run")
     ap.add_argument("--target", required=True)
     ap.add_argument("--scenario", action="append", default=[])
@@ -83,12 +89,14 @@ def _run(argv: list[str]) -> int:
     ap.add_argument("--format")
     ap.add_argument("--listed-only", action="store_true")
     ap.add_argument("--out", type=Path, required=True)
-    ap.add_argument("--plugin")
+    ap.add_argument("--targets")
+    ap.add_argument("--plugin", dest="plugin_old", help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
+    targets = _targets_arg(a)
     if not a.scenario and not (a.template and a.format):
         print("run: give --scenario ID ... or --template T --format F")
         return 2
-    cls, why = plugins.resolve(a.target, a.plugin)
+    cls, why = targets_dir.resolve(a.target, targets)
     if cls is None:
         print(f"target unavailable: {a.target} ({why})")
         return 2
@@ -140,7 +148,7 @@ def _diff(argv: list[str]) -> int:
 
 
 def _check(argv: list[str]) -> int:
-    from tools.parity import baseline, diff, generate, plugins, runner, scenario, steps
+    from tools.parity import baseline, diff, generate, runner, scenario, steps, targets_dir
     ap = argparse.ArgumentParser(prog="tools.parity check")
     ap.add_argument("template")
     ap.add_argument("format")
@@ -159,7 +167,7 @@ def _check(argv: list[str]) -> int:
         print(f"check: no baseline at {base}")
         return 2
     name = baseline.TARGET_FOR_DOMAIN[profile["domain"]]
-    cls, why = plugins.resolve(name, None)
+    cls, why = targets_dir.resolve(name, None)
     reason = why if cls is None else cls().available()
     if reason:
         print(f"check: target unavailable: {name} ({reason})")
@@ -255,9 +263,10 @@ def _accept(argv: list[str]) -> int:
     ap.add_argument("chain")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--original", type=Path)
-    ap.add_argument("--plugin")
+    ap.add_argument("--targets")
+    ap.add_argument("--plugin", dest="plugin_old", help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
-    return accept.accept(a.chain, a.out, a.original, a.plugin)
+    return accept.accept(a.chain, a.out, a.original, _targets_arg(a))
 
 
 SUBCOMMANDS["conform"] = _conform

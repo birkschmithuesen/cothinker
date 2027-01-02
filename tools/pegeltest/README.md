@@ -3,7 +3,7 @@
 Static pages and audio worklets (no dependencies) used to test a phone's microphone input level
 (dBFS) and the "move closer to the mouth" rule, plus two room-layout test screens.
 
-- `worklet.js` — mic level test: capture worklet (audio thread). It posts raw input blocks to the
+- `worklet.js` — mic level test: capture worklet (audio thread). It posts raw input buffers to the
   main thread; all analysis happens there.
 - `closer-warning.js` — the "move closer" hint rule: a pure module that decides from the speech
   level, the noise floor and the speaking state whether the hint would fire (thresholds SNR /

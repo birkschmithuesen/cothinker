@@ -1,10 +1,10 @@
-# CoThinker — shared/templates.py: template format, blocks + phases + rules
+# CoThinker — shared/templates.py: template format, plugins + phases + rules
 # Copyright (C) 2026 Birk Schmithuesen
 #
 # This program is free software: you can redistribute it and/or modify it
 # under the terms of the GNU Affero General Public License, version 3.
 # It is provided WITHOUT ANY WARRANTY. See LICENSE.
-"""Template format (ADR 0009): blocks + phases + rules, no code."""
+"""Template format (ADR 0009): plugins + phases + rules, no code."""
 from __future__ import annotations
 
 import tomllib
@@ -12,11 +12,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Mapping
 
+from shared.blocks import renamed
 from shared.phases import PhaseSpec
 
 TEMPLATE_API_VERSION = 1
 CORE_RULES = ("grounding", "add-dont-restructure")
-_TOP_KEYS = {"template", "blocks", "phases", "rules", "formats"}
+_TOP_KEYS = {"template", "plugins", "blocks", "phases", "rules", "formats"}
 
 
 class TemplateError(Exception):
@@ -24,7 +25,7 @@ class TemplateError(Exception):
 
 
 @dataclass(frozen=True)
-class BlockRef:
+class PluginRef:
     id: str
     config: Mapping[str, object] = field(default_factory=dict)
 
@@ -90,13 +91,17 @@ def load_template(path: Path, format: str | None = None) -> Template:
     if format is not None and format not in format_ids:
         raise TemplateError(f"{path}: format {format!r} is unknown; known formats {list(format_ids)}")
 
+    if "plugins" in raw and "blocks" in raw:
+        raise TemplateError(f"{path}: both [[plugins]] and [[blocks]]; use [[plugins]] only")
+    if "blocks" in raw:
+        renamed(f"{path}: [[blocks]]", "[[plugins]]")
     blocks = []
-    for b in raw.get("blocks", []):
+    for b in raw.get("plugins", raw.get("blocks", [])):
         b_format = b.get("format")
         if not _entry_in_format(path, "block", b["id"], b_format, format_ids, format):
             continue
         cfg = {k: v for k, v in b.items() if k not in ("id", "format")}
-        blocks.append(BlockRef(b["id"], cfg))
+        blocks.append(PluginRef(b["id"], cfg))
     ids = [b.id for b in blocks]
     if len(ids) != len(set(ids)):
         raise TemplateError(f"{path}: duplicate block ids")
@@ -133,11 +138,21 @@ def load_template(path: Path, format: str | None = None) -> Template:
     )
 
 
-def merged_block_config(template: Template, instance) -> dict:
+def merged_plugin_config(template: Template, instance) -> dict:
     out = {}
     for b in template.blocks:
         cfg = dict(b.config)
         if instance is not None:
-            cfg.update(instance.block_config(b.id))
+            cfg.update(instance.plugin_config(b.id))
         out[b.id] = cfg
     return out
+
+
+def __getattr__(name: str):
+    if name == "merged_block_config":
+        renamed("shared.templates.merged_block_config", "shared.templates.merged_plugin_config")
+        return merged_plugin_config
+    if name == "BlockRef":
+        renamed("shared.templates.BlockRef", "shared.templates.PluginRef")
+        return PluginRef
+    raise AttributeError(f"module 'shared.templates' has no attribute {name!r}")

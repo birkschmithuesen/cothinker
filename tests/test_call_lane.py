@@ -30,7 +30,7 @@ import pytest  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "gateway"))
-from blocks.mirroring_coach.context import EXCERPT_CHARS  # noqa: E402
+from plugins.mirroring_coach.context import EXCERPT_CHARS  # noqa: E402
 from call_lane import (  # noqa: E402
     CALL_ANSWER_RULE, CALL_ANSWER_VISIBLE_S, CALL_INTENT_SHAPES, HOST_FROM,
     MIRROR_EXPIRY_S, CallLane, call_paths_text, extra_dirs_from_env,

@@ -32,12 +32,12 @@ sys.path.insert(0, str(HERE.parent))
 # call_lane still imports its siblings by bare name.
 sys.path.append(str(HERE.parent / "gateway"))
 
-from blocks.topics import title as tt  # noqa: E402
-from blocks.topics import TopicsBlock  # noqa: E402
+from plugins.topics import title as tt  # noqa: E402
+from plugins.topics import TopicsPlugin  # noqa: E402
 from gateway.call_lane import CallLane  # noqa: E402
 from gateway.stage_state import StageState  # noqa: E402
 from gateway.stage_surface import StageSurface  # noqa: E402
-from shared.blocks import BlockContext, BlockHost  # noqa: E402
+from shared.kernel import PluginContext, Kernel  # noqa: E402
 from shared.modules import CoreEvent, StateStore  # noqa: E402
 
 FAKE = str(HERE / "fake_worker.py")
@@ -226,10 +226,10 @@ class Rig:
         tmp = Path(tempfile.mkdtemp(prefix="tt-blocks-"))
         self.tmp = tmp
         atexit.register(shutil.rmtree, tmp, True)
-        self.block = TopicsBlock(titler_factory=titler_factory or (lambda *a: None))
-        self.host = BlockHost(
+        self.block = TopicsPlugin(titler_factory=titler_factory or (lambda *a: None))
+        self.host = Kernel(
             [self.block, Listener()],
-            ctx_for=lambda bid: BlockContext(
+            ctx_for=lambda bid: PluginContext(
                 instance=None, session_dir=tmp, state=StateStore(tmp / ".blocks" / bid),
                 agent=None, llm=None, language="de", clock=self.clock,
                 emit=emit, artefact=lambda n, t: None),

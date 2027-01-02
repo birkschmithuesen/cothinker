@@ -1,4 +1,4 @@
-"""ADR 0035 / glossary check (a): every block folder has a block.toml with
+"""ADR 0035 / glossary check (a): every block folder has a plugin.toml with
 name, title, one-sentence description and audience; name matches the folder."""
 from pathlib import Path
 
@@ -14,15 +14,15 @@ def test_every_block_folder_has_a_valid_manifest():
 
 
 def _write(tmp_path, body):
-    d = tmp_path / "blocks" / "my_block"
+    d = tmp_path / "plugins" / "my_block"
     d.mkdir(parents=True)
     (d / "__init__.py").write_text("", encoding="utf-8")
-    (d / "block.toml").write_text(body, encoding="utf-8")
+    (d / "plugin.toml").write_text(body, encoding="utf-8")
     return d
 
 
 def test_name_must_match_the_folder(tmp_path):
-    d = _write(tmp_path, '[block]\nname = "other"\ntitle = "X"\n'
+    d = _write(tmp_path, '[plugin]\nname = "other"\ntitle = "X"\n'
                          'description = "Does one thing."\naudience = "developer"\n')
     with pytest.raises(ManifestError, match="does not match folder"):
         load_manifest(d)
@@ -30,7 +30,7 @@ def test_name_must_match_the_folder(tmp_path):
 
 @pytest.mark.parametrize("desc", ["", "No full stop", "One. Two.", "x" * 199 + "."])
 def test_description_is_one_short_sentence(tmp_path, desc):
-    d = _write(tmp_path, f'[block]\nname = "my-block"\ntitle = "X"\n'
+    d = _write(tmp_path, f'[plugin]\nname = "my-block"\ntitle = "X"\n'
                          f'description = "{desc}"\naudience = "developer"\n')
     with pytest.raises(ManifestError, match="description"):
         load_manifest(d)
@@ -41,7 +41,7 @@ def _body(**overrides):
               "description": "Does one thing.", "audience": "developer"}
     fields.update(overrides)
     lines = [f'{k} = "{v}"' for k, v in fields.items() if v is not None]
-    return "[block]\n" + "\n".join(lines) + "\n"
+    return "[plugin]\n" + "\n".join(lines) + "\n"
 
 
 @pytest.mark.parametrize("key", ["name", "title", "audience"])
@@ -61,7 +61,7 @@ def test_audience_must_be_user_or_developer(tmp_path):
 
 def test_missing_block_section_is_rejected(tmp_path):
     d = _write(tmp_path, '[other]\nname = "my-block"\n')
-    with pytest.raises(ManifestError, match=r"\[block\]"):
+    with pytest.raises(ManifestError, match=r"\[plugin\]"):
         load_manifest(d)
 
 
@@ -72,6 +72,6 @@ def test_invalid_toml_is_rejected(tmp_path):
 
 
 def test_missing_manifest_is_reported(tmp_path):
-    (tmp_path / "blocks" / "bare").mkdir(parents=True)
-    (tmp_path / "blocks" / "bare" / "__init__.py").write_text("", encoding="utf-8")
-    assert manifest_errors(tmp_path) == ["blocks/bare: no block.toml"]
+    (tmp_path / "plugins" / "bare").mkdir(parents=True)
+    (tmp_path / "plugins" / "bare" / "__init__.py").write_text("", encoding="utf-8")
+    assert manifest_errors(tmp_path) == ["plugins/bare: no plugin.toml"]

@@ -5,7 +5,7 @@
 # under the terms of the GNU Affero General Public License, version 3.
 # It is provided WITHOUT ANY WARRANTY. See LICENSE.
 #
-# Template format: blocks + phases + rules, no code (ADR 0009).
+# Template format: plugins + phases + rules, no code (ADR 0009).
 #
 # Two formats share this one template file: "workshop" (issue #103, this
 # file's first half) reproduces the last state of its cue sequence 1:1,
@@ -24,15 +24,15 @@ surfaces = ["wall", "floor", "phone", "desk", "external-display"]
 # advance, cross-table rotation, the closing announcement).
 # runs_in = "table": one instance per table (own transcript, own captured
 # terms, own prologue text).
-[[blocks]]
+[[plugins]]
 id = "timer"
 format = "workshop"
 runs_in = "room"
-[[blocks]]
+[[plugins]]
 id = "speaker-queue"
 format = "workshop"
 runs_in = "room"
-[[blocks]]
+[[plugins]]
 id = "graph"
 format = "workshop"
 runs_in = "room"
@@ -40,67 +40,67 @@ runs_in = "room"
 # (talk_share.py) and a room-wide feedback-queue tracker (room_talk_time.py).
 # Declared "room" here (the plan's own block table gives it the `share:room`
 # intent); see the commit message for the full justification.
-[[blocks]]
+[[plugins]]
 id = "speaking-share"
 format = "workshop"
 runs_in = "room"
-[[blocks]]
+[[plugins]]
 id = "release"
 format = "workshop"
 runs_in = "table"
-[[blocks]]
+[[plugins]]
 id = "intro-round"
 format = "workshop"
 runs_in = "table"
-[[blocks]]
+[[plugins]]
 id = "interview-round"
 format = "workshop"
 runs_in = "table"
-[[blocks]]
+[[plugins]]
 id = "interview-questions"
 format = "workshop"
 runs_in = "table"
-[[blocks]]
+[[plugins]]
 id = "capture-bullets"
 format = "workshop"
 runs_in = "table"
-[[blocks]]
+[[plugins]]
 id = "capture-terms"
 format = "workshop"
 runs_in = "table"
-[[blocks]]
+[[plugins]]
 id = "merge-terms"
 format = "workshop"
 runs_in = "table"
-[[blocks]]
+[[plugins]]
 id = "setting-round"
 format = "workshop"
 runs_in = "table"
-[[blocks]]
+[[plugins]]
 id = "contrast-pairs"
 format = "workshop"
 runs_in = "table"
-[[blocks]]
+[[plugins]]
 id = "condense"
 format = "workshop"
 runs_in = "table"
-[[blocks]]
+[[plugins]]
 id = "write-text"
 format = "workshop"
 runs_in = "table"
-[[blocks]]
+[[plugins]]
 id = "dramaturgy-checks"
 format = "workshop"
 runs_in = "table"
-[[blocks]]
+[[plugins]]
 id = "poster"
 format = "workshop"
 runs_in = "table"
-[[blocks]]
+[[plugins]]
 id = "image-generation"
 format = "workshop"
 runs_in = "table"
-[[blocks]]
+[[plugins]]
 id = "feedback-round"
 format = "workshop"
 runs_in = "table"
@@ -210,55 +210,55 @@ optional_surfaces = ["external-display"]
 # --- blocks: production format -------------------------------------------
 # state_scope = "group": every block below keeps its state for the whole
 # group across sessions; there is no room/table split in this format.
-[[blocks]]
+[[plugins]]
 id = "piece-model"
 format = "production"
 state_scope = "group"
-[[blocks]]
+[[plugins]]
 id = "quote-anchoring"
 format = "production"
 state_scope = "group"
-[[blocks]]
+[[plugins]]
 id = "characters"
 format = "production"
 state_scope = "group"
-[[blocks]]
+[[plugins]]
 id = "forms-styles"
 format = "production"
 state_scope = "group"
-[[blocks]]
+[[plugins]]
 id = "write-text"
 format = "production"
 state_scope = "group"
-[[blocks]]
+[[plugins]]
 id = "translation"
 format = "production"
 state_scope = "group"
-[[blocks]]
+[[plugins]]
 id = "research"
 format = "production"
 state_scope = "group"
-[[blocks]]
+[[plugins]]
 id = "choice-list"
 format = "production"
 state_scope = "group"
-[[blocks]]
+[[plugins]]
 id = "interview-questions"
 format = "production"
 state_scope = "group"
-[[blocks]]
+[[plugins]]
 id = "capture-terms"
 format = "production"
 state_scope = "group"
-[[blocks]]
+[[plugins]]
 id = "conversation-agent"
 format = "production"
 state_scope = "group"
-[[blocks]]
+[[plugins]]
 id = "status-line"
 format = "production"
 state_scope = "group"
-[[blocks]]
+[[plugins]]
 id = "condense"
 format = "production"
 state_scope = "group"
@@ -267,23 +267,23 @@ mode = "interview"
 # interviews phase, written when the group leaves it. The entry is listed in
 # `interviews` (it collects the turns) and in `frame` (it sees the phase
 # event that ends the interviews).
-[[blocks]]
+[[plugins]]
 id = "condense-phase-summary"
 block = "condense"
 format = "production"
 state_scope = "group"
 mode = "phase-summary"
 summary_of = "interviews"
-[[blocks]]
+[[plugins]]
 id = "interview-round"
 format = "production"
 state_scope = "group"
 mode = "recording"
-[[blocks]]
+[[plugins]]
 id = "dramaturgy-checks"
 format = "production"
 state_scope = "group"
-[[blocks]]
+[[plugins]]
 id = "export"
 format = "production"
 state_scope = "group"

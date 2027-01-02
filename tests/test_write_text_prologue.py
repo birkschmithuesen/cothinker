@@ -28,7 +28,7 @@ GOLDEN = Path(__file__).resolve().parent / "golden" / "write_text"
 
 
 def _namespace() -> SimpleNamespace:
-    from blocks.write_text.prologue import (chat, languages, prologue_check, prologue_editor, prologue_fast,
+    from plugins.write_text.prologue import (chat, languages, prologue_check, prologue_editor, prologue_fast,
                                             prologue_input, prologue_orchestrator, prologue_premise, prologue_run,
                                             prologue_run_profiles, prologue_seam, prologue_time, scene,
                                             table_files, textfiles)
@@ -95,7 +95,7 @@ def test_input_collection_matches_golden(tmp_path, monkeypatch):
 
 def test_time_budget(tmp_path, monkeypatch):
     _assert_matches_golden("time_budget", tmp_path, monkeypatch)
-    from blocks.write_text.prologue import prologue_time
+    from plugins.write_text.prologue import prologue_time
     assert prologue_time.DEFAULT_FLOOR_S == 90.0 and prologue_time.START_MARKER == ".prolog-start"
 
 
@@ -131,9 +131,9 @@ def _drive_the_block(tmp_path: Path, monkeypatch) -> None:
     the previous implementation): the same table material arrives as events, the same scripted agent
     turn runs, and the emitted view intents, the table files the block writes and the saved scene are
     compared with what the previous hub pushed (`scene_state` payloads) and kept."""
-    from blocks.write_text import WriteTextBlock, make_block, mode
-    from shared.block_registry import load_block
-    from shared.blocks import BlockContext
+    from plugins.write_text import WriteTextPlugin, make_plugin, mode
+    from shared.plugin_registry import load_plugin
+    from shared.kernel import PluginContext
     from shared.modules import CoreEvent, StateStore
 
     data = cases.load_case(GOLDEN, "scene")
@@ -143,18 +143,18 @@ def _drive_the_block(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setenv("COTHINKER_INSTANCE_DIR", str(instance))
     for key, value in scenario["env"].items():
         monkeypatch.setenv(key, value)
-    assert mode == "prologue" and isinstance(make_block(), WriteTextBlock)
-    assert load_block("write-text").id == "write-text"
+    assert mode == "prologue" and isinstance(make_plugin(), WriteTextPlugin)
+    assert load_plugin("write-text").id == "write-text"
 
     session = tmp_path / "session"
     intents: list = []
     table_dir = session / "tisch-01"
     agent = cases.FakePort(scenario["port"], table_dir)
     wall_s = 1000.0 / 1000.0                          # the golden's wall clock (ms) at the start
-    ctx = BlockContext(instance=None, session_dir=session, state=StateStore(session / ".blocks" / "write-text"),
+    ctx = PluginContext(instance=None, session_dir=session, state=StateStore(session / ".blocks" / "write-text"),
                        agent=agent, llm=None, language=scenario["language"], clock=lambda: wall_s,
                        emit=intents.append, artefact=lambda name, text: None)
-    block = make_block()
+    block = make_plugin()
     block.start(ctx, {"params": {"tick_s": 0.05}})
     try:
         for output in _block_outputs(scenario["files"]):
@@ -199,17 +199,17 @@ def _drive_the_block(tmp_path: Path, monkeypatch) -> None:
     finally:
         block.stop()
     with pytest.raises(ValueError):
-        make_block().start(ctx, {"mode": "story"})
+        make_plugin().start(ctx, {"mode": "story"})
 
 
 # --- the two read-only tools, called as the session's MCP server calls them -----------------
 def _tool_host(tmp_path: Path, instance_files: dict, monkeypatch):
     """The block started inside a `BlockHost` (which validates the arguments and wraps the result)."""
-    from blocks.write_text import make_block
-    from shared.blocks import BlockContext, BlockHost
+    from plugins.write_text import make_plugin
+    from shared.kernel import PluginContext, Kernel
     from shared.modules import StateStore
 
-    from blocks.write_text.prologue import prologue_editor, textfiles
+    from plugins.write_text.prologue import prologue_editor, textfiles
 
     textfiles.reset()
     for fn in vars(prologue_editor).values():          # the question catalogue is cached per process
@@ -218,12 +218,12 @@ def _tool_host(tmp_path: Path, instance_files: dict, monkeypatch):
     monkeypatch.setenv("COTHINKER_INSTANCE_DIR", str(cases.make_instance(tmp_path, REPO, instance_files)))
     session = tmp_path / "session"
 
-    def ctx_for(block_id: str) -> BlockContext:
-        return BlockContext(instance=None, session_dir=session, state=StateStore(session / ".blocks" / block_id),
+    def ctx_for(block_id: str) -> PluginContext:
+        return PluginContext(instance=None, session_dir=session, state=StateStore(session / ".blocks" / block_id),
                             agent=None, llm=None, language="de", clock=time.time,
                             emit=lambda intent: None, artefact=lambda name, text: None)
 
-    host = BlockHost([make_block()], ctx_for=ctx_for, log=lambda line: None)
+    host = Kernel([make_plugin()], ctx_for=ctx_for, log=lambda line: None)
     host.start({})
     return host, session / "tisch-01"
 

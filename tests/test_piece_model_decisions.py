@@ -1,4 +1,4 @@
-# CoThinker — tests for blocks/piece_model decisions, questions and pending
+# CoThinker — tests for plugins/piece_model decisions, questions and pending
 # outcomes (issue #71)
 # Copyright (C) 2026 Birk Schmithuesen
 #
@@ -8,10 +8,10 @@
 """python3 -m pytest -q tests/test_piece_model_decisions.py"""
 from __future__ import annotations
 
-from blocks.piece_model.store import PieceStore
-from blocks.piece_model.tools_decisions import confirm_decision, propose_decision, state_decision
-from blocks.piece_model.tools_pending import land_outcomes, stage_outcomes
-from blocks.piece_model.tools_questions import (
+from plugins.piece_model.store import PieceStore
+from plugins.piece_model.tools_decisions import confirm_decision, propose_decision, state_decision
+from plugins.piece_model.tools_pending import land_outcomes, stage_outcomes
+from plugins.piece_model.tools_questions import (
     answer_question,
     ask_question,
     defer_question,

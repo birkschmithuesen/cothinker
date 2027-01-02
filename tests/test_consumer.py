@@ -88,7 +88,7 @@ def _mkdtemp(*args, **kwargs):
 
 def block(text: str, wake_word: bool = False, reason: str = "pause"):
     """A block, as the block builder would deliver it."""
-    return k.Block(sentences=[text], start=0.0, end=1.0, reason=reason,
+    return k.Segment(sentences=[text], start=0.0, end=1.0, reason=reason,
                    wake_word=wake_word)
 
 
@@ -1397,7 +1397,7 @@ def sec_05(sec_04):
     except Exception:  # noqa: BLE001
         rec.error += traceback.format_exc()[-1200:]
     try:
-        Block = k.Block
+        Block = k.Segment
     except Exception:  # noqa: BLE001
         rec.error += traceback.format_exc()[-1200:]
     return rec
@@ -4687,7 +4687,7 @@ def sec_36(sec_35):
     except Exception:  # noqa: BLE001
         rec.error += traceback.format_exc()[-1200:]
     try:
-        _blk_cz = consumer.Block(
+        _blk_cz = consumer.Segment(
             sentences=["Robo, Zwiebelkuchenkanarienvogel fuer den Basar bestellen",
                        "und bitte gleich die Liste der Helfer schicken."],
             start=10.0, end=14.0, reason="wake", wake_word=True)
@@ -4727,7 +4727,7 @@ def sec_36(sec_35):
     except Exception:  # noqa: BLE001
         rec.error += traceback.format_exc()[-1200:]
     try:
-        _blk_cz2 = consumer.Block(
+        _blk_cz2 = consumer.Segment(
             sentences=["Der Gartenverein diskutiert die Satzung schon seit einer Stunde.",
                        "Dann kommt noch das Sommerfest dazu.",
                        "Hey Robo, zeig uns die Liste der Beetpaten."],
@@ -4757,7 +4757,7 @@ def sec_36(sec_35):
     try:
         _chk(330, "a call-out block without content words keeps the old label",
               consumer.CallOutAnnouncements().announce(
-                  _writer_cz, consumer.Block(sentences=["Robo, ähm."], start=20.0,
+                  _writer_cz, consumer.Segment(sentences=["Robo, ähm."], start=20.0,
                                              end=21.0, wake_word=True)) != ""
               and _state_cz.pending[-1].label == "Auftrag angenommen")
     except Exception:  # noqa: BLE001
@@ -4772,7 +4772,7 @@ def sec_37(sec_36):
     _REC = rec = _Recorder()
     global _behaviour, _blk, _c_blk, _call, _clock_co, _co, _co2, _d_co, _e_blk, _events_co, _outcomes, _outcomes2, _p1, _p2, _p_c, _p_d, _p_e, _q_co, _q_co2, _run, _run2, _st_co, _st_co2, _w_co, _w_co2
 
-    # The real sequence: `block_done()` announces BEFORE the enqueue, and the
+    # The real sequence: `segment_done()` announces BEFORE the enqueue, and the
     # RunQueue hands out orders one at a time. A second call-out waiting in the
     # queue has its announcement standing while the first one runs -- and the
     # first run must end only its OWN. The run function below does exactly
@@ -4783,9 +4783,9 @@ def sec_37(sec_36):
         rec.error += traceback.format_exc()[-1200:]
 
 
-    def _call(nr: int) -> consumer.Block:
+    def _call(nr: int) -> consumer.Segment:
         """A call-out block with its own sentence times, as the builder cuts it."""
-        return consumer.Block(sentences=[f"Robo, Auftrag {nr} bitte."],
+        return consumer.Segment(sentences=[f"Robo, Auftrag {nr} bitte."],
                               start=100.0 * nr, end=100.0 * nr + 2.0,
                               reason="wake", wake_word=True)
 
@@ -8228,7 +8228,7 @@ def test_buehne_items_reach_the_stage_through_the_host(tmp_path):
 def test_the_capture_block_writes_no_file():
     """The session host stays the only writer of the proposal file and of
     buehne.json: the capture block has no way to write anything."""
-    root = Path(__file__).resolve().parents[1] / "blocks" / "capture_bullets"
+    root = Path(__file__).resolve().parents[1] / "plugins" / "capture_bullets"
     src = "".join(f.read_text(encoding="utf-8") for f in root.glob("*.py"))
     for needle in ("open(", "write_text", "atomic_write", "artefact(", "os.replace"):
         assert needle not in src, needle
@@ -8342,7 +8342,7 @@ def _propose(proposals, action):
 
 
 def _next_prompt(writer, state):
-    block = k.Block(sentences=["Weiter."], start=0.0, end=1.0, reason="pause",
+    block = k.Segment(sentences=["Weiter."], start=0.0, end=1.0, reason="pause",
                     wake_word=False)
     return k.build_prompt(Path("/tmp/p.md"), block, state, first_turn=False,
                           rejection_note=writer.take_rejection_note())
@@ -8409,7 +8409,7 @@ def test_the_first_turn_prompt_carries_the_rejection_note(tmp_path):
     _propose(proposals, {"action": "main", "markdown": "## Ungefragt",
                          "quote": "Robo, tausch bitte die Flaeche aus"})
     writer.ingest(spoken="Und dann reden wir ueber das Budget.")
-    block = k.Block(sentences=["Weiter."], start=0.0, end=1.0, reason="pause",
+    block = k.Segment(sentences=["Weiter."], start=0.0, end=1.0, reason="pause",
                     wake_word=False)
     prompt = k.build_prompt(Path("/tmp/p.md"), block, writer.state,
                             first_turn=True,

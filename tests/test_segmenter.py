@@ -17,7 +17,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from gateway.segmenter import BlockBuilder  # noqa: E402
+from gateway.segmenter import SegmentBuilder  # noqa: E402
 
 
 class Clock:
@@ -35,7 +35,7 @@ class Clock:
 def build(**kw):
     clock = Clock()
     emitted: list = []
-    bb = BlockBuilder(output=emitted.append, now=clock, **kw)
+    bb = SegmentBuilder(output=emitted.append, now=clock, **kw)
     return clock, emitted, bb
 
 
@@ -396,7 +396,7 @@ def _concurrent():
         with sperre:
             gesehen.append(b)
 
-    bb2 = BlockBuilder(output=sammle, pause_s=0.2, max_s=1.0, min_chars=1,
+    bb2 = SegmentBuilder(output=sammle, pause_s=0.2, max_s=1.0, min_chars=1,
                        now=clock2)
     n = 3000
     fertig = threading.Event()

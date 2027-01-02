@@ -10,8 +10,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from gateway.block_host_wiring import (  # noqa: E402
     build_session_blocks, feed_utterance)
 from gateway.raw_transcript import MinutesFile  # noqa: E402
-from shared.block_registry import load_from  # noqa: E402
-from shared.blocks import BLOCK_API_VERSION  # noqa: E402
+from shared.plugin_registry import load_from  # noqa: E402
+from shared.kernel import PLUGIN_API_VERSION  # noqa: E402
 
 FRONT = "# Titel\n\n## Verlauf\n\n## Entscheidungen\n\n"
 RAW_HEAD = "## Rohtranskript\n"
@@ -28,7 +28,7 @@ def test_raw_append_survives_block_crash(tmp_path):
 
     class Crashing:
         id = "capture-bullets"
-        api_version = BLOCK_API_VERSION
+        api_version = PLUGIN_API_VERSION
 
         def start(self, ctx, config):
             pass

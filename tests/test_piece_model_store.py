@@ -1,4 +1,4 @@
-# CoThinker — tests for blocks/piece_model/store.py: PieceStore (issue #69)
+# CoThinker — tests for plugins/piece_model/store.py: PieceStore (issue #69)
 # Copyright (C) 2026 Birk Schmithuesen
 #
 # This program is free software: you can redistribute it and/or modify it
@@ -12,7 +12,7 @@ import time
 
 import pytest
 
-from blocks.piece_model.store import Busy, PieceStore, empty_piece
+from plugins.piece_model.store import Busy, PieceStore, empty_piece
 from shared.modules import StateStore
 
 

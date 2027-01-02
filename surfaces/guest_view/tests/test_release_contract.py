@@ -9,24 +9,24 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from blocks.release import RELEASE_INTENT_ID, ReleaseBlock
-from shared.blocks import BlockContext
+from plugins.release import RELEASE_INTENT_ID, ReleasePlugin
+from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 from shared.surface import ViewIntent
 from surfaces.guest_view.app import create_router
 
 REPO = Path(__file__).resolve().parents[3]
 EXAMPLE = REPO / "instances" / "example-workshop"
-FIXTURE = REPO / "blocks" / "release" / "tests" / "fixtures" / "accept-payload.json"
+FIXTURE = REPO / "plugins" / "release" / "tests" / "fixtures" / "accept-payload.json"
 
 
 def _released_intent(tmp_path) -> ViewIntent:
     emitted = []
-    ctx = BlockContext(
+    ctx = PluginContext(
         instance=None, session_dir=tmp_path, state=StateStore(tmp_path / ".blocks" / "release"),
         agent=None, llm=None, language="en", clock=lambda: 1700000000.0,
         emit=emitted.append, artefact=lambda name, text: None)
-    block = ReleaseBlock()
+    block = ReleasePlugin()
     block.start(ctx, {"target": "guest-view"})
     payload = json.loads(FIXTURE.read_text(encoding="utf-8"))["payload"]
     block.on_event(CoreEvent("action", {"intent_id": RELEASE_INTENT_ID, "kind": "accept",

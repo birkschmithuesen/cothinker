@@ -36,7 +36,7 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
-from blocks.topics import detect as td  # noqa: E402
+from plugins.topics import detect as td  # noqa: E402
 
 _NEEDS_BENCH = ("needs the bench/ evaluation package (replay, session, loso, "
                 "detect, run), which is not part of this repository")
@@ -91,7 +91,7 @@ SAETZE = [
 ]
 
 # ================================================== 1. vectors and windows
-print("blocks/topics/detect.py: the vector helpers")
+print("plugins/topics/detect.py: the vector helpers")
 check("test_cosine_of_a_vector_with_itself_is_1", "cosine of a vector with itself is 1",
       abs(td.cosine([1.0, 2.0, 3.0], [1.0, 2.0, 3.0]) - 1.0) < 1e-12,
       str(td.cosine([1.0, 2.0, 3.0], [1.0, 2.0, 3.0])))
@@ -340,7 +340,7 @@ print("\nblocks/topics/laya_worker.py: one JSON line in, one JSON line out")
 
 import io  # noqa: E402
 
-from blocks.topics import laya_worker as tlw  # noqa: E402
+from plugins.topics import laya_worker as tlw  # noqa: E402
 
 ZUSTAENDE: list = []
 
@@ -479,7 +479,7 @@ import subprocess as sp  # noqa: E402
 import tempfile  # noqa: E402
 
 FAKE_WORKER = '''#!/usr/bin/env python3
-"""A stand-in for blocks/topics/laya_worker.py. Same protocol, no torch."""
+"""A stand-in for plugins/topics/laya_worker.py. Same protocol, no torch."""
 import json, sys, time
 from pathlib import Path
 
@@ -623,7 +623,7 @@ print("\ngateway/openrouter_jev.py: one POST, typed answer, no body in errors")
 
 import time as _time  # noqa: E402
 
-from blocks.decisions_tasks_questions import openrouter_jev as boj  # noqa: E402
+from plugins.decisions_tasks_questions import openrouter_jev as boj  # noqa: E402
 
 JEV_SCHLUESSEL = "fake-or-4711"
 # Standing in for an API error `message` that quotes the request: if this
@@ -1011,7 +1011,7 @@ check("test_the_pinned_constants_are_the_module_s", "the pinned constants are th
 check("test_the_other_scores_are_unchanged_cost_usd_defaults_to_none_so_drift_and", "the other Scores are unchanged: cost_usd defaults to None, so "
       "drift and laya do not suddenly report a USD cost of 0",
       td.Score(index=0).cost_usd is None)
-quelle = (REPO / "blocks" / "topics" / "detect.py").read_text(encoding="utf-8")
+quelle = (REPO / "plugins" / "topics" / "detect.py").read_text(encoding="utf-8")
 import inspect  # noqa: E402
 
 JEV_SITES = [
@@ -1046,7 +1046,7 @@ for was, src, stelle in JEV_SITES:
     nah = "\n".join(vorher_code.splitlines()[-5:])
     check(f"test_jev_site_marker_{_slug(was)}", f"JEV-SITE marker at: {was}",
           stelle in src and "# JEV-SITE:" in nah, nah[-200:])
-quelle_jev = (REPO / "blocks" / "decisions_tasks_questions" / "openrouter_jev.py").read_text(
+quelle_jev = (REPO / "plugins" / "decisions_tasks_questions" / "openrouter_jev.py").read_text(
     encoding="utf-8")
 check("test_the_marker_counts_are_pinned_4_in_topic_detect_py_7_in_openrouter_jev", "the marker counts are pinned: 4 in topic_detect.py, 7 in "
       "openrouter_jev.py -- a new interpretation site without a marker, "

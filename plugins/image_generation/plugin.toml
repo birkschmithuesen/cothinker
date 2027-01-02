@@ -1,0 +1,6 @@
+# CoThinker — plugin manifest (ADR 0035, ADR 0038; glossary: docs/glossary.md is generated from this)
+[plugin]
+name = "image-generation"
+title = "Image generation"
+description = "Turns an image request from another plugin into an image artefact through the image provider the instance configures."
+audience = "developer"

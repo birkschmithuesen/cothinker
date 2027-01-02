@@ -5,7 +5,7 @@
 # under the terms of the GNU Affero General Public License, version 3.
 # It is provided WITHOUT ANY WARRANTY. See LICENSE.
 """ADR 0022 level 3 for the call window (issue #180, ADR 0024): a recorded
-transcript runs through the REAL `gateway.segmenter.BlockBuilder`, the
+transcript runs through the REAL `gateway.segmenter.SegmentBuilder`, the
 production Reflect template and the production block registry
 (`shared.block_registry.load_block`, which already finds
 `blocks.call_window.CallWindowBlock`) -- no fake of `wire_call_window`/
@@ -20,7 +20,7 @@ pause follows (well under the 8 s `call_silence_s` default, so it must
 NOT cut the call -- the whole point of the window), then
 "Infrastruktur. Server. Oberflächen. Robo, Ende." both carries the
 content and closes it. Exactly one call must come out of
-`BlockBuilder.output`, and the `listen:room` view intent must have gone
+`SegmentBuilder.output`, and the `listen:room` view intent must have gone
 from idle to listening and back to idle with `last_close` recorded --
 through the production block host, not a hand-rolled substitute.
 
@@ -31,8 +31,8 @@ from __future__ import annotations
 from pathlib import Path
 
 from gateway import block_host_wiring as bhw
-from gateway.segmenter import Block, BlockBuilder
-from shared.block_registry import load_block
+from gateway.segmenter import Segment, SegmentBuilder
+from shared.plugin_registry import load_plugin
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE_PATH = REPO_ROOT / "templates" / "reflect" / "template.toml"
@@ -51,14 +51,14 @@ class FakeClock:
 
 def test_call_window_reflect_run_sends_exactly_one_call_with_all_three_keywords(tmp_path):
     clock = FakeClock(0.0)
-    calls: list[Block] = []
+    calls: list[Segment] = []
 
-    bb = BlockBuilder(output=calls.append, now=clock)
+    bb = SegmentBuilder(output=calls.append, now=clock)
 
     intents: list = []
     blocks = bhw.build_session_blocks(
         session_dir=tmp_path, sink=intents.append, log=lambda *a: None,
-        clock=clock, template_path=TEMPLATE_PATH, load=load_block)
+        clock=clock, template_path=TEMPLATE_PATH, load=load_plugin)
 
     bhw.wire_call_window(blocks, bb)
     bhw.dispatch_call_window_state(blocks, bb)   # idle, at the start

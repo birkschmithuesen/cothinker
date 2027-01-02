@@ -13,7 +13,7 @@ It owns one `gateway.lanes.LaneQueue` wrapping its own
 `gateway.worker.WorkerClient` process and one
 `blocks.mirroring_coach.context.LaneContext` window. The coach lane, its
 rhythm and its Nachtrag logic are the `mirroring-coach` block
-(`blocks/mirroring_coach/coach.py`); the two meet only through the block
+(`plugins/mirroring_coach/coach.py`); the two meet only through the block
 host:
 
 - Robo's own output (the call's acknowledgement, the call's result) is put
@@ -45,7 +45,7 @@ from typing import Callable, Mapping, Optional
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from shared.wake_word import call_ack, call_intent, strip_wake  # noqa: E402
 from correction_prefilter import prefilter  # noqa: E402
-from blocks.mirroring_coach.context import ROLL_EVERY, WINDOW_SIZE, LaneContext  # noqa: E402
+from plugins.mirroring_coach.context import ROLL_EVERY, WINDOW_SIZE, LaneContext  # noqa: E402
 from lanes import TIMEOUT_MARKER, Job, LaneQueue  # noqa: E402
 import screen_marker  # noqa: E402
 import stage_image  # noqa: E402
@@ -473,7 +473,7 @@ class CallLane:
 
     def handle_block(self, speaker: str, text: str, *,
                      wake_word: bool) -> Optional[str]:
-        """One finished block (`gateway/segmenter.py`'s `block_done`).
+        """One finished block (`gateway/segmenter.py`'s `segment_done`).
 
         Returns the acknowledgement text when this was a call -- the
         caller's cue that this block went to the call lane and must NOT
@@ -581,7 +581,7 @@ class CallLane:
     def on_topic(self, topic) -> None:
         """The block host's `on_output` listener for `{"topic": ...}`.
 
-        The `topics` block (blocks/topics) confirms a genuinely NEW topic
+        The `topics` block (plugins/topics) confirms a genuinely NEW topic
         (or a RETURN, `topic["return"]`: no entry) and emits it. A new topic
         gets exactly one new history entry (point 6a); a return gets none
         (reactivating an old topic does not invent a new history row for

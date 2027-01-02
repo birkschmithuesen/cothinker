@@ -1,0 +1,6 @@
+# CoThinker — plugin manifest (ADR 0035, ADR 0038; glossary: docs/glossary.md is generated from this)
+[plugin]
+name = "call-window"
+title = "Call window"
+description = "Turns a tap on the stage into a call to the segmenter and shows the state of the call window that the wake word opens."
+audience = "developer"

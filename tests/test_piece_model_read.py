@@ -1,4 +1,4 @@
-# CoThinker — tests for blocks/piece_model read tools and views (issue #69)
+# CoThinker — tests for plugins/piece_model read tools and views (issue #69)
 # Copyright (C) 2026 Birk Schmithuesen
 #
 # This program is free software: you can redistribute it and/or modify it
@@ -7,9 +7,9 @@
 """python3 -m pytest -q tests/test_piece_model_read.py"""
 from __future__ import annotations
 
-from blocks.piece_model.gaps import gap_list
-from blocks.piece_model.store import PieceStore
-from blocks.piece_model.tools_read import piece_status, read_piece, scene_card
+from plugins.piece_model.gaps import gap_list
+from plugins.piece_model.store import PieceStore
+from plugins.piece_model.tools_read import piece_status, read_piece, scene_card
 from shared.modules import StateStore
 
 

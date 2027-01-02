@@ -1,0 +1,6 @@
+# CoThinker — plugin manifest (ADR 0035, ADR 0038; glossary: docs/glossary.md is generated from this)
+[plugin]
+name = "minutes-document"
+title = "Minutes document"
+description = "Renders the sections of the minutes document and hands them to the host as an artefact."
+audience = "developer"

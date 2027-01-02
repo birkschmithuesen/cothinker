@@ -42,7 +42,7 @@ Normalised events, in the order a display needs them:
 
 Rules:
 - **Additive only**, like the STT wire contract below: new event kinds and
-  fields are optional; nothing is renamed or removed. A consumer on the
+  fields are optional; nothing is renamed or removed. A session host on the
   other side of a running meeting may be older than the adapter sending
   these events.
 - Framework-specific extras enter the seam only deliberately, as an

@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import json
 
-from blocks.release.logic import build_release
+from plugins.release.logic import build_release
 from surfaces.guest_view.fixture import load
 
 P = {"narration": "n", "lines": [], "ending": ""}

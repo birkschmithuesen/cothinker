@@ -81,7 +81,7 @@ def test_reflect_has_one_session_phase_with_all_blocks():
 
 def test_phase_naming_unknown_block_raises(tmp_path):
     body = TEMPLATE_HEADER + (
-        '[[blocks]]\nid = "a"\n'
+        '[[plugins]]\nid = "a"\n'
         '[[phases]]\nid = "p"\nblocks = ["a", "missing"]\n'
     )
     with pytest.raises(st.TemplateError):
@@ -91,7 +91,7 @@ def test_phase_naming_unknown_block_raises(tmp_path):
 def test_missing_grounding_rule_raises(tmp_path):
     body = (
         '[template]\nname = "x"\napi_version = 1\nrules = ["add-dont-restructure"]\n'
-        '[[blocks]]\nid = "a"\n'
+        '[[plugins]]\nid = "a"\n'
         '[[phases]]\nid = "p"\nblocks = ["a"]\n'
     )
     with pytest.raises(st.TemplateError):
@@ -100,7 +100,7 @@ def test_missing_grounding_rule_raises(tmp_path):
 
 def test_unknown_top_level_key_raises(tmp_path):
     body = TEMPLATE_HEADER + (
-        '[[blocks]]\nid = "a"\n'
+        '[[plugins]]\nid = "a"\n'
         '[[phases]]\nid = "p"\nblocks = ["a"]\n'
         '[extra]\nfoo = 1\n'
     )
@@ -110,8 +110,8 @@ def test_unknown_top_level_key_raises(tmp_path):
 
 def test_duplicate_block_id_raises(tmp_path):
     body = TEMPLATE_HEADER + (
-        '[[blocks]]\nid = "a"\n'
-        '[[blocks]]\nid = "a"\n'
+        '[[plugins]]\nid = "a"\n'
+        '[[plugins]]\nid = "a"\n'
         '[[phases]]\nid = "p"\nblocks = ["a"]\n'
     )
     with pytest.raises(st.TemplateError):
@@ -121,23 +121,23 @@ def test_duplicate_block_id_raises(tmp_path):
 def test_wrong_api_version_raises(tmp_path):
     body = (
         '[template]\nname = "x"\napi_version = 2\nrules = ["grounding", "add-dont-restructure"]\n'
-        '[[blocks]]\nid = "a"\n'
+        '[[plugins]]\nid = "a"\n'
         '[[phases]]\nid = "p"\nblocks = ["a"]\n'
     )
     with pytest.raises(st.TemplateError):
         st.load_template(_write(tmp_path, body))
 
 
-def test_merged_block_config_overlays_instance_over_template_default(tmp_path):
+def test_merged_plugin_config_overlays_instance_over_template_default(tmp_path):
     body = TEMPLATE_HEADER + (
-        '[[blocks]]\nid = "timer"\ndefault_minutes = 10\n'
-        '[[blocks]]\nid = "other"\n'
+        '[[plugins]]\nid = "timer"\ndefault_minutes = 10\n'
+        '[[plugins]]\nid = "other"\n'
         '[[phases]]\nid = "p"\nblocks = ["timer", "other"]\n'
     )
     t = st.load_template(_write(tmp_path, body))
-    inst_dir = _instance_dir(tmp_path, '[blocks.timer]\ndefault_minutes = 45\n')
+    inst_dir = _instance_dir(tmp_path, '[plugins.timer]\ndefault_minutes = 45\n')
     inst = si._from_dir(inst_dir)
-    merged = st.merged_block_config(t, inst)
+    merged = st.merged_plugin_config(t, inst)
     assert merged["timer"] == {"default_minutes": 45}
     assert merged["other"] == {}
 

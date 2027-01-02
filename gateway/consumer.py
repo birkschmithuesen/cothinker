@@ -54,7 +54,7 @@ from typing import Callable, Iterable
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from segmenter import Block, BlockBuilder  # noqa: E402
+from segmenter import Segment, SegmentBuilder  # noqa: E402
 from correction import (CorrectionWorker, Corrector, MODEL_CHAIN,  # noqa: E402
                         build_glossary)
 import correction_prefilter  # noqa: E402
@@ -102,18 +102,18 @@ from graph.graph_build import GraphSource            # noqa: E402
 from graph.seed_note import find_or_create_seed      # noqa: E402
 from graph.vault_notes import DEFAULT_EXCLUDE        # noqa: E402
 from gateway.actions_reader import ActionsReader, dispatcher_for  # noqa: E402
-from blocks.knowledge_link import KnowledgeLinkBlock  # noqa: E402
+from plugins.knowledge_link import KnowledgeLinkPlugin  # noqa: E402
 from gateway.block_host_wiring import (attribution_meta, build_session_blocks,  # noqa: E402
                                        coach_block_config, dispatch_call_window_state,
                                        feed_utterance, make_agent_for,
                                        template_name_from_env, template_path_for,
                                        topic_feed_hook, wire_call_window, wire_meeting_chat,
                                        wire_screens)
-from shared.block_registry import load_from  # noqa: E402
+from shared.plugin_registry import load_from  # noqa: E402
 from shared.session_runtime import SessionRuntime  # noqa: E402
 from gateway.raw_transcript import MinutesFile, read_raw_lines  # noqa: E402
-from blocks.minutes_document import MinutesDocumentBlock  # noqa: E402
-from blocks.minutes_document import minutes as minutes_block  # noqa: E402
+from plugins.minutes_document import MinutesDocumentPlugin  # noqa: E402
+from plugins.minutes_document import minutes as minutes_block  # noqa: E402
 from gateway.stage_surface import StageSurface       # noqa: E402
 from shared.stt import SttConfig, open_stt           # noqa: E402
 from shared.modules import StateStore                # noqa: E402
@@ -837,7 +837,7 @@ def session_paths(folder: Path, day: str, title: str | None,
                 "correction": folder / f"transkript-korrigiert-{day}.md",
                 "correction_trace": folder / SESSION_FILES["correction_trace"],
                 "speakers": folder / SESSION_FILES["speakers"],
-                # The level-1 decider's answer vectors (blocks/decisions_tasks_questions/decider.py),
+                # The level-1 decider's answer vectors (plugins/decisions_tasks_questions/decider.py),
                 # only written with COTHINKER_DECIDER set. Flat, it lies in
                 # the project folder like timing.jsonl; dated, because the
                 # project folder outlives the day.
@@ -1384,7 +1384,7 @@ def open_minutes(path: Path, *, mode: str = DEFAULT_MODE,
     sdir = Path(session_dir) if session_dir is not None else path.parent
     blocks = build_session_blocks(
         session_dir=sdir, sink=lambda i: None, log=log,
-        load=load_from({"minutes-document": MinutesDocumentBlock}))
+        load=load_from({"minutes-document": MinutesDocumentPlugin}))
     return MinutesPort(file, blocks, session_dir=sdir, mode=mode)
 
 
@@ -1718,7 +1718,7 @@ def order_answers(actions: list) -> list:
 
 
 def orders_turn_hook(orders_waiting: Callable[[], bool],
-                     enqueue: Callable[[Block], int],
+                     enqueue: Callable[[Segment], int],
                      log: Callable[..., None] = log) -> Callable:
     """The decider result hook `--lanes --policy` installs (ADR 0026).
 
@@ -1736,7 +1736,7 @@ def orders_turn_hook(orders_waiting: Callable[[], bool],
             if not orders_waiting():
                 return
             text = str(getattr(snap, "block", "") or "")
-            enqueue(Block(sentences=[text] if text else [],
+            enqueue(Segment(sentences=[text] if text else [],
                           reason=ORDERS_REASON, wake_word=False))
         except Exception as e:            # noqa: BLE001 -- decider thread
             log("orders turn not enqueued:", repr(e))
@@ -1836,7 +1836,7 @@ class RunQueue:
     to the next run (capped at `carry_max`).
     """
 
-    def __init__(self, run: Callable[[Block], bool],
+    def __init__(self, run: Callable[[Segment], bool],
                  max_chars: int = MAX_BATCH_CHARS,
                  carry_max: int = MAX_CARRY_CHARS,
                  carry_path: Path | None = None) -> None:
@@ -1886,7 +1886,7 @@ class RunQueue:
             log("carry file not written:", repr(e))
 
     # -------------------------------------------------------------- queue
-    def enqueue(self, b: Block) -> int:
+    def enqueue(self, b: Segment) -> int:
         with self._cond:
             self.counted += 1
             (self._calls if b.wake_word else self._normal).append(b)
@@ -1897,7 +1897,7 @@ class RunQueue:
         with self._cond:
             return len(self._calls) + len(self._normal)
 
-    def next_batch(self, timeout: float | None = None) -> Block | None:
+    def next_batch(self, timeout: float | None = None) -> Segment | None:
         """Fetches the next item. Merges on backlog."""
         with self._cond:
             if not self._calls and not self._normal:
@@ -1926,7 +1926,7 @@ class RunQueue:
             self.batched += len(teile)
             log(f"  backlog: {len(teile)} blocks merged into one run "
                 f"({zeichen} chars)")
-            return Block(sentences=[t.text for t in teile],
+            return Segment(sentences=[t.text for t in teile],
                          start=teile[0].start, end=teile[-1].end,
                          reason="batch", wake_word=False)
 
@@ -1946,9 +1946,9 @@ class RunQueue:
             summe += len(s)
         return raus
 
-    def process(self, b: Block) -> bool:
+    def process(self, b: Segment) -> bool:
         if self._carry:
-            b = Block(sentences=[*self._carry, *b.sentences],
+            b = Segment(sentences=[*self._carry, *b.sentences],
                       start=b.start, end=b.end, reason=b.reason,
                       wake_word=b.wake_word or self._carry_wake)
         try:
@@ -1986,7 +1986,7 @@ class RunQueue:
         if not self._carry:
             return
         log("last attempt for the unprocessed remainder …")
-        rest = Block(sentences=self._carry, reason="carry",
+        rest = Segment(sentences=self._carry, reason="carry",
                      wake_word=self._carry_wake)
         self._carry = []
         self._carry_wake = False
@@ -2117,7 +2117,7 @@ def unanswered_kind(main_id: str, before_id: str, mirror: str,
 class CallOutAnnouncements:
     """Which announcement belongs to which call-out block.
 
-    `block_done()` announces the moment a call-out block closes, BEFORE it
+    `segment_done()` announces the moment a call-out block closes, BEFORE it
     is queued; `run_turn()` ends that announcement when the block's run
     is over. Between the two lie the queue and 40-180 s of a run -- longer
     than the 60 s timeout -- so neither "the oldest `main`" nor "every
@@ -2135,7 +2135,7 @@ class CallOutAnnouncements:
     announcement was already ended by that call-out's own run, or it
     times out.
 
-    Two threads: `block_done()` runs in the SSE reader or the ticker,
+    Two threads: `segment_done()` runs in the SSE reader or the ticker,
     `run_turn()` in the agent thread -- hence the lock. It is a leaf: the
     writer is called OUTSIDE it, so the documented lock order is untouched.
     """
@@ -2147,7 +2147,7 @@ class CallOutAnnouncements:
         self._lock = threading.Lock()
         self._ids: dict[tuple[float, float], str] = {}
 
-    def announce(self, writer: "StageWriter", b: Block) -> str:
+    def announce(self, writer: "StageWriter", b: Segment) -> str:
         """Announce `b` on the stage and remember the id for its run.
         The label names the WHAT ("Zuruf:" + <= 3 content words, MM-L);
         it reaches buehne.json only, never the trace."""
@@ -2158,7 +2158,7 @@ class CallOutAnnouncements:
                 self._ids[(b.start, b.end)] = pending_id
         return pending_id
 
-    def take(self, b: Block) -> str:
+    def take(self, b: Segment) -> str:
         """The announcement of `b`, removed from the map. "" when none."""
         with self._lock:
             return self._ids.pop((b.start, b.end), "")
@@ -2214,7 +2214,7 @@ def default_lane_command(*, python_exe: str, worker_py: Path, model: str,
     `lane_coach_worker_command` config key overrides it.
 
     Always carries `--no-history`: a lane's prompt
-    (`blocks/mirroring_coach/context.py`'s `build_prompt()`) already carries the
+    (`plugins/mirroring_coach/context.py`'s `build_prompt()`) already carries the
     full bounded window + Stand summary every turn, so letting
     `gateway/worker.py` ALSO replay the ever-growing per-session
     SessionDB conversation on top of it would defeat the whole point of
@@ -2382,12 +2382,12 @@ class StageWriter:
         # on: gives an order id's marker and hears when it arrived. None
         # keeps every proposal exactly as it was before level 2.
         self.policy = None
-        # The knowledge-link block (blocks/knowledge_link), which owns the
+        # The knowledge-link block (plugins/knowledge_link), which owns the
         # wiki layer: a new topic block gets the related notes as
         # wikilinks. Until `main()` hands over the session host's own
         # instance this one has no vault and writes the block exactly as
         # before. Interim handle (Wave B.5).
-        self.knowledge_link = KnowledgeLinkBlock()
+        self.knowledge_link = KnowledgeLinkPlugin()
         # MM-G: at most ONE topic page per protocol topic block per run.
         # Block key (`MinutesPort.current_topic`) -> the page. Both threads
         # that create pages (the decider via level 2, the agent via the
@@ -2459,7 +2459,7 @@ class StageWriter:
         """Tell the stage NOW that something of `kind` is on its way.
 
         The entry point for code that knows something will come -- today
-        the call-out in `block_done()`, later the classifier. The label is
+        the call-out in `segment_done()`, later the classifier. The label is
         a short German phrase, never a model's; by design (MM-L) it carries
         up to three content words of speech. buehne.json only, never the
         trace.
@@ -3296,7 +3296,7 @@ def main() -> int:
     install_sigterm_handler()
     if os.environ.get("COTHINKER_COACH_RHYTHM") is not None:
         log("warning: COTHINKER_COACH_RHYTHM is no longer read; set "
-            "`coach_rhythm = true` under `[[blocks]] id = \"mirroring-coach\"` "
+            "`coach_rhythm = true` under `[[plugins]] id = \"mirroring-coach\"` "
             "in the template instead")
 
     try:
@@ -3567,7 +3567,7 @@ def main() -> int:
     coach_agent_for = None
     # Point 7 (2026-10-20): the --speakers resolution is per utterance,
     # but lanes see whole blocks -- this carries the last resolved name
-    # (or "unbekannt") forward to block_done(). Stays "unbekannt" for
+    # (or "unbekannt") forward to segment_done(). Stays "unbekannt" for
     # good when --speakers is off: an internal recognizer id ("0",
     # "left") would be meaningless to a lane agent, "unbekannt" is not.
     letzter_sprecher = ["unbekannt"]
@@ -3633,7 +3633,7 @@ def main() -> int:
         # The snapshot, not just `intent`: render() needs the whole board
         # to notice what has left it since the last call. `intent` itself
         # is added back in when missing: a settle's own intent expires at
-        # once (IntentWriter.settle, blocks/decisions_tasks_questions), so
+        # once (IntentWriter.settle, plugins/decisions_tasks_questions), so
         # by the time `current()` runs it may already be gone from the
         # board -- the row that applies it must still see it this once.
         #
@@ -3847,7 +3847,7 @@ def main() -> int:
 
         Every caller states the facts it knows; the precedence
         (working > backlog > listening) lives in the status-line block's
-        pick() (blocks/status_line/line.py) so two call sites can never
+        pick() (plugins/status_line/line.py) so two call sites can never
         disagree about who wins. This function only reports the facts as a
         `tick` to the block host; the block turns them into the winning
         state and -- only when it changes -- a view intent that
@@ -3881,7 +3881,7 @@ def main() -> int:
         except Exception as e:            # noqa: BLE001 -- see the docstring
             log("operating line skipped:", repr(e))
 
-    def block_kind(b: Block) -> str:
+    def block_kind(b: Segment) -> str:
         """How the block came about, for the trace: `order` when the round
         addressed the agent, otherwise the cutting reason."""
         return "order" if b.wake_word else (b.reason or "unknown")
@@ -3891,7 +3891,7 @@ def main() -> int:
     # serial path, where run_turn is unchanged.
     orders_only = bool(a.lanes)
 
-    def run_turn(b: Block) -> bool:
+    def run_turn(b: Segment) -> bool:
         """One agent turn: prompt, worker, proposals, stage.
 
         The only caller is `RunQueue`, one turn at a time.
@@ -4143,7 +4143,7 @@ def main() -> int:
         decisions.add_result_hook(
             orders_turn_hook(decisions.orders_waiting, queue.enqueue, log))
         log("lanes: level-2 orders run on the serial worker")
-    # Which announcement is which call-out's: filled by `block_done()`,
+    # Which announcement is which call-out's: filled by `segment_done()`,
     # emptied by `run_turn()`. Both reach it only when called, so it can
     # sit after the one and before the other.
     call_outs = CallOutAnnouncements()
@@ -4153,10 +4153,10 @@ def main() -> int:
     # to learn, synchronously, which block(s) (if any) that very call
     # emitted -- used to correlate a "wake" or "length" cut with the
     # utterance that caused it (see there).
-    letzte_bloecke: list[Block] = []
+    letzte_bloecke: list[Segment] = []
     segment_counter = [0]
 
-    def block_done(b: Block) -> None:
+    def segment_done(b: Segment) -> None:
         # Captured BEFORE anything below, not after: trace.record(),
         # queue.enqueue(), log() and publish_status() (which can call a
         # real, possibly disk-writing writer.write()) all run first
@@ -4169,7 +4169,7 @@ def main() -> int:
         # (captured even earlier, before bb.sentence() is called).
         jetzt_block = datetime.now().astimezone()
         segment_counter[0] += 1
-        # gateway/segmenter.Block carries no per-speaker breakdown yet, so
+        # gateway/segmenter.Segment carries no per-speaker breakdown yet, so
         # "speakers" stays empty until that lands.
         session_blocks.dispatch("segment", {
             "id": segment_counter[0], "text": b.text, "speakers": [],
@@ -4253,10 +4253,10 @@ def main() -> int:
         # start of the NEXT sentence() call (closing THIS now-stale
         # block) or from the ticker thread's tick(), when nobody has
         # spoken for pause_s. Both callers land here synchronously, under
-        # BlockBuilder's own lock -- so even though sentence() runs in
+        # SegmentBuilder's own lock -- so even though sentence() runs in
         # the SSE reader thread and tick() in the separate ticker thread
         # (see the CONCURRENCY note in gateway/segmenter.py), the lock keeps
-        # block_done() itself from ever running concurrently, so this is
+        # segment_done() itself from ever running concurrently, so this is
         # the one place that can write the marker line the instant the
         # block actually closes, rather than waiting for (and possibly
         # never seeing) the next utterance.
@@ -4267,7 +4267,7 @@ def main() -> int:
             except Exception as e:        # noqa: BLE001
                 log("timing not written:", repr(e))
 
-    bb = BlockBuilder(output=block_done, pause_s=a.pause,
+    bb = SegmentBuilder(output=segment_done, pause_s=a.pause,
                       max_s=a.max_block, wake_word=a.wake_word,
                       call_silence_s=a.call_silence_s, call_max_s=a.call_max_s)
     # The call-window block's host handle (issue #180, ADR 0024): a no-op
@@ -4403,7 +4403,7 @@ def main() -> int:
                         # itself throttles how often it re-emits the view
                         # intent (<=4/s per turn), and ignores a partial
                         # with no turn_id (a status ping, not a transcript
-                        # update) -- see blocks/live_transcript/transcript.py.
+                        # update) -- see plugins/live_transcript/transcript.py.
                         session_blocks.dispatch("partial", {
                             "turn_id": ev.turn_id,
                             "speaker": final_speaker(ev),
@@ -4481,7 +4481,7 @@ def main() -> int:
                             # Point 7 (2026-10-20): the lane window keeps
                             # each line's own resolved name (or
                             # "unbekannt") -- this is the LAST one, used
-                            # at block_done() where blocks, not single
+                            # at segment_done() where blocks, not single
                             # utterances, are the unit lanes see.
                             if lanes is not None:
                                 letzter_sprecher[0] = resolved
@@ -4635,7 +4635,7 @@ def main() -> int:
                     # Captured BEFORE the call, not after: for an
                     # utterance whose processing cuts a block (wake or
                     # length), bb.sentence()'s synchronous call chain
-                    # runs _emit() -> output(b) -> block_done(b) ->
+                    # runs _emit() -> output(b) -> segment_done(b) ->
                     # publish_status() -> a real, possibly disk-writing
                     # writer.write() before control returns here -- and
                     # "now" measured only after all of that would
@@ -4697,7 +4697,7 @@ def main() -> int:
                         # this utterance. See gateway/timing.py's `cut` field
                         # for the documented limitation this causes, and the
                         # Global Constraints for why pause is handled
-                        # separately, in block_done. A block whose last
+                        # separately, in segment_done. A block whose last
                         # sentence is not this text belongs to an older
                         # utterance and is none of this line's business.
                         schnitt = None

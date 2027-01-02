@@ -86,7 +86,7 @@ reason = "module absent at the original commit"
 
 [workshop.hub_interview_clock_from_intro]
 verdict = "ported"
-to = ["blocks/interview_round/tests/test_interview_round_seats.py::test_interview_clock_starts_from_intro_end"]
+to = ["plugins/interview_round/tests/test_interview_round_seats.py::test_interview_clock_starts_from_intro_end"]
 
 [workshop.hub_interview_connected_ring]
 verdict = "ported"
@@ -120,7 +120,7 @@ to = ["state:M-phone-turn-pass-on", "state:M-odesk-pass-due"]
 
 [workshop.hub_phone_poster]
 verdict = "ported"
-to = ["blocks/poster/tests/test_poster.py::test_poster_route_serves_artefact"]
+to = ["plugins/poster/tests/test_poster.py::test_poster_route_serves_artefact"]
 
 [workshop.hub_prologue_seats_show_prologue]
 verdict = "deferred"
@@ -129,7 +129,7 @@ reason = "asserts what a surface shows; no matrix row or scenario ports it yet"
 
 [workshop.hub_q3_turn_done_flush]
 verdict = "ported"
-to = ["blocks/interview_round/tests/test_interview_round_seats.py::test_turn_done_flush"]
+to = ["plugins/interview_round/tests/test_interview_round_seats.py::test_turn_done_flush"]
 
 [workshop.hub_restart_bound_roles]
 verdict = "deferred"
@@ -248,7 +248,7 @@ to = ["tests/test_room_talk_time.py::test_average_over_all_40_present_not_over_t
 
 [workshop.start_seats_spread]
 verdict = "ported"
-to = ["blocks/interview_round/tests/test_interview_round_seats.py::test_turn_order_matches_golden", "blocks/interview_round/tests/test_interview_round_seats.py::test_connected_ring_matches_golden"]
+to = ["plugins/interview_round/tests/test_interview_round_seats.py::test_turn_order_matches_golden", "plugins/interview_round/tests/test_interview_round_seats.py::test_connected_ring_matches_golden"]
 
 [workshop.table_frame_band]
 verdict = "deferred"
@@ -368,7 +368,7 @@ reason = "port has no test for this pure function yet"
 
 [workshop.wall_themes]
 verdict = "ported"
-to = ["blocks/contrast_pairs/tests/test_contrast_pairs.py::test_wall_themes_matches_golden"]
+to = ["plugins/contrast_pairs/tests/test_contrast_pairs.py::test_wall_themes_matches_golden"]
 
 [workshop.wall_themes_machine]
 verdict = "deferred"
@@ -425,7 +425,7 @@ to = ["surfaces/design/tests/test_contrast.py::test_contrast_ratio_matches_known
 
 [workshop.workshop_cue_actuals_hub]
 verdict = "ported"
-to = ["tests/test_block_timer_phases.py::test_drift_and_projected_end_match_hub_golden_on_a_cue_sequence", "blocks/timer/tests/test_timer.py::test_anchor_survives_restart_without_a_move", "tests/test_inscribe_workshop_desk.py::test_reset_returns_to_first_cue"]
+to = ["tests/test_block_timer_phases.py::test_drift_and_projected_end_match_hub_golden_on_a_cue_sequence", "plugins/timer/tests/test_timer.py::test_anchor_survives_restart_without_a_move", "tests/test_inscribe_workshop_desk.py::test_reset_returns_to_first_cue"]
 
 [workshop.workshop_cue_back_interview]
 verdict = "deferred"
@@ -459,7 +459,7 @@ to = ["tests/test_condense_one_day.py::test_discussion_eval_matches_golden", "te
 
 [workshop.workshop_dossier]
 verdict = "ported"
-to = ["blocks/contrast_pairs/tests/test_contrast_pairs.py::test_dossier_matches_golden"]
+to = ["plugins/contrast_pairs/tests/test_contrast_pairs.py::test_dossier_matches_golden"]
 
 [workshop.workshop_echo]
 verdict = "ported"
@@ -531,7 +531,7 @@ reason = "browser layout check without a declared state yet"
 
 [workshop.workshop_flow]
 verdict = "ported"
-to = ["blocks/interview_round/tests/test_interview_round_seats.py::test_question_deck_matches_golden"]
+to = ["plugins/interview_round/tests/test_interview_round_seats.py::test_question_deck_matches_golden"]
 
 [workshop.workshop_frame_band]
 verdict = "deferred"
@@ -679,15 +679,15 @@ to = ["state:M-results-poster-absent"]
 
 [workshop.workshop_poster_agent]
 verdict = "ported"
-to = ["blocks/poster/tests/test_poster_accept.py::test_motif_with_lettering_word_is_rejected", "blocks/poster/tests/test_poster_accept.py::test_agent_run_returns_the_string_field"]
+to = ["plugins/poster/tests/test_poster_accept.py::test_motif_with_lettering_word_is_rejected", "plugins/poster/tests/test_poster_accept.py::test_agent_run_returns_the_string_field"]
 
 [workshop.workshop_poster_motif]
 verdict = "ported"
-to = ["blocks/poster/tests/test_poster.py::test_motif_matches_golden", "blocks/poster/tests/test_poster_accept.py::test_title_plain_is_accepted_and_quotes_are_stripped"]
+to = ["plugins/poster/tests/test_poster.py::test_motif_matches_golden", "plugins/poster/tests/test_poster_accept.py::test_title_plain_is_accepted_and_quotes_are_stripped"]
 
 [workshop.workshop_poster_strip]
 verdict = "ported"
-to = ["blocks/poster/tests/test_poster.py::test_strip_matches_golden"]
+to = ["plugins/poster/tests/test_poster.py::test_strip_matches_golden"]
 
 [workshop.workshop_probe_demo]
 verdict = "deferred"
@@ -837,11 +837,11 @@ to = ["state:M-phone-seat-taken-reclaimed"]
 
 [workshop.workshop_setting]
 verdict = "ported"
-to = ["blocks/setting_round/tests/test_setting_round.py::test_block_round_matches_golden"]
+to = ["plugins/setting_round/tests/test_setting_round.py::test_block_round_matches_golden"]
 
 [workshop.workshop_setting_answer]
 verdict = "ported"
-to = ["blocks/setting_round/tests/test_setting_round.py::test_setting_answer_matches_golden"]
+to = ["plugins/setting_round/tests/test_setting_round.py::test_setting_answer_matches_golden"]
 
 [workshop.workshop_setting_check]
 verdict = "ported"
@@ -885,7 +885,7 @@ to = ["state:M-phone-panel-interview-mic", "state:M-phone-panel-timer", "state:M
 
 [workshop.workshop_term_merge]
 verdict = "ported"
-to = ["blocks/merge_terms/tests/test_merge_terms.py::test_merge_matches_golden", "blocks/merge_terms/tests/test_merge_terms.py::test_no_merge_below_threshold"]
+to = ["plugins/merge_terms/tests/test_merge_terms.py::test_merge_matches_golden", "plugins/merge_terms/tests/test_merge_terms.py::test_no_merge_below_threshold"]
 
 [workshop.workshop_terms]
 verdict = "ported"

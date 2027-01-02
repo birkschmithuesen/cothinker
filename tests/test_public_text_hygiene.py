@@ -5,7 +5,7 @@
 # under the terms of the GNU Affero General Public License, version 3.
 # It is provided WITHOUT ANY WARRANTY. See LICENSE.
 """Every imported prompt, profile or catalogue file under templates/ and
-blocks/ must be listed in the nearest PROVENANCE.toml with its current
+plugins/ must be listed in the nearest PROVENANCE.toml with its current
 sha256 and `reviewed = true`. Those trees, plus surfaces/ and
 instances/example/, must stay free of the public denylist classes, and no
 prompt may tell the agent it cannot write into the script.
@@ -29,19 +29,19 @@ import tools.publish_check as publish_check  # noqa: E402
 
 # Globs that define "imported prompt, profile or catalogue file" (issue #62
 # / task E.0.8). Each glob's first two path parts (templates/<name> or
-# blocks/<pkg>) are the package root that must hold a PROVENANCE.toml.
+# plugins/<pkg>) are the package root that must hold a PROVENANCE.toml.
 IMPORTED_TEXT_GLOBS = [
     "templates/*/prompts/**/*.md",
     "templates/*/prompts/**/*.toml",
     "templates/*/profile/**/*.md",
     "templates/*/profile/**/*.toml",
-    "blocks/*/prompts/**/*.md",
-    "blocks/*/prompts/**/*.toml",
-    "blocks/*/catalogue/**/*.md",
-    "blocks/*/catalogue/**/*.toml",
+    "plugins/*/prompts/**/*.md",
+    "plugins/*/prompts/**/*.toml",
+    "plugins/*/catalogue/**/*.md",
+    "plugins/*/catalogue/**/*.toml",
 ]
 
-DENYLIST_SCAN_ROOTS = ["blocks", "templates", "surfaces", "instances/example"]
+DENYLIST_SCAN_ROOTS = ["plugins", "templates", "surfaces", "instances/example"]
 
 CAPABILITY_DENIALS = [
     "cannot write into the script",
@@ -69,7 +69,7 @@ def load_provenance(provenance_path: Path) -> dict[str, dict]:
 
 def all_provenance_files() -> list[Path]:
     found: set[Path] = set()
-    for root in ("templates", "blocks"):
+    for root in ("templates", "plugins"):
         if (REPO / root).is_dir():
             found.update((REPO / root).glob("*/PROVENANCE.toml"))
     return sorted(found)

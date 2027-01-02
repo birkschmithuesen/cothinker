@@ -105,7 +105,7 @@ chmod +x .git/hooks/pre-push
 
 The hook runs `python3 tools/publish_check.py --repo .` (which picks up
 `--private-list` discovery as described above) before every push; a
-non-zero exit blocks the push. Bypass only with `git push --no-verify`,
+non-zero exit stops the push. Bypass only with `git push --no-verify`,
 and only deliberately.
 
 ## Other flags

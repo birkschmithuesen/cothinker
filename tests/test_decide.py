@@ -4,7 +4,7 @@
 # This program is free software: you can redistribute it and/or modify it
 # under the terms of the GNU Affero General Public License, version 3.
 # It is provided WITHOUT ANY WARRANTY. See LICENSE.
-"""blocks/decisions_tasks_questions/decide.py: one call per block, all questions, numbers back.
+"""plugins/decisions_tasks_questions/decide.py: one call per block, all questions, numbers back.
 
 Covered: the `State` window, the request builder (token estimate,
 truncation, hard limit), the fake backend (deterministic, no network),
@@ -34,8 +34,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gateway"))
 
 import pytest  # noqa: E402
 from script_checks import check, collected, done  # noqa: E402
-import blocks.decisions_tasks_questions.decide as d  # noqa: E402
-import blocks.decisions_tasks_questions.questions as q  # noqa: E402
+import plugins.decisions_tasks_questions.decide as d  # noqa: E402
+import plugins.decisions_tasks_questions.questions as q  # noqa: E402
 
 IDS = [f.id for f in q.QUESTIONS]
 NOUL_IDS = [f.id for f in q.QUESTIONS if f.kind == "noul"]

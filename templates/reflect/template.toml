@@ -5,7 +5,7 @@
 # under the terms of the GNU Affero General Public License, version 3.
 # It is provided WITHOUT ANY WARRANTY. See LICENSE.
 #
-# Template format: blocks + phases + rules, no code (ADR 0009).
+# Template format: plugins + phases + rules, no code (ADR 0009).
 [template]
 name = "reflect"
 api_version = 1
@@ -13,21 +13,21 @@ surfaces = ["stage"]
 optional_surfaces = ["external-display"]
 rules = ["grounding", "add-dont-restructure"]
 
-[[blocks]]
+[[plugins]]
 id = "capture-bullets"
-[[blocks]]
+[[plugins]]
 id = "topics"
 threshold = 0.70
 min_topic_age_s = 90.0
 titles = false
-[[blocks]]
+[[plugins]]
 id = "decisions-tasks-questions"
-[[blocks]]
+[[plugins]]
 id = "condense"
 prompt = "prompts/condense.{lang}.md"
-[[blocks]]
+[[plugins]]
 id = "minutes-document"
-[[blocks]]
+[[plugins]]
 id = "mirroring-coach"
 # The coach flags of the session host, same defaults: seconds after a
 # confirmed topic before the coach may contribute; start/end/long-pause
@@ -36,25 +36,25 @@ id = "mirroring-coach"
 lane_coach_delay = 45.0
 coach_rhythm = false
 lane_coach_worker_command = ""
-[[blocks]]
+[[plugins]]
 id = "knowledge-link"
-[[blocks]]
+[[plugins]]
 id = "timer"
-[[blocks]]
+[[plugins]]
 id = "speaker-queue"
-[[blocks]]
+[[plugins]]
 id = "speaking-share"
-[[blocks]]
+[[plugins]]
 id = "status-line"
-[[blocks]]
+[[plugins]]
 id = "graph"
-[[blocks]]
+[[plugins]]
 id = "voice-attribution"
-[[blocks]]
+[[plugins]]
 id = "call-window"
-[[blocks]]
+[[plugins]]
 id = "live-transcript"
-[[blocks]]
+[[plugins]]
 id = "meeting-chat"
 
 [[phases]]

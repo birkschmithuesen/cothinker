@@ -32,60 +32,60 @@ seat phone; origin `workshop`; port: surfaces/inscribe_workshop/static/table.htm
 
 | id | state | when | trigger | evidence | pinned by |
 |---|---|---|---|---|---|
-| `M-phone-panel-board` | login board | `phone.panel`=board | seat known, turn ready, seats present, not role finding or prologue, lap below 2, not seat taken | `original:workshop/static/table.js:1841-1878` | `table_login_mic`, `hub_board_start_seat` |
-| `M-phone-panel-vorstellen` | intro round | `phone.panel`=vorstellen | step role_finding and an intro round is running | `original:workshop/static/table.js:1962` | `workshop_vorstellen_mic_open`, `intro-06-late-joiner` |
-| `M-phone-panel-combined` | combined passive view | `phone.panel`=combined | view combined (passive view of a listener) | `original:workshop/static/views.js:63` | `workshop_passive_view` |
-| `M-phone-panel-seat-taken` | seat taken panel | `phone.panel`=seat-taken | hub sends view_state with view seat_taken | `original:workshop/static/table.js:2759`, `original:workshop/hub.py:1969` | `hub_seat_wins` |
-| `M-phone-panel-interview-mic` | interview, mic job | `phone.panel`=interview-mic | interview or intro step, view mic | `original:workshop/static/views.js:63` | `workshop_table_views` |
-| `M-phone-panel-interview-questions` | interview, question cards | `phone.panel`=interview-questions | interview step, view questions | `original:workshop/static/views.js:63` | `workshop_questions` |
-| `M-phone-panel-timer` | interview, timer job | `phone.panel`=timer | interview step, view timer or all | `original:workshop/static/views.js:63` | `workshop_table_views` |
-| `M-phone-panel-now` | interview, now job | `phone.panel`=now | interview step, view now | `original:workshop/static/views.js:63` | `workshop_table_views` |
-| `M-phone-panel-role-finding` | role finding | `phone.panel`=role-finding | step role_finding, no intro round running | `original:workshop/static/views.js:63` | `role_enroll` |
-| `M-phone-panel-prologue` | prologue | `phone.panel`=prologue | step prologue or feedback | `original:workshop/static/views.js:63` | `workshop_prologue_one_screen` |
-| `M-phone-panel-prologue-timer` | prologue, timer job | `phone.panel`=prologue-timer | step prologue, view timer | `original:workshop/static/views.js:63` | `workshop_prologue_time` |
-| `M-phone-panel-mic` | sort/setting, mic job | `phone.panel`=mic | step sort or setting, view mic | `original:workshop/static/views.js:63`, `original:workshop/static/table.js:1978` | `workshop_sort` |
-| `M-phone-panel-setting-check` | sort/setting check | `phone.panel`=setting-check | step sort or setting, view not mic | `original:workshop/static/views.js:63` | `workshop_setting_check` |
-| `M-phone-panel-all` | fallback all | `phone.panel`=all | no other panel applies | `original:workshop/static/views.js:63` | `workshop_table_views` |
-| `M-phone-panel-pick` | view picker | `phone.panel`=pick | long press on the status opens the view picker | `original:workshop/static/table.js:3951-3955` | `workshop_table_views` |
-| `M-phone-turn-ready` | turn ready | `phone.step`=interview, `phone.turn_state`=ready | turn created, nobody speaking yet | `original:workshop/hub.py:1082` | `hub_turn_auto_start` |
-| `M-phone-turn-listening` | turn listening | `phone.step`=interview, `phone.turn_state`=listening | start tapped, hub listens for the expected voice | `original:workshop/hub.py:2297` | `workshop_mic_button` |
-| `M-phone-turn-detected` | speaker detected | `phone.step`=interview, `phone.turn_state`=detected | the expected label was recognised | `original:workshop/hub.py:2340`, `original:workshop/hub.py:2381` | `hub_seat_enrolled_label_detect` |
-| `M-phone-turn-answering` | answering | `phone.step`=interview, `phone.turn_state`=answering | interviewee answers after the pick | `original:workshop/hub.py:2360`, `original:workshop/hub.py:2389` | `hub_own_question_pick` |
-| `M-phone-turn-pass-on` | pass on | `phone.step`=interview, `phone.turn_state`=pass_on | turn done or passed by the desk, the next seat is due | `original:workshop/hub.py:2419`, `original:workshop/hub.py:4701` | `hub_pass_turn` |
-| `M-phone-turn-not-recognised` | voice not recognised | `phone.step`=interview, `phone.turn_state`=not_recognised | speech arrived with a label that matches no enrolled seat | `original:workshop/hub.py:5253`, `original:workshop/hub.py:5356` | `hub_seat_label_filter`, `speakers-09-unknown-voice` |
-| `M-phone-mic-button-start` | mic button start | `phone.mic_button`=start | own turn, not yet started | `original:workshop/static/table-state.js:190-200` | `workshop_mic_button` |
-| `M-phone-mic-button-done` | mic button done | `phone.mic_button`=done | own turn running | `original:workshop/static/table-state.js:190-200` | `workshop_mic_button` |
-| `M-phone-mic-button-speak` | mic button speak | `phone.mic_button`=speak | seat mode, speaking queue open | `original:workshop/static/table-state.js:190-200` | `table_speak_queue_sticky` |
-| `M-phone-mic-button-disabled` | mic button disabled | `phone.mic_button`=disabled | not this seat's turn | `original:workshop/static/table-state.js:190-200` | `workshop_mic_button` |
-| `M-phone-mic-status-recording` | recording | `phone.mic_status`=recording | own mic open and the hub records it | `original:workshop/static/table-state.js:237` | `workshop_mic_button` |
-| `M-phone-mic-status-paused` | mic paused | `phone.mic_status`=paused | turn paused, mic held | `original:workshop/static/table-state.js:237` | `workshop_mic_button` |
-| `M-phone-mic-status-off` | mic off status | `phone.mic_status`=off | no mic for this seat | `original:workshop/static/table-state.js:237` | `workshop_mic_button` |
-| `M-phone-mic-status-not-yet` | mic not yet | `phone.mic_status`=not_yet | turn not started | `original:workshop/static/table-state.js:237` | `workshop_mic_button` |
-| `M-phone-control-locked` | control locked | `phone.control`=locked | connecting, start lock, someone else's turn, recognition or queue wait | `original:workshop/static/table-state.js:278-325` | `table_your_turn_start_lock` |
-| `M-phone-control-unlocked` | control unlocked | `phone.control`=unlocked | own action possible (connected, no start lock, own turn or no turn gate) | `original:workshop/static/table-state.js:278-325` | `table_your_turn_start_lock` |
-| `M-phone-mic-granted` | socket mic granted | `phone.mic`=granted | hub view_state mic granted for this socket | `original:workshop/static/table-state.js:1123` | `hub_seat_person_view_state` |
-| `M-phone-mic-refused` | socket mic refused | `phone.mic`=refused | hub refuses the mic (demoted socket), audio stops | `original:workshop/static/table.js:2064`, `original:workshop/hub.py:3563` | `hub_seat_wins` |
-| `M-phone-login-mic-allowed` | login: mic allowed | `phone.login_mic`=allowed | own seat's mic permission reported allowed | `original:workshop/static/table.js:1885-1925`, `original:workshop/login_gate.py:34-38` | `table_login_mic`, `hub_login_gate` |
-| `M-phone-login-mic-blocked` | login: mic blocked | `phone.login_mic`=blocked | permission denied by the browser | `original:workshop/static/table.js:1885-1925`, `original:workshop/login_gate.py:34-38` | `table_login_mic`, `hub_login_gate` |
-| `M-phone-login-mic-busy` | login: mic busy | `phone.login_mic`=busy | device held elsewhere (treated as blocked by the gate) | `original:workshop/static/table.js:1885-1925`, `original:workshop/login_gate.py:34-38` | `table_login_mic`, `hub_login_gate` |
-| `M-phone-login-mic-pending` | login: mic pending | `phone.login_mic`=pending | seat greeted, permission not yet asked or answered | `original:workshop/static/table-state.js:612-632` | `table_login_mic` |
-| `M-phone-login-mic-hidden` | login: mic line hidden | `phone.login_mic`=hidden, `phone.panel`=board | older hub without seat login data, or the ring is empty | `original:workshop/static/table.js:1885-1925` | `table_login_mic` |
-| `M-phone-mic-resume-suspended` | resume bar, tap text | `phone.mic_resume`=tap | view mic, mic status recording, no audio flowing (track ended or context suspended) | `original:workshop/static/table.js:1076-1083` | `workshop_mic_resume` |
-| `M-phone-mic-resume-busy` | resume bar, busy text | `phone.mic_resume`=busy | resume failed: device busy or the open timed out | `original:workshop/static/table.js:1056`, `original:workshop/static/table.js:1090` | `workshop_mic_resume` |
-| `M-phone-mic-resume-blocked` | resume bar, blocked text | `phone.mic_resume`=blocked | resume failed: permission denied | `original:workshop/static/table.js:1057` | `workshop_mic_resume` |
-| `M-phone-seat-taken-busy` | seat taken: busy | `phone.seat_taken`=busy | another device holds the seat | `original:workshop/hub.py:1969`, `original:workshop/hub.py:1978` | `hub_seat_wins` |
-| `M-phone-seat-taken-reclaimed` | seat taken: reclaimed | `phone.seat_taken`=reclaimed | a newer tab of the seat demoted this one | `original:workshop/hub.py:1994` | `workshop_seat_reload` |
-| `M-phone-seat-taken-released` | seat taken: released | `phone.seat_taken`=released | the desk released the seat | `original:workshop/hub.py:4657` | `gp_desk_mic_gate` |
-| `M-phone-room-mode` | room transition overlay | `phone.room_mode`=True | room mode transition | `original:workshop/static/table.js:1473-1475` | `workshop_room_mode_phone` |
-| `M-phone-goodbye` | goodbye overlay | `phone.goodbye`=True | goodbye active | `original:workshop/static/table.js:825-827` | `workshop_feedback` |
-| `M-phone-feedback-live` | live feedback overlay | `phone.feedback_mode`=live | feedback step in live mode | `original:workshop/static/table-state.js:1290-1295` | `workshop_hub_feedback_mode` |
-| `M-phone-feedback-audio` | audio feedback | `phone.feedback_mode`=audio | feedback step in audio mode | `original:workshop/static/table-state.js:1290-1295` | `workshop_hub_feedback_mode` |
-| `M-phone-audio-off` | audio route off | `phone.audio`=off | audio stopped (mic refused, mic off, page hidden) | `original:workshop/static/table.js:1262` | `workshop_mic_off` |
-| `M-phone-mic-off` | mic switched off after poster | `phone.mic_off`=True | poster done, the mic-off hook fires once (paused unless feedback is live) | `original:workshop/static/table.js:1268-1278`, `original:workshop/mic_off.py:95-109` | `workshop_mic_off` |
-| `M-phone-scene-waiting` | prologue waiting | `phone.scene`=waiting | prologue requested, not released | `original:workshop/static/table.js:3321-3335` | `workshop_writing_scene` |
-| `M-phone-scene-late` | prologue late | `phone.scene`=late | prologue past its expected time | `original:workshop/static/table.js:3321-3335` | `workshop_writing_scene` |
-| `M-phone-scene-failed` | prologue failed | `phone.scene`=failed | prologue run failed | `original:workshop/static/table.js:3321-3335` | `workshop_writing_scene` |
-| `M-phone-scene-ready` | prologue ready | `phone.scene`=ready | prologue released for the table | `original:workshop/static/table.js:3321-3335` | `workshop_release` |
+| `M-phone-panel-board` | login board | `phone.panel`=`board` | seat known, turn ready, seats present, not role finding or prologue, lap below 2, not seat taken | `original:workshop/static/table.js:1841-1878` | `table_login_mic`, `hub_board_start_seat` |
+| `M-phone-panel-vorstellen` | intro round | `phone.panel`=`vorstellen` | step role_finding and an intro round is running | `original:workshop/static/table.js:1962` | `workshop_vorstellen_mic_open`, `intro-06-late-joiner` |
+| `M-phone-panel-combined` | combined passive view | `phone.panel`=`combined` | view combined (passive view of a listener) | `original:workshop/static/views.js:63` | `workshop_passive_view` |
+| `M-phone-panel-seat-taken` | seat taken panel | `phone.panel`=`seat-taken` | hub sends view_state with view seat_taken | `original:workshop/static/table.js:2759`, `original:workshop/hub.py:1969` | `hub_seat_wins` |
+| `M-phone-panel-interview-mic` | interview, mic job | `phone.panel`=`interview-mic` | interview or intro step, view mic | `original:workshop/static/views.js:63` | `workshop_table_views` |
+| `M-phone-panel-interview-questions` | interview, question cards | `phone.panel`=`interview-questions` | interview step, view questions | `original:workshop/static/views.js:63` | `workshop_questions` |
+| `M-phone-panel-timer` | interview, timer job | `phone.panel`=`timer` | interview step, view timer or all | `original:workshop/static/views.js:63` | `workshop_table_views` |
+| `M-phone-panel-now` | interview, now job | `phone.panel`=`now` | interview step, view now | `original:workshop/static/views.js:63` | `workshop_table_views` |
+| `M-phone-panel-role-finding` | role finding | `phone.panel`=`role-finding` | step role_finding, no intro round running | `original:workshop/static/views.js:63` | `role_enroll` |
+| `M-phone-panel-prologue` | prologue | `phone.panel`=`prologue` | step prologue or feedback | `original:workshop/static/views.js:63` | `workshop_prologue_one_screen` |
+| `M-phone-panel-prologue-timer` | prologue, timer job | `phone.panel`=`prologue-timer` | step prologue, view timer | `original:workshop/static/views.js:63` | `workshop_prologue_time` |
+| `M-phone-panel-mic` | sort/setting, mic job | `phone.panel`=`mic` | step sort or setting, view mic | `original:workshop/static/views.js:63`, `original:workshop/static/table.js:1978` | `workshop_sort` |
+| `M-phone-panel-setting-check` | sort/setting check | `phone.panel`=`setting-check` | step sort or setting, view not mic | `original:workshop/static/views.js:63` | `workshop_setting_check` |
+| `M-phone-panel-all` | fallback all | `phone.panel`=`all` | no other panel applies | `original:workshop/static/views.js:63` | `workshop_table_views` |
+| `M-phone-panel-pick` | view picker | `phone.panel`=`pick` | long press on the status opens the view picker | `original:workshop/static/table.js:3951-3955` | `workshop_table_views` |
+| `M-phone-turn-ready` | turn ready | `phone.step`=`interview`, `phone.turn_state`=`ready` | turn created, nobody speaking yet | `original:workshop/hub.py:1082` | `hub_turn_auto_start` |
+| `M-phone-turn-listening` | turn listening | `phone.step`=`interview`, `phone.turn_state`=`listening` | start tapped, hub listens for the expected voice | `original:workshop/hub.py:2297` | `workshop_mic_button` |
+| `M-phone-turn-detected` | speaker detected | `phone.step`=`interview`, `phone.turn_state`=`detected` | the expected label was recognised | `original:workshop/hub.py:2340`, `original:workshop/hub.py:2381` | `hub_seat_enrolled_label_detect` |
+| `M-phone-turn-answering` | answering | `phone.step`=`interview`, `phone.turn_state`=`answering` | interviewee answers after the pick | `original:workshop/hub.py:2360`, `original:workshop/hub.py:2389` | `hub_own_question_pick` |
+| `M-phone-turn-pass-on` | pass on | `phone.step`=`interview`, `phone.turn_state`=`pass_on` | turn done or passed by the desk, the next seat is due | `original:workshop/hub.py:2419`, `original:workshop/hub.py:4701` | `hub_pass_turn` |
+| `M-phone-turn-not-recognised` | voice not recognised | `phone.step`=`interview`, `phone.turn_state`=`not_recognised` | speech arrived with a label that matches no enrolled seat | `original:workshop/hub.py:5253`, `original:workshop/hub.py:5356` | `hub_seat_label_filter`, `speakers-09-unknown-voice` |
+| `M-phone-mic-button-start` | mic button start | `phone.mic_button`=`start` | own turn, not yet started | `original:workshop/static/table-state.js:190-200` | `workshop_mic_button` |
+| `M-phone-mic-button-done` | mic button done | `phone.mic_button`=`done` | own turn running | `original:workshop/static/table-state.js:190-200` | `workshop_mic_button` |
+| `M-phone-mic-button-speak` | mic button speak | `phone.mic_button`=`speak` | seat mode, speaking queue open | `original:workshop/static/table-state.js:190-200` | `table_speak_queue_sticky` |
+| `M-phone-mic-button-disabled` | mic button disabled | `phone.mic_button`=`disabled` | not this seat's turn | `original:workshop/static/table-state.js:190-200` | `workshop_mic_button` |
+| `M-phone-mic-status-recording` | recording | `phone.mic_status`=`recording` | own mic open and the hub records it | `original:workshop/static/table-state.js:237` | `workshop_mic_button` |
+| `M-phone-mic-status-paused` | mic paused | `phone.mic_status`=`paused` | turn paused, mic held | `original:workshop/static/table-state.js:237` | `workshop_mic_button` |
+| `M-phone-mic-status-off` | mic off status | `phone.mic_status`=`off` | no mic for this seat | `original:workshop/static/table-state.js:237` | `workshop_mic_button` |
+| `M-phone-mic-status-not-yet` | mic not yet | `phone.mic_status`=`not_yet` | turn not started | `original:workshop/static/table-state.js:237` | `workshop_mic_button` |
+| `M-phone-control-locked` | control locked | `phone.control`=`locked` | connecting, start lock, someone else's turn, recognition or queue wait | `original:workshop/static/table-state.js:278-325` | `table_your_turn_start_lock` |
+| `M-phone-control-unlocked` | control unlocked | `phone.control`=`unlocked` | own action possible (connected, no start lock, own turn or no turn gate) | `original:workshop/static/table-state.js:278-325` | `table_your_turn_start_lock` |
+| `M-phone-mic-granted` | socket mic granted | `phone.mic`=`granted` | hub view_state mic granted for this socket | `original:workshop/static/table-state.js:1123` | `hub_seat_person_view_state` |
+| `M-phone-mic-refused` | socket mic refused | `phone.mic`=`refused` | hub refuses the mic (demoted socket), audio stops | `original:workshop/static/table.js:2064`, `original:workshop/hub.py:3563` | `hub_seat_wins` |
+| `M-phone-login-mic-allowed` | login: mic allowed | `phone.login_mic`=`allowed` | own seat's mic permission reported allowed | `original:workshop/static/table.js:1885-1925`, `original:workshop/login_gate.py:34-38` | `table_login_mic`, `hub_login_gate` |
+| `M-phone-login-mic-blocked` | login: mic blocked | `phone.login_mic`=`blocked` | permission denied by the browser | `original:workshop/static/table.js:1885-1925`, `original:workshop/login_gate.py:34-38` | `table_login_mic`, `hub_login_gate` |
+| `M-phone-login-mic-busy` | login: mic busy | `phone.login_mic`=`busy` | device held elsewhere (treated as blocked by the gate) | `original:workshop/static/table.js:1885-1925`, `original:workshop/login_gate.py:34-38` | `table_login_mic`, `hub_login_gate` |
+| `M-phone-login-mic-pending` | login: mic pending | `phone.login_mic`=`pending` | seat greeted, permission not yet asked or answered | `original:workshop/static/table-state.js:612-632` | `table_login_mic` |
+| `M-phone-login-mic-hidden` | login: mic line hidden | `phone.login_mic`=`hidden`, `phone.panel`=`board` | older hub without seat login data, or the ring is empty | `original:workshop/static/table.js:1885-1925` | `table_login_mic` |
+| `M-phone-mic-resume-suspended` | resume bar, tap text | `phone.mic_resume`=`tap` | view mic, mic status recording, no audio flowing (track ended or context suspended) | `original:workshop/static/table.js:1076-1083` | `workshop_mic_resume` |
+| `M-phone-mic-resume-busy` | resume bar, busy text | `phone.mic_resume`=`busy` | resume failed: device busy or the open timed out | `original:workshop/static/table.js:1056`, `original:workshop/static/table.js:1090` | `workshop_mic_resume` |
+| `M-phone-mic-resume-blocked` | resume bar, blocked text | `phone.mic_resume`=`blocked` | resume failed: permission denied | `original:workshop/static/table.js:1057` | `workshop_mic_resume` |
+| `M-phone-seat-taken-busy` | seat taken: busy | `phone.seat_taken`=`busy` | another device holds the seat | `original:workshop/hub.py:1969`, `original:workshop/hub.py:1978` | `hub_seat_wins` |
+| `M-phone-seat-taken-reclaimed` | seat taken: reclaimed | `phone.seat_taken`=`reclaimed` | a newer tab of the seat demoted this one | `original:workshop/hub.py:1994` | `workshop_seat_reload` |
+| `M-phone-seat-taken-released` | seat taken: released | `phone.seat_taken`=`released` | the desk released the seat | `original:workshop/hub.py:4657` | `gp_desk_mic_gate` |
+| `M-phone-room-mode` | room transition overlay | `phone.room_mode`=`True` | room mode transition | `original:workshop/static/table.js:1473-1475` | `workshop_room_mode_phone` |
+| `M-phone-goodbye` | goodbye overlay | `phone.goodbye`=`True` | goodbye active | `original:workshop/static/table.js:825-827` | `workshop_feedback` |
+| `M-phone-feedback-live` | live feedback overlay | `phone.feedback_mode`=`live` | feedback step in live mode | `original:workshop/static/table-state.js:1290-1295` | `workshop_hub_feedback_mode` |
+| `M-phone-feedback-audio` | audio feedback | `phone.feedback_mode`=`audio` | feedback step in audio mode | `original:workshop/static/table-state.js:1290-1295` | `workshop_hub_feedback_mode` |
+| `M-phone-audio-off` | audio route off | `phone.audio`=`off` | audio stopped (mic refused, mic off, page hidden) | `original:workshop/static/table.js:1262` | `workshop_mic_off` |
+| `M-phone-mic-off` | mic switched off after poster | `phone.mic_off`=`True` | poster done, the mic-off hook fires once (paused unless feedback is live) | `original:workshop/static/table.js:1268-1278`, `original:workshop/mic_off.py:95-109` | `workshop_mic_off` |
+| `M-phone-scene-waiting` | prologue waiting | `phone.scene`=`waiting` | prologue requested, not released | `original:workshop/static/table.js:3321-3335` | `workshop_writing_scene` |
+| `M-phone-scene-late` | prologue late | `phone.scene`=`late` | prologue past its expected time | `original:workshop/static/table.js:3321-3335` | `workshop_writing_scene` |
+| `M-phone-scene-failed` | prologue failed | `phone.scene`=`failed` | prologue run failed | `original:workshop/static/table.js:3321-3335` | `workshop_writing_scene` |
+| `M-phone-scene-ready` | prologue ready | `phone.scene`=`ready` | prologue released for the table | `original:workshop/static/table.js:3321-3335` | `workshop_release` |
 
 | event | dir | says | evidence |
 |---|---|---|---|
@@ -127,20 +127,20 @@ table desk (/table/NN/desk); origin `workshop`; port: surfaces/inscribe_workshop
 
 | id | state | when | trigger | evidence | pinned by |
 |---|---|---|---|---|---|
-| `M-tdesk-layout-seats` | seat iframes | `tdesk.layout`=seats | default desk URL | `original:workshop/static/desk.js:30` | `workshop_desk` |
-| `M-tdesk-layout-views` | fixed views | `tdesk.layout`=views | desk URL with seats=0 | `original:workshop/static/desk.js:30` | `workshop_desk` |
-| `M-tdesk-size-phone` | phone-size tiles | `tdesk.size`=phone | narrow window | `original:workshop/static/desk.js:110` | `workshop_desk` |
-| `M-tdesk-size-big` | big tiles | `tdesk.size`=big | wide window | `original:workshop/static/desk.js:110` | `workshop_desk` |
-| `M-tdesk-phase-bar-hidden` | phase bar hidden | `tdesk.phase_bar`=hidden | no desk state received yet | `original:workshop/static/desk.js:168-190` | `workshop_desk_control` |
-| `M-tdesk-phase-bar` | phase bar, manual | `tdesk.phase_bar`=manual | desk state received, manual phases | `original:workshop/static/desk.js:168-190` | `workshop_manual_phases` |
-| `M-tdesk-phase-bar-auto` | phase bar, auto | `tdesk.phase_bar`=auto | desk state received, automatic phases | `original:workshop/static/desk.js:168-190` | `workshop_manual_phases` |
-| `M-tdesk-timer-over` | phase timer over | `tdesk.timer_over`=True | elapsed time past the phase limit | `original:workshop/static/desk.js:168-190` | `workshop_desk_control` |
-| `M-tdesk-pending` | next step due | `tdesk.pending`=True | desk state carries a pending step | `original:workshop/static/desk.js:168-190` | `workshop_desk_control` |
-| `M-tdesk-demo` | demo banner | `tdesk.demo`=True | jump or next_step answered with demo material | `original:workshop/static/desk.js:225` | `workshop_desk_control` |
-| `M-tdesk-solo` | solo mode | `tdesk.solo`=True | solo on: next-question button shown | `original:workshop/static/desk.js:236-239` | `workshop_desk` |
-| `M-tdesk-stt-live` | STT live | `tdesk.stt`=live | socket open, live STT | `original:workshop/static/desk.js:267-271` | `workshop_fallback` |
-| `M-tdesk-stt-fallback` | STT fallback | `tdesk.stt`=fallback | fallback toggled on | `original:workshop/static/desk.js:267-271` | `workshop_fallback` |
-| `M-tdesk-stt-disabled` | STT toggle disabled | `tdesk.stt`=disabled | socket not open | `original:workshop/static/desk.js:267-271` | `workshop_fallback` |
+| `M-tdesk-layout-seats` | seat iframes | `tdesk.layout`=`seats` | default desk URL | `original:workshop/static/desk.js:30` | `workshop_desk` |
+| `M-tdesk-layout-views` | fixed views | `tdesk.layout`=`views` | desk URL with seats=0 | `original:workshop/static/desk.js:30` | `workshop_desk` |
+| `M-tdesk-size-phone` | phone-size tiles | `tdesk.size`=`phone` | narrow window | `original:workshop/static/desk.js:110` | `workshop_desk` |
+| `M-tdesk-size-big` | big tiles | `tdesk.size`=`big` | wide window | `original:workshop/static/desk.js:110` | `workshop_desk` |
+| `M-tdesk-phase-bar-hidden` | phase bar hidden | `tdesk.phase_bar`=`hidden` | no desk state received yet | `original:workshop/static/desk.js:168-190` | `workshop_desk_control` |
+| `M-tdesk-phase-bar` | phase bar, manual | `tdesk.phase_bar`=`manual` | desk state received, manual phases | `original:workshop/static/desk.js:168-190` | `workshop_manual_phases` |
+| `M-tdesk-phase-bar-auto` | phase bar, auto | `tdesk.phase_bar`=`auto` | desk state received, automatic phases | `original:workshop/static/desk.js:168-190` | `workshop_manual_phases` |
+| `M-tdesk-timer-over` | phase timer over | `tdesk.timer_over`=`True` | elapsed time past the phase limit | `original:workshop/static/desk.js:168-190` | `workshop_desk_control` |
+| `M-tdesk-pending` | next step due | `tdesk.pending`=`True` | desk state carries a pending step | `original:workshop/static/desk.js:168-190` | `workshop_desk_control` |
+| `M-tdesk-demo` | demo banner | `tdesk.demo`=`True` | jump or next_step answered with demo material | `original:workshop/static/desk.js:225` | `workshop_desk_control` |
+| `M-tdesk-solo` | solo mode | `tdesk.solo`=`True` | solo on: next-question button shown | `original:workshop/static/desk.js:236-239` | `workshop_desk` |
+| `M-tdesk-stt-live` | STT live | `tdesk.stt`=`live` | socket open, live STT | `original:workshop/static/desk.js:267-271` | `workshop_fallback` |
+| `M-tdesk-stt-fallback` | STT fallback | `tdesk.stt`=`fallback` | fallback toggled on | `original:workshop/static/desk.js:267-271` | `workshop_fallback` |
+| `M-tdesk-stt-disabled` | STT toggle disabled | `tdesk.stt`=`disabled` | socket not open | `original:workshop/static/desk.js:267-271` | `workshop_fallback` |
 
 ## odesk
 
@@ -179,47 +179,47 @@ overview (operator) desk; origin `workshop`; port: surfaces/inscribe_workshop/st
 
 | id | state | when | trigger | evidence | pinned by |
 |---|---|---|---|---|---|
-| `M-odesk-tile-idle` | tile idle | `odesk.tile`=idle | table not started | `original:workshop/static/gp-desk.js:1622` | `gp_desk_room_wide_strips` |
-| `M-odesk-tile-ok` | tile ok | `odesk.tile`=ok | no alert | `original:workshop/static/gp-desk.js:863` | `gp_desk_room_wide_strips` |
-| `M-odesk-tile-amber` | tile amber | `odesk.tile`=amber | highest alert amber | `original:workshop/static/gp-desk.js:863` | `gp_desk_mic_gate` |
-| `M-odesk-tile-red` | tile red | `odesk.tile`=red | highest alert red | `original:workshop/static/gp-desk.js:863` | `gp_desk_mic_gate` |
-| `M-odesk-mic-gate-dash` | mic gate: no desk state | `odesk.mic_gate_line`=dash | no desk state yet | `original:workshop/static/gp-desk.js:1590` | `gp_desk_mic_gate` |
-| `M-odesk-mic-gate-ok` | mic gate ok | `odesk.mic_gate_line`=ok | every seated mic allowed | `original:workshop/static/gp-desk.js:1590`, `original:workshop/login_gate.py:67` | `gp_desk_mic_gate`, `hub_login_gate` |
-| `M-odesk-mic-gate-blocked` | mic gate blocked seats | `odesk.mic_gate_line`=blocked | a seat is blocked, busy or pending | `original:workshop/static/gp-desk.js:1590`, `original:workshop/login_gate.py:61` | `gp_desk_mic_gate`, `hub_login_gate` |
-| `M-odesk-mic-gate-override` | mic gate override | `odesk.mic_gate_line`=override | force start given; the override stays visible | `original:workshop/static/gp-desk.js:1590`, `original:workshop/login_gate.py:70` | `gp_desk_mic_gate` |
-| `M-odesk-force-start` | force start offered | `odesk.force_start`=True | gate not ok and no override | `original:workshop/static/gp-desk.js:1600` | `gp_desk_mic_gate` |
-| `M-odesk-ring-mic-missing` | seat ring shows a missing mic | `odesk.ring_mic_missing`=>=1 | a seated phone has no allowed mic | `original:workshop/static/gp-desk.js:1087-1103` | `gp_desk_mic_gate` |
-| `M-odesk-ring-all-mic-ok` | seat ring all mics ok | `odesk.ring_mic_ok`=>=1, `odesk.ring_mic_missing`===0 | every seated phone allowed its mic | `original:workshop/static/gp-desk.js:1087-1103` | `gp_desk_mic_gate` |
-| `M-odesk-room-chip-idle` | room chip idle | `odesk.room_chip`=idle | nobody holds the room mic | `original:workshop/static/gp-desk.js:712` | `gp_desk_room_wide_strips` |
-| `M-odesk-room-chip-held` | room chip held | `odesk.room_chip`=held | room mic held, not speaking | `original:workshop/static/gp-desk.js:712` | `gp_desk_room_wide_strips` |
-| `M-odesk-room-chip-live` | room chip live | `odesk.room_chip`=live | room mic speaking | `original:workshop/static/gp-desk.js:712` | `gp_desk_room_wide_strips` |
-| `M-odesk-status-no-seats` | status: no seats | `odesk.status_line`=no-seats | seats unknown | `original:workshop/static/gp-desk.js:1176` | `workshop_ops_state` |
-| `M-odesk-status-interview` | status: interview | `odesk.status_line`=interview | step null (interview) | `original:workshop/static/gp-desk.js:1176` | `workshop_ops_state` |
-| `M-odesk-status-sort` | status: sort | `odesk.status_line`=sort | step sort | `original:workshop/static/gp-desk.js:1176` | `workshop_ops_state` |
-| `M-odesk-status-prologue` | status: prologue | `odesk.status_line`=prologue | step prologue | `original:workshop/static/gp-desk.js:1176` | `workshop_ops_state` |
-| `M-odesk-status-feedback` | status: feedback | `odesk.status_line`=feedback | step feedback | `original:workshop/static/gp-desk.js:1176` | `workshop_ops_state` |
-| `M-odesk-status-vorstellen` | status: intro round | `odesk.status_line`=vorstellen | intro round running | `original:workshop/static/gp-desk.js:1176` | `workshop_ops_state` |
-| `M-odesk-prologue-writing` | prologue writing | `odesk.prologue_stage`=writing | prologue requested | `original:workshop/static/gp-desk.js:1163` | `gp_desk_retry_poster` |
-| `M-odesk-prologue-done` | prologue done | `odesk.prologue_stage`=done | prologue released | `original:workshop/static/gp-desk.js:1163` | `gp_desk_retry_poster` |
-| `M-odesk-prologue-poster` | poster stage | `odesk.prologue_stage`=poster | poster running or done | `original:workshop/static/gp-desk.js:1163` | `gp_desk_retry_poster` |
-| `M-odesk-not-live` | table offline, controls disabled | `odesk.live`=False | table not connected | `original:workshop/static/gp-desk.js:2301-2315` | `workshop_desk_control` |
-| `M-odesk-vorstellen-skip` | intro skip offered | `odesk.vorstellen_skip`=True | an intro speaker is current | `original:workshop/static/gp-desk.js:1058` | `hub_seat_after_skip_roles` |
-| `M-odesk-retry-poster` | retry poster offered | `odesk.retry_poster`=True | poster failed or refused | `original:workshop/static/gp-desk.js:1609` | `gp_desk_retry_poster` |
-| `M-odesk-next-due` | next due | `odesk.next_due`=True | something pending | `original:workshop/static/gp-desk.js:2301-2315` | `workshop_desk_control` |
-| `M-odesk-pass-due` | pass turn due | `odesk.pass_due`=True | turn stuck; pass sends pass_turn | `original:workshop/static/gp-desk.js:2277` | `hub_pass_turn` |
-| `M-odesk-offline` | offline bar | `odesk.offline`=True | desk socket lost | `original:workshop/static/gp-desk.js:1968` | `workshop_desk_control` |
-| `M-odesk-go-due` | Go due | `odesk.go_due`=True | next cue due (room transition on) | `original:workshop/static/gp-desk.js:2011`, `original:workshop/static/gp-desk.js:2735` | `workshop_cue_pointer_hub` |
-| `M-odesk-q0-ready` | arrival cue ready | `odesk.q0_ready`=True | arrival timer ready to start | `original:workshop/static/gp-desk.js:546` | `workshop_start_from_desk` |
-| `M-odesk-qr-gate-open` | seat QR gate open | `odesk.qr_gate_open`=True | desk opened the seat QR gate | `original:workshop/static/gp-desk.js:2549` | `workshop_seat_qr_gate_hub` |
-| `M-odesk-alert-mic-missing-amber` | mic missing (amber) | `odesk.alert_mic_missing`=amber | a seat blocked for at least 20 s | `original:workshop/static/gp-desk.js:732-733` | `gp_desk_mic_gate` |
-| `M-odesk-alert-mic-speaking-red` | mic missing for the speaker (red) | `odesk.alert_mic_missing`=red | the speaking seat is blocked | `original:workshop/static/gp-desk.js:832-841` | `gp_desk_mic_gate` |
-| `M-odesk-alert-turn-stuck` | turn stuck (red) | `odesk.alert_turn_stuck`=True | ops reports a stuck turn | `original:workshop/static/gp-desk.js:741-860` | `hub_ops_metrics` |
-| `M-odesk-alert-turn-no-ack` | turn not acknowledged (amber) | `odesk.alert_turn_no_ack`=True | turn sent, no ack | `original:workshop/static/gp-desk.js:741-860` | `hub_ops_metrics` |
-| `M-odesk-alert-seat-conflict` | seat conflict alert | `odesk.alert_seat_conflict`=>=1 | a seat claim was refused (seat taken) | `original:workshop/static/gp-desk.js:741-860` | `hub_seat_wins` |
-| `M-odesk-alert-seats-missing-amber` | seats missing in the interview | `odesk.alert_seats_missing`=amber | interview running with seats not connected | `original:workshop/static/gp-desk.js:741-860` | `hub_interview_connected_ring` |
-| `M-odesk-alert-not-recognised` | not recognised alert | `odesk.alert_not_recognised`=True | turn state not_recognised | `original:workshop/static/gp-desk.js:741-860` | `hub_seat_label_filter` |
-| `M-odesk-alert-prologue-late` | prologue late alert | `odesk.alert_prologue_late`=True | prologue late | `original:workshop/static/gp-desk.js:741-860` | `workshop_prologue_time` |
-| `M-odesk-alert-reconnects` | reconnects alert | `odesk.alert_reconnects`=True | phones reconnecting repeatedly | `original:workshop/static/gp-desk.js:741-860` | `hub_ops_metrics` |
+| `M-odesk-tile-idle` | tile idle | `odesk.tile`=`idle` | table not started | `original:workshop/static/gp-desk.js:1622` | `gp_desk_room_wide_strips` |
+| `M-odesk-tile-ok` | tile ok | `odesk.tile`=`ok` | no alert | `original:workshop/static/gp-desk.js:863` | `gp_desk_room_wide_strips` |
+| `M-odesk-tile-amber` | tile amber | `odesk.tile`=`amber` | highest alert amber | `original:workshop/static/gp-desk.js:863` | `gp_desk_mic_gate` |
+| `M-odesk-tile-red` | tile red | `odesk.tile`=`red` | highest alert red | `original:workshop/static/gp-desk.js:863` | `gp_desk_mic_gate` |
+| `M-odesk-mic-gate-dash` | mic gate: no desk state | `odesk.mic_gate_line`=`dash` | no desk state yet | `original:workshop/static/gp-desk.js:1590` | `gp_desk_mic_gate` |
+| `M-odesk-mic-gate-ok` | mic gate ok | `odesk.mic_gate_line`=`ok` | every seated mic allowed | `original:workshop/static/gp-desk.js:1590`, `original:workshop/login_gate.py:67` | `gp_desk_mic_gate`, `hub_login_gate` |
+| `M-odesk-mic-gate-blocked` | mic gate blocked seats | `odesk.mic_gate_line`=`blocked` | a seat is blocked, busy or pending | `original:workshop/static/gp-desk.js:1590`, `original:workshop/login_gate.py:61` | `gp_desk_mic_gate`, `hub_login_gate` |
+| `M-odesk-mic-gate-override` | mic gate override | `odesk.mic_gate_line`=`override` | force start given; the override stays visible | `original:workshop/static/gp-desk.js:1590`, `original:workshop/login_gate.py:70` | `gp_desk_mic_gate` |
+| `M-odesk-force-start` | force start offered | `odesk.force_start`=`True` | gate not ok and no override | `original:workshop/static/gp-desk.js:1600` | `gp_desk_mic_gate` |
+| `M-odesk-ring-mic-missing` | seat ring shows a missing mic | `odesk.ring_mic_missing`=`>=1` | a seated phone has no allowed mic | `original:workshop/static/gp-desk.js:1087-1103` | `gp_desk_mic_gate` |
+| `M-odesk-ring-all-mic-ok` | seat ring all mics ok | `odesk.ring_mic_ok`=`>=1`, `odesk.ring_mic_missing`=`==0` | every seated phone allowed its mic | `original:workshop/static/gp-desk.js:1087-1103` | `gp_desk_mic_gate` |
+| `M-odesk-room-chip-idle` | room chip idle | `odesk.room_chip`=`idle` | nobody holds the room mic | `original:workshop/static/gp-desk.js:712` | `gp_desk_room_wide_strips` |
+| `M-odesk-room-chip-held` | room chip held | `odesk.room_chip`=`held` | room mic held, not speaking | `original:workshop/static/gp-desk.js:712` | `gp_desk_room_wide_strips` |
+| `M-odesk-room-chip-live` | room chip live | `odesk.room_chip`=`live` | room mic speaking | `original:workshop/static/gp-desk.js:712` | `gp_desk_room_wide_strips` |
+| `M-odesk-status-no-seats` | status: no seats | `odesk.status_line`=`no-seats` | seats unknown | `original:workshop/static/gp-desk.js:1176` | `workshop_ops_state` |
+| `M-odesk-status-interview` | status: interview | `odesk.status_line`=`interview` | step null (interview) | `original:workshop/static/gp-desk.js:1176` | `workshop_ops_state` |
+| `M-odesk-status-sort` | status: sort | `odesk.status_line`=`sort` | step sort | `original:workshop/static/gp-desk.js:1176` | `workshop_ops_state` |
+| `M-odesk-status-prologue` | status: prologue | `odesk.status_line`=`prologue` | step prologue | `original:workshop/static/gp-desk.js:1176` | `workshop_ops_state` |
+| `M-odesk-status-feedback` | status: feedback | `odesk.status_line`=`feedback` | step feedback | `original:workshop/static/gp-desk.js:1176` | `workshop_ops_state` |
+| `M-odesk-status-vorstellen` | status: intro round | `odesk.status_line`=`vorstellen` | intro round running | `original:workshop/static/gp-desk.js:1176` | `workshop_ops_state` |
+| `M-odesk-prologue-writing` | prologue writing | `odesk.prologue_stage`=`writing` | prologue requested | `original:workshop/static/gp-desk.js:1163` | `gp_desk_retry_poster` |
+| `M-odesk-prologue-done` | prologue done | `odesk.prologue_stage`=`done` | prologue released | `original:workshop/static/gp-desk.js:1163` | `gp_desk_retry_poster` |
+| `M-odesk-prologue-poster` | poster stage | `odesk.prologue_stage`=`poster` | poster running or done | `original:workshop/static/gp-desk.js:1163` | `gp_desk_retry_poster` |
+| `M-odesk-not-live` | table offline, controls disabled | `odesk.live`=`False` | table not connected | `original:workshop/static/gp-desk.js:2301-2315` | `workshop_desk_control` |
+| `M-odesk-vorstellen-skip` | intro skip offered | `odesk.vorstellen_skip`=`True` | an intro speaker is current | `original:workshop/static/gp-desk.js:1058` | `hub_seat_after_skip_roles` |
+| `M-odesk-retry-poster` | retry poster offered | `odesk.retry_poster`=`True` | poster failed or refused | `original:workshop/static/gp-desk.js:1609` | `gp_desk_retry_poster` |
+| `M-odesk-next-due` | next due | `odesk.next_due`=`True` | something pending | `original:workshop/static/gp-desk.js:2301-2315` | `workshop_desk_control` |
+| `M-odesk-pass-due` | pass turn due | `odesk.pass_due`=`True` | turn stuck; pass sends pass_turn | `original:workshop/static/gp-desk.js:2277` | `hub_pass_turn` |
+| `M-odesk-offline` | offline bar | `odesk.offline`=`True` | desk socket lost | `original:workshop/static/gp-desk.js:1968` | `workshop_desk_control` |
+| `M-odesk-go-due` | Go due | `odesk.go_due`=`True` | next cue due (room transition on) | `original:workshop/static/gp-desk.js:2011`, `original:workshop/static/gp-desk.js:2735` | `workshop_cue_pointer_hub` |
+| `M-odesk-q0-ready` | arrival cue ready | `odesk.q0_ready`=`True` | arrival timer ready to start | `original:workshop/static/gp-desk.js:546` | `workshop_start_from_desk` |
+| `M-odesk-qr-gate-open` | seat QR gate open | `odesk.qr_gate_open`=`True` | desk opened the seat QR gate | `original:workshop/static/gp-desk.js:2549` | `workshop_seat_qr_gate_hub` |
+| `M-odesk-alert-mic-missing-amber` | mic missing (amber) | `odesk.alert_mic_missing`=`amber` | a seat blocked for at least 20 s | `original:workshop/static/gp-desk.js:732-733` | `gp_desk_mic_gate` |
+| `M-odesk-alert-mic-speaking-red` | mic missing for the speaker (red) | `odesk.alert_mic_missing`=`red` | the speaking seat is blocked | `original:workshop/static/gp-desk.js:832-841` | `gp_desk_mic_gate` |
+| `M-odesk-alert-turn-stuck` | turn stuck (red) | `odesk.alert_turn_stuck`=`True` | ops reports a stuck turn | `original:workshop/static/gp-desk.js:741-860` | `hub_ops_metrics` |
+| `M-odesk-alert-turn-no-ack` | turn not acknowledged (amber) | `odesk.alert_turn_no_ack`=`True` | turn sent, no ack | `original:workshop/static/gp-desk.js:741-860` | `hub_ops_metrics` |
+| `M-odesk-alert-seat-conflict` | seat conflict alert | `odesk.alert_seat_conflict`=`>=1` | a seat claim was refused (seat taken) | `original:workshop/static/gp-desk.js:741-860` | `hub_seat_wins` |
+| `M-odesk-alert-seats-missing-amber` | seats missing in the interview | `odesk.alert_seats_missing`=`amber` | interview running with seats not connected | `original:workshop/static/gp-desk.js:741-860` | `hub_interview_connected_ring` |
+| `M-odesk-alert-not-recognised` | not recognised alert | `odesk.alert_not_recognised`=`True` | turn state not_recognised | `original:workshop/static/gp-desk.js:741-860` | `hub_seat_label_filter` |
+| `M-odesk-alert-prologue-late` | prologue late alert | `odesk.alert_prologue_late`=`True` | prologue late | `original:workshop/static/gp-desk.js:741-860` | `workshop_prologue_time` |
+| `M-odesk-alert-reconnects` | reconnects alert | `odesk.alert_reconnects`=`True` | phones reconnecting repeatedly | `original:workshop/static/gp-desk.js:741-860` | `hub_ops_metrics` |
 
 | event | dir | says | evidence |
 |---|---|---|---|
@@ -251,30 +251,30 @@ wall; origin `workshop`; port: surfaces/external_display (/wall)
 
 | id | state | when | trigger | evidence | pinned by |
 |---|---|---|---|---|---|
-| `M-wall-room-mode-work` | work mode | `wall.room_mode`=work | room mode work | `original:workshop/static/wall.js:4527` | `workshop_room_mode_wall` |
-| `M-wall-room-mode-transition` | transition overlay | `wall.room_mode`=transition | room mode transition | `original:workshop/static/wall.js:4527` | `workshop_room_mode_wall` |
-| `M-wall-transition-welcome` | transition: welcome | `wall.room_mode`=transition, `wall.room_phase`=welcome | transition into the welcome phase | `original:workshop/hub.py:591` | `workshop_room_mode` |
-| `M-wall-transition-time-travel` | transition: time travel (grid latched hidden) | `wall.room_mode`=transition, `wall.room_phase`=time_travel | transition into time travel | `original:workshop/hub.py:591`, `original:workshop/static/wall.js:4527` | `workshop_wall_grid_transition_live` |
-| `M-wall-transition-envision` | transition: envision | `wall.room_mode`=transition, `wall.room_phase`=envision | transition into envision | `original:workshop/hub.py:591` | `workshop_room_mode` |
-| `M-wall-transition-feedback` | transition: feedback | `wall.room_mode`=transition, `wall.room_phase`=feedback | transition into feedback | `original:workshop/hub.py:591` | `wall_q8_transition` |
-| `M-wall-hint-arrive` | hint arrive | `wall.hint`=arrive | cue 0, before login | `original:workshop/static/wall-hint-timer.js:88-94` | `wall_hint_timer` |
-| `M-wall-hint-login` | hint login | `wall.hint`=login | cue 0b login | `original:workshop/static/wall-hint-timer.js:88-94` | `workshop_wall_q0b_prego` |
-| `M-wall-hint-introduce` | hint introduce | `wall.hint`=introduce | intro round at the highest-ranked table | `original:workshop/wall.py:965-1027` | `wall_hint_timer` |
-| `M-wall-hint-role-finding` | hint role finding | `wall.hint`=roleFinding | role finding | `original:workshop/wall.py:965-1027` | `wall_hint_timer` |
-| `M-wall-hint-interview` | hint interview | `wall.hint`=interview | interview step | `original:workshop/wall.py:965-1027` | `wall_hint_timer` |
-| `M-wall-hint-sort` | hint sort | `wall.hint`=sort | sort step | `original:workshop/wall.py:965-1027` | `wall_hint_timer` |
-| `M-wall-hint-prologue` | hint prologue | `wall.hint`=prologue | prologue step, or feedback without an active round | `original:workshop/wall.py:965-1027`, `original:workshop/static/wall-hint-timer.js:116` | `workshop_wall_prologue_hint` |
-| `M-wall-hint-feedback` | hint feedback | `wall.hint`=feedback | feedback round active | `original:workshop/static/wall-hint-timer.js:116` | `workshop_wall_feedback_hint` |
-| `M-wall-hint-none-speaking` | hint cleared while speaking | `wall.hint`=none, `wall.speaking`=>=1 | someone speaks | `original:workshop/static/wall.js:574` | `workshop_wall_speaking_browser` |
-| `M-wall-empty` | empty wall | `wall.empty`=True | no term seen yet | `original:workshop/static/wall.js:3213-3218` | `workshop_wall_page` |
-| `M-wall-terms` | terms on the wall | `wall.empty`=False, `wall.terms`=>=1 | first term arrived | `original:workshop/static/wall.js:3213-3218` | `workshop_terms` |
-| `M-wall-empty-groups` | some groups drawn empty | `wall.empty_groups`=>=1 | a group has no persons, terms, quote or poster (or feedback is active) | `original:workshop/static/wall.js:2569-2598` | `workshop_wall_empty_groups` |
-| `M-wall-no-empty-groups` | every group filled | `wall.empty_groups`===0, `wall.groups`=>=1 | every group has content (class removed again) | `original:workshop/static/wall.js:2569-2598` | `workshop_wall_empty_groups` |
-| `M-wall-posters` | posters on the wall | `wall.posters`=>=1 | a poster is done | `original:workshop/static/wall.js:2816` | `workshop_wall_poster_visible_timing` |
-| `M-wall-feedback` | feedback wall | `wall.feedback`=True | feedback wall active | `original:workshop/static/wall.js:1316` | `workshop_wall_feedback_step` |
-| `M-wall-goodbye` | goodbye | `wall.goodbye`=True | goodbye active | `original:workshop/wall.py:2090` | `workshop_wall_feedback_look` |
-| `M-wall-steps-band` | steps band | `wall.steps_band`=True | steps band shown | `original:workshop/static/wall.js:478` | `workshop_wall_steps` |
-| `M-wall-legend` | legend shown | `wall.legend`=True | legend started | `original:workshop/static/wall.js:3250` | `wall_legend` |
+| `M-wall-room-mode-work` | work mode | `wall.room_mode`=`work` | room mode work | `original:workshop/static/wall.js:4527` | `workshop_room_mode_wall` |
+| `M-wall-room-mode-transition` | transition overlay | `wall.room_mode`=`transition` | room mode transition | `original:workshop/static/wall.js:4527` | `workshop_room_mode_wall` |
+| `M-wall-transition-welcome` | transition: welcome | `wall.room_mode`=`transition`, `wall.room_phase`=`welcome` | transition into the welcome phase | `original:workshop/hub.py:591` | `workshop_room_mode` |
+| `M-wall-transition-time-travel` | transition: time travel (grid latched hidden) | `wall.room_mode`=`transition`, `wall.room_phase`=`time_travel` | transition into time travel | `original:workshop/hub.py:591`, `original:workshop/static/wall.js:4527` | `workshop_wall_grid_transition_live` |
+| `M-wall-transition-envision` | transition: envision | `wall.room_mode`=`transition`, `wall.room_phase`=`envision` | transition into envision | `original:workshop/hub.py:591` | `workshop_room_mode` |
+| `M-wall-transition-feedback` | transition: feedback | `wall.room_mode`=`transition`, `wall.room_phase`=`feedback` | transition into feedback | `original:workshop/hub.py:591` | `wall_q8_transition` |
+| `M-wall-hint-arrive` | hint arrive | `wall.hint`=`arrive` | cue 0, before login | `original:workshop/static/wall-hint-timer.js:88-94` | `wall_hint_timer` |
+| `M-wall-hint-login` | hint login | `wall.hint`=`login` | cue 0b login | `original:workshop/static/wall-hint-timer.js:88-94` | `workshop_wall_q0b_prego` |
+| `M-wall-hint-introduce` | hint introduce | `wall.hint`=`introduce` | intro round at the highest-ranked table | `original:workshop/wall.py:965-1027` | `wall_hint_timer` |
+| `M-wall-hint-role-finding` | hint role finding | `wall.hint`=`roleFinding` | role finding | `original:workshop/wall.py:965-1027` | `wall_hint_timer` |
+| `M-wall-hint-interview` | hint interview | `wall.hint`=`interview` | interview step | `original:workshop/wall.py:965-1027` | `wall_hint_timer` |
+| `M-wall-hint-sort` | hint sort | `wall.hint`=`sort` | sort step | `original:workshop/wall.py:965-1027` | `wall_hint_timer` |
+| `M-wall-hint-prologue` | hint prologue | `wall.hint`=`prologue` | prologue step, or feedback without an active round | `original:workshop/wall.py:965-1027`, `original:workshop/static/wall-hint-timer.js:116` | `workshop_wall_prologue_hint` |
+| `M-wall-hint-feedback` | hint feedback | `wall.hint`=`feedback` | feedback round active | `original:workshop/static/wall-hint-timer.js:116` | `workshop_wall_feedback_hint` |
+| `M-wall-hint-none-speaking` | hint cleared while speaking | `wall.hint`=`none`, `wall.speaking`=`>=1` | someone speaks | `original:workshop/static/wall.js:574` | `workshop_wall_speaking_browser` |
+| `M-wall-empty` | empty wall | `wall.empty`=`True` | no term seen yet | `original:workshop/static/wall.js:3213-3218` | `workshop_wall_page` |
+| `M-wall-terms` | terms on the wall | `wall.empty`=`False`, `wall.terms`=`>=1` | first term arrived | `original:workshop/static/wall.js:3213-3218` | `workshop_terms` |
+| `M-wall-empty-groups` | some groups drawn empty | `wall.empty_groups`=`>=1` | a group has no persons, terms, quote or poster (or feedback is active) | `original:workshop/static/wall.js:2569-2598` | `workshop_wall_empty_groups` |
+| `M-wall-no-empty-groups` | every group filled | `wall.empty_groups`=`==0`, `wall.groups`=`>=1` | every group has content (class removed again) | `original:workshop/static/wall.js:2569-2598` | `workshop_wall_empty_groups` |
+| `M-wall-posters` | posters on the wall | `wall.posters`=`>=1` | a poster is done | `original:workshop/static/wall.js:2816` | `workshop_wall_poster_visible_timing` |
+| `M-wall-feedback` | feedback wall | `wall.feedback`=`True` | feedback wall active | `original:workshop/static/wall.js:1316` | `workshop_wall_feedback_step` |
+| `M-wall-goodbye` | goodbye | `wall.goodbye`=`True` | goodbye active | `original:workshop/wall.py:2090` | `workshop_wall_feedback_look` |
+| `M-wall-steps-band` | steps band | `wall.steps_band`=`True` | steps band shown | `original:workshop/static/wall.js:478` | `workshop_wall_steps` |
+| `M-wall-legend` | legend shown | `wall.legend`=`True` | legend started | `original:workshop/static/wall.js:3250` | `wall_legend` |
 
 | event | dir | says | evidence |
 |---|---|---|---|
@@ -299,17 +299,17 @@ floor; origin `workshop`; port: surfaces/external_display (/floor)
 
 | id | state | when | trigger | evidence | pinned by |
 |---|---|---|---|---|---|
-| `M-floor-seat-qr` | seat QR codes | `floor.seat_qr`=>=1 | seat not logged in; strict from cue 2 (only seats that logged in before) | `original:workshop/static/floor-markers.js:201` | `workshop_floor_qrcode` |
-| `M-floor-no-seat-qr` | no seat QR codes | `floor.seat_qr`===0 | every seat logged in, or QR not allowed | `original:workshop/static/floor-markers.js:201` | `workshop_floor_qrcode` |
-| `M-floor-seat-marker` | seat markers | `floor.seat_marker`=>=1 | seat logged in (with grace after a disconnect) | `original:workshop/static/floor-markers.js:161` | `workshop_floor_markers` |
-| `M-floor-mic-badge` | mic badges | `floor.mic_badges`=>=1 | a seat's mic connected | `original:workshop/static/floor-markers.js:113` | `workshop_floor_markers_render` |
-| `M-floor-table-complete` | complete table pulse | `floor.table_complete`=>=1 | every seat of a table logged in | `original:workshop/static/floor-markers.js:211` | `workshop_floor_markers_render` |
-| `M-floor-qr-gate-open` | QR gate open | `floor.qr_gate`=True | desk or hub opened the seat QR gate | `original:workshop/static/floor.js:831` | `workshop_seat_qr_gate_hub` |
-| `M-floor-qr-gate-closed` | QR gate closed | `floor.qr_gate`=False | gate closed | `original:workshop/static/floor.js:831` | `workshop_seat_qr_gate_hub` |
-| `M-floor-grid-faded` | grid faded | `floor.grid_faded`=True | room transition | `original:workshop/static/floor.js:993` | `workshop_room_mode_floor` |
-| `M-floor-blackout` | blackout | `floor.blackout`=True | blackout switched on | `original:workshop/static/floor.js:791` | `workshop_floor_page` |
-| `M-floor-testgrid` | test grid | `floor.testgrid`=True | test grid switched on | `original:workshop/static/floor.js:803` | `workshop_floor_calibrate` |
-| `M-floor-feedback-circle` | feedback circle | `floor.feedback_circle`=True | feedback circle mode on | `original:workshop/static/floor.js:1080` | `workshop_floor_feedback_circle` |
+| `M-floor-seat-qr` | seat QR codes | `floor.seat_qr`=`>=1` | seat not logged in; strict from cue 2 (only seats that logged in before) | `original:workshop/static/floor-markers.js:201` | `workshop_floor_qrcode` |
+| `M-floor-no-seat-qr` | no seat QR codes | `floor.seat_qr`=`==0` | every seat logged in, or QR not allowed | `original:workshop/static/floor-markers.js:201` | `workshop_floor_qrcode` |
+| `M-floor-seat-marker` | seat markers | `floor.seat_marker`=`>=1` | seat logged in (with grace after a disconnect) | `original:workshop/static/floor-markers.js:161` | `workshop_floor_markers` |
+| `M-floor-mic-badge` | mic badges | `floor.mic_badges`=`>=1` | a seat's mic connected | `original:workshop/static/floor-markers.js:113` | `workshop_floor_markers_render` |
+| `M-floor-table-complete` | complete table pulse | `floor.table_complete`=`>=1` | every seat of a table logged in | `original:workshop/static/floor-markers.js:211` | `workshop_floor_markers_render` |
+| `M-floor-qr-gate-open` | QR gate open | `floor.qr_gate`=`True` | desk or hub opened the seat QR gate | `original:workshop/static/floor.js:831` | `workshop_seat_qr_gate_hub` |
+| `M-floor-qr-gate-closed` | QR gate closed | `floor.qr_gate`=`False` | gate closed | `original:workshop/static/floor.js:831` | `workshop_seat_qr_gate_hub` |
+| `M-floor-grid-faded` | grid faded | `floor.grid_faded`=`True` | room transition | `original:workshop/static/floor.js:993` | `workshop_room_mode_floor` |
+| `M-floor-blackout` | blackout | `floor.blackout`=`True` | blackout switched on | `original:workshop/static/floor.js:791` | `workshop_floor_page` |
+| `M-floor-testgrid` | test grid | `floor.testgrid`=`True` | test grid switched on | `original:workshop/static/floor.js:803` | `workshop_floor_calibrate` |
+| `M-floor-feedback-circle` | feedback circle | `floor.feedback_circle`=`True` | feedback circle mode on | `original:workshop/static/floor.js:1080` | `workshop_floor_feedback_circle` |
 
 | event | dir | says | evidence |
 |---|---|---|---|
@@ -327,8 +327,8 @@ room composite (/room); origin `workshop`; port: surfaces/external_display (/roo
 
 | id | state | when | trigger | evidence | pinned by |
 |---|---|---|---|---|---|
-| `M-room-projection` | projection | `room.mode`=projection | URL mode projection | `original:workshop/static/room.js:20` | `workshop_room_page` |
-| `M-room-fit` | fit to window | `room.mode`=fit | no mode parameter | `original:workshop/static/room.js:67-78` | `workshop_room_page` |
+| `M-room-projection` | projection | `room.mode`=`projection` | URL mode projection | `original:workshop/static/room.js:20` | `workshop_room_page` |
+| `M-room-fit` | fit to window | `room.mode`=`fit` | no mode parameter | `original:workshop/static/room.js:67-78` | `workshop_room_page` |
 
 ## results
 
@@ -339,22 +339,22 @@ public results pages; origin `workshop`; port: surfaces/guest_view
 | `results.page` | enum | `landing`, `index`, `table`, `graph`, `list`, `gone`, `not-found` | which results page answered | `original:workshop/conference_app.py:813`, `original:workshop/conference_app.py:714`, `original:workshop/conference_app.py:788` |
 | `results.http` | enum | `200`, `302`, `404`, `410` | HTTP status of the page | `original:workshop/conference_app.py:192-225`, `original:workshop/conference_app.py:714` |
 | `results.entries` | count |  | released table entries in the gallery | `original:workshop/conference_app.py:474`, `original:workshop/conference_app.py:494` |
-| `results.poster` | bool |  | poster block present | `original:workshop/conference_app.py:159` |
+| `results.poster` | bool |  | poster plugin present | `original:workshop/conference_app.py:159` |
 | `results.graph_empty` | bool |  | empty-graph state | `original:workshop/conference_app.py:546` |
 
 | id | state | when | trigger | evidence | pinned by |
 |---|---|---|---|---|---|
-| `M-results-landing` | landing page | `results.page`=landing | cue before results_from_cue, or retention expired, or no entries | `original:workshop/conference_app.py:813` | `workshop_results` |
-| `M-results-redirect` | root redirects to results | `results.http`=302 | cue at or past results_from_cue, retention valid, entries exist | `original:workshop/conference_app.py:813` | `workshop_results` |
-| `M-results-index-empty` | gallery empty | `results.page`=index, `results.entries`===0 | no released entry | `original:workshop/conference_app.py:474` | `workshop_results` |
-| `M-results-index` | gallery with entries | `results.page`=index, `results.entries`=>=1 | at least one released table | `original:workshop/conference_app.py:494` | `workshop_release` |
-| `M-results-table` | table page | `results.page`=table, `results.http`=200 | table released | `original:workshop/conference_app.py:192-225` | `workshop_release` |
-| `M-results-table-404` | table page not found | `results.page`=not-found, `results.http`=404 | table not released, withdrawn, invalid or wrong | `original:workshop/conference_app.py:192-225` | `workshop_release` |
-| `M-results-poster-absent` | table page without poster | `results.page`=table, `results.poster`=False | poster not ok, version mismatch, file missing or placeholder title | `original:workshop/conference_app.py:159` | `workshop_poster` |
-| `M-results-graph` | graph page | `results.page`=graph, `results.graph_empty`=False | graph with terms | `original:workshop/conference_app.py:546` | `workshop_results` |
-| `M-results-graph-empty` | empty graph | `results.page`=graph, `results.graph_empty`=True | graph without terms | `original:workshop/conference_app.py:546` | `workshop_results` |
-| `M-results-gone` | gone (410) | `results.page`=gone, `results.http`=410 | retention expired | `original:workshop/conference_app.py:714`, `original:workshop/conference_app.py:788` | `workshop_results` |
-| `M-results-list-empty` | app list empty | `results.page`=list, `results.entries`===0 | token list view without entries | `original:workshop/conference_app.py:344`, `original:workshop/conference_app.py:361` | `workshop_app` |
+| `M-results-landing` | landing page | `results.page`=`landing` | cue before results_from_cue, or retention expired, or no entries | `original:workshop/conference_app.py:813` | `workshop_results` |
+| `M-results-redirect` | root redirects to results | `results.http`=`302` | cue at or past results_from_cue, retention valid, entries exist | `original:workshop/conference_app.py:813` | `workshop_results` |
+| `M-results-index-empty` | gallery empty | `results.page`=`index`, `results.entries`=`==0` | no released entry | `original:workshop/conference_app.py:474` | `workshop_results` |
+| `M-results-index` | gallery with entries | `results.page`=`index`, `results.entries`=`>=1` | at least one released table | `original:workshop/conference_app.py:494` | `workshop_release` |
+| `M-results-table` | table page | `results.page`=`table`, `results.http`=`200` | table released | `original:workshop/conference_app.py:192-225` | `workshop_release` |
+| `M-results-table-404` | table page not found | `results.page`=`not-found`, `results.http`=`404` | table not released, withdrawn, invalid or wrong | `original:workshop/conference_app.py:192-225` | `workshop_release` |
+| `M-results-poster-absent` | table page without poster | `results.page`=`table`, `results.poster`=`False` | poster not ok, version mismatch, file missing or placeholder title | `original:workshop/conference_app.py:159` | `workshop_poster` |
+| `M-results-graph` | graph page | `results.page`=`graph`, `results.graph_empty`=`False` | graph with terms | `original:workshop/conference_app.py:546` | `workshop_results` |
+| `M-results-graph-empty` | empty graph | `results.page`=`graph`, `results.graph_empty`=`True` | graph without terms | `original:workshop/conference_app.py:546` | `workshop_results` |
+| `M-results-gone` | gone (410) | `results.page`=`gone`, `results.http`=`410` | retention expired | `original:workshop/conference_app.py:714`, `original:workshop/conference_app.py:788` | `workshop_results` |
+| `M-results-list-empty` | app list empty | `results.page`=`list`, `results.entries`=`==0` | token list view without entries | `original:workshop/conference_app.py:344`, `original:workshop/conference_app.py:361` | `workshop_app` |
 
 ## feedback
 
@@ -367,14 +367,14 @@ feedback recorder phone page; origin `workshop`; port: surfaces/feedback_recorde
 
 | id | state | when | trigger | evidence | pinned by |
 |---|---|---|---|---|---|
-| `M-feedback-idle` | idle | `feedback.state`=idle | page loaded, speak button visible | `original:workshop/static/feedback.html:120-122` | `workshop_feedback_rec` |
-| `M-feedback-recording` | recording | `feedback.state`=recording | speak tapped, mic granted | `original:workshop/static/feedback.html:120-122` | `workshop_feedback_rec` |
-| `M-feedback-uploading` | uploading | `feedback.state`=uploading | stop tapped, upload running | `original:workshop/static/feedback.html:83` | `workshop_feedback_rec` |
-| `M-feedback-saved` | saved | `feedback.state`=saved | upload accepted | `original:workshop/static/feedback.html:92` | `workshop_feedback_rec` |
-| `M-feedback-failed` | upload failed, retry | `feedback.state`=failed | upload refused (bad table or seat, length, size) or network error | `original:workshop/static/feedback.html:95-96`, `original:workshop/feedback_rec.py:181-205` | `workshop_feedback_rec` |
-| `M-feedback-denied` | mic denied | `feedback.state`=denied | mic permission refused | `original:workshop/static/feedback.html:106` | `workshop_feedback_rec` |
-| `M-feedback-unsupported` | unsupported browser | `feedback.state`=unsupported | no recorder support, speak disabled | `original:workshop/static/feedback.html:132-133` | `workshop_feedback_rec` |
-| `M-feedback-404` | token refused | `feedback.http`=404 | wrong token | `original:workshop/feedback_rec.py:177` | `workshop_feedback_rec` |
+| `M-feedback-idle` | idle | `feedback.state`=`idle` | page loaded, speak button visible | `original:workshop/static/feedback.html:120-122` | `workshop_feedback_rec` |
+| `M-feedback-recording` | recording | `feedback.state`=`recording` | speak tapped, mic granted | `original:workshop/static/feedback.html:120-122` | `workshop_feedback_rec` |
+| `M-feedback-uploading` | uploading | `feedback.state`=`uploading` | stop tapped, upload running | `original:workshop/static/feedback.html:83` | `workshop_feedback_rec` |
+| `M-feedback-saved` | saved | `feedback.state`=`saved` | upload accepted | `original:workshop/static/feedback.html:92` | `workshop_feedback_rec` |
+| `M-feedback-failed` | upload failed, retry | `feedback.state`=`failed` | upload refused (bad table or seat, length, size) or network error | `original:workshop/static/feedback.html:95-96`, `original:workshop/feedback_rec.py:181-205` | `workshop_feedback_rec` |
+| `M-feedback-denied` | mic denied | `feedback.state`=`denied` | mic permission refused | `original:workshop/static/feedback.html:106` | `workshop_feedback_rec` |
+| `M-feedback-unsupported` | unsupported browser | `feedback.state`=`unsupported` | no recorder support, speak disabled | `original:workshop/static/feedback.html:132-133` | `workshop_feedback_rec` |
+| `M-feedback-404` | token refused | `feedback.http`=`404` | wrong token | `original:workshop/feedback_rec.py:177` | `workshop_feedback_rec` |
 
 ## group
 
@@ -396,31 +396,31 @@ InScribe Production group page; origin `interview`; port: surfaces/inscribe_prod
 
 | id | state | when | trigger | evidence | pinned by |
 |---|---|---|---|---|---|
-| `M-group-phase-pre` | before the first phase | `group.phase`=pre | group created, no phase started | `original:interview_theater/web_vereint.py:2649-2652` | `interview:roadmap` |
-| `M-group-phase-1` | phase 1 | `group.phase`=1 | phase 1 active | `original:interview_theater/web_vereint.py:2649-2652` | `interview:roadmap` |
-| `M-group-phase-2` | phase 2 | `group.phase`=2 | phase 2 active | `original:interview_theater/web_vereint.py:2649-2652` | `interview:roadmap` |
-| `M-group-phase-3` | phase 3 | `group.phase`=3 | phase 3 active | `original:interview_theater/web_vereint.py:2649-2652` | `interview:roadmap` |
-| `M-group-phase-4` | phase 4 | `group.phase`=4 | phase 4 active | `original:interview_theater/web_vereint.py:2649-2652` | `interview:roadmap` |
-| `M-group-phase-5` | phase 5 | `group.phase`=5 | phase 5 active | `original:interview_theater/web_vereint.py:2649-2652` | `interview:roadmap` |
-| `M-group-phase-6` | phase 6 | `group.phase`=6 | phase 6 active | `original:interview_theater/web_vereint.py:2649-2652` | `interview:roadmap` |
-| `M-group-phase-7` | phase 7 | `group.phase`=7 | phase 7 active | `original:interview_theater/web_vereint.py:2649-2652` | `interview:roadmap` |
-| `M-group-phase-post` | after the last phase | `group.phase`=post | all phases done | `original:interview_theater/web_vereint.py:2649-2652` | `interview:roadmap` |
-| `M-group-tab-cothinker-visible` | CoThinker tab visible | `group.tab_cothinker`=True | discussion active or cards in the CoThinker | `original:interview_theater/web_vereint.py:2649-2652` | `interview:web_vereint_cothinker_status` |
-| `M-group-tab-cothinker-hidden` | CoThinker tab hidden | `group.tab_cothinker`=False | no discussion and no cards | `original:interview_theater/web_vereint.py:2649-2652` | `interview:web_vereint_cothinker_status` |
-| `M-group-tab-chat` | chat tab | `group.tab`=chat | default tab | `original:interview_theater/web_vereint.py:2609` | `interview:web_vereint` |
-| `M-group-tab-workbench` | workbench tab | `group.tab`=stand | workbench tab chosen | `original:interview_theater/web.py:4119` | `interview:werkbank_vereint` |
-| `M-group-tab-script` | script tab | `group.tab`=textbuch | script tab chosen | `original:interview_theater/web.py:5391` | `interview:web_textbuch` |
-| `M-group-tab-cothinker` | CoThinker tab | `group.tab`=buehne | CoThinker tab chosen | `original:interview_theater/web.py:3654` | `interview:buehne_nav_js` |
-| `M-group-no-chat` | no chat | `group.chat`=False | no chat for the group | `original:interview_theater/web_vereint.py:2635` | `interview:web_vereint` |
-| `M-group-workbench-editable` | workbench editable | `group.workbench_editable`=True | the phase allows editing | `original:interview_theater/web_vereint.py:2631` | `interview:werkbank_schalter` |
-| `M-group-workbench-readonly` | workbench read-only | `group.workbench_editable`=False | the phase forbids editing | `original:interview_theater/web_vereint.py:2631` | `interview:werkbank_schalter` |
-| `M-group-workbench-terms` | workbench: terms | `group.workbench_content`=terms | phase number selects terms | `original:interview_theater/web.py:3961` | `interview:begriffsboard_web` |
-| `M-group-workbench-questions` | workbench: questions | `group.workbench_content`=questions | phase number selects questions | `original:interview_theater/web.py:3973` | `interview:fragen_sortieren` |
-| `M-group-workbench-interviews` | workbench: interviews | `group.workbench_content`=interviews | phase number selects interviews | `original:interview_theater/web.py:3980` | `interview:werkbank_web` |
-| `M-group-workbench-frame` | workbench: frame | `group.workbench_content`=frame | phase number selects the frame | `original:interview_theater/web.py:3986` | `interview:werkbank_web` |
-| `M-group-interview-mode` | interview mode | `group.interview_mode`=True | interview mode switched on | `original:interview_theater/web_daten.py:2435` | `interview:web_vereint_strom_js` |
-| `M-group-interview-button` | interview button offered | `group.interview_button`=True | interview possible in this phase | `original:interview_theater/web_daten.py:2448` | `interview:web_vereint` |
-| `M-group-discussion-button` | discussion button offered | `group.discussion_button`=True | discussion possible | `original:interview_theater/web_daten.py:2467` | `interview:web_vereint` |
+| `M-group-phase-pre` | before the first phase | `group.phase`=`pre` | group created, no phase started | `original:interview_theater/web_vereint.py:2649-2652` | `interview:roadmap` |
+| `M-group-phase-1` | phase 1 | `group.phase`=`1` | phase 1 active | `original:interview_theater/web_vereint.py:2649-2652` | `interview:roadmap` |
+| `M-group-phase-2` | phase 2 | `group.phase`=`2` | phase 2 active | `original:interview_theater/web_vereint.py:2649-2652` | `interview:roadmap` |
+| `M-group-phase-3` | phase 3 | `group.phase`=`3` | phase 3 active | `original:interview_theater/web_vereint.py:2649-2652` | `interview:roadmap` |
+| `M-group-phase-4` | phase 4 | `group.phase`=`4` | phase 4 active | `original:interview_theater/web_vereint.py:2649-2652` | `interview:roadmap` |
+| `M-group-phase-5` | phase 5 | `group.phase`=`5` | phase 5 active | `original:interview_theater/web_vereint.py:2649-2652` | `interview:roadmap` |
+| `M-group-phase-6` | phase 6 | `group.phase`=`6` | phase 6 active | `original:interview_theater/web_vereint.py:2649-2652` | `interview:roadmap` |
+| `M-group-phase-7` | phase 7 | `group.phase`=`7` | phase 7 active | `original:interview_theater/web_vereint.py:2649-2652` | `interview:roadmap` |
+| `M-group-phase-post` | after the last phase | `group.phase`=`post` | all phases done | `original:interview_theater/web_vereint.py:2649-2652` | `interview:roadmap` |
+| `M-group-tab-cothinker-visible` | CoThinker tab visible | `group.tab_cothinker`=`True` | discussion active or cards in the CoThinker | `original:interview_theater/web_vereint.py:2649-2652` | `interview:web_vereint_cothinker_status` |
+| `M-group-tab-cothinker-hidden` | CoThinker tab hidden | `group.tab_cothinker`=`False` | no discussion and no cards | `original:interview_theater/web_vereint.py:2649-2652` | `interview:web_vereint_cothinker_status` |
+| `M-group-tab-chat` | chat tab | `group.tab`=`chat` | default tab | `original:interview_theater/web_vereint.py:2609` | `interview:web_vereint` |
+| `M-group-tab-workbench` | workbench tab | `group.tab`=`stand` | workbench tab chosen | `original:interview_theater/web.py:4119` | `interview:werkbank_vereint` |
+| `M-group-tab-script` | script tab | `group.tab`=`textbuch` | script tab chosen | `original:interview_theater/web.py:5391` | `interview:web_textbuch` |
+| `M-group-tab-cothinker` | CoThinker tab | `group.tab`=`buehne` | CoThinker tab chosen | `original:interview_theater/web.py:3654` | `interview:buehne_nav_js` |
+| `M-group-no-chat` | no chat | `group.chat`=`False` | no chat for the group | `original:interview_theater/web_vereint.py:2635` | `interview:web_vereint` |
+| `M-group-workbench-editable` | workbench editable | `group.workbench_editable`=`True` | the phase allows editing | `original:interview_theater/web_vereint.py:2631` | `interview:werkbank_schalter` |
+| `M-group-workbench-readonly` | workbench read-only | `group.workbench_editable`=`False` | the phase forbids editing | `original:interview_theater/web_vereint.py:2631` | `interview:werkbank_schalter` |
+| `M-group-workbench-terms` | workbench: terms | `group.workbench_content`=`terms` | phase number selects terms | `original:interview_theater/web.py:3961` | `interview:begriffsboard_web` |
+| `M-group-workbench-questions` | workbench: questions | `group.workbench_content`=`questions` | phase number selects questions | `original:interview_theater/web.py:3973` | `interview:fragen_sortieren` |
+| `M-group-workbench-interviews` | workbench: interviews | `group.workbench_content`=`interviews` | phase number selects interviews | `original:interview_theater/web.py:3980` | `interview:werkbank_web` |
+| `M-group-workbench-frame` | workbench: frame | `group.workbench_content`=`frame` | phase number selects the frame | `original:interview_theater/web.py:3986` | `interview:werkbank_web` |
+| `M-group-interview-mode` | interview mode | `group.interview_mode`=`True` | interview mode switched on | `original:interview_theater/web_daten.py:2435` | `interview:web_vereint_strom_js` |
+| `M-group-interview-button` | interview button offered | `group.interview_button`=`True` | interview possible in this phase | `original:interview_theater/web_daten.py:2448` | `interview:web_vereint` |
+| `M-group-discussion-button` | discussion button offered | `group.discussion_button`=`True` | discussion possible | `original:interview_theater/web_daten.py:2467` | `interview:web_vereint` |
 
 | event | dir | says | evidence |
 |---|---|---|---|
@@ -445,13 +445,13 @@ InScribe Production operator monitor; origin `interview`; port: surfaces/inscrib
 
 | id | state | when | trigger | evidence | pinned by |
 |---|---|---|---|---|---|
-| `M-monitor-groups` | group cards | `monitor.groups`=>=1 | groups exist | `original:interview_theater/web.py:2379` | `interview:web_dashboard_gestalt` |
-| `M-monitor-no-groups` | no group cards | `monitor.groups`===0 | no group | `original:interview_theater/web.py:2379` | `interview:web_dashboard_gestalt` |
-| `M-monitor-interview-badge` | interview badge | `monitor.interview_badge`=>=1 | a group is in interview mode | `original:interview_theater/web.py:2413` | `interview:dashboard_interviews_voll` |
-| `M-monitor-attention` | attention marker | `monitor.attention`=>=1 | a group needs attention | `original:interview_theater/web.py:2790` | `interview:web_dashboard_fragen` |
-| `M-monitor-log-collapsed` | log collapsed | `monitor.log_collapsed`=True | profile collapses the log | `original:interview_theater/web.py:2398` | `interview:web_dashboard_gestalt` |
-| `M-monitor-translated` | translated | `monitor.translated`=True | profile translates to English | `original:interview_theater/web.py:2405` | `interview:web_dashboard_uebersetzung` |
-| `M-monitor-progress-post` | progress after the last phase | `monitor.progress`=post | group finished | `original:interview_theater/web.py:2768` | `interview:web_dashboard_gestalt` |
+| `M-monitor-groups` | group cards | `monitor.groups`=`>=1` | groups exist | `original:interview_theater/web.py:2379` | `interview:web_dashboard_gestalt` |
+| `M-monitor-no-groups` | no group cards | `monitor.groups`=`==0` | no group | `original:interview_theater/web.py:2379` | `interview:web_dashboard_gestalt` |
+| `M-monitor-interview-badge` | interview badge | `monitor.interview_badge`=`>=1` | a group is in interview mode | `original:interview_theater/web.py:2413` | `interview:dashboard_interviews_voll` |
+| `M-monitor-attention` | attention marker | `monitor.attention`=`>=1` | a group needs attention | `original:interview_theater/web.py:2790` | `interview:web_dashboard_fragen` |
+| `M-monitor-log-collapsed` | log collapsed | `monitor.log_collapsed`=`True` | profile collapses the log | `original:interview_theater/web.py:2398` | `interview:web_dashboard_gestalt` |
+| `M-monitor-translated` | translated | `monitor.translated`=`True` | profile translates to English | `original:interview_theater/web.py:2405` | `interview:web_dashboard_uebersetzung` |
+| `M-monitor-progress-post` | progress after the last phase | `monitor.progress`=`post` | group finished | `original:interview_theater/web.py:2768` | `interview:web_dashboard_gestalt` |
 
 ## ticker
 
@@ -466,11 +466,11 @@ InScribe Production operator ticker; origin `interview`; port: surfaces/inscribe
 
 | id | state | when | trigger | evidence | pinned by |
 |---|---|---|---|---|---|
-| `M-ticker-empty` | no entries | `ticker.entries`===0 | ticker file empty or not configured | `original:interview_theater/web.py:2723`, `original:interview_theater/web.py:2735` | `interview:web_ticker` |
-| `M-ticker-newest` | newest entry marked | `ticker.entries`=>=1, `ticker.newest`=True | entries exist; the first is the newest | `original:interview_theater/web.py:2746` | `interview:web_ticker` |
-| `M-ticker-aged` | entries with age | `ticker.aged`=>=1 | entries older than the age threshold | `original:interview_theater/web.py:2591` | `interview:web_ticker` |
-| `M-ticker-status-running` | status running | `ticker.status`=running | ticker source running | `original:interview_theater/web.py:2627` | `interview:ticker_status_lauf` |
-| `M-ticker-status-stopped` | status stopped | `ticker.status`=stopped | ticker source stopped | `original:interview_theater/web.py:2627` | `interview:ticker_status_lauf` |
+| `M-ticker-empty` | no entries | `ticker.entries`=`==0` | ticker file empty or not configured | `original:interview_theater/web.py:2723`, `original:interview_theater/web.py:2735` | `interview:web_ticker` |
+| `M-ticker-newest` | newest entry marked | `ticker.entries`=`>=1`, `ticker.newest`=`True` | entries exist; the first is the newest | `original:interview_theater/web.py:2746` | `interview:web_ticker` |
+| `M-ticker-aged` | entries with age | `ticker.aged`=`>=1` | entries older than the age threshold | `original:interview_theater/web.py:2591` | `interview:web_ticker` |
+| `M-ticker-status-running` | status running | `ticker.status`=`running` | ticker source running | `original:interview_theater/web.py:2627` | `interview:ticker_status_lauf` |
+| `M-ticker-status-stopped` | status stopped | `ticker.status`=`stopped` | ticker source stopped | `original:interview_theater/web.py:2627` | `interview:ticker_status_lauf` |
 
 | event | dir | says | evidence |
 |---|---|---|---|
@@ -485,7 +485,7 @@ the station: one group at a time chooses a question, types a crew name, speaks; 
 | `station.phase` | enum | `choose`, `name`, `speak`, `poster`, `done` | the station's phase (section shown) | `port:surfaces/contract/quote_wall.py:34` |
 | `station.recording` | bool |  | the microphone is open | `port:surfaces/contract/quote_wall.py:41` |
 | `station.paused` | enum | `none`, `quota`, `closed` | why no new recording may start | `port:surfaces/contract/quote_wall.py:43`, `port:surfaces/contract/quote_wall.py:44` |
-| `station.poster` | enum | `none`, `pending`, `ready`, `no_quote` | the poster block's state | `port:surfaces/contract/quote_wall.py:45` |
+| `station.poster` | enum | `none`, `pending`, `ready`, `no_quote` | the poster plugin's state | `port:surfaces/contract/quote_wall.py:45` |
 | `station.net` | enum | `online`, `offline` | whether the browser buffer holds audio it could not send | `port:surfaces/quote_wall/static/station.js:29` |
 | `station.crew` | text |  | the accepted crew name | `port:surfaces/contract/quote_wall.py:37` |
 | `station.question` | text |  | the chosen question's text | `port:surfaces/contract/quote_wall.py:36` |
@@ -493,17 +493,17 @@ the station: one group at a time chooses a question, types a crew name, speaks; 
 
 | id | state | when | trigger | evidence | pinned by |
 |---|---|---|---|---|---|
-| `M-station-choose-question` | one button per configured question | `station.phase`=choose, `station.paused`=none | the station is idle: after start, after a group is done, or after the done timer | `port:surfaces/quote_wall/static/station.js:103` | `(unpinned: the template has no earlier build and no earlier test)` |
-| `M-station-enter-name` | crew name keyboard | `station.phase`=name | a configured question was chosen | `port:surfaces/quote_wall/static/station.js:104` | `(unpinned: the template has no earlier build and no earlier test)` |
-| `M-station-ready-to-record` | start button, countdown idle | `station.phase`=speak, `station.recording`=False, `station.paused`=none | a crew name of 1 to crew_max_chars characters was accepted | `port:blocks/quote_station/__init__.py:89` | `(unpinned: the template has no earlier build and no earlier test)` |
-| `M-station-recording` | stop button and countdown | `station.recording`=True, `station.net`=online | the start tap was accepted while the quota allows a recording | `port:blocks/quote_station/__init__.py:96` | `(unpinned: the template has no earlier build and no earlier test)` |
-| `M-station-offline-will-send-later` | offline notice: the recording is kept and sent later | `station.net`=offline | the audio socket is unreachable or dropped; chunks stay in the browser buffer until the network is back | `port:surfaces/quote_wall/static/offline-buffer.js:1` | `(unpinned: the template has no earlier build and no earlier test)` |
-| `M-station-paused-quota` | paused notice, start disabled | `station.paused`=quota | the speaking-time budget is used up | `port:blocks/quote_station/__init__.py:134` | `(unpinned: the template has no earlier build and no earlier test)` |
-| `M-station-paused-closed` | paused notice (closed), start disabled | `station.paused`=closed | the retention purge closed the host | `port:blocks/quote_station/__init__.py:140` | `(unpinned: the template has no earlier build and no earlier test)` |
-| `M-station-poster-pending` | poster status: pending | `station.phase`=poster, `station.poster`=pending | the recording stopped and the quote pick has not answered yet | `port:surfaces/quote_wall/static/station.js:89` | `(unpinned: the template has no earlier build and no earlier test)` |
-| `M-station-poster-shown` | poster with quote, crew and question | `station.phase`=poster, `station.poster`=ready | the quote pick returned a quote for this contribution | `port:surfaces/quote_wall/static/station.js:82` | `(unpinned: the template has no earlier build and no earlier test)` |
-| `M-station-poster-none` | poster status: no quote found | `station.phase`=poster, `station.poster`=no_quote | the transcript is empty or holds no sentence unit within the word bounds | `port:surfaces/quote_wall/static/station.js:90` | `(unpinned: the template has no earlier build and no earlier test)` |
-| `M-station-done` | thank-you screen | `station.phase`=done | the group tapped next, or poster_s passed with the poster settled | `port:blocks/quote_station/__init__.py:102` | `(unpinned: the template has no earlier build and no earlier test)` |
+| `M-station-choose-question` | one button per configured question | `station.phase`=`choose`, `station.paused`=`none` | the station is idle: after start, after a group is done, or after the done timer | `port:surfaces/quote_wall/static/station.js:103` | `(unpinned: the template has no earlier build and no earlier test)` |
+| `M-station-enter-name` | crew name keyboard | `station.phase`=`name` | a configured question was chosen | `port:surfaces/quote_wall/static/station.js:104` | `(unpinned: the template has no earlier build and no earlier test)` |
+| `M-station-ready-to-record` | start button, countdown idle | `station.phase`=`speak`, `station.recording`=`False`, `station.paused`=`none` | a crew name of 1 to crew_max_chars characters was accepted | `port:plugins/quote_station/__init__.py:89` | `(unpinned: the template has no earlier build and no earlier test)` |
+| `M-station-recording` | stop button and countdown | `station.recording`=`True`, `station.net`=`online` | the start tap was accepted while the quota allows a recording | `port:plugins/quote_station/__init__.py:96` | `(unpinned: the template has no earlier build and no earlier test)` |
+| `M-station-offline-will-send-later` | offline notice: the recording is kept and sent later | `station.net`=`offline` | the audio socket is unreachable or dropped; chunks stay in the browser buffer until the network is back | `port:surfaces/quote_wall/static/offline-buffer.js:1` | `(unpinned: the template has no earlier build and no earlier test)` |
+| `M-station-paused-quota` | paused notice, start disabled | `station.paused`=`quota` | the speaking-time budget is used up | `port:plugins/quote_station/__init__.py:134` | `(unpinned: the template has no earlier build and no earlier test)` |
+| `M-station-paused-closed` | paused notice (closed), start disabled | `station.paused`=`closed` | the retention purge closed the host | `port:plugins/quote_station/__init__.py:140` | `(unpinned: the template has no earlier build and no earlier test)` |
+| `M-station-poster-pending` | poster status: pending | `station.phase`=`poster`, `station.poster`=`pending` | the recording stopped and the quote pick has not answered yet | `port:surfaces/quote_wall/static/station.js:89` | `(unpinned: the template has no earlier build and no earlier test)` |
+| `M-station-poster-shown` | poster with quote, crew and question | `station.phase`=`poster`, `station.poster`=`ready` | the quote pick returned a quote for this contribution | `port:surfaces/quote_wall/static/station.js:82` | `(unpinned: the template has no earlier build and no earlier test)` |
+| `M-station-poster-none` | poster status: no quote found | `station.phase`=`poster`, `station.poster`=`no_quote` | the transcript is empty or holds no sentence unit within the word bounds | `port:surfaces/quote_wall/static/station.js:90` | `(unpinned: the template has no earlier build and no earlier test)` |
+| `M-station-done` | thank-you screen | `station.phase`=`done` | the group tapped next, or poster_s passed with the poster settled | `port:plugins/quote_station/__init__.py:102` | `(unpinned: the template has no earlier build and no earlier test)` |
 
 | event | dir | says | evidence |
 |---|---|---|---|
@@ -525,11 +525,11 @@ the room display's quote-wall layout: ticker and poster carousel; origin `quote-
 
 | id | state | when | trigger | evidence | pinned by |
 |---|---|---|---|---|---|
-| `M-qwall-empty` | empty text | `qwall.posters`===0, `qwall.ticker`===0 | no active poster and no live line | `port:surfaces/room_display/quote-wall.js:61` | `(unpinned: the template has no earlier build and no earlier test)` |
-| `M-qwall-ticker` | live ticker of the current contribution | `qwall.ticker`=>=1 | the current contribution has at least one final line | `port:surfaces/room_display/quote-wall.js:46` | `(unpinned: the template has no earlier build and no earlier test)` |
-| `M-qwall-poster` | one poster | `qwall.posters`===1 | exactly one active poster | `port:surfaces/room_display/quote-wall.js:17` | `(unpinned: the template has no earlier build and no earlier test)` |
-| `M-qwall-carousel` | posters rotate, newest first | `qwall.posters`=>=2 | two or more active posters | `port:surfaces/room_display/quote-wall.js:55` | `(unpinned: the template has no earlier build and no earlier test)` |
-| `M-qwall-station-paused` | station line: paused | `qwall.station`=paused | the station is paused for quota | `port:surfaces/room_display/quote-wall.js:29` | `(unpinned: the template has no earlier build and no earlier test)` |
+| `M-qwall-empty` | empty text | `qwall.posters`=`==0`, `qwall.ticker`=`==0` | no active poster and no live line | `port:surfaces/room_display/quote-wall.js:61` | `(unpinned: the template has no earlier build and no earlier test)` |
+| `M-qwall-ticker` | live ticker of the current contribution | `qwall.ticker`=`>=1` | the current contribution has at least one final line | `port:surfaces/room_display/quote-wall.js:46` | `(unpinned: the template has no earlier build and no earlier test)` |
+| `M-qwall-poster` | one poster | `qwall.posters`=`==1` | exactly one active poster | `port:surfaces/room_display/quote-wall.js:17` | `(unpinned: the template has no earlier build and no earlier test)` |
+| `M-qwall-carousel` | posters rotate, newest first | `qwall.posters`=`>=2` | two or more active posters | `port:surfaces/room_display/quote-wall.js:55` | `(unpinned: the template has no earlier build and no earlier test)` |
+| `M-qwall-station-paused` | station line: paused | `qwall.station`=`paused` | the station is paused for quota | `port:surfaces/room_display/quote-wall.js:29` | `(unpinned: the template has no earlier build and no earlier test)` |
 
 ## curation
 
@@ -543,11 +543,11 @@ the password-protected curation list; origin `quote-wall`; port: surfaces/quote_
 
 | id | state | when | trigger | evidence | pinned by |
 |---|---|---|---|---|---|
-| `M-curation-login` | password form | `curation.auth`=login | page opened, not logged in | `port:surfaces/quote_wall/static/curation.js:22` | `(unpinned: the template has no earlier build and no earlier test)` |
-| `M-curation-login-error` | password form with error | `curation.auth`=denied | a wrong password was sent | `port:surfaces/quote_wall/static/curation.js:24` | `(unpinned: the template has no earlier build and no earlier test)` |
-| `M-curation-list-empty` | list with empty text | `curation.auth`=listed, `curation.items`===0 | logged in, no quote published yet | `port:surfaces/quote_wall/static/curation.js:60` | `(unpinned: the template has no earlier build and no earlier test)` |
-| `M-curation-list` | list of quotes, newest first | `curation.auth`=listed, `curation.items`=>=1 | logged in, at least one quote published | `port:surfaces/quote_wall/static/curation.js:57` | `(unpinned: the template has no earlier build and no earlier test)` |
-| `M-curation-item-deactivated` | a row marked inactive | `curation.inactive`=>=1 | a curator deactivated a quote; it leaves the wall and the feed | `port:surfaces/quote_wall/static/curation.js:46` | `(unpinned: the template has no earlier build and no earlier test)` |
+| `M-curation-login` | password form | `curation.auth`=`login` | page opened, not logged in | `port:surfaces/quote_wall/static/curation.js:22` | `(unpinned: the template has no earlier build and no earlier test)` |
+| `M-curation-login-error` | password form with error | `curation.auth`=`denied` | a wrong password was sent | `port:surfaces/quote_wall/static/curation.js:24` | `(unpinned: the template has no earlier build and no earlier test)` |
+| `M-curation-list-empty` | list with empty text | `curation.auth`=`listed`, `curation.items`=`==0` | logged in, no quote published yet | `port:surfaces/quote_wall/static/curation.js:60` | `(unpinned: the template has no earlier build and no earlier test)` |
+| `M-curation-list` | list of quotes, newest first | `curation.auth`=`listed`, `curation.items`=`>=1` | logged in, at least one quote published | `port:surfaces/quote_wall/static/curation.js:57` | `(unpinned: the template has no earlier build and no earlier test)` |
+| `M-curation-item-deactivated` | a row marked inactive | `curation.inactive`=`>=1` | a curator deactivated a quote; it leaves the wall and the feed | `port:surfaces/quote_wall/static/curation.js:46` | `(unpinned: the template has no earlier build and no earlier test)` |
 
 | event | dir | says | evidence |
 |---|---|---|---|

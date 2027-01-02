@@ -1,4 +1,4 @@
-# CoThinker — tests of blocks/research (issue #81)
+# CoThinker — tests of plugins/research (issue #81)
 # Copyright (C) 2026 Birk Schmithuesen
 #
 # This program is free software: you can redistribute it and/or modify it
@@ -17,8 +17,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from blocks.research import ResearchBlock, broker, make_block
-from shared.blocks import BlockContext
+from plugins.research import ResearchPlugin, broker, make_plugin
+from shared.kernel import PluginContext
 from shared.modules import StateStore
 
 GOLDEN = Path(__file__).resolve().parent / "golden" / "research"
@@ -44,10 +44,10 @@ class Rig:
 
     def __init__(self, tmp_path: Path, llm=None, config: dict | None = None) -> None:
         self.state = StateStore(tmp_path / "research")
-        self.ctx = BlockContext(instance=None, session_dir=tmp_path, state=self.state, agent=None,
+        self.ctx = PluginContext(instance=None, session_dir=tmp_path, state=self.state, agent=None,
                                 llm=llm, language="en", clock=lambda: 1000.0,
                                 emit=lambda intent: None, artefact=lambda name, text: None)
-        self.block: ResearchBlock = make_block()
+        self.block: ResearchPlugin = make_plugin()
         self.block.start(self.ctx, {"search_url": SEARCH_URL, "fetch_url": FETCH_URL}
                          if config is None else config)
         self.tools = {t.name: t.fn for t in self.block.tools()}

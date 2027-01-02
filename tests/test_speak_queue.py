@@ -1,4 +1,4 @@
-# CoThinker — tests of blocks/speaker_queue/queue.py (SpeakQueue)
+# CoThinker — tests of plugins/speaker_queue/queue.py (SpeakQueue)
 # Copyright (C) 2026 Birk Schmithuesen
 #
 # This program is free software: you can redistribute it and/or modify it
@@ -16,7 +16,7 @@ makes its one assertion. The helper chain mirrors the original narrative
 """
 from __future__ import annotations
 
-from blocks.speaker_queue import queue as sq
+from plugins.speaker_queue import queue as sq
 
 
 class FakeClock:

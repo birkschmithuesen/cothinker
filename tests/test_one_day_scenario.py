@@ -3,8 +3,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from blocks.condense.discussion import W_WORDS
-from blocks.contrast_pairs.wall_themes import Material, TermIn, validate_round
+from plugins.condense.discussion import W_WORDS
+from plugins.contrast_pairs.wall_themes import Material, TermIn, validate_round
 from shared.instance import load as load_instance
 from surfaces.external_display import scenario as scenario_mod
 

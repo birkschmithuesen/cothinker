@@ -5,7 +5,7 @@
 # under the terms of the GNU Affero General Public License, version 3.
 # It is provided WITHOUT ANY WARRANTY. See LICENSE.
 #
-# Template format: blocks + phases + rules, no code (ADR 0009).
+# Template format: plugins + phases + rules, no code (ADR 0009).
 #
 # The transcript runs; the agent acts only when someone writes in the chat or
 # calls it by its wake word. So no block here calls a model, writes to the
@@ -22,15 +22,15 @@ surfaces = ["stage"]
 optional_surfaces = ["external-display"]
 rules = ["grounding", "add-dont-restructure"]
 
-[[blocks]]
+[[plugins]]
 id = "live-transcript"
-[[blocks]]
+[[plugins]]
 id = "voice-attribution"
-[[blocks]]
+[[plugins]]
 id = "meeting-chat"
-[[blocks]]
+[[plugins]]
 id = "status-line"
-[[blocks]]
+[[plugins]]
 id = "screens"
 
 [[phases]]

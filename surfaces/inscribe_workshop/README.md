@@ -2,7 +2,7 @@
 
 ## What it does
 
-The InScribe workshop surface for the one-day format: phones with per-seat links, a room and its tables, and the wire map that turns block intents into the messages the phone page understands.
+The InScribe workshop surface for the one-day format: phones with per-seat links, a room and its tables, and the wire map that turns plugin intents into the messages the phone page understands.
 
 ## API / entry points
 
@@ -10,7 +10,7 @@ The InScribe workshop surface for the one-day format: phones with per-seat links
 
 ## Governing ADR
 
-[0011](../../docs/adr/0011-inscribe-one-template-two-formats.md) (inscribe one template two formats), [0017](../../docs/adr/0017-network-seams-fastapi-blocks-in-process.md) (network seams fastapi blocks in process), [0018](../../docs/adr/0018-product-names-interaction-migration-rules.md) (product names interaction migration rules)
+[0011](../../docs/adr/0011-inscribe-one-template-two-formats.md) (inscribe one template two formats), [0017](../../docs/adr/0017-network-seams-fastapi-blocks-in-process.md) (network seams fastapi plugins in process), [0018](../../docs/adr/0018-product-names-interaction-migration-rules.md) (product names interaction migration rules)
 
 ## Run its tests
 

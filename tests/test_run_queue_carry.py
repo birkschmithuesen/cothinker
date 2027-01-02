@@ -11,7 +11,7 @@ from gateway import consumer as k
 
 
 def _block(text: str):
-    return k.Block(sentences=[text], start=0.0, end=1.0, reason="pause", wake_word=False)
+    return k.Segment(sentences=[text], start=0.0, end=1.0, reason="pause", wake_word=False)
 
 
 def test_block_failing_twice_shows_up_after_next_success(tmp_path):
@@ -34,7 +34,7 @@ def test_block_failing_twice_shows_up_after_next_success(tmp_path):
 def test_restart_between_failures_keeps_the_carry(tmp_path):
     path = tmp_path / "carry.json"
     q1 = k.RunQueue(run=lambda b: False, carry_path=path)
-    q1.process(k.Block(sentences=["Robo, Beschluss zwoelftausend."], start=0.0, end=1.0,
+    q1.process(k.Segment(sentences=["Robo, Beschluss zwoelftausend."], start=0.0, end=1.0,
                        reason="wake", wake_word=True))
     assert path.exists()
 

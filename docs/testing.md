@@ -80,7 +80,7 @@ The tools never write `docs/parity/accepted.toml`. To accept a difference, a mai
 A private instance repository keeps its own content, its own `level3.toml` profile and its own
 baselines, and runs the same commands against them in its own CI (ADR 0015). Its baselines and
 content stay private. When an instance replaces an older build, that build's behaviour is recorded
-once with the same runner (a plugin target, `--plugin PATH`). The recording is the first baseline
+once with the same runner (a target directory, `--targets PATH`). The recording is the first baseline
 (`diff --against original`), and every test of the older build gets a verdict in a test-port list.
 
 ### The test-port list
@@ -94,7 +94,7 @@ counted as `ported (state unreached)`, because the port run never shows those st
 
 - `ported`: `to` names a scenario, an expected state or a test in this repository.
 - `not-applicable`: `reason` is one of a closed list: "module absent at the original commit",
-  "tests the meeting consumer, not a workshop surface", "tests a deployment script / systemd unit",
+  "tests the meeting session host, not a workshop surface", "tests a deployment script / systemd unit",
   "tests a paid model prompt, not visible behaviour", "tests original-only content",
   "tests the original's own test tooling", "tests an internal mechanism with no visible state".
   A new reason needs a maintainer decision.

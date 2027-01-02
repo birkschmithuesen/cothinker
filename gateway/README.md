@@ -2,11 +2,11 @@
 
 ## What it does
 
-Turns the STT event stream into minutes and proposals: writes every line to the minutes at once, cuts speech into blocks, hands each block to the agent worker, and checks every proposal against fixed rules before it can reach the stage.
+Turns the STT event stream into minutes and proposals: writes every line to the minutes at once, cuts speech into segments, hands each segment to the agent worker, and checks every proposal against fixed rules before it can reach the stage.
 
 ## API / entry points
 
-`consumer.py` (the consumer of the STT event stream), `segmenter.py` (block building), `worker.py` and `agent_lane.py`/`call_lane.py` (agent lanes), `proposals.py`, `stage_state.py` (the stage's state rules, one writer), `correction.py`.
+`consumer.py` (the session host for the STT event stream), `segmenter.py` (segment building), `worker.py` and `agent_lane.py`/`call_lane.py` (agent lanes), `proposals.py`, `stage_state.py` (the stage's state rules, one writer), `correction.py`.
 
 ## Governing ADR
 

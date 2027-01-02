@@ -33,13 +33,13 @@ The look of the table phones (`surfaces/inscribe_workshop/static/table.html`).
   `--muted` on `--paper` ≥ 4.5:1.
 - **R6 Calm motion.** No spinner, except `button[data-busy]` (operator, 02.11.:
   the busy ring on an action button from the tap until the hub answers or 3 s pass). Transitions
-  ≤ 300 ms. An `@media (prefers-reduced-motion: reduce)` block turns animation off.
+  ≤ 300 ms. An `@media (prefers-reduced-motion: reduce)` rule turns animation off.
   **Exception:** the designer's writing scene while Robo writes the prologue (`#ds-make`,
   `renderWritingScene()` in `surfaces/inscribe_workshop/static/table.js` and
   `surfaces/inscribe_workshop/static/prologue-make.js`) moves on purpose -- a spinner on the
   running step, material chips flowing in and out, five lines growing, a longer fade on leave. R6
   is lifted for exactly that subtree (`#ds-make` and its own children); every other element keeps
-  the 300 ms cap and the no-spinner rule outside `button[data-busy]`. The reduced-motion block
+  the 300 ms cap and the no-spinner rule outside `button[data-busy]`. The reduced-motion rule
   still applies here too: every element lands in its finished state right away, never a spinner,
   never a stagger.
 - **R7 Cheap paint.** No `backdrop-filter`, no `filter: blur`. The latency gates measure two

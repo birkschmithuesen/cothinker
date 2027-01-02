@@ -36,7 +36,7 @@ from fastapi.testclient import TestClient
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "gateway"))
 
-from blocks.screens import MAX_HTML_BYTES  # noqa: E402
+from plugins.screens import MAX_HTML_BYTES  # noqa: E402
 from surfaces.contract.models import StageStateSnapshot  # noqa: E402
 from tests.screens_harness import Session, fence  # noqa: E402
 
@@ -219,7 +219,7 @@ def test_a_screen_that_could_not_be_written_is_not_called_played(session, monkey
 
     Mutant: `if self._play(...) or True and ...` in `_on_order` (red).
     """
-    import blocks.screens as screens_block
+    import plugins.screens as screens_block
 
     def broken(*args, **kwargs):
         raise OSError("disk full")

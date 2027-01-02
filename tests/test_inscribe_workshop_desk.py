@@ -16,10 +16,10 @@ import pytest
 from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
-from shared.block_registry import load_block
-from shared.blocks import BLOCK_API_VERSION
+from shared.plugin_registry import load_plugin
+from shared.kernel import PLUGIN_API_VERSION
 from shared.instance import InstanceError
-from shared.templates import BlockRef, load_template
+from shared.templates import PluginRef, load_template
 from surfaces.inscribe_workshop import links
 from surfaces.inscribe_workshop.app import create_app
 from surfaces.inscribe_workshop.desk import Desk
@@ -32,9 +32,9 @@ SECRET = "example-workshop-secret"
 CLOCK_S = 1700000000.0
 
 
-class RecordingBlock:
+class RecordingPlugin:
     """A stand-in block that notes every action its runtime hands it."""
-    api_version = BLOCK_API_VERSION
+    api_version = PLUGIN_API_VERSION
 
     def __init__(self, block_id: str, log: list) -> None:
         self.id = block_id
@@ -59,13 +59,13 @@ def _with_block(template, block_id: str, phase_ids: tuple):
     return dataclasses.replace(
         template,
         blocks=template.blocks if declared
-        else template.blocks + (BlockRef(block_id, {"runs_in": "table"}),),
+        else template.blocks + (PluginRef(block_id, {"runs_in": "table"}),),
         phases=tuple(dataclasses.replace(p, blocks=p.blocks + (block_id,))
                      if p.id in phase_ids and block_id not in p.blocks else p
                      for p in template.phases))
 
 
-def _room(tmp_path: Path, template=None, load=load_block) -> tuple[Room, Desk]:
+def _room(tmp_path: Path, template=None, load=load_plugin) -> tuple[Room, Desk]:
     room = Room(template=template or load_template(TEMPLATE, "workshop"), run_dir=tmp_path,
                 tables=("01", "02"), secret=SECRET, clock=lambda: CLOCK_S,
                 log=lambda line: None, load=load)
@@ -77,7 +77,7 @@ def _room_with(tmp_path: Path, block_id: str, phase_ids: tuple):
     log: list = []
     template = _with_block(load_template(TEMPLATE, "workshop"), block_id, phase_ids)
     room, desk = _room(tmp_path, template,
-                       lambda bid: RecordingBlock(bid, log) if bid == block_id else load_block(bid))
+                       lambda bid: RecordingPlugin(bid, log) if bid == block_id else load_plugin(bid))
     return room, desk, log
 
 
@@ -309,7 +309,7 @@ def test_vorstellen_skip_moves_the_real_intro_round_to_the_next_person(tmp_path)
     get that `vorstellen` round."""
 
     class _Instance:
-        def block_config(self, block_id: str) -> dict:
+        def plugin_config(self, block_id: str) -> dict:
             return {"persons": ["P1", "P2", "P3"]} if block_id == "intro-round" else {}
 
         def content(self, rel: str) -> Path:

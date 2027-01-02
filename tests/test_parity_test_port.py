@@ -79,13 +79,13 @@ def test_missing_node_id_is_reported():
 
 def test_a_block_test_target_that_exists_passes():
     e = copy.deepcopy(GOOD)
-    e["interview:web_ticker"]["to"] = ["blocks/timer/tests/test_timer.py::test_cumulative"]
+    e["interview:web_ticker"]["to"] = ["plugins/timer/tests/test_timer.py::test_cumulative"]
     assert check(e) == set()
 
 
 def test_a_missing_block_test_target_is_reported():
     e = copy.deepcopy(GOOD)
-    e["interview:web_ticker"]["to"] = ["blocks/timer/tests/test_timer.py::no_such_test"]
+    e["interview:web_ticker"]["to"] = ["plugins/timer/tests/test_timer.py::no_such_test"]
     assert check(e) == {"T-target-exists"}
 
 

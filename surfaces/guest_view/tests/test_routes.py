@@ -6,7 +6,7 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from blocks.release.logic import build_release, build_withdrawal
+from plugins.release.logic import build_release, build_withdrawal
 from shared.surface import ViewIntent
 from surfaces.guest_view.app import create_router
 

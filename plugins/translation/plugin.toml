@@ -1,0 +1,6 @@
+# CoThinker — plugin manifest (ADR 0035, ADR 0038; glossary: docs/glossary.md is generated from this)
+[plugin]
+name = "translation"
+title = "Translation"
+description = "Lets the agent produce another language's version of a scene and always stores it as a new version."
+audience = "developer"

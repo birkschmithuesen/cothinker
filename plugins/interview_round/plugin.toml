@@ -1,0 +1,6 @@
+# CoThinker — plugin manifest (ADR 0035, ADR 0038; glossary: docs/glossary.md is generated from this)
+[plugin]
+name = "interview-round"
+title = "Interview round"
+description = "Runs the interview cue at one table: who asks and who answers, turn start and end, passing, rewinding and the question deck."
+audience = "developer"

@@ -69,7 +69,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable, Iterator, Mapping, Optional, Sequence
 
-from blocks.mirroring_coach.coach import NACHTRAG_PREFIX  # the block owns the constant
+from plugins.mirroring_coach.coach import NACHTRAG_PREFIX  # the block owns the constant
 from shared.surface import UserAction, ViewIntent
 
 KINDS = frozenset({"prompt", "status", "artefact", "graph", "timer", "queue",

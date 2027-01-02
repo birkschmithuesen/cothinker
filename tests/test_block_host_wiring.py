@@ -11,15 +11,15 @@ from __future__ import annotations
 import pytest
 
 from gateway import block_host_wiring as bhw
-from shared.block_registry import load_block, load_from
-from shared.blocks import BLOCK_API_VERSION
+from shared.plugin_registry import load_plugin, load_from
+from shared.kernel import PLUGIN_API_VERSION
 from shared.modules import CoreEvent
 from shared.surface import ViewIntent
 
 
-class FakeBlock:
+class FakePlugin:
     """Records every event it sees and the `ctx` it started with."""
-    api_version = BLOCK_API_VERSION
+    api_version = PLUGIN_API_VERSION
 
     def __init__(self, id_):
         self.id = id_
@@ -58,7 +58,7 @@ def make_blocks(tmp_path, *, registry=None, sink=None, log=None):
 
 
 def test_registered_block_receives_utterance(tmp_path):
-    fake = FakeBlock("capture-bullets")
+    fake = FakePlugin("capture-bullets")
     blocks, _ = make_blocks(tmp_path, registry={"capture-bullets": lambda: fake})
     blocks.dispatch("utterance", {"text": "hallo"})
     assert any(ev.kind == "utterance" for ev in fake.seen)
@@ -78,7 +78,7 @@ def test_dispatch_never_raises_on_unknown_kind(tmp_path):
 
 
 def test_emit_reaches_intents_and_sink(tmp_path):
-    fake = FakeBlock("capture-bullets")
+    fake = FakePlugin("capture-bullets")
     fake.emit_on = "utterance"
     sunk = []
     blocks, _ = make_blocks(tmp_path, registry={"capture-bullets": lambda: fake},
@@ -89,7 +89,7 @@ def test_emit_reaches_intents_and_sink(tmp_path):
 
 
 def test_artefact_rejects_path_names(tmp_path):
-    fake = FakeBlock("capture-bullets")
+    fake = FakePlugin("capture-bullets")
     blocks, _ = make_blocks(tmp_path, registry={"capture-bullets": lambda: fake})
     with pytest.raises(ValueError):
         fake.ctx.artefact("../evil.md", "x")
@@ -100,7 +100,7 @@ def test_artefact_rejects_path_names(tmp_path):
 
 
 def test_stop_reaches_blocks(tmp_path):
-    fake = FakeBlock("capture-bullets")
+    fake = FakePlugin("capture-bullets")
     blocks, _ = make_blocks(tmp_path, registry={"capture-bullets": lambda: fake})
     blocks.stop()
     assert fake.stopped
@@ -113,7 +113,7 @@ def test_reflect_template_loads_with_empty_registry(tmp_path):
 
 
 def test_on_output_sees_block_output(tmp_path):
-    fake = FakeBlock("capture-bullets")
+    fake = FakePlugin("capture-bullets")
     fake.output_on = "utterance"
     blocks, _ = make_blocks(tmp_path, registry={"capture-bullets": lambda: fake})
     seen = []
@@ -151,10 +151,10 @@ def test_default_llm_for_only_condense_with_key(monkeypatch):
 
 
 def test_collect_returns_only_the_named_blocks_answers(tmp_path):
-    from blocks.minutes_document import MinutesDocumentBlock
+    from plugins.minutes_document import MinutesDocumentPlugin
     blocks = bhw.build_session_blocks(
         session_dir=tmp_path, sink=lambda i: None, log=lambda *a: None,
-        load=load_from({"minutes-document": MinutesDocumentBlock}))
+        load=load_from({"minutes-document": MinutesDocumentPlugin}))
     got = blocks.collect("block_output", {"minutes_query": {}}, "minutes-document")
     assert [o["kind"] for o in got] == ["minutes_state"]
     assert blocks.collect("block_output", {"minutes_query": {}}, "other") == []
@@ -174,8 +174,8 @@ def test_capture_bullets_gets_the_worker_failure_markers(tmp_path):
 
 
 # ----------------------------------------------------------- call window
-class FakeBlockBuilder:
-    """Stands in for `gateway.segmenter.BlockBuilder` (issue #180): records
+class FakeSegmentBuilder:
+    """Stands in for `gateway.segmenter.SegmentBuilder` (issue #180): records
     every `open_call`/`close_call` and returns a fixed `state()`."""
 
     def __init__(self, state: dict) -> None:
@@ -198,9 +198,9 @@ def _listen_action(op: str) -> CoreEvent:
 
 
 def test_wire_call_window_binds_the_real_segmenter_handle(tmp_path):
-    from blocks.call_window import CallWindowBlock
-    blocks, _ = make_blocks(tmp_path, registry={"call-window": CallWindowBlock})
-    bb = FakeBlockBuilder({"state": "idle", "since": None, "opened_by": None,
+    from plugins.call_window import CallWindowPlugin
+    blocks, _ = make_blocks(tmp_path, registry={"call-window": CallWindowPlugin})
+    bb = FakeSegmentBuilder({"state": "idle", "since": None, "opened_by": None,
                           "closes_in_s": None, "last_close": None})
     bhw.wire_call_window(blocks, bb)
     block = blocks.get("call-window")
@@ -211,17 +211,17 @@ def test_wire_call_window_binds_the_real_segmenter_handle(tmp_path):
 
 def test_wire_call_window_is_a_noop_when_the_template_lacks_the_block(tmp_path):
     blocks, _ = make_blocks(tmp_path, registry={})
-    bb = FakeBlockBuilder({"state": "idle", "since": None, "opened_by": None,
+    bb = FakeSegmentBuilder({"state": "idle", "since": None, "opened_by": None,
                           "closes_in_s": None, "last_close": None})
     bhw.wire_call_window(blocks, bb)  # must not raise
 
 
 def test_dispatch_call_window_state_emits_the_listen_room_intent(tmp_path):
-    from blocks.call_window import CallWindowBlock
+    from plugins.call_window import CallWindowPlugin
     emitted = []
-    blocks, _ = make_blocks(tmp_path, registry={"call-window": CallWindowBlock},
+    blocks, _ = make_blocks(tmp_path, registry={"call-window": CallWindowPlugin},
                             sink=emitted.append)
-    bb = FakeBlockBuilder({"state": "listening", "since": 1.0, "opened_by": "voice",
+    bb = FakeSegmentBuilder({"state": "listening", "since": 1.0, "opened_by": "voice",
                           "closes_in_s": 3.0, "last_close": None})
     bhw.wire_call_window(blocks, bb)
     bhw.dispatch_call_window_state(blocks, bb)
@@ -231,7 +231,7 @@ def test_dispatch_call_window_state_emits_the_listen_room_intent(tmp_path):
 
 
 def test_registry_has_timer_queue_and_share_blocks():
-    assert all(load_block(i).id == i for i in ("timer", "speaker-queue", "speaking-share"))
+    assert all(load_plugin(i).id == i for i in ("timer", "speaker-queue", "speaking-share"))
 
 
 def test_round_actions_reach_speaker_queue_through_the_host(tmp_path):

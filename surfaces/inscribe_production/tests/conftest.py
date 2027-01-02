@@ -19,7 +19,7 @@ if str(REPO) not in sys.path:
 TOKEN = "link-token-a"
 
 
-class NullBlock:
+class NullPlugin:
     api_version = 1
 
     def __init__(self, block_id):
@@ -59,7 +59,7 @@ def make_host(tmp_path):
     from surfaces.inscribe_production.session_host import SessionHost
 
     def build(**kw) -> SessionHost:
-        options = {"load": NullBlock, "operator_token": "operator-token",
+        options = {"load": NullPlugin, "operator_token": "operator-token",
                    "tool_url": "http://127.0.0.1:9", "log": lambda m: None}
         options.update(kw)
         return SessionHost(data_root=tmp_path / "data",
@@ -101,7 +101,7 @@ def group_server(tmp_path):
     host = SessionHost(data_root=tmp_path / "data",
                        instance=shared_instance.load(REPO / "instances" / "example"),
                        tool_url="http://127.0.0.1:9", log=lambda m: None,
-                       load=NullBlock)
+                       load=NullPlugin)
     group = host.start_group("group-a", TOKEN, language="en")
     server = _ServerThread(app_module.create_app(host, stream_idle_s=0.1, stream_tick_s=0.01))
     base = server.start()

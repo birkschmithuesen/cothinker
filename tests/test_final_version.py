@@ -11,13 +11,13 @@ import json
 import tomllib
 from pathlib import Path
 
-from blocks.piece_model import PieceModelBlock
-from blocks.piece_model.events import PieceEvents
-from blocks.piece_model.store import PieceStore
-from blocks.piece_model.texts import MANUAL_SOURCE, save_manual_text, save_scene_text
-from blocks.piece_model.tools_final import make_tools as final_tools
-from blocks.piece_model.tools_read import read_piece
-from blocks.write_text.long.finalize import finalize_text, text_counters
+from plugins.piece_model import PieceModelPlugin
+from plugins.piece_model.events import PieceEvents
+from plugins.piece_model.store import PieceStore
+from plugins.piece_model.texts import MANUAL_SOURCE, save_manual_text, save_scene_text
+from plugins.piece_model.tools_final import make_tools as final_tools
+from plugins.piece_model.tools_read import read_piece
+from plugins.write_text.long.finalize import finalize_text, text_counters
 from shared.modules import CoreEvent, StateStore
 
 REPO = Path(__file__).resolve().parents[1]
@@ -91,7 +91,7 @@ def test_agent_reads_manual_version_as_current(tmp_path):
     save_scene_text(store, 1, "en", "Model draft.", "text_run")
     save_manual_text(store, 1, "en", "The group's own words.")
 
-    block = PieceModelBlock()
+    block = PieceModelPlugin()
     ctx = type("Ctx", (), {"state": store._state, "instance": None, "language": "en"})()
     block.start(ctx, {})
     names = {t.name for t in block.tools()}
@@ -236,7 +236,7 @@ def test_finalize_action_stores_the_final_version_with_clean_counters(tmp_path):
 
 
 def test_finalize_action_is_refused_like_a_save_while_a_text_run_is_busy(tmp_path):
-    from blocks.piece_model.texts import Busy
+    from plugins.piece_model.texts import Busy
     store = make_store(tmp_path)
     save_manual_text(store, 1, "en", "A line.")
     store.update = lambda *a, **k: (_ for _ in ()).throw(Busy())

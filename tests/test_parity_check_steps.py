@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from tools.parity import __main__ as cli
-from tools.parity import baseline, plugins, runner, scenario
+from tools.parity import baseline, runner, scenario, targets_dir
 
 ALLOW = """[[allowed]]
 target = "workshop"
@@ -41,7 +41,7 @@ class FakeTarget:
 @pytest.fixture
 def check(tmp_path, monkeypatch):
     """Run the real `_check` with a fake run result, no browser."""
-    monkeypatch.setattr(plugins, "resolve", lambda name, plugin: (FakeTarget, None))
+    monkeypatch.setattr(targets_dir, "resolve", lambda name, given: (FakeTarget, None))
     monkeypatch.setattr(scenario, "for_format", lambda *a, **k: [])
     monkeypatch.setattr(baseline, "TARGET_FOR_DOMAIN", {"workshop": "fake", "production": "fake"})
     monkeypatch.setattr("tools.parity.diff.load_accepted", lambda *a, **k: [])

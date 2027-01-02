@@ -1,18 +1,18 @@
-# Building blocks — inventory of what the code does today
+# Plugins — inventory of what the code does today
 
 Every Python source module of this repository maps to **exactly one**
-target: a building block, a part of the STT module, a surface, the core
+target: a plugin, a part of the STT module, a surface, the core
 runtime behind the five APIs (see [target.md](target.md)), or `retire`.
-The machine-checked mapping is the fenced `inventory` block at the end of
+The machine-checked mapping is the fenced `inventory` listing at the end of
 this file: `inventory_check.py` verifies that every source file has exactly
 one known target. The tables below are maintained by hand; nothing
 regenerates them, so their line counts are approximate and can lag the tree
 (`--table` prints current per-target counts).
 
 **Used by:** `core` = part of the single code base this repository holds
-today. `Reflect` = a block that `templates/reflect/template.toml` lists (16
-blocks today, all built here; see the Reflect check below). `InScribe`,
-`one-day format` and `inscribe` = blocks the InScribe template or the
+today. `Reflect` = a plugin that `templates/reflect/template.toml` lists (16
+plugins today, all built here; see the Reflect check below). `InScribe`,
+`one-day format` and `inscribe` = plugins the InScribe template or the
 one-day format uses. Templates live in `templates/` (`reflect`, `inscribe`,
 `meet-dev`, `quote-wall`). **Built** = how many separate source
 files implement the target in this repository (always `1×` here — this
@@ -35,8 +35,8 @@ OK
 ```
 
 "Source file" = every `*.py` in the scoped trees (`gateway stage shared stt
-graph modules blocks templates surfaces`) that is not under a `tests/`
-directory and is not `conftest.py`. `blocks/` (41 block folders),
+graph modules plugins templates surfaces`) that is not under a `tests/`
+directory and is not `conftest.py`. `plugins/` (41 plugin folders),
 `templates/` (4 templates, mostly data files) and `surfaces/` (the surface
 packages) are all part of that scope. When
 code moves, the count changes; a new
@@ -46,53 +46,53 @@ module without a row prints `unmapped: <path>` and `FAIL` — this is what
 `--table` prints the per-target file lists with line counts, for updating
 the tables below by hand.
 
-## Blocks
+## Plugins
 
-| Block | Group | Source files (lines) | Used by | Built |
+| Plugin | Group | Source files (lines) | Used by | Built |
 |---|---|---|---|---|
 | segment (utterance batching) | Capture | `gateway/segmenter.py` 356, `shared/wake_word.py` 67 — 423 | core | 1× |
-| topic change | Capture | `blocks/topics/detect.py` 571, `hysteresis.py` 95, `laya_worker.py` 138, `title.py` 202 — 1006 | Reflect | 1× |
-| decisions / tasks / open questions | Capture | `blocks/decisions_tasks_questions/{decide,decider,openrouter_jev,policy,policy_runner,questions}.py` — 2688 (`gateway/proposals.py` 68 stays in the session host) | Reflect | 1× |
-| capture bullets | Condense + write | `blocks/capture_bullets/__init__.py` 204, `parse.py` 111, `live_notes.py` 228, `mishear.py` 43, `pairing.py` 61, `echo.py` 138 | Reflect | 2× (InScribe Workshop) |
-| minutes document | Condense + write | `shared/minutes_format.py` 630, `blocks/minutes_document/__init__.py` 143, `blocks/minutes_document/minutes.py` 235 (the session host's `gateway/raw_transcript.py` writes the file) | Reflect | 1× |
-| write text | Condense + write | `blocks/write_text/__init__.py` 248, `blocks/write_text/long/*.py` 2030 (the long format: scene text and stage script from the confirmed cards, revision, shortening, acceptance per language, script notes, stage card, work lines, the length frame and its quarter-factor plan, the post pass and language pass, the frame phase's short-story draft), `blocks/write_text/tools.py` 103 (the two read-only editor tools `pick_questions` and `collect_answers`; the latter replaces the old profile-skill script `collect_answers.py`), `blocks/write_text/prologue/*.py` 5846 (the one-day prologue incl. the editor round, `prologue_editor.py`; the form check `prologue_check.py` it depends on is carried here until the dramaturgy-checks block takes it over) | core | 1× |
-| mirroring / coach question | Agent behaviour | `blocks/mirroring_coach/context.py` 130, `coach.py` 588 (the call lane in `gateway/call_lane.py` and scheduling in `lanes.py`/`agent_lane.py` belong to the Agent API) — 718 | Reflect | 1× |
-| knowledge link (vault) | Agent behaviour | `blocks/knowledge_link/__init__.py` 123, `blocks/knowledge_link/wiki.py` 408, `shared/wiki_names.py` 49 (`graph/*.py`, the vault-note library, is a core library: `core:session`) | Reflect | 1× |
-| status line | Show + share | `blocks/status_line/__init__.py` 147, `group.py` 57, `line.py` 24 — 228 | Reflect | 1× |
-| graph (session / results / terms) | Show + share | `blocks/graph/__init__.py` 196, `session_graph.py` 386, `results.py` 70 — 652 | Reflect | 1× |
-| speaking share (talk share + room talk time) | Show + share | `blocks/speaking_share/__init__.py` 86, `talk_share.py` 148, `room_talk_time.py` 108 — 342 | Reflect | 1× |
-| timer (planned items, drift, projected end) | Time | `blocks/timer/clock.py` 59, `blocks/timer/__init__.py` 164 — 223 | Reflect | 1× |
-| speaker queue | Show + share | `blocks/speaker_queue/__init__.py` 149, `queue.py` 82, `round.py` 56 — 287 | Reflect | 1× |
-| voice attribution (who is talking right now, by track/STT speaker label) | Show + share | `blocks/voice_attribution/__init__.py` 104, `voice.py` 73 — 177 | Reflect | 1× |
-| call window (listen:room open/close by voice, tap, or timeout) | Capture | `blocks/call_window/__init__.py` 108 | Reflect | 1× |
-| live transcript (side panel: last 10 finished lines + the in-progress partial) | Show + share | `blocks/live_transcript/__init__.py` 114, `transcript.py` 86 — 200 | Reflect | 1× |
-| conversation agent | Agent behaviour | `blocks/conversation_agent/__init__.py`, `grounding.py`, `threshold.py`, `turn.py` | InScribe | 1× |
-| merge terms | Capture | `blocks/merge_terms/__init__.py` 120, `term_merge.py` 271 — 391 | core | 1× |
-| image generation | Agent behaviour | `blocks/image_generation/__init__.py` 97 | core | 1× |
-| scene / operator-view translation | Localization | `blocks/translation/__init__.py` 106, `scene.py` 98, `ui.py` 36 — 240 | — | 1× |
-| forms & styles (theatre/music form catalogue, scene forms, writing styles) | Agent behaviour | `blocks/forms_styles/__init__.py` 169, `catalogue.py` 175 — 344 | core | 1× |
-| choice list (generic tap list) | Show + share | `blocks/choice_list/__init__.py`, `views.py` | core | 1× |
-| setting round (block round, model answer, setting check, hint) | Agent behaviour | `blocks/setting_round/round.py`, `answer.py`, `check.py`, `__init__.py` | InScribe Workshop | 1× |
-| feedback round (one-day format's Feedback cue) | Capture | `blocks/feedback_round/__init__.py` 188 | InScribe | 1× |
-| poster | Show + share | `blocks/poster/__init__.py`, `agent.py`, `poster.py` | core | 1× |
-| interview round (seats mode, recording) | Show + share | `blocks/interview_round/__init__.py` 228, `flow.py` 607, `seats.py` 144, `turns.py` 564, `recording.py` 95 — 1638 | one-day format | 1× |
-| intro round (mic check, role finding, introductions) | Workshop flow | `blocks/intro_round/__init__.py` 269, `intro.py` 177, `mic_check.py` 64, `roles.py` 89 — 599 | inscribe | 1× |
-| export (script, needs list, interview transcripts) | Show + share | `blocks/export/__init__.py`, `script.py`, `needs.py`, `cues.py`, `transcripts.py`, `pdf.py` | core | 1× |
+| topic change | Capture | `plugins/topics/detect.py` 571, `hysteresis.py` 95, `laya_worker.py` 138, `title.py` 202 — 1006 | Reflect | 1× |
+| decisions / tasks / open questions | Capture | `plugins/decisions_tasks_questions/{decide,decider,openrouter_jev,policy,policy_runner,questions}.py` — 2688 (`gateway/proposals.py` 68 stays in the session host) | Reflect | 1× |
+| capture bullets | Condense + write | `plugins/capture_bullets/__init__.py` 204, `parse.py` 111, `live_notes.py` 228, `mishear.py` 43, `pairing.py` 61, `echo.py` 138 | Reflect | 2× (InScribe Workshop) |
+| minutes document | Condense + write | `shared/minutes_format.py` 630, `plugins/minutes_document/__init__.py` 143, `plugins/minutes_document/minutes.py` 235 (the session host's `gateway/raw_transcript.py` writes the file) | Reflect | 1× |
+| write text | Condense + write | `plugins/write_text/__init__.py` 248, `plugins/write_text/long/*.py` 2030 (the long format: scene text and stage script from the confirmed cards, revision, shortening, acceptance per language, script notes, stage card, work lines, the length frame and its quarter-factor plan, the post pass and language pass, the frame phase's short-story draft), `plugins/write_text/tools.py` 103 (the two read-only editor tools `pick_questions` and `collect_answers`; the latter replaces the old profile-skill script `collect_answers.py`), `plugins/write_text/prologue/*.py` 5846 (the one-day prologue incl. the editor round, `prologue_editor.py`; the form check `prologue_check.py` it depends on is carried here until the dramaturgy-checks plugin takes it over) | core | 1× |
+| mirroring / coach question | Agent behaviour | `plugins/mirroring_coach/context.py` 130, `coach.py` 588 (the call lane in `gateway/call_lane.py` and scheduling in `lanes.py`/`agent_lane.py` belong to the Agent API) — 718 | Reflect | 1× |
+| knowledge link (vault) | Agent behaviour | `plugins/knowledge_link/__init__.py` 123, `plugins/knowledge_link/wiki.py` 408, `shared/wiki_names.py` 49 (`graph/*.py`, the vault-note library, is a core library: `core:session`) | Reflect | 1× |
+| status line | Show + share | `plugins/status_line/__init__.py` 147, `group.py` 57, `line.py` 24 — 228 | Reflect | 1× |
+| graph (session / results / terms) | Show + share | `plugins/graph/__init__.py` 196, `session_graph.py` 386, `results.py` 70 — 652 | Reflect | 1× |
+| speaking share (talk share + room talk time) | Show + share | `plugins/speaking_share/__init__.py` 86, `talk_share.py` 148, `room_talk_time.py` 108 — 342 | Reflect | 1× |
+| timer (planned items, drift, projected end) | Time | `plugins/timer/clock.py` 59, `plugins/timer/__init__.py` 164 — 223 | Reflect | 1× |
+| speaker queue | Show + share | `plugins/speaker_queue/__init__.py` 149, `queue.py` 82, `round.py` 56 — 287 | Reflect | 1× |
+| voice attribution (who is talking right now, by track/STT speaker label) | Show + share | `plugins/voice_attribution/__init__.py` 104, `voice.py` 73 — 177 | Reflect | 1× |
+| call window (listen:room open/close by voice, tap, or timeout) | Capture | `plugins/call_window/__init__.py` 108 | Reflect | 1× |
+| live transcript (side panel: last 10 finished lines + the in-progress partial) | Show + share | `plugins/live_transcript/__init__.py` 114, `transcript.py` 86 — 200 | Reflect | 1× |
+| conversation agent | Agent behaviour | `plugins/conversation_agent/__init__.py`, `grounding.py`, `threshold.py`, `turn.py` | InScribe | 1× |
+| merge terms | Capture | `plugins/merge_terms/__init__.py` 120, `term_merge.py` 271 — 391 | core | 1× |
+| image generation | Agent behaviour | `plugins/image_generation/__init__.py` 97 | core | 1× |
+| scene / operator-view translation | Localization | `plugins/translation/__init__.py` 106, `scene.py` 98, `ui.py` 36 — 240 | — | 1× |
+| forms & styles (theatre/music form catalogue, scene forms, writing styles) | Agent behaviour | `plugins/forms_styles/__init__.py` 169, `catalogue.py` 175 — 344 | core | 1× |
+| choice list (generic tap list) | Show + share | `plugins/choice_list/__init__.py`, `views.py` | core | 1× |
+| setting round (round, model answer, setting check, hint) | Agent behaviour | `plugins/setting_round/round.py`, `answer.py`, `check.py`, `__init__.py` | InScribe Workshop | 1× |
+| feedback round (one-day format's Feedback cue) | Capture | `plugins/feedback_round/__init__.py` 188 | InScribe | 1× |
+| poster | Show + share | `plugins/poster/__init__.py`, `agent.py`, `poster.py` | core | 1× |
+| interview round (seats mode, recording) | Show + share | `plugins/interview_round/__init__.py` 228, `flow.py` 607, `seats.py` 144, `turns.py` 564, `recording.py` 95 — 1638 | one-day format | 1× |
+| intro round (mic check, role finding, introductions) | Workshop flow | `plugins/intro_round/__init__.py` 269, `intro.py` 177, `mic_check.py` 64, `roles.py` 89 — 599 | inscribe | 1× |
+| export (script, needs list, interview transcripts) | Show + share | `plugins/export/__init__.py`, `script.py`, `needs.py`, `cues.py`, `transcripts.py`, `pdf.py` | core | 1× |
 
-**Reflect check:** all 12 of the blocks Birk confirmed for Reflect now have
+**Reflect check:** all 12 of the plugins Birk confirmed for Reflect now have
 code in this repository — topic change, capture bullets, condense,
 decisions / tasks / open questions, minutes document, mirroring / coach
 question, knowledge link, status line, session graph, speaking share, timer,
-speaker queue. Voice attribution (issue #164) is a 13th block and live
-transcript (issue #181) a 14th, both built by their package's `make_block()` (`shared/block_registry.py`);
+speaker queue. Voice attribution (issue #164) is a 13th plugin and live
+transcript (issue #181) a 14th, both built by their package's `make_plugin()` (`shared/plugin_registry.py`);
 voice attribution was
 deliberately left out of `templates/reflect/template.toml` at first, since
-ADR 0010 fixes Reflect at exactly 12 blocks and wiring a 13th into the live
+ADR 0010 fixes Reflect at exactly 12 plugins and wiring a 13th into the live
 template was a template/ADR decision for the maintainer, not one this
 inventory entry could make on its own. Issue #178 (opened by the maintainer,
 naming `voice`'s missing live fill as part of its own acceptance criterion)
 made that decision: `template.toml` listed `voice-attribution` too, 13
-blocks against ADR 0010's fixed 12. Issue #181 (the stage's live transcript
+plugins against ADR 0010's fixed 12. Issue #181 (the stage's live transcript
 side panel) widens the same, already-named conflict to 14 by adding
 `live-transcript` the same way -- not silently papered over either time;
 the ADR's own text is unchanged (it is only ever superseded or amended,
@@ -100,12 +100,12 @@ never rewritten), and a status-line amendment is the maintainer's call, not
 this pull request's. Issue #208 (the meeting chat) adds `meeting-chat` as
 the 16th, decided in its own ADR 0027.
 
-## Block → plugin slots
+## Plugin slots
 
-One row per folder under `blocks/`: the event kinds it consumes, what it
+One row per folder under `plugins/`: the event kinds it consumes, what it
 produces, whether it calls an AI model, its side effects, and the slot it
 takes in the target picture (`capture_terms` and `merge_terms` share the
-`glossary` slot). Moving blocks onto declared inputs and outputs starts from
+`glossary` slot). Moving plugins onto declared inputs and outputs starts from
 this list. `python3 docs/architecture/inventory_check.py --plugins` checks it
 against the code: one row per folder, the consumed kinds equal the `ev.kind`
 literals in the folder, and the `ai` flag equals whether the folder uses
@@ -163,7 +163,7 @@ voice_attribution | tick,utterance | view voice:room | no | none | stage-view
 write_text | action,agent_reply,block_output,failed,phase | scene text; editor round; stage script | yes | agent call; files in the session directory | agent
 ```
 
-## STT module, surfaces, core (not blocks)
+## STT module, surfaces, core (not plugins)
 
 | Target | Lines | Files | Used by |
 |---|---|---|---|
@@ -174,7 +174,7 @@ write_text | action,agent_reply,block_output,failed,phase | scene text; editor r
 | STT — thought end | 1594 | `stt/fundusapps/stt_server/thought_end.py` 514; `gateway/thought_end.py` 260, `thought_end_live.py` 402, `thought_end_laya_worker.py` 148, `smart_turn_worker.py` 270 | core |
 | STT — speaker labels | 1566 | `stt/pipeline/speaker_labels/enroll.py` 606, `split.py` 423, `label.py` 278, `label_llm.py` 259 | core |
 | STT — correction | 858 | `gateway/correction.py` 733, `correction_prefilter.py` 125 | core |
-| core — session runtime | 5888 | `gateway/consumer.py` 4653, `shared/events.py` 179, `gateway/raw_transcript.py` 172, `sync_safe.py` 204, `timing.py` 207, `conflict_triage.py` 186, `block_host_wiring.py` 197; `shared/phases.py` 82, `shared/__init__.py` 1, `blocks/__init__.py` 9 | core |
+| core — session runtime | 5888 | `gateway/consumer.py` 4653, `shared/events.py` 179, `gateway/raw_transcript.py` 172, `sync_safe.py` 204, `timing.py` 207, `conflict_triage.py` 186, `block_host_wiring.py` 197; `shared/phases.py` 82, `shared/__init__.py` 1, `plugins/__init__.py` 9 | core |
 | core — Agent API | 1660 | `shared/agent.py` 387, `gateway/worker.py` 576, `lanes.py` 447, `agent_lane.py` 250 | core |
 | core — model clients | 614 | `gateway/infomaniak_chat.py` 178, `infomaniak_embed.py` 124, `infomaniak_limiter.py` 312 | core |
 | core — Instance API | 211 | `shared/instance.py` 128, `shared/profiles.py` 83 | core |
@@ -185,8 +185,8 @@ write_text | action,agent_reply,block_output,failed,phase | scene text; editor r
 
 ## Targets
 
-Every target id used by the file mapping below. `block:*` are building
-blocks, `stt:*` parts of the STT module, `surface:*` surfaces, `core:*` the
+Every target id used by the file mapping below. `block:*` are
+plugins, `stt:*` parts of the STT module, `surface:*` surfaces, `core:*` the
 core runtime behind the five APIs, and `retire` code the target drops.
 
 ```targets
@@ -259,61 +259,61 @@ retire                       dropped by the target (decision 25 engines)
 
 ## File mapping — cothinker (this repository)
 
-Scope: `gateway/ stage/ shared/ stt/ graph/ modules/ blocks/ templates/
+Scope: `gateway/ stage/ shared/ stt/ graph/ modules/ plugins/ templates/
 surfaces/`, every `*.py` outside a `tests/` directory, at `HEAD`.
 
 ```inventory cothinker
-blocks/__init__.py                                                                core:session
-blocks/condense/__init__.py                                                       block:condense
-blocks/condense/coverage.py                                                       block:condense
-blocks/condense/quotes.py                                                         block:condense
-blocks/capture_bullets/__init__.py                                                block:capture-bullets
-blocks/capture_bullets/parse.py                                                   block:capture-bullets
-blocks/capture_bullets/live_notes.py                                              block:capture-bullets
-blocks/capture_bullets/mishear.py                                                 block:capture-bullets
-blocks/capture_bullets/pairing.py                                                 block:capture-bullets
-blocks/capture_bullets/echo.py                                                    block:capture-bullets
-blocks/minutes_document/__init__.py                                               block:minutes-document
-blocks/minutes_document/minutes.py                                                block:minutes-document
-blocks/speaking_share/__init__.py                                                 block:speaking-share
-blocks/speaking_share/room_talk_time.py                                           block:speaking-share
-blocks/speaking_share/talk_share.py                                               block:speaking-share
-blocks/status_line/__init__.py                                                   block:status-line
-blocks/status_line/group.py                                                      block:status-line
-blocks/status_line/line.py                                                       block:status-line
-blocks/timer/__init__.py                                                         block:timer
-blocks/timer/clock.py                                                            block:timer
-blocks/decisions_tasks_questions/__init__.py                                      block:decisions-tasks-questions
-blocks/speaker_queue/__init__.py                                                  block:speaker-queue
-blocks/speaker_queue/queue.py                                                     block:speaker-queue
-blocks/speaker_queue/round.py                                                     block:speaker-queue
-blocks/voice_attribution/__init__.py                                              block:voice-attribution
-blocks/voice_attribution/voice.py                                                 block:voice-attribution
-blocks/call_window/__init__.py                                                    block:call-window
-blocks/live_transcript/__init__.py                                                block:live-transcript
-blocks/live_transcript/transcript.py                                              block:live-transcript
-blocks/meeting_chat/__init__.py                                                   block:meeting-chat
-blocks/screens/__init__.py                                                        block:screens
-blocks/capture_terms/__init__.py                                                  block:capture-terms
-blocks/capture_terms/board.py                                                     block:capture-terms
-blocks/capture_terms/table.py                                                     block:capture-terms
-blocks/topics/__init__.py                                                         block:topics
-blocks/topics/detect.py                                                           block:topics
-blocks/topics/hysteresis.py                                                       block:topics
-blocks/topics/laya_worker.py                                                      block:topics
-blocks/topics/title.py                                                            block:topics
+plugins/__init__.py                                                                core:session
+plugins/condense/__init__.py                                                       block:condense
+plugins/condense/coverage.py                                                       block:condense
+plugins/condense/quotes.py                                                         block:condense
+plugins/capture_bullets/__init__.py                                                block:capture-bullets
+plugins/capture_bullets/parse.py                                                   block:capture-bullets
+plugins/capture_bullets/live_notes.py                                              block:capture-bullets
+plugins/capture_bullets/mishear.py                                                 block:capture-bullets
+plugins/capture_bullets/pairing.py                                                 block:capture-bullets
+plugins/capture_bullets/echo.py                                                    block:capture-bullets
+plugins/minutes_document/__init__.py                                               block:minutes-document
+plugins/minutes_document/minutes.py                                                block:minutes-document
+plugins/speaking_share/__init__.py                                                 block:speaking-share
+plugins/speaking_share/room_talk_time.py                                           block:speaking-share
+plugins/speaking_share/talk_share.py                                               block:speaking-share
+plugins/status_line/__init__.py                                                   block:status-line
+plugins/status_line/group.py                                                      block:status-line
+plugins/status_line/line.py                                                       block:status-line
+plugins/timer/__init__.py                                                         block:timer
+plugins/timer/clock.py                                                            block:timer
+plugins/decisions_tasks_questions/__init__.py                                      block:decisions-tasks-questions
+plugins/speaker_queue/__init__.py                                                  block:speaker-queue
+plugins/speaker_queue/queue.py                                                     block:speaker-queue
+plugins/speaker_queue/round.py                                                     block:speaker-queue
+plugins/voice_attribution/__init__.py                                              block:voice-attribution
+plugins/voice_attribution/voice.py                                                 block:voice-attribution
+plugins/call_window/__init__.py                                                    block:call-window
+plugins/live_transcript/__init__.py                                                block:live-transcript
+plugins/live_transcript/transcript.py                                              block:live-transcript
+plugins/meeting_chat/__init__.py                                                   block:meeting-chat
+plugins/screens/__init__.py                                                        block:screens
+plugins/capture_terms/__init__.py                                                  block:capture-terms
+plugins/capture_terms/board.py                                                     block:capture-terms
+plugins/capture_terms/table.py                                                     block:capture-terms
+plugins/topics/__init__.py                                                         block:topics
+plugins/topics/detect.py                                                           block:topics
+plugins/topics/hysteresis.py                                                       block:topics
+plugins/topics/laya_worker.py                                                      block:topics
+plugins/topics/title.py                                                            block:topics
 gateway/actions_reader.py                                                         core:session
-blocks/graph/__init__.py                                                          block:graph
-blocks/graph/session_graph.py                                                     block:graph
-blocks/graph/results.py                                                           block:graph
-blocks/release/__init__.py                                                       block:release
-blocks/release/logic.py                                                          block:release
-blocks/release/public_graph.py                                                   block:release
-blocks/quote_pick/__init__.py                                                    block:quote-pick
-blocks/quote_pick/pick.py                                                        block:quote-pick
-blocks/quote_pick/reply.py                                                       block:quote-pick
-blocks/quote_station/__init__.py                                                 block:quote-station
-blocks/quote_station/flow.py                                                     block:quote-station
+plugins/graph/__init__.py                                                          block:graph
+plugins/graph/session_graph.py                                                     block:graph
+plugins/graph/results.py                                                           block:graph
+plugins/release/__init__.py                                                       block:release
+plugins/release/logic.py                                                          block:release
+plugins/release/public_graph.py                                                   block:release
+plugins/quote_pick/__init__.py                                                    block:quote-pick
+plugins/quote_pick/pick.py                                                        block:quote-pick
+plugins/quote_pick/reply.py                                                       block:quote-pick
+plugins/quote_station/__init__.py                                                 block:quote-station
+plugins/quote_station/flow.py                                                     block:quote-station
 gateway/quote_wall_config.py                                                     surface:quote-wall
 gateway/quote_wall_fixture_engine.py                                             surface:quote-wall
 gateway/quote_wall_host.py                                                       surface:quote-wall
@@ -321,117 +321,117 @@ shared/results_store.py                                                         
 shared/retention.py                                                              core:session
 shared/manifest.py                                                               core:session
 shared/speaking_quota.py                                                         block:quote-station
-blocks/piece_model/__init__.py                                                   block:piece-model
-blocks/piece_model/cards.py                                                      block:piece-model
-blocks/piece_model/events.py                                                     block:piece-model
-blocks/piece_model/follow.py                                                     block:piece-model
-blocks/piece_model/gaps.py                                                       block:piece-model
-blocks/piece_model/store.py                                                      block:piece-model
-blocks/piece_model/texts.py                                                      block:piece-model
-blocks/piece_model/tools_read.py                                                 block:piece-model
-blocks/piece_model/tools_structure.py                                            block:piece-model
-blocks/piece_model/structure.py                                                   block:piece-model
-blocks/piece_model/views.py                                                       block:piece-model
-blocks/characters/__init__.py                                                    block:characters
-blocks/characters/figures.py                                                     block:characters
-blocks/characters/manner.py                                                      block:characters
-blocks/characters/profile.py                                                     block:characters
-blocks/characters/speakers.py                                                    block:characters
-blocks/characters/store.py                                                       block:characters
-blocks/piece_model/decisions.py                                                   block:piece-model
-blocks/piece_model/pending.py                                                     block:piece-model
-blocks/piece_model/questions.py                                                   block:piece-model
-blocks/piece_model/tools_final.py                                                block:piece-model
-blocks/piece_model/tools_decisions.py                                            block:piece-model
-blocks/piece_model/tools_pending.py                                              block:piece-model
-blocks/piece_model/tools_questions.py                                            block:piece-model
-blocks/dramaturgy_checks/__init__.py                                             block:dramaturgy-checks
-blocks/dramaturgy_checks/mechanics.py                                           block:dramaturgy-checks
-blocks/dramaturgy_checks/card_fidelity.py                                       block:dramaturgy-checks
-blocks/dramaturgy_checks/evidence.py                                            block:dramaturgy-checks
-blocks/dramaturgy_checks/judge.py                                               block:dramaturgy-checks
-blocks/dramaturgy_checks/piece_check.py                                         block:dramaturgy-checks
-blocks/dramaturgy_checks/prologue.py                                            block:dramaturgy-checks
-blocks/piece_model/readiness.py                                                  block:piece-model
-blocks/quote_anchoring/__init__.py                                               block:quote-anchoring
-blocks/quote_anchoring/core_quotes.py                                            block:quote-anchoring
-blocks/quote_anchoring/index.py                                                  block:quote-anchoring
-blocks/quote_anchoring/passages.py                                               block:quote-anchoring
-blocks/research/__init__.py                                                      block:research
-blocks/research/broker.py                                                        block:research
-blocks/research/collect.py                                                       block:research
-blocks/research/core_claims.py                                                   block:research
-blocks/research/index.py                                                         block:research
-blocks/research/questions.py                                                     block:research
-blocks/mirroring_coach/__init__.py                                                block:mirroring-coach
-blocks/mirroring_coach/coach.py                                                   block:mirroring-coach
-blocks/mirroring_coach/context.py                                                 block:mirroring-coach
-blocks/image_generation/__init__.py                                              block:image-generation
-blocks/translation/__init__.py                                                    block:translation
-blocks/translation/scene.py                                                      block:translation
-blocks/translation/ui.py                                                         block:translation
-blocks/merge_terms/__init__.py                                                    block:merge-terms
-blocks/merge_terms/term_merge.py                                                  block:merge-terms
-blocks/choice_list/__init__.py                                                    block:choice-list
-blocks/choice_list/views.py                                                       block:choice-list
-blocks/write_text/__init__.py                                                     block:write-text
-blocks/write_text/long/__init__.py                                               block:write-text
-blocks/write_text/long/revise.py                                                 block:write-text
-blocks/write_text/long/scene.py                                                  block:write-text
-blocks/write_text/long/finalize.py                                               block:write-text
-blocks/write_text/long/script.py                                                 block:write-text
-blocks/write_text/long/stage_card.py                                             block:write-text
-blocks/write_text/long/work_lines.py                                             block:write-text
-blocks/write_text/tools.py                                                        block:write-text
-blocks/write_text/long/lengths.py                                                 block:write-text
-blocks/write_text/long/passes.py                                                  block:write-text
-blocks/write_text/long/short_story.py                                             block:write-text
-blocks/write_text/prologue/__init__.py                                            block:write-text
-blocks/write_text/prologue/chat.py                                                block:write-text
-blocks/write_text/prologue/label_filter.py                                        block:write-text
-blocks/write_text/prologue/language_guard.py                                      block:write-text
-blocks/write_text/prologue/languages.py                                           block:write-text
-blocks/write_text/prologue/prologue_check.py                                      block:write-text
-blocks/write_text/prologue/prologue_editor.py                                     block:write-text
-blocks/write_text/prologue/prologue_fast.py                                       block:write-text
-blocks/write_text/prologue/prologue_input.py                                      block:write-text
-blocks/write_text/prologue/prologue_orchestrator.py                               block:write-text
-blocks/write_text/prologue/prologue_premise.py                                    block:write-text
-blocks/write_text/prologue/prologue_run.py                                        block:write-text
-blocks/write_text/prologue/prologue_run_profiles.py                               block:write-text
-blocks/write_text/prologue/prologue_seam.py                                       block:write-text
-blocks/write_text/prologue/prologue_time.py                                       block:write-text
-blocks/write_text/prologue/scene.py                                               block:write-text
-blocks/write_text/prologue/table_files.py                                         block:write-text
-blocks/write_text/prologue/textfiles.py                                           block:write-text
-blocks/write_text/prologue/themes_file.py                                         block:write-text
-blocks/setting_round/__init__.py                                                 block:setting-round
-blocks/setting_round/answer.py                                                   block:setting-round
-blocks/setting_round/check.py                                                    block:setting-round
-blocks/setting_round/round.py                                                    block:setting-round
-blocks/condense/discussion.py                                                     block:condense
-blocks/condense/feedback.py                                                       block:condense
-blocks/feedback_round/__init__.py                                                 block:feedback-round
-blocks/poster/__init__.py                                                         block:poster
-blocks/poster/agent.py                                                            block:poster
-blocks/poster/poster.py                                                           block:poster
-blocks/interview_round/__init__.py                                                block:interview-round
-blocks/interview_round/flow.py                                                    block:interview-round
-blocks/interview_round/seats.py                                                   block:interview-round
-blocks/interview_round/turns.py                                                   block:interview-round
-blocks/condense/interview.py                                                      block:condense
-blocks/condense/phase_summary.py                                                  block:condense
-blocks/interview_round/recording.py                                               block:interview-round
-blocks/intro_round/__init__.py                                                    block:intro-round
-blocks/intro_round/intro.py                                                       block:intro-round
-blocks/intro_round/mic_check.py                                                   block:intro-round
-blocks/intro_round/roles.py                                                       block:intro-round
-blocks/export/__init__.py                                                         block:export
-blocks/export/script.py                                                          block:export
-blocks/export/needs.py                                                           block:export
-blocks/export/cues.py                                                            block:export
-blocks/export/transcripts.py                                                     block:export
-blocks/export/pdf.py                                                             block:export
+plugins/piece_model/__init__.py                                                   block:piece-model
+plugins/piece_model/cards.py                                                      block:piece-model
+plugins/piece_model/events.py                                                     block:piece-model
+plugins/piece_model/follow.py                                                     block:piece-model
+plugins/piece_model/gaps.py                                                       block:piece-model
+plugins/piece_model/store.py                                                      block:piece-model
+plugins/piece_model/texts.py                                                      block:piece-model
+plugins/piece_model/tools_read.py                                                 block:piece-model
+plugins/piece_model/tools_structure.py                                            block:piece-model
+plugins/piece_model/structure.py                                                   block:piece-model
+plugins/piece_model/views.py                                                       block:piece-model
+plugins/characters/__init__.py                                                    block:characters
+plugins/characters/figures.py                                                     block:characters
+plugins/characters/manner.py                                                      block:characters
+plugins/characters/profile.py                                                     block:characters
+plugins/characters/speakers.py                                                    block:characters
+plugins/characters/store.py                                                       block:characters
+plugins/piece_model/decisions.py                                                   block:piece-model
+plugins/piece_model/pending.py                                                     block:piece-model
+plugins/piece_model/questions.py                                                   block:piece-model
+plugins/piece_model/tools_final.py                                                block:piece-model
+plugins/piece_model/tools_decisions.py                                            block:piece-model
+plugins/piece_model/tools_pending.py                                              block:piece-model
+plugins/piece_model/tools_questions.py                                            block:piece-model
+plugins/dramaturgy_checks/__init__.py                                             block:dramaturgy-checks
+plugins/dramaturgy_checks/mechanics.py                                           block:dramaturgy-checks
+plugins/dramaturgy_checks/card_fidelity.py                                       block:dramaturgy-checks
+plugins/dramaturgy_checks/evidence.py                                            block:dramaturgy-checks
+plugins/dramaturgy_checks/judge.py                                               block:dramaturgy-checks
+plugins/dramaturgy_checks/piece_check.py                                         block:dramaturgy-checks
+plugins/dramaturgy_checks/prologue.py                                            block:dramaturgy-checks
+plugins/piece_model/readiness.py                                                  block:piece-model
+plugins/quote_anchoring/__init__.py                                               block:quote-anchoring
+plugins/quote_anchoring/core_quotes.py                                            block:quote-anchoring
+plugins/quote_anchoring/index.py                                                  block:quote-anchoring
+plugins/quote_anchoring/passages.py                                               block:quote-anchoring
+plugins/research/__init__.py                                                      block:research
+plugins/research/broker.py                                                        block:research
+plugins/research/collect.py                                                       block:research
+plugins/research/core_claims.py                                                   block:research
+plugins/research/index.py                                                         block:research
+plugins/research/questions.py                                                     block:research
+plugins/mirroring_coach/__init__.py                                                block:mirroring-coach
+plugins/mirroring_coach/coach.py                                                   block:mirroring-coach
+plugins/mirroring_coach/context.py                                                 block:mirroring-coach
+plugins/image_generation/__init__.py                                              block:image-generation
+plugins/translation/__init__.py                                                    block:translation
+plugins/translation/scene.py                                                      block:translation
+plugins/translation/ui.py                                                         block:translation
+plugins/merge_terms/__init__.py                                                    block:merge-terms
+plugins/merge_terms/term_merge.py                                                  block:merge-terms
+plugins/choice_list/__init__.py                                                    block:choice-list
+plugins/choice_list/views.py                                                       block:choice-list
+plugins/write_text/__init__.py                                                     block:write-text
+plugins/write_text/long/__init__.py                                               block:write-text
+plugins/write_text/long/revise.py                                                 block:write-text
+plugins/write_text/long/scene.py                                                  block:write-text
+plugins/write_text/long/finalize.py                                               block:write-text
+plugins/write_text/long/script.py                                                 block:write-text
+plugins/write_text/long/stage_card.py                                             block:write-text
+plugins/write_text/long/work_lines.py                                             block:write-text
+plugins/write_text/tools.py                                                        block:write-text
+plugins/write_text/long/lengths.py                                                 block:write-text
+plugins/write_text/long/passes.py                                                  block:write-text
+plugins/write_text/long/short_story.py                                             block:write-text
+plugins/write_text/prologue/__init__.py                                            block:write-text
+plugins/write_text/prologue/chat.py                                                block:write-text
+plugins/write_text/prologue/label_filter.py                                        block:write-text
+plugins/write_text/prologue/language_guard.py                                      block:write-text
+plugins/write_text/prologue/languages.py                                           block:write-text
+plugins/write_text/prologue/prologue_check.py                                      block:write-text
+plugins/write_text/prologue/prologue_editor.py                                     block:write-text
+plugins/write_text/prologue/prologue_fast.py                                       block:write-text
+plugins/write_text/prologue/prologue_input.py                                      block:write-text
+plugins/write_text/prologue/prologue_orchestrator.py                               block:write-text
+plugins/write_text/prologue/prologue_premise.py                                    block:write-text
+plugins/write_text/prologue/prologue_run.py                                        block:write-text
+plugins/write_text/prologue/prologue_run_profiles.py                               block:write-text
+plugins/write_text/prologue/prologue_seam.py                                       block:write-text
+plugins/write_text/prologue/prologue_time.py                                       block:write-text
+plugins/write_text/prologue/scene.py                                               block:write-text
+plugins/write_text/prologue/table_files.py                                         block:write-text
+plugins/write_text/prologue/textfiles.py                                           block:write-text
+plugins/write_text/prologue/themes_file.py                                         block:write-text
+plugins/setting_round/__init__.py                                                 block:setting-round
+plugins/setting_round/answer.py                                                   block:setting-round
+plugins/setting_round/check.py                                                    block:setting-round
+plugins/setting_round/round.py                                                    block:setting-round
+plugins/condense/discussion.py                                                     block:condense
+plugins/condense/feedback.py                                                       block:condense
+plugins/feedback_round/__init__.py                                                 block:feedback-round
+plugins/poster/__init__.py                                                         block:poster
+plugins/poster/agent.py                                                            block:poster
+plugins/poster/poster.py                                                           block:poster
+plugins/interview_round/__init__.py                                                block:interview-round
+plugins/interview_round/flow.py                                                    block:interview-round
+plugins/interview_round/seats.py                                                   block:interview-round
+plugins/interview_round/turns.py                                                   block:interview-round
+plugins/condense/interview.py                                                      block:condense
+plugins/condense/phase_summary.py                                                  block:condense
+plugins/interview_round/recording.py                                               block:interview-round
+plugins/intro_round/__init__.py                                                    block:intro-round
+plugins/intro_round/intro.py                                                       block:intro-round
+plugins/intro_round/mic_check.py                                                   block:intro-round
+plugins/intro_round/roles.py                                                       block:intro-round
+plugins/export/__init__.py                                                         block:export
+plugins/export/script.py                                                          block:export
+plugins/export/needs.py                                                           block:export
+plugins/export/cues.py                                                            block:export
+plugins/export/transcripts.py                                                     block:export
+plugins/export/pdf.py                                                             block:export
 gateway/agent_lane.py                                                             core:agent
 gateway/api_worker.py                                                             core:agent
 gateway/block_host_wiring.py                                                      core:session
@@ -439,21 +439,21 @@ gateway/conflict_triage.py                                                      
 gateway/consumer.py                                                               core:session
 gateway/correction.py                                                             stt:correction
 gateway/correction_prefilter.py                                                   stt:correction
-blocks/decisions_tasks_questions/decide.py                                        block:decisions-tasks-questions
-blocks/decisions_tasks_questions/decider.py                                       block:decisions-tasks-questions
+plugins/decisions_tasks_questions/decide.py                                        block:decisions-tasks-questions
+plugins/decisions_tasks_questions/decider.py                                       block:decisions-tasks-questions
 shared/events.py                                                                  core:session
 gateway/infomaniak_chat.py                                                        core:llm
 gateway/infomaniak_embed.py                                                       core:llm
 gateway/infomaniak_limiter.py                                                     core:llm
 gateway/call_lane.py                                                              core:agent
 gateway/lanes.py                                                                  core:agent
-blocks/decisions_tasks_questions/openrouter_jev.py                                block:decisions-tasks-questions
-blocks/decisions_tasks_questions/policy.py                                        block:decisions-tasks-questions
-blocks/decisions_tasks_questions/policy_runner.py                                 block:decisions-tasks-questions
+plugins/decisions_tasks_questions/openrouter_jev.py                                block:decisions-tasks-questions
+plugins/decisions_tasks_questions/policy.py                                        block:decisions-tasks-questions
+plugins/decisions_tasks_questions/policy_runner.py                                 block:decisions-tasks-questions
 gateway/proposals.py                                                              core:session
 gateway/raw_transcript.py                                                         core:session
 shared/minutes_format.py                                                          block:minutes-document
-blocks/decisions_tasks_questions/questions.py                                     block:decisions-tasks-questions
+plugins/decisions_tasks_questions/questions.py                                     block:decisions-tasks-questions
 gateway/segmenter.py                                                              block:segment
 gateway/smart_turn_worker.py                                                      stt:thought-end
 gateway/stage_image.py                                                            surface:stage
@@ -466,14 +466,14 @@ gateway/thought_end.py                                                          
 gateway/thought_end_laya_worker.py                                                stt:thought-end
 gateway/thought_end_live.py                                                       stt:thought-end
 gateway/timing.py                                                                 core:session
-blocks/knowledge_link/__init__.py                                                 block:knowledge-link
-blocks/knowledge_link/wiki.py                                                     block:knowledge-link
-blocks/forms_styles/__init__.py                                                   block:forms-styles
-blocks/forms_styles/catalogue.py                                                  block:forms-styles
-blocks/conversation_agent/__init__.py                                             block:conversation-agent
-blocks/conversation_agent/grounding.py                                            block:conversation-agent
-blocks/conversation_agent/threshold.py                                            block:conversation-agent
-blocks/conversation_agent/turn.py                                                 block:conversation-agent
+plugins/knowledge_link/__init__.py                                                 block:knowledge-link
+plugins/knowledge_link/wiki.py                                                     block:knowledge-link
+plugins/forms_styles/__init__.py                                                   block:forms-styles
+plugins/forms_styles/catalogue.py                                                  block:forms-styles
+plugins/conversation_agent/__init__.py                                             block:conversation-agent
+plugins/conversation_agent/grounding.py                                            block:conversation-agent
+plugins/conversation_agent/threshold.py                                            block:conversation-agent
+plugins/conversation_agent/turn.py                                                 block:conversation-agent
 gateway/worker.py                                                                 core:agent
 graph/__init__.py                                                                 core:session
 graph/graph_build.py                                                              core:session
@@ -488,7 +488,9 @@ shared/agent.py                                                                 
 shared/block_registry.py                                                          core:session
 shared/blocks.py                                                                  core:session
 shared/instance.py                                                                core:instance
+shared/kernel.py                                                                  core:session
 shared/lane_port.py                                                               core:agent
+shared/plugin_registry.py                                                         core:session
 shared/language_guard.py                                                          core:llm   
 shared/llm.py                                                                     core:llm   
 shared/mcp_stdio.py                                                               core:session
@@ -618,19 +620,19 @@ surfaces/inscribe_workshop/strings.py                                           
 surfaces/inscribe_workshop/app.py                                                surface:inscribe-workshop
 surfaces/inscribe_workshop/seats.py                                              surface:inscribe-workshop
 surfaces/inscribe_workshop/__main__.py                                           surface:inscribe-workshop
-blocks/contrast_pairs/__init__.py                                                block:contrast-pairs
-blocks/contrast_pairs/sort.py                                                    block:contrast-pairs
-blocks/contrast_pairs/sort_themes.py                                             block:contrast-pairs
-blocks/contrast_pairs/dossier.py                                                 block:contrast-pairs
-blocks/contrast_pairs/wall_themes.py                                             block:contrast-pairs
-blocks/interview_questions/__init__.py                                            block:interview-questions
-blocks/interview_questions/_llm.py                                                block:interview-questions
-blocks/interview_questions/own_question.py                                       block:interview-questions
-blocks/interview_questions/own_question_match.py                                 block:interview-questions
-blocks/interview_questions/own_question_sweep.py                                 block:interview-questions
-blocks/interview_questions/own_question_sweep2.py                                block:interview-questions
-blocks/interview_questions/long.py                                                block:interview-questions
-blocks/interview_questions/selection.py                                           block:interview-questions
+plugins/contrast_pairs/__init__.py                                                block:contrast-pairs
+plugins/contrast_pairs/sort.py                                                    block:contrast-pairs
+plugins/contrast_pairs/sort_themes.py                                             block:contrast-pairs
+plugins/contrast_pairs/dossier.py                                                 block:contrast-pairs
+plugins/contrast_pairs/wall_themes.py                                             block:contrast-pairs
+plugins/interview_questions/__init__.py                                            block:interview-questions
+plugins/interview_questions/_llm.py                                                block:interview-questions
+plugins/interview_questions/own_question.py                                       block:interview-questions
+plugins/interview_questions/own_question_match.py                                 block:interview-questions
+plugins/interview_questions/own_question_sweep.py                                 block:interview-questions
+plugins/interview_questions/own_question_sweep2.py                                block:interview-questions
+plugins/interview_questions/long.py                                                block:interview-questions
+plugins/interview_questions/selection.py                                           block:interview-questions
 surfaces/inscribe_production/__init__.py                                          surface:inscribe-production
 surfaces/inscribe_production/app.py                                               surface:inscribe-production
 surfaces/inscribe_production/dashboard.py                                         surface:inscribe-production

@@ -4,7 +4,7 @@
 # This program is free software: you can redistribute it and/or modify it
 # under the terms of the GNU Affero General Public License, version 3.
 # It is provided WITHOUT ANY WARRANTY. See LICENSE.
-"""Every directory directly under `blocks/`, `modules/`, `templates/` and
+"""Every directory directly under `plugins/`, `modules/`, `templates/` and
 `surfaces/` is a component; ADR 0022 level 1 says its tests live with its
 code, in a `<component>/tests/` directory holding at least one
 `test_*.py` file. `ALLOWLIST` below is the explicit, shrinking exception
@@ -21,7 +21,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 
-COMPONENT_ROOTS = ("blocks", "modules", "templates", "surfaces")
+COMPONENT_ROOTS = ("plugins", "modules", "templates", "surfaces")
 
 # issue #153 (ADR 0022 level 4 / overall tracking issue) covers adding
 # tests/ to every entry below.
@@ -38,30 +38,30 @@ ALLOWLIST = frozenset({
     "surfaces/operator",   # issue #153 -- landed (issue #159) before ADR 0022
                             # level 1 (issue #155); its tests live in the
                             # repo-level tests/test_operator_*.py layout.
-    "blocks/write_text",   # issue #153 -- issue #68's own acceptance criterion
+    "plugins/write_text",   # issue #153 -- issue #68's own acceptance criterion
                             # names the repo-level tests/test_write_text_prologue.py
                             # path; its tests live there, same pattern as
                             # surfaces/operator above.
-    "blocks/interview_questions",  # issue #153 -- issue #70's own acceptance
+    "plugins/interview_questions",  # issue #153 -- issue #70's own acceptance
                             # criterion names the repo-level
                             # tests/test_interview_questions_own.py path; its
                             # tests live there, same pattern as write_text.
-    "blocks/feedback_round",  # issue #153 -- issue #62's own acceptance
+    "plugins/feedback_round",  # issue #153 -- issue #62's own acceptance
                             # criterion names the repo-level
                             # tests/test_feedback_round.py path; its tests
                             # live there, same pattern as write_text.
-    "blocks/capture_terms",  # issue #153 -- issue #63's own acceptance
+    "plugins/capture_terms",  # issue #153 -- issue #63's own acceptance
                             # criterion names the repo-level
                             # tests/test_capture_terms_table.py path; its
                             # tests live there, same pattern as write_text.
-    "blocks/export",  # issue #153 -- issue #54's own acceptance criterion
+    "plugins/export",  # issue #153 -- issue #54's own acceptance criterion
                             # names the repo-level tests/test_export.py path;
                             # its tests live there, same pattern as write_text.
-    "blocks/quote_anchoring",  # issue #153 -- issue #42's own acceptance
+    "plugins/quote_anchoring",  # issue #153 -- issue #42's own acceptance
                             # criterion names the repo-level
                             # tests/test_quote_anchoring.py path; its tests
                             # live there, same pattern as write_text.
-    "blocks/research",  # issue #153 -- issue #50's own acceptance criterion
+    "plugins/research",  # issue #153 -- issue #50's own acceptance criterion
                             # names the repo-level tests/test_research.py path;
                             # its tests live there, same pattern as write_text.
     "templates/quote-wall",  # issue #380 -- TOML only, and no *.py may live under
@@ -98,17 +98,17 @@ def test_every_component_has_a_non_empty_tests_dir():
 
 
 def test_scanner_flags_a_component_whose_tests_dir_is_removed(tmp_path):
-    """Mutation check: builds a fake block with a real tests/ directory,
+    """Mutation check: builds a fake plugin with a real tests/ directory,
     confirms the scanner is happy, then removes that directory and
     confirms the scanner reports it -- proving the check above would
     actually fail, not just that it passes today."""
-    block_dir = tmp_path / "blocks" / "demo"
-    tests_dir = block_dir / "tests"
+    plugin_dir = tmp_path / "plugins" / "demo"
+    tests_dir = plugin_dir / "tests"
     tests_dir.mkdir(parents=True)
     (tests_dir / "test_demo.py").write_text("", encoding="utf-8")
 
-    assert find_untested_components(tmp_path, component_roots=("blocks",), allowlist=frozenset()) == []
+    assert find_untested_components(tmp_path, component_roots=("plugins",), allowlist=frozenset()) == []
 
     shutil.rmtree(tests_dir)
 
-    assert find_untested_components(tmp_path, component_roots=("blocks",), allowlist=frozenset()) == ["blocks/demo"]
+    assert find_untested_components(tmp_path, component_roots=("plugins",), allowlist=frozenset()) == ["plugins/demo"]

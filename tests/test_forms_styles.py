@@ -1,4 +1,4 @@
-# CoThinker — tests for blocks/forms_styles: the forms & styles block
+# CoThinker — tests for plugins/forms_styles: the forms & styles block
 # (issue #77)
 # Copyright (C) 2026 Birk Schmithuesen
 #
@@ -12,15 +12,15 @@ from pathlib import Path
 
 import pytest
 
-import blocks.forms_styles as forms_styles
-from blocks.forms_styles import catalogue
-from shared.blocks import BlockContext
+import plugins.forms_styles as forms_styles
+from plugins.forms_styles import catalogue
+from shared.kernel import PluginContext
 from shared.modules import StateStore
 
 
-def make_block(tmp_path, *, music_forms=False):
-    block = forms_styles.make_block()
-    ctx = BlockContext(
+def make_plugin(tmp_path, *, music_forms=False):
+    block = forms_styles.make_plugin()
+    ctx = PluginContext(
         instance=None, session_dir=Path(tmp_path),
         state=StateStore(Path(tmp_path) / block.id), agent=None, llm=None,
         language="en", clock=lambda: 0.0, emit=lambda intent: None,
@@ -77,8 +77,8 @@ def test_find_forms_matches_whole_words_not_substrings(tmp_path):
 
 
 def test_music_forms_only_match_when_music_forms_is_enabled(tmp_path):
-    off_block, _ctx = make_block(tmp_path / "off", music_forms=False)
-    on_block, _ctx2 = make_block(tmp_path / "on", music_forms=True)
+    off_block, _ctx = make_plugin(tmp_path / "off", music_forms=False)
+    on_block, _ctx2 = make_plugin(tmp_path / "on", music_forms=True)
 
     # "ostinato" is a keyword of the music-only catalogue entry
     # "ostinato-and-ground-bass" and does not occur in the theatre catalogue.
@@ -110,7 +110,7 @@ def test_style_rule_block_strips_the_leading_header_comment():
 
 
 def test_set_scene_form_marks_the_scene_stale(tmp_path):
-    block, ctx = make_block(tmp_path)
+    block, ctx = make_plugin(tmp_path)
     set_scene_form = next(spec.fn for spec in block.tools() if spec.name == "set_scene_form")
 
     result = set_scene_form(scene="scene-1", form="monologue")

@@ -225,7 +225,7 @@ def test_template_blocks_skipped_when_format_required(pf, tmp_path):
         '[formats.a]\n'
         '[formats.b]\n'
         '\n'
-        '[[blocks]]\n'
+        '[[plugins]]\n'
         'id = "x"\n'
         'format = "a"\n'
         '\n'
@@ -565,7 +565,7 @@ def test_check_stt_without_log_line_fails(pf):
 
 
 TEMPLATE = ('[template]\nname = "X"\napi_version = 1\nrules = ["grounding", "add-dont-restructure"]\n'
-            '[[blocks]]\nid = "timer"\n[[blocks]]\nid = "ghost"\n[[phases]]\nid = "p"\nblocks = ["timer"]\n')
+            '[[plugins]]\nid = "timer"\n[[plugins]]\nid = "ghost"\n[[phases]]\nid = "p"\nblocks = ["timer"]\n')
 
 
 def test_registry_missing_block(pf, tmp_path):
@@ -891,8 +891,8 @@ def test_profile_root_without_pid_or_unit_does_not_error(pf, capsys):
 
 
 def test_registry_for_resolves_an_aliased_instance_to_its_package_block():
-    from blocks.condense import CondenseBlock
+    from plugins.condense import CondensePlugin
     template = Path(__file__).resolve().parents[1] / "templates" / "inscribe" / "template.toml"
     registry = lane_pf._registry_for(template, format="production")
     assert "condense-phase-summary" in registry
-    assert isinstance(registry["condense-phase-summary"], CondenseBlock)
+    assert isinstance(registry["condense-phase-summary"], CondensePlugin)

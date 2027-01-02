@@ -17,9 +17,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gateway"))
 
-from blocks.knowledge_link import KnowledgeLinkBlock
-from blocks.knowledge_link.wiki import WikiLayer
-from shared.blocks import BlockContext
+from plugins.knowledge_link import KnowledgeLinkPlugin
+from plugins.knowledge_link.wiki import WikiLayer
+from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 from gateway import call_lane as call_lane_mod
 from gateway import consumer
@@ -70,16 +70,16 @@ def test_no_vault_yields_none(tmp_path):
 # -------------------------------------------- COTHINKER_WIKI_DIR separation
 
 
-def make_block(tmp_path, project_dir):
+def make_plugin(tmp_path, project_dir):
     emitted = []
     session = tmp_path / "session"
     session.mkdir(exist_ok=True)
-    ctx = BlockContext(
+    ctx = PluginContext(
         instance=None, session_dir=session,
         state=StateStore(session / ".blocks" / "knowledge-link"),
         agent=None, llm=None, language="de", clock=lambda: 0.0,
         emit=emitted.append, artefact=lambda name, text: None)
-    block = KnowledgeLinkBlock()
+    block = KnowledgeLinkPlugin()
     block.start(ctx, {})
     block.use_project(project_dir)
     return block, ctx, emitted
@@ -98,7 +98,7 @@ def test_wiki_dir_env_set_reads_from_it_not_the_project_folder(tmp_path, monkeyp
     wiki_dir = make_wiki(tmp_path)
     monkeypatch.setenv("COTHINKER_WIKI_DIR", str(wiki_dir))
 
-    block, _, emitted = make_block(tmp_path, project_dir)
+    block, _, emitted = make_plugin(tmp_path, project_dir)
     block.on_event(topic("t1", "Session only budget heating plan"))
 
     assert len(emitted) == 1
@@ -114,7 +114,7 @@ def test_wiki_dir_env_unset_keeps_using_the_project_folder(tmp_path, monkeypatch
     project_dir.mkdir()
     (project_dir / "klimaplan.md").write_text("# Klimaplan\n", encoding="utf-8")
 
-    block, _, emitted = make_block(tmp_path, project_dir)
+    block, _, emitted = make_plugin(tmp_path, project_dir)
     block.on_event(topic("t1", "Klimaplan"))
 
     assert len(emitted) == 1

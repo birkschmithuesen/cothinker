@@ -9,8 +9,8 @@
 from __future__ import annotations
 
 from gateway import block_host_wiring as bhw
-from shared.block_registry import load_from
-from shared.blocks import BLOCK_API_VERSION
+from shared.plugin_registry import load_from
+from shared.kernel import PLUGIN_API_VERSION
 
 
 class FakeMinutesFile:
@@ -39,9 +39,9 @@ class FakeBlocks:
         self.log_lines.append(line)
 
 
-class RaisingBlock:
+class RaisingPlugin:
     id = "capture-bullets"
-    api_version = BLOCK_API_VERSION
+    api_version = PLUGIN_API_VERSION
 
     def start(self, ctx, config):
         pass
@@ -67,7 +67,7 @@ def test_feed_utterance_survives_a_raising_block(tmp_path):
     logs = []
     session_blocks = bhw.build_session_blocks(
         session_dir=tmp_path, sink=lambda intent: None, log=logs.append,
-        load=load_from({"capture-bullets": RaisingBlock}), clock=lambda: 0.0,
+        load=load_from({"capture-bullets": RaisingPlugin}), clock=lambda: 0.0,
     )
     minutes = FakeMinutesFile([])
     bhw.feed_utterance(minutes, session_blocks, "hallo", "max", {"at": 1.0})

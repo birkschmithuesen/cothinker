@@ -10,8 +10,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from blocks.condense.interview import condense_interview
-from blocks.condense.phase_summary import summarize_discussion, summarize_phase
+from plugins.condense.interview import condense_interview
+from plugins.condense.phase_summary import summarize_discussion, summarize_phase
 from shared.language_guard import detect_language
 
 GOLDEN = Path(__file__).parent / "golden" / "condense"
@@ -146,7 +146,7 @@ def test_interview_score_accepts_quote_differing_in_case_and_spacing():
 
 
 def test_phase_summary_keeps_quote_differing_in_case_and_typography():
-    from blocks.condense.phase_summary import _filter_quotes
+    from plugins.condense.phase_summary import _filter_quotes
     texts = ["Ben: It’s a big step, we should plan the budget early."]
     line = 'Ben stresses planning: "IT\'S A BIG STEP, we should  plan the budget early".'
     assert _filter_quotes(line, texts) == line

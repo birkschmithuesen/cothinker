@@ -9,8 +9,8 @@ from __future__ import annotations
 
 import json
 
-from blocks.condense import RETRY_MIN_INTERVAL_S, CondenseBlock, condense, load_prompt
-from shared.blocks import BlockContext
+from plugins.condense import RETRY_MIN_INTERVAL_S, CondensePlugin, condense, load_prompt
+from shared.kernel import PluginContext
 from shared.events import EventLog
 from shared.language_guard import detect_language
 from shared.llm import LlmPort
@@ -109,10 +109,10 @@ def test_missing_topic_retried_then_listed():
     # a topic that closes with no buffered segments is not dropped (no LLM call)
     idle = FakeLlm()
     emitted = []
-    ctx = BlockContext(instance=None, session_dir=None, state=None, agent=None, llm=idle,
+    ctx = PluginContext(instance=None, session_dir=None, state=None, agent=None, llm=idle,
                        language="de", clock=lambda: 0.0, emit=emitted.append,
                        artefact=lambda n, t: None)
-    block = CondenseBlock()
+    block = CondensePlugin()
     block.start(ctx, {"prompt": "prompts/condense.{lang}.md"})
     block.on_event(CoreEvent("block_output", {"topic": {"id": "t1", "title": "Leer"}}))
     out = block.on_event(CoreEvent("block_output", {"topic": {"id": "t2", "title": "Next"}}))
@@ -125,12 +125,12 @@ def test_llm_failure_emits_nothing(tmp_path):
     emitted, traced = [], []
     trace_file = EventLog(tmp_path / "trace.jsonl")
     llm = FakeLlm(RuntimeError("down"))
-    ctx = BlockContext(instance=None, session_dir=tmp_path, state=StateStore(tmp_path / "s"),
+    ctx = PluginContext(instance=None, session_dir=tmp_path, state=StateStore(tmp_path / "s"),
                        agent=None, llm=llm, language="de",
                        clock=lambda: 0.0, emit=emitted.append, artefact=lambda n, t: None,
                        trace=lambda event, fields: (traced.append((event, fields)),
                                                     trace_file.record(event, **fields)))
-    block = CondenseBlock()
+    block = CondensePlugin()
     block.start(ctx, {"prompt": "prompts/condense.{lang}.md"})
     assert "JSON" in load_prompt("en")
     assert block.on_event(CoreEvent("block_output", {"topic": {"id": "t1", "title": "Budget"}})) == ()
@@ -154,11 +154,11 @@ class Clock:
 
 
 def _minutes_block(llm, emitted, traced, clock=None):
-    ctx = BlockContext(instance=None, session_dir=None, state=None, agent=None, llm=llm,
+    ctx = PluginContext(instance=None, session_dir=None, state=None, agent=None, llm=llm,
                        language="de", clock=clock or (lambda: 0.0), emit=emitted.append,
                        artefact=lambda n, t: None,
                        trace=lambda event, fields: traced.append((event, dict(fields))))
-    block = CondenseBlock()
+    block = CondensePlugin()
     block.start(ctx, {"prompt": "prompts/condense.{lang}.md"})
     block.on_event(CoreEvent("block_output", {"topic": {"id": "t1", "title": "Budget"}}))
     block.on_event(CoreEvent("segment", {"id": 1, "text": SEGMENTS[0]["text"]}))
@@ -220,7 +220,7 @@ def test_retries_are_spaced_by_a_minimum_interval():
 
 def test_verbatim_quotes_lenient_case_and_whitespace():
     # Semantics of issue #42: shared normalisation, not a raw `q in t`.
-    from blocks.condense.quotes import verbatim_quotes
+    from plugins.condense.quotes import verbatim_quotes
     kept = verbatim_quotes(["WE SHOULD PLAN the budget", "we  should plan",
                             "we should “plan” the budget"],
                            ["We should plan the budget early."])

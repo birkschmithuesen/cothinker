@@ -1,0 +1,6 @@
+# CoThinker — plugin manifest (ADR 0035, ADR 0038; glossary: docs/glossary.md is generated from this)
+[plugin]
+name = "live-transcript"
+title = "Live transcript"
+description = "Shows the last finished lines and the utterance in progress in the stage's live transcript panel."
+audience = "user"

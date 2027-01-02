@@ -18,7 +18,7 @@ api_cors_origins = []       # origins of pages served elsewhere; empty = same-or
 late_pace = 1.0
 wall_posters_max = 50
 
-[blocks.quote-station]
+[plugins.quote-station]
 questions = [
   { id = "q1", text = "What should this place keep?" },
   { id = "q2", text = "What would you change here first?" },

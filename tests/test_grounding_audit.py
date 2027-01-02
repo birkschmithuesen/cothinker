@@ -1,4 +1,4 @@
-# CoThinker — tests for blocks/conversation_agent/grounding.py (issue #84)
+# CoThinker — tests for plugins/conversation_agent/grounding.py (issue #84)
 # Copyright (C) 2026 Birk Schmithuesen
 #
 # This program is free software: you can redistribute it and/or modify it
@@ -15,9 +15,9 @@ import json
 
 import pytest
 
-from blocks.conversation_agent.grounding import audit_reply, to_trace_fields
-from blocks.piece_model.store import PieceStore
-from blocks.piece_model.tools_decisions import confirm_decision, propose_decision
+from plugins.conversation_agent.grounding import audit_reply, to_trace_fields
+from plugins.piece_model.store import PieceStore
+from plugins.piece_model.tools_decisions import confirm_decision, propose_decision
 from shared.modules import StateStore
 
 EN_LANGUAGES_ONLY = {"languages": ["en"], "agent_can_write_script": True,

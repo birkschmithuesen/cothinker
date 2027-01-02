@@ -31,7 +31,7 @@ def test_example_ships_no_object_icon_mapping_without_icon_files():
 def test_intro_round_config_carries_the_same_roster_as_the_content_file():
     inst = _instance()
     content = json.loads(inst.content("roles.en.json").read_text(encoding="utf-8"))["roles"]
-    cfg = inst.block_config("intro-round")
+    cfg = inst.plugin_config("intro-round")
     assert cfg["persons"] == ["P1", "P2", "P3", "P4", "P5"]    # one per seat, in seat order
     assert cfg["roles"] == content
     assert set(cfg["icons"]) == {r["object"] for r in cfg["roles"]}
@@ -41,7 +41,7 @@ def test_intro_round_config_carries_the_same_roster_as_the_content_file():
 
 def test_interview_round_config_has_roster_deck_and_start_lock():
     inst = _instance()
-    cfg = inst.block_config("interview-round")
+    cfg = inst.plugin_config("interview-round")
     assert [r["seat_order"] for r in cfg["roles"]] == [1, 2, 3, 4, 5]
     assert cfg["language"] == "en" and cfg["start_from_desk"] is True
     assert cfg["questions"]["sets"] and cfg["questions"]["language"] == "en"

@@ -22,7 +22,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from shared.block_registry import load_block
+from shared.plugin_registry import load_plugin
 from gateway.actions_reader import ActionsReader, dispatcher_for
 from gateway.block_host_wiring import build_session_blocks
 from shared.actions_spool import ACTIONS_FILE
@@ -226,7 +226,7 @@ def test_a_queue_tap_through_the_contract_reaches_the_real_speaker_queue_block(s
     logs = []
     blocks = build_session_blocks(
         session_dir=tmp_path / "blocks-state", sink=sink.append, log=logs.append)
-    assert load_block("speaker-queue").id == "speaker-queue", "the production registry must register speaker-queue"
+    assert load_plugin("speaker-queue").id == "speaker-queue", "the production registry must register speaker-queue"
 
     path = spool_dir / session_dir.name / ACTIONS_FILE
     reader = ActionsReader(path, dispatcher_for(blocks), logs.append)

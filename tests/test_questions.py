@@ -6,9 +6,9 @@
 # It is provided WITHOUT ANY WARRANTY. See LICENSE.
 """The fixed question set of docs/entwurf-meeting-modi.md, "Ebene 1".
 
-Covered: blocks/decisions_tasks_questions/questions.py only -- no LLM backend, no network. The
+Covered: plugins/decisions_tasks_questions/questions.py only -- no LLM backend, no network. The
 decision interface that asks these questions of Jev/laya/fake is a later
-card's file (blocks/decisions_tasks_questions/decide.py); this module is nothing but the data.
+card's file (plugins/decisions_tasks_questions/decide.py); this module is nothing but the data.
 
     python3 -m pytest -q tests/test_questions.py
 """
@@ -25,7 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gateway"))
 import pytest  # noqa: E402
 from script_checks import check, collected, done  # noqa: E402
 from shared.events import is_token  # noqa: E402
-import blocks.decisions_tasks_questions.questions as q  # noqa: E402
+import plugins.decisions_tasks_questions.questions as q  # noqa: E402
 
 print("the set is 10 noul questions plus exactly one choice question")
 check("eleven questions in total", len(q.QUESTIONS) == 11, str(len(q.QUESTIONS)))
@@ -117,7 +117,7 @@ check("MEETING_MODES == protocol_doc.MODES", q.MEETING_MODES == _pd.MODES)
 for f in (*q.CONFIRM_QUESTIONS, *q.MODE_QUESTIONS):
     check(f"{f.id}: ASCII token id, ASCII text",
           f.id.isascii() and f.text.isascii())
-import blocks.decisions_tasks_questions.decide as _d  # noqa: E402
+import plugins.decisions_tasks_questions.decide as _d  # noqa: E402
 check("termin_art has criteria for every mode",
       set(_d.CHOICE_CRITERIA.get("termin_art", {})) == set(q.MEETING_MODES))
 

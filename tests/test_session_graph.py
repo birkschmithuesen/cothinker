@@ -1,4 +1,4 @@
-# CoThinker — tests of blocks/graph/session_graph.py (issue #48)
+# CoThinker — tests of plugins/graph/session_graph.py (issue #48)
 # Copyright (C) 2026 Birk Schmithuesen
 #
 # This program is free software: you can redistribute it and/or modify it
@@ -16,7 +16,7 @@ from __future__ import annotations
 import hashlib
 from pathlib import Path
 
-from blocks.graph import session_graph as sg
+from plugins.graph import session_graph as sg
 from graph.neighbours import Neighbour
 from graph.ring_select import Hysteresis
 from graph.vault_notes import Note, NoteIndex

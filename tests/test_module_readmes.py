@@ -6,7 +6,7 @@
 # It is provided WITHOUT ANY WARRANTY. See LICENSE.
 """Every module folder carries a `README.md` with the fixed headings of
 `docs/module-readme-template.md`. Module folders are every directory under
-`blocks/`, `surfaces/`, `templates/`, `modules/`, plus the single
+`plugins/`, `surfaces/`, `templates/`, `modules/`, plus the single
 top-level folders in `SINGLE_MODULES`.
 
 python3 -m pytest -q tests/test_module_readmes.py
@@ -19,7 +19,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 TEMPLATE = REPO / "docs" / "module-readme-template.md"
 
-COMPONENT_ROOTS = ("blocks", "surfaces", "templates", "modules")
+COMPONENT_ROOTS = ("plugins", "surfaces", "templates", "modules")
 SINGLE_MODULES = ("stt", "gateway", "stage", "graph", "shared", "tools", "scripts")
 
 REQUIRED_HEADINGS = (

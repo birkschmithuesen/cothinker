@@ -9,7 +9,7 @@ namespace of prologue modules and returns plain JSON. The recorder that wrote
 the `*.expected.json` files and `tests/test_write_text_prologue.py` call the
 same code, so the two sides differ only in which implementation `ns` names.
 
-This module imports nothing from `blocks/`, `shared/` or any prologue module:
+This module imports nothing from `plugins/`, `shared/` or any prologue module:
 everything it needs comes in through `ns` (a SimpleNamespace with the attributes
 listed in `NS_FIELDS`).
 

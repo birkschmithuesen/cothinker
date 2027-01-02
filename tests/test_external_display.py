@@ -282,7 +282,7 @@ import tomllib  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
 import tools.publish_check as publish_check  # noqa: E402
-from shared.blocks import BlockError  # noqa: E402
+from shared.kernel import PluginError  # noqa: E402
 from shared.session_runtime import RuntimeConfig, SessionRuntime  # noqa: E402
 from shared.templates import load_template  # noqa: E402
 from surfaces.external_display import display as display_mod  # noqa: E402
@@ -340,7 +340,7 @@ MEETING = textwrap.dedent("""
     surfaces = ["stage"]
     optional_surfaces = ["external-display"]
     rules = ["grounding", "add-dont-restructure"]
-    [[blocks]]
+    [[plugins]]
     id = "agenda"
     [[phases]]
     id = "session"
@@ -350,7 +350,7 @@ PLAIN = MEETING.replace('optional_surfaces = ["external-display"]', "optional_su
 
 
 class _Agenda:
-    """Emits what the timer block and a session graph emit (payload shapes of blocks/timer)."""
+    """Emits what the timer block and a session graph emit (payload shapes of plugins/timer)."""
     api_version = 1
     id = "agenda"
 
@@ -383,7 +383,7 @@ def _meeting(tmp_path, text=MEETING):
 
     def load(block_id):
         if block_id != "agenda":
-            raise BlockError(block_id)
+            raise PluginError(block_id)
         return _Agenda()
 
     runtime = SessionRuntime(RuntimeConfig(template=load_template(path),

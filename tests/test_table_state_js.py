@@ -36,9 +36,9 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from blocks.capture_bullets import CaptureBulletsBlock  # noqa: E402
-from blocks.contrast_pairs import ContrastPairsBlock  # noqa: E402
-from shared.blocks import BlockContext, BlockHost  # noqa: E402
+from plugins.capture_bullets import CaptureBulletsPlugin  # noqa: E402
+from plugins.contrast_pairs import ContrastPairsPlugin  # noqa: E402
+from shared.kernel import PluginContext, Kernel  # noqa: E402
 from shared.modules import CoreEvent, StateStore  # noqa: E402
 from shared.surface import ViewIntent  # noqa: E402
 from shared.templates import load_template  # noqa: E402
@@ -138,22 +138,22 @@ def test_an_echo_addition_reaches_s_sort_echo_and_its_pair(tmp_path):
     receives it, read by the unmodified `applyEvent` and `pairsView`."""
     data = json.loads(PAIRS_INPUT.read_text(encoding="utf-8"))
     on_pair, general = "Ada wants sensor alerts for the volunteer rota.", "Ben asks who pays for it."
-    capture = CaptureBulletsBlock(mode="table", model_id="fake-model", client=_EchoClient([
+    capture = CaptureBulletsPlugin(mode="table", model_id="fake-model", client=_EchoClient([
         {"new": True, "bullet": on_pair, "pair": 1},
         {"new": True, "bullet": general, "pair": None}]))
-    pairs_block = ContrastPairsBlock(pairs_call=lambda system, user: json.dumps(data["llm_reply"]))
+    pairs_block = ContrastPairsPlugin(pairs_call=lambda system, user: json.dumps(data["llm_reply"]))
     phases = [p.id for p in load_template(TEMPLATE, "workshop").phases]
     table = wire.TableWire("01", phases, start_from_desk=False)
     sent: list[tuple[str, dict]] = []
 
-    def ctx_for(block_id: str) -> BlockContext:
-        return BlockContext(instance=None, session_dir=tmp_path,
+    def ctx_for(block_id: str) -> PluginContext:
+        return PluginContext(instance=None, session_dir=tmp_path,
                             state=StateStore(tmp_path / ".blocks" / block_id), agent=None,
                             llm=None, language="en", clock=lambda: 1700000000.0,
                             emit=lambda intent: sent.extend(table.on_intent(intent)),
                             artefact=lambda name, text: None)
 
-    host = BlockHost([capture, pairs_block], ctx_for=ctx_for, log=lambda line: None)
+    host = Kernel([capture, pairs_block], ctx_for=ctx_for, log=lambda line: None)
     host.start({})
     host.dispatch(CoreEvent("block_output", {
         "from": "merge-terms", "out": {"persons": data["persons"], "shared": data["shared"]}}))

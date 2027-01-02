@@ -28,7 +28,7 @@ def block_skill_dirs(repo: Path, block_ids) -> dict:
     """skill name -> source directory, over the enabled blocks."""
     found = {}
     for bid in block_ids:
-        root = repo / "blocks" / bid.replace("-", "_") / "profile" / "skills"
+        root = repo / "plugins" / bid.replace("-", "_") / "profile" / "skills"
         if not root.is_dir():
             continue
         for d in sorted(p for p in root.iterdir() if p.is_dir()):

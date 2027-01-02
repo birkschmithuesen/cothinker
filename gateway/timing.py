@@ -36,8 +36,8 @@ sent a usable audio-clock span for that utterance:
     `EventLog`, which stays at whole seconds on purpose). Captured by the
     CALLER at the point the utterance is handed to the block builder --
     not by this class at write time. For an utterance whose processing
-    cuts a block (wake/length), `BlockBuilder.sentence()`'s synchronous
-    call chain runs `_emit()` -> `output(b)` -> `block_done(b)` ->
+    cuts a block (wake/length), `SegmentBuilder.sentence()`'s synchronous
+    call chain runs `_emit()` -> `output(b)` -> `segment_done(b)` ->
     `publish_status()` -> a real, possibly disk-writing `writer.write()`
     before control returns -- capturing "now" only after that chain
     completed would measurably delay `at` for exactly the utterances
@@ -55,7 +55,7 @@ sent a usable audio-clock span for that utterance:
     `record_pause_marker` for the one case that is not a real utterance.
 
     ACCEPTED LIMITATION -- `length` is under-counted, often to zero:
-    `BlockBuilder` can cut a block for `length` from two places
+    `SegmentBuilder` can cut a block for `length` from two places
     (`gateway/segmenter.py`), and only ONE of them is ever attributed here.
     `sentence()` CAN cut it synchronously, inline with the utterance
     that triggered it -- and when it does, that case IS captured (see
@@ -151,7 +151,7 @@ class TimingLog:
         self.path = Path(path)
         # The recognizer_id written on the most recently logged
         # UTTERANCE line (not a marker line). `Block` carries no
-        # recognizer_id and `BlockBuilder` has a single, global pause
+        # recognizer_id and `SegmentBuilder` has a single, global pause
         # timer rather than one per recognizer -- so a pause marker
         # cannot read "the" recognizer_id off the block it closes. This
         # is a deliberate simplification: the marker gets the id of

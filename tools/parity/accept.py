@@ -82,11 +82,11 @@ def chain_scenarios(spec: dict, all_scenarios) -> list:
     return [s for s in all_scenarios if s.id in sel]
 
 
-def accept(chain: str, out: Path, original: Path | None, plugin: str | None) -> int:
-    from tools.parity import diff, matrix, plugins, report, runner, scenario
+def accept(chain: str, out: Path, original: Path | None, targets: str | None) -> int:
+    from tools.parity import diff, matrix, report, runner, scenario, targets_dir
     spec = chains()[chain]
     scens = chain_scenarios(spec, scenario.load_all())
-    cls, why = plugins.resolve(spec["target"], plugin)
+    cls, why = targets_dir.resolve(spec["target"], targets)
     target = cls() if cls is not None else None
     if target is None or target.available():
         print(f"accept {chain}: target unavailable ({why or (target and target.available())})")

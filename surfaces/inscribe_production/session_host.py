@@ -41,8 +41,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Mapping
 
-from shared.block_registry import load_block
-from shared.blocks import Block
+from shared.plugin_registry import load_plugin
+from shared.kernel import Plugin
 from shared.instance import InstanceConfig
 from shared.profiles import materialize_session, mcp_server_entry
 from shared.session_runtime import RuntimeConfig, SessionRuntime
@@ -93,7 +93,7 @@ class SessionHost:
                  trace: Callable[[str, Mapping], None] | None = None,
                  clock: Callable[[], float] = time.time,
                  log: Callable[[str], None] = print,
-                 load: Callable[[str], Block] = load_block,
+                 load: Callable[[str], Plugin] = load_plugin,
                  operator_token: str | None = None,
                  llm_for: Callable[[str], object] | None = None) -> None:
         self._llm_for = llm_for

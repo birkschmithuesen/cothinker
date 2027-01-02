@@ -30,10 +30,10 @@ from check_collector import Checks  # noqa: E402
 
 _C = Checks()
 check = _C.check
-import blocks.knowledge_link.wiki as wiki  # noqa: E402
+import plugins.knowledge_link.wiki as wiki  # noqa: E402
 from shared.minutes_format import marker  # noqa: E402
-import blocks.decisions_tasks_questions as decisions_mod  # noqa: E402
-from blocks.decisions_tasks_questions import page_call_out_note  # noqa: E402
+import plugins.decisions_tasks_questions as decisions_mod  # noqa: E402
+from plugins.decisions_tasks_questions import page_call_out_note  # noqa: E402
 
 
 def attach_wiki(writer, layer):
@@ -234,8 +234,8 @@ print("\nconsumer: a topic action writes the links into the v2 protocol")
 from gateway import consumer  # noqa: E402
 import threading  # noqa: E402
 import gateway.block_host_wiring as bhw  # noqa: E402
-from shared.block_registry import load_from  # noqa: E402
-from blocks.minutes_document import MinutesDocumentBlock  # noqa: E402
+from shared.plugin_registry import load_from  # noqa: E402
+from plugins.minutes_document import MinutesDocumentPlugin  # noqa: E402
 from shared import events as _events  # noqa: E402
 from stage_state import StageState  # noqa: E402
 
@@ -252,7 +252,7 @@ def _make_protocol(path, repo):
     minutes_file = consumer.MinutesFile(path, threading.RLock())
     session_blocks = bhw.build_session_blocks(
         session_dir=path.parent, sink=lambda intent: None, log=lambda *a: None,
-        load=load_from({"minutes-document": MinutesDocumentBlock}))
+        load=load_from({"minutes-document": MinutesDocumentPlugin}))
     return consumer.MinutesPort(minutes_file, session_blocks, session_dir=path.parent)
 
 
@@ -418,7 +418,7 @@ for satz in ("die Seite drei im Antrag",
 check("not a string: no", not wiki.wants_page(None))
 
 print("\nconsumer: the Zuruf creates the page (no level 2)")
-from segmenter import Block  # noqa: E402
+from segmenter import Segment  # noqa: E402
 
 z_dir = projekt / "sitzungen" / "2026-09-26-zuruf"
 z_dir.mkdir(parents=True)
@@ -439,13 +439,13 @@ def zlog(*a):
 
 
 def blk(text, wake):
-    return Block(sentences=[text], reason="wake" if wake else "pause",
+    return Segment(sentences=[text], reason="wake" if wake else "pause",
                  wake_word=wake)
 
 
 def _page_call_out(writer, runner, b, *, session_dir, project_dir, log,
                    clock):
-    """Mirrors `DecisionsBlock._page_call_out` (blocks/decisions_tasks_questions)
+    """Mirrors `DecisionsBlock._page_call_out` (plugins/decisions_tasks_questions)
     for a bare writer/runner stand-in, without going through `attach()`."""
     try:
         if (not getattr(b, "wake_word", False) or writer.protocol is None
@@ -595,7 +595,7 @@ check("turn_orders runs page_call_out before policy_turn",
           Path(decisions_mod.__file__).read_text(encoding="utf-8")))
 
 print("\nconsumer: the prompt of a Zuruf turn")
-import blocks.decisions_tasks_questions.policy_runner as _pr  # noqa: E402
+import plugins.decisions_tasks_questions.policy_runner as _pr  # noqa: E402
 
 ZURUF = "Robo, leg dafür eine Seite an"
 

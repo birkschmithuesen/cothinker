@@ -1,0 +1,6 @@
+# CoThinker — plugin manifest (ADR 0035, ADR 0038; glossary: docs/glossary.md is generated from this)
+[plugin]
+name = "intro-round"
+title = "Intro round"
+description = "Runs the first cues of the one-day format: role finding by seat, the introduction round in seat order and a mic check per seat."
+audience = "developer"

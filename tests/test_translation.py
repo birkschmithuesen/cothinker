@@ -17,10 +17,10 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from blocks.translation import make_block
-from blocks.translation.scene import record_version, translate_scene_text, versions_for
-from blocks.translation.ui import translate_operator_text
-from shared.blocks import BlockContext
+from plugins.translation import make_plugin
+from plugins.translation.scene import record_version, translate_scene_text, versions_for
+from plugins.translation.ui import translate_operator_text
+from shared.kernel import PluginContext
 from shared.modules import StateStore
 
 GOLDEN = Path(__file__).parent / "golden" / "translation" / "scene_de_en.txt"
@@ -56,7 +56,7 @@ class FixedLlm:
 
 
 def _ctx(tmp_path, llm, **config):
-    return BlockContext(
+    return PluginContext(
         instance=None, session_dir=tmp_path, state=StateStore(tmp_path / ".blocks"),
         agent=None, llm=llm, language="de", clock=lambda: 0.0,
         emit=lambda intent: None, artefact=lambda name, text: None)
@@ -84,7 +84,7 @@ def test_translation_never_overwrites_manual_text(tmp_path):
     state = StateStore(tmp_path / ".blocks")
     record_version(state, "scene-1", "en", "HAND WRITTEN BY THE GROUP", source="group")
 
-    block = make_block()
+    block = make_plugin()
     ctx = _ctx(tmp_path, DictLlm(WORDS))
     block.start(ctx, {"quote_translation": False})
     tools = {t.name: t for t in block.tools()}

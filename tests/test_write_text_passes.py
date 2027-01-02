@@ -17,9 +17,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from blocks.write_text import make_block
-from blocks.write_text.long import lengths, passes, revise
-from shared.blocks import BlockContext
+from plugins.write_text import make_plugin
+from plugins.write_text.long import lengths, passes, revise
+from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 
 GOLDEN = Path(__file__).resolve().parent / "golden" / "write_text" / "long"
@@ -48,10 +48,10 @@ def _fmt(tmp_path, llm, scenes=(), **config):
     passes directly -- the way `passes.run_post_pass`/`short_story.write_short_story` are called
     by this card, not (yet) through the tool surface."""
     intents: list = []
-    ctx = BlockContext(instance=None, session_dir=tmp_path, state=StateStore(tmp_path / ".blocks"),
+    ctx = PluginContext(instance=None, session_dir=tmp_path, state=StateStore(tmp_path / ".blocks"),
                        agent=None, llm=llm, language="en", clock=lambda: 0.0, emit=intents.append,
                        artefact=lambda name, text: None)
-    block = make_block()
+    block = make_plugin()
     block.start(ctx, {"mode": "long", "prompt_language": "en", **config})
     if scenes:
         block.on_event(CoreEvent("block_output", {"from": "piece-model", "scene_cards": list(scenes)}))

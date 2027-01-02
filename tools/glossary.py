@@ -12,7 +12,7 @@ the meeting glossary, which is a runtime feature.
 
     python3 tools/glossary.py generate   # rewrite the plugin table and the Vale styles
     python3 tools/glossary.py check      # exit 1 on any error
-    python3 tools/glossary.py lint       # vocabulary lint (warn-only; Vale + UI strings)
+    python3 tools/glossary.py lint       # vocabulary lint (fails on findings; Vale + UI strings)
 """
 from __future__ import annotations
 
@@ -32,7 +32,13 @@ if str(ROOT) not in sys.path:
 
 from shared.manifest import Manifest, load_all, manifest_errors  # noqa: E402
 
-LINT_MODE = "warn"  # switches to "fail" when the ADR 0038 rename has landed
+LINT_MODE = "fail"
+
+# ADR 0038 renames the German word "Bühne" only in English text. A German
+# UI source keeps correct German, so these deprecated German words are not
+# findings there; every other deprecated term still is.
+GERMAN_SOURCES = frozenset({"gateway/stage_texts.py"})
+GERMAN_WORDS = frozenset({"bühne", "buehne"})
 GLOSSARY = Path("docs/glossary.md")
 BEGIN = "<!-- BEGIN GENERATED: plugins (tools/glossary.py generate; do not edit) -->"
 END = "<!-- END GENERATED: plugins -->"
@@ -111,7 +117,7 @@ def structure_errors(text: str) -> list[str]:
 def render_plugins(manifests: list[Manifest]) -> str:
     rows = ["| Plugin | Description | Folder | Audience |", "|---|---|---|---|"]
     for m in sorted(manifests, key=lambda m: (m.title, m.folder)):
-        rows.append(f"| {m.title} | {m.description} | `blocks/{m.folder}/` "
+        rows.append(f"| {m.title} | {m.description} | `plugins/{m.folder}/` "
                     f"| {m.audience} |")
     return "\n".join(rows)
 
@@ -248,20 +254,21 @@ def vale_styles(entries: list[Entry]) -> dict[str, str]:
         by_base.setdefault(_base(e.term), set()).update(e.extra)
     tokens = [f"{base}s?" for base, props in by_base.items()
               if " " not in base and len(props) >= 2]
-    two = (_header("TwoMeanings.yml") + "extends: existence\n"
-           + "message: " + json.dumps("'%s' is being renamed (ADR 0038, proposed) "
-                                     "and has two meanings; see docs/glossary.md.")
-           + "\nlevel: suggestion\nignorecase: true\ntokens:\n"
-           + "".join(f"  - {t}\n" for t in tokens))
-    return {
-        "Deprecated.yml": _swap_style(
-            "Deprecated.yml", "Use '%s' instead of '%s' (docs/glossary.md).",
-            "warning", _deprecated(entries)),
-        "Proposed.yml": _swap_style(
+    styles = {"Deprecated.yml": _swap_style(
+        "Deprecated.yml", "Use '%s' instead of '%s' (docs/glossary.md).",
+        "warning", _deprecated(entries))}
+    if proposed:
+        styles["Proposed.yml"] = _swap_style(
             "Proposed.yml", "Use '%s' instead of '%s' (ADR 0038, proposed).",
-            "suggestion", proposed),
-        "TwoMeanings.yml": two,
-    }
+            "suggestion", proposed)
+    if tokens:
+        styles["TwoMeanings.yml"] = (
+            _header("TwoMeanings.yml") + "extends: existence\n"
+            + "message: " + json.dumps("'%s' is being renamed (ADR 0038, proposed) "
+                                      "and has two meanings; see docs/glossary.md.")
+            + "\nlevel: suggestion\nignorecase: true\ntokens:\n"
+            + "".join(f"  - {t}\n" for t in tokens))
+    return styles
 
 
 def ui_strings(root: Path) -> list[tuple[str, int, str]]:
@@ -303,6 +310,8 @@ def ui_hits(entries: list[Entry], strings) -> list[str]:
     hits = []
     for file, line, value in strings:
         for old, new in swap.items():
+            if file in GERMAN_SOURCES and old.lower() in GERMAN_WORDS:
+                continue
             if re.search(rf"(?<!\w){re.escape(old)}(?!\w)", value, re.IGNORECASE):
                 hits.append(f"{file}:{line}: '{old}' -> use '{new}'")
     return hits
@@ -315,15 +324,19 @@ def _prose_targets(root: Path) -> list[str]:
     return ["docs", "README.md", "AGENTS.md", *readmes]
 
 
-def lint(root: Path, mode: str = LINT_MODE) -> int:
-    """Print the vocabulary findings. Warn mode always returns 0."""
+def lint(root: Path, mode: str = LINT_MODE, require_vale: bool = False) -> int:
+    """Print the vocabulary findings. Warn mode always returns 0; fail mode
+    returns 1 on findings, and 2 when `require_vale` is set and Vale is missing."""
     count = 0
     vale = shutil.which("vale")
     if vale:
-        out = subprocess.run(
+        proc = subprocess.run(
             [vale, "--no-exit", "--output=line", "--config", ".vale.ini",
-             *_prose_targets(root)], cwd=root, capture_output=True, text=True).stdout
-        lines = [ln for ln in out.splitlines() if ln.strip()]
+             *_prose_targets(root)], cwd=root, capture_output=True, text=True)
+        if proc.returncode != 0:  # with --no-exit this is a real Vale error
+            print(proc.stderr, file=sys.stderr)
+            return 2
+        lines = [ln for ln in proc.stdout.splitlines() if ln.strip()]
         print("\n".join(lines))
         count += len(lines)
     else:
@@ -337,13 +350,17 @@ def lint(root: Path, mode: str = LINT_MODE) -> int:
     print(f"vocabulary lint ({mode}): {count} findings")
     if mode != "fail":
         return 0
-    return 2 if not vale else (1 if count else 0)
+    if require_vale and not vale:
+        return 2
+    return 1 if count else 0
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("command", choices=("generate", "check", "lint"))
     ap.add_argument("--root", type=Path, default=ROOT)
+    ap.add_argument("--require-vale", action="store_true",
+                    help="lint: exit 2 when Vale is not installed (CI)")
     args = ap.parse_args(argv)
     root = args.root
     if args.command == "generate":
@@ -353,11 +370,15 @@ def main(argv: list[str] | None = None) -> int:
         styles = root / STYLES_DIR
         styles.mkdir(parents=True, exist_ok=True)
         text = path.read_text(encoding="utf-8")
-        for name, body in vale_styles(parse(text)).items():
+        generated = vale_styles(parse(text))
+        for name, body in generated.items():
             (styles / name).write_text(body, encoding="utf-8")
+        for stale in styles.glob("*.yml"):
+            if stale.name not in generated:
+                stale.unlink()
         return 0
     if args.command == "lint":
-        return lint(root)
+        return lint(root, require_vale=args.require_vale)
     errors = check(root)
     for err in errors:
         print(err)

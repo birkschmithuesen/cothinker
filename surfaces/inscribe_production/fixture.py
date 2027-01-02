@@ -20,7 +20,7 @@ import tomllib
 from pathlib import Path
 from typing import Callable, Mapping, Sequence
 
-from shared.block_registry import load_block
+from shared.plugin_registry import load_plugin
 from shared.surface import ViewIntent
 
 from . import progress
@@ -231,4 +231,4 @@ def fixture_loader(real: frozenset[str] = frozenset({"interview-round", "condens
                    ) -> Callable[[str], object]:
     """The block loader of the design gate and the flow tests: the real
     block for each package in `real`, an idle one for every other."""
-    return lambda package: load_block(package) if package in real else _Idle(package)
+    return lambda package: load_plugin(package) if package in real else _Idle(package)

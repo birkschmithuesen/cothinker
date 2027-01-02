@@ -1,4 +1,4 @@
-# CoThinker — tests of blocks/quote_anchoring (issue #73)
+# CoThinker — tests of plugins/quote_anchoring (issue #73)
 # Copyright (C) 2026 Birk Schmithuesen
 #
 # This program is free software: you can redistribute it and/or modify it
@@ -17,8 +17,8 @@ import ast
 import json
 from pathlib import Path
 
-from blocks.quote_anchoring import QuoteAnchoringBlock, make_block
-from shared.blocks import BlockContext
+from plugins.quote_anchoring import QuoteAnchoringPlugin, make_plugin
+from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 from shared.text_match import is_verbatim
 
@@ -52,10 +52,10 @@ class Rig:
 
     def __init__(self, tmp_path: Path, llm=None) -> None:
         self.state = StateStore(tmp_path / "quote-anchoring")
-        self.ctx = BlockContext(instance=None, session_dir=tmp_path, state=self.state, agent=None,
+        self.ctx = PluginContext(instance=None, session_dir=tmp_path, state=self.state, agent=None,
                                 llm=llm, language="en", clock=lambda: 1000.0,
                                 emit=lambda intent: None, artefact=lambda name, text: None)
-        self.block: QuoteAnchoringBlock = make_block()
+        self.block: QuoteAnchoringPlugin = make_plugin()
         self.block.start(self.ctx, {})
         self.tools = {t.name: t.fn for t in self.block.tools()}
 
@@ -203,7 +203,7 @@ def test_correct_material_keeps_original_in_history(tmp_path):
 
 def test_condense_uses_shared_text_match():
     imports_shared, local_defs = False, []
-    for path in sorted((ROOT / "blocks" / "condense").glob("*.py")):
+    for path in sorted((ROOT / "plugins" / "condense").glob("*.py")):
         tree = ast.parse(path.read_text(encoding="utf-8"))
         for node in ast.walk(tree):
             if isinstance(node, ast.ImportFrom) and node.module == "shared.text_match":

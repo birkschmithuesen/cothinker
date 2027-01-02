@@ -11,7 +11,7 @@ against the golden files under `tests/golden/export/`.
 `script.render` and `needs`/`transcripts` are pure functions of a piece
 dict / needs dict / interview dict (no cross-block live read exists yet
 for a second-user block to pull the piece's title, cast or frame -- see
-`blocks/export/__init__.py`'s module docstring); the golden-matching
+`plugins/export/__init__.py`'s module docstring); the golden-matching
 tests call them directly with invented input, the way
 `tests/test_write_text_long.py` calls `script.final_text` directly. The
 block-level tests (artefact emission, PDF disabled) use a harness that
@@ -24,9 +24,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from blocks.export import make_block, needs, pdf, script, transcripts
+from plugins.export import make_plugin, needs, pdf, script, transcripts
 from gateway.block_host_wiring import _make_artefact
-from shared.blocks import BlockContext
+from shared.kernel import PluginContext
 from shared.modules import CoreEvent, StateStore
 from shared.surface import ViewIntent
 
@@ -41,10 +41,10 @@ class Harness:
     def __init__(self, tmp_path, **config):
         self.intents: list[ViewIntent] = []
         self.artefacts: dict[str, str] = {}
-        ctx = BlockContext(instance=None, session_dir=tmp_path, state=StateStore(tmp_path / ".blocks"),
+        ctx = PluginContext(instance=None, session_dir=tmp_path, state=StateStore(tmp_path / ".blocks"),
                            agent=None, llm=None, language="en", clock=lambda: 0.0, emit=self.intents.append,
                            artefact=self.artefacts.__setitem__)
-        self.block = make_block()
+        self.block = make_plugin()
         self.block.start(ctx, config)
         self.tools = {t.name: t.fn for t in self.block.tools()}
 
@@ -174,10 +174,10 @@ def test_pdf_export_through_the_real_host_writer(tmp_path, monkeypatch):
     only the artefact-name + real-writer path is under test here."""
     monkeypatch.setattr(pdf, "render_pdf", lambda title, text, **kw: b"%PDF-fake")
 
-    ctx = BlockContext(instance=None, session_dir=tmp_path, state=StateStore(tmp_path / ".blocks"),
+    ctx = PluginContext(instance=None, session_dir=tmp_path, state=StateStore(tmp_path / ".blocks"),
                        agent=None, llm=None, language="en", clock=lambda: 0.0, emit=lambda intent: None,
                        artefact=_make_artefact(tmp_path, "export"))
-    block = make_block()
+    block = make_plugin()
     block.start(ctx, {"pdf": True})
     tools = {t.name: t.fn for t in block.tools()}
 

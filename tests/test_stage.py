@@ -42,10 +42,10 @@ sys.path.insert(0, str(ROOT / "gateway"))
 
 import stage as b  # noqa: E402
 
-from blocks.knowledge_link import KnowledgeLinkBlock  # noqa: E402
+from plugins.knowledge_link import KnowledgeLinkPlugin  # noqa: E402
 from gateway.stage_state import StageState  # noqa: E402
 from gateway.stage_surface import StageSurface  # noqa: E402
-from shared.blocks import BlockContext  # noqa: E402
+from shared.kernel import PluginContext  # noqa: E402
 from shared.modules import CoreEvent, StateStore  # noqa: E402
 
 
@@ -792,12 +792,12 @@ def test_the_sidebar_shows_knowledge_hits_through_the_real_path(tmp_path):
     emitted: list = []
     session_dir = tmp_path / "session"
     session_dir.mkdir()
-    ctx = BlockContext(
+    ctx = PluginContext(
         instance=None, session_dir=session_dir,
         state=StateStore(session_dir / ".blocks" / "knowledge-link"),
         agent=None, llm=None, language="de", clock=lambda: 0.0,
         emit=emitted.append, artefact=lambda name, text: None)
-    block = KnowledgeLinkBlock()
+    block = KnowledgeLinkPlugin()
     block.start(ctx, {"project_dir": str(project)})
     block.on_event(CoreEvent("block_output", {
         "from": "topics", "output": "topic", "topic_id": "t1",
@@ -2358,7 +2358,7 @@ def test_and_the_new_line_reaches_the_render(protokoll_sitz):
 # `stage/stage.py::session_graph_payload()` only reads it back out, so
 # these fixtures set that field directly instead of synthesising history
 # rows for the stage to build from (that build path no longer exists
-# here -- see tests/test_session_graph.py and blocks/graph/tests/test_graph.py
+# here -- see tests/test_session_graph.py and plugins/graph/tests/test_graph.py
 # for the block's own build/emit coverage, and
 # tests/test_stage_session_graph.py for the read-back path).
 KANARIE = "KANARIENVOGEL-9c1e"
@@ -2497,7 +2497,7 @@ def test_parts_g1_answers_with_exactly_graph_and_clock(graf_sitz, hole):
 
 def test_parts_g1_echoes_the_session_graph_from_buehne_json(graf_sitz, hole):
     # The graph tab's build/emit side is the `graph` block's own concern
-    # (tests/test_session_graph.py, blocks/graph/tests/test_graph.py). Here the
+    # (tests/test_session_graph.py, plugins/graph/tests/test_graph.py). Here the
     # stage only has to read `session_graph` back out of `buehne.json` and
     # hand it through unchanged.
     assert _graf(hole) == _PROBE_GRAPH

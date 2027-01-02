@@ -85,5 +85,5 @@ def test_git_ignored_folders_are_skipped(tmp_path):
 
 def test_check_detects_a_removed_folder():
     text = README.read_text()
-    without_blocks = re.sub(r"(?m)^blocks/ .*\n", "", text)
-    assert "blocks" in top_level_folders() - repo_map_entries(without_blocks)
+    without_blocks = re.sub(r"(?m)^plugins/ .*\n", "", text)
+    assert "plugins" in top_level_folders() - repo_map_entries(without_blocks)

@@ -34,7 +34,7 @@ name = "screens-test"
 api_version = 1
 surfaces = ["stage"]
 rules = ["grounding", "add-dont-restructure"]
-[[blocks]]
+[[plugins]]
 id = "screens"
 [[phases]]
 id = "session"

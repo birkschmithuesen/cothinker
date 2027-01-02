@@ -34,12 +34,12 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Callable, Mapping, Optional, Sequence
 
-from shared.block_registry import load_block
-from shared.blocks import Block, BlockContext, BlockError, BlockHost
+from shared.plugin_registry import load_plugin
+from shared.kernel import Plugin, PluginContext, PluginError, Kernel
 from shared.modules import CoreEvent, StateStore, ToolSpec
 from shared.phases import PhaseEngine
 from shared.surface import IntentBoard, Surface, UserAction, ViewIntent
-from shared.templates import BlockRef, Template, merged_block_config
+from shared.templates import PluginRef, Template, merged_plugin_config
 
 ARTEFACT_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$")
 PHASE_BAR = "phase:bar"
@@ -69,8 +69,8 @@ class RuntimeConfig:
 
 class SessionRuntime:
     def __init__(self, cfg: RuntimeConfig, surfaces: Sequence[Surface] = (),
-                 load: Callable[[str], Block] = load_block,
-                 select: Optional[Callable[[BlockRef], bool]] = None) -> None:
+                 load: Callable[[str], Plugin] = load_plugin,
+                 select: Optional[Callable[[PluginRef], bool]] = None) -> None:
         self.cfg = cfg
         self.log = cfg.log
         self._lock = threading.RLock()
@@ -80,15 +80,15 @@ class SessionRuntime:
         self.intents = IntentBoard(cfg.clock)
         self._phased = len(cfg.template.phases) > 1
         refs = [r for r in cfg.template.blocks if select is None or select(r)]
-        self._configs = merged_block_config(cfg.template, cfg.instance)
+        self._configs = merged_plugin_config(cfg.template, cfg.instance)
         for block_id, extra in (cfg.block_configs or {}).items():
             self._configs[block_id] = {**self._configs.get(block_id, {}), **extra}
         for ref in refs:
             scope = self._configs.get(ref.id, {}).get("state_scope", "session")
             if scope not in ("session", "group"):
-                raise BlockError(f"block {ref.id!r}: unknown state_scope {scope!r}")
+                raise PluginError(f"block {ref.id!r}: unknown state_scope {scope!r}")
             if scope == "group" and cfg.group_dir is None:
-                raise BlockError(f"block {ref.id!r}: state_scope 'group' needs a group_dir")
+                raise PluginError(f"block {ref.id!r}: state_scope 'group' needs a group_dir")
         blocks, missing = [], []
         self._package_of = {r.id: str(r.config.get("block", r.id)) for r in refs}
         for ref in refs:
@@ -98,14 +98,14 @@ class SessionRuntime:
                 if package != ref.id:        # ADR 0029: one package, several instances
                     block.id = ref.id
                 blocks.append(block)
-            except BlockError:
+            except PluginError:
                 cfg.log(f"block host: no block registered for '{ref.id}'")
                 missing.append(ref.id)
         self.missing_blocks = tuple(missing)
         self._blocks = {b.id: b for b in blocks}
         if self._phased:
             Path(cfg.session_dir, STATE_DIR).mkdir(parents=True, exist_ok=True)
-        self.host = BlockHost(blocks, ctx_for=self._ctx_for, log=cfg.log, clock=cfg.clock,
+        self.host = Kernel(blocks, ctx_for=self._ctx_for, log=cfg.log, clock=cfg.clock,
                               observe=self._observe)
         self.phases = PhaseEngine(cfg.template.phases,
                                   Path(cfg.session_dir) / STATE_DIR / "phase-history.jsonl", cfg.clock)
@@ -148,7 +148,7 @@ class SessionRuntime:
             os.replace(tmp, out / name)
         return artefact_bytes
 
-    def _ctx_for(self, block_id: str) -> BlockContext:
+    def _ctx_for(self, block_id: str) -> PluginContext:
         """Per-instance lookups (`agent_for`, artefacts, state) use the
         instance id; `llm_for` is the exception and gets the package id,
         because an LLM is a capability of the package (ADR 0029)."""
@@ -156,7 +156,7 @@ class SessionRuntime:
         writer = c.artefact_for(block_id) if c.artefact_for is not None else self._artefact_writer(block_id)
         bytes_writer = (c.artefact_bytes_for(block_id) if c.artefact_bytes_for is not None
                         else self._artefact_bytes_writer(block_id))
-        return BlockContext(instance=c.instance, session_dir=Path(c.session_dir),
+        return PluginContext(instance=c.instance, session_dir=Path(c.session_dir),
                             state=StateStore(self._state_root(block_id)),
                             agent=c.agent_for(block_id) if c.agent_for is not None else None,
                             llm=(c.llm_for(self._package_of.get(block_id, block_id))
@@ -180,7 +180,7 @@ class SessionRuntime:
             seen.append(dict(payload))
 
     # -- the interface the meeting's session host uses -------------------
-    def get(self, block_id: str) -> Optional[Block]:
+    def get(self, block_id: str) -> Optional[Plugin]:
         return self._blocks.get(block_id)
 
     def on_output(self, fn: Callable[[Mapping], None]) -> None:

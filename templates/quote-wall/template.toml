@@ -5,7 +5,7 @@
 # under the terms of the GNU Affero General Public License, version 3.
 # It is provided WITHOUT ANY WARRANTY. See LICENSE.
 #
-# Template format: blocks + phases + rules, no code (ADR 0009). One group at
+# Template format: plugins + phases + rules, no code (ADR 0009). One group at
 # a time: choose a question, type a crew name, speak, see the poster. The
 # host (gateway/quote_wall_host.py) injects the release block's `store`;
 # an instance overrides `questions` and `criteria` in [blocks.<id>].
@@ -16,7 +16,7 @@ surfaces = ["station", "room-display"]
 optional_surfaces = []
 rules = ["grounding", "add-dont-restructure"]
 
-[[blocks]]
+[[plugins]]
 id = "quote-station"
 questions = [
   { id = "q1", text = "What should this place keep?" },
@@ -28,7 +28,7 @@ speak_s = 180
 poster_s = 20
 done_s = 8
 
-[[blocks]]
+[[plugins]]
 id = "quote-pick"
 criteria = [
   "The sentences answer the chosen question.",
@@ -36,7 +36,7 @@ criteria = [
   "They are concrete: a place, a thing, an experience or a wish.",
 ]
 
-[[blocks]]
+[[plugins]]
 id = "release"
 mode = "items"
 publish_from = "quote-pick"

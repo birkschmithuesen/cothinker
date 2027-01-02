@@ -17,7 +17,7 @@ import pytest
 import uvicorn
 from fastapi import FastAPI
 
-from blocks.release.logic import build_release
+from plugins.release.logic import build_release
 from shared.surface import ViewIntent
 from surfaces.guest_view.app import create_router
 

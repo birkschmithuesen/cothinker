@@ -22,6 +22,8 @@ from datetime import date
 from pathlib import Path
 from typing import Mapping
 
+from shared.blocks import renamed
+
 ENV_DIR = "COTHINKER_INSTANCE_DIR"
 REQUIRED = ("name", "timezone", "languages", "app_format", "poster_format")
 ENV_NAME = re.compile(r"^[A-Z][A-Z0-9_]{2,63}$")
@@ -51,8 +53,27 @@ class InstanceConfig:
     def template_format(self) -> str | None:
         return self.tables.get("template", {}).get("format")
 
+    def plugin_config(self, id: str) -> Mapping:
+        plugins = self.tables.get("plugins", {})
+        if id in plugins:
+            return plugins[id]
+        blocks = self.tables.get("blocks", {})
+        if id in blocks:
+            renamed(f"instance {self.name}: [blocks.{id}]", f"[plugins.{id}]")
+            return blocks[id]
+        return {}
+
+    def plugin_tables(self) -> Mapping:
+        if "plugins" in self.tables:
+            return self.tables["plugins"]
+        if "blocks" in self.tables:
+            renamed(f"instance {self.name}: [blocks.<id>]", "[plugins.<id>]")
+            return self.tables["blocks"]
+        return {}
+
     def block_config(self, id: str) -> Mapping:
-        return self.tables.get("blocks", {}).get(id, {})
+        renamed("InstanceConfig.block_config", "InstanceConfig.plugin_config")
+        return self.plugin_config(id)
 
     def module_config(self, name: str) -> Mapping:
         return self.tables.get("modules", {}).get(name, {})
@@ -80,6 +101,8 @@ def validate(path: Path) -> list[str]:
     except tomllib.TOMLDecodeError as e:
         return [f"instance.toml unreadable: {e}"]
     errs = [f"[instance] {k} missing" for k in REQUIRED if k not in raw.get("instance", {})]
+    if "plugins" in raw and "blocks" in raw:
+        errs.append("[plugins] and [blocks] both present; use [plugins]")
     errs += [f"[secrets] {k} must name an env variable, not hold a value"
              for k, v in raw.get("secrets", {}).items() if not ENV_NAME.match(str(v))]
     return errs

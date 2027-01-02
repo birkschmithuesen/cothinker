@@ -14,7 +14,7 @@ layer. Every number below was measured with the command shown next to it
 marked `ASSUMPTION:` and says what to check. Line counts are `wc -l`
 newline counts; "refs" are `grep -c` line matches, not call graphs.
 
-The file-level mapping is in [blocks-inventory.md](blocks-inventory.md).
+The file-level mapping is in the [plugin inventory](blocks-inventory.md).
 
 ## Summary
 
@@ -23,12 +23,12 @@ The file-level mapping is in [blocks-inventory.md](blocks-inventory.md).
 | STT API | two paths: SSE server `stt/` (meeting, Kollektivgedächtnis) and direct Speechmatics in `workshop/hub.py` (workshop) | one STT API, two transports, same engines | M |
 | STT engines | 7 engines in the registry, defaults of the live paths are engines to drop | Speechmatics EU + optional local Whisper | S in code, gated in operation |
 | Transcript pipeline | thought end, correction, speaker labels only on the meeting path, wired by hand in `gateway/consumer.py` | stages inside the STT module, switchable per instance | L |
-| Agent API | `AgentPort` exists and runs the workshop and the meeting's coach lane on request; the meeting's main turn runs an in-process Hermes worker that edits files itself | every agent call over `AgentPort`, agent returns content, blocks write | L |
-| Surface API | none: meeting writes `buehne.json` and `stage.py` renders it; the hub pushes 25 private message types to its own pages | blocks emit view intents, surfaces render, user actions come back | L |
-| Block contract | none; module seam v1 (`shared/modules.py`, 169 lines) is loaded only in tests | small fixed block API, blocks in their own directories | M |
+| Agent API | `AgentPort` exists and runs the workshop and the meeting's coach lane on request; the meeting's main turn runs an in-process Hermes worker that edits files itself | every agent call over `AgentPort`, agent returns content, plugins write | L |
+| Surface API | none: meeting writes `buehne.json` and `stage.py` renders it; the hub pushes 25 private message types to its own pages | plugins emit view intents, surfaces render, user actions come back | L |
+| Plugin contract | none; module seam v1 (`shared/modules.py`, 169 lines) is loaded only in tests | small fixed plugin API, plugins in their own directories | M |
 | Phase engine | three private ones (hub steps/cues, InScribe phases, Kollektivgedächtnis cycle) | one core phase engine with history | M |
-| Templates | none; the meeting method is `gateway/consumer.py` `main()` (1559 lines) | Reflect, one-day workshop, InScribe long format, Kollektivgedächtnis as template files | M |
-| Instance API | `shared/instance.py` (142 lines), modules list only | + template, block config, STT pipeline switches, surfaces | S |
+| Templates | none; the meeting flow is `gateway/consumer.py` `main()` (1559 lines) | Reflect, one-day workshop, InScribe long format, Kollektivgedächtnis as template files | M |
+| Instance API | `shared/instance.py` (142 lines), modules list only | + template, plugin config, STT pipeline switches, surfaces | S |
 
 ## 1. STT API: two paths today
 
@@ -61,7 +61,7 @@ engine code is shared; the API in front of it is not.
 **Gap.** No Python-level STT interface. The hub depends on the
 `SpeechmaticsStream` surface (`start`, `send_pcm`, `events`, `close` — named
 in `stt/fundusapps/stt_server/tests/test_speechmatics_rt_backend.py:85`),
-the consumer on raw SSE dicts, Kollektivgedächtnis on its own
+the session host on raw SSE dicts, Kollektivgedächtnis on its own
 `TranscriptionEvent`. Target: `shared/stt.py` with one event type that *is*
 the SSE wire (additive only) and two transports (in-process for per-table
 browser audio, SSE for a remote recorder).
@@ -115,7 +115,7 @@ start of an online meeting. Tests that pin the dropped engines:
 `grep -c "correction\|thought_end\|smart_turn" workshop/hub.py` → **0**.
 `grep -c "correction\|thought_end\|speaker_label\|speaker_split\|speaker_enroll" gateway/consumer.py` → **69**.
 
-The consumer wires every stage by hand. The correction's safety property
+The session host wires every stage by hand. The correction's safety property
 holds today and must survive the move: its output goes only to its own file
 (`transkript-korrigiert.md`) and never back into the agent's input
 (prompt-injection safety; `gateway/correction.py` module docstring).
@@ -151,10 +151,10 @@ JSON lines to `vorschlag.jsonl`. It needs file tools on the machine that
 holds the vault folder. `gateway/consumer.py:2467-2469` says so for the
 call lane: "the remote agent cannot see this machine's project folder (no
 file tools here)". Moving the main turn onto `AgentPort` therefore first
-needs the turn to **return** its content (structured output) and a block to
-write it. That is the same cut the block contract needs (capture bullets,
+needs the turn to **return** its content (structured output) and a plugin to
+write it. That is the same cut the plugin contract needs (capture bullets,
 decisions / tasks / open questions, minutes document) — which is why the
-plan does the block cut before the transport switch.
+plan does the plugin cut before the transport switch.
 
 Must survive: the output-text check `FAILURE_MARKERS` in `gateway/worker.py`
 (AGENTS.md pitfall: `hermes -z` exit 0 on HTTP 404). On the `AgentPort` path
@@ -164,7 +164,7 @@ the same check has to run on the returned text.
 
 There is none. What exists:
 
-- **Meeting → stage.** The consumer is the only writer of `buehne.json`
+- **Meeting → stage.** The session host is the only writer of `buehne.json`
   (`StageWriter`, `gateway/consumer.py:2517-3190`, 674 lines). The agent
   proposes stage changes as 11 action types in `vorschlag.jsonl` (prompt
   `gateway/consumer.py:318-337`: mirror, headline, decision, notice,
@@ -185,13 +185,13 @@ There is none. What exists:
   app surface), **Kollektivgedächtnis** its own servers (`kg/server.py`,
   `kg2/server.py`).
 
-**Gap.** Blocks and page code are coupled through private message types.
+**Gap.** Plugins and page code are coupled through private message types.
 Intent kinds the target needs that have no equivalent on the stage today:
 timer, speaker queue, speaking share, choice list. The stage cannot receive
 user actions at all, so Reflect's speaker queue needs another input
 (voice command first; see gate list in the plan).
 
-## 6. Block contract, Module API, phase engine, templates
+## 6. Plugin contract, Module API, phase engine, templates
 
 `shared/modules.py` (169 lines, `CORE_API_VERSION = 1`) defines `ToolSpec`,
 `Phase(id, titles)`, `CoreEvent(kind, payload)`, `StateStore` (read/write
@@ -215,10 +215,10 @@ Phase logic exists three times, privately:
 The meeting has no phases; its agenda (`AgendaController`,
 `gateway/consumer.py:1037`) ticks agenda items.
 
-**Templates.** The meeting "method" is `gateway/consumer.py` `main()`
+**Templates.** The meeting flow is `gateway/consumer.py` `main()`
 (`:3259` to end, 1559 lines), which imports 23 local modules at the top
 (`gateway/consumer.py:57-105`). Reflect as a template means this wiring
-becomes data (`templates/reflect/template.toml`) plus a block host.
+becomes data (`templates/reflect/template.toml`) plus a kernel.
 
 ## 7. `workshop/hub.py` by concern (8038 lines)
 
@@ -233,58 +233,58 @@ between methods count to the preceding concern.
 | 202-596 | phase/cue/room state files (ablauf, cue pointer, actuals, room mode, seat QR gate) | 395 | phase engine + timer |
 | 597-739 | HTTP helpers, STT stream / enroll / fallback factories | 143 | surface + STT API |
 | 740-1173 | `Table.__init__` | 434 | split with its users |
-| 1174-2240 | seats, roles, turn order, turn start / done | 1067 | block interview round |
+| 1174-2240 | seats, roles, turn order, turn start / done | 1067 | plugin interview round |
 | 2241-2318 | emit plumbing | 78 | Surface API |
 | 2319-2539 | step machine (enter / restore / leave role finding) | 221 | phase engine |
-| 2540-2695 | setting round (block hand-off, setting answer) | 156 | block setting round |
-| 2696-3027 | discussion evaluation, terms routing | 332 | blocks condense + capture terms |
-| 3028-3113 | contrast pairs, echo | 86 | blocks contrast pairs + capture bullets |
-| 3114-3181 | setting check | 68 | block setting round |
+| 2540-2695 | setting round (plugin hand-off, setting answer) | 156 | plugin setting round |
+| 2696-3027 | discussion evaluation, terms routing | 332 | plugins condense + capture terms |
+| 3028-3113 | contrast pairs, echo | 86 | plugins contrast pairs + capture bullets |
+| 3114-3181 | setting check | 68 | plugin setting round |
 | 3182-3792 | sockets, `on_text`, desk controls, step navigation | 611 | surface workshop web app + phase engine |
-| 3793-4039 | intro round, STT check | 247 | block intro round |
-| 4040-4118 | interview reset / rewind | 79 | block interview round |
+| 3793-4039 | intro round, STT check | 247 | plugin intro round |
+| 4040-4118 | interview reset / rewind | 79 | plugin interview round |
 | 4119-4241 | probe demo | 123 | surface (operator tooling) |
 | 4242-4523 | desk operations (reset, retry poster, roles, pass turn, start wall) | 282 | surface workshop web app |
 | 4524-4718 | buttons, apply effects, desk state | 195 | surface workshop web app |
-| 4719-4810 | speak queue and mic gate | 92 | block speaker queue |
+| 4719-4810 | speak queue and mic gate | 92 | plugin speaker queue |
 | 4811-5255 | audio intake, enrollment, voiceprints, role binding | 445 | STT module (audio + speaker labels) |
 | 5256-5788 | STT events, utterances, finalize | 533 | STT API client + capture bullets dispatch |
-| 5789-5837 | feedback round | 49 | block feedback round |
+| 5789-5837 | feedback round | 49 | plugin feedback round |
 | 5838-6273 | mic holder / speaker resolution | 436 | STT speaker labels |
 | 6274-6393 | STT fallback (Infomaniak) | 120 | retire (decision 25) |
 | 6394-6500 | tick, close, lifecycle | 107 | core session |
-| 6501-6642 | speak taps | 142 | block speaker queue |
+| 6501-6642 | speak taps | 142 | plugin speaker queue |
 | 6643-6772 | `TableHub.__init__`, lazy embed client | 130 | split with its users |
-| 6773-6986 | room seats, speaker list, room talk time | 214 | blocks speaker queue + speaking share |
+| 6773-6986 | room seats, speaker list, room talk time | 214 | plugins speaker queue + speaking share |
 | 6987-7123 | room mode, go, steps, seat QR gate | 137 | phase engine |
 | 7124-7192 | room look, probe mode | 69 | External Display |
-| 7193-7302 | cue clock, drift, projected end | 110 | block timer |
+| 7193-7302 | cue clock, drift, projected end | 110 | plugin timer |
 | 7303-7498 | cue back / reset, scene reset | 196 | phase engine |
 | 7499-7868 | start / stop, HTTP routes, sockets, tick loop | 370 | surface + core session |
 | 7869-8038 | `main()` | 170 | core session |
 
 Rough totals: STT-related 1677 (incl. 120 retiring), phase engine ~1170,
-surface ~1900, blocks ~2300, core/plumbing ~1000.
+surface ~1900, plugins ~2300, core/plumbing ~1000.
 
 ## 8. `gateway/consumer.py` by concern (4817 lines)
 
 | Lines | Concern | Target |
 |---|---|---|
-| 1-787 | imports, German prompt templates, protocol header | template Reflect (prompts as block config) |
+| 1-787 | imports, German prompt templates, protocol header | template Reflect (prompts as plugin config) |
 | 788-1036 | project / session paths, flat-file rule | core session |
 | 1037-1140 | `AgendaController` | phase engine / timer config |
 | 1141-1207 | SSE client | STT API client |
-| 1249-1689 | `Protocol` (append-only protocol writer) | block minutes document |
-| 1690-2073 | turn building (`build_prompt`, policy turns, call-out pages) | blocks capture bullets, decisions, mirroring |
+| 1249-1689 | `Protocol` (append-only protocol writer) | plugin minutes document |
+| 1690-2073 | turn building (`build_prompt`, policy turns, call-out pages) | plugins capture bullets, decisions, mirroring |
 | 2074-2213 | `RunQueue` — **not touched** (AGENTS.md) | stays in core session |
 | 2214-2449 | stage helpers, call-out settlement | surface stage |
-| 2450-2516 | `build_lanes` | Agent API + block mirroring |
+| 2450-2516 | `build_lanes` | Agent API + plugin mirroring |
 | 2517-3190 | `StageWriter` (sole writer of `buehne.json`) | surface stage (stays the sole writer) |
-| 3191-4817 | `restore_stage`, `main()` | core session + template host |
+| 3191-4817 | `restore_stage`, `main()` | core session + template kernel |
 
 ## 9. Built more than once
 
-From [blocks-inventory.md](blocks-inventory.md):
+From the [plugin inventory](blocks-inventory.md):
 
 | Function | Copies | Code |
 |---|---|---|
@@ -318,7 +318,7 @@ Files that use any of the three
 in `workshop gateway stage shared`): `workshop/{talk_share,room_talk_time,speak_queue,hub,hub_config,ops_state,ops_metrics,vorstellen,wall}.py`
 — nothing in `gateway/` or `stage/`.
 
-All three are already pure and clock-injected, so moving them into blocks is
+All three are already pure and clock-injected, so moving them into plugins is
 small; the work is the meeting-side input (who wants to speak, who is
 speaking) and the stage rendering.
 
@@ -327,7 +327,7 @@ speaking) and the stage rendering.
 `shared/instance.py` (142 lines): `InstanceConfig` with `content()`,
 `profile()`, `acceptance()`, a `modules` name list, and `load()` /
 `validate()` / `env_view()` / `getenv()`. Missing for the target: which
-template an instance runs, per-block configuration (`[blocks.<id>]`), STT
+template an instance runs, per-plugin configuration (`[plugins.<id>]`), STT
 engine and pipeline switches (`[stt]`), attached surfaces (External
 Display on/off), per-session language (InScribe gap G13), per-module
 configuration (G9).
@@ -352,11 +352,11 @@ configuration (G9).
 `TranscriptionEvent.backend` (`stt/fundusapps/stt_server/events.py:14-15`)
 is a `Literal` that names all six engines. The wire is additive only
 (AGENTS.md): dropping an engine removes its adapter, never the value from
-the type — an older consumer may still parse old recordings that carry it.
+the type — an older session host may still parse old recordings that carry it.
 `tests/known_red.json` is an empty list at `dd8637c6`
 (`python3 -c "import json;print(len(json.load(open('tests/known_red.json'))))"`
 → `0`), so "0 new" in the plan means no failing test at all.
 - ASSUMPTION: a Hermes API server running on the vault machine would have
-  file tools there; the plan does not rely on it (blocks write, not the
+  file tools there; the plan does not rely on it (plugins write, not the
   agent). Check: `shared/profiles/skel/main/config.yaml` `enabled_toolsets`
   and the server's profile.

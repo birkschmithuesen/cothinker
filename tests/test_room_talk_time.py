@@ -13,7 +13,7 @@ have (no `workshop/hub.py`, no `workshop/speak_queue.py`); those checks are
 not ported."""
 from __future__ import annotations
 
-from blocks.speaking_share.room_talk_time import RoomTalkTime
+from plugins.speaking_share.room_talk_time import RoomTalkTime
 
 
 def test_holder_time_runs_while_speaking():

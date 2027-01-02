@@ -42,12 +42,12 @@ from gateway import consumer
 from gateway.raw_transcript import MinutesFile
 from gateway.stage_state import StageState
 from gateway.stage_surface import StageSurface
-import blocks.call_window, blocks.capture_bullets, blocks.condense  # noqa: E401
-import blocks.decisions_tasks_questions, blocks.graph, blocks.knowledge_link  # noqa: E401
-import blocks.live_transcript, blocks.meeting_chat, blocks.minutes_document  # noqa: E401
-import blocks.mirroring_coach, blocks.speaker_queue, blocks.speaking_share  # noqa: E401
-import blocks.status_line, blocks.timer, blocks.topics, blocks.voice_attribution  # noqa: E401
-from shared.block_registry import load_from
+import plugins.call_window, plugins.capture_bullets, plugins.condense  # noqa: E401
+import plugins.decisions_tasks_questions, plugins.graph, plugins.knowledge_link  # noqa: E401
+import plugins.live_transcript, plugins.meeting_chat, plugins.minutes_document  # noqa: E401
+import plugins.mirroring_coach, plugins.speaker_queue, plugins.speaking_share  # noqa: E401
+import plugins.status_line, plugins.timer, plugins.topics, plugins.voice_attribution  # noqa: E401
+from shared.plugin_registry import load_from
 from shared.templates import load_template
 from surfaces.contract.models import StageStateSnapshot
 
@@ -58,22 +58,22 @@ FIXTURE_PATH = Path(__file__).resolve().parent / "fixtures" / "reflect_meeting.j
 # All sixteen Reflect blocks, pinned to each package's own make_block()
 # rather than to the host's default `load` (see the module docstring above).
 FULL_REGISTRY = {
-    "capture-bullets": blocks.capture_bullets.make_block,
-    "topics": blocks.topics.make_block,
-    "decisions-tasks-questions": blocks.decisions_tasks_questions.make_block,
-    "condense": blocks.condense.make_block,
-    "minutes-document": blocks.minutes_document.make_block,
-    "mirroring-coach": blocks.mirroring_coach.make_block,
-    "knowledge-link": blocks.knowledge_link.make_block,
-    "timer": blocks.timer.make_block,
-    "speaker-queue": blocks.speaker_queue.make_block,
-    "speaking-share": blocks.speaking_share.make_block,
-    "status-line": blocks.status_line.make_block,
-    "graph": blocks.graph.make_block,
-    "voice-attribution": blocks.voice_attribution.make_block,
-    "call-window": blocks.call_window.make_block,
-    "live-transcript": blocks.live_transcript.make_block,
-    "meeting-chat": blocks.meeting_chat.make_block,
+    "capture-bullets": plugins.capture_bullets.make_plugin,
+    "topics": plugins.topics.make_plugin,
+    "decisions-tasks-questions": plugins.decisions_tasks_questions.make_plugin,
+    "condense": plugins.condense.make_plugin,
+    "minutes-document": plugins.minutes_document.make_plugin,
+    "mirroring-coach": plugins.mirroring_coach.make_plugin,
+    "knowledge-link": plugins.knowledge_link.make_plugin,
+    "timer": plugins.timer.make_plugin,
+    "speaker-queue": plugins.speaker_queue.make_plugin,
+    "speaking-share": plugins.speaking_share.make_plugin,
+    "status-line": plugins.status_line.make_plugin,
+    "graph": plugins.graph.make_plugin,
+    "voice-attribution": plugins.voice_attribution.make_plugin,
+    "call-window": plugins.call_window.make_plugin,
+    "live-transcript": plugins.live_transcript.make_plugin,
+    "meeting-chat": plugins.meeting_chat.make_plugin,
 }
 
 # Invented meeting, invented association (AGENTS.md rule 7: only example
@@ -277,12 +277,12 @@ def test_reflect_session_runs_through_its_single_phase(tmp_path):
 
 def _mutant_template_without_minutes_document(tmp_path: Path) -> Path:
     """A copy of the real Reflect template with the `minutes-document`
-    block dropped from both the `[[blocks]]` list (what
+    block dropped from both the `[[plugins]]` list (what
     `build_session_blocks` instantiates from) and the `session` phase's
     `blocks` list (`shared.templates.load_template` refuses a phase that
     names a block the top-level list does not have)."""
     text = TEMPLATE_PATH.read_text(encoding="utf-8")
-    without_block = text.replace('[[blocks]]\nid = "minutes-document"\n', "", 1)
+    without_block = text.replace('[[plugins]]\nid = "minutes-document"\n', "", 1)
     without_phase_entry = without_block.replace('"minutes-document", ', "", 1)
     assert without_phase_entry != text, "mutation did not change the template"
     tmp_path.mkdir(parents=True, exist_ok=True)

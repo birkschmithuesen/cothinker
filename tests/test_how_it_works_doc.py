@@ -19,7 +19,7 @@ def test_page_exists_with_four_sections():
 
 def test_sections_cover_the_four_questions():
     headings = " ".join(re.findall(r"^## (.+)$", _text(), re.M)).lower()
-    for word in ("grouped", "when", "several blocks", "graphic"):
+    for word in ("grouped", "when", "several plugins", "graphic"):
         assert word in headings, f"no section heading mentions {word!r}"
 
 

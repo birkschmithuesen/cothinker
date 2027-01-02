@@ -3,9 +3,9 @@
 The former long-format application recognised a typed utterance as one of 38 `ARTEN` (archived,
 read-only `erkenner.py`, lines 67-212; this worktree has no access to that source). This port
 replaces the recogniser with the agent calling piece-model, quote-anchoring and phase tools
-directly; `blocks/conversation_agent` is the slimmed survivor of that recogniser. This note maps
+directly; `plugins/conversation_agent` is the slimmed survivor of that recogniser. This note maps
 every `ARTEN` this task could verify to a real tool name in the merged branch (checked against
-`blocks/piece_model/tools_*.py`, `blocks/quote_anchoring/__init__.py` and
+`plugins/piece_model/tools_*.py`, `plugins/quote_anchoring/__init__.py` and
 `shared/session_runtime.py`'s phase tools), and says plainly which could not be verified.
 
 Legend: **verified** = the tool exists under this exact name on this branch. **not found** = no

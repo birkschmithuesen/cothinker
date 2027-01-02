@@ -27,14 +27,14 @@ import time
 from pathlib import Path
 from typing import Callable, Mapping, Optional
 
-from blocks.mirroring_coach.coach import resolve_config
+from plugins.mirroring_coach.coach import resolve_config
 from gateway.infomaniak_chat import ChatError, Client as InfomaniakClient, api_key
 from gateway.sync_safe import atomic_write_text
-from shared.block_registry import load_block
-from shared.blocks import Block
+from shared.plugin_registry import load_plugin
+from shared.kernel import Plugin
 from shared.session_runtime import RuntimeConfig, SessionRuntime
 from shared.surface import ViewIntent
-from shared.templates import load_template, merged_block_config
+from shared.templates import load_template, merged_plugin_config
 
 TEMPLATES_DIR = Path(__file__).resolve().parents[1] / "templates"
 REFLECT_TEMPLATE = TEMPLATES_DIR / "reflect" / "template.toml"
@@ -70,7 +70,7 @@ CONDENSE_MODEL = "google/gemma-4-31B-it"
 # instance chooses its EU/adequacy model without code; default as condense.
 QUOTE_PICK_MODEL_ENV = "COTHINKER_QUOTE_PICK_MODEL"
 
-# The condense block's reply shape (blocks/condense/coverage.parse_reply);
+# The condense block's reply shape (plugins/condense/coverage.parse_reply);
 # the EU text endpoint only accepts a strict json_schema response format.
 _CONDENSE_SCHEMA = {
     "type": "object",
@@ -119,7 +119,7 @@ def default_llm_for(block_id: str) -> Optional[object]:
     if block_id == "condense":
         return InfomaniakLlm()
     if block_id == "quote-pick":
-        from blocks.quote_pick.reply import REPLY_SCHEMA
+        from plugins.quote_pick.reply import REPLY_SCHEMA
         return InfomaniakLlm(model=os.environ.get(QUOTE_PICK_MODEL_ENV) or CONDENSE_MODEL,
                              schema=REPLY_SCHEMA, schema_name="quote_pick")
     return None
@@ -148,7 +148,7 @@ def build_session_blocks(
     llm_for: Optional[Callable[[str], object]] = None,
     clock: Callable[[], float] = time.time,
     template_path: Path = REFLECT_TEMPLATE,
-    load: Callable[[str], Block] = load_block,
+    load: Callable[[str], Plugin] = load_plugin,
     block_configs: Optional[Mapping[str, Mapping[str, object]]] = None,
 ) -> SessionRuntime:
     session_dir = Path(session_dir)
@@ -213,7 +213,7 @@ def feed_utterance(minutes, blocks: SessionRuntime, text: str,
 # -------------------------------------------------------- call window
 def wire_call_window(blocks: SessionRuntime, bb) -> None:
     """Gives the `call-window` block its host handle onto the session's
-    real `gateway.segmenter.BlockBuilder` (issue #180, ADR 0024) --
+    real `gateway.segmenter.SegmentBuilder` (issue #180, ADR 0024) --
     interim host handle, same pattern as `knowledge-link`'s
     `use_project` (see that block's own docstring). A no-op when the
     template does not carry the block (`bb` typed loosely to avoid this
@@ -400,7 +400,7 @@ def coach_block_config(template_path: Path = REFLECT_TEMPLATE) -> dict:
     """The mirroring coach's block configuration: the template's keys over
     the block's defaults (the former coach command-line flags)."""
     template = load_template(template_path)
-    return resolve_config(merged_block_config(template, None).get("mirroring-coach"))
+    return resolve_config(merged_plugin_config(template, None).get("mirroring-coach"))
 
 
 def make_agent_for(*, coach_command: list, session_id: str,

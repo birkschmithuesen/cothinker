@@ -18,7 +18,7 @@ Serves a fixture group (fake microphone, fixture speech engine, listening offere
 
 ## Governing ADR
 
-[0011](../../docs/adr/0011-inscribe-one-template-two-formats.md) (inscribe one template two formats), [0017](../../docs/adr/0017-network-seams-fastapi-blocks-in-process.md) (network seams fastapi blocks in process)
+[0011](../../docs/adr/0011-inscribe-one-template-two-formats.md) (inscribe one template two formats), [0017](../../docs/adr/0017-network-seams-fastapi-blocks-in-process.md) (network seams fastapi plugins in process)
 
 ## Run its tests
 

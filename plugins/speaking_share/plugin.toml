@@ -1,0 +1,6 @@
+# CoThinker — plugin manifest (ADR 0035, ADR 0038; glossary: docs/glossary.md is generated from this)
+[plugin]
+name = "speaking-share"
+title = "Speaking share"
+description = "Tracks each speaker's share of the talking time and how long each person held the floor."
+audience = "developer"

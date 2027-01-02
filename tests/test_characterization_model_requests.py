@@ -68,7 +68,7 @@ def test_demo_profile_one_decider_call_per_segment(tmp_path):
 
 
 def test_policy_runner_makes_one_extra_decide_call_per_result_early_on(tmp_path):
-    """In-process (blocks/decisions_tasks_questions/policy_runner.py): while the
+    """In-process (plugins/decisions_tasks_questions/policy_runner.py): while the
     mode check is open (first MODE_CHECK_S seconds) every level-1 result
     costs ONE more decide() call (the mode vote); once it has run, none."""
     from datetime import datetime
@@ -77,9 +77,9 @@ def test_policy_runner_makes_one_extra_decide_call_per_result_early_on(tmp_path)
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gateway"))
     import consumer
     import stage_state as ss
-    import blocks.decisions_tasks_questions.decide as d
-    import blocks.decisions_tasks_questions.policy as pol
-    import blocks.decisions_tasks_questions.policy_runner as pr
+    import plugins.decisions_tasks_questions.decide as d
+    import plugins.decisions_tasks_questions.policy as pol
+    import plugins.decisions_tasks_questions.policy_runner as pr
     from shared.events import EventLog
 
     wall = datetime(2026, 9, 26, 14, 7, 0)

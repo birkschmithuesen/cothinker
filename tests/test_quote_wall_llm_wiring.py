@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from blocks.quote_pick.reply import REPLY_SCHEMA
+from plugins.quote_pick.reply import REPLY_SCHEMA
 from gateway.block_host_wiring import CONDENSE_MODEL, InfomaniakLlm, default_llm_for
 
 

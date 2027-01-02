@@ -7,10 +7,10 @@
 # It is provided WITHOUT ANY WARRANTY. See LICENSE.
 """python3 -m pytest -q tests/test_inscribe_template_registration.py
 
-`blocks/poster` and its route are tested on their own
-(`blocks/poster/tests/test_poster.py`), which constructs the block directly.
+`plugins/poster` and its route are tested on their own
+(`plugins/poster/tests/test_poster.py`), which constructs the block directly.
 `shared.session_runtime.SessionRuntime` only loads a block that is both
-listed under `[[blocks]]` and named in the current phase's `blocks` in
+listed under `[[plugins]]` and named in the current phase's `blocks` in
 `templates/inscribe/template.toml`, so a real session built the production
 way (`surfaces.inscribe_workshop.room.Room`) would never load an unregistered
 block -- `GET /table/{nn}/poster` would 404 forever. This test drives the
@@ -24,7 +24,7 @@ from pathlib import Path
 
 import pytest
 
-from shared.block_registry import load_block
+from shared.plugin_registry import load_plugin
 from shared.templates import load_template
 from surfaces.inscribe_workshop.room import Room
 
@@ -70,7 +70,7 @@ class _SilentImageGeneration:
         pass
 
 
-def _room(tmp_path: Path, load=load_block) -> Room:
+def _room(tmp_path: Path, load=load_plugin) -> Room:
     room = Room(template=load_template(TEMPLATE, "workshop"), run_dir=tmp_path, tables=("01",),
                 secret="test-secret", base_url="https://example.invalid",  # pragma: allowlist secret
                 log=lambda line: None, load=load)
@@ -81,7 +81,7 @@ def _room(tmp_path: Path, load=load_block) -> Room:
 def test_poster_block_loads_and_requests_its_image_through_room(tmp_path):
     """The real construction path: a `Room` built from the workshop template,
     not a `PosterBlock` constructed directly (that is what
-    `blocks/poster/tests/test_poster.py` already covers). At cue `6` the
+    `plugins/poster/tests/test_poster.py` already covers). At cue `6` the
     poster turns a prologue into an image request, and the table's own
     `image-generation` block answers it under the same ref."""
     room = _room(tmp_path)
@@ -103,7 +103,7 @@ def test_poster_block_loads_and_requests_its_image_through_room(tmp_path):
 
 def test_poster_block_composes_through_room(tmp_path):
     def load(block_id: str):
-        return _SilentImageGeneration() if block_id == "image-generation" else load_block(block_id)
+        return _SilentImageGeneration() if block_id == "image-generation" else load_plugin(block_id)
 
     room = _room(tmp_path, load)
     table = room.table("01")

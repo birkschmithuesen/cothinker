@@ -2,11 +2,11 @@
 
 ## What it does
 
-The InScribe method as a template: interviews, condense, write text, in a long format (6-7 phases) or a one-day format. It is TOML only, no code of its own.
+The InScribe template as a template: interviews, condense, write text, in a long format (6-7 phases) or a one-day format. It is TOML only, no code of its own.
 
 ## API / entry points
 
-`template.toml` (blocks, phases, rules, loaded by `shared/templates.py`), `prompts/` (prompt files), `PROVENANCE.toml` (origin of the prompt text).
+`template.toml` (plugins, phases, rules, loaded by `shared/templates.py`), `prompts/` (prompt files), `PROVENANCE.toml` (origin of the prompt text).
 
 ## Governing ADR
 

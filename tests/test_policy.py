@@ -4,7 +4,7 @@
 # This program is free software: you can redistribute it and/or modify it
 # under the terms of the GNU Affero General Public License, version 3.
 # It is provided WITHOUT ANY WARRANTY. See LICENSE.
-"""blocks/decisions_tasks_questions/policy.py: signal x mode x threshold -> action, no model call.
+"""plugins/decisions_tasks_questions/policy.py: signal x mode x threshold -> action, no model call.
 
 Every rule is a function returning bool, so the mutants at the end can
 swap a broken variant in and prove that the named rule check goes red
@@ -26,9 +26,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gateway"))
 
 import pytest  # noqa: E402
 from script_checks import check, collected, done  # noqa: E402
-import blocks.decisions_tasks_questions.policy as p  # noqa: E402
+import plugins.decisions_tasks_questions.policy as p  # noqa: E402
 from shared import minutes_format as pd  # noqa: E402
-import blocks.decisions_tasks_questions.questions as q  # noqa: E402
+import plugins.decisions_tasks_questions.questions as q  # noqa: E402
 
 
 def ans(**ps):
