@@ -1,0 +1,5 @@
+tests/test_meet_dev_run.py
+tests/test_meet_dev_template.py
+tests/test_consumer_meet_dev_wiring.py
+tests/test_demo_meet_dev_profile.py
+surfaces/meet_dev/tests
